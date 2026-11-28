@@ -16915,6 +16915,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "chengyangex": {
+    "displayName": "Chengyang Express",
+    "color": "#0B3A53",
+    "aliases": [
+      "程洋快递",
+      "CY Express"
+    ],
+    "countries": [
+      "US",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chengyangex",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.chengyangex.com/",
+    "trackingSearchUrl": "https://www.chengyangex.com/",
+    "helpUrl": "https://www.chengyangex.com/Home/Contact",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "chic-express": {
     "displayName": "Chic Express",
     "color": "#0e8157",
@@ -30636,6 +30660,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "flyingparcel": {
+    "displayName": "Flying Parcel",
+    "color": "#33B391",
+    "aliases": [
+      "飞翔快递"
+    ],
+    "countries": [
+      "CA",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "America/Vancouver",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "flyingparcel",
+      "localClocks": true
+    },
+    "canaryUrl": "https://flyingparcel.ca/",
+    "trackingUrlTemplate": "https://flyingparcel.ca/#/queryOrder?orderList={trackingNumber}",
+    "trackingSearchUrl": "https://flyingparcel.ca/#/queryOrder",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "flyking": {
     "displayName": "Flyking Courier Services",
     "color": "#da251d",
@@ -36358,6 +36405,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "localClocks": true
     },
     "canaryUrl": "https://t.17track.net/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "hlyex": {
+    "displayName": "Haolaiyun",
+    "color": "#C8161D",
+    "aliases": [
+      "好来运",
+      "好来运供应链",
+      "广州市好来运供应链有限公司",
+      "HLY"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hlyex",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.hlyex.com/",
+    "trackingSearchUrl": "https://www.hlyex.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -42119,6 +42190,45 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "juyuanwuliu": {
+    "displayName": "Juyuan Logistics",
+    "color": "#1D6FB8",
+    "aliases": [
+      "聚缘物流",
+      "贵州聚缘物流",
+      "贵州聚缘物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "juyuanwuliu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://wx.lqfast.com/wx/waybillquery/",
+    "trackingUrlTemplate": "https://wx.lqfast.com/Pub/UnitListDetail?companyid=qZJ95M%2BX79Zm18r4Z8kW4g%3D%3D&unit={trackingNumber}",
+    "trackingSearchUrl": "https://wx.lqfast.com/Pub/UnitCheck?CompanyId=qZJ95M%2BX79Zm18r4Z8kW4g%3D%3D",
+    "linkRules": [
+      {
+        "domains": [
+          "wx.lqfast.com"
+        ],
+        "pathPattern": "^/Pub/UnitListDetail$",
+        "query": "^(?=(?:.*&)?companyid=qZJ95M[+ ]X79Zm18r4Z8kW4g==(?:&|$))(?:.*&)?unit=([^&]+)(?=&|$)"
+      },
+      {
+        "domains": [
+          "wx.lqfast.com"
+        ],
+        "pathPattern": "^/wx/waybillquery/?$",
+        "fragment": "^/(?:waybillquery/orderDetail)?\\?(?=(?:.*&)?companyid=qZJ95M[+ ]X79Zm18r4Z8kW4g==(?:&|$))(?:.*&)?(?:unit|seek)=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
   },
   "jy-express": {
     "displayName": "JY Express",
@@ -58557,6 +58667,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "qalwl": {
+    "displayName": "Qi'anli Logistics",
+    "color": "#DB0F31",
+    "aliases": [
+      "启安力物流",
+      "苏州启安力物流",
+      "苏州启安力物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qalwl",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.qalwl.com/info-7-c.html",
+    "trackingUrlTemplate": "https://www.qalwl.com/info-7-c.html?order_num={trackingNumber}",
+    "trackingSearchUrl": "https://www.qalwl.com/info-7-c.html",
+    "linkRules": [
+      {
+        "domains": [
+          "www.qalwl.com",
+          "qalwl.com"
+        ],
+        "pathPattern": "^/info-7-c\\.html$",
+        "query": "(?:^|&)order_num=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "qatar-airways-cargo": {
     "displayName": "Qatar Airways Cargo",
     "color": "#5c0632",
@@ -58657,6 +58800,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "fragment": "^/track\\?(?:[^#]*&)?number=([^&]+)"
       }
     ],
+    "detectionRules": []
+  },
+  "qingewuliu": {
+    "displayName": "Qinge Logistics",
+    "color": "#E05C14",
+    "aliases": [
+      "秦歌物流",
+      "甘孜州秦歌物流",
+      "甘孜州秦歌物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qingewuliu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.kuaidi100.com/all/qingewuliu.shtml",
+    "linkRules": [],
     "detectionRules": []
   },
   "qinhang-transportation": {
@@ -68928,6 +69093,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "tcxfx": {
+    "displayName": "Zhengxin Xiaofeixia",
+    "color": "#45a1d9",
+    "aliases": [
+      "正鑫小飞侠",
+      "Zhengzhou Xiaofeixia"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tcxfx",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.kuaidi100.com/all/tcxfx.shtml",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "tdn": {
     "displayName": "TDN",
     "color": "#ffc72c",
@@ -78784,6 +78970,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "yiluyz": {
+    "displayName": "Yilu Yunzhuan",
+    "color": "#4A3C8B",
+    "aliases": [
+      "一路运转"
+    ],
+    "countries": [
+      "US",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yiluyz",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.16zcn.com/",
+    "trackingUrlTemplate": "https://www.16zcn.com/select/?num={trackingNumber}",
+    "trackingSearchUrl": "https://www.16zcn.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.16zcn.com",
+          "16zcn.com"
+        ],
+        "pathPattern": "^/select/?$",
+        "params": [
+          "num"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yimidida": {
     "displayName": "Yimidida",
     "color": "#f5a91a",
@@ -79234,6 +79454,45 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "params": [
           "no"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "yulongwuliu": {
+    "displayName": "Yulong Logistics",
+    "color": "#096dd9",
+    "aliases": [
+      "裕隆物流",
+      "岳阳裕隆物流有限公司",
+      "广东裕隆物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yulongwuliu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://wx.lqfast.com/wx/waybillquery/",
+    "trackingUrlTemplate": "https://wx.lqfast.com/Pub/UnitListDetail?companyid=%2B8w8Ub%2FlhA6yLf1TWLD5DA%3D%3D&unit={trackingNumber}",
+    "trackingSearchUrl": "https://wx.lqfast.com/wx/waybillquery/#/?companyid=%2B8w8Ub%2FlhA6yLf1TWLD5DA%3D%3D",
+    "linkRules": [
+      {
+        "domains": [
+          "wx.lqfast.com"
+        ],
+        "pathPattern": "^/Pub/UnitListDetail$",
+        "query": "^(?=(?:.*&)?companyid=[+ ]8w8Ub/lhA6yLf1TWLD5DA==(?:&|$))(?:.*&)?unit=([^&]+)(?=&|$)"
+      },
+      {
+        "domains": [
+          "wx.lqfast.com"
+        ],
+        "pathPattern": "^/wx/waybillquery/?$",
+        "fragment": "^/(?:waybillquery/orderDetail)?\\?(?=(?:.*&)?companyid=[+ ]8w8Ub/lhA6yLf1TWLD5DA==(?:&|$))(?:.*&)?(?:unit|seek)=([^&]+)(?=&|$)"
       }
     ],
     "detectionRules": []
@@ -80802,6 +81061,7 @@ export const CARRIER_IDS = [
   "cheetah-delivery",
   "chemcouriers",
   "chengchain",
+  "chengyangex",
   "chic-express",
   "chilexpress",
   "china-airlines-cargo",
@@ -81193,6 +81453,7 @@ export const CARRIER_IDS = [
   "flipxpress",
   "fliway",
   "flow-progressive-logistics",
+  "flyingparcel",
   "flyking",
   "flyt-express",
   "fm-transportes",
@@ -81363,6 +81624,7 @@ export const CARRIER_IDS = [
   "hkd-express",
   "hlog-transportes",
   "hltop",
+  "hlyex",
   "hmm",
   "hoegh-autoliners",
   "holisol",
@@ -81535,6 +81797,7 @@ export const CARRIER_IDS = [
   "junfeng-international",
   "just-ship-sg",
   "juxi-express",
+  "juyuanwuliu",
   "jy-express",
   "jytd",
   "jytwl",
@@ -82025,9 +82288,11 @@ export const CARRIER_IDS = [
   "pushpak-courier",
   "pwb",
   "pxc-pacific",
+  "qalwl",
   "qatar-airways-cargo",
   "qatar-post",
   "qiantong-hk",
+  "qingewuliu",
   "qinhang-transportation",
   "qlgj",
   "qls-quince",
@@ -82332,6 +82597,7 @@ export const CARRIER_IDS = [
   "tci-express",
   "tci-freight",
   "tcs-pakistan",
+  "tcxfx",
   "tdn",
   "tdv-group",
   "tealca",
@@ -82636,6 +82902,7 @@ export const CARRIER_IDS = [
   "yhtlogistics",
   "yijiangky",
   "yilong-logistics",
+  "yiluyz",
   "yimidida",
   "yingtu",
   "yitu",
@@ -82651,6 +82918,7 @@ export const CARRIER_IDS = [
   "yuanpeng",
   "yuema-express",
   "yuexi-logistics",
+  "yulongwuliu",
   "yurtici-kargo",
   "yusuda",
   "yuxin-logistics",
@@ -83124,6 +83392,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "cheetah-delivery": [],
   "chemcouriers": [],
   "chengchain": [],
+  "chengyangex": [],
   "chic-express": [],
   "chilexpress": [],
   "china-airlines-cargo": [],
@@ -83515,6 +83784,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "flipxpress": [],
   "fliway": [],
   "flow-progressive-logistics": [],
+  "flyingparcel": [],
   "flyking": [],
   "flyt-express": [],
   "fm-transportes": ["fm-transportes-1"],
@@ -83685,6 +83955,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hkd-express": [],
   "hlog-transportes": ["hlog-transportes-1"],
   "hltop": [],
+  "hlyex": [],
   "hmm": [],
   "hoegh-autoliners": [],
   "holisol": [],
@@ -83857,6 +84128,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "junfeng-international": [],
   "just-ship-sg": [],
   "juxi-express": ["juxi-express-1","juxi-express-2"],
+  "juyuanwuliu": [],
   "jy-express": [],
   "jytd": [],
   "jytwl": ["jytwl-1"],
@@ -84347,9 +84619,11 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pushpak-courier": [],
   "pwb": ["pwb-1"],
   "pxc-pacific": [],
+  "qalwl": [],
   "qatar-airways-cargo": [],
   "qatar-post": ["qatar-post-ems-s10"],
   "qiantong-hk": [],
+  "qingewuliu": [],
   "qinhang-transportation": [],
   "qlgj": ["qlgj-1"],
   "qls-quince": [],
@@ -84654,6 +84928,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tci-express": [],
   "tci-freight": [],
   "tcs-pakistan": [],
+  "tcxfx": [],
   "tdn": [],
   "tdv-group": [],
   "tealca": [],
@@ -84958,6 +85233,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yhtlogistics": [],
   "yijiangky": [],
   "yilong-logistics": ["yilong-logistics-1"],
+  "yiluyz": [],
   "yimidida": [],
   "yingtu": [],
   "yitu": [],
@@ -84973,6 +85249,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yuanpeng": [],
   "yuema-express": [],
   "yuexi-logistics": [],
+  "yulongwuliu": [],
   "yurtici-kargo": [],
   "yusuda": ["yusuda-1"],
   "yuxin-logistics": [],
