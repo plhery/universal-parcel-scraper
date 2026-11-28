@@ -3167,6 +3167,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'mengxiangtong', number: '3923718',
     route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=shU7Eab0eKhHUXNJPh%2FoYg%3D%3D&unit=3923718$/,
     marker: /未找到运单|校验手机后四位|运单跟踪/ },
+  // The same page under Juyuan's company id.
+  { carrier: 'juyuanwuliu', number: '1999999999',
+    route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=qZJ95M%2BX79Zm18r4Z8kW4g%3D%3D&unit=1999999999$/,
+    marker: /未找到运单|校验手机后四位|运单跟踪/ },
   // The routes page renders the waybill's timeline on the server under its number, or the line that it has none.
   { carrier: 'zgtux', number: 'TX999000017',
     route: /^https:\/\/vip\.zgtux\.com\/routes\?no=TX999000017$/,

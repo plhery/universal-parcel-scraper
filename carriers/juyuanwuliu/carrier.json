@@ -1,0 +1,76 @@
+{
+  "id": "juyuanwuliu",
+  "displayName": "Juyuan Logistics",
+  "aliases": [
+    "聚缘物流",
+    "贵州聚缘物流",
+    "贵州聚缘物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1D6FB8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "juyuanwuliu",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://wx.lqfast.com/Pub/UnitListDetail?companyid=qZJ95M%2BX79Zm18r4Z8kW4g%3D%3D&unit={trackingNumber}",
+    "searchUrl": "https://wx.lqfast.com/Pub/UnitCheck?CompanyId=qZJ95M%2BX79Zm18r4Z8kW4g%3D%3D",
+    "canaryUrl": "https://wx.lqfast.com/wx/waybillquery/",
+    "shows": [
+      "status",
+      "history",
+      "origin",
+      "destination",
+      "order_contents",
+      "parcel_count",
+      "office_contact_details"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "order_contents",
+      "parcel_count",
+      "office_contact_details"
+    ],
+    "unavailable": [
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "wx.lqfast.com"
+      ],
+      "pathPattern": "^/Pub/UnitListDetail$",
+      "query": "^(?=(?:.*&)?companyid=qZJ95M[+ ]X79Zm18r4Z8kW4g==(?:&|$))(?:.*&)?unit=([^&]+)(?=&|$)"
+    },
+    {
+      "domains": [
+        "wx.lqfast.com"
+      ],
+      "pathPattern": "^/wx/waybillquery/?$",
+      "fragment": "^/(?:waybillquery/orderDetail)?\\?(?=(?:.*&)?companyid=qZJ95M[+ ]X79Zm18r4Z8kW4g==(?:&|$))(?:.*&)?(?:unit|seek)=([^&]+)(?=&|$)"
+    }
+  ],
+  "detection": []
+}

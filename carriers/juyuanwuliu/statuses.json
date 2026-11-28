@@ -1,0 +1,33 @@
+{
+  "carrier": "juyuanwuliu",
+  "entries": [
+    {
+      "wording": "…已开单入库",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The waybill opened and the freight taken in at the branch the row names: the first row in the firm's hands."
+    },
+    {
+      "wording": "从…配载中心发车",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Loaded onto a line truck that left the named branch's loading centre."
+    },
+    {
+      "wording": "已分流出库",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Sorted out of the warehouse onto its route; the row names no place."
+    },
+    {
+      "wording": "货物到达…",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Arrived at the hub or branch the row names, as 货物到达长沙分拨中心 on the way to the destination."
+    }
+  ]
+}

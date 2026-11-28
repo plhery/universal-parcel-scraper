@@ -7770,5 +7770,11 @@
     "pattern": "^1\\d{11}$",
     "kind": "by_design",
     "reason": "Haolaiyun's waybills are twelve digits starting with 1, a shape other carriers' numbers share, so nothing in the number points to Haolaiyun. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "juyuanwuliu",
+    "pattern": "^\\d{9}$",
+    "kind": "by_design",
+    "reason": "Juyuan's waybills on Lanqiao's portal are a nine-digit counter many carriers' numbers share, so nothing in the number points to Juyuan. The adapter answers explicit selection."
   }
 ]
