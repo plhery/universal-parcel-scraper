@@ -150,6 +150,10 @@ it; everything user-facing says PostNL.
 
 - The international tracker has no delivery estimate. Only the domestic tracker, which needs
   the postcode, has one.
+- Until a parcel from abroad reaches PostNL's network, the international tracker lists only its
+  pre-advice: the label's creation and the announcement to PostNL. The sender's own logistics
+  at origin, such as a Chinese warehouse's sorting, export clearance and departure, are not in
+  it; universal providers can relay them.
 - The endpoint answers "The shipment barcode was incorrect." for 13- and 14-character `3S`
   barcodes, which are PostNL's (Parcel EU among them), and for 15-character ones without a
   four-letter customer code. The lookup then stays inconclusive.
