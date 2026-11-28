@@ -1178,6 +1178,8 @@ describe('classifyWording', () => {
       ['Notification has been received regarding the EMS item being shipped to Israel', 'in_transit'],
       // Russian Post's operations, as ParcelsApp words them.
       ['Processing: Left pickup location', 'in_transit'], ['Export of international mail', 'in_transit'],
+      ['Processing: Left the international exchange location', 'in_transit'],
+      ['Kept at the branch until and including December 27th', 'ready_for_pickup'], ['Kept at the branch until January 3rd', 'ready_for_pickup'],
       ['Import of international mail', 'in_transit'], ['Released from Russia', 'in_transit'],
       ['Example Forwarding has received the goods, Example Town, CN.', 'accepted'],
       // DPD Poland's scans as ParcelsApp words them.
