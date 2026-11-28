@@ -715,7 +715,7 @@ function providerWordingStage(description: string): Stage | undefined {
   // scans, as ParcelsApp relays it: the parcel goes on. So does a parcel the centre moves onto another of Cainiao's
   // lines, a minute before its inbound scan.
   if (/^restricted item - battery item[.!]?$|^cross-solution reroute[.!]?$/i.test(value)) return 'in_transit';
-  // FedEx's customs release, which its own map reads as a completed clearance.
+  // FedEx's customs release, which its own map reads as a completed clearance, and a forwarder's in FedEx's words.
   if (/^international shipment release - (?:import|export)[.!]?$/i.test(value)) return 'in_transit';
   // Straightship's shipper data, then its first scan in Canada and its stations, the town and province in brackets.
   if (/^package information is created in the system[.!]?$/i.test(value)) return 'registered';
@@ -899,6 +899,11 @@ function relayedNotice(label: string): string {
 // cleared". Interpost's own tracker shows the caption alone, as Pitney Bowes's map words it.
 const CLEARANCE_STATUS = /^B2C Clearance ?(?:Status ?)?\d{1,3}\. +(?=\S)/i;
 
+// A forwarder's rows that keep its template's place field unfilled, as ParcelsApp and 17TRACK relay them:
+// "LOCATION, Custom Clearance in process - Import", "LOCATION,Batch delivery to carrier". The field names no
+// place, and left in front it hides the wording from the rules that read it whole.
+const UNFILLED_PLACE = /^LOCATION *, *(?=\S)/;
+
 const EXPLICIT_OFFSET = /(?:Z|[+-]\d{2}:\d{2})$/;
 const LOCAL_WALL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/;
 
@@ -932,7 +937,7 @@ const leftOut = (label: string): boolean => isNotice(label) || flightToCome(labe
   || EMPTY_LABEL.test(label) || WORDLESS.test(label);
 
 /** A relayed row's wording before the providers' own changes to it: SunYou's departure without the last-mile number, as SunYou's own result has it. */
-const relayedText = (description: unknown): string => sunYouWording(relayedNotice(text(description)).replace(CLEARANCE_STATUS, ''));
+const relayedText = (description: unknown): string => sunYouWording(relayedNotice(text(description).replace(UNFILLED_PLACE, '')).replace(CLEARANCE_STATUS, ''));
 
 /** A relayed row's wording as shown: a Cainiao step without the carrier's note, as Cainiao's tracker shows it. */
 const relayedLabel = (description: unknown): string => withoutCarrierNote(relayedText(description));

@@ -5,6 +5,7 @@ import { UpstreamHttpError } from '../../core/transport/index.js';
 import { IndeterminateError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import * as trackingBrowser from '../../core/transport/browser.js';
 import { stageFor } from './status.js';
+import { uspsStage } from '../usps/status.js';
 import {
   DHLEcommerceSessionError, DHLEcommerceTracker, dhlEcommerceTrackingUrl,
   normalizeDHLEcommerceNumber, parseDHLEcommerceResponse, parseDHLEcommerceWebtrackResponse,
@@ -82,6 +83,16 @@ describe('DHL eCommerce normalization', () => {
     expect(stageFor({ description: 'CUSTOMS CLEARED' })).toBe('in_transit');
     expect(stageFor({ description: 'HELD BY CUSTOMS' })).toBe('customs');
     expect(stageFor({ description: 'HANDED OVER TO PARTNER CARRIER' })).toBe('in_transit');
+  });
+
+  it("reads USPS's round it relays as USPS's map does: an address USPS could not deliver to is a missed delivery", () => {
+    for (const description of ['Insufficient Address', 'INSUFFICIENT ADDRESS', 'No Such Number', 'Vacant']) {
+      expect(stageFor({ description }), description).toBe(uspsStage(description));
+      expect(stageFor({ description }), description).toBe('failed_attempt');
+    }
+    // DHL's own problems keep their readings.
+    expect(stageFor({ description: 'Address incorrect' })).toBe('exception');
+    expect(stageFor({ description: 'Refused' })).toBe('exception');
   });
 
   it('requires text before using a translated delivery label', () => {

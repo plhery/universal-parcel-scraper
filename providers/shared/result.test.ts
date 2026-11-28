@@ -612,6 +612,22 @@ describe('shared provider result', () => {
       .toBe('Customs Clearance. Customs Import submitted');
   });
 
+  it("reads a forwarder's rows without the place field its template left unfilled, so customs' release reads after the clearance", () => {
+    expect(localEvent('2026-03-05T12:23:00', 'LOCATION, International shipment release - Import'))
+      .toMatchObject({ description: 'International shipment release - Import', stage: 'in_transit' });
+    expect(event('2026-03-02T16:58:00+08:00', 'LOCATION, Custom Clearance in process - Import'))
+      .toMatchObject({ description: 'Custom Clearance in process - Import', stage: 'customs' });
+    expect(event('2026-02-25T01:07:00+08:00', 'LOCATION,Batch delivery to carrier')).toMatchObject({ description: 'Batch delivery to carrier', stage: 'in_transit' });
+    // A place in capitals, and the word inside a sentence, stay.
+    expect(event('2026-03-02T16:58:00+08:00', 'LOCATIONS, Arrived')?.description).toBe('LOCATIONS, Arrived');
+    expect(event('2026-03-02T16:58:00+08:00', 'Location, Arrived')?.description).toBe('Location, Arrived');
+    expect(result([
+      localEvent('2026-03-05T12:23:00', 'LOCATION, International shipment release - Import')!,
+      localEvent('2026-03-02T16:58:00', 'LOCATION, Custom Clearance in process - Import')!,
+      event('2026-02-28T07:38:00Z', 'LOCATION, Port of departure - Departure')!,
+    ], 'ParcelsApp')).toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it("reads DHL parcels' planned delivery as transit and leaves out the notice of its details, as ParcelsApp relays them", () => {
     for (const wording of ['Delivery Planned In Route', 'Delivery planned in the route of the courier', 'Delivery planned at the CityHub']) {
       expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });

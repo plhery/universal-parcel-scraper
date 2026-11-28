@@ -73,7 +73,10 @@ stamped with the time of each request. It is an echo of the status, not a scan,
 so it is skipped. Webtrack can also list a scan twice under one event id, with two
 spellings of its place; one row is kept, with the fuller place. The handover to the
 last-mile partner ("TENDERED TO DELIVERY SERVICE PROVIDER", "HANDED OVER TO PARTNER
-CARRIER") is in transit, and so is USPS accepting the parcel after it.
+CARRIER") is in transit, and so is USPS accepting the parcel after it. USPS's scans
+that follow keep USPS's words, and a round they end reads as USPS's own map reads it:
+an address USPS could not deliver to ("Insufficient Address") is a missed delivery, so
+DHL's copy and USPS's row of one scan share a stage.
 
 The parcel app's review asks the same wording rules (`statusMap`). A scan that only
 UTAPI's status code staged stays open there, since the stored scan does not keep the code.

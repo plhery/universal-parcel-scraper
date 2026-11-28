@@ -12,6 +12,7 @@ import { trackingLanguageStage, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean as cleanText } from '../../core/transport/text.js';
 import type { JsonObject } from '../../core/types.js';
+import { uspsStage } from '../usps/status.js';
 
 /** The same tag-stripping cleaner the projection uses (see adapter.ts). */
 function clean(value: unknown, limit = 500): string {
@@ -32,7 +33,9 @@ export function partnerHasParcel(description: unknown): boolean {
 export function stageFor(event: JsonObject): string {
   const text = clean(event.description).toLowerCase();
   if (/return(?:ed|ing)? to (?:the )?sender/.test(text)) return 'returned';
-  if (/not delivered|unable to deliver|delivery attempt|delivery failed/.test(text)) return 'failed_attempt';
+  // USPS's scans after the handover, which DHL relays in USPS's words, end a round as USPS's map reads them: an
+  // address USPS could not deliver to ("Insufficient Address", "No Such Number") is a missed delivery, as on USPS's own row.
+  if (/not delivered|unable to deliver|delivery attempt|delivery failed/.test(text) || uspsStage(text) === 'failed_attempt') return 'failed_attempt';
   // A carrier-reported problem that is neither a missed attempt nor a return.
   if (/carrier exception|shipment exception|delivery exception|damaged|refused|address (?:incorrect|incomplete|unknown)|(?:incorrect|incomplete) address|lost in transit/.test(text)) return 'exception';
   // Sender-side drop-off scans (ha-dhl-nl#15) must never read as recipient
