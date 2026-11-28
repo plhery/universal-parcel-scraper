@@ -349,6 +349,14 @@
       "note": "The handover to the last-mile carrier, not a delivery to the recipient."
     },
     {
+      "wording": "Arrived at Origin Hub",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-28",
+      "note": "Relayed from the last-mile carrier after Delivered to local carrier: its first hub, not the parcel's origin in China."
+    },
+    {
       "wording": "Shipment delivered to iMile RDC or Lastmile vendor",
       "stage": "in_transit",
       "language": "en",

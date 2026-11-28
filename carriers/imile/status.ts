@@ -76,6 +76,8 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['back to ds', 'failed_attempt'],
   // Drivers' reasons, each followed by the attempt's end and the return to the centre.
   ['switch off', 'failed_attempt'],
+  // The number the recipient left reaches no one, after the round out for delivery.
+  ['wrong phone number', 'failed_attempt'],
   ['customer wants to change location', 'failed_attempt'],
   ['route not completed', 'failed_attempt'],
   ['<route not completed>', 'failed_attempt'],
