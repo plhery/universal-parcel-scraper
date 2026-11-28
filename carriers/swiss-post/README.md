@@ -143,6 +143,9 @@ is revoked.
   carrier's home country is never substituted. A scan with neither has no
   location, even when it carries a postcode. The reply can list one scan twice
   at one instant, with and without its place; the copy without a place is dropped.
+- Successive replies can list different scans of one parcel: a scan can first
+  appear hours after its own time, and one a reply listed can be missing from the
+  next. Each reply is returned as it comes; a consumer keeps the scans it stored.
 - An anonymous lookup gets only the postcode and town of the delivery address,
   kept as `receiver_address`. The sender's address, documents, signature and
   delivery instructions are not read.
