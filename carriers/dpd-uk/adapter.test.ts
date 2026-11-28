@@ -118,6 +118,21 @@ describe('DPD UK public history projection', () => {
     expect(project(payload).events?.slice(-3).map(event => event.stage)).toEqual(['in_transit', 'accepted', 'registered']);
   });
 
+  it("reads a summary that restates the driver's collection at the collection's stage, not on the way", () => {
+    const payload = fixture();
+    payload.history.data.splice(0, 4);
+    payload.detail.data.trackingStatusCurrent = "We have your parcel and it's on its way to our depot at 20:22 on Mon 5 January 2026";
+    const result = project(payload);
+    expect(result.events?.[0]).toMatchObject({ stage: 'accepted', stage_source: 'carrier_map' });
+    expect(result).toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map' });
+    // The same words after a Pickup shop drop-off are the collection from the shop, on the way, in the summary too.
+    payload.history.data.splice(1, 0, { eventDate: '2026-01-05 16:54:00', eventLocation: 'DPD', eventText: 'Your parcel has been dropped off at a DPD Pickup Shop' });
+    expect(project(payload)).toMatchObject({ current_stage: 'in_transit' });
+    // A summary with no scan of its words keeps their own reading.
+    payload.history.data.splice(0, 2);
+    expect(project(payload)).toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it('reads a handed-in label on its way "back to the sender" before any depot as on its way, and a return after one as a return', () => {
     const BACK = "We have your parcel and it's on its way back to the sender";
     const payload = fixture();

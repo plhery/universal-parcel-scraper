@@ -224,8 +224,12 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
   // A parcel handed in by its sender names none: null drops the account an earlier check named.
   handedIn = events.some(event => HANDED_IN.has(dpdUkWording(event.description!)));
   const summary = publicDescription(detail.trackingStatusCurrent);
-  const summaryClassification = outbound && dpdUkWording(withoutDriverName(summary)) === BACK_TO_SENDER
-    ? { stage: 'in_transit' as Stage, source: 'carrier_map' } : classifyDpdUkWording(summary);
+  const summaryWording = dpdUkWording(withoutDriverName(summary));
+  // The summary restates the newest scan with its time: it takes that scan's stage, which the history
+  // around it settles, as the driver's collection that the summary's words alone read as on the way.
+  const summaryClassification = latest.stage && summaryWording === dpdUkWording(latest.description!)
+    ? { stage: latest.stage as Stage, source: latest.stage_source ?? 'carrier_map' }
+    : outbound && summaryWording === BACK_TO_SENDER ? { stage: 'in_transit' as Stage, source: 'carrier_map' } : classifyDpdUkWording(summary);
   const current = summary ? summaryClassification : classifyDpdUkWording(latest.description!);
   return { status: current.source !== 'none' ? languageStageStatus(current.stage) : 'unknown',
     ...(current.source !== 'none' ? { current_stage: current.stage, current_stage_source: current.source } : {}),
