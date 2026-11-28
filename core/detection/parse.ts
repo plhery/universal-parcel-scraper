@@ -121,7 +121,8 @@ function trackingMatch(
 
 // "1234567899 or 9987654321" holds two numbers.
 const ALTERNATIVE = new RegExp(`^(?:${ALTERNATIVE_WORDS})$`, 'i');
-// A word naming the code after it, alone or after another word ("Pickup code").
+// A word naming the code after it, alone or after another word ("Pickup code",
+// "Tracking-Code").
 // German and Dutch join theirs into one word: Abholcode, Sendungsnummer. French,
 // Spanish, Italian and Portuguese name what the number tracks after a preposition
 // ("N° de suivi", "número de seguimiento", "numero di tracciamento"), Polish
@@ -130,7 +131,7 @@ const ALTERNATIVE = new RegExp(`^(?:${ALTERNATIVE_WORDS})$`, 'i');
 // abbreviated "No." can follow the label ("AWB No."). "N°", "Waybill" and
 // "Tracking" can touch their digits; no carrier's number starts with those words.
 const TRACKED = 'suivi|seguimiento|rastreo|tracciamento|rastreio|rastreamento|tracking|waybill|awb|guía|guia';
-const LABEL = new RegExp('^(?:\\p{L}+\\s+)?(?:(?:\\p{L}*(?:code|nummer)|number|numer|numero|número|numéro|nr|n\\.?[°º]|kod|codice|codigo|código)'
+const LABEL = new RegExp('^(?:\\p{L}+(?:\\s+|-))?(?:(?:\\p{L}*(?:code|nummer)|number|numer|numero|número|numéro|nr|n\\.?[°º]|kod|codice|codigo|código)'
   + `(?:\\s+(?:(?:de|du|del|di|do|da)\\s+(?:${TRACKED}|colis|envío|envio|spedizione)|przesyłki|paczki))?|${TRACKED})`
   + '(?:\\s+(?:no|nr)\\.)?(?:[.:#\\s]+|(?<=[°º]|waybill|tracking))(?=\\d)', 'iu');
 const GLUED_TRACKING_WORD = new RegExp(`^(?:${TRACKED})[.:#_-]*(?=\\p{L})`, 'iu');

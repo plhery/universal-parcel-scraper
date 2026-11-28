@@ -85,6 +85,9 @@ export function recognizedNumberInText(raw: string): string | undefined {
 // The second word of a label. "No" and "ID" also start numbers, so they belong
 // to the label only when they stand apart from what follows.
 const LABEL_SUFFIX = String.raw`(?:numbers?(?!\p{L})|no\.|(?:no|id)(?![\p{L}0-9.]))`;
+// A tracking label can also name its number a code: "Tracking code:", "Tracking-Code:". A parcel's
+// code can be a locker's pickup code, so "code" names the number only after "tracking".
+const TRACKING_CODE = String.raw`(?:\s*|-)codes?(?!\p{L})`;
 // Other languages name the parcel or its tracking, with a word for its number
 // before or after: "numéro de suivi", "Sendung Nr.", "número de envío", "numer
 // przesyłki", "numéro d'expédition", or join the two: "Sendungsnummer", "zendingnummer".
@@ -109,7 +112,7 @@ const RUSSIAN_LABEL = String.raw`(?<!\p{L})(?:трек(?:инг)?[-\s]?(?:ном
 const CHINESE_LABEL = String.raw`(?:(?:运|運|快递|快遞|物流|包裹)(?:单|單)(?:号|號|编号|編號)|(?:运|運)(?:单|單)`
   + String.raw`|(?:追踪|追蹤|跟踪|跟蹤)(?:单号|單號|号码|號碼|编号|編號|号|號|码|碼))(?:\s*(?:是|为|為))?`;
 const LABELLED_NUMBER = new RegExp(
-  String.raw`(?:track(?:ing)?(?:\s*${LABEL_SUFFIX}|(?!\p{L}))`
+  String.raw`(?:track(?:ing)?(?:\s*${LABEL_SUFFIX}|${TRACKING_CODE}|(?!\p{L}))`
   + String.raw`|(?:parcel|package|shipment|waybill|awb)(?:\s+(?:tracking(?!\p{L})|${LABEL_SUFFIX})|(?!\p{L}))`
   + String.raw`|(?<!service\s{1,3})(?:(?:${NUMBER_WORDS})\s*(?:(?:de|du|di|del|do|da)\s+|d')?)?(?:${PARCEL_WORDS})(?!\p{L})(?:\s*(?:${NUMBER_WORDS}))?`
   + String.raw`|${RUSSIAN_LABEL}|${CHINESE_LABEL}`

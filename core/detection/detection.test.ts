@@ -894,6 +894,18 @@ describe('the detection engine', () => {
     expect(parseTrackingInput('Tracking Number: : 12345678901')).toMatchObject({ trackingNumber: '12345678901', source: 'text', confidence: 'low' });
   });
 
+  it('reads the number a "Tracking code" label introduces, and no parcel\'s or locker\'s code', () => {
+    // Evri's public sample in a marketplace's label email, one label to a line with its value on the next.
+    const email = 'Item name:\nWool jumper\nPackage size:\nSmall\nTracking code:\nH00RVA0538924343\nShipment deadline:\n30/11/2026'
+      + '\nTransaction ID:\n12345678901\nDrop it off at an Evri ParcelShop.';
+    expect(parseTrackingInput(email)).toMatchObject({ trackingNumber: 'H00RVA0538924343', source: 'text', candidates: ['evri-uk', 'evri'] });
+    // Synthetic numbers.
+    for (const text of ['Your tracking code: 12345678901 ships today', 'Tracking-Code: 12345678901, bis bald', 'Track code 12345678901 today',
+      'Your Trackingcode is 12345678901.', 'Tracking codes:\n12345678901\nThanks']) expect(keywordNumberInText(text), text).toBe('12345678901');
+    for (const text of ['Parcel code: 123456 at the locker', 'Your locker code: 123456', 'Postcode: 12345 and more', 'Tracking code: pending, order 12345678',
+      'Tracking coder 12345678901', 'Tracking codes: 12345678901 or 9987654321']) expect(keywordNumberInText(text), text).toBeUndefined();
+  });
+
   it('keeps a label word attached to the number, and takes no word for a number', () => {
     expect(parseTrackingInput('Tracking NO123456789').trackingNumber).toBe('NO123456789');
     expect(parseTrackingInput('tracking notable1234').trackingNumber).toBe('notable1234');
@@ -907,6 +919,7 @@ describe('the detection engine', () => {
     ['Pickup code 123456', '123456'],
     ['Sendungsnummer 0034 0434 1234 5678', '0034 0434 1234 5678'],
     ['Tracking number: 0034 0434 1234 5678', '0034 0434 1234 5678'],
+    ['Tracking-Code: 0034 0434 1234 5678', '0034 0434 1234 5678'],
     ['Nr. 12345678', '12345678'],
     ['N° de suivi 12345678', '12345678'],
     ['N°12345678', '12345678'],
