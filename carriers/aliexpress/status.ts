@@ -166,6 +166,9 @@ export const CAINIAO_ACTION_STATUS = new Map<string, CarrierStatus>([
   // "Shipment cancelled" (group AE_GROUP_CANCELLED), under the order's "Abnormal status": the seller's pickup
   // order closed before any pickup, and the parcel will not come, as the shared rules read a cancellation.
   ['PICKUP_ORDER_CLOSED_NOTIFY', 'exception'],
+  // "Shipment cancelled" from the sorting centre (`SORTING_CENTER_ORDER_CANCEL_SUCCESS_CALLBACK`): its order for the
+  // parcel withdrawn before the parcel arrived, the order's only trace. A cancellation like the closed pickup order.
+  ['SORTING_CENTER_ORDER_CANCEL_SUCCESS_CALLBACK', 'exception'],
   ['EXCEPTION', 'exception'],
 ]);
 

@@ -1435,6 +1435,21 @@ describe('classifyWording', () => {
     expect(trackingLanguageStage('Обработка, Неизвестный атрибут')).toBeUndefined();
   });
 
+  it("reads Russian Post's labels as Ship24 relays them without the operation", () => {
+    for (const [wording, stage] of [
+      ['Сортировка', 'in_transit'], ['Покинуло место приёма', 'in_transit'], ['Покинуло сортировочный центр', 'in_transit'],
+      ['Прибыло в место вручения', 'ready_for_pickup'], ['Упрощенный предоплаченный', 'accepted'], ['Присвоен трек-номер', 'registered'],
+      ['Подготовлено к отправке из России', 'in_transit'], ['Прошло регистрацию в Китае', 'in_transit'],
+    ] as const) expect(trackingLanguageStage(wording), wording).toBe(stage);
+    for (const wording of ['Регистрация адресной почты', 'Неизвестный атрибут', 'Подготовлено к отправке']) {
+      expect(trackingLanguageStage(wording), wording).toBeUndefined();
+    }
+  });
+
+  it("reads China Post's hand-over to the carrier as Track123 relays it", () => {
+    expect(trackingLanguageStage('送交承运商')).toBe('in_transit');
+  });
+
   it('falls back without a rule id when nothing matches', () => {
     expect(classifyWording('Estado interno 99', 'pending')).toEqual({ stage: 'pending', source: 'none' });
     expect(wordingStage('Estado interno 99')).toBe('in_transit');

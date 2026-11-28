@@ -77,6 +77,13 @@ describe('GFS Express tracking', () => {
     expect(statusMap.stage(null, 'under customs clearance')).toBe('customs');
   });
 
+  it("reads the flight's rows before GFS's first scan abroad as transit, the airline's acceptance too", () => {
+    for (const wording of ["Shipment Accepted at Airline's Center", 'Estimated time of depart from original port',
+      'Estimated time of arrival at destination port', 'Departed from parcel origin port', 'Arrive at the port of destination']) {
+      expect(statusMap.stage(null, wording.toLowerCase()), wording).toBe('in_transit');
+    }
+  });
+
   it('asks the gateway with the signed query, and nothing for a number GFS does not take', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json(reply()));
     const now = () => 1795619339130;

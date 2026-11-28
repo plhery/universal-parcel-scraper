@@ -159,7 +159,25 @@ const RUSSIAN_POST_ATTRIBUTES: ReadonlyMap<string, Stage> = new Map<string, Stag
   ['прибыло в место вручения', 'ready_for_pickup'], ['передано почтальону', 'out_for_delivery'],
 ]);
 
+/**
+ * Russian Post's labels as Ship24 relays them, without the operation: a listed processing attribute alone, sorting
+ * (8.0) and the departure from the office that took the item in (8.1), the acceptance's simplified prepaid attribute
+ * (1.8) and the number's assignment (28), each as Russian Post's own map reads its code.
+ */
+const RUSSIAN_POST_LABELS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
+  ...RUSSIAN_POST_ATTRIBUTES, ['сортировка', 'in_transit'], ['покинуло место приема', 'in_transit'],
+  ['упрощенныи предоплаченныи', 'accepted'], ['присвоен трек номер', 'registered'],
+]);
+/**
+ * And its export's preparation (10) and the destination country's registration of the item (9), which name the
+ * country: "Подготовлено к отправке из России", "Прошло регистрацию в Китае".
+ */
+const RUSSIAN_POST_BORDER = /^(?:подготовлено к отправке из|прошло регистрацию в) [а-я]+(?: [а-я]+)?$/;
+
 function russianPostRelayStage(text: string): Stage | undefined {
+  const bare = RUSSIAN_POST_LABELS.get(text);
+  if (bare) return bare;
+  if (RUSSIAN_POST_BORDER.test(text)) return 'in_transit';
   const operation = RUSSIAN_POST_OPERATION.exec(text)?.[0];
   if (!operation) return undefined;
   const listed = RUSSIAN_POST_ATTRIBUTES.get(text.slice(operation.length).replace(/[.\s]+$/, ''));
@@ -761,6 +779,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // China Post's arrival at the office it names in brackets, a processing centre or the delivery office, abroad too,
   // as providers relay it with no carrier: in transit, as YunExpress's, PFC Express's and DHLink's maps read it.
   if (/^邮件到达(?:处理中心|投递点)? ?【[^【】]{1,80}】$/.test(text)) return 'in_transit';
+  // China Post handing the item to the carrier that flies it abroad, as Track123 relays it: "送交承运商".
+  if (/^送交承运商$/.test(text)) return 'in_transit';
   // JD Express's collection from the sender, as providers relay it with no carrier, its slogan and the start of
   // its phone note after it: accepted, as JD's map reads its own state 200001.
   if (/^京东快[递遞]已收取件(?:[，,].*)?$/.test(text)) return 'accepted';

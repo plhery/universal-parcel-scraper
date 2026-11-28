@@ -539,6 +539,15 @@
       "note": "The seller's pickup order closed before any pickup, in Cainiao's AE_GROUP_CANCELLED group, the order's only trace under its \"Abnormal status\": the shipment is cancelled and will not be delivered."
     },
     {
+      "code": "SORTING_CENTER_ORDER_CANCEL_SUCCESS_CALLBACK",
+      "wording": "Shipment cancelled",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-28",
+      "note": "The sorting centre's order for the parcel cancelled, the order's only trace: the shipment is cancelled, as with a closed pickup order."
+    },
+    {
       "code": "EXCEPTION",
       "stage": "exception",
       "confirmedBy": "prior-art",

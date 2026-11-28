@@ -833,8 +833,9 @@ describe('Cainiao projection', () => {
     expect(JSON.stringify(result)).not.toContain('trackingDescription');
   });
 
-  it('reads a pickup order the seller closed as a cancellation', () => {
+  it("reads a pickup order the seller closed, or the sorting centre's cancelled order, as a cancellation", () => {
     expect(journey(['PICKUP_ORDER_CLOSED_NOTIFY'])).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(journey(['SORTING_CENTER_ORDER_CANCEL_SUCCESS_CALLBACK'])).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
   it('reads an order the seller is still preparing, before any scan, as registered', () => {

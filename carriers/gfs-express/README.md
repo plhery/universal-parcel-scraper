@@ -26,6 +26,11 @@ GFS writes the import clearance in steps. "Customs Clearance Completed" and "Fin
 customs for GFS's warehouse. The map reads all four as transit, where the shared rules read the
 last two as customs steps. "Data Registed" is GFS's spelling.
 
+A parcel GFS sends by air itself has the flight's rows after its warehouse's: the airline's
+acceptance, the flight's estimates, its departure and its arrival. The map reads them all as
+transit, where the shared rules would read the airline's acceptance as a first acceptance. An
+estimate's clock is when GFS wrote it, not the time it estimates.
+
 ## Numbers
 
 No public page shows a GFS Express number. A parcel GFS's own tracker holds, and universal
