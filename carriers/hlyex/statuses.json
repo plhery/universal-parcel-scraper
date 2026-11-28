@@ -1,0 +1,21 @@
+{
+  "carrier": "hlyex",
+  "entries": [
+    {
+      "code": "揽收",
+      "wording": "货物已揽收,运单号(…)",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Collected by the branch, with the waybill number."
+    },
+    {
+      "code": "配载",
+      "wording": "货物已由[…]配载，准备送往[…]",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Loaded by the branch named onto a vehicle bound for the city named."
+    }
+  ]
+}

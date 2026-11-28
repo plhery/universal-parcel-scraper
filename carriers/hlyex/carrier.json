@@ -1,0 +1,61 @@
+{
+  "id": "hlyex",
+  "displayName": "Haolaiyun",
+  "aliases": [
+    "好来运",
+    "好来运供应链",
+    "广州市好来运供应链有限公司",
+    "HLY"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#C8161D"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "hlyex",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "searchUrl": "https://www.hlyex.com/logistics",
+    "canaryUrl": "https://www.hlyex.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

@@ -7764,5 +7764,11 @@
     "pattern": "^FX\\d{7}VAN$",
     "kind": "open",
     "reason": "FX, seven digits and VAN looks like Flying Parcel's own waybill series, but one public sample shows it. A rule waits for more samples; the adapter answers explicit selection."
+  },
+  {
+    "carrier": "hlyex",
+    "pattern": "^1\\d{11}$",
+    "kind": "by_design",
+    "reason": "Haolaiyun's waybills are twelve digits starting with 1, a shape other carriers' numbers share, so nothing in the number points to Haolaiyun. The adapter answers explicit selection."
   }
 ]
