@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, ANJIEXIN } from './adapter.js';
-import { LQFAST_DETAIL, LqfastTracker, lqfastLookupUrl, lqfastWording, normalizeLqfastNumber, parseLqfast } from './lqfast.js';
+import { LQFAST_DETAIL, LqfastTracker, lqfastLookupUrl, lqfastQuery, lqfastWording, normalizeLqfastNumber, parseLqfast } from './lqfast.js';
 import { anjiexinStage, statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
 
@@ -61,8 +61,23 @@ describe('ANJIEXIN Logistics on Lanqiao\'s waybill portal', () => {
     expect(events.every((event) => event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('finds the waybill by its cargo number too', () => {
+  it('finds the waybill by its cargo number too, asking for it with the hyphens it was written with', async () => {
     expect(parse(json('delivered'), CARGO).events).toHaveLength(6);
+    expect(lqfastQuery(` ${CARGO.toLowerCase()} `, normalizeLqfastNumber(CARGO, 'ANJIEXIN Logistics'))).toBe(CARGO);
+    expect(lqfastQuery('0525346210', '0525346210')).toBe('0525346210');
+    expect(lqfastQuery(`${NUMBER}-`, NUMBER)).toBe(NUMBER);
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(text('delivered')));
+    expect((await new LqfastTracker(ANJIEXIN, { fetcher }).fetch(CARGO, { budgetMs: 5000 })).current_stage).toBe('delivered');
+    expect(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get('unit')).toBe(CARGO);
+  });
+
+  it('reads digits past any waybill number as not found, which the portal answers with another waybill or nothing', async () => {
+    expect(() => parse(json('delivered'), '2147483648')).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    expect(() => parse(json('delivered'), '2147483647')).toThrow(expect.objectContaining({ kind: 'schema' }));
+    const lookup = (body: string, number: string) => new LqfastTracker(ANJIEXIN, { fetcher: vi.fn<typeof fetch>().mockResolvedValue(response(body)) })
+      .fetch(number, { budgetMs: 5000 });
+    await expect(lookup('', '99999999999')).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(lookup('', '2147483647')).rejects.toMatchObject({ kind: 'schema' });
   });
 
   it('keeps rows at one clock in the reply\'s order, reads a repeated row once, and leaves a clock after the read its wall clock alone', () => {

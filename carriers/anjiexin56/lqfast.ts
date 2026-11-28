@@ -31,6 +31,11 @@ const REDIRECTS = [301, 302, 303, 307, 308];
 const GONE = [404, 410];
 // Letters and digits with a digit: a waybill number (运单号) or a cargo number (货号).
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{5,30}$/;
+// A cargo number as the firm writes it, groups joined by hyphens: the portal finds it only so written.
+const WRITTEN = /^[A-Z0-9]+(?:-[A-Z0-9]+){1,4}$/;
+// The portal reads a waybill number as a 32-bit integer. A number of digits past this one, unless a
+// cargo number is so written, gets an empty reply, another of the firm's waybills or not found.
+const MAX_WAYBILL = 2_147_483_647;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}(?::\d{2})?)$/;
 // The portal's answer for a number the tenant holds no waybill under.
 const NOT_FOUND = /^未找到运单[!！]?$/;
@@ -69,6 +74,17 @@ export function normalizeLqfastNumber(raw: string, provider: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
   if (!NUMBER.test(number)) throw new InvalidInputError(provider, `${provider} numbers are five to thirty letters and digits`);
   return number;
+}
+
+/** What the portal is asked for: a cargo number with the hyphens it was written with, else the number. */
+export function lqfastQuery(raw: string, number: string): string {
+  const written = typeof raw === 'string' && raw.length <= 64 ? raw.trim().toUpperCase() : '';
+  return WRITTEN.test(written) && normalizeTrackingNumber(written) === number ? written : number;
+}
+
+/** Digits past any waybill number, which the portal holds nothing under but a cargo number so written. */
+function pastWaybills(query: string): boolean {
+  return /^\d+$/.test(query) && Number(query) > MAX_WAYBILL;
 }
 
 /** The detail lookup for one number, with the fields the waybill page sends empty. */
@@ -188,6 +204,7 @@ export function parseLqfast(payload: unknown, raw: string, tenant: LqfastTenant,
   if (records.length !== 1 || !isRecord(records[0])) throw new SchemaError(provider, `${provider} returned an invalid waybill`);
   const record = records[0];
   if (![numberField(record, 'unit', provider), numberField(record, 'billno', provider)].includes(number)) {
+    if (pastWaybills(number)) throw new NotFoundError(provider, `${provider} has no waybill under this number`);
     throw new SchemaError(provider, `${provider} did not answer for the parcel asked`);
   }
   // A tenant that names itself checks that the record is its own waybill, not another firm's on the platform.
@@ -214,10 +231,10 @@ export class LqfastTracker {
   constructor(private readonly tenant: LqfastTenant,
     private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
-  private async read(number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
+  private async read(number: string, query: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
     const { provider } = this.tenant;
     // The number and the company id alone, with no cookie, session or phone.
-    const { response, bytes } = await fetchBounded(lqfastLookupUrl(this.tenant.companyId, number), { method: 'GET', signal, headers: {
+    const { response, bytes } = await fetchBounded(lqfastLookupUrl(this.tenant.companyId, query), { method: 'GET', signal, headers: {
       Accept: 'application/json, text/javascript, */*; q=0.01', 'X-Requested-With': 'XMLHttpRequest',
       'User-Agent': userAgentOf(this.options.userAgent),
     } }, { provider, fetcher: this.options.fetcher, maxBytes: MAX_BYTES, timeoutMs: Math.max(1, Math.floor(timeoutMs)),
@@ -225,18 +242,21 @@ export class LqfastTracker {
     if (response.status === 429) throw new RateLimitedError(provider, retryAfterMs(response.headers.get('retry-after')));
     // An unknown number is HTTP 200 too; a redirect or a missing page is a moved route.
     if (response.status !== 200) throw new TransportError(provider, `${provider} tracking lookup is unavailable`, { status: response.status });
-    return parseLqfast(lqfastJson(decodeText(bytes), provider), number, this.tenant, Date.now());
+    const body = decodeText(bytes);
+    if (!body.trim() && pastWaybills(query)) throw new NotFoundError(provider, `${provider} has no waybill under this number`);
+    return parseLqfast(lqfastJson(body, provider), number, this.tenant, Date.now());
   }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     context.signal?.throwIfAborted();
     const number = normalizeLqfastNumber(raw, this.tenant.provider);
+    const query = lqfastQuery(raw, number);
     // A request that fails to reach the portal, or hangs, gets one more try:
     // the first gets half of the budget, so the retry fits in the rest.
     return runSteps({ carrier: this.tenant.carrier, budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => this.read(number, signal, firstAttemptMs(remainingMs)) },
-      networkRetryStep(({ signal, remainingMs }) => this.read(number, signal, remainingMs)),
+      { id: 'direct', run: ({ signal, remainingMs }) => this.read(number, query, signal, firstAttemptMs(remainingMs)) },
+      networkRetryStep(({ signal, remainingMs }) => this.read(number, query, signal, remainingMs)),
     ]);
   }
 

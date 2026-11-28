@@ -18,7 +18,11 @@ waybill portal at `wx.lqfast.com` its query page at `https://www.anjiexin56.com/
   under, which is not found. Another refusal is inconclusive: 解码失败 is the portal failing to read
   the company id. A redirect or a 404 is a moved route.
 - The record's waybill number (`unit`) or cargo number (`billno`) must be the number asked. The
-  portal finds a waybill by either.
+  portal finds a waybill by either, but a cargo number only as the firm writes it, with its hyphens,
+  so the adapter asks for a hyphenated number as written.
+- The portal reads a waybill number as a 32-bit integer. For digits past 2147483647 that match no
+  cargo number it answers empty, with another of the firm's waybills or not found; the adapter
+  reads all three as not found.
 - A tenant may also give its firm's name, which the record's carrier (`cygsname`) must then match,
   when the record names one.
 - The request, checks and rows are the platform's, in [`lqfast.ts`](lqfast.ts), with the tenant's
