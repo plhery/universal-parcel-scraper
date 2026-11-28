@@ -100,7 +100,7 @@ describe('Castle Parcels HTTP adapter', () => {
   it('declares no recognition and rejects numbers Castle Parcels does not print without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
     expect(carrier(fetcher).recognize).toBeUndefined();
-    for (const number of ['00000000', 'ZZ 00000000', 'Z 04719352', 'Z10Z 4719352', '047193526', 'ZZZ047193526', '00000000000000000011',
+    for (const number of ['00000000', 'ZZ 00000000', 'Z 04719352', 'Z10Z 4719352', '047193526', 'ZZZ0471935261', '00000000000000000011',
       'SAMPLETRACKING']) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input', provider: 'Castle Parcels' });
     }

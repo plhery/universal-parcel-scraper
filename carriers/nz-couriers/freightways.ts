@@ -25,11 +25,11 @@ import { nzCouriersStage } from './status.js';
 // A consignment of several parcels is a few kilobytes.
 export const FREIGHTWAYS_MAX_BYTES = 512 * 1024;
 // A customer printed label's consignment number, which the sender's own system
-// writes: letters, sometimes after a digit, then six to eight digits, not all
-// zeros (three or four letters and six or seven digits on the labels seen; a
-// digit leads Castle Parcels' sample label). A longer run, such as Purolator's
-// PIN of three letters and nine digits, is refused.
-const CONSIGNMENT = /^\d?[A-Z]{2,6}(?!0+$)\d{6,8}$/;
+// writes: letters, sometimes after a digit, then six to nine digits, not all
+// zeros (three or four letters and six or seven digits on the labels seen, and
+// three letters and nine digits on a parcel Post Haste delivered from abroad; a
+// digit leads Castle Parcels' sample label). A longer run is refused.
+const CONSIGNMENT = /^\d?[A-Z]{2,6}(?!0+$)\d{6,9}$/;
 // The sender's account number, which the reply puts before a customer printed
 // label's consignment number: digits, or letters and digits.
 const ACCOUNT = /^[A-Z0-9]+$/;

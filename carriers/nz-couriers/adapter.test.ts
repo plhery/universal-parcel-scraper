@@ -237,7 +237,7 @@ describe('New Zealand Couriers HTTP adapter', () => {
 
   it('rejects numbers the tracker does not read and pre-aborted lookups without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['00000000', '000000000', 'ZZ 0000000', 'ZZ12345', 'ZZZZ123', 'ZZZZ000000', 'ZZZZZZZ012345', 'ZZ012345678', 'ZZZ123456789', 'ZZ1234567890123',
+    for (const number of ['00000000', '000000000', 'ZZ 0000000', 'ZZ12345', 'ZZZZ123', 'ZZZZ000000', 'ZZZZZZZ012345', 'ZZ0123456789', 'ZZZ1234567890', 'ZZ1234567890123',
       'ZZ123456785ZZ', '1234567', '1234567890', '0000000 01234567', '00000000000000000011', '10000000000000000017', 'SAMPLETRACKING',
       `ZZ${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });

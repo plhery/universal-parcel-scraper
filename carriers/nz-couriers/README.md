@@ -57,9 +57,9 @@ Couriers use them under their own names.
 ## Limitations
 
 - A customer printed label is read only by a consignment number of letters, sometimes after a
-  digit, then six to eight digits; one of digits alone reads as a label. A longer run of digits
-  is refused, so a number of another carrier's layout, such as Purolator's three letters and
-  nine digits, is refused rather than asked and answered as unknown.
+  digit, then six to nine digits; one of digits alone reads as a label. A longer run of digits
+  is refused. Nine digits come from a parcel Post Haste delivered from abroad under three
+  letters and nine digits, the layout of Purolator's PIN, which the lookup answers as unknown.
 - The lookup does not find every customer printed label by its consignment number alone; the
   receiver site asks for one with the sender's account too. A tracking number does not carry
   the account, so such a label needs the link from the shipping email, an optional tracking-URL

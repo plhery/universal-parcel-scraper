@@ -77,6 +77,11 @@ describe('Post Haste HTTP adapter', () => {
       await expect(carrier(whole).track({ number }), number).rejects.toMatchObject({ kind: 'not_found' });
     }
     expect(whole.mock.calls.map(([url]) => String(url).slice(POST_HASTE_API.length))).toEqual(['?query=ZZZZ00012345', '?query=ZZZZZ01234567']);
+    // Three letters and nine digits are a consignment number only, asked whole.
+    const nine = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(reply(changed('delivered', (body) => { body.shortConsignmentId = '0000000 ZZZ123456789'; })));
+    await expect(carrier(nine).track({ number: 'ZZZ123456789' })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(nine.mock.calls.map(([url]) => String(url).slice(POST_HASTE_API.length))).toEqual(['?query=ZZZ123456789']);
   });
 
   it('keeps a delivered ticket without the signatory, the photo, the tag or the postcode', () => {
@@ -165,9 +170,9 @@ describe('Post Haste HTTP adapter', () => {
   it('rejects numbers Post Haste does not print and pre-aborted lookups without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
     // An all-zero label or ticket, a ticket too short once its zeros go that is too short for a consignment
-    // number, a code of one letter or with a digit, a nine-digit label, letters before nine digits (another
-    // carrier's layout, such as Purolator's PIN) and an SSCC that fails its check digit.
-    for (const number of ['00000000', 'ZZ 00000000', 'ZZZZ 00123', 'Z 01234567', 'E60 1234567', '123456789', 'ZZZ123456789',
+    // number, a code of one letter or with a digit, a nine-digit label, letters before ten digits and an SSCC
+    // that fails its check digit.
+    for (const number of ['00000000', 'ZZ 00000000', 'ZZZZ 00123', 'Z 01234567', 'E60 1234567', '123456789', 'ZZZ1234567890',
       '1234567', '0000000 01234567', '00000000000000000011', 'SAMPLETRACKING', `ZZ${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input', provider: 'Post Haste' });
     }
