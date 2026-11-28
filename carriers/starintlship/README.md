@@ -21,8 +21,9 @@ so no found reply has been seen to build on.
 
 ## Links
 
-The tracking page puts the number in its `tracknumbers` parameter and fills its search box from it,
-so such links are read. The page opens the tracker only on a click, so no portal link is given.
+The portal link is the address the carrier's tracking page writes for sharing a search,
+`waybill-tracking/?action=track&tracknumbers=…`, and such links are read. It opens the page with the
+number in its search box; a click opens the Hualei tracker above in a new window.
 
 ## Testing
 

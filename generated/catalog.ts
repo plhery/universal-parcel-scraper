@@ -66953,6 +66953,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "universal"
     },
     "canaryUrl": "https://starintlship.top/",
+    "trackingUrlTemplate": "https://starintlship.top/waybill-tracking/?action=track&tracknumbers={trackingNumber}",
     "trackingSearchUrl": "https://starintlship.top/waybill-tracking/",
     "helpUrl": "https://starintlship.top/contact/",
     "linkRules": [

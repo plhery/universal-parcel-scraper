@@ -21,6 +21,7 @@
   },
   "capabilities": [],
   "portal": {
+    "url": "https://starintlship.top/waybill-tracking/?action=track&tracknumbers={trackingNumber}",
     "searchUrl": "https://starintlship.top/waybill-tracking/",
     "helpUrl": "https://starintlship.top/contact/",
     "canaryUrl": "https://starintlship.top/",
