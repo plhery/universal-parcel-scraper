@@ -1,0 +1,65 @@
+{
+  "id": "flyingparcel",
+  "displayName": "Flying Parcel",
+  "aliases": [
+    "飞翔快递"
+  ],
+  "region": {
+    "countries": [
+      "CA",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#33B391"
+  },
+  "selectable": true,
+  "timezone": "America/Vancouver",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "flyingparcel",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "searchUrl": "https://flyingparcel.ca/#/queryOrder",
+    "canaryUrl": "https://flyingparcel.ca/",
+    "shows": [
+      "status",
+      "history",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "office_contact_details",
+      "staff_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "office_contact_details",
+      "staff_details"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

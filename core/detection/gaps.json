@@ -7758,5 +7758,11 @@
     "pattern": "^\\d{7}$",
     "kind": "by_design",
     "reason": "Xinyuda's waybills seen are seven bare digits, a counter many carriers' numbers share, so nothing in the number points to Xinyuda. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "flyingparcel",
+    "pattern": "^FX\\d{7}VAN$",
+    "kind": "open",
+    "reason": "FX, seven digits and VAN looks like Flying Parcel's own waybill series, but one public sample shows it. A rule waits for more samples; the adapter answers explicit selection."
   }
 ]

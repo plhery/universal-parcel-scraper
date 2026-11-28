@@ -1290,6 +1290,7 @@ import { statusMap as mengxiangtong } from '../../carriers/mengxiangtong/status.
 import { statusMap as huaxintai } from '../../carriers/huaxintai/status.js';
 import { statusMap as szhst56 } from '../../carriers/szhst56/status.js';
 import { statusMap as xydwl } from '../../carriers/xydwl/status.js';
+import { statusMap as flyingparcel } from '../../carriers/flyingparcel/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -1628,6 +1629,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   huaxintai,
   szhst56,
   xydwl,
+  flyingparcel,
 };
 
 /** The carrier the app files the universal providers' scans under. */

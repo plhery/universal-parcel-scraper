@@ -1,0 +1,131 @@
+{
+  "carrier": "flyingparcel",
+  "entries": [
+    {
+      "wording": "运单生成",
+      "stage": "registered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The waybill created: nothing handed over yet."
+    },
+    {
+      "wording": "已审核",
+      "stage": "registered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The order checked by Flying Parcel, before the parcel is collected."
+    },
+    {
+      "wording": "已揽收",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Collected from the sender."
+    },
+    {
+      "wording": "已入库",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Taken into the warehouse in Vancouver, where it waits for a flight."
+    },
+    {
+      "wording": "等待航班配置中",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Waiting at the warehouse for a flight to be assigned: it has not left."
+    },
+    {
+      "wording": "待出库",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "portal",
+      "note": "Waiting to leave the warehouse; the page's caption says traffic controls keep it there for now."
+    },
+    {
+      "wording": "已出库",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "portal",
+      "note": "Left the warehouse in Vancouver; the page's caption says it was sent off."
+    },
+    {
+      "wording": "已出库…",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Left the warehouse, with the flight number after it."
+    },
+    {
+      "wording": "已发货",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "portal",
+      "note": "Sent off from Vancouver, as the page's caption says."
+    },
+    {
+      "wording": "已登机",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Loaded on the flight to China."
+    },
+    {
+      "wording": "国际运输环节中",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "portal",
+      "note": "On the international leg."
+    },
+    {
+      "wording": "清关中",
+      "stage": "customs",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "In customs clearance in China."
+    },
+    {
+      "wording": "正在办理清关手续",
+      "stage": "customs",
+      "language": "zh",
+      "confirmedBy": "portal",
+      "note": "Customs formalities under way."
+    },
+    {
+      "wording": "海关查验中,请耐心等待",
+      "stage": "customs",
+      "language": "zh",
+      "confirmedBy": "portal",
+      "note": "Held for a customs inspection."
+    },
+    {
+      "wording": "清关完成,进入国内物流环节,请您耐心等待派送",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "portal",
+      "note": "Cleared customs and handed to the courier in China for delivery."
+    },
+    {
+      "wording": "异常件，有问题联系客服",
+      "stage": "exception",
+      "language": "zh",
+      "confirmedBy": "portal",
+      "note": "A problem parcel; the sender is told to contact customer service."
+    },
+    {
+      "wording": "交通管制",
+      "unmapped": true,
+      "language": "zh",
+      "confirmedBy": "portal",
+      "note": "A hold for traffic controls, sent on once they end: a delay notice, not a movement, so the row keeps the stage of the one before it."
+    },
+    {
+      "wording": "疫情物流管控",
+      "unmapped": true,
+      "language": "zh",
+      "confirmedBy": "portal",
+      "note": "A hold for epidemic transport controls, sent on once they end: a delay notice, not a movement, so the row keeps the stage of the one before it."
+    }
+  ]
+}
