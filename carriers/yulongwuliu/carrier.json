@@ -1,0 +1,83 @@
+{
+  "id": "yulongwuliu",
+  "displayName": "Yulong Logistics",
+  "aliases": [
+    "裕隆物流",
+    "岳阳裕隆物流有限公司",
+    "广东裕隆物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#096dd9"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "yulongwuliu",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://wx.lqfast.com/Pub/UnitListDetail?companyid=%2B8w8Ub%2FlhA6yLf1TWLD5DA%3D%3D&unit={trackingNumber}",
+    "searchUrl": "https://wx.lqfast.com/wx/waybillquery/#/?companyid=%2B8w8Ub%2FlhA6yLf1TWLD5DA%3D%3D",
+    "canaryUrl": "https://wx.lqfast.com/wx/waybillquery/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "order_contents",
+      "parcel_count",
+      "office_contact_details",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "order_contents",
+      "parcel_count",
+      "office_contact_details",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "wx.lqfast.com"
+      ],
+      "pathPattern": "^/Pub/UnitListDetail$",
+      "query": "^(?=(?:.*&)?companyid=[+ ]8w8Ub/lhA6yLf1TWLD5DA==(?:&|$))(?:.*&)?unit=([^&]+)(?=&|$)"
+    },
+    {
+      "domains": [
+        "wx.lqfast.com"
+      ],
+      "pathPattern": "^/wx/waybillquery/?$",
+      "fragment": "^/(?:waybillquery/orderDetail)?\\?(?=(?:.*&)?companyid=[+ ]8w8Ub/lhA6yLf1TWLD5DA==(?:&|$))(?:.*&)?(?:unit|seek)=([^&]+)(?=&|$)"
+    }
+  ],
+  "detection": []
+}

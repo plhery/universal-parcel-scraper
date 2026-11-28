@@ -7782,5 +7782,11 @@
     "pattern": "^\\d{11}$",
     "kind": "by_design",
     "reason": "Qinge Logistics' waybills seen are eleven bare digits, a shape many carriers' numbers share, so nothing in the number points to Qinge. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "yulongwuliu",
+    "pattern": "^\\d{7}$",
+    "kind": "by_design",
+    "reason": "Yulong's waybills seen are seven bare digits, a counter many carriers' numbers share, so nothing in the number points to Yulong. The adapter answers explicit selection."
   }
 ]
