@@ -1,0 +1,33 @@
+{
+  "carrier": "qingewuliu",
+  "entries": [
+    {
+      "wording": "【…】网点已接件",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The branch the brackets name took the freight in: the first row in the firm's hands."
+    },
+    {
+      "wording": "已到【…】分拨中心",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Reached the hub the brackets name, as the Longquanyi hub in Chengdu."
+    },
+    {
+      "wording": "已运往【…】的途中",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "On the way to the town the brackets name, which is where it goes, not where it is."
+    },
+    {
+      "wording": "已签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Signed for; the parser drops the signer the row names and the courtesy line after it."
+    }
+  ]
+}

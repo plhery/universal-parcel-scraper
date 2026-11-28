@@ -1,0 +1,58 @@
+{
+  "id": "qingewuliu",
+  "displayName": "Qinge Logistics",
+  "aliases": [
+    "秦歌物流",
+    "甘孜州秦歌物流",
+    "甘孜州秦歌物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#E05C14"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "qingewuliu",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "canaryUrl": "https://www.kuaidi100.com/all/qingewuliu.shtml",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "recipient_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "recipient_name"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "origin",
+      "destination",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

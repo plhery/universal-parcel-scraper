@@ -7776,5 +7776,11 @@
     "pattern": "^\\d{9}$",
     "kind": "by_design",
     "reason": "Juyuan's waybills on Lanqiao's portal are a nine-digit counter many carriers' numbers share, so nothing in the number points to Juyuan. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "qingewuliu",
+    "pattern": "^\\d{11}$",
+    "kind": "by_design",
+    "reason": "Qinge Logistics' waybills seen are eleven bare digits, a shape many carriers' numbers share, so nothing in the number points to Qinge. The adapter answers explicit selection."
   }
 ]
