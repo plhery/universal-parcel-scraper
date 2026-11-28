@@ -1,0 +1,59 @@
+{
+  "id": "tcxfx",
+  "displayName": "Zhengxin Xiaofeixia",
+  "aliases": [
+    "正鑫小飞侠",
+    "Zhengzhou Xiaofeixia"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#45a1d9"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "tcxfx",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "canaryUrl": "https://www.kuaidi100.com/all/tcxfx.shtml",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "signed_by"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "signed_by",
+      "sender_name",
+      "staff_details"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "recipient_name",
+      "recipient_address",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

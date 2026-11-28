@@ -21,6 +21,8 @@ const profiles = {
   sunspeedy: { width: 90, height: 30, format: 'png' },
   // MoreLink's letters read best kept to the picture's proportions.
   morelink56: { width: 131, height: 41, format: 'jpeg', keepAspect: true },
+  // Zhengxin Xiaofeixia's four digits, on a picture as small as PAD's.
+  tcxfx: { width: 60, height: 20, format: 'png', keepAspect: true },
   // MTCaptcha's photographic pictures run to tens of kilobytes. The text keeps to the middle, and the
   // model reads it best cut from the margins and stretched to its input.
   mtcaptcha: { width: 350, height: 100, format: 'gif', maxBytes: 200_000, crop: { left: 30, top: 10, width: 300, height: 80 }, fit: 'fill' },

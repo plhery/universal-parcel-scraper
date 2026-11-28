@@ -1,0 +1,44 @@
+{
+  "bizCode": "",
+  "cmd": "100201",
+  "code": "100000",
+  "data": [
+    {
+      "trackInfo": "运单由商家导入，操作人（示例商家，13800000000)",
+      "createTime": "2026-11-13 14:27:16",
+      "statusName": "下单",
+      "status": "1"
+    },
+    {
+      "trackInfo": "运单已批量审核，操作人（某某)",
+      "createTime": "2026-11-13 14:44:25",
+      "statusName": "取件",
+      "status": "2"
+    },
+    {
+      "trackInfo": "快件已从9东区-建业一出发，发往郑州分拣中心",
+      "createTime": "2026-11-14 17:59:43",
+      "statusName": "中转",
+      "status": "3"
+    },
+    {
+      "trackInfo": "快件从郑州分拣中心发往14棉纺",
+      "createTime": "2026-11-14 21:02:21",
+      "statusName": "中转",
+      "status": "3"
+    },
+    {
+      "trackInfo": "快件已开始派送，快递员（6中原-西元一 某某，13800000000)",
+      "createTime": "2026-11-15 07:59:50",
+      "statusName": "派件",
+      "status": "4"
+    },
+    {
+      "trackInfo": "快件已被签收，签收人（本人）",
+      "createTime": "2026-11-15 10:11:32",
+      "statusName": "签收",
+      "status": "5"
+    }
+  ],
+  "message": "success"
+}

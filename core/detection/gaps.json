@@ -7806,5 +7806,11 @@
     "pattern": "^IL\\d{13}$",
     "kind": "by_design",
     "reason": "IL and thirteen digits is the waybill series of Chengyang Express seen on its one public sample, a two-letter prefix and a counter that nothing documents as the firm's alone. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "tcxfx",
+    "pattern": "^\\d{12}$",
+    "kind": "by_design",
+    "reason": "Zhengxin Xiaofeixia's waybills seen are twelve bare digits from a counter, a length many carriers' numbers share, so nothing in the number points to the firm. The adapter answers explicit selection."
   }
 ]

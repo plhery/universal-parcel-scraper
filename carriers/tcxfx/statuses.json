@@ -1,0 +1,45 @@
+{
+  "carrier": "tcxfx",
+  "entries": [
+    {
+      "code": "1",
+      "wording": "下单",
+      "stage": "registered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The order: the merchant imported the waybill. Nothing is handed over yet."
+    },
+    {
+      "code": "2",
+      "wording": "取件",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The pickup, written as the review of the merchant's batch of waybills when the firm collects them."
+    },
+    {
+      "code": "3",
+      "wording": "中转",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "A move between a station and the Zhengzhou sorting centre; the sentence names the station the parcel left and the one it goes to."
+    },
+    {
+      "code": "4",
+      "wording": "派件",
+      "stage": "out_for_delivery",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The courier's round from the delivering station; the sentence names the station, the courier and the courier's phone."
+    },
+    {
+      "code": "5",
+      "wording": "签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The delivery; the sentence names who signed."
+    }
+  ]
+}
