@@ -1598,7 +1598,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       },
       {
-        "pattern": "^XR\\d{13}$",
+        "pattern": "^XR\\d{12}[0-9A-Z]$",
         "confidence": "low"
       },
       {

@@ -112,7 +112,7 @@
     },
     {
       "id": "chronopost-xr",
-      "pattern": "^XR\\d{13}$",
+      "pattern": "^XR\\d{12}[0-9A-Z]$",
       "confidence": "low"
     },
     {
