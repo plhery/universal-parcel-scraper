@@ -70,6 +70,18 @@ it("leaves Australia Post's record of a customer's enquiry unstaged, on purpose"
   expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Customer enquiry lodged' })).toMatchObject({ kind: 'intentional_gap' });
 });
 
+it("leaves the delivering carrier's record of the sender's goods issue unstaged, so the parcel keeps its stage", () => {
+  expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'Sender goods issue' })).toMatchObject({ kind: 'intentional_gap' });
+  const payload = JSON.parse(own('track.json'));
+  const before = parseHualeiTrack(payload, NUMBER, SXW, READ_AT);
+  const rows = payload[0].data[0].trackDetails;
+  rows.unshift({ ...rows[0], track_id: '2000099', track_content: 'Sender goods issue', track_date: '2026-11-12 23:00:00', track_createdate: '2026-11-13 05:00:00' });
+  const after = parseHualeiTrack(payload, NUMBER, SXW, READ_AT);
+  expect(after?.events?.[0]).toMatchObject({ description: 'Sender goods issue' });
+  expect(after?.events?.[0]?.stage).toBeUndefined();
+  expect(after?.current_stage).toBe(before?.current_stage);
+});
+
 it('reads the last-mile carrier\'s locker token as the parcel waiting for collection, not delivered', () => {
   expect(statusMapAnswer({ carrier: 'sxw-express', providerCode: null, description: 'DELIVERED_TO_LOCKER' }))
     .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
