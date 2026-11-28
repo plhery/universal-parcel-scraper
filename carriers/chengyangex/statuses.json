@@ -1,0 +1,82 @@
+{
+  "carrier": "chengyangex",
+  "entries": [
+    {
+      "wording": "预约/待付款",
+      "stage": "registered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Under 订单处理, from the member portal: the customer booked the parcel and has not paid. Nothing is handed over yet."
+    },
+    {
+      "wording": "已付款",
+      "unmapped": true,
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Under 订单处理, from the member portal: the customer paid for the shipment, minutes after booking and before the parcel reaches the warehouse. It moves nothing and keeps the stage before it."
+    },
+    {
+      "wording": "操作中心已签收",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Under 订单处理, from the Chicago operations centre: the warehouse took the parcel in."
+    },
+    {
+      "wording": "操作中心核重",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Under 订单处理, from the Chicago operations centre: the warehouse weighed the parcel, the same minute it took it in."
+    },
+    {
+      "wording": "操作中心已发货",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Under 订单处理, from the Chicago operations centre: the parcel left the warehouse."
+    },
+    {
+      "wording": "货物送机场，等待航班",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Under 在途: taken to the airport to wait for its flight."
+    },
+    {
+      "wording": "航班起飞, 飞往中国",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Under 在途: the flight to China left."
+    },
+    {
+      "wording": "航班落地，等待清关",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Under 在途: the flight landed in China; customs comes next."
+    },
+    {
+      "wording": "已到达国内转运点，清关中",
+      "stage": "customs",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Under 清关: at the firm's transfer point in China, in customs clearance."
+    },
+    {
+      "wording": "清关完成，已转至中国境内快递，等待包裹揽收",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Under 清关: customs released the parcel and it was passed to a courier in China, which has not collected it yet. The tracker names neither the courier nor its number."
+    },
+    {
+      "wording": "已完成",
+      "unmapped": true,
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Under 订单处理, from the member portal: the order is closed. On the public sample it comes eight months after the hand-off, in the same minute as other orders' closings, and says nothing of the delivery. It keeps the stage before it."
+    }
+  ]
+}

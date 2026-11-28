@@ -1,0 +1,11 @@
+{
+  "Result": false,
+  "Message": null,
+  "Count": 0,
+  "Data": null,
+  "ErrorCode": 119,
+  "ErrorCodeName": "System",
+  "ErrorMessage": "系统错误，请联系管理员",
+  "ErrorInfor": "未找到物流信息",
+  "ErrorParam": null
+}
