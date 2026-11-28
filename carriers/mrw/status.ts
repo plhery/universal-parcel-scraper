@@ -3,6 +3,11 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 
 const LABELS: Record<string, ClassifiedStatus> = {
   'PENDIENTE DE RECOGER': { status: 'pending', stage: 'registered' },
+  // Packlink's guide to MRW's statuses (https://www.packlink.com/ca-ES/blog/estados-envio-mrw/): registered but not yet handed over,
+  // held by customs, and waiting at the franchise nearest the address for the recipient to collect it.
+  'PENDIENTE DE RECOGER EN ORIGEN': { status: 'pending', stage: 'registered' },
+  'RETENIDO EN ADUANA': { status: 'in_transit', stage: 'customs' },
+  'PENDIENTE DE RECOGER EN FRANQUICIA DESTINO': { status: 'in_transit', stage: 'ready_for_pickup' },
   'ENVIO RECOGIDO EN ORIGEN': { status: 'in_transit', stage: 'accepted' },
   'EN TRANSITO': { status: 'in_transit', stage: 'in_transit' },
   // The delivering franchise expects the parcel, then receives it.

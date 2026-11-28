@@ -3410,7 +3410,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://services.brt.it/en/tracking",
     "trackingUrlTemplate": "https://vas.brt.it/vas/sped_det_new.htm?brtCode={trackingNumber}&lang=en",
     "trackingSearchUrl": "https://services.brt.it/en/tracking",
-    "helpUrl": "https://www.brt.it/it/servizio-clienti/contattaci/",
+    "helpUrl": "https://services.brt.it/it/assistenza",
     "linkRules": [
       {
         "domains": [

@@ -2,6 +2,7 @@
   "carrier": "correos-spain",
   "entries": [
     { "code": "A090000V", "wording": "Pre-registered", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-08-24", "note": "The sender registered the parcel online; Correos has not admitted it yet." },
+    { "code": "A090000V", "wording": "Prerregistrado", "language": "es", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Spanish wording of the pre-registration." },
     { "code": "X010000V", "language": "es", "stage": "registered", "confirmedBy": "prior-art", "firstSeen": "2026-09-10", "note": "" },
     { "code": "A010000V", "wording": "Accepted", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "Correos took the parcel in, after any pre-registration. Listed after a scan that moved the parcel, as an import's minutes after Correos sorted it, the adapter reads it in transit." },
     { "code": "A010AA0V", "wording": "Accepted", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-22", "note": "Worded like A010000V: Correos took the parcel in." },
@@ -50,6 +51,7 @@
     { "code": "ADV0000V", "wording": "Return received", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-09-26", "note": "First movement of a return shipment's own code, after the pre-registration." },
     { "code": "H01R390V", "wording": "Realizado intento de entrega", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-09-26", "note": "" },
     { "code": "H01R420V", "wording": "Delivery attempt. Absent.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-09-26", "note": "Recipient absent." },
+    { "code": "H01R420V", "wording": "Intento de entrega. Ausente", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Spanish wording of the absent-recipient attempt." },
     { "code": "H01R424V", "wording": "Delivery has been attempted", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-10-22", "note": "Recorded straight after the parcel went out for delivery." },
     { "code": "G01L020V", "wording": "A disposición del destinatario", "language": "es", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-10-06", "note": "Held at the office for the recipient to collect, between delivery-unit arrival and collection." },
     { "code": "L03D320R", "wording": "Finalizado plazo retirada", "language": "es", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-09-26", "note": "Pickup window closed; the parcel goes back to the sender. Reported as status 'exception', like other carriers' uncollected codes." },

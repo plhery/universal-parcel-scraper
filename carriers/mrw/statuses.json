@@ -2,6 +2,9 @@
   "carrier": "mrw",
   "entries": [
     { "wording": "Pendiente de recoger", "language": "es", "stage": "registered", "confirmedBy": "live" },
+    { "wording": "Pendiente de recoger en origen", "language": "es", "stage": "registered", "confirmedBy": "documentation", "firstSeen": "2026-11-29", "note": "Packlink's guide to MRW's statuses: https://www.packlink.com/ca-ES/blog/estados-envio-mrw/ (registered, not yet handed to MRW)." },
+    { "wording": "Retenido en aduana", "language": "es", "stage": "customs", "confirmedBy": "documentation", "firstSeen": "2026-11-29", "note": "Packlink's guide to MRW's statuses: https://www.packlink.com/ca-ES/blog/estados-envio-mrw/ (held by customs)." },
+    { "wording": "Pendiente de recoger en franquicia destino", "language": "es", "stage": "ready_for_pickup", "confirmedBy": "documentation", "firstSeen": "2026-11-29", "note": "Packlink's guide to MRW's statuses: https://www.packlink.com/ca-ES/blog/estados-envio-mrw/ (waiting at the office nearest the address for the recipient)." },
     { "wording": "Envío recogido en origen", "language": "es", "stage": "accepted", "confirmedBy": "live" },
     { "wording": "En tránsito", "language": "es", "stage": "in_transit", "confirmedBy": "live" },
     { "wording": "Envío en reparto", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live" },
