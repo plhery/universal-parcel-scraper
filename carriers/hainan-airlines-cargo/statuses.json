@@ -8,6 +8,14 @@
       "stage": "registered",
       "confirmedBy": "live",
       "note": "The air waybill was made out at the origin station; the airline does not have the cargo yet."
+    },
+    {
+      "code": "RCS(已接收货物)",
+      "wording": "RCS(已接收货物)",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "Cargo received from the shipper (RCS in IATA's Cargo-IMP status codes, 已接收货物 \"goods received\"): the airline has the goods at the origin station, before its flight."
     }
   ]
 }

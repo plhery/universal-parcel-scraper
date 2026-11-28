@@ -73,6 +73,15 @@ describe('Hainan Airlines Cargo tracking page', () => {
     expect(statusMap.stage('Departed', 'Departed')).toBeUndefined();
   });
 
+  it("stages the airline's receipt of the cargo from the shipper (RCS) as accepted", () => {
+    const found = page('found.html');
+    const received = '<tr><td>HAK(海口美兰)</td><td>2026-05-12 18:20</td><td>RCS(已接收货物)</td><td></td><td>6</td><td>118</td></tr>';
+    const result = parseHainanCargo(found.replace(' </table></div>', ` ${received}</table></div>`), NUMBER);
+    expect(result).toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map' });
+    expect(result.events![0]).toMatchObject({ provider_code: 'RCS(已接收货物)', stage: 'accepted', stage_source: 'carrier_map' });
+    expect(statusMap.stage('RCS(已接收货物)', 'RCS(已接收货物)')).toBe('accepted');
+  });
+
   it('tells an unknown air waybill, a refused code, another air waybill and a changed page apart', () => {
     expect(() => parseHainanCargo(page('not-found.html'), NUMBER)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseHainanCargo(page('refused.html'), NUMBER)).toThrow(expect.objectContaining({ kind: 'challenge' }));
