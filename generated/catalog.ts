@@ -32465,7 +32465,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "countries": [
       "SA",
-      "KW"
+      "KW",
+      "AE"
     ],
     "selectable": true,
     "timezone": "Asia/Riyadh",
@@ -32488,6 +32489,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^CGD\\d{11}$",
+        "confidence": "high"
+      },
+      {
+        "pattern": "^CGG\\d{11}$",
         "confidence": "high"
       }
     ]
@@ -83565,7 +83570,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "georgian-post": [],
   "geswl": [],
   "gf-logistikk": [],
-  "gfs-express": ["gfs-express-1"],
+  "gfs-express": ["gfs-express-1","gfs-express-2"],
   "ghana-post": [],
   "ghapex": [],
   "ghn": [],

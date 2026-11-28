@@ -1,8 +1,8 @@
 # GFS Express
 
-GFS Express delivers online orders and collects cash on delivery in the Gulf, Saudi Arabia and
-Kuwait among them, mostly for Chinese brands. Its tracker runs on the gateway of Fordeal's
-group.
+GFS Express delivers online orders and collects cash on delivery in the Gulf, Saudi Arabia, Kuwait
+and the United Arab Emirates among them, mostly for Chinese brands. Its tracker runs on the
+gateway of Fordeal's group.
 
 ## How it works
 
@@ -30,8 +30,10 @@ last two as customs steps. "Data Registed" is GFS's spelling.
 
 No public page shows a GFS Express number. A parcel GFS's own tracker holds, and universal
 providers file under GFS, has `CGD` and eleven digits. No other carrier in the catalog writes
-`CGD`, so `gfs-express-1` names GFS Express with high confidence. The corpus holds made-up
-numbers in that shape.
+`CGD`, so `gfs-express-1` names GFS Express with high confidence. A parcel bound for the United
+Arab Emirates has `CGG` and eleven digits, which GFS's tracker holds and universal providers file
+under GFS too, and `gfs-express-2` names GFS Express for it the same way. The corpus holds made-up
+numbers in both shapes.
 
 GFS delivers AliExpress orders under these waybills, and Cainiao's tracker follows them from
 China before GFS's first scan, with the export and flight legs GFS does not show. Detection lists

@@ -89562,6 +89562,14 @@
     ]
   },
   {
+    "input": "CGG90000000017",
+    "carrier": "gfs-express",
+    "confidence": "high",
+    "candidates": [
+      "gfs-express"
+    ]
+  },
+  {
     "input": "CGK002986959",
     "carrier": "unknown",
     "confidence": "low",

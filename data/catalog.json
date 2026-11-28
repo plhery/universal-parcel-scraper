@@ -32460,7 +32460,8 @@
     ],
     "countries": [
       "SA",
-      "KW"
+      "KW",
+      "AE"
     ],
     "selectable": true,
     "timezone": "Asia/Riyadh",
@@ -32483,6 +32484,10 @@
     "detectionRules": [
       {
         "pattern": "^CGD\\d{11}$",
+        "confidence": "high"
+      },
+      {
+        "pattern": "^CGG\\d{11}$",
         "confidence": "high"
       }
     ]
