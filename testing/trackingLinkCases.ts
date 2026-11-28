@@ -3167,6 +3167,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'mengxiangtong', number: '3923718',
     route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=shU7Eab0eKhHUXNJPh%2FoYg%3D%3D&unit=3923718$/,
     marker: /未找到运单|校验手机后四位|运单跟踪/ },
+  // The page reads the numbers in its address and heads each one's rows with it, an unknown one with none.
+  { carrier: 'flyingparcel', number: 'FX9999999VAN',
+    route: /^https:\/\/flyingparcel\.ca\/#\/queryOrder\?orderList=FX9999999VAN$/,
+    marker: /包裹物流跟踪[\s\S]*FX9999999VAN/ },
   // The same page under Juyuan's company id.
   { carrier: 'juyuanwuliu', number: '1999999999',
     route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=qZJ95M%2BX79Zm18r4Z8kW4g%3D%3D&unit=1999999999$/,

@@ -31,6 +31,8 @@ across China. Tracked through the service its site's 货件跟踪 page asks.
 ## Limitations
 
 - No delivery estimate, weight, service, sender or recipient.
+- No tracking link: the site answers 404 for any address but its home page, its tracking page's
+  included, so the catalog points to the home page to search from.
 
 ## Numbers
 

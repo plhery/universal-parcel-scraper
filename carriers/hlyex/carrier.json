@@ -31,7 +31,7 @@
     "location"
   ],
   "portal": {
-    "searchUrl": "https://www.hlyex.com/logistics",
+    "searchUrl": "https://www.hlyex.com/",
     "canaryUrl": "https://www.hlyex.com/",
     "shows": [
       "status",

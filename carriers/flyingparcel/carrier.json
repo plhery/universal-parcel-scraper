@@ -30,6 +30,7 @@
     "delivery_tracking_number"
   ],
   "portal": {
+    "url": "https://flyingparcel.ca/#/queryOrder?orderList={trackingNumber}",
     "searchUrl": "https://flyingparcel.ca/#/queryOrder",
     "canaryUrl": "https://flyingparcel.ca/",
     "shows": [
