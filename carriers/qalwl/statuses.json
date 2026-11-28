@@ -1,0 +1,61 @@
+{
+  "carrier": "qalwl",
+  "entries": [
+    {
+      "code": "接货",
+      "wording": "接货",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The firm picked the freight up: the first row, worded 【…】已接货."
+    },
+    {
+      "code": "外部中转",
+      "wording": "外部中转",
+      "stage": null,
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "An outside transfer, worded 【…】货物已转运 without saying where. Seen minutes after the pickup and before the freight entered the origin warehouse, so it keeps the stage before it."
+    },
+    {
+      "code": "已入库",
+      "wording": "已入库",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The freight entered the origin warehouse before its truck left."
+    },
+    {
+      "code": "已发车",
+      "wording": "已发车",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The truck left a branch for the next one, which the row names."
+    },
+    {
+      "code": "已卸车",
+      "wording": "已卸车",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The freight was unloaded at the branch the row names."
+    },
+    {
+      "code": "回单",
+      "wording": "回单",
+      "stage": null,
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The upload of the signed delivery receipt's picture (上传电子回单…), seconds before the signature row, so it keeps the stage before it."
+    },
+    {
+      "code": "已签收",
+      "wording": "已签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Signed for at the destination."
+    }
+  ]
+}

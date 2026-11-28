@@ -1,0 +1,66 @@
+{
+  "id": "qalwl",
+  "displayName": "Qi'anli Logistics",
+  "aliases": [
+    "启安力物流",
+    "苏州启安力物流",
+    "苏州启安力物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#DB0F31"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "qalwl",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://www.qalwl.com/info-7-c.html?order_num={trackingNumber}",
+    "searchUrl": "https://www.qalwl.com/info-7-c.html",
+    "canaryUrl": "https://www.qalwl.com/info-7-c.html",
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "origin",
+      "destination",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.qalwl.com",
+        "qalwl.com"
+      ],
+      "pathPattern": "^/info-7-c\\.html$",
+      "query": "(?:^|&)order_num=([^&]+)(?=&|$)"
+    }
+  ],
+  "detection": []
+}

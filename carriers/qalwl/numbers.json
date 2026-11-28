@@ -1,0 +1,24 @@
+{
+  "carrier": "qalwl",
+  "records": [
+    {
+      "number": "QAL260915000015",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cdn.kuaidi100.com/js/share/company.js",
+        "date": "2026-11-28",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "Kuaidi100's carrier list gives it as the test number for 启安力物流. The firm's query page answers it as freight picked up in Suzhou, unloaded at the Zhengzhou branch and signed for."
+    }
+  ]
+}

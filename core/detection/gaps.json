@@ -7788,5 +7788,11 @@
     "pattern": "^\\d{7}$",
     "kind": "by_design",
     "reason": "Yulong's waybills seen are seven bare digits, a counter many carriers' numbers share, so nothing in the number points to Yulong. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "qalwl",
+    "pattern": "^QAL\\d{12}$",
+    "kind": "by_design",
+    "reason": "Qi'anli's one public waybill is QAL and twelve digits, too little to establish its format, so detection does not offer it. The adapter answers explicit selection."
   }
 ]
