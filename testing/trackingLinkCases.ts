@@ -3179,6 +3179,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'yulongwuliu', number: '1117599999',
     route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=%2B8w8Ub%2FlhA6yLf1TWLD5DA%3D%3D&unit=1117599999$/,
     marker: /未找到运单|校验手机后四位|运单跟踪/ },
+  // The select page renders the waybill's table on the server, or a cell that it has none without the number.
+  { carrier: 'yiluyz', number: 'YLA9999ZZ',
+    route: /^https:\/\/www\.16zcn\.com\/select\/\?num=YLA9999ZZ$/,
+    marker: /没有该运单的信息|运单编号：\s*YLA9999ZZ/, forwarding: { notFound: /没有该运单的信息/ } },
   // The routes page renders the waybill's timeline on the server under its number, or the line that it has none.
   { carrier: 'zgtux', number: 'TX999000017',
     route: /^https:\/\/vip\.zgtux\.com\/routes\?no=TX999000017$/,

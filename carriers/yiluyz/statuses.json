@@ -1,0 +1,54 @@
+{
+  "carrier": "yiluyz",
+  "entries": [
+    {
+      "wording": "运单创建成功",
+      "stage": "registered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The sender opened the waybill online, before the firm has the parcel. The reader drops the courtesy note in brackets after it."
+    },
+    {
+      "wording": "包裹已揽收，等待扫描出库之后送往机场.为了配合海关清关，请客户在网站首页上传身份证正反面",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The firm took the parcel in at its US warehouse and will send it to the airport, asking for the recipient's ID card for the clearance in China."
+    },
+    {
+      "wording": "货物已从美国发往中国",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Sent from the US to China."
+    },
+    {
+      "wording": "到达落地口岸，等待转运至清关口岸",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Landed in China at a port other than the one that clears it, waiting to move on there."
+    },
+    {
+      "wording": "到达中国清关口岸，准备进入清关程序",
+      "stage": "customs",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "At the port that clears it, about to enter import clearance."
+    },
+    {
+      "wording": "清关中",
+      "stage": "customs",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Import clearance in China under way."
+    },
+    {
+      "wording": "清关完毕，交付给国内快递派送中(如果查不到物流就是海关查验中,请继续等待)",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Cleared and handed to the courier in China the heading names; the bracket says a courier waybill with no rows yet means customs are still inspecting the parcel."
+    }
+  ]
+}

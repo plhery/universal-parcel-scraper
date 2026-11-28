@@ -1,0 +1,77 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><link rel="shortcut icon" href="/favicon.ico?v=20200817" /><link rel="shortcut icon" href="/favicon.ico?v=20200817" /><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><title>
+	一路运转
+</title><meta name="viewport" content="width=1200,maximum-scale=1" />
+    <!-- 引入 Bootstrap -->
+    <link href="/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <script src="/js/jquery-1.4.1.min.js"></script>
+    <script src="/bootstrap/js/bootstrap.min.js"></script>
+    <link href="/style/lhtp.css" rel="stylesheet" />
+    <!-- HTML5 Shim 和 Respond.js 用于让 IE8 支持 HTML5元素和媒体查询 -->
+    <!-- 注意： 如果通过 file://  引入 Respond.js 文件，则该文件无法起效果 -->
+    <!--[if lt IE 9]>
+         <script src="/bootstrap/js/html5shiv.js"></script>
+         <script src="/bootstrap/js/respond.min.js"></script>
+      <![endif]-->
+    <link href="/style/styleBase.css?v=20200817" rel="stylesheet" type="text/css" /><link rel="stylesheet" href="/style/style.css?v=20200817" type="text/css" />
+    <script src="/js/shyjs.js?v=20200817" type="text/javascript"></script>
+    <script type="text/javascript" language="javascript">
+        $(document).ready(function () {
+            $("#btnSelect").click(function () {
+                if ($("#txtSelectX").val() == "") {
+                    alert("输入运单号追踪您的包裹！");
+                    return false;
+                } else {
+                    window.location.href = "/select/?num=" + $("#txtSelectX").val();
+                    return false;
+                }
+            });
+        });
+    </script>
+    <style>
+        #detail {
+            width: 660px;
+            margin: 10px auto;
+        }
+    </style>
+<meta name="Description" content="一路运转" /><meta name="keywords" content="一路运转" /></head>
+<body>
+    <form name="form1" method="post" action="./?num=YLA9261AN" id="form1">
+<div>
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="/wEPDwUKMTI3OTA5MDkxNmRkKIajOGuj21Dzz2MU6wWTIFMgLtcoL4c8Nd8u8JQwcDg=" />
+</div>
+
+<div>
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="81F8BD5F" />
+</div>
+        
+<div class="headerBg">
+    <div class="wrap header">
+        <div class="logo">
+            <a href="/index.aspx">
+                <img alt="Logo" src="/upload/637528723531782909_logoo.png"></a>
+        </div>
+        <div class="nav">
+            <a ID="124" href="/index.aspx">网站首页</a><a ID="294" href="/content/?294_0_0.html">最新公告</a><a ID="515" href="/content/?515_0_0.html">收费标准</a><a ID="517" href="/content/?517_0_0.html">转运教程</a><a ID="530" href="/IDCard/">身份证上传</a><a ID="526" href="/content/?526_0_0.html">关于我们</a>
+        </div>
+        <div class="headerLogin">
+            <a href="/logincontent/">登录</a>/<a href="/regcontent/">注册</a>
+        </div>
+    </div>
+</div>
+
+        <div style="width: 100%; float: left;">
+            <div class="wrap">
+                <div style="width: 100%; margin-top: 30px; margin-bottom: 30px; float: left;">
+                    <input type="submit" name="btnSelect" value="查询" id="btnSelect" style="cursor: pointer; background: #4A3C8B; padding: 0px 15px; border: 0px; font-family: 微软雅黑; font-size: 13px; height: 28px; margin-left: 20px; line-height: 28px; text-align: center; color: #FFF; float: right;" />
+                    <input name="txtSelectX" type="text" id="txtSelectX" style="width: 200px; float: right; height: 25px; line-height: 25px;">
+                </div>
+                <table class="yundanTable"><tr><th colspan="2">运单编号：YLA9261AN&nbsp;&nbsp;转运至：顺丰快递GO（SF5131880122887）</th></tr><tr><th>处理时间</th><th>运单状态</th></tr><tr><td style="width: 300px;">2026/4/29 21:44:50</td><td>运单创建成功（温馨提示：我司不会直接联系收件人，收件人可以拒绝就此包裹做出任何回复,有问题我们会直接联系寄件方）  </td></tr><tr><td style="width: 300px;">2026/5/1 13:22:45</td><td>包裹已揽收，等待扫描出库之后送往机场.为了配合海关清关，请客户在网站首页上传身份证正反面  </td></tr><tr><td style="width: 300px;">2026/5/1 13:52:45</td><td>货物已从美国发往中国  </td></tr><tr><td style="width: 300px;">2026/5/2 15:52:15</td><td>到达落地口岸，等待转运至清关口岸  </td></tr><tr><td style="width: 300px;">2026/5/8 6:33:52</td><td>到达中国清关口岸，准备进入清关程序  </td></tr><tr><td style="width: 300px;">2026/5/12 7:32:40</td><td>清关中  </td></tr><tr><td style="width: 300px;">2026/5/13 6:34:48</td><td>清关完毕，交付给国内快递派送中(如果查不到物流就是海关查验中,请继续等待)  </td></tr><tr><td colspan="2">&nbsp;转运至：顺丰快递GO（SF5131880122887）</td></tr><tr style="display:none;"><td colspan="2" style="color:#FFF;line-height: 0px;height: 0px;overflow: hidden;">阿里云接口异常</td></tr></table>
+            </div>
+        </div>
+    </form>
+</body>
+</html>

@@ -1,0 +1,77 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><link rel="shortcut icon" href="/favicon.ico?v=20200817" /><link rel="shortcut icon" href="/favicon.ico?v=20200817" /><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><title>
+	一路运转
+</title><meta name="viewport" content="width=1200,maximum-scale=1" />
+    <!-- 引入 Bootstrap -->
+    <link href="/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <script src="/js/jquery-1.4.1.min.js"></script>
+    <script src="/bootstrap/js/bootstrap.min.js"></script>
+    <link href="/style/lhtp.css" rel="stylesheet" />
+    <!-- HTML5 Shim 和 Respond.js 用于让 IE8 支持 HTML5元素和媒体查询 -->
+    <!-- 注意： 如果通过 file://  引入 Respond.js 文件，则该文件无法起效果 -->
+    <!--[if lt IE 9]>
+         <script src="/bootstrap/js/html5shiv.js"></script>
+         <script src="/bootstrap/js/respond.min.js"></script>
+      <![endif]-->
+    <link href="/style/styleBase.css?v=20200817" rel="stylesheet" type="text/css" /><link rel="stylesheet" href="/style/style.css?v=20200817" type="text/css" />
+    <script src="/js/shyjs.js?v=20200817" type="text/javascript"></script>
+    <script type="text/javascript" language="javascript">
+        $(document).ready(function () {
+            $("#btnSelect").click(function () {
+                if ($("#txtSelectX").val() == "") {
+                    alert("输入运单号追踪您的包裹！");
+                    return false;
+                } else {
+                    window.location.href = "/select/?num=" + $("#txtSelectX").val();
+                    return false;
+                }
+            });
+        });
+    </script>
+    <style>
+        #detail {
+            width: 660px;
+            margin: 10px auto;
+        }
+    </style>
+<meta name="Description" content="一路运转" /><meta name="keywords" content="一路运转" /></head>
+<body>
+    <form name="form1" method="post" action="./?num=YLA9999ZZ" id="form1">
+<div>
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="/wEPDwUKMTI3OTA5MDkxNmRkKIajOGuj21Dzz2MU6wWTIFMgLtcoL4c8Nd8u8JQwcDg=" />
+</div>
+
+<div>
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="81F8BD5F" />
+</div>
+        
+<div class="headerBg">
+    <div class="wrap header">
+        <div class="logo">
+            <a href="/index.aspx">
+                <img alt="Logo" src="/upload/637528723531782909_logoo.png"></a>
+        </div>
+        <div class="nav">
+            <a ID="124" href="/index.aspx">网站首页</a><a ID="294" href="/content/?294_0_0.html">最新公告</a><a ID="515" href="/content/?515_0_0.html">收费标准</a><a ID="517" href="/content/?517_0_0.html">转运教程</a><a ID="530" href="/IDCard/">身份证上传</a><a ID="526" href="/content/?526_0_0.html">关于我们</a>
+        </div>
+        <div class="headerLogin">
+            <a href="/logincontent/">登录</a>/<a href="/regcontent/">注册</a>
+        </div>
+    </div>
+</div>
+
+        <div style="width: 100%; float: left;">
+            <div class="wrap">
+                <div style="width: 100%; margin-top: 30px; margin-bottom: 30px; float: left;">
+                    <input type="submit" name="btnSelect" value="查询" id="btnSelect" style="cursor: pointer; background: #4A3C8B; padding: 0px 15px; border: 0px; font-family: 微软雅黑; font-size: 13px; height: 28px; margin-left: 20px; line-height: 28px; text-align: center; color: #FFF; float: right;" />
+                    <input name="txtSelectX" type="text" id="txtSelectX" style="width: 200px; float: right; height: 25px; line-height: 25px;">
+                </div>
+                <table class="yundanTable"><tr><td colspan="2" style="font-size:16px;text-align:center;height:80px;">没有该运单的信息！</td></tr></table>
+            </div>
+        </div>
+    </form>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "carrier": "yiluyz",
+  "records": [
+    {
+      "number": "YLA9261AN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cdn.kuaidi100.com/js/share/company.js",
+        "date": "2026-11-28",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "Kuaidi100's carrier list gives it as the test number for 一路运转. The firm's tracker answers it with a parcel sent from the US, cleared in China and handed to SF Express."
+    }
+  ]
+}

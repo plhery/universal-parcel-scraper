@@ -7794,5 +7794,11 @@
     "pattern": "^QAL\\d{12}$",
     "kind": "by_design",
     "reason": "Qi'anli's one public waybill is QAL and twelve digits, too little to establish its format, so detection does not offer it. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "yiluyz",
+    "pattern": "^YLA\\d{4}[A-Z]{2}$",
+    "kind": "open",
+    "reason": "YLA, four digits and two letters is the one public waybill, Kuaidi100's test number for Yilu Yunzhuan; one sample does not establish the firm's number family, so no rule claims it. The adapter answers explicit selection."
   }
 ]
