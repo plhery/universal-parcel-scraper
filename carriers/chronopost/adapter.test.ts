@@ -270,6 +270,7 @@ describe('Chronopost direct tracking', () => {
     ['S', 'Colis bloqué : colis endommagé ou emballage insuffisant', 'exception'],
     ['S', 'Colis non connecté', 'in_transit'],
     ['R', 'Colis en retour expéditeur', 'exception'],
+    ['FI', "Fin d'instance", 'exception'],
     ['RO', "Colis reconditionné pendant l'acheminement", 'in_transit'],
   ])('maps the observed %s scan when its wording agrees', (code, label, stage) => {
     expect(chronopostStage(code, label)).toEqual({ stage, source: 'carrier_map' });

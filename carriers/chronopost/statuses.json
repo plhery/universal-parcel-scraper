@@ -430,6 +430,15 @@
       "language": "fr"
     },
     {
+      "code": "FI",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-28",
+      "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The pickup point's holding time ran out with the parcel uncollected, after the recipient's notices: the parcel is no longer there to collect, and the return to the sender (R) follows.",
+      "wording": "Fin d'instance",
+      "language": "fr"
+    },
+    {
       "code": "AN",
       "stage": "exception",
       "confirmedBy": "live",
