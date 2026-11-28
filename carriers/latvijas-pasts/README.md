@@ -18,7 +18,10 @@ carries no token or session.
 The reply does not repeat the number: it answers for the one number the request names. A number
 without history comes back with the notice "No information received on the tracking of the postal
 item. Please, try again!", and only that notice is a missing item. A code the service rejects as
-"entered incorrectly" is invalid input. Another notice, an empty history, a block page, HTTP
+"entered incorrectly" is invalid input. "Postal item specified is not available" comes back for items
+the tracker does not show, which the destination post's tracker and the providers can still follow:
+it is the tracker's answer that it shows nothing under the number (`portal_not_found`), neither a
+missing item nor an outage. Another notice, an empty history, a block page, HTTP
 errors and malformed replies keep their own failure kinds. While the site is closed, every page,
 the service included, answers HTTP 403 with "Temporary closed for technical reason.": that is
 maintenance, not a challenge. Recognition uses the same lookup.

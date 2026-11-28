@@ -60,6 +60,13 @@ describe('Russian Post anonymous tracking', () => {
     expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '9.0', description: 'Passed registration in Example' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
+  it("reads customs extending its hold as customs, abroad too, whatever the operation's attribute", () => {
+    for (const code of ['24.0', '24.1', '24.1019']) {
+      expect(statusMapAnswer({ carrier: 'russian-post', providerCode: code, description: 'Retained by customs in Example' }), code).toEqual({ kind: 'mapped', stage: 'customs' });
+    }
+    expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '2.40', description: 'Retained by customs in Example' }).kind).not.toBe('mapped');
+  });
+
   it('drops the minute-rounded copy of a scan that writes UTC\'s wall clock under the local offset', () => {
     const body = fixture(); Object.assign(body[0]!.trackingItem, { globalStatus: 'IN_PROGRESS', trackingHistoryItemList: [
       row(33, 1, 'Released from Russia', '2026-03-10T12:01:13.000+03:00'), row(10, 0, 'Prepared for shipment from Russia', '2026-03-10T12:01:05.000+03:00'),

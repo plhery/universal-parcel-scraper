@@ -46,7 +46,8 @@ trace-and-track system of its own. Tracked through both.
 - DPEX China's scans stay `local_time`. Its UTC fields apply the offset of the station that
   entered the scan, not the scan's place, and many places name no country.
 - Both trackers write the same event numbers, which stage a scan. The documents prepared before
-  the collection are a registration.
+  the collection are a registration. ParcelsApp relays DPEX's scans in the same words without the
+  numbers, on parcels no rule names; the providers read each by the number it is written with.
 - DPEX China's note on a delivery names who signed, and is read as the signatory; its notes on
   other scans and its references are not kept. The GETOnline page's service type, masked
   signatory and destination town are not read, as the GETOnline parser it shares with SkyNet

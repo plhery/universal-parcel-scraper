@@ -22,6 +22,8 @@ const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(?:\.\d{1,6})?$/;
 // The notices the English tracker gives instead of a history.
 const NOT_FOUND = 'No information received on the tracking of the postal item. Please, try again!';
 const MALFORMED = 'Postal item number entered incorrectly. Please check it and enter it again.';
+// Given for an item the tracker does not show, which other posts' trackers and the providers can still follow.
+const UNAVAILABLE = 'Postal item specified is not available';
 // An office without an English name comes back as the company's own name, which places nothing.
 const NO_PLACE = /^(?:latvijas )?pasts$/i;
 // An office's postcode, which the Latvian names carry.
@@ -81,6 +83,7 @@ export function parseLatvijasPasts(payload: unknown, rawNumber: string): Carrier
     const notice = clean(payload.info, 300);
     if (notice === NOT_FOUND) throw new NotFoundError(PROVIDER);
     if (notice === MALFORMED) throw new InvalidInputError(PROVIDER, 'Latvijas Pasts does not accept this item code', { reason: 'wrong_number' });
+    if (notice === UNAVAILABLE) throw new IndeterminateError(PROVIDER, 'Latvijas Pasts does not show this item', { reason: 'portal_not_found' });
     throw new IndeterminateError(PROVIDER, 'Latvijas Pasts returned a notice instead of the item history');
   }
   const rows = payload.data;

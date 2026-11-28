@@ -199,6 +199,9 @@ describe('Latvijas Pasts tracking adapter', () => {
     expect(() => parseLatvijasPasts(JSON.parse(text('not-found')), ABSENT)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseLatvijasPasts({ status: 1, info: 'Postal item number entered incorrectly. Please check it and enter it again.' }, ABSENT))
       .toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+    // An item the tracker does not show is its answer about the number, not an outage, and not a missing item.
+    expect(() => parseLatvijasPasts({ status: 1, info: 'Postal item specified is not available' }, ABSENT))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
     for (const payload of [{ status: 1, info: 'Service temporarily unavailable' },
       // The Latvian wording is not pinned: the adapter asks for English.
       { status: 1, info: 'Par pasta sūtījuma izsekošanu informācija nav pieejama. Lūdzu, mēģini vēlāk vēlreiz!' },

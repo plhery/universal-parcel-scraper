@@ -28,10 +28,12 @@ const DELIVERY = new Set(['2.6', '2.25', '2.32']);
 
 /**
  * An operation of type 1 is the acceptance ("Прием"), whatever its attribute: single, batch, simplified
- * prepaid (1.8) or on a forwarder's order, by the lapaygroup/RussianPost operation list.
+ * prepaid (1.8) or on a forwarder's order, by the lapaygroup/RussianPost operation list. One of type 24,
+ * "Продление срока выпуска таможней", is customs holding the item longer, in Russia or abroad ("Retained
+ * by customs in China"), whatever its attribute.
  */
 const codeStage = (code: string): Stage | undefined =>
-  code.startsWith('3.') ? 'exception' : code.startsWith('1.') ? 'accepted' : CODES.get(code);
+  code.startsWith('3.') ? 'exception' : code.startsWith('1.') ? 'accepted' : code.startsWith('24.') ? 'customs' : CODES.get(code);
 
 /** A return operation starts the return leg; a later delivery completes that leg. */
 export function russianPostStage(code: string, wording: string, returnLeg = false): ClassifiedWording | null {

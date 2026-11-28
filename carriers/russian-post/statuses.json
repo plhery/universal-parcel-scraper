@@ -180,6 +180,15 @@
       "note": "Label the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php) gives this operation; the tracking page's English wording was not seen. Handed to customs."
     },
     {
+      "code": "24.0",
+      "wording": "Retained by customs in …",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-28",
+      "note": "Operation type 24, \"Продление срока выпуска таможней\" (customs extending the release) in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php), which lists attributes 1-5 and 1019-1099; the page writes it without an attribute for the origin country's customs. Every attribute reads as customs."
+    },
+    {
       "code": "14.1",
       "wording": "Выпущено таможней",
       "stage": "in_transit",

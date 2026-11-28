@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import statuses from './statuses.json' with { type: 'json' };
 
 /**
  * The event numbers DPEX's tracker tags each scan with. Only numbers seen
@@ -23,6 +24,23 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 /** The stage DPEX's event numbers give a scan. */
 export function dpexMappedStage(code: string): Stage | undefined {
   return CODES.get(code.trim());
+}
+
+// The wording each mapped event number is written with on DPEX's tracker.
+const WORDINGS: ReadonlyMap<string, Stage> = new Map((statuses.entries as readonly { code?: string; wording: string }[])
+  .flatMap((entry) => {
+    const stage = entry.code ? dpexMappedStage(entry.code) : undefined;
+    return stage ? [[normalizeStatusWording(entry.wording), stage] as const] : [];
+  }));
+
+/**
+ * A label an aggregator relays from DPEX's tracker without its event number ("Shipment Finalised",
+ * "Collection"), staged as the number it is written with. ParcelsApp files such rows under DPEX on a
+ * parcel no rule names, since DPEX's twelve-digit waybills share Japanese carriers' layout.
+ */
+export function dpexScan(label: string): { stage: Stage; wording: string } | undefined {
+  const stage = WORDINGS.get(normalizeStatusWording(label));
+  return stage && { stage, wording: label.trim() };
 }
 
 const GAPS: CarrierStatusMap['gaps'] = [];

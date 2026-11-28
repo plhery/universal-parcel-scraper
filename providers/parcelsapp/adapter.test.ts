@@ -223,6 +223,24 @@ describe('ParcelsApp YTO scans', () => {
     }
   });
 
+  it("reads DPEX's relayed scans as the event numbers they are written with, its booking as a registration", () => {
+    // Shape of ParcelsApp's copy of DPEX's tracker on a parcel no rule names, the last mile another carrier's.
+    const parsed = parseParcelsAppResponse({ carriers: ['DPEX', 'Example Courier'], states: [
+      { date: '2026-11-27T05:17:00Z', status: 'Picked up by courier', carrier: 1 },
+      { date: '2026-11-16T05:32:00Z', status: 'Sorted to Destination', location: 'Example Hub', carrier: 0 },
+      { date: '2026-11-14T01:42:00Z', status: 'Arrived Hub', location: 'Example Hub', carrier: 0 },
+      { date: '2026-11-13T22:14:00Z', status: 'Collection', location: 'Example Hub', carrier: 0 },
+      { date: '2026-11-11T01:16:00Z', status: 'Documentation Prepared', location: 'Example Hub', carrier: 0 },
+      { date: '2026-11-11T01:16:00Z', status: 'Shipment Finalised', location: 'Example Hub', carrier: 0 },
+    ] }, number, identity());
+    expect(parsed.events?.slice(2).map((event) => [event.description, event.stage])).toEqual([
+      ['Arrived Hub', 'in_transit'], ['Collection', 'accepted'], ['Documentation Prepared', 'registered'], ['Shipment Finalised', 'registered'],
+    ]);
+    // Another carrier's "Collection" is not DPEX's.
+    expect(parseParcelsAppResponse({ carriers: ['Example Parcel Co'], states: [{ date: '2026-11-13T22:14:00Z', status: 'Collection', carrier: 0 }] },
+      number, identity()).events?.[0]?.stage).not.toBe('accepted');
+  });
+
   it("reads Croatia Post's relayed labels by its own map and a post abroad on that office's clock", () => {
     // Shape of ParcelsApp's copy of Hrvatska pošta's tracker: its wall clocks under a UTC label.
     const parcel = (rows: string[][]) => parseParcelsAppResponse({ carriers: ['Croatia Post'],
