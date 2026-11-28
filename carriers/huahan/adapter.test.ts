@@ -501,6 +501,8 @@ describe('HuaHan status map', () => {
     for (const [code, description, stage] of [
       ['IA', 'Parcel departed from Facility.', 'in_transit'],
       [null, 'Parcel received by EXA01.', 'in_transit'],
+      ['IA', 'Parcel received by Transit Facility.', 'in_transit'],
+      ['IA', 'Parcel received by Destination Facility.', 'in_transit'],
       [null, 'Parcel received by local Facility.', 'in_transit'],
       [null, 'Parcel is out for delivery.', 'out_for_delivery'],
     ] as const) {

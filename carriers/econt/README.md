@@ -43,7 +43,8 @@ as the return receipt's are filed under `receipt` without a stage.
 
 The shipment's Bulgarian summary status sets the current stage when it settles one, and the
 newest scan does otherwise. A shipment "В офис" is ready for pickup when the reply names the
-office storing it, and that office's scan names the pickup point.
+office storing it, and that office's scan names the pickup point. When that scan is the newest
+move, it is read as the parcel becoming ready for pickup, so the stage has its clock.
 
 ## Limitations
 

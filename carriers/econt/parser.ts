@@ -139,6 +139,8 @@ export function parseEcont(payload: unknown, rawNumber: string): CarrierResult {
   const store = storage ? ordered.find(scan => !scan.receipt && scan.code === 'office' && scan.office === storage) : undefined;
   const stage: Stage | undefined = (summary ? econtSummaryStage(summary, Boolean(store)) : undefined)
     ?? (events.find(event => event.stage)?.stage as Stage | undefined);
+  // The storing office's arrival, when nothing moved the parcel after it, is when it became ready for pickup.
+  if (stage === 'ready_for_pickup' && store && events.find(event => event.stage) === store.event) store.event.stage = 'ready_for_pickup';
   const delivery = stage === 'delivered' ? ordered.find(scan => !scan.receipt && scan.code === 'client') : undefined;
   const pickupPoint = stage === 'ready_for_pickup' ? store?.event.location : undefined;
   const recipient = clean(track.receiverName, 120);

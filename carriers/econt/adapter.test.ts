@@ -85,11 +85,19 @@ describe('Econt HTTP adapter', () => {
     const ready = parseEcont(fixture('ready'), READY);
     expect(ready).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'At office',
       pickup_point: 'Obraztsovo - Primerna', last_update: '2026-07-09T03:10:00+03:00' });
+    // The storing office's arrival, the newest move, gives the stage its clock.
+    expect(ready.events![0]).toMatchObject({ provider_code: 'office', time: '2026-07-09T03:10:00+03:00', stage: 'ready_for_pickup' });
+    expect(ready.events!.slice(1).map(event => event.stage)).not.toContain('ready_for_pickup');
     const elsewhere = fixture('ready');
     track(elsewhere).storage = 'Друг офис';
     const moving = parseEcont(elsewhere, READY);
     expect(moving).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     expect(moving.pickup_point).toBeUndefined();
+    expect(moving.events![0]!.stage).toBe('in_transit');
+    // A later move out of the storing office leaves its arrival a transit scan.
+    const later = fixture('ready');
+    track(later).trace.unshift({ ...track(later).trace[1]!, time: '2026-07-09 05:00:00' });
+    expect(parseEcont(later, READY).events!.map(event => event.stage)).not.toContain('ready_for_pickup');
   });
 
   it('reads a printed label as registered, and a found shipment without scans as a summary', () => {

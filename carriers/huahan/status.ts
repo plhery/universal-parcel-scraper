@@ -111,6 +111,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // An American courier's scans after the hand-off at the destination: its departure from a facility, under IA, then
   // its local facility taking the parcel in and its round, relayed without a code.
   ['parcel departed from facility.', 'in_transit'],
+  ['parcel received by transit facility.', 'in_transit'],
+  ['parcel received by destination facility.', 'in_transit'],
   ['parcel received by local facility.', 'in_transit'],
   ['parcel is out for delivery.', 'out_for_delivery'],
 ]);
