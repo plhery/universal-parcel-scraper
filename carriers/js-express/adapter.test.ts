@@ -555,7 +555,7 @@ describe('JS Express tracking adapter', () => {
     expect(jsExpressMappedStage('Ihre Sendung ist zu Sample HUB zurückgekehrt.')).toBeUndefined();
   });
 
-  it("dates J&T Express Germany's rows by the offset they state, and other rows as before", () => {
+  it("dates J&T Express Germany's rows by the offset they state, on Berlin's clock, and other rows as before", () => {
     const stated = (date: string, address: string, status: string, timeZone: string, code = 'OIT') => ({ ...row(date, address, status), timeZone, code });
     const result = parseJsExpress(waybill([
       stated('2026-11-04 12:17:18', 'SMP001', 'Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Sample】 .', '-01:00', 'DSD'),
@@ -567,10 +567,12 @@ describe('JS Express tracking adapter', () => {
       stated('2026-10-30 16:59:57', 'Sample Center', 'Item has been collected', '+08:00', 'OPU'),
     ], { country: 'Germany' }), DELIVERED);
     expect(result.events?.map((event) => event.time ?? event.local_time)).toEqual([
-      '2026-11-04T12:17:18-01:00', '2026-11-04T05:58:24-01:00', '2026-11-04T05:53:00-01:00',
-      '2026-11-03T09:46:00', '2026-11-02T14:30:00', '2026-10-30T17:52:27-01:00', '2026-10-30T16:59:57',
+      '2026-11-04T14:17:18+01:00', '2026-11-04T07:58:24+01:00', '2026-11-04T07:53:00+01:00',
+      '2026-11-03T09:46:00', '2026-11-02T14:30:00', '2026-10-30T19:52:27+01:00', '2026-10-30T16:59:57',
     ]);
-    expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-11-04T12:17:18-01:00', last_update: '2026-11-04T12:17:18-01:00' });
+    // The instant the stated offset gives, which J&T Express Germany's own tracker gives too.
+    expect(Date.parse(result.events![0]!.time!)).toBe(Date.parse('2026-11-04T12:17:18-01:00'));
+    expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-11-04T14:17:18+01:00', last_update: '2026-11-04T14:17:18+01:00' });
     // iMile's rows open with a centre in 【】 too, in English: they keep their wall clock whatever offset they state.
     const imile = parseJsExpress(waybill([stated('2026-11-04 12:00:00', 'Sample DS', '【Sample DS】Arrived.', '-01:00')], { country: 'Germany' }), DELIVERED);
     expect(imile.events?.[0]).toMatchObject({ local_time: '2026-11-04T12:00:00' });

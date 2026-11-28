@@ -121,8 +121,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   is in transit. Its German rows, its round, delivery and record of the order's data among them, are
   dated at the offset they state. Neither the wall clock nor that offset is Germany's, but together
   they give the instant J&T Express Germany's own tracker gives each scan, to the second, and the
-  order's data then comes as JS Express's sorting centre takes the parcel in. Read on Berlin's clock,
-  they would come two hours early.
+  order's data then comes as JS Express's sorting centre takes the parcel in. That instant is shown on
+  Berlin's clock, its sites' own; read as Berlin's wall clock, they would come two hours early.
 - A universal provider's copy of its rows under JS Express's name, which answers when the tracker
   fails, takes the stage the map gives and its English, and a recorded gap stays `pending`.
 - Each row carries a code, kept as its `provider_code`. Most rows are `OIT` whatever happened, so a

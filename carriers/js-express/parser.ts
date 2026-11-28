@@ -12,7 +12,7 @@ import { isRecord } from '../../core/types.js';
 import { countryZones, hasSeveralClocks, mainZone } from '../../places/zones.js';
 import { cttExpressRelayZone } from '../ctt-express/clock.js';
 import { DHL_PAKET_ROW } from '../dhl/paket-rows.js';
-import { isJAndTGermanyCopy } from '../j-and-t-de/copies.js';
+import { isJAndTGermanyCopy, jAndTGermanyCopyTime } from '../j-and-t-de/copies.js';
 import { isMicroExpressCopy } from '../micro-express/copies.js';
 import { jsExpressChinaClock, jsExpressJapanClock } from './clock.js';
 import { imileReceiver } from '../imile/parser.js';
@@ -207,14 +207,12 @@ function destinationInstant(local: string, offset: string, country: string | nul
 }
 
 /**
- * The instant of J&T Express Germany's rows, their wall clock at the offset they state. Neither is Germany's
- * clock, but together they give the instant J&T Express Germany's own tracker gives the same scan, to the
- * second; read on Berlin's clock, its scans would come two hours early.
+ * The time of J&T Express Germany's rows: their wall clock at the offset they state gives the instant J&T Express
+ * Germany's own tracker gives the same scan, to the second, shown on Berlin's clock. Neither that wall clock nor
+ * that offset is Germany's; read as Berlin's wall clock, its scans would come two hours early.
  */
 function statedInstant(local: string, offset: string, description: string): string | undefined {
-  if (!OFFSET.test(offset) || !isJAndTGermanyCopy(description)) return undefined;
-  const instant = DateTime.fromISO(`${local}${offset}`, { setZone: true });
-  return instant.isValid ? instant.toISO({ suppressMilliseconds: true }) ?? undefined : undefined;
+  return OFFSET.test(offset) && isJAndTGermanyCopy(description) ? jAndTGermanyCopyTime(local, offset) : undefined;
 }
 
 /** An optional string a row can carry; anything else counts as none. */

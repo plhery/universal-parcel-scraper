@@ -2,8 +2,8 @@ import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detectio
 import { InvalidInputError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
-import { isJAndTGermanyCopy, J_AND_T_GERMANY_COPY_OFFSET } from '../j-and-t-de/copies.js';
+import { countryCode } from '../../core/time/index.js';
+import { isJAndTGermanyCopy, jAndTGermanyCopyTime } from '../j-and-t-de/copies.js';
 import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
 import { prdStage } from './status.js';
 
@@ -20,12 +20,12 @@ const MAX_EVENTS = 100;
 /**
  * A row J&T Express Germany wrote, which the tracker copies in German once the parcel is handed to it: its wall
  * clock is on the offset those copies keep, an hour behind UTC, not on the clock of the German place it names.
+ * Its instant is then shown on Berlin's clock.
  */
 function jAndTGermanyClock(event: CarrierEvent): CarrierEvent {
-  const instant = event.local_time && isJAndTGermanyCopy(event.description ?? '')
-    ? explicitOffsetTime(`${event.local_time}${J_AND_T_GERMANY_COPY_OFFSET}`) : null;
-  if (!instant) return event;
-  const dated: CarrierEvent = { time: instant.iso, ...event };
+  const time = event.local_time && isJAndTGermanyCopy(event.description ?? '') ? jAndTGermanyCopyTime(event.local_time) : undefined;
+  if (!time) return event;
+  const dated: CarrierEvent = { time, ...event };
   delete dated.local_time;
   return dated;
 }
