@@ -116959,6 +116959,17 @@
     ]
   },
   {
+    "input": "SH999999999980PE",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "aliexpress"
+    ],
+    "asked": [
+      "aliexpress"
+    ]
+  },
+  {
     "input": "SHA104946569",
     "carrier": "unknown",
     "confidence": "low",

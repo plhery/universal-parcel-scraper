@@ -341,6 +341,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^SH\\d{12}PE$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^R[NS]\\d{10}Y$",
         "confidence": "low"
       },
