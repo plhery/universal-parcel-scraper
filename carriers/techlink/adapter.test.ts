@@ -237,4 +237,15 @@ describe('Techlink status vocabulary', () => {
     expect(techlinkStage('Synthetic_Code', '【Example center】Parcel shipped to【EXA 01】.')).not.toMatchObject({ source: 'carrier_map' });
     expect(techlinkStage('Synthetic_Code', 'synthetic wording')).toBeNull();
   });
+
+  it('reads a no-contact failure\'s code by its sentence: the missed round, then the new round under the same code', () => {
+    expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'DlvFail_NoContact',
+      description: 'Attempted Delivery:Building Closed/Weekend/Holiday. The package is undeliverable and schedule to redelivery' }))
+      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'DlvFail_NoContact', description: 'Out for Delivery' }))
+      .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    // Another reason in the same sentence is still a missed round, by the shared wording rules.
+    expect(techlinkStage('DlvFail_NoContact', 'Attempted Delivery:Synthetic Reason. The package is undeliverable and schedule to redelivery'))
+      .toMatchObject({ stage: 'failed_attempt' });
+  });
 });
