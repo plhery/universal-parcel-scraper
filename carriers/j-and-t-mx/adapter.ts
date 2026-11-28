@@ -2,7 +2,8 @@ import { readerLanguage, type AdapterFactory, type TrackingContext, type Trackin
 import { ChallengeError, InputRequiredError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
+import { firstAttemptMs, isNetworkFailure } from '../../core/runner/networkRetry.js';
+import { paused } from '../../core/runner/pause.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { J_AND_T_MX_MAX_BYTES, J_AND_T_MX_REQUEST_ZONE, normalizeJAndTMxNumber, parseJAndTMx, PROVIDER } from './parser.js';
@@ -16,6 +17,11 @@ const REDIRECTS = [301, 302, 303, 307, 308];
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|_____tmd_____|AwsWafIntegration|awswaf\.com/i;
 // The lookup's own refusal in plain text, which it has sent with HTTP 200 in place of the reply: "Blocked by …".
 const BLOCKED = /^\s*Blocked by\b/i;
+// The refusal turns away a single request: the same waybill answers on the next lookup. One more
+// try follows a short pause, when the budget leaves room for it.
+const BLOCKED_PAUSE_MS = 1_000;
+const refusals = new WeakSet<ChallengeError>();
+const isRefusal = (error: unknown): error is ChallengeError => error instanceof ChallengeError && refusals.has(error);
 
 /**
  * The phone digits the lookup takes: the last four of the recipient's or
@@ -39,7 +45,11 @@ function json(body: string): unknown {
     if (CHALLENGE.test(body.slice(0, 64_000)) || /^\s*</.test(body)) {
       throw new ChallengeError(PROVIDER, 'J&T Express Mexico answered with a page instead of its lookup', { cause });
     }
-    if (BLOCKED.test(body)) throw new ChallengeError(PROVIDER, 'J&T Express Mexico blocked the lookup', { cause });
+    if (BLOCKED.test(body)) {
+      const refusal = new ChallengeError(PROVIDER, 'J&T Express Mexico blocked the lookup', { cause });
+      refusals.add(refusal);
+      throw refusal;
+    }
     throw new SchemaError(PROVIDER, 'J&T Express Mexico returned a reply that is not JSON', { cause });
   }
 }
@@ -64,12 +74,20 @@ export class JAndTMxTracker {
       if (response.status === 404 || response.status === 410) throw new TransportError(PROVIDER, 'J&T Express Mexico tracking lookup is unavailable');
       return parseJAndTMx(json(decodeText(bytes)), number);
     };
-    // A request that fails to reach the site, or hangs, gets one more try: the
-    // first gets half of the budget, so the retry fits in the rest.
+    // A request that fails to reach the site, hangs or meets the lookup's refusal gets one more
+    // try: the first gets half of the budget, so the retry fits in the rest.
     return runSteps({ carrier: 'j-and-t-mx', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
-      networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
+      { id: 'retry', recovers: (error) => isNetworkFailure(error) || isRefusal(error),
+        run: async ({ signal, remainingMs, previousError }) => {
+          if (isRefusal(previousError)) {
+            const started = Date.now();
+            if (remainingMs <= 2 * BLOCKED_PAUSE_MS || !await paused(BLOCKED_PAUSE_MS, signal)) throw previousError;
+            return read(signal, remainingMs - (Date.now() - started));
+          }
+          return read(signal, remainingMs);
+        } },
     ]);
   }
 }

@@ -11,7 +11,9 @@ digits of the recipient's or sender's phone the tracker asks for.
    `waybillNo`, `langType` and the phone digits in `phoneVerify`, and the page's `langType`,
    `timezone` and empty `token` headers. It needs no cookie, key or browser. The JSON reply
    lists the waybill's scans in `data.details`, newest first.
-2. `retry`: the same lookup once more after a request that does not reach the site or times out.
+2. `retry`: the same lookup once more after a request that does not reach the site or times out,
+   or a second after the lookup's plain-text refusal, which turns away a single request: the same
+   waybill answers on the next lookup.
 
 - The digits come from the optional `phoneDigits` input, which the catalog offers for this
   carrier. Without four digits the adapter asks for them (`input_required`) before any request,
@@ -22,7 +24,7 @@ digits of the recipient's or sender's phone the tracker asks for.
   found waybill without scans has no history. Codes 999001010 and 999001030 refuse the request's
   parameters and are schema failures. A 404 or a redirect is a moved route. A page in place
   of JSON is a challenge, and so is the lookup's plain-text "Blocked by …", which it has sent
-  with HTTP 200 now and then beside answered lookups.
+  with HTTP 200 now and then beside answered lookups, when the retry meets it too.
 - Any waybill the reply names must be the one asked.
 - The digits are a credential. They stay out of error messages and request diagnostics, and
   never reach a universal provider.

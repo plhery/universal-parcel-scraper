@@ -144,12 +144,44 @@ describe('J&T Express Mexico HTTP adapter', () => {
     const tracked = (response: () => Response) => carrier(site(response)).track({ number: DELIVERED, phoneDigits: DIGITS });
     await expect(tracked(() => new Response('<html><title>Just a moment...</title></html>', { headers: { 'Content-Type': 'text/html' } })))
       .rejects.toMatchObject({ kind: 'challenge' });
-    // Its own plain-text refusal, sent with HTTP 200, is a block too.
-    await expect(tracked(() => new Response('Blocked by synthetic policy', { headers: { 'Content-Type': 'text/plain' } })))
+    // Its own plain-text refusal, sent with HTTP 200, is a block too, once it comes back on the retry.
+    const refused = site(() => new Response('Blocked by synthetic policy', { headers: { 'Content-Type': 'text/plain' } }));
+    await expect(carrier(refused).track({ number: DELIVERED, phoneDigits: DIGITS }))
       .rejects.toMatchObject({ kind: 'challenge', message: expect.stringContaining('blocked the lookup') });
+    expect(refused).toHaveBeenCalledTimes(2);
     await expect(tracked(() => new Response('not json'))).rejects.toMatchObject({ kind: 'schema' });
     await expect(tracked(() => new Response('', { status: 404 }))).rejects.toMatchObject({ kind: 'transport' });
     await expect(tracked(() => new Response(null, { status: 302, headers: { Location: '/elsewhere' } }))).rejects.toMatchObject({ kind: 'transport' });
+  });
+
+  it('asks once more after a pause when the lookup refuses a single request, and only while the budget leaves room', async () => {
+    const blocked = () => new Response('Blocked by synthetic policy', { headers: { 'Content-Type': 'text/plain' } });
+    const answers = [blocked, () => reply(fixture('in-transit'))];
+    const fetcher = site(() => answers.shift()!());
+    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
+    const started = Date.now();
+    await expect(new JAndTMxTracker({ fetcher, recorder }).fetch({ number: DELIVERED, phoneDigits: DIGITS }))
+      .resolves.toMatchObject({ current_stage: 'in_transit' });
+    expect(Date.now() - started).toBeGreaterThanOrEqual(900);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'direct', outcome: 'challenge' }));
+    expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'retry', outcome: 'ok' }));
+
+    // Too little time left, or a lookup the caller ended, keeps the refusal without another request.
+    const short = site(blocked);
+    await expect(carrier(short).track({ number: DELIVERED, phoneDigits: DIGITS }, { budgetMs: 1500 }))
+      .rejects.toMatchObject({ kind: 'challenge' });
+    expect(short).toHaveBeenCalledOnce();
+    const controller = new AbortController();
+    const ended = site(() => { setTimeout(() => controller.abort(), 10); return blocked(); });
+    await expect(carrier(ended).track({ number: DELIVERED, phoneDigits: DIGITS }, { signal: controller.signal }))
+      .rejects.toBeDefined();
+    expect(ended).toHaveBeenCalledOnce();
+
+    // Any other challenge is not asked again.
+    const page = site(() => new Response('<html><title>Just a moment...</title></html>', { headers: { 'Content-Type': 'text/html' } }));
+    await expect(carrier(page).track({ number: DELIVERED, phoneDigits: DIGITS })).rejects.toMatchObject({ kind: 'challenge' });
+    expect(page).toHaveBeenCalledOnce();
   });
 
   it('keeps the phone digits in the diagnostics of a refused request', async () => {
