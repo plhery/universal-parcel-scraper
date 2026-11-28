@@ -34,6 +34,8 @@ suggests AliExpress for `HRBC` and ten digits, numbers universal providers file 
 one, YFH's did not know it and Ekart's knew neither. It suggests AliExpress for `SK0SCZD`, ten
 digits and N as well: Cainiao's tracker followed such a number from its warehouse in China. So does `RN` or `RS`, ten digits and `Y`: Cainiao's
 tracker followed such numbers to Israel and South Africa, and Israel Post did not know one yet.
+So is `SH`, twelve digits and `PE`: Cainiao's tracker followed such a number from its warehouse
+in China to Peru.
 Sixteen digits opening with `694788` are suggested too: Cainiao's tracker followed such numbers
 from its warehouse in China to Pakistan and the United States. So are Ecoscooting's 18-digit
 labels for Las Palmas, from `35`: Ecoscooting lists them without scans while Cainiao's tracker

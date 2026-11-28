@@ -188,6 +188,11 @@
       "confidence": "low"
     },
     {
+      "id": "aliexpress-sh-pe",
+      "pattern": "^SH\\d{12}PE$",
+      "confidence": "low"
+    },
+    {
       "id": "aliexpress-rn-rs-y",
       "pattern": "^R[NS]\\d{10}Y$",
       "confidence": "low"
