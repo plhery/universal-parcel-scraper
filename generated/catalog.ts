@@ -15345,11 +15345,14 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Karachi",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "postex",
+      "upstreamName": "PostEx"
     },
-    "canaryUrl": "https://callcourier.com.pk/tracking/",
-    "trackingUrlTemplate": "https://callcourier.com.pk/tracking/?tc={trackingNumber}",
-    "trackingSearchUrl": "https://callcourier.com.pk/tracking/",
+    "canaryUrl": "https://postex.pk/tracking",
+    "trackingUrlTemplate": "https://postex.pk/tracking?cn={trackingNumber}",
+    "trackingSearchUrl": "https://postex.pk/tracking",
+    "trackingSiteName": "PostEx",
+    "helpUrl": "https://postex.pk/contact-us",
     "linkRules": [
       {
         "domains": [
@@ -36626,7 +36629,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "hongshu-express",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -43550,7 +43552,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "ks2home",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [
       {
         "domains": [
@@ -44003,6 +44004,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.kwick-box.com/",
     "helpUrl": "https://www.kwick-box.com/en/contactUs/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "kylm360": {
+    "displayName": "Kuaiyun Lianmeng",
+    "color": "#1a5fb4",
+    "aliases": [
+      "快运联盟",
+      "KYLM"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kylm360",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.kylm360.com/",
+    "trackingUrlTemplate": "https://www.kylm360.com/track?keyword={trackingNumber}",
+    "trackingSearchUrl": "https://www.kylm360.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "kylm360.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "keyword"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "kyoungdong": {
@@ -78540,7 +78574,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "yadex",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -81853,6 +81886,7 @@ export const CARRIER_IDS = [
   "kurly-nextmile",
   "kuwait-post",
   "kwick-box",
+  "kylm360",
   "kyoungdong",
   "kyrgyz-express-post",
   "kyrgyz-post",
@@ -84184,6 +84218,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kurly-nextmile": [],
   "kuwait-post": [],
   "kwick-box": [],
+  "kylm360": [],
   "kyoungdong": [],
   "kyrgyz-express-post": [],
   "kyrgyz-post": ["kyrgyz-post-s10"],

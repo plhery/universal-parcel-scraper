@@ -699,6 +699,7 @@ import { adapter as kuehneNagel } from '../carriers/kuehne-nagel/adapter.js';
 import { adapter as kunExpress } from '../carriers/kun-express/adapter.js';
 import { adapter as kunyoung } from '../carriers/kunyoung/adapter.js';
 import { adapter as kuwaitPost } from '../carriers/kuwait-post/adapter.js';
+import { adapter as kylm360 } from '../carriers/kylm360/adapter.js';
 import { adapter as kyoungdong } from '../carriers/kyoungdong/adapter.js';
 import { adapter as kyrgyzPost } from '../carriers/kyrgyz-post/adapter.js';
 import { adapter as lPost } from '../carriers/l-post/adapter.js';
@@ -2074,6 +2075,7 @@ export const REGISTRY: RegistryDefinition = {
     "kun-express": kunExpress,
     "kunyoung": kunyoung,
     "kuwait-post": kuwaitPost,
+    "kylm360": kylm360,
     "kyoungdong": kyoungdong,
     "kyrgyz-post": kyrgyzPost,
     "l-post": lPost,
@@ -3043,7 +3045,7 @@ export const REGISTRY: RegistryDefinition = {
     "cadena-courier": "cadena-courier",
     "caifengwl": "caifengwl",
     "calidex-courier": "calidex-courier",
-    "callcourier": "universal",
+    "callcourier": "postex",
     "cambodia-post": "cambodia-post",
     "campos-cadilhe": "universal",
     "campost": "universal",
@@ -3926,6 +3928,7 @@ export const REGISTRY: RegistryDefinition = {
     "kurly-nextmile": "universal",
     "kuwait-post": "kuwait-post",
     "kwick-box": "universal",
+    "kylm360": "kylm360",
     "kyoungdong": "kyoungdong",
     "kyrgyz-express-post": "universal",
     "kyrgyz-post": "kyrgyz-post",
