@@ -40,6 +40,8 @@ const codes: Record<string, ClassifiedStatus> = {
   'FC/63': { status: 'in_transit', stage: 'in_transit' },
   'DO/01': { status: 'in_transit', stage: 'in_transit' },
   'RO/01': { status: 'in_transit', stage: 'in_transit' },
+  // In transit between units, worded "Objeto em trânsito", as after a change of route for content that cannot fly (FC/52).
+  'CAR/05': { status: 'in_transit', stage: 'in_transit' },
   'PAR/10': { status: 'in_transit', stage: 'in_transit' },
   // The sending post's office of exchange, before the flight to Brazil.
   'PAR/18': { status: 'in_transit', stage: 'in_transit' },

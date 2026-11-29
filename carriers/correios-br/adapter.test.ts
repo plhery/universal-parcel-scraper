@@ -111,6 +111,12 @@ describe('Correios parser', () => {
     // The recipient paid the import's taxes or fee: the item leaves customs for delivery.
     const paid = parseCorreios({ ...fixture, eventos: [scan('PAR', '31', 'Pagamento confirmado', clock('2026-01-09 10:00:00'))] }, NUMBER);
     expect(paid.events?.[0]).toMatchObject({ provider_code: 'PAR/31', stage: 'in_transit' });
+    // In transit between units under a code of its own, after a change of route for content that cannot fly.
+    const rerouted = parseCorreios({ ...fixture, eventos: [
+      scan('CAR', '05', 'Objeto em trânsito - por favor aguarde', clock('2026-01-11 17:00:00')),
+      scan('FC', '52', 'Objeto com conteúdo restrito ou tem limitação de transporte aéreo', clock('2026-01-10 15:30:00')),
+    ] }, NUMBER);
+    expect(rerouted.events?.map((event) => [event.provider_code, event.stage])).toEqual([['CAR/05', 'in_transit'], ['FC/52', 'in_transit']]);
   });
 
   it('requires one exact response identity and structurally complete bounded scans', () => {

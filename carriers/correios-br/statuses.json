@@ -7,6 +7,7 @@
     { "code": "OEC/01", "wording": "Objeto saiu para entrega ao destinatário", "language": "pt", "stage": "out_for_delivery", "confirmedBy": "live" },
     { "code": "DO/01", "wording": "Objeto em transferência - por favor aguarde", "language": "pt", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "RO/01", "wording": "Objeto em transferência - por favor aguarde", "language": "pt", "stage": "in_transit", "confirmedBy": "live" },
+    { "code": "CAR/05", "wording": "Objeto em trânsito - por favor aguarde", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "In transit between units, as the RO/01 and DO/01 transfers; seen after a change of route for content that cannot fly (FC/52)." },
     { "code": "PAR/10", "wording": "Saída do Centro Internacional", "language": "pt", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "PAR/18", "wording": "Objeto recebido na unidade de exportação no país de origem", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "note": "The sending post's office of exchange, before the flight to Brazil." },
     { "code": "PAR/16", "wording": "Objeto recebido pelos Correios do Brasil", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "note": "An item from abroad arriving in Brazil, after the sending post has accepted and dispatched it." },
