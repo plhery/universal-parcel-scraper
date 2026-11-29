@@ -31,7 +31,10 @@ names, phones, signatures and unlabelled weights are excluded.
 ## Limitations
 
 Anonymous queries expose a partial history; the website requires login for the full
-timeline. Empty replies are inconclusive. International shipments and Yunda freight
+timeline. Empty replies are inconclusive. A reply whose order and history maps are both
+empty is Yunda's answer that it shows nothing under the number, reported with the reason
+`portal_not_found`: an unknown number gets it, and so may a waybill not scanned yet, so
+recognition keeps it inconclusive too. International shipments and Yunda freight
 use separate flows. Other verification types and a second ambiguous image remain
 challenge failures. Backend refusals are not retried.
 

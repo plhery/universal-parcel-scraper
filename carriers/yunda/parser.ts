@@ -47,6 +47,11 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     throw new SchemaError(PROVIDER, 'Yunda returned a different or ambiguous shipment identity');
   }
   const history = histories[number];
+  // Both maps empty, after the slider passed: Yunda's own answer that it shows nothing under the number. An unknown
+  // number gets it, and so may a waybill not scanned yet or one whose history has expired, so it rules nothing out.
+  if (history === undefined && !Object.keys(orders).length && !Object.keys(histories).length) {
+    throw new IndeterminateError(PROVIDER, 'Yunda lists no domestic history under the number', { reason: 'portal_not_found' });
+  }
   if (history === undefined) throw new IndeterminateError(PROVIDER, 'Yunda returned no domestic history');
   if (!isRecord(history) || !Array.isArray(history.gn) || !Array.isArray(history.gj) || history.gn.length > 1000) throw new SchemaError(PROVIDER);
   if (!history.gn.length) throw new IndeterminateError(PROVIDER, 'Yunda returned no domestic scans');

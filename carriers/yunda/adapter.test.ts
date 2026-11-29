@@ -60,6 +60,9 @@ describe('Yunda domestic history', () => {
       { order: {}, logistic: { [NUMBER]: { gn: [], gj: [{ status: 'International' }] } } }]) {
       expect(() => parseYunda({ code: 200, data }, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     }
+    // Only both maps empty is Yunda's answer that it shows nothing under the number.
+    expect(() => parseYunda({ code: 200, data: { order: [], logistic: [] } }, NUMBER)).toThrow(expect.objectContaining({ reason: 'portal_not_found' }));
+    expect(() => parseYunda({ code: 200, data: { order: { [NUMBER]: {} }, logistic: {} } }, NUMBER)).toThrow(expect.not.objectContaining({ reason: 'portal_not_found' }));
     for (const code of [404, 500]) expect(() => parseYunda({ code, msg: 'Failure' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseYunda({ code: 401, msg: '校验失败' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'challenge' }));
     expect(() => parseYunda({ code: 400, msg: '验证码错误' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'challenge' }));
@@ -214,7 +217,7 @@ describe('Yunda anonymous retrieval', () => {
     const answers = transport();
     const empty = vi.fn<typeof fetch>().mockImplementation(async (url, init) => String(url).endsWith('/v2.record/search')
       ? new Response(JSON.stringify({ code: 200, data: { order: [], logistic: [] } })) : answers(url, init));
-    await expect(adapter({ ...environment, fetcher: empty }).recognize!(NUMBER, { budgetMs: 5000 })).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(adapter({ ...environment, fetcher: empty }).recognize!(NUMBER, { budgetMs: 5000 })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
     const unasked = vi.fn<typeof fetch>();
     await expect(adapter({ ...environment, fetcher: unasked }).recognize!('0000000001', { budgetMs: 5000 })).resolves.toEqual({ known: false });
     expect(unasked).not.toHaveBeenCalled();
