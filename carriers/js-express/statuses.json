@@ -22,6 +22,7 @@
     {"wording": "Arrive at international airport to abroad", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "arrived_origin_airport"},
     {"code": "OIT", "wording": "Start on-site transportation and shipment", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-10", "note": "At the airport of departure, after the arrival there and before the export release."},
     {"wording": "Released From Export Customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "export_customs_cleared"},
+    {"code": "OIT", "wording": "Manifest created", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "The flight's manifest, after the release from export customs and before the departure."},
     {"wording": "A-SCAN: SHIPMENT IN INTERNATIONAL TRANSIT", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "UPLIFTED FROM TRANSSHIPMENT HUB", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "DEPART ORIGIN AIRPORT", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
