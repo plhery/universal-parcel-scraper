@@ -8,6 +8,8 @@
     {"wording": "Présentation au service des Douanes", "stage": "customs", "language": "fr", "confirmedBy": "portal"},
     {"wording": "Attente de controle douane", "stage": "customs", "language": "fr", "confirmedBy": "portal"},
     {"wording": "Dédouanement effectué", "stage": "in_transit", "language": "fr", "confirmedBy": "portal", "note": "Customs cleared the item, which goes on."},
+    {"wording": "Expédier envoi à la douane (Srt)", "stage": "customs", "language": "fr", "confirmedBy": "live", "note": "The posts' \"Send item to customs\" at the office of exchange."},
+    {"wording": "Renvoyer envoi de la douane (Srt)", "stage": "in_transit", "language": "fr", "confirmedBy": "live", "note": "The posts' \"Return item from customs\": customs handed the item back to the post, minutes before its departure abroad."},
     {"wording": "Recevoir envoi au centre de tri (Ent)", "stage": "in_transit", "language": "fr", "confirmedBy": "portal"},
     {"wording": "Expédier envoi hors du centre de tri (Ent)", "stage": "in_transit", "language": "fr", "confirmedBy": "portal"},
     {"wording": "Expédier envoi à adresse nationale (Ent)", "stage": "in_transit", "language": "fr", "confirmedBy": "portal"},

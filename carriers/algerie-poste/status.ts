@@ -18,6 +18,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Attente de controle douane', 'customs'],
   // Released by customs, which sends the item on.
   ['Dédouanement effectué', 'in_transit'],
+  // The posts' events at the office of exchange in its French: the item sent to customs, then customs handing it back.
+  ['Expédier envoi à la douane (Srt)', 'customs'],
+  ['Renvoyer envoi de la douane (Srt)', 'in_transit'],
   ['Recevoir envoi au centre de tri (Ent)', 'in_transit'],
   ['Expédier envoi hors du centre de tri (Ent)', 'in_transit'],
   ['Expédier envoi à adresse nationale (Ent)', 'in_transit'],

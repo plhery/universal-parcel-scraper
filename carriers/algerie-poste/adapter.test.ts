@@ -88,6 +88,11 @@ describe('Algérie Poste tracking adapter', () => {
     expect(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get('icd')).toBe(OWN);
   });
 
+  it("reads the posts' customs events at the office of exchange: sent to customs, then handed back and on its way", () => {
+    expect(statusMap.stage(null, normalizeStatusWording('Expédier envoi à la douane (Srt)'))).toBe('customs');
+    expect(statusMap.stage(null, normalizeStatusWording('Renvoyer envoi de la douane (Srt)'))).toBe('in_transit');
+  });
+
   it('takes a newest row without wording, and new wording, without inventing a stage', () => {
     const unnamed = parseAlgeriePoste(withRows(row('2026-06-02 ', '', 'Centre de Tri Sample')), UNKNOWN);
     expect(unnamed).toEqual({ status: 'unknown', last_status_text: null, last_update: null, last_update_local: '2026-06-02',
