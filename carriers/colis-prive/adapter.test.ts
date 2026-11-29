@@ -147,6 +147,13 @@ describe('Colis Privé wording classifier', () => {
     }
   });
 
+  it('reads Colis Privé taking the parcel in as the acceptance, and its notice that it will as transit', () => {
+    const description = 'Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.';
+    expect(classifyStatus(description)).toEqual({ status: 'in_transit', stage: 'accepted' });
+    expect(statusMapAnswer({ carrier: 'colis-prive', description })).toEqual({ kind: 'mapped', stage: 'accepted' });
+    expect(classifyStatus('Votre colis va être pris en charge par Colis Privé')).toEqual({ status: 'in_transit', stage: 'in_transit' });
+  });
+
   it('reads the parcel sent on to another relay point after missed deliveries as transit', () => {
     const description = "Votre colis va être livré dans un autre relais. Vous serez informé de l'adresse et horaires par mail.";
     expect(classifyStatus(description)).toEqual({ status: 'in_transit', stage: 'in_transit' });
@@ -270,8 +277,8 @@ describe('Colis Privé HTML normalization', () => {
   it("gives the banner's stage as its map reads it, so the sync does not read the banner by the shared rules", () => {
     const status = 'Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.';
     const result = parseColisPriveTrackingHtml(trackingPage({ status, rows: [['29/08/2026', status]] }), PUBLIC_SYNTHETIC_CREDENTIAL);
-    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: status });
-    expect(result.events).toEqual([expect.objectContaining({ stage: 'in_transit' })]);
+    expect(result).toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map', last_status_text: status });
+    expect(result.events).toEqual([expect.objectContaining({ stage: 'accepted' })]);
   });
 
   it('maps delivered and relay-pickup statuses', () => {

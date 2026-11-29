@@ -84,6 +84,11 @@ export const REGISTERED_PHRASES = [
   'information transmise par l expediteur',
 ] as const;
 
+// Colis Privé taking the parcel in, its first scan of it. The notice that it will ("va être pris en charge") is not.
+export const ACCEPTED_PHRASES = [
+  'est pris en charge par colis prive',
+] as const;
+
 export const IN_TRANSIT_PHRASES = [
   'pris en charge',
   'en cours d acheminement',
@@ -109,6 +114,7 @@ export function classifyStatus(description: string): ClassifiedStatus {
   if (includesAny(value, READY_FOR_PICKUP_PHRASES)) return { status: 'out_for_delivery', stage: 'ready_for_pickup' };
   if (includesAny(value, OUT_FOR_DELIVERY_PHRASES)) return { status: 'out_for_delivery', stage: 'out_for_delivery' };
   if (includesAny(value, REGISTERED_PHRASES)) return { status: 'pending', stage: 'registered' };
+  if (includesAny(value, ACCEPTED_PHRASES)) return { status: 'in_transit', stage: 'accepted' };
   if (includesAny(value, IN_TRANSIT_PHRASES)) return { status: 'in_transit', stage: 'in_transit' };
   return { status: 'unknown' };
 }

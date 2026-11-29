@@ -59,6 +59,9 @@ recipient's postcode.
 - Wording only, no status codes. Exception and return phrases are checked before
   delivery ones, because "nous avons tenté de livrer" contains "livrer".
 - "subi un retard" maps to `failed_attempt`.
+- "est pris en charge par Colis Privé" is Colis Privé's first scan of the parcel, so it maps to
+  `accepted`. A shipping partner's rows before it, and the notice that Colis Privé will take the parcel,
+  stay in transit.
 - Rows announcing a confirmed appointment or a relay drop-off end with the
   planned day, which becomes the delivery estimate. It is dropped once the
   parcel is delivered, waiting, held or returned, or a later row passes it.
