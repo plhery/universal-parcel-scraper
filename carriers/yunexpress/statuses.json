@@ -357,6 +357,14 @@
       "note": "Relayed from the last-mile carrier after Delivered to local carrier: its first hub, not the parcel's origin in China."
     },
     {
+      "wording": "Departed Destination Hub",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-29",
+      "note": "Relayed from SwiftX in the United States: its hub sending the parcel on to the delivery warehouse, as SwiftX's own map reads it."
+    },
+    {
       "wording": "Shipment delivered to iMile RDC or Lastmile vendor",
       "stage": "in_transit",
       "language": "en",

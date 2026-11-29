@@ -44,6 +44,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Delivered to local carrier', { status: 'in_transit', stage: 'in_transit' }],
   // That carrier's first hub after the hand-over, in its words: its origin, not China's.
   ['Arrived at Origin Hub', { status: 'in_transit', stage: 'in_transit' }],
+  // SwiftX, the carrier that takes over in the United States, sending the parcel on from its hub to the delivery warehouse.
+  ['Departed Destination Hub', { status: 'in_transit', stage: 'in_transit' }],
   // The hand-over to iMile, in the words 4PX gives it too.
   ['Shipment delivered to iMile RDC or Lastmile vendor', { status: 'in_transit', stage: 'in_transit' }],
   // iMile's run that ended before it reached the parcel: no door was tried, so a delay, as WanbExpress relays it too.
