@@ -43,7 +43,7 @@ describe('Hongtai Logistics guest adapter', () => {
       ['2026-11-13T12:04:07+08:00', '收货开单', '货物已由【丁栾镇】揽收，信息已录入系统', '丁栾镇', 'accepted'],
     ]);
     expect(result.events!.every(event => event.time && !event.local_time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/电话|车牌|驾驶员|编号|胡景尧|高红彪|豫G|\d{7,}/);
+    expect(JSON.stringify(result)).not.toMatch(/电话|车牌|驾驶员|编号|测试签收一|测试司机三|豫A0000|\d{7,}/);
   });
 
   it('keeps a transfer\'s partner, its waybill and station without its phone', () => {
