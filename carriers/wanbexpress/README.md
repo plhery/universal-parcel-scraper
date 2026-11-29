@@ -1,6 +1,8 @@
 # WanbExpress
 
-Tracks WanbExpress's own parcel identifiers through `tracking.wanbexpress.com`. A parcel filed under
+Tracks WanbExpress's own parcel identifiers, `WNB`, two letters, ten digits and two letters (`YQ` on
+most), through `tracking.wanbexpress.com`. The tracker matches some of them as the parcel's reference id
+instead of its parcel id; matched whole, either binds. A parcel filed under
 WanbExpress, as from its tracking link, can also be looked up by the Cainiao Express number
 (`DOFR…HD` or `CNFR…HD`) WanbExpress relabels parcels to France with: its tracker finds the parcel
 under it from the first scan in China, before Cainiao Express receives it. Recognition asks only

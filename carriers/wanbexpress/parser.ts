@@ -20,7 +20,7 @@ export const API = `${ORIGIN}/TrackPoints/Track`;
 export const COURIER_API = `${ORIGIN}/Common/TrackLastMileCarrier`;
 export const MAX_BYTES = 1_000_000;
 
-const PARCEL_ID = /^WNB[A-Z]{2}\d{10}YQ$/;
+const PARCEL_ID = /^WNB[A-Z]{2}\d{10}[A-Z]{2}$/;
 /**
  * Cainiao Express's home-delivery numbers in France, the courier number WanbExpress relabels
  * a parcel with on its service there; its tracker finds the parcel under the whole number.
@@ -94,7 +94,8 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
   const courier = deliveryNumber(metadata, number);
   const jAndTAu = courier !== undefined && detectCarrierMatch(courier).carrier === 'j-and-t-au';
   // A courier number binds only as the parcel's own courier number, whole; a reference stays inconclusive.
-  const bound = PARCEL_ID.test(number) ? data.Match === 'ParcelId'
+  // The tracker matches some parcels' WNB identifier as their reference id: matched whole, it is still WanbExpress's.
+  const bound = PARCEL_ID.test(number) ? data.Match === 'ParcelId' || data.Match === 'ParcelReferenceId'
     : data.Match === 'ParcelTrackingNumber' && typeof metadata.TrackingNumber === 'string' && metadata.TrackingNumber.length <= 64
       && normalizeTrackingNumber(metadata.TrackingNumber) === number;
   if (!bound) throw new IndeterminateError(PROVIDER, 'WanbExpress matched a reference instead of the number asked');

@@ -85,6 +85,24 @@ describe('WanbExpress', () => {
     expect(() => parseWanb(reference, number)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('takes WNB identifiers with any two closing letters, bound whole as the parcel id or its reference id', () => {
+    const closing = 'WNBZZ0000000001AZ';
+    expect(normalizeWanbNumber(' wnbzz 0000000001 az ')).toBe(closing);
+    for (const input of ['WNBZZ000000001AZ', 'WNBZZ0000000001A', 'WNBZZ0000000001AZ1', 'WNB1Z0000000001AZ']) {
+      expect(() => normalizeWanbNumber(input)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+    }
+    const answer = (match: string, trackingNumber = closing) => {
+      const value = found(); Object.assign(value.Data, { TrackingNumber: trackingNumber, Match: match }); return value;
+    };
+    for (const match of ['ParcelId', 'ParcelReferenceId']) {
+      expect(parseWanb(answer(match), closing)).toMatchObject({ current_stage: 'delivered' });
+    }
+    expect(() => parseWanb(answer('ParcelReferenceId', 'WNBZZ0000000002AZ'), closing)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    for (const match of ['ReferenceId', 'ParcelTrackingNumber']) {
+      expect(() => parseWanb(answer(match), closing)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    }
+  });
+
   it('reads J&T Australia\'s copies back on the China clock J&T hands WanbExpress, and keeps its agents\' whole-minute rows and every other row\'s instant', () => {
     const rows = [
       { Time: '2031-04-13T02:57:00Z', TimeZone: 8, Source: 'Supplier', Content: 'Depart airport', Status: 'LinehaulDeparture', Location: 'CN HKG' },
@@ -120,7 +138,8 @@ describe('WanbExpress', () => {
     // Another courier number under that match, a reference, or the parcel id matched as a courier number stays inconclusive.
     const other = relabelled(); Object.assign(other.Data.Metadata, { TrackingNumber: 'DOFR9990000000002HD' });
     const reference = relabelled(); reference.Data.Match = 'ReferenceId';
-    for (const value of [other, reference]) expect(() => parseWanb(value, courier)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    const parcelReference = relabelled(); parcelReference.Data.Match = 'ParcelReferenceId';
+    for (const value of [other, reference, parcelReference]) expect(() => parseWanb(value, courier)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     const parcel = found(); parcel.Data.Match = 'ParcelTrackingNumber';
     expect(() => parseWanb(parcel, number)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     for (const input of ['DOFR999000000001HD', 'DEFR9990000000001HD', '1234567890']) {

@@ -169,6 +169,18 @@
         "confidence": "high"
       },
       "note": "ParcelPanel's WanB Express page offered it as a sample to try on 11 Oct 2026. It has SwiftX's number layout, the last-mile number WanB parcels get in the United States, so it is not WanB's own."
+    },
+    {
+      "number": "WNBZZ0000000001AZ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-11-29",
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a parcel WanbExpress's tracker answered with its own scans, matching the whole number as the parcel's reference id, which a universal provider also names WANB Express."
     }
   ]
 }

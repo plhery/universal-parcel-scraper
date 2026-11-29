@@ -76209,7 +76209,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^WNB[A-Z]{2}\\d{10}YQ$",
+        "pattern": "^WNB[A-Z]{2}\\d{10}[A-Z]{2}$",
         "confidence": "high"
       }
     ]
