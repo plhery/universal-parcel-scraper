@@ -1318,6 +1318,7 @@ import { statusMap as homecourier } from '../../carriers/homecourier/status.js';
 import { statusMap as boxinda } from '../../carriers/boxinda/status.js';
 import { statusMap as bgy } from '../../carriers/bgy/status.js';
 import { statusMap as shengtongscm } from '../../carriers/shengtongscm/status.js';
+import { statusMap as bovo } from '../../carriers/bovo/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -1684,6 +1685,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   boxinda,
   bgy,
   shengtongscm,
+  bovo,
 };
 
 /** The carrier the app files the universal providers' scans under. */

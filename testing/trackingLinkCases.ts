@@ -3445,4 +3445,5 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'citymail-pk': 'the tracker takes the number only in its field, whose script posts it with the session\'s token, and ignores one in its address, so the link opens the tracker alone',
   fynex: 'the tracking page shows the same empty panel for a number it does not know as for no number, so a synthetic number cannot show that the link forwards it',
   hubologistics: 'the enquiry page\'s script fails on the empty answer for an order the service does not hold and renders nothing, so a synthetic number cannot show that the link forwards it',
+  bovo: 'Bovo\'s ten-digit shipment numbers run densely, so a synthetic one can open a stranger\'s parcel; only a known shipment verifies the link',
 };

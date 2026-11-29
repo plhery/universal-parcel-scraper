@@ -14239,6 +14239,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "bovo": {
+    "displayName": "Bovo",
+    "color": "#009e81",
+    "aliases": [
+      "Bovo Kargo",
+      "BOVO Teknoloji"
+    ],
+    "countries": [
+      "TR"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Istanbul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bovo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://panel.bovo.com.tr/kargo-takip",
+    "trackingUrlTemplate": "https://panel.bovo.com.tr/kargo-takip?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://panel.bovo.com.tr/kargo-takip",
+    "linkRules": [
+      {
+        "domains": [
+          "panel.bovo.com.tr"
+        ],
+        "pathPattern": "^/kargo-takip/?$",
+        "params": [
+          "tracking_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "box-now": {
     "displayName": "BOX NOW",
     "color": "#44d62c",
@@ -81458,6 +81491,7 @@ export const CARRIER_IDS = [
   "borzo",
   "bosta",
   "botswana-post",
+  "bovo",
   "box-now",
   "boxc",
   "boxinda",
@@ -83808,6 +83842,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "borzo": [],
   "bosta": [],
   "botswana-post": [],
+  "bovo": [],
   "box-now": ["box-now-1"],
   "boxc": [],
   "boxinda": [],

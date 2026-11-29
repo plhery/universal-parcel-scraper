@@ -143,6 +143,7 @@ import { adapter as bookurier } from '../carriers/bookurier/adapter.js';
 import { adapter as boothsLogistics } from '../carriers/booths-logistics/adapter.js';
 import { adapter as borderExpress } from '../carriers/border-express/adapter.js';
 import { adapter as bosta } from '../carriers/bosta/adapter.js';
+import { adapter as bovo } from '../carriers/bovo/adapter.js';
 import { adapter as boxNow } from '../carriers/box-now/adapter.js';
 import { adapter as boxc } from '../carriers/boxc/adapter.js';
 import { adapter as boxinda } from '../carriers/boxinda/adapter.js';
@@ -1537,6 +1538,7 @@ export const REGISTRY: RegistryDefinition = {
     "booths-logistics": boothsLogistics,
     "border-express": borderExpress,
     "bosta": bosta,
+    "bovo": bovo,
     "box-now": boxNow,
     "boxc": boxc,
     "boxinda": boxinda,
@@ -3042,6 +3044,7 @@ export const REGISTRY: RegistryDefinition = {
     "borzo": "universal",
     "bosta": "bosta",
     "botswana-post": "universal",
+    "bovo": "bovo",
     "box-now": "box-now",
     "boxc": "boxc",
     "boxinda": "boxinda",

@@ -1,0 +1,15 @@
+{
+  "carrier": "bovo",
+  "entries": [
+    {"wording": "Gönderici firmadan teslim alındı.", "stage": "accepted", "language": "tr", "confirmedBy": "live", "note": "Bovo collected the parcel from the shop; the first movement of every shipment seen."},
+    {"wording": "Gönderiniz transfer merkezine ulaştı.", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "The parcel reached a transfer centre."},
+    {"wording": "Gönderiniz transfer merkezinde sevk edilmeye hazırlandı.", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "The parcel was prepared for dispatch at a transfer centre."},
+    {"wording": "Gönderiniz teslimat şubesine ulaşmak üzere hat aracına yüklendi.", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "The parcel was loaded on a line vehicle for the branch that delivers it."},
+    {"wording": "Gönderiniz teslimat şubesine ulaştı.", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "The parcel reached the branch that delivers it."},
+    {"wording": "Gönderiniz kurye tarafından dağıtıma çıkarıldı.", "stage": "out_for_delivery", "language": "tr", "confirmedBy": "live", "note": "A courier took the parcel out for delivery."},
+    {"wording": "Gönderiniz şu kişiye teslim edildi", "stage": "delivered", "language": "tr", "confirmedBy": "live", "note": "Delivered; the page follows it with a colon and the masked name of whoever took the parcel in quotes, or empty quotes."},
+    {"wording": "Gönderinizin iade süreci başladı", "stage": "exception", "language": "tr", "confirmedBy": "live", "note": "A return to the shop started, as Trendyol Express's İade Süreci Başladı; one parcel was still delivered the next day."},
+    {"wording": "Gönderiniz iade olarak teslim alındı.", "stage": "exception", "language": "tr", "confirmedBy": "live", "note": "The partner took the parcel back as a return; it is on its way to the shop, not there yet."},
+    {"wording": "Gönderiniz gönderici firmaya iade olarak teslim edildi", "stage": "returned", "language": "tr", "confirmedBy": "live", "note": "Handed back to the shop as a return."}
+  ]
+}

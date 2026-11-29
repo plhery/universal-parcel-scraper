@@ -1,0 +1,203 @@
+{
+  "carrier": "bovo",
+  "records": [
+    {
+      "number": "1508980929",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250818143502/https://panel.bovo.com.tr/kargo-takip?tracking_number=1508980929",
+        "date": "2025-08-18",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Bovo e-commerce delivery through HepsiJet",
+        "reportedRole": "Bovo shipment number in the tracking link",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "cargus",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "gls-es"
+        ]
+      },
+      "note": "An archived capture of Bovo's tracking page shows this shipment collected from the shop. Bovo's tracker answers it with its movements up to the delivery, and links HepsiJet's tracking under the number with BVO in front."
+    },
+    {
+      "number": "1011542244",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/bovo/denebunucom-siparisimin-hatali-iade-sureci-ve-teslim-edilmemesi",
+        "date": "2026-11-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Bovo e-commerce delivery through Aras Kargo",
+        "reportedRole": "Bovo shipment number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "cargus",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "gls-es"
+        ]
+      },
+      "note": "A customer quoted it in a Şikayetvar complaint about a parcel Bovo handed to Aras Kargo. Bovo's tracker answers it with a return to the shop, and links Aras's tracking under Bovo's customer account."
+    },
+    {
+      "number": "2710121539",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/bovo/bovo-kargo-teslim-edilemedi-mesaji-is-yerimin-acik-olmasina-ragmen-yanlis-isaretlendi",
+        "date": "2026-10-28",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Bovo e-commerce delivery through Bir Günde Kargo",
+        "reportedRole": "Bovo tracking number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie"
+        ]
+      },
+      "note": "A customer quoted it in a Şikayetvar complaint about a Karaca order marked undeliverable. Bovo's tracker answers it with a return that started and a delivery the next day, and links Bir Günde Kargo's tracking under its own barcode."
+    },
+    {
+      "number": "2210535690",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/bovo/karaca-siparisinde-teslim-edildi-gorunen-kargo-bulunamadi-ve-bovodan-cevap-gelmedi",
+        "date": "2026-10-26",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Bovo e-commerce delivery through Bir Günde Kargo",
+        "reportedRole": "Bovo tracking number",
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie"
+        ]
+      },
+      "note": "A customer quoted it in a Şikayetvar complaint about a Karaca order Bovo sent through Bir Günde Kargo and showed as delivered. Not looked up."
+    },
+    {
+      "number": "2609125701",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/bovo/bovo-kargo-teslim-edildigi-gorunen-dergi-adrese-ulasmadi",
+        "date": "2026-10-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Bovo e-commerce delivery",
+        "reportedRole": "Bovo tracking number",
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie"
+        ]
+      },
+      "note": "A customer quoted it in a Şikayetvar complaint about a magazine Bovo showed as delivered. Not looked up."
+    },
+    {
+      "number": "1011492446",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/bovo/bovo-kargo-izinim-olmadan-siparisimi-saticiya-iade-etti-bilgilendirme-yapmadi",
+        "date": "2026-11-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Bovo e-commerce delivery",
+        "reportedRole": "Bovo tracking number",
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "cargus",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "gls-es"
+        ]
+      },
+      "note": "A customer quoted it in a Şikayetvar complaint about a parcel Bovo returned to the shop. Not looked up."
+    }
+  ]
+}

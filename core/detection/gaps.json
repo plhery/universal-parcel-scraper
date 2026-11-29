@@ -606,6 +606,12 @@
     "reason": "Bosta's seven- to ten-digit shipment numbers are a bare digit run many carriers share."
   },
   {
+    "carrier": "bovo",
+    "pattern": "^\\d{10}$",
+    "kind": "by_design",
+    "reason": "Bovo's ten-digit shipment numbers are a bare digit run many carriers share, and Bovo's tracker answers numbers from a dense range, so a rule would offer Bovo for strangers' parcels."
+  },
+  {
     "carrier": "boxc",
     "pattern": "^\\d{16}$",
     "kind": "by_design",

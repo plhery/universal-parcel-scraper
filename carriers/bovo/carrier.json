@@ -1,0 +1,83 @@
+{
+  "id": "bovo",
+  "displayName": "Bovo",
+  "aliases": [
+    "Bovo Kargo",
+    "BOVO Teknoloji"
+  ],
+  "region": {
+    "countries": [
+      "TR"
+    ]
+  },
+  "brand": {
+    "color": "#009e81"
+  },
+  "selectable": true,
+  "timezone": "Europe/Istanbul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "bovo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://panel.bovo.com.tr/kargo-takip?tracking_number={trackingNumber}",
+    "searchUrl": "https://panel.bovo.com.tr/kargo-takip",
+    "canaryUrl": "https://panel.bovo.com.tr/kargo-takip",
+    "shows": [
+      "status",
+      "history",
+      "progress_rail",
+      "sender_name",
+      "recipient_name",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "signatory"
+    ],
+    "discarded": [
+      "progress_rail",
+      "sender_name",
+      "recipient_name"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "provider_code",
+      "delivered_at",
+      "offset_timestamps",
+      "service_name",
+      "recipient_address",
+      "pickup_point",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "panel.bovo.com.tr"
+      ],
+      "pathPattern": "^/kargo-takip/?$",
+      "params": [
+        "tracking_number"
+      ]
+    }
+  ],
+  "detection": []
+}
