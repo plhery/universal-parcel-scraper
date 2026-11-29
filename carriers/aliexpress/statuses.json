@@ -885,6 +885,13 @@
       "note": "The order's delivery details changed, which moves no parcel: it keeps the stage of the scan before it."
     },
     {
+      "code": "CHANGE_ADDRESS",
+      "wording": "Address Updated",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The delivery address changed, at the minute of a failed attempt and before the parcel goes to a pickup point: it moves no parcel, so it keeps the stage of the scan before it."
+    },
+    {
       "code": "PARCEL_ORDER_INFO_UPDATE",
       "wording": "Self-pickup converted to home delivery",
       "language": "en",

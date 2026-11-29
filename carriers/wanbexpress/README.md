@@ -48,7 +48,8 @@ The last-mile partner's scans, iMile's on a parcel to Germany, come in the partn
 and mostly without a code: they take the stage iMile's map gives those sentences, except a run
 that ended before it reached the parcel ("<Route not completed>"), which tried no door and is a
 delay. The parcel back at the station ("Back To DS.") after the driver's failed attempt is that
-attempt told again, a notice, and after such a run, in transit. A sentence
+attempt told again, a notice, and after such a run, in transit. So is the partner's note that the
+recipient changed the delivery address, at the minute of a failed attempt. A sentence
 other trackers relay word for word, such as a partner's announcement that the sender is still
 preparing the parcel, takes the stage of the shared map (`SHARED_WORDINGS`). DHL's scans on a
 parcel it delivers in Germany come in DHL's English, some with their UTF-8 read as Latin-1

@@ -78,6 +78,9 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // as Hermes Germany's own tracker reads it.
   ['die sendung wird an hermes weitergeleitet. weitere informationen folgen, sobald uns die sendung erreicht hat.', 'in_transit'],
   ['consignee contacted', null],
+  // The partner's note that the recipient changed the delivery address, at the minute of a failed attempt and before the
+  // parcel goes to a pickup point: it moves nothing, so the attempt keeps the stage.
+  ['your shipment address has been updated successfully , we wil arrange delivery according to new address', null],
   // The origin's processing centre taking the parcel in, collecting it and sending it on, after the sorting
   // centre's departure and before the line's.
   ['arrive at processing center', 'in_transit'],

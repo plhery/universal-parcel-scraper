@@ -195,6 +195,10 @@ describe('WanbExpress', () => {
     expect(statusMap.stage(null, '【sample ds】 back to ds.')).toBe('failed_attempt');
     expect(statusMap.stage('LastMileDeliveryReady', '【sample ds】shipment out for delivery.')).toBe('out_for_delivery');
     expect(wanbStage(null, 'scheduled to <2031-04-23> .')).toBeNull();
+    // The recipient's change of address, at the minute of a failed attempt, moves nothing either.
+    expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null,
+      description: 'Your shipment address has been updated successfully , we wil arrange delivery according to new address' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
     // And closes it as a gap that keeps the stage before it, whatever day it names.
     expect(statusMapAnswer({ carrier: 'wanbexpress', providerCode: null, description: 'Scheduled to <2031-04-23> .' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });

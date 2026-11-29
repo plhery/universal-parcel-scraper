@@ -145,8 +145,9 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   theirs.
 - Cainiao's notices have no stage of their own (`pending`, `stage_source: none`), so they add no
   step: its advance notice to the courier that delivers the parcel ("Last-mile delivery forecast",
-  sent seconds after a scan and naming no delivery date, so no planned step), a changed order and
-  a transit sorting center's failed inbound. When one is the newest row, the parcel's status is
+  sent seconds after a scan and naming no delivery date, so no planned step), a changed order, a
+  changed delivery address ("Address Updated", at the minute of a failed attempt) and a transit
+  sorting center's failed inbound. When one is the newest row, the parcel's status is
   that of its newest scan with a moving stage, and the notice stays the last update. A notice
   worded only by the placeholder "Carrier update" leaves that scan's wording as the headline. The
   advance notice worded so shows Cainiao's wording for it, "Last-mile delivery forecast".

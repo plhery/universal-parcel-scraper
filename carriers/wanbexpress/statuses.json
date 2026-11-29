@@ -381,6 +381,13 @@
       "note": "A partner's courier calling the recipient, relayed without a code at the minute of the round that found no one: not a scan."
     },
     {
+      "wording": "Your shipment address has been updated successfully , we wil arrange delivery according to new address",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "note": "A partner's note, relayed without a code at the minute of a failed attempt and before the parcel goes to a pickup point, that the recipient changed the delivery address: not a scan, so the attempt keeps the stage."
+    },
+    {
       "wording": "Your parcel will soon be handed over to us! It is being prepared by the sender.",
       "language": "en",
       "stage": "registered",
