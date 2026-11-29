@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch, validTrackingNumber } from '../../core/detection/index.js';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
@@ -143,6 +144,31 @@ describe('Loggi routing and transport', () => {
     expect(JSON.parse(String(init?.body))).toMatchObject({ url: loggiTrackingUrl(NUMBER), skipHttp: true, maxTier: 3, maxTimeout: expect.any(Number) });
     expect(JSON.parse(String(init?.body)).maxTimeout).toBeLessThanOrEqual(10_000);
     await expect(new LoggiTracker().fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+  });
+
+  it('confirms a code through the browser by its dated history, never another shape or a missing page', async () => {
+    const page = (body: string) => new Response(JSON.stringify({ url: loggiTrackingUrl(NUMBER), html: body, tier: 3, statusCode: 200 }));
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(page(html()));
+    const made = adapter({ trawl: new TrawlClient('https://trawl.invalid'), browserExecutablePath: null, fetcher, recorder: NOOP_RECORDER, env: {} });
+    const found = await made.recognizeWithBrowser!(NUMBER, { budgetMs: 12_000 });
+    expect(found).toMatchObject({ known: true, lastActivityLocal: '2026-03-12T00:00:00', result: { status: 'delivered' } });
+    fetcher.mockResolvedValueOnce(page(html({}, { missing: true })));
+    await expect(made.recognizeWithBrowser!(NUMBER)).resolves.toEqual({ known: false, lastActivityAt: null });
+    await expect(made.recognizeWithBrowser!('TEST123')).resolves.toEqual({ known: false, lastActivityAt: null });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('is a browser candidate for eight characters, a last resort outside Brazil, which GLS shares', () => {
+    expect(recognitionCandidates(NUMBER).map(({ carrier }) => carrier)).not.toContain('loggi');
+    const browser = (countryHint?: string) => recognitionCandidates(NUMBER, { phase: 'browser', countryHint })
+      .find(({ carrier }) => carrier === 'loggi');
+    expect(browser()).toMatchObject({ carrier: 'loggi' });
+    expect(browser()?.lastResort).toBeUndefined();
+    expect(browser('BR')).toMatchObject({ carrier: 'loggi', countryMatch: 'home' });
+    expect(browser('BR')?.lastResort).toBeUndefined();
+    expect(browser('FR')).toMatchObject({ carrier: 'loggi', outsideCountry: true, lastResort: true });
+    expect(recognitionCandidates('TEST9EXAMPLE9', { phase: 'browser', countryHint: 'FR' })).toMatchObject([{ carrier: 'loggi' }]);
+    expect(recognitionCandidates('TEST9EXAMPLE9', { phase: 'browser', countryHint: 'FR' })[0]?.lastResort).toBeUndefined();
   });
 
   it('preserves upstream refusals and rejects redirects to a different page', async () => {

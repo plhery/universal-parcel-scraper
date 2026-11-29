@@ -20,7 +20,10 @@
     "adapter": "loggi",
     "steps": ["trawl"],
     "localClocks": true,
-    "browser": true
+    "browser": true,
+    "browserRecognition": {
+      "rank": 130
+    }
   },
   "capabilities": ["history", "location"],
   "portal": {
@@ -40,7 +43,7 @@
     }
   ],
   "detection": [
-    { "id": "loggi-1", "pattern": "^(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8}$", "confidence": "low" },
+    { "id": "loggi-1", "pattern": "^(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8}$", "confidence": "low", "servedCountriesOnly": true },
     { "id": "loggi-2", "pattern": "^[A-Z]{4}\\d[A-Z]{7}\\d$", "confidence": "low" }
   ]
 }

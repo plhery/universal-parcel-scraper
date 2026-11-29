@@ -46188,6 +46188,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "tracking": {
       "mode": "automatic",
       "adapter": "loggi",
+      "browserRecognitionRank": 130,
       "localClocks": true,
       "browser": true
     },
@@ -46204,7 +46205,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8}$",
-        "confidence": "low"
+        "confidence": "low",
+        "servedCountriesOnly": true
       },
       {
         "pattern": "^[A-Z]{4}\\d[A-Z]{7}\\d$",
