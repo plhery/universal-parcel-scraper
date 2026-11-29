@@ -16,10 +16,6 @@ Global, for delivery. Tracked through the lookup its tracker makes.
   page's server components (`GET https://norsk.trackmyparcel.info/gb` with `RSC: 1`), asks
   once more and keeps the new token. A page without the token of the `norsk` site, or a token
   refused again, is a changed tracker.
-- The tracking page's server sends its certificate without its intermediate, Go Daddy Secure
-  Certificate Authority - G2. The adapter reads the page trusting the intermediate in
-  [certificate.ts](certificate.ts), over the global fetch and through a host's own fetcher. The
-  lookup's server sends the whole chain.
 - The shipment's own `hawb` must be the reference asked.
 - Recognition makes the same request.
 

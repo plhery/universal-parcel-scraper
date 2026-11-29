@@ -1,20 +1,14 @@
 import { readFileSync } from 'node:fs';
-import { Agent } from 'undici';
 import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { fetchTrusting } from '../../core/transport/https.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, NORSK_GLOBAL_API, NORSK_GLOBAL_PAGE, NORSK_GLOBAL_TOKEN, NorskGlobalTracker } from './adapter.js';
-import { GO_DADDY_SECURE_CA_G2 } from './certificate.js';
 import { normalizeNorskGlobalNumber, norskGlobalWording, parseNorskGlobal } from './parser.js';
 import { norskGlobalScanStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
-
-const trusting = vi.hoisted(() => vi.fn<typeof fetch>());
-vi.mock('../../core/transport/https.js', () => ({ fetchTrusting: vi.fn(() => trusting) }));
 
 const DELIVERED = 'PKG000000000001';
 const IN_TRANSIT = 'NOR0000GB00000000001';
@@ -260,28 +254,6 @@ describe('Norsk Global HTTP adapter', () => {
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([LOOKUP, NORSK_GLOBAL_PAGE,
       `${NORSK_GLOBAL_API}/${FRESH}/tracking`, `${NORSK_GLOBAL_API}/${FRESH}/tracking`]);
     expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'GET', redirect: 'manual', headers: { RSC: '1', Accept: 'text/x-component' } });
-  });
-
-  it('reads the page over the global fetch trusting the intermediate it leaves out, and through a host’s own fetcher with a dispatcher that trusts it', async () => {
-    const global = vi.fn<typeof fetch>().mockResolvedValueOnce(refused()).mockResolvedValueOnce(reply(fixture('delivered')));
-    trusting.mockImplementation(async () => page(FRESH));
-    vi.stubGlobal('fetch', global);
-    try {
-      await expect(new NorskGlobalTracker().fetch(DELIVERED)).resolves.toMatchObject({ current_stage: 'delivered' });
-    } finally {
-      vi.unstubAllGlobals();
-    }
-    expect(global.mock.calls.map(([url]) => String(url))).toEqual([LOOKUP, `${NORSK_GLOBAL_API}/${FRESH}/tracking`]);
-    expect(trusting.mock.calls.map(([url]) => String(url))).toEqual([NORSK_GLOBAL_PAGE]);
-    expect(fetchTrusting).toHaveBeenCalledWith([GO_DADDY_SECURE_CA_G2]);
-    const own = vi.fn<typeof fetch>().mockResolvedValueOnce(refused()).mockResolvedValueOnce(page(FRESH))
-      .mockResolvedValueOnce(reply(fixture('delivered')));
-    await expect(createTracker({ fetcher: own, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'norsk-global' }))
-      .resolves.toMatchObject({ source: 'norsk-global' });
-    expect(own).toHaveBeenCalledTimes(3);
-    // Only the page leaves out its intermediate; the lookup API is asked as given.
-    expect(own.mock.calls.map(([, init]) => (init as { dispatcher?: unknown } | undefined)?.dispatcher)).toEqual([undefined, expect.any(Agent), undefined]);
-    expect(trusting).toHaveBeenCalledTimes(1);
   });
 
   it('reports a token the lookup keeps refusing, or a page that no longer gives one, as a changed tracker', async () => {

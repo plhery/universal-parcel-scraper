@@ -3,9 +3,7 @@ import { ChallengeError, SchemaError, TransportError } from '../../core/errors/i
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { trustingIntermediates } from '../../core/transport/intermediates.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { GO_DADDY_SECURE_CA_G2 } from './certificate.js';
 import { NORSK_GLOBAL_MAX_BYTES, normalizeNorskGlobalNumber, parseNorskGlobal, PROVIDER } from './parser.js';
 
 /** The lookup Norsk's tracker makes, under the client token of the tracker's own `norsk` site. */
@@ -18,8 +16,6 @@ const REDIRECTS = [301, 302, 303, 307, 308];
 const PAGE_MAX_BYTES = 1024 * 1024;
 // The `norsk` site's settings in the page's server components, up to its first client token.
 const SITE_TOKEN = /"_id":"clients\/norsk"[^{}]{0,2000}?"clientToken1":"([A-Za-z0-9]{8,64})"/;
-// The page's server sends its certificate without the intermediate, which Node does not fetch itself.
-const trusting = trustingIntermediates([GO_DADDY_SECURE_CA_G2]);
 // Bot checks a CDN or firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|challenge-platform|<title>\s*(?:Just a moment|Attention Required)/i;
 
@@ -34,12 +30,9 @@ function json(body: string): unknown {
 
 export class NorskGlobalTracker {
   #token: string;
-  readonly #pageFetcher: typeof fetch;
 
-  /** The page is read trusting the intermediate it leaves out, over the global fetch or a host's own fetcher. */
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; token?: string } = {}) {
     this.#token = options.token ?? NORSK_GLOBAL_TOKEN;
-    this.#pageFetcher = trusting(options.fetcher);
   }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
@@ -83,7 +76,7 @@ export class NorskGlobalTracker {
     // `RSC: 1` asks for the page's server components, which hold the site's settings as plain JSON.
     const { response, bytes } = await fetchBounded(NORSK_GLOBAL_PAGE, { method: 'GET', signal,
       headers: { RSC: '1', Accept: 'text/x-component', 'User-Agent': userAgentOf(this.options.userAgent) } },
-    { provider: PROVIDER, timeoutMs, maxBytes: PAGE_MAX_BYTES, redirect: 'manual', fetcher: this.#pageFetcher,
+    { provider: PROVIDER, timeoutMs, maxBytes: PAGE_MAX_BYTES, redirect: 'manual', fetcher: this.options.fetcher,
       allowHttpStatuses: [...REDIRECTS, 404, 410] });
     if (response.status !== 200) throw new TransportError(PROVIDER, 'Norsk Global\'s tracking page is unavailable', { status: response.status });
     const page = decodeText(bytes);
