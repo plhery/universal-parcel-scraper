@@ -7,7 +7,7 @@ const WORDINGS = statusWordings(statuses.entries);
 
 // The rows that name a city, an airport or a country: "… d'origine à Toronto.", "… de l'aéroport international Pearson
 // de Toronto.", "… à l'aéroport in DE.", and in English "… processing facility Toronto.", "… completed [Toronto].",
-// "Shipment arrived at DE Airport", "… at the DE destination processing facility.".
+// "Shipment arrived at DE Airport", "… at the DE destination processing facility.", "… for destination processing. Sampleburg.".
 const PLACES = [
   /^(le colis est arrivé au centre de traitement d'origine à ).+?(\.?)$/,
   /^(l'envoi est arrivé au terminal de fret de l'aéroport ).+?(\.?)$/,
@@ -19,6 +19,7 @@ const PLACES = [
   /^(origin processing completed \[).+?(\]\.?)$/,
   /^(shipment arrived at ).+?( airport\.?)$/,
   /^(shipment arrived at the ).+?( destination processing facility\.?)$/,
+  /^(shipment information has been received for destination processing\. ).+?(\.?)$/,
 ];
 
 // The places the parser takes out of the English rows, a postcode or a street with them, as wordings observed

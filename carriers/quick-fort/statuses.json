@@ -30,6 +30,7 @@
     {"wording": "Shipment arrived at … airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "The row names the destination by its country code: \"DE Airport\"."},
     {"wording": "Shipment arrived at the … destination processing facility.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "The row names the destination by its country code."},
     {"wording": "Shipment information has been received for destination processing.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "The destination's data for the parcel, after its arrival there; the row ends with a doubled full stop."},
+    {"wording": "Shipment information has been received for destination processing. ….", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-28", "note": "The same row with a town between its two full stops, read as an ellipsis."},
     {"wording": "Arrival processing is in progress.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-19"},
     {"wording": "Destination processing completed.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-19"},
     {"wording": "Shipment transferred to the carrier.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Handed to the destination courier after the processing there."},
