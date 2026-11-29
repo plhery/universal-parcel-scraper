@@ -35109,6 +35109,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "gyjjwl": {
+    "displayName": "Guiyang Jiaji Transport",
+    "color": "#d7000f",
+    "aliases": [
+      "贵阳佳吉",
+      "贵阳佳吉运输有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gyjjwl",
+      "localClocks": true
+    },
+    "linkRules": [],
+    "detectionRules": []
+  },
   "gyujtoszallitas": {
     "displayName": "Gyűjtőszállítás.hu",
     "color": "#633388",
@@ -55536,6 +55556,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "checksum": "s10-serial"
       }
     ]
+  },
+  "pengyuntong": {
+    "displayName": "Pengyuntong Freight",
+    "color": "#1e5fa8",
+    "aliases": [
+      "鹏运通物流",
+      "鹏运通",
+      "深圳市鹏运通货运有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "pengyuntong",
+      "localClocks": true
+    },
+    "linkRules": [],
+    "detectionRules": []
   },
   "peninsula-truck-lines": {
     "displayName": "Peninsula Truck Lines",
@@ -81699,6 +81740,7 @@ export const CARRIER_IDS = [
   "guepex",
   "guernsey-post",
   "guisnel",
+  "gyjjwl",
   "gyujtoszallitas",
   "gzyl",
   "hadeland-bud",
@@ -82318,6 +82360,7 @@ export const CARRIER_IDS = [
   "pelican-express",
   "penguin-box",
   "pengyou",
+  "pengyuntong",
   "peninsula-truck-lines",
   "penta-express",
   "peqasus-az",
@@ -84035,6 +84078,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "guepex": [],
   "guernsey-post": [],
   "guisnel": [],
+  "gyjjwl": [],
   "gyujtoszallitas": [],
   "gzyl": ["gzyl-1","gzyl-2"],
   "hadeland-bud": [],
@@ -84654,6 +84698,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pelican-express": [],
   "penguin-box": [],
   "pengyou": ["pengyou-1","pengyou-2","pengyou-3"],
+  "pengyuntong": [],
   "peninsula-truck-lines": [],
   "penta-express": [],
   "peqasus-az": [],

@@ -528,6 +528,7 @@ import { adapter as gtaAirskip } from '../carriers/gta-airskip/adapter.js';
 import { adapter as gti } from '../carriers/gti/adapter.js';
 import { adapter as gtlGoto } from '../carriers/gtl-goto/adapter.js';
 import { adapter as guatex } from '../carriers/guatex/adapter.js';
+import { adapter as gyjjwl } from '../carriers/gyjjwl/adapter.js';
 import { adapter as gzyl } from '../carriers/gzyl/adapter.js';
 import { adapter as hainanAirlinesCargo } from '../carriers/hainan-airlines-cargo/adapter.js';
 import { adapter as hanjin } from '../carriers/hanjin/adapter.js';
@@ -902,6 +903,7 @@ import { adapter as pdu } from '../carriers/pdu/adapter.js';
 import { adapter as pecom } from '../carriers/pecom/adapter.js';
 import { adapter as peddler } from '../carriers/peddler/adapter.js';
 import { adapter as pengyou } from '../carriers/pengyou/adapter.js';
+import { adapter as pengyuntong } from '../carriers/pengyuntong/adapter.js';
 import { adapter as peninsulaTruckLines } from '../carriers/peninsula-truck-lines/adapter.js';
 import { adapter as pfcExpress } from '../carriers/pfc-express/adapter.js';
 import { adapter as pflogistics } from '../carriers/pflogistics/adapter.js';
@@ -1908,6 +1910,7 @@ export const REGISTRY: RegistryDefinition = {
     "gti": gti,
     "gtl-goto": gtlGoto,
     "guatex": guatex,
+    "gyjjwl": gyjjwl,
     "gzyl": gzyl,
     "hainan-airlines-cargo": hainanAirlinesCargo,
     "hanjin": hanjin,
@@ -2282,6 +2285,7 @@ export const REGISTRY: RegistryDefinition = {
     "pecom": pecom,
     "peddler": peddler,
     "pengyou": pengyou,
+    "pengyuntong": pengyuntong,
     "peninsula-truck-lines": peninsulaTruckLines,
     "pfc-express": pfcExpress,
     "pflogistics": pflogistics,
@@ -3653,6 +3657,7 @@ export const REGISTRY: RegistryDefinition = {
     "guepex": "universal",
     "guernsey-post": "universal",
     "guisnel": "universal",
+    "gyjjwl": "gyjjwl",
     "gyujtoszallitas": "universal",
     "gzyl": "gzyl",
     "hadeland-bud": "universal",
@@ -4295,6 +4300,7 @@ export const REGISTRY: RegistryDefinition = {
     "pelican-express": "universal",
     "penguin-box": "universal",
     "pengyou": "pengyou",
+    "pengyuntong": "pengyuntong",
     "peninsula-truck-lines": "peninsula-truck-lines",
     "penta-express": "universal",
     "peqasus-az": "universal",
