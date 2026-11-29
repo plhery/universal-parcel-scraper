@@ -463,6 +463,9 @@ describe('JS Express tracking adapter', () => {
     expect(missed.events?.map((event) => event.stage)).toEqual([undefined, 'failed_attempt', 'out_for_delivery']);
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DDE', description: 'Wrong address' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: 'HUB Storage' })).toMatchObject({ kind: 'intentional_gap' });
+    // A record that the delivery instructions or the address changed moves nothing either.
+    expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DDE', description: 'Delivery instruction added or address updated' })).toMatchObject({ kind: 'intentional_gap' });
+    expect(jsExpressStage('Delivery instruction added or address updated', 'DDE')).toBeNull();
   });
 
   it("reads USPS's address problem after its round as a missed delivery, and the return it starts as not yet back", () => {
