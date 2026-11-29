@@ -64,7 +64,9 @@ instead.
   whose rows are all held back has no history yet. Either way the clocks of the rows written
   ahead are named, in `written_ahead` or the error, and the rows are kept as planned steps, so
   that a universal provider's copies of them are set aside too: GZYL's order row alone is kept while the script fills a provider's
-  history. The record's own summary status is not read; the stage comes from the rows kept. A
+  history. The record's own summary status is not read; the stage comes from the rows kept,
+  except under a tenant that names the status of a moving order: a record with it whose rows
+  show nothing past the registration, and none held back, is in transit (JRT). A
   row a tenant names as a notice, such as a flight booked before it flies, is a forecast: it
   keeps the stage of the scan before it, with no source of its own, and decides no status.
   After a row a tenant's map reads as returned, a move or a delivery is the parcel going, or

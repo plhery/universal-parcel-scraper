@@ -154,6 +154,13 @@ export interface HualeiTenant {
    * interface gives it, not a space GBK lost.
    */
   readonly lostLetters?: true;
+  /**
+   * The record's status code (`businessStatusCode`) that says the order is moving, as JRT's `TS` (转运中).
+   * Such a tenant can rewrite an order's history once the parcel has left, keeping only its own registration
+   * row and a flight it booked: a record with this status whose rows show no step past registration, and
+   * none held back as written ahead, is in transit.
+   */
+  readonly moving?: string;
 }
 
 /**
@@ -507,11 +514,14 @@ interface Facts {
   readonly partner?: { readonly carrier: CarrierId; readonly number: string };
   /** The delivery carrier's number, its carrier unnamed. */
   readonly downstream?: string;
+  /** The record's status code, read for a tenant that names its moving one (`moving`). */
+  readonly status?: string;
 }
 
 /**
- * The result. The record's own summary status is not read: it can be ahead
- * of the rows held back.
+ * The result. The record's own summary status can be ahead of the rows held
+ * back: it is read only as the tenant's moving status, under rows that show no
+ * step past registration and with none held back.
  */
 function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, readAt: number, page = false): CarrierResult {
   const { events, truncated, ahead, planned } = scans(rows, tenant, readAt, page);
@@ -532,13 +542,17 @@ function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, 
   // A note mapped as pending moves nothing: the newest row that moves the parcel leads it. A notice decides nothing.
   const decides = events.filter((event) => event.stage && event.stage_source !== 'none');
   const current = decides.find((event) => event.stage !== 'pending') ?? decides[0];
-  const stage = current?.stage as Stage | undefined;
+  const read = current?.stage as Stage | undefined;
+  // A record the tenant marks as moving whose rows a rewrite left at the registration.
+  const rewritten = tenant.moving !== undefined && facts.status === tenant.moving && !ahead.length
+    && (read === undefined || read === 'pending' || read === 'registered');
+  const stage: Stage | undefined = rewritten ? 'in_transit' : read;
   // The tracking number is the order's own unless it is the delivery carrier's.
   const canonical = facts.tracking && identity(facts.tracking) !== identity(facts.number)
     && identity(facts.tracking) !== partner?.number ? facts.tracking : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
-    ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
+    ...(stage ? { current_stage: stage, current_stage_source: rewritten ? 'carrier_map' : current!.stage_source! } : {}),
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
@@ -789,6 +803,7 @@ export function parseHualeiTrack(payload: unknown, raw: string, tenant: HualeiTe
     number, destination, partner: partnerOf(record, destination, tenant, onward, rows),
     tracking: downstream ? '' : tracking, ...(onward ? { downstream: onward } : {}),
     service: hualeiServiceName(text(record, 'productKindName', provider, 100)) || undefined,
+    ...(tenant.moving ? { status: text(record, 'businessStatusCode', provider, 16) } : {}),
   }, tenant, readAt);
 }
 

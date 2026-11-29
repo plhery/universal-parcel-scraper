@@ -30,6 +30,8 @@ export const JRT: HualeiTenant = {
     || isJrtJtMexicoRow(content) || jrtCanadaZone(location) !== null ? 'wall' : 'platform'),
   ownNumber: /^JRT\d{10}[A-Z]{2}$/, unlabelledPartners: ['dhl', 'ctt-express'], productPartners: [[/\bFEDEX\b/i, 'fedex']],
   notice: (_code, wording) => isJrtFlightNotice(wording),
+  // 转运中: JRT can drop its receipt and departure once the parcel has left, keeping the platform's row and the flight booked.
+  moving: 'TS',
 };
 
 /** The result with the rows the tracker copies from DHL dated, each keeping its wall clock, and a country's code beside them shown as one. */

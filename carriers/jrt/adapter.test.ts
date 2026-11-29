@@ -267,7 +267,8 @@ describe('JRT tracking adapter', () => {
     const payload = fixture('track-ups') as { data: Record<string, unknown>[] }[];
     const record = payload[0]!.data[0]!;
     record.trackDetails = (record.trackDetails as Record<string, unknown>[]).slice(-3);
-    Object.assign(record, { trackContent: '3/13号航班', trackDate: '2026-03-12 19:23:51', trackLocation: '' });
+    // A record without the status that the order moves, which would lead it.
+    Object.assign(record, { trackContent: '3/13号航班', trackDate: '2026-03-12 19:23:51', trackLocation: '', businessStatus: '', businessStatusCode: '' });
     const result = parseJrtTrack(payload, 'UP0000000000000003', Date.parse('2026-03-13T00:00:00Z'))!;
     expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map' });
     expect(result.events?.map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([
@@ -275,6 +276,32 @@ describe('JRT tracking adapter', () => {
       ['Shipper created a label, UPS has not received the package yet.', 'registered', 'carrier_map'],
       ['The electronic cargo information has been received', 'registered', 'carrier_map'],
     ]);
+  });
+
+  it('reads a record JRT marks as moving as in transit once a rewrite has left only the registration and a flight booked', () => {
+    // Live shape: after the parcel left, the tracker dropped JRT's receipt and departure, keeping the platform's row
+    // written again and the flight booked, while the record still read 转运中 (TS).
+    const rewritten = (code: string, flightWritten = '2026-02-07 16:06:04') => {
+      const payload = fixture('track-gofo') as { data: Record<string, unknown>[] }[];
+      const record = payload[0]!.data[0]!;
+      const registration = (record.trackDetails as Record<string, unknown>[]).at(-2)!;
+      record.trackDetails = [{ ...registration, track_content: '预计2.6航班/Scheduled flight on February 6st', track_date: '2026-02-05 12:03:00',
+        track_createdate: flightWritten, track_location: '' }, registration];
+      Object.assign(record, { trackContent: '预计2.6航班/Scheduled flight on February 6st', trackDate: '2026-02-05 12:03:00', trackLocation: '',
+        businessStatusCode: code });
+      return parseJrtTrack(payload, 'UP0000000000000004', Date.parse('2026-02-08T00:00:00Z'))!;
+    };
+    const moving = rewritten('TS');
+    expect(moving).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      last_status_text: '预计2.6航班/Scheduled flight on February 6st' });
+    expect(moving.events?.map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([
+      ['预计2.6航班/Scheduled flight on February 6st', 'registered', 'none'],
+      ['The electronic cargo information has been received', 'registered', 'carrier_map'],
+    ]);
+    // Another status, or a row held back as written ahead of its clock, leaves the rows to decide.
+    expect(rewritten('')).toMatchObject({ status: 'pending', current_stage: 'registered' });
+    expect(rewritten('SF')).toMatchObject({ status: 'pending', current_stage: 'registered' });
+    expect(rewritten('TS', '2026-02-03 16:06:04')).toMatchObject({ status: 'pending', current_stage: 'registered' });
   });
 
   it('reads GOFO’s rows on the line into the United States on GOFO’s clocks', () => {
