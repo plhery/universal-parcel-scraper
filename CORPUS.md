@@ -103,9 +103,10 @@ A public sample brings what its source shows: a postcode it embeds, as a USPS 42
 barcode or a Russian Post domestic number does, a postcode or tracking link published with it,
 an opaque page key a search engine indexes, and the carrier's reply, which a provider or parser
 fixture can replay. Its source is the page that gives them, such as a forum post, a review,
-public code, an archived tracking link or an issue in which a reporter posts their own parcel.
+public code, an archived tracking link, a tracking page a search engine indexes, any other page
+that can be scraped publicly, or an issue in which a reporter posts their own parcel.
 A public number may be looked up live with the postcode posted beside it, even when the reply
 shows that person's delivery.
 
-Private live-test numbers, anything from a private lookup or a deployment, and access
-credentials stay out.
+Private live-test numbers, production numbers among them, anything from a private lookup or a
+deployment, and access credentials stay out.
