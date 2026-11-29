@@ -93714,8 +93714,8 @@
   },
   {
     "input": "DHHL99999980CN",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "starintlship",
+    "confidence": "high",
     "candidates": [
       "starintlship"
     ]

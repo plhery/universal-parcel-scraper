@@ -7,9 +7,9 @@ start in Hong Kong. 17TRACK lists it as StarinTiship.
 
 ## Numbers
 
-No public page shows a whole number. A parcel a universal provider filed under the carrier had
-`DHHL`, eight digits and `CN`, so a low rule offers the carrier for that shape and leaves the
-answer to the providers.
+No public page shows a whole number. The parcels universal providers filed under the carrier, in
+several destination countries, all had `DHHL`, eight digits and `CN`, and no other carrier uses
+that prefix, so a high rule names the carrier for that shape.
 
 ## Why there is no adapter
 

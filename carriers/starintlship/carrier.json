@@ -45,7 +45,7 @@
     {
       "id": "starintlship-1",
       "pattern": "^DHHL\\d{8}CN$",
-      "confidence": "low"
+      "confidence": "high"
     }
   ]
 }

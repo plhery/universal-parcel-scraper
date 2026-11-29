@@ -67810,7 +67810,7 @@
     "detectionRules": [
       {
         "pattern": "^DHHL\\d{8}CN$",
-        "confidence": "low"
+        "confidence": "high"
       }
     ]
   },
