@@ -39,6 +39,12 @@ from the transport index, which loads Playwright and sharp. The lint rule
 [`scripts/eslint-browser-imports.mjs`](scripts/eslint-browser-imports.mjs) reports the import
 that reaches the index, including one that newly loads an older module.
 
+The package declares `"sideEffects": false`, so a bundler leaves out every module whose exports
+a page does not use: a page that reads the catalog does not load the carriers' status maps. Code
+a module runs as it loads builds that module's own values and never changes an import or a
+global; [`scripts/eslint-import-time-effects.mjs`](scripts/eslint-import-time-effects.mjs)
+reports such a change. The adapter registry lists its carriers by import for the same reason.
+
 The stable entry points and data schemas follow semver: fixes are patches, additions are
 minor, and breaking changes are major. Before 1.0.0, breaking changes raise the minor version.
 

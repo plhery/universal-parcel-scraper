@@ -134,6 +134,10 @@ describe('published surface', () => {
     expect(declared.sort()).toEqual([...Object.keys(pinned), './data/*'].sort());
   });
 
+  it('declares no side effects, so a browser bundle leaves out the modules a page does not use', () => {
+    expect((JSON.parse(read('package.json')) as { sideEffects?: unknown }).sideEffects).toBe(false);
+  });
+
   it('keeps the app helpers out of the tracking contract', () => {
     const names = (entry: string) => [...pinned[entry]!.values, ...pinned[entry]!.types];
     expect(names('.').filter((name) => names('./app').includes(name))).toEqual([]);

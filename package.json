@@ -3,6 +3,7 @@
   "version": "0.1480.2",
   "description": "Self-hosted parcel tracking: carrier detection, dedicated scrapers and optional universal providers.",
   "type": "module",
+  "sideEffects": false,
   "license": "PolyForm-Noncommercial-1.0.0",
   "author": "Paul-Louis HERY",
   "repository": {

@@ -3,7 +3,9 @@ import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import browserImports from './scripts/eslint-browser-imports.mjs';
+import importTimeEffects from './scripts/eslint-import-time-effects.mjs';
 
+const local = { rules: { 'browser-imports': browserImports, 'import-time-effects': importTimeEffects } };
 const unsafe = ['assignment', 'member-access', 'call', 'return', 'argument'].map(name => `@typescript-eslint/no-unsafe-${name}`);
 
 export default defineConfig(
@@ -30,8 +32,12 @@ export default defineConfig(
     }],
   } },
   // The transport index brings Playwright and sharp; the modules a browser entry point loads take its text helpers from text.js.
-  { files: ['**/*.ts'], ignores: ['**/*.test.ts'], plugins: { local: { rules: { 'browser-imports': browserImports } } }, rules: {
+  { files: ['**/*.ts'], ignores: ['**/*.test.ts'], plugins: { local }, rules: {
     'local/browser-imports': ['error', { root: import.meta.dirname, entries: ['index.ts', 'app.ts'], module: 'core/transport/index.ts', instead: 'core/transport/text.js' }],
+  } },
+  // The package declares "sideEffects": false: code a module runs at load changes only its own values. Commands may set their exit code.
+  { files: ['**/*.ts'], ignores: ['**/*.test.ts', 'cli/**', 'scripts/**'], plugins: { local }, rules: {
+    'local/import-time-effects': 'error',
   } },
   // Scripts are outside the TypeScript project: syntax rules only.
   { files: ['**/*.mjs'], extends: [tseslint.configs.disableTypeChecked], languageOptions: { globals: globals.node } },
