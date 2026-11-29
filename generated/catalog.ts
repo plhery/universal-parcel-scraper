@@ -7457,6 +7457,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "adiexpress": {
+    "displayName": "ADIExpress",
+    "color": "#39c00d",
+    "aliases": [
+      "ADI Express",
+      "安达易",
+      "安达易国际速递"
+    ],
+    "countries": [
+      "FR",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Paris",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "adiexpress",
+      "localClocks": true
+    },
+    "canaryUrl": "https://etrackie.com/",
+    "trackingUrlTemplate": "https://etrackie.com/?order_no={trackingNumber}",
+    "trackingSearchUrl": "https://www.adiexpress.fr/",
+    "linkRules": [
+      {
+        "domains": [
+          "adiexpress.fr"
+        ],
+        "pathPattern": "^/$",
+        "params": [
+          "_order_no_"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ads-intl": {
     "displayName": "ADS International",
     "color": "#dd333a",
@@ -11594,6 +11629,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "auod": {
+    "displayName": "AUOD",
+    "color": "#2178f1",
+    "aliases": [
+      "AUOD Express",
+      "澳德物流",
+      "澳德快递"
+    ],
+    "countries": [
+      "AU",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Australia/Sydney",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "auod",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.auodexpress.com/user.html",
+    "trackingUrlTemplate": "https://www.auodexpress.com/user.html#/way-search/{trackingNumber}",
+    "trackingSearchUrl": "https://www.auodexpress.com/user.html#/way-search",
+    "linkRules": [
+      {
+        "domains": [
+          "auodexpress.com"
+        ],
+        "pathPattern": "^/user\\.html$",
+        "fragment": "^/way-search/([A-Za-z0-9]{6,30})/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "austway": {
     "displayName": "Austway",
     "color": "#C8102E",
@@ -13008,6 +13076,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "bgy": {
+    "displayName": "BGY",
+    "color": "#ee7931",
+    "aliases": [
+      "泉州跨进通",
+      "包裹云",
+      "泉州包裹云供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bgy",
+      "localClocks": true
+    },
+    "canaryUrl": "https://trackship.com/shipping-provider/bgy/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "bh-posta": {
     "displayName": "BH Pošta",
     "color": "#034ea2",
@@ -14229,6 +14319,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "ownNumbersOnly": true
       }
     ],
+    "detectionRules": []
+  },
+  "boxinda": {
+    "displayName": "Boxinda Logistics",
+    "color": "#1f8fb8",
+    "aliases": [
+      "博信达物流",
+      "博信达",
+      "北京博信达物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "boxinda",
+      "localClocks": true
+    },
+    "canaryUrl": "https://b.lqserver.com:8089/tms/tracking/",
+    "trackingSearchUrl": "https://b.lqserver.com:8089/tms/tracking/",
+    "linkRules": [],
     "detectionRules": []
   },
   "boxme": {
@@ -16752,6 +16865,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.changjiangexpress.com/Home/Query",
     "helpUrl": "https://www.changjiangexpress.com/Home/Contacts",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "changwooair": {
+    "displayName": "Changwoo Air",
+    "color": "#3e2b8c",
+    "aliases": [
+      "CWA",
+      "昌宇国际",
+      "昌宇国际快递",
+      "창우"
+    ],
+    "countries": [
+      "CN",
+      "KR"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Seoul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "changwooair",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.kuaidi100.com/all/changwooair.shtml",
+    "linkRules": [
+      {
+        "domains": [
+          "changwooair.com"
+        ],
+        "pathPattern": "^/Home/Tracking$",
+        "params": [
+          "BL_NO"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "chapar": {
@@ -36633,6 +36780,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/(?:nyomonkovetes|track)/?$",
         "params": [
           "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "homecourier": {
+    "displayName": "Home Courier",
+    "color": "#d7141a",
+    "aliases": [
+      "如家国际快递",
+      "如家快递",
+      "Home Courier Canada"
+    ],
+    "countries": [
+      "CA",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "homecourier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://homecourier.ca/tracking/",
+    "trackingUrlTemplate": "https://homecourier.ca/tracking/?tnum={trackingNumber}",
+    "trackingSearchUrl": "https://homecourier.ca/tracking/",
+    "linkRules": [
+      {
+        "domains": [
+          "homecourier.ca"
+        ],
+        "pathPattern": "^/tracking/$",
+        "params": [
+          "tnum"
         ]
       }
     ],
@@ -63814,6 +63996,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "shengtongscm": {
+    "displayName": "Shengtong International",
+    "color": "#1f5fa8",
+    "aliases": [
+      "盛通国际",
+      "盛通快递",
+      "STIL",
+      "Shengtong International Logistics"
+    ],
+    "countries": [
+      "CN",
+      "KH"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shengtongscm",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.kuaidi100.com/all/shengtongscm.shtml",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "shilianxin": {
     "displayName": "Shilianxin",
     "color": "#014e91",
@@ -79639,6 +79845,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "yuansuhy": {
+    "displayName": "Yuansu Freight",
+    "color": "#98bf21",
+    "aliases": [
+      "鸢速货运",
+      "鸢速物流",
+      "Yuansu"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yuansuhy",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.kuaidi100.com/all/yuansuhy.shtml",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yuema-express": {
     "displayName": "Yuema Express",
     "color": "#a81d30",
@@ -81030,6 +81258,7 @@ export const CARRIER_IDS = [
   "activos24",
   "ader",
   "adex-al",
+  "adiexpress",
   "ads-intl",
   "aerolineas-argentinas-cargo",
   "aeronet",
@@ -81154,6 +81383,7 @@ export const CARRIER_IDS = [
   "ats-healthcare",
   "atual-cargas",
   "auexpress",
+  "auod",
   "austway",
   "averitt",
   "avis-logistics",
@@ -81195,6 +81425,7 @@ export const CARRIER_IDS = [
   "bex-express",
   "bfe-express",
   "bft-logistik",
+  "bgy",
   "bh-posta",
   "bhs-logistics",
   "big-smart",
@@ -81229,6 +81460,7 @@ export const CARRIER_IDS = [
   "botswana-post",
   "box-now",
   "boxc",
+  "boxinda",
   "boxme",
   "boxtal",
   "boyuan",
@@ -81307,6 +81539,7 @@ export const CARRIER_IDS = [
   "ceska-posta",
   "ceva-logistics",
   "changjiang-express",
+  "changwooair",
   "chapar",
   "chark-express",
   "chazki",
@@ -81885,6 +82118,7 @@ export const CARRIER_IDS = [
   "hoegh-autoliners",
   "holisol",
   "home-delivery-team",
+  "homecourier",
   "homexpress",
   "honducor",
   "hongshu-express",
@@ -82701,6 +82935,7 @@ export const CARRIER_IDS = [
   "sheensync",
   "shengao",
   "shenghang",
+  "shengtongscm",
   "shilianxin",
   "shipa",
   "shipagent-in",
@@ -83179,6 +83414,7 @@ export const CARRIER_IDS = [
   "yqs",
   "yto-ph",
   "yuanpeng",
+  "yuansuhy",
   "yuema-express",
   "yuexi-logistics",
   "yulongwuliu",
@@ -83372,6 +83608,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "activos24": [],
   "ader": [],
   "adex-al": [],
+  "adiexpress": [],
   "ads-intl": [],
   "aerolineas-argentinas-cargo": [],
   "aeronet": [],
@@ -83496,6 +83733,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ats-healthcare": [],
   "atual-cargas": [],
   "auexpress": [],
+  "auod": [],
   "austway": [],
   "averitt": [],
   "avis-logistics": [],
@@ -83537,6 +83775,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "bex-express": [],
   "bfe-express": ["bfe-express-1","bfe-express-2"],
   "bft-logistik": [],
+  "bgy": [],
   "bh-posta": ["bh-posta-s10"],
   "bhs-logistics": [],
   "big-smart": [],
@@ -83571,6 +83810,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "botswana-post": [],
   "box-now": ["box-now-1"],
   "boxc": [],
+  "boxinda": [],
   "boxme": [],
   "boxtal": ["boxtal-1"],
   "boyuan": ["boyuan-1"],
@@ -83649,6 +83889,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ceska-posta": ["ceska-posta-1","ceska-posta-s10"],
   "ceva-logistics": [],
   "changjiang-express": [],
+  "changwooair": [],
   "chapar": [],
   "chark-express": [],
   "chazki": [],
@@ -84227,6 +84468,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hoegh-autoliners": [],
   "holisol": [],
   "home-delivery-team": [],
+  "homecourier": [],
   "homexpress": [],
   "honducor": [],
   "hongshu-express": [],
@@ -85043,6 +85285,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sheensync": [],
   "shengao": ["shengao-1"],
   "shenghang": [],
+  "shengtongscm": [],
   "shilianxin": [],
   "shipa": ["shipa-1"],
   "shipagent-in": [],
@@ -85521,6 +85764,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yqs": [],
   "yto-ph": [],
   "yuanpeng": [],
+  "yuansuhy": [],
   "yuema-express": [],
   "yuexi-logistics": [],
   "yulongwuliu": [],
