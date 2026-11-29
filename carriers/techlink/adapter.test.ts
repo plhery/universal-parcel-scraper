@@ -238,6 +238,25 @@ describe('Techlink status vocabulary', () => {
     expect(techlinkStage('Synthetic_Code', 'synthetic wording')).toBeNull();
   });
 
+  it('reads SpeedX\'s and SwiftX\'s rows in the United States by their own maps, and the arrival at the airport of departure', () => {
+    expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'InTransit_AirportArr', description: 'Arrived at origin airport' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    for (const description of ['Arrival at Destination Facility', 'Processing at Designated Facility', 'Arrived at Origin Hub', 'Departed Destination Hub',
+      'Arrived At Warehouse']) {
+      expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'InTransit_Other', description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'Delivered_Other', description: 'Delivered' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    // SpeedX's delivery, whatever place it names, and its parcelshop, which waits for the recipient.
+    for (const description of ['Delivered. Position: Front Door', 'Delivered. Position: Synthetic place']) {
+      expect(techlinkStage('Delivered_Other', description), description).toEqual({ stage: 'delivered', source: 'carrier_map' });
+    }
+    expect(techlinkStage('Delivered_Other', 'Delivered to PUDO')).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
+    // SwiftX's own notice that it is looking for the parcel.
+    expect(techlinkStage('DlvFail_Other', 'Package missing')).toEqual({ stage: 'exception', source: 'carrier_map' });
+    // Only a family's code takes a partner's reading.
+    expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'Synthetic_Code', description: 'Delivered. Position: Front Door' })).toEqual({ kind: 'unknown' });
+  });
+
   it('reads a no-contact failure\'s code by its sentence: the missed round, then the new round under the same code', () => {
     expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'DlvFail_NoContact',
       description: 'Attempted Delivery:Building Closed/Weekend/Holiday. The package is undeliverable and schedule to redelivery' }))

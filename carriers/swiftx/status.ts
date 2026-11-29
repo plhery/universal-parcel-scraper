@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import statuses from './statuses.json' with { type: 'json' };
 
 /**
  * A scan's provider code is the tracker's event code. SwiftX labels a parcel,
@@ -42,6 +43,12 @@ export function swiftxScanStage(code: string, wording: string): Stage | undefine
   if (code === 'DELIVERY_FAILED' && normalizeStatusWording(wording) === MISSING) return 'exception';
   return Object.hasOwn(SCANS, code) ? SCANS[code] : undefined;
 }
+
+const WORDINGS: ReadonlyMap<string, Stage> = new Map((statuses.entries as readonly { wording?: string; stage?: string }[])
+  .filter((entry) => entry.wording && entry.stage).map((entry) => [normalizeStatusWording(entry.wording!), entry.stage as Stage]));
+
+/** The stage SwiftX's wording gives a scan a forwarder relays without SwiftX's event code, if the tracker has shown it. */
+export const swiftxRelayedStage = (wording: string): Stage | undefined => WORDINGS.get(normalizeStatusWording(wording));
 
 /**
  * A scan's stage: `quiet` when it moves nothing, else the map's, else the

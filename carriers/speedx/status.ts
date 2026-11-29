@@ -1,5 +1,6 @@
-import type { ClassifiedStatus } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import statuses from './statuses.json' with { type: 'json' };
 
 const REGISTERED: ClassifiedStatus = { status: 'pending', stage: 'registered' };
 const ACCEPTED: ClassifiedStatus = { status: 'in_transit', stage: 'accepted' };
@@ -65,6 +66,20 @@ const CATEGORIES = new Map<string, ClassifiedStatus>([
 /** An event's stage from its code, else from its category; undefined for the wording rules to decide. */
 export function speedxStatus(code: string, category = ''): ClassifiedStatus | undefined {
   return CODES.get(code) ?? CATEGORIES.get(category);
+}
+
+// A delivery names where the parcel was left after its full stop: "Delivered. Position: Front Door".
+const POSITION = /^delivered\. position: \S[^.]{0,59}$/;
+const WORDINGS: ReadonlyMap<string, Stage> = new Map((statuses.entries as readonly { wording?: string; stage?: string }[])
+  .filter((entry) => entry.wording && entry.stage).map((entry) => [normalizeStatusWording(entry.wording!), entry.stage as Stage]));
+
+/**
+ * The stage SpeedX's wording gives a scan a forwarder relays without SpeedX's event code, whatever
+ * place a delivery names; undefined for wording SpeedX's tracker has not shown.
+ */
+export function speedxRelayedStage(wording: string): Stage | undefined {
+  const normalized = normalizeStatusWording(wording);
+  return POSITION.test(normalized) ? 'delivered' : WORDINGS.get(normalized);
 }
 
 /**
