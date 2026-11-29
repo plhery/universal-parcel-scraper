@@ -7830,5 +7830,11 @@
     "pattern": "^JJS\\d{7}$",
     "kind": "by_design",
     "reason": "JJS and seven digits is the waybill series of Jiajisong Transport seen on its one public sample, a prefix and a counter nothing documents as the firm's alone. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "fuliyuan",
+    "pattern": "^FLY\\d{8}$",
+    "kind": "by_design",
+    "reason": "FLY and eight digits is the waybill series of Fuliyuan Logistics seen on its one public sample, a prefix and a counter nothing documents as the firm's alone. The adapter answers explicit selection."
   }
 ]

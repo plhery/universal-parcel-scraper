@@ -1302,6 +1302,7 @@ import { statusMap as tcxfx } from '../../carriers/tcxfx/status.js';
 import { statusMap as kylm360 } from '../../carriers/kylm360/status.js';
 import { statusMap as gdkl } from '../../carriers/gdkl/status.js';
 import { statusMap as jiajisong } from '../../carriers/jiajisong/status.js';
+import { statusMap as fuliyuan } from '../../carriers/fuliyuan/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -1652,6 +1653,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   kylm360,
   gdkl,
   jiajisong,
+  fuliyuan,
 };
 
 /** The carrier the app files the universal providers' scans under. */

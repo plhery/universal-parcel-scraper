@@ -1,0 +1,60 @@
+{
+  "id": "fuliyuan",
+  "displayName": "Fuliyuan Logistics",
+  "aliases": [
+    "富利源物流",
+    "贵州富利源物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#e17000"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "fuliyuan",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "milestones",
+      "recipient_name",
+      "phone_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "origin",
+      "milestones",
+      "recipient_name",
+      "phone_numbers"
+    ],
+    "unavailable": [
+      "destination",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
