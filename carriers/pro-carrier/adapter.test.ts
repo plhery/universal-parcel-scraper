@@ -96,6 +96,16 @@ describe('Pro Carrier HTTP adapter', () => {
     expect(deliveryHandoff('pro-carrier', TRANSIT, result)).toEqual({ carrier: 'inpost', number: 'JJD0000000000000002', basis: 'partner' });
   });
 
+  it('reads a parcel from the US under PLT and nine digits and hands it to SpeedX under its own number', () => {
+    const partner = 'SPXSYN999999999998';
+    const us = page('in-transit').replaceAll(TRANSIT, 'PLT999999998')
+      .replaceAll('https://inpost.co.uk/tracking/result?parcel_code=JJD0000000000000002', `https://tracking.speedx.io/${partner}`)
+      .replace('<dd>JJD0000000000000002</dd>', `<dd>${partner}</dd>`).replaceAll('Samplebury, GB', 'Sampleton, US');
+    const result = parseProCarrier(us, ' plt 999 999 998 ');
+    expect(result).toMatchObject({ current_stage: 'in_transit', destination_country: 'US', delivery_carrier: 'speedx', delivery_tracking_number: partner });
+    expect(deliveryHandoff('pro-carrier', 'PLT999999998', result)).toEqual({ carrier: 'speedx', number: partner, basis: 'partner' });
+  });
+
   it('names no partner for its own number, a dash, or two different partner links', () => {
     const own = parseProCarrier(page('in-transit').replace('<dd>JJD0000000000000002</dd>', `<dd>${TRANSIT}</dd>`), TRANSIT);
     expect(own).not.toHaveProperty('delivery_tracking_number');
@@ -209,7 +219,7 @@ describe('Pro Carrier HTTP adapter', () => {
 
   it('rejects numbers Pro Carrier does not issue and pre-aborted lookups without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['DG0000000001', 'DG000000000011', 'DX00000000001', 'UBG00000001', 'UBG0000000011',
+    for (const number of ['DG0000000001', 'DG000000000011', 'DX00000000001', 'UBG00000001', 'UBG0000000011', 'PLT00000001', 'PLX000000001',
       'JJD0000000000000002', 'ZZ000000000GB', `DG${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }
@@ -231,11 +241,11 @@ describe('Pro Carrier HTTP adapter', () => {
 });
 
 describe('Pro Carrier numbers', () => {
-  it('offers DG and eleven digits beside La Poste, and leaves UBG numbers to their rule', () => {
+  it('offers DG and eleven digits beside La Poste, and leaves UBG and PLT numbers to their rule', () => {
     for (const number of [DELIVERED, UNKNOWN]) {
       expect(detectCarrierMatch(number), number).toMatchObject({ confidence: 'low', candidates: expect.arrayContaining(['pro-carrier', 'la-poste']) });
     }
-    expect(detectCarrierMatch(TRANSIT).candidates).not.toContain('pro-carrier');
+    for (const number of [TRANSIT, 'PLT999999998']) expect(detectCarrierMatch(number).candidates, number).not.toContain('pro-carrier');
   });
 });
 

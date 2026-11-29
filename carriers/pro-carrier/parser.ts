@@ -16,7 +16,7 @@ export const PROVIDER = 'Pro Carrier';
 export const PRO_CARRIER_MAX_BYTES = 1024 * 1024;
 const PAGE = 'https://tracking.weareprocarrier.com/';
 // Pro Carrier's own numbers: DG and eleven digits from the DG years, UBG and nine digits on a recent parcel.
-const NUMBER = /^(?:DG\d{11}|UBG\d{9})$/;
+const NUMBER = /^(?:DG\d{11}|(?:UBG|PLT)\d{9})$/;
 // A firewall or bot check's page, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied)|_cf_chl_opt|cf-turnstile/i;
 // The page's notice for a number the tracker has no shipment for, which echoes the number.
@@ -32,7 +32,7 @@ const MAX_ROWS = 300;
 /** A Pro Carrier number in capitals; anything else is not one it issues. */
 export function normalizeProCarrierNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Pro Carrier numbers are DG and eleven digits, or UBG and nine digits');
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Pro Carrier numbers are DG and eleven digits, or UBG or PLT and nine digits');
   return number;
 }
 

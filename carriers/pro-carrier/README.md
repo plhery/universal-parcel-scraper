@@ -54,8 +54,10 @@ Recognition stays HTTP-only.
 Lookups archived from its tracker show `DG` and eleven digits from the DG years, which
 `pro-carrier-1` suggests. Two characters and eleven digits is also La Poste's family, and its
 low-confidence rule takes them too, so neither rule names a carrier alone. A recent parcel uses
-`UBG` and nine digits, the layout of Purolator's rule; one sample does not establish the
-family, so no rule claims it, though the adapter accepts it. The tracker also answers for the
+`UBG` and nine digits, and a parcel from the US that Pro Carrier hands to SpeedX uses `PLT` and
+nine digits. Both are the layout of Purolator's and TNT Australia's rules; one sample does not
+establish either family, so no rule claims them, though the adapter accepts both. A universal
+provider that names Pro Carrier for such a number leads the app to this adapter. The tracker also answers for the
 labels of the carriers a parcel travels with: Royal Mail labels for domestic parcels, `JJD`
 labels, USPS labels on returns from the US and Fast Despatch Logistics numbers. Those stay with
 their own carriers' rules. The samples and their sources are in [`numbers.json`](numbers.json).

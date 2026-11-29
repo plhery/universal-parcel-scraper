@@ -3809,6 +3809,12 @@
     "reason": "One UBG number seen on Pro Carrier's tracker; Purolator's rule takes three letters and nine digits, and one sample does not establish the family."
   },
   {
+    "carrier": "pro-carrier",
+    "pattern": "^PLT\\d{9}$",
+    "kind": "open",
+    "reason": "One PLT parcel from the US seen on Pro Carrier's tracker, handed to SpeedX; Purolator's rule takes three letters and nine digits, and one parcel does not establish the family."
+  },
+  {
     "carrier": "procon-express-lines",
     "kind": "open",
     "reason": "Published house bills include the PCXS carrier code, but the official portal also uses unprefixed consignment references. Select Procon Express Lines explicitly."
