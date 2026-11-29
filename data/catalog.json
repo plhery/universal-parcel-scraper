@@ -32102,6 +32102,31 @@
       }
     ]
   },
+  "gdjida56": {
+    "displayName": "Jida Logistics",
+    "color": "#ed6c00",
+    "aliases": [
+      "继达物流",
+      "顺德继达物流",
+      "佛山市顺德区继达物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gdjida56",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "canaryUrl": "https://www.1008656.com/ZXB/",
+    "trackingUrlTemplate": "https://www.1008656.com/index.aspx?id=85253&keyword={trackingNumber}",
+    "trackingSearchUrl": "https://www.1008656.com/index.aspx?id=85253",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "gdkl": {
     "displayName": "Kuailong Logistics",
     "color": "#00733a",
@@ -38318,6 +38343,27 @@
         "servedCountriesOnly": true
       }
     ]
+  },
+  "ikyi": {
+    "displayName": "Kuaiyi Logistics",
+    "color": "#3488ea",
+    "aliases": [
+      "快翼物流",
+      "快翼物流有限公司",
+      "精翼运通"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ikyi",
+      "localClocks": true
+    },
+    "linkRules": [],
+    "detectionRules": []
   },
   "ilyang-logis": {
     "displayName": "Ilyang Logis",
@@ -60297,6 +60343,31 @@
         "confidence": "high"
       }
     ]
+  },
+  "rensu56": {
+    "displayName": "Rensu Logistics",
+    "color": "#005298",
+    "aliases": [
+      "仁速物流",
+      "厦门仁速物流",
+      "厦门仁速物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rensu56",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "canaryUrl": "https://www.1008656.com/ZXB/",
+    "trackingUrlTemplate": "https://www.1008656.com/index.aspx?id=90875&keyword={trackingNumber}",
+    "trackingSearchUrl": "https://www.1008656.com/index.aspx?id=90875",
+    "linkRules": [],
+    "detectionRules": []
   },
   "renyuanwuliu": {
     "displayName": "Renyuan Logistics",

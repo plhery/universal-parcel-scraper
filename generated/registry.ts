@@ -471,6 +471,7 @@ import { adapter as garudavega } from '../carriers/garudavega/adapter.js';
 import { adapter as gati } from '../carriers/gati/adapter.js';
 import { adapter as gbsBroker } from '../carriers/gbs-broker/adapter.js';
 import { adapter as gdex } from '../carriers/gdex/adapter.js';
+import { adapter as gdjida56 } from '../carriers/gdjida56/adapter.js';
 import { adapter as gdkl } from '../carriers/gdkl/adapter.js';
 import { adapter as gdqwwl } from '../carriers/gdqwwl/adapter.js';
 import { adapter as gebruederWeiss } from '../carriers/gebrueder-weiss/adapter.js';
@@ -604,6 +605,7 @@ import { adapter as iccWorldwide } from '../carriers/icc-worldwide/adapter.js';
 import { adapter as icsCourier } from '../carriers/ics-courier/adapter.js';
 import { adapter as idsLogistik } from '../carriers/ids-logistik/adapter.js';
 import { adapter as iflow } from '../carriers/iflow/adapter.js';
+import { adapter as ikyi } from '../carriers/ikyi/adapter.js';
 import { adapter as ilyangLogis } from '../carriers/ilyang-logis/adapter.js';
 import { adapter as imile } from '../carriers/imile/adapter.js';
 import { adapter as indahLogistik } from '../carriers/indah-logistik/adapter.js';
@@ -986,6 +988,7 @@ import { adapter as redx } from '../carriers/redx/adapter.js';
 import { adapter as relaisColis } from '../carriers/relais-colis/adapter.js';
 import { adapter as relayExpress } from '../carriers/relay-express/adapter.js';
 import { adapter as relaytech } from '../carriers/relaytech/adapter.js';
+import { adapter as rensu56 } from '../carriers/rensu56/adapter.js';
 import { adapter as renyuanwuliu } from '../carriers/renyuanwuliu/adapter.js';
 import { adapter as rexIndonesia } from '../carriers/rex-indonesia/adapter.js';
 import { adapter as rhenusDe } from '../carriers/rhenus-de/adapter.js';
@@ -1853,6 +1856,7 @@ export const REGISTRY: RegistryDefinition = {
     "gati": gati,
     "gbs-broker": gbsBroker,
     "gdex": gdex,
+    "gdjida56": gdjida56,
     "gdkl": gdkl,
     "gdqwwl": gdqwwl,
     "gebrueder-weiss": gebruederWeiss,
@@ -1986,6 +1990,7 @@ export const REGISTRY: RegistryDefinition = {
     "ics-courier": icsCourier,
     "ids-logistik": idsLogistik,
     "iflow": iflow,
+    "ikyi": ikyi,
     "ilyang-logis": ilyangLogis,
     "imile": imile,
     "indah-logistik": indahLogistik,
@@ -2368,6 +2373,7 @@ export const REGISTRY: RegistryDefinition = {
     "relais-colis": relaisColis,
     "relay-express": relayExpress,
     "relaytech": relaytech,
+    "rensu56": rensu56,
     "renyuanwuliu": renyuanwuliu,
     "rex-indonesia": rexIndonesia,
     "rhenus-de": rhenusDe,
@@ -3570,6 +3576,7 @@ export const REGISTRY: RegistryDefinition = {
     "gbs-broker": "gbs-broker",
     "gcx": "universal",
     "gdex": "gdex",
+    "gdjida56": "gdjida56",
     "gdkl": "gdkl",
     "gdqwwl": "gdqwwl",
     "gebrueder-weiss": "gebrueder-weiss",
@@ -3766,6 +3773,7 @@ export const REGISTRY: RegistryDefinition = {
     "idexpress": "universal",
     "ids-logistik": "ids-logistik",
     "iflow": "iflow",
+    "ikyi": "ikyi",
     "ilyang-logis": "ilyang-logis",
     "imile": "imile",
     "indah-logistik": "indah-logistik",
@@ -4451,6 +4459,7 @@ export const REGISTRY: RegistryDefinition = {
     "relais-colis": "relais-colis",
     "relay-express": "relay-express",
     "relaytech": "relaytech",
+    "rensu56": "rensu56",
     "renyuanwuliu": "renyuanwuliu",
     "reunidas-cargas": "universal",
     "rex-indonesia": "rex-indonesia",

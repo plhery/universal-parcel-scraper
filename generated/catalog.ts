@@ -32107,6 +32107,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "gdjida56": {
+    "displayName": "Jida Logistics",
+    "color": "#ed6c00",
+    "aliases": [
+      "继达物流",
+      "顺德继达物流",
+      "佛山市顺德区继达物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gdjida56",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "canaryUrl": "https://www.1008656.com/ZXB/",
+    "trackingUrlTemplate": "https://www.1008656.com/index.aspx?id=85253&keyword={trackingNumber}",
+    "trackingSearchUrl": "https://www.1008656.com/index.aspx?id=85253",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "gdkl": {
     "displayName": "Kuailong Logistics",
     "color": "#00733a",
@@ -38323,6 +38348,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "servedCountriesOnly": true
       }
     ]
+  },
+  "ikyi": {
+    "displayName": "Kuaiyi Logistics",
+    "color": "#3488ea",
+    "aliases": [
+      "快翼物流",
+      "快翼物流有限公司",
+      "精翼运通"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ikyi",
+      "localClocks": true
+    },
+    "linkRules": [],
+    "detectionRules": []
   },
   "ilyang-logis": {
     "displayName": "Ilyang Logis",
@@ -60303,6 +60349,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "rensu56": {
+    "displayName": "Rensu Logistics",
+    "color": "#005298",
+    "aliases": [
+      "仁速物流",
+      "厦门仁速物流",
+      "厦门仁速物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rensu56",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "canaryUrl": "https://www.1008656.com/ZXB/",
+    "trackingUrlTemplate": "https://www.1008656.com/index.aspx?id=90875&keyword={trackingNumber}",
+    "trackingSearchUrl": "https://www.1008656.com/index.aspx?id=90875",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "renyuanwuliu": {
     "displayName": "Renyuan Logistics",
     "color": "#ff613e",
@@ -81658,6 +81729,7 @@ export const CARRIER_IDS = [
   "gbs-broker",
   "gcx",
   "gdex",
+  "gdjida56",
   "gdkl",
   "gdqwwl",
   "gebrueder-weiss",
@@ -81845,6 +81917,7 @@ export const CARRIER_IDS = [
   "idexpress",
   "ids-logistik",
   "iflow",
+  "ikyi",
   "ilyang-logis",
   "imile",
   "indah-logistik",
@@ -82501,6 +82574,7 @@ export const CARRIER_IDS = [
   "redx",
   "relay-express",
   "relaytech",
+  "rensu56",
   "renyuanwuliu",
   "reunidas-cargas",
   "rex-indonesia",
@@ -83996,6 +84070,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gbs-broker": ["gbs-broker-1"],
   "gcx": [],
   "gdex": ["gdex-1"],
+  "gdjida56": [],
   "gdkl": [],
   "gdqwwl": [],
   "gebrueder-weiss": [],
@@ -84183,6 +84258,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "idexpress": ["idexpress-1"],
   "ids-logistik": [],
   "iflow": ["iflow-1"],
+  "ikyi": [],
   "ilyang-logis": [],
   "imile": ["imile-3","imile-1","imile-4","imile-5","imile-2"],
   "indah-logistik": ["indah-logistik-1"],
@@ -84839,6 +84915,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "redx": ["redx-1"],
   "relay-express": [],
   "relaytech": ["relaytech-1"],
+  "rensu56": [],
   "renyuanwuliu": [],
   "reunidas-cargas": [],
   "rex-indonesia": ["rex-indonesia-1"],
