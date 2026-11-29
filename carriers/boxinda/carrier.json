@@ -1,0 +1,62 @@
+{
+  "id": "boxinda",
+  "displayName": "Boxinda Logistics",
+  "aliases": [
+    "博信达物流",
+    "博信达",
+    "北京博信达物流"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1f8fb8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "boxinda",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://b.lqserver.com:8089/tms/tracking/",
+    "canaryUrl": "https://b.lqserver.com:8089/tms/tracking/",
+    "shows": [
+      "status",
+      "history",
+      "recipient_address",
+      "driver_name",
+      "driver_phone"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "recipient_address",
+      "driver_name",
+      "driver_phone"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

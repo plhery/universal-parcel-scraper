@@ -1,0 +1,53 @@
+{
+  "carrier": "boxinda",
+  "entries": [
+    {
+      "code": "订单意向",
+      "wording": "订单意向",
+      "language": "zh",
+      "english": "Order placed, with the delivery address",
+      "stage": "registered",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "订单确认",
+      "wording": "订单确认",
+      "language": "zh",
+      "english": "Order confirmed, entered the dispatch system",
+      "stage": "registered",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "准备出库",
+      "wording": "准备出库",
+      "language": "zh",
+      "english": "Entered the warehouse, ready to leave it",
+      "stage": "accepted",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "拣货完成",
+      "wording": "拣货完成",
+      "language": "zh",
+      "english": "Picked, waiting to be loaded",
+      "stage": "accepted",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "上车扫描",
+      "wording": "上车扫描",
+      "language": "zh",
+      "english": "Scanned onto the delivery van",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "用户签收",
+      "wording": "用户签收",
+      "language": "zh",
+      "english": "Signed for by the customer",
+      "stage": "delivered",
+      "confirmedBy": "live"
+    }
+  ]
+}

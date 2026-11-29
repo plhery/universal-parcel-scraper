@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1" />
+<link rel="shortcut icon" href="/favicon.ico">
+<meta name="description" content="博金小掌柜"/>
+<script src="/static/js/jquery361/jquery-3.6.1.min.js"></script>
+<link rel="stylesheet" href="/static/css/bootstrap/css/bootstrap.min.css">
+<!--<link rel="stylesheet" href="/static/css/bootstrap/css/bootstrap-responsive.min.css">-->
+<script src="/static/css/bootstrap/js/bootstrap.min.js"></script>
+<script src="/static/js/pft/pft.js?v=2"></script>
+<style>
+	html *{
+		/*font-size: 15px;*/
+		text-size-adjust: none;
+		-ms-text-size-adjust: none;
+		-moz-text-size-adjust: none;
+		-webkit-text-size-adjust: none;
+	}
+
+	body{
+		background-color: #eee;
+		padding-bottom: 70px;
+		line-height: 1.35rem;
+	}
+
+	input, select{margin: 0}
+
+	#top{
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		background-color: rgba(255, 255, 255, 0.75);
+	}
+
+	#so_search{
+		margin: 4px;
+	}
+
+	#so_search input{
+		margin: 0;
+	}
+
+	#so_list{
+		margin: 0 8px;
+	}
+
+	.so_part{
+		/*border-bottom: 1px solid #000;*/
+		margin-bottom: 15px;
+		clear: both;
+		border-radius: 5px;
+		background-color: #fff;
+		padding: 5px;
+	}
+
+	.so_detail{
+		border-bottom: 1px dotted #999;
+		clear: both;
+		min-height: 20px;
+	}
+
+	.so_col{
+		/*display: flex;*/
+		float: left;
+		width: 100px;
+		margin-right: 5px;
+	}
+
+	.so_col_check{
+		width: 180px;
+	}
+
+	.so_table{
+		min-width: 95vw;
+		line-height: 150%;
+		margin: 0 auto;
+	}
+
+	.so_table th{
+		border-bottom: 1px solid #333;
+	}
+
+	.so_table td{
+		text-align: center;
+	}
+
+	.so_table td.center{
+		text-align: center;
+	}
+	.so_table td.right{
+		text-align: right;
+	}
+
+/*	tr.b0{
+		background-color: #fff;
+	}
+
+	tr.b1{
+		background-color: #f0f3f0;
+	}*/
+
+	.so_table tr:nth-child(2n){
+		background-color: #f0f3f0;
+	}
+
+	.so_table tr.all_total{
+		background-color: #ffd966;
+	}
+
+	.so_table tr.b_total{
+		background-color: #ffe699;
+	}
+
+	label, input[type=checkbox]{
+		margin: 0;
+	}
+
+	.so_part input[type=checkbox]{
+		margin: 0 4px 4px 0;
+	}
+
+	#footer{
+		text-size-adjust: none;
+		-ms-text-size-adjust: none;
+		-moz-text-size-adjust: none;
+		-webkit-text-size-adjust: none;
+
+		height: 50px;
+		position: fixed;
+		bottom: 0;
+		left: 0;
+		text-align: center;
+		width: 100%;
+		/*background-color: rgba(238, 238, 238, 0.75);*/
+		background-color: rgba(255, 255, 255, 0.75);
+		padding: 5px 0 0 0;
+
+		user-select: none;
+	}
+
+	#footer img{
+		border-radius: 4px;
+		height: 36px;
+	}
+
+	#footer .powered{
+		font-family: "Calibri";
+		font-size: 10px;
+		font-weight: bold;
+		color: #999;
+	}
+
+	.warn_data{
+		background-color: #ebcccc;
+	}
+
+	.nowrap{
+		white-space: nowrap;
+	}
+</style>
+<!-- <script src='/static/js/stat.js'></script> -->
+	<title>博信达物流跟踪</title>
+	<style>
+		body{
+			background-color: #ace6f4;
+			/*background-color: #045fd2;*/
+
+			overflow-x: hidden;
+		}
+
+		ul.tms_progress{
+			margin: 0 auto;
+			max-width: 85vw;
+			background-color: #FFF;
+			border-radius: 10px;
+			padding: 5px 5px 5px 25px;
+			list-style: circle;
+		}
+
+		ul.tms_progress li{
+			margin: 5px 0;
+			line-height: 200%;
+			font-size: 15px;
+		}
+
+		div.progress_images{
+			display: flex;
+			flex-direction: row;
+			justify-content: space-around;
+			flex-wrap: wrap;
+			row-gap: 10px;
+		}
+
+		.progress_images img{
+			max-width: 40VW;
+			border-radius: 5px;
+			cursor: pointer;
+			max-height: 20vh;
+		}
+
+		/* 定义动画关键帧 */
+		@keyframes fadeInAndScaleDown {
+			from {
+				transform: scale(1.2);
+				opacity: 0.2; /* 开始时完全透明 */
+			}
+			to {
+				transform: scale(1);
+				opacity: 1; /* 结束时完全不透明 */
+			}
+		}
+
+			</style>
+</head>
+<body>
+<div id="header">
+	<img class="animated-image" width="100%" src="/static/img/tms/cover1280.jpg" style="max-height: 600px;object-fit: cover;">
+</div>
+
+<div style="text-align: center;margin-top: 10px">
+	<form class="form-search" method="post">
+		<div>
+			<input name="ano" type="text" class="input-xlarge search-query"
+				   style="font-size: 32px;width:320px;height: 40px; border-radius: 30px;text-align: center;"
+				   placeholder="请输入物流单号" value="A20241029007257">
+			<button type="submit" class="btn btn-warning" style="font-size: 28px;height: 44px"
+					onclick="pft.tipOn('查询中');$(this).hide();return true;">跟踪物流</button>
+			<input type="hidden" name="img" value=""/>
+			<!--attr('disabled',1)-->
+		</div>
+	</form>
+</div>
+
+<div>
+	<ul class="tms_progress" style="">
+			<li>
+		【订单意向】2024-10-29 18:17:48 配送地址：示例区 示例小区***-*-****	</li>
+		<li>
+		【订单确认】2025-02-18 11:34:06 订单确认，进入调度系统	</li>
+		<li>
+		【准备出库】2025-02-18 18:21:41 进入博达信诚正品货位仓库，准备出库	</li>
+		<li>
+		【拣货完成】2025-02-18 19:36:52 拣货完成，等待装车	</li>
+		<li>
+		【上车扫描】2025-02-18 19:37:39 送货人：本部--博信达物流 张三 15200000000	</li>
+		<li>
+		【用户签收】2025-02-19 08:42:09 签收确认码：[****]	</li>
+		</ul>
+</div>
+
+<div id="footer">
+	<a href="https://beian.miit.gov.cn/" target="_blank">京ICP备16059779号-1</a>
+	|
+	快递业务经营许可证：京邮20180196B
+	|
+	合作平台：<a href="https://api.kuaidi100.com/" target="_blank">快递100</a>
+</div>
+</body>
+</html>
