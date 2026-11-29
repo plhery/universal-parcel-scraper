@@ -7962,5 +7962,11 @@
     "pattern": "^\\d{7}$",
     "kind": "by_design",
     "reason": "Zhongbang's waybills seen are seven bare digits, a counter many carriers' numbers share, so nothing in the number points to Zhongbang. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "jiachi56",
+    "pattern": "^\\d{8}$",
+    "kind": "by_design",
+    "reason": "Jiachi's waybills seen are eight bare digits, a counter many carriers' numbers share, so nothing in the number points to Jiachi. The adapter answers explicit selection."
   }
 ]

@@ -1,0 +1,26 @@
+{
+  "carrier": "jiachi56",
+  "entries": [
+    {
+      "wording": "…已开单入库",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The waybill opened and the freight taken into the depot the row names first, as 深圳(深圳)已开单入库: the first row in the firm's hands."
+    },
+    {
+      "wording": "已分流出库",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Sorted out of the origin depot onto its line, minutes after it came in."
+    },
+    {
+      "wording": "已经由签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Signed for. The row's template names the signer between 由 and 签收; that slot is empty on the samples and the portal shows the row so."
+    }
+  ]
+}

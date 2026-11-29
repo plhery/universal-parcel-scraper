@@ -1,0 +1,53 @@
+{
+  "carrier": "jiachi56",
+  "records": [
+    {
+      "number": "31865454",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cdn.kuaidi100.com/js/share/company.js",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "Kuaidi100's carrier list gives it as the test number for 嘉驰物流. The firm's Lanqiao portal answers it as a waybill from Shenzhen to Xiamen, signed for the next day."
+    },
+    {
+      "number": "31865915",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/jiachi56.shtml",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "Kuaidi100's 嘉驰物流 page gives it as the number to try. The firm's Lanqiao portal answers it as a waybill from Shenzhen, signed for some days later."
+    }
+  ]
+}
