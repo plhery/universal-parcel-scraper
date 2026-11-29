@@ -61844,7 +61844,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://www.sagawa-exp.co.jp/send/howto-search.html",
     "trackingUrlTemplate": "https://k2k.sagawa-exp.co.jp/p/sagawa/web/okurijoinput.jsp",
-    "trackingSearchUrl": "https://k2k.sagawa-exp.co.jp/p/sagawa/web/okurijoinput.jsp",
     "helpUrl": "https://www.sagawa-exp.co.jp/contact/",
     "linkRules": [
       {
