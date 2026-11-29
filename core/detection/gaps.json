@@ -7979,5 +7979,11 @@
     "pattern": "^\\d{7}$",
     "kind": "by_design",
     "reason": "Shunshanfa's waybills seen are seven bare digits, a counter many carriers' numbers share, so nothing in the number points to Shunshanfa. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "stonewzealand",
+    "pattern": "^ST\\d{11}$",
+    "kind": "by_design",
+    "reason": "Stone New Zealand's waybills seen are ST and eleven digits; nothing documents the two-letter prefix as its own, and other carriers' rules take ST and digits. The adapter answers explicit selection."
   }
 ]

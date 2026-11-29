@@ -1,0 +1,32 @@
+100
+<EMS_INFO>
+<TRCKING_NBR>ST55202405010</TRCKING_NBR>
+<NUMBER>ST55202405010</NUMBER>
+<NUMBER_T>YTG006554513091</NUMBER_T>
+<EMSKIND>易买程光</EMSKIND>
+<NUMBER_TT></NUMBER_TT>
+<FROM>新西兰</FROM>
+<DES>福建福清</DES>
+<TRANSKIND>圆通</TRANSKIND>
+<TRANS_NBR>YTG006554513091</TRANS_NBR>
+<ITEM>1</ITEM>
+<STATE>3</STATE>
+<ADATE>2026.06.13 17:49</ADATE>
+<SIGN>OK.</SIGN>
+
+</EMS_INFO>
+
+<TRACK_DATA>
+<DATETIME>2026-05-20</DATETIME><PLACE>新西兰</PLACE><INFO>货件进入仓库分拣中心</INFO>
+<DATETIME>2026-05-22</DATETIME><PLACE>新西兰</PLACE><INFO>货物离开操作中心，发往目的地海关</INFO>
+<DATETIME>2026-05-25</DATETIME><PLACE>中国</PLACE><INFO>货物到达目的地海关，包裹进入清关流程</INFO>
+<DATETIME>2026-06-11 14:38</DATETIME><PLACE>天津市宁河县</PLACE><INFO>您的快件在【天津市宁河县】已揽收，揽收人: 王五（13600000000）【物流问题请致电（专属热线:95554）更快解决】</INFO>
+<DATETIME>2026-06-11 19:29</DATETIME><PLACE>天津转运中心</PLACE><INFO>您的快件已经到达【天津转运中心】【物流问题请致电（专属热线:95554）更快解决】</INFO>
+<DATETIME>2026-06-11 19:30</DATETIME><PLACE>天津转运中心</PLACE><INFO>您的快件离开【天津转运中心】，已发往【福州转运中心】。预计【06月13日】到达【福州市】，因运输距离较远，预计将在【13日晚上】为您更新快件状态，请您放心！</INFO>
+<DATETIME>2026-06-13 06:41</DATETIME><PLACE>福州转运中心</PLACE><INFO>您的快件已经到达【福州转运中心】【物流问题请致电（专属热线:95554）更快解决】</INFO>
+<DATETIME>2026-06-13 07:51</DATETIME><PLACE>福州转运中心</PLACE><INFO>您的快件离开【福州转运中心】，已发往【福建省福州市福清市】</INFO>
+<DATETIME>2026-06-13 12:07</DATETIME><PLACE>福建省福州市福清市</PLACE><INFO>您的快件已经到达【福建省福州市福清市】【物流问题请致电（专属热线:95554）更快解决】</INFO>
+<DATETIME>2026-06-13 12:07</DATETIME><PLACE>福建省福州市福清市龙江路</PLACE><INFO>【福建省福州市福清市龙江路】的赵六（13500000000）正在为您派件（95161和18521号段的上海号码为圆通快递员专属号码，请放心接听。如遇物流问题，请联系快递员为您解决，或致电专属客服95554）</INFO>
+<DATETIME>2026-06-13 17:49</DATETIME><PLACE></PLACE><INFO>您的快件已到达[代收点](苍霞村中美炸鸡对面228号店)苍霞村中美炸鸡对面，请及时取件，如有取件码问题或找不到包裹等问题，请联系站点：13400000000，或联系快递员:13500000000，或致电专属客服95554。</INFO>
+
+</TRACK_DATA>

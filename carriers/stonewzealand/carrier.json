@@ -1,0 +1,80 @@
+{
+  "id": "stonewzealand",
+  "displayName": "Stone New Zealand",
+  "aliases": [
+    "新西兰申通快递",
+    "申通快递(新西兰)",
+    "申通新西兰",
+    "NZSTO",
+    "STO New Zealand"
+  ],
+  "region": {
+    "countries": [
+      "NZ",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#F39800"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Auckland",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "stonewzealand",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "parcel_count",
+      "service_name",
+      "delivered_at",
+      "signatory",
+      "recipient_name",
+      "courier_name",
+      "staff_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "service_name",
+      "delivered_at",
+      "signatory",
+      "recipient_name",
+      "courier_name",
+      "staff_details"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "sender_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

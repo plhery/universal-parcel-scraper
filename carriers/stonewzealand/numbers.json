@@ -1,0 +1,115 @@
+{
+  "carrier": "stonewzealand",
+  "records": [
+    {
+      "number": "ST44202508016",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/newsto.html",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "la-poste"
+        ]
+      },
+      "note": "A waybill kuaidi.com's Stone New Zealand (申通快递(新西兰)) page lists among recently queried numbers. Stone New Zealand's tracker answers it with a parcel sorted in New Zealand, cleared in China and delivered by Yunda in Fujian."
+    },
+    {
+      "number": "ST55202405010",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/newsto.html",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "la-poste"
+        ]
+      },
+      "note": "A waybill the same kuaidi.com page lists. The tracker answers it with a parcel cleared in China and left at a pickup point by YTO in Fujian."
+    },
+    {
+      "number": "ST55202405850",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/newsto.html",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "la-poste"
+        ]
+      },
+      "note": "A waybill the same kuaidi.com page lists. The tracker answers it with a parcel that reached customs in China, with Yunda's waybill assigned and no Yunda rows yet."
+    },
+    {
+      "number": "ST44202508058",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/newsto.html",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "la-poste"
+        ]
+      },
+      "note": "A waybill the same kuaidi.com page lists. The tracker answers it with a parcel delivered by Yunda."
+    },
+    {
+      "number": "ST55202405011",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/newsto.html",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "la-poste"
+        ]
+      },
+      "note": "A waybill the same kuaidi.com page lists. The tracker answers it with a parcel left at a pickup point by YTO."
+    }
+  ]
+}

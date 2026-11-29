@@ -1,0 +1,103 @@
+{
+  "carrier": "stonewzealand",
+  "entries": [
+    {
+      "wording": "货件进入仓库分拣中心",
+      "language": "zh",
+      "english": "Shipment entered the warehouse sorting centre",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "Stone New Zealand's first row, in New Zealand, dated by its day."
+    },
+    {
+      "wording": "货物离开操作中心，发往目的地海关",
+      "language": "zh",
+      "english": "Left the operations centre for customs at destination",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "货物到达目的地海关，包裹进入清关流程",
+      "language": "zh",
+      "english": "Arrived at customs at destination; clearance started",
+      "stage": "customs",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "【…】… 已揽收",
+      "language": "zh",
+      "english": "Collected by the courier's facility in China",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Yunda's row after clearance. The adapter leaves out the collector's name and phone and the hotline notice."
+    },
+    {
+      "wording": "您的快件在【…】已揽收",
+      "language": "zh",
+      "english": "Collected at the place in brackets",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "YTO's row after clearance. The adapter leaves out the collector's name and phone."
+    },
+    {
+      "wording": "【…】已到达 …",
+      "language": "zh",
+      "english": "Arrived at the facility",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "【…】已离开 …；发往 …",
+      "language": "zh",
+      "english": "Left the facility for the next one",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "您的快件已经到达【…】",
+      "language": "zh",
+      "english": "Arrived at the facility in brackets",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "您的快件离开【…】，已发往【…】",
+      "language": "zh",
+      "english": "Left the first facility for the second",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "【…】… 快递员 正在为您派送",
+      "language": "zh",
+      "english": "The courier is delivering",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "note": "The adapter leaves out the courier's name and phone."
+    },
+    {
+      "wording": "【…】正在为您派件",
+      "language": "zh",
+      "english": "Out for delivery from the place in brackets",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "note": "The adapter leaves out the courier's name and phone."
+    },
+    {
+      "wording": "您的快件已到达代收点，请及时取件",
+      "language": "zh",
+      "english": "Arrived at a pickup point; please collect it",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "note": "The adapter leaves out the pickup point's name and address and its phones. The record's STATE reads 3 here, so STATE is not read as delivered."
+    },
+    {
+      "wording": "【…】您的快件已投递",
+      "language": "zh",
+      "english": "Delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The adapter leaves out who received it, the courier's name and phone and the station's phones."
+    }
+  ]
+}
