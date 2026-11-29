@@ -1,5 +1,25 @@
 {
   "carrier": "geswl",
-  "gap": "No public page shows a GESWL Express number.",
-  "records": []
+  "records": [
+    {
+      "number": "ZCEGB2022196196YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/geswl-express/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "TrackShip's GESWL Express page gives it as a tracking number example. GESWL's tracker lists it among numbers without tracking.",
+      "quarantine": true
+    }
+  ]
 }

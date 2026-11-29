@@ -1,5 +1,25 @@
 {
   "carrier": "longcps",
-  "gap": "No public page shows a LONGCPS number.",
-  "records": []
+  "records": [
+    {
+      "number": "LXVPX2142009",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/longcps/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "TrackShip's LONGCPS page gives it as a tracking number example. LONGCPS's waybill query has no record under it.",
+      "quarantine": true
+    }
+  ]
 }

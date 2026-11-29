@@ -1,5 +1,32 @@
 {
   "carrier": "hailify",
-  "gap": "No public page shows a Hailify shipment number.",
-  "records": []
+  "records": [
+    {
+      "number": "1000000001251293",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/hailify/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce",
+          "correos-express",
+          "canada-post",
+          "tnt",
+          "evri-uk"
+        ]
+      },
+      "note": "TrackShip's Hailify page gives it as a tracking number example. Hailify's tracking API answers it with a server error.",
+      "quarantine": true
+    }
+  ]
 }

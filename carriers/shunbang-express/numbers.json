@@ -1,5 +1,25 @@
 {
   "carrier": "shunbang-express",
-  "gap": "No public page shows a ShunBang Express number.",
-  "records": []
+  "records": [
+    {
+      "number": "SBEAA8000845072YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/shunbang-express/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "TrackShip's ShunBang Express page gives it as a tracking number example. ShunBang's tracker needs a code derived from the number alongside it, so it has not been looked up.",
+      "quarantine": true
+    }
+  ]
 }

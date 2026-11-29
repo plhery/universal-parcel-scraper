@@ -7,7 +7,7 @@ bombax.in.
 
 ## Numbers
 
-Its site gives no number layout and no public page shows a Bombax number, so there is no rule.
+Its site gives no number layout and its tracker has found no public number, so there is no rule.
 
 ## Why there is no adapter
 

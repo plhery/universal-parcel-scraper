@@ -9,12 +9,12 @@ uses too.
 
 ## Numbers
 
-Its tracker finds a shipment by its order number. No public page shows a whole number or its
-layout, so there is no rule.
+Its tracker finds a shipment by its order number. No layout is published and its
+tracker has found no public number, so there is no rule.
 
 ## Why there is no adapter
 
-With no public number to check the tracker's replies against, there is no adapter.
+With no public number the tracker finds to check its replies against, there is no adapter.
 
 ## Links
 

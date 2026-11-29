@@ -1,5 +1,28 @@
 {
   "carrier": "cargo-international",
-  "gap": "No public page shows a Cargo International number.",
-  "records": []
+  "records": [
+    {
+      "number": "1310763",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/cargo-international/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "seur"
+        ]
+      },
+      "note": "TrackShip's Cargo International page gives it as a tracking number example. Cargo International's tracker finds no tracking under it.",
+      "quarantine": true
+    }
+  ]
 }

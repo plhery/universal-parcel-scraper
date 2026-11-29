@@ -3495,6 +3495,12 @@
     "reason": "Paket's tracking numbers are four to twelve digits, a shape many carriers' numeric numbers share, so the shape cannot name Paket."
   },
   {
+    "carrier": "palletonline",
+    "pattern": "^N\\d{8}$",
+    "kind": "collision",
+    "reason": "PalletOnline's order IDs have the shape of DTDC's N waybills, which DTDC's high-confidence rule takes, so the shape cannot name PalletOnline."
+  },
+  {
     "carrier": "palletways",
     "pattern": "^\\d{11}$",
     "kind": "by_design",
@@ -3658,6 +3664,12 @@
     "pattern": "^\\d{15}$",
     "kind": "by_design",
     "reason": "The fifteen-digit form is the twelve-digit number with its 001 piece suffix, and bare fifteen-digit numbers are printed by many carriers."
+  },
+  {
+    "carrier": "peninsula-truck-lines",
+    "pattern": "^\\d{8,12}$",
+    "kind": "collision",
+    "reason": "Peninsula's PROs are runs of eight to twelve digits, a shape many carriers' numeric numbers share, so the shape cannot name Peninsula."
   },
   {
     "carrier": "peqasus-az",

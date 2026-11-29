@@ -7,7 +7,7 @@ parcels and freight between Australia and China. Its site is auexpress.com.
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule.
+Its tracker has found no public number, so there is no rule.
 
 ## Why there is no adapter
 

@@ -1,5 +1,25 @@
 {
   "carrier": "allied-express",
-  "gap": "No public page shows an Allied Express number.",
-  "records": []
+  "records": [
+    {
+      "number": "ESTLUV00777488",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/allied-express/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "TrackShip's Allied Express page gives it as a tracking number example. Allied Express's tracker needs the destination postcode with it, so it has not been looked up.",
+      "quarantine": true
+    }
+  ]
 }

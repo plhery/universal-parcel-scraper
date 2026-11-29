@@ -1,5 +1,25 @@
 {
   "carrier": "ams-egroup",
-  "gap": "No public page shows an AMS etrack ID; its parcels usually travel under the final-mile carrier's number.",
-  "records": []
+  "records": [
+    {
+      "number": "019931265099999891D2E167947401000930806",
+      "role": "full_barcode",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/amsegroup/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "scope_review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "TrackShip's AMS eGroup page gives it as a tracking number example. It has the layout of an Australia Post eParcel label barcode, a GS1 product number followed by an article ID, so it names the final-mile parcel rather than an etrack ID.",
+      "quarantine": true
+    }
+  ]
 }

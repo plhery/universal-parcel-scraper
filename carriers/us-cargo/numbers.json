@@ -1,5 +1,28 @@
 {
   "carrier": "us-cargo",
-  "gap": "No public page shows a US Cargo PRO number.",
-  "records": []
+  "records": [
+    {
+      "number": "826490358",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/us-cargo/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-ie"
+        ]
+      },
+      "note": "TrackShip's US Cargo page gives it as a tracking number example. US Cargo's tracker asks for the number to be checked.",
+      "quarantine": true
+    }
+  ]
 }

@@ -11,7 +11,7 @@ order database and tracker, and POST Luxembourg's tracking service has no reason
 ## Numbers
 
 Its site gives no number layout: the tracker takes one or several codes, and its scan page reads Code 128
-barcodes. No public page shows an eLOG Luxembourg number, so there is no rule. S10 numbers ending `LU` stay
+barcodes. Its tracker has found no public eLOG Luxembourg number, so there is no rule. S10 numbers ending `LU` stay
 with POST Luxembourg's rule and postal detection.
 
 ## Why there is no adapter

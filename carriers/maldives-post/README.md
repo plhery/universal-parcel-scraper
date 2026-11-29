@@ -13,7 +13,7 @@ numbers, so no rule for Maldives Post claims them.
 ## Why there is no adapter
 
 Its website answers with a Cloudflare challenge, which a browser passes by itself. No public number
-is known to check its tracker's replies against.
+has shown a found reply.
 
 ## Leads
 

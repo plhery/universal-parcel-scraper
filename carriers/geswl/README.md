@@ -7,8 +7,8 @@ where Japanese carriers deliver. ParcelsApp and 17TRACK list it as ZCE.
 
 ## Numbers
 
-Its own FAQ says its waybill numbers have twelve characters without saying which, and no public page shows
-one. Twelve digits would overlap Japan Post, Yamato and Sagawa, so there is no rule.
+Its own FAQ says its waybill numbers have twelve characters without saying which, and its tracker has found
+no public one. Twelve digits would overlap Japan Post, Yamato and Sagawa, so there is no rule.
 
 ## Why there is no adapter
 

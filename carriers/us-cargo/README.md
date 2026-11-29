@@ -8,8 +8,8 @@ keeps its own tracker and numbers, apart from Pitt Ohio's. Its site is us-cargo.
 
 ## Numbers
 
-Its tracker takes a PRO or order number or a bill of lading. No public page shows one or states
-their layout, so there is no rule.
+Its tracker takes a PRO or order number or a bill of lading. No public page states their
+layout and its tracker has found no public number, so there is no rule.
 
 ## Why there is no adapter
 

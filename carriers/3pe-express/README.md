@@ -7,8 +7,8 @@ to local carriers.
 
 ## Numbers
 
-The tracker says its numbers start with `3PE`, but no public page shows one, so no rule names
-it.
+The tracker says its numbers start with `3PE`, but its tracker has found no public one, so no
+rule names it.
 
 ## Tracker
 

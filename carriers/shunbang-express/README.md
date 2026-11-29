@@ -8,7 +8,7 @@ United States and handing parcels to local carriers. Its site is shunbang.vip.
 
 ## Numbers
 
-No public page shows a ShunBang number, so there is no rule.
+No public ShunBang number has been looked up, so there is no rule.
 
 ## Why there is no adapter
 

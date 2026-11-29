@@ -1,5 +1,31 @@
 {
   "carrier": "jet-express-ee",
-  "gap": "No public page shows a Jet Express number or its layout.",
-  "records": []
+  "records": [
+    {
+      "number": "JP2508988738",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/jet-express/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "j-and-t",
+          "aramex-au",
+          "aramex-nz"
+        ]
+      },
+      "note": "TrackShip's Jet Express page gives it as a tracking number example. Jet Express's tracker finds no package under it.",
+      "quarantine": true
+    }
+  ]
 }

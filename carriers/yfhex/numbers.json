@@ -1,6 +1,5 @@
 {
   "carrier": "yfhex",
-  "gap": "No public page shows a whole YFHEX tracking number.",
   "records": [
     {
       "number": "FHT742259568",
@@ -23,7 +22,7 @@
           "tnt-au"
         ]
       },
-      "note": "TrackShip's YFHEX page gives it as a tracking number example. It has not been looked up.",
+      "note": "TrackShip's YFHEX page gives it as a tracking number example. YFHEX's express lookup answers it with an empty list.",
       "quarantine": true
     }
   ]

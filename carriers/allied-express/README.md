@@ -8,7 +8,7 @@ road express (Allied Overnight Express) across Australia. Its site is alliedexpr
 
 ## Numbers
 
-No public page shows an Allied Express consignment number, so there is no rule. Numbers that
+No public Allied Express consignment number has been looked up, so there is no rule. Numbers that
 shipping platforms print on Allied labels are the platforms' own references.
 
 ## Why there is no adapter

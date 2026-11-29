@@ -8,8 +8,8 @@ Columbia, Alberta, Saskatchewan and Toronto. Its site is air-gtc.com.
 
 ## Numbers
 
-Its site gives no number layout and no public page shows a Canada Air Express number, so there is
-no rule.
+Its site gives no number layout and its waybill page has found no public number, so there is no
+rule.
 
 ## Why there is no adapter
 

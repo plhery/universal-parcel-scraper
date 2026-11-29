@@ -13,7 +13,7 @@ entry beside [DX](../dx/README.md). The "Express Freight Network" of New Zealand
 ## Numbers
 
 Its consignment numbers have no published layout. The only public example, on an aggregator's page,
-is a postal item number of another network's shape, so it is not kept and there is no rule.
+is a postal item number of another network's shape, so it is kept for review and there is no rule.
 
 ## Why there is no adapter
 

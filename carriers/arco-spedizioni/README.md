@@ -10,7 +10,7 @@ transport for wine and oil. Its site is arcospedizioni.it.
 
 A shipment is found by three parts: the year in four digits, the branch in three digits and an
 eight-digit shipment number. A sender can also search by its own reference with its customer
-code. No public page shows a number, so there is no rule.
+code. No public number has been looked up, so there is no rule.
 
 ## Why there is no adapter
 

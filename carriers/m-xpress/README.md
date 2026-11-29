@@ -8,7 +8,7 @@ is mxpress2u.com. sure-reach.com now belongs to an unrelated records-management 
 
 ## Numbers
 
-No public page shows an M Xpress number. An old Sure-Reach consignment-note guide prints the note number as two
+An old Sure-Reach consignment-note guide prints the note number as two
 digits, a hyphen and six digits, which its barcode gives as seven digits. Runs of digits that short are shared
 by other carriers, so there is no rule. The tracker also takes shippers' references.
 
@@ -17,7 +17,7 @@ by other carriers, so there is no rule. The tracker also takes shippers' referen
 Its tracker posts the numbers to an open JSON endpoint without a login or CAPTCHA:
 `POST goldv2.mxpress2u.net/goldv2webtracking/TrackShipment`, with the antiforgery token its page and cookie
 carry. The host resets connections from outside Malaysia, so an adapter would need a Malaysian network path. No
-public number is known to see a reply.
+public number has been looked up to see a reply.
 
 ## Links
 

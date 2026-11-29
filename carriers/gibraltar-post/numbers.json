@@ -1,5 +1,25 @@
 {
   "carrier": "gibraltar-post",
-  "gap": "No public page shows a Royal Gibraltar Post Office number.",
-  "records": []
+  "records": [
+    {
+      "number": "RS928685225DE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/gibraltar-post/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "scope_review"
+      },
+      "expect": {
+        "carrier": "dhl",
+        "confidence": "high"
+      },
+      "note": "TrackShip's Royal Gibraltar Post Office page gives it as a tracking number example. It is an S10 number issued in Germany, and the UPU tracker Gibraltar's page embeds asks for an image CAPTCHA, so it has not been looked up.",
+      "quarantine": true
+    }
+  ]
 }

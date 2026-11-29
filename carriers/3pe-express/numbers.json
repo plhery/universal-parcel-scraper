@@ -1,5 +1,25 @@
 {
   "carrier": "3pe-express",
-  "gap": "No public page shows a 3PE Express tracking number.",
-  "records": []
+  "records": [
+    {
+      "number": "3PE0109316662070",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/3pe-express/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "TrackShip's 3PE Express page gives it as a tracking number example. 3PE's tracker finds no record under it.",
+      "quarantine": true
+    }
+  ]
 }

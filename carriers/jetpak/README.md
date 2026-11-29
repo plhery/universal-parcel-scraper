@@ -7,14 +7,13 @@ Norway, Denmark and Finland. Its site is jetpak.com.
 
 ## Numbers
 
-Its tracker says booking references start with `JET` or `999`. No length is published and no
-public reference has been found, and `999` is also an airline's air waybill prefix, so there is
+Its tracker says booking references start with `JET` or `999`. No length is published, its
+tracker has found no public reference, and `999` is also an airline's air waybill prefix, so there is
 no rule.
 
 ## Why there is no adapter
 
-Its tracker reads an open JSON lookup, but no public reference has been found to check a found
-reply with.
+Its tracker reads an open JSON lookup, but no public reference has shown a found reply.
 
 ## Links
 

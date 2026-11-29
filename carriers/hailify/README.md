@@ -6,11 +6,11 @@ Hailify delivers online orders the same or the next day with drivers from partne
 
 ## Numbers
 
-Its numbers are digits. No public page shows one, so there is no rule.
+Its numbers are digits. Its tracker has found no public one, so there is no rule.
 
 ## Why there is no adapter
 
-The tracking page asks Hailify's API for the order. With no public number to check the tracker's replies against, there is no adapter.
+The tracking page asks Hailify's API for the order. With no public number the tracker finds to check its replies against, there is no adapter.
 
 ## Links
 

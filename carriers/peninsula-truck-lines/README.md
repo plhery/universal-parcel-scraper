@@ -56,8 +56,8 @@ Columbia, based in Federal Way. Tracked by PRO through the lookup its tracking p
 ## Numbers
 
 Peninsula tracks freight by its PRO, a run of digits with no published layout. The adapter
-takes eight to twelve digits, the lengths the tracking API guide's examples show. No public page
-shows a real one, so [`numbers.json`](numbers.json) has no samples and no rule detects them.
+takes eight to twelve digits, the lengths the tracking API guide's examples show. That shape is
+shared with many carriers' numeric numbers, so no rule detects them.
 
 ## Links
 

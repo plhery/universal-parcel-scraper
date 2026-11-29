@@ -6,7 +6,7 @@ LONGCPS (龙行速运), based in North York, Ontario, ships parcels from Canada 
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule.
+Its waybill query has found no public number, so there is no rule.
 
 ## Why there is no adapter
 

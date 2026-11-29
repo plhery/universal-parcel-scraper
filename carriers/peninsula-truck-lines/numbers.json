@@ -1,5 +1,30 @@
 {
   "carrier": "peninsula-truck-lines",
-  "gap": "Peninsula's PROs are runs of digits with no published layout, and no public page shows one.",
-  "records": []
+  "records": [
+    {
+      "number": "336271655",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/peninsula-truck-lines/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tnt",
+          "dpd-ie",
+          "tforce-freight",
+          "xpo-ltl"
+        ]
+      },
+      "note": "TrackShip's Peninsula Truck Lines page gives it as a PRO example. Peninsula's guest lookup shows it delivered in March 2024, with its status line only."
+    }
+  ]
 }

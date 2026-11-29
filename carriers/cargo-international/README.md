@@ -8,12 +8,12 @@ Cargo International's order numbers.
 
 ## Numbers
 
-Its tracker takes an order number (Auftragsnummer). No public page shows one, so there is no
-rule.
+Its tracker takes an order number (Auftragsnummer). Its tracker has found no public one, so
+there is no rule.
 
 ## Why there is no adapter
 
-No public number is known to check its tracker's replies against.
+No public number has shown a found reply.
 
 ## Links
 

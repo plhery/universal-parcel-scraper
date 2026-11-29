@@ -1,5 +1,25 @@
 {
   "carrier": "express-freight-ni",
-  "gap": "No public page shows an Express Freight consignment number.",
-  "records": []
+  "records": [
+    {
+      "number": "XE002050954IE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/express-freight/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "scope_review"
+      },
+      "expect": {
+        "carrier": "an-post",
+        "confidence": "high"
+      },
+      "note": "TrackShip's Express Freight page gives it as a tracking number example. It is an S10 number issued in Ireland, An Post's network, and Express Freight's tracker shows nothing for it without a postcode.",
+      "quarantine": true
+    }
+  ]
 }

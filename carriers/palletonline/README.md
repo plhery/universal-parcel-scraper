@@ -7,12 +7,13 @@ and moves them on the Palletline network from its own depot.
 
 ## Numbers
 
-Its help page says an order ID is a letter for the service followed by digits. No public page
-shows one, so there is no rule.
+Its help page says an order ID is a letter for the service followed by digits. A letter and
+eight digits is also DTDC's waybill shape, so there is no rule.
 
 ## Why there is no adapter
 
-No public number is known to check its tracker's replies against.
+Its tracker sends an order ID on to the order's page, which lists the scans without a login or
+CAPTCHA. An adapter can follow.
 
 ## Links
 

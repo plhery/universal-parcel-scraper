@@ -10,7 +10,7 @@ Grasshopper. Its site is deliveright.com.
 
 Its tracker takes a tracking id alone, or an order or purchase order number with the customer's last
 name. Its older order ids were eleven digits, a shape that many carriers' rules read, Old Dominion's
-among them. No public id has shown its tracker's answer, so there is no rule.
+among them. No public id has shown a found reply, so there is no rule.
 
 ## Why there is no adapter
 

@@ -1,5 +1,24 @@
 {
   "carrier": "palletonline",
-  "gap": "No public page shows a PalletOnline number.",
-  "records": []
+  "records": [
+    {
+      "number": "N64531332",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/palletonline/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dtdc",
+        "confidence": "high"
+      },
+      "note": "TrackShip's PalletOnline page gives it as a tracking number example. PalletOnline's tracker shows it as a pallet delivered in July 2025, with its scans."
+    }
+  ]
 }

@@ -8,7 +8,7 @@ its own stations. Its site is ctc-express.com.tw.
 ## Numbers
 
 Its tracker takes a consignment note, query or hand-written note number (托運單號, 查件單號, 手開單號). No public
-page shows one, so there is no rule.
+one has been looked up, so there is no rule.
 
 ## Why there is no adapter
 
