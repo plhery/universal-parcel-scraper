@@ -143,6 +143,7 @@ describe('Australia Post parser', () => {
     ['Attempted delivery', 'exception', 'failed_attempt'],
     ['Returned to sender', 'exception', 'returned'],
     ['Delayed', 'exception', 'exception'],
+    ['Contact sender', 'exception', 'exception'],
   ])('does not mistake %s for final delivery', (label, status, stage) => {
     const payload = fixture(); payload[0].shipment.articles[0].trackStatusOfArticle = label;
     expect(parse(payload, NUMBER)).toMatchObject({ status, current_stage: stage });

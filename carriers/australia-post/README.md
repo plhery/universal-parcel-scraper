@@ -138,7 +138,9 @@ key alone does not clear a DataDome challenge; browser verification stays in its
 - Each scan is classified by its own `eventCode`, then its milestone label; `statuses.json` records
   the codes. A milestone groups several scans, so codes win: an item awaiting collection abroad is
   filed under `Delivered`, a failed attempt abroad under `It's on its way`. Awaiting collection,
-  attempted delivery and returns are not delivery. An article summary the map does not know takes
+  attempted delivery and returns are not delivery. `Contact sender` is the milestone of an item
+  going back to the sender: a scan under it, even worded `In transit`, is the return on its way,
+  an exception until the sender has it. An article summary the map does not know takes
   the newest scan's stage. A summary label groups several scans too: when the newest scan's code
   places the parcel further along the way (customs on the way in under `In transit`), the code's
   stage stands. So does it when the summary stages the parcel as that scan's own milestone does:

@@ -150,6 +150,13 @@
       "note": "Synthetic semantic boundary; not observed in the live reference."
     },
     {
+      "wording": "Contact sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "The milestone label of an item going back to the sender, as tracking guides explain it: seen over an \"In transit\" scan after the item waited at a parcel locker. The return is on its way, not yet with the sender."
+    },
+    {
       "wording": "Return to sender",
       "language": "en",
       "stage": "returned",

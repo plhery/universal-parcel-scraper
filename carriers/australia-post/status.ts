@@ -34,6 +34,8 @@ const LABELS: Record<string, ClassifiedStatus> = {
   'awaiting collection': { stage: 'ready_for_pickup', status: 'in_transit' },
   'attempted delivery': { stage: 'failed_attempt', status: 'exception' },
   'delayed': { stage: 'exception', status: 'exception' },
+  // The item goes back to the sender: the scans under it are the return on its way, not yet with the sender.
+  'contact sender': { stage: 'exception', status: 'exception' },
   'return to sender': { stage: 'returned', status: 'exception' },
   'returned to sender': { stage: 'returned', status: 'exception' },
 };
