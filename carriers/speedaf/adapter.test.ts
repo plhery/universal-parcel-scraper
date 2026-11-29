@@ -200,7 +200,9 @@ describe('Speedaf HTTP adapter', () => {
     // A number the waybill does not list, or a waybill entry without its main number, is not one.
     expect(speedafListsPiece(summary, `${main}000009`)).toBe(false);
     expect(() => parseSpeedaf(summary, `${main}000009`)).toThrow(expect.objectContaining({ name: 'IndeterminateError' }));
-    expect(() => parseSpeedaf({ ...summary, data: [{ ...summary.data[0], mainCode: null }] }, piece)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseSpeedaf({ ...summary, data: [{ ...summary.data[0], mainCode: null }] }, piece)).toThrow(expect.objectContaining({
+      kind: 'schema', message: expect.stringContaining('(mailNo null, mainCode null, transitList list, signList list, tracks list)'),
+    }));
   });
 
   it('keeps a failed lookup apart from a throttled one', () => {

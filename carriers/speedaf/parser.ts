@@ -170,10 +170,17 @@ function shipments(payload: unknown): Record<string, unknown>[] {
     throw new IndeterminateError(PROVIDER, 'Speedaf did not complete the lookup');
   }
   if (!Array.isArray(payload.data)) throw new SchemaError(PROVIDER, 'Speedaf returned a reply without shipments');
-  if (payload.data.some((entry) => !isRecord(entry) || (typeof entry.mailNo !== 'string' && !piecesOf(entry)))) {
-    throw new SchemaError(PROVIDER, 'Speedaf returned a shipment without its number');
-  }
+  const entries: unknown[] = payload.data;
+  const unnamed = entries.find((entry) => !isRecord(entry) || (typeof entry.mailNo !== 'string' && !piecesOf(entry)));
+  if (unnamed !== undefined) throw new SchemaError(PROVIDER, `Speedaf returned a shipment without its number (${entryLayout(unnamed)})`);
   return payload.data as Record<string, unknown>[];
+}
+
+/** The kinds of an unnamed entry's identifying fields, never their values, so a log shows which layout came back. */
+function entryLayout(entry: unknown): string {
+  if (!isRecord(entry)) return entry === null ? 'null' : typeof entry;
+  const kind = (value: unknown) => (value === undefined ? 'absent' : value === null ? 'null' : Array.isArray(value) ? 'list' : typeof value);
+  return ['mailNo', 'mainCode', 'transitList', 'signList', 'tracks'].map((field) => `${field} ${kind(entry[field])}`).join(', ');
 }
 
 /**
