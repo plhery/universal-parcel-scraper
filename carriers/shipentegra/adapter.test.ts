@@ -298,6 +298,9 @@ describe('ShipEntegra status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'shipentegra', description: 'Package is out for delivery.En Route' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'shipentegra', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
+    // A partner's Spanish scans alone, read by their opening words whatever they name.
+    expect(shipentegraStage('Recolección Realizada A Example Sender XY0001')).toEqual({ stage: 'accepted', source: 'carrier_map' });
+    expect(shipentegraStage('Recibida En Sucursal de Example City')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // Wording the map does not know falls to the shared rules.
     expect(shipentegraStage('Delivered to the neighbour')).toEqual({ stage: 'delivered', source: 'wording:language' });
     expect(shipentegraStage('Synthetic note')).toBeNull();

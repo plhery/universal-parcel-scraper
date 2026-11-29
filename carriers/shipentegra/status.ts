@@ -31,6 +31,11 @@ const SENTENCES: readonly (readonly [string, Stage])[] = ([
   ['Package is out for delivery.', 'out_for_delivery'],
   ['Delivery was attempted, but was unsuccessful.', 'failed_attempt'],
   ['Package has been delivered.', 'delivered'],
+  // A partner that gives its own Spanish scans alone, without one of the sentences: the pickup it plans from the
+  // seller, the pickup made (naming whom it collected from), then each branch's receipt, the last at the destination.
+  ['Recolección planeada', 'registered'],
+  ['Recolección realizada', 'accepted'],
+  ['Recibida en sucursal', 'in_transit'],
 ] as const).map(([sentence, stage]) => [normalizeStatusWording(sentence), stage] as const);
 
 /** The stage of a scan that opens with one of the tracker's sentences. */

@@ -35,6 +35,8 @@ carrier for delivery abroad. Tracked through the lookup its tracking page makes.
   some of those endings as another stage. A clause naming who signed for or took the parcel
   stays in the wording but does not stage it, and the name after "Signed by", "received by" or
   "Teslim alan" in a delivery scan is `signed_by`. Wording loses phone numbers.
+- A partner can also give its own Spanish scans alone, without a sentence: its planned and made
+  pickups and its branches' receipts, read by their opening words.
 - The tracker's status (`status_description`, else `realCarrierStatusDescription`) decides a
   delivery, a return or an exception, and stands in when no scan has a stage. Otherwise the
   newest scan with a stage decides.
