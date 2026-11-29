@@ -153,6 +153,19 @@ function shopRecord(description: string): { point?: string } | undefined {
   return shop ? { point: [shop, field('city')].filter(Boolean).join(', ') } : {};
 }
 
+// 4PX's pickup (`FPX_C_SPLS`) is its taking the parcel from the seller. Listed after its facility sent the
+// parcel on to the partner ("Depart from facility to service provider"), it is the partner collecting it there.
+const PICKED_UP = 'FPX_C_SPLS';
+const TO_PARTNER = 'FPX_C_ADFF';
+
+/** The scans, newest first, with a pickup listed after the facility sent the parcel to the partner read as transit. */
+function collectedByPartner(events: CarrierEvent[]): CarrierEvent[] {
+  let departure = -1;
+  events.forEach((event, index) => { if (event.provider_code === TO_PARTNER) departure = index; });
+  return events.map((event, index) => (index < departure && event.provider_code === PICKED_UP
+    ? { ...event, stage: 'in_transit', stage_source: 'carrier_map' } : event));
+}
+
 // 4PX can write a US partner's postcode twice at the end of the place: "Example Town,CA,90058 90058".
 const DOUBLED_POSTCODE = /(^|[\s,])(\d{4,10}) \2$/;
 
@@ -199,9 +212,12 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     events.push({ ...time, description, location, ...(code ? { provider_code: code } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) });
   }
-  const latest = events[0];
+  const scans = collectedByPartner(events);
+  const latest = scans[0];
   if (!latest) throw new IndeterminateError('4PX', '4PX returned no parcel scans');
-  const classified = fourPxStatus(latest.provider_code ?? '', latest.description);
+  const classified = latest.provider_code === PICKED_UP && latest.stage === 'in_transit'
+    ? { status: 'in_transit' as const, stage: 'in_transit' as const, source: 'carrier_map' }
+    : fourPxStatus(latest.provider_code ?? '', latest.description);
   // Result normalization keeps only the package number of a USPS routing barcode.
   const deliveryNumber = clean(item.serverCode, 64).toUpperCase();
   const partner = partnerOf(item.channelContact);
@@ -215,7 +231,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(deliveryNumber !== number && /^[A-Z0-9]{4,40}$/.test(deliveryNumber) ? { delivery_tracking_number: deliveryNumber } : {}),
-    events: events.slice(0, 100),
+    events: scans.slice(0, 100),
   };
 }
 

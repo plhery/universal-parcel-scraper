@@ -60,7 +60,10 @@ wording. "Shipment received in … systems (not arrive in …)", whatever partne
 place it names, is that partner's pre-advice, read as transit once the parcel has
 moved. A partner's "In transit" under the delivery code `FPX_D_SD` is a move
 toward the office that delivers, days before the round, so it reads as in
-transit. Other unknown codes stay unstaged. A partner's qualifier left after an
+transit. 4PX's "Shipment picked up" (`FPX_C_SPLS`) is its pickup from the seller, an
+acceptance; listed after its facility sent the parcel on to the partner ("Depart from facility
+to service provider"), it is the partner collecting the parcel there, so it reads as transit.
+Other unknown codes stay unstaged. A partner's qualifier left after an
 underscore at the end of a wording, as DPD's (`…_nabn`), is dropped. A
 partner's pickup-shop record relayed in place of a wording (the shop's fields,
 then `_store_type;pudo_id;pudo_name;…`) is no scan: its shop name and town are

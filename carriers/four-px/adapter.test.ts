@@ -408,6 +408,17 @@ describe('4PX result projection', () => {
     expect(statusMap.stage('FPX_NEW', 'manifest created')).toBeUndefined();
   });
 
+  it('reads a pickup listed after the facility sent the parcel to the partner as the partner collecting it', () => {
+    const payload = fixture();
+    const track = (code: string) => payload.data[0].tracks.find((raw: { tkCode: string }) => raw.tkCode === code);
+    // 4PX's own pickup from the seller, before its facility measures the parcel, stays the acceptance.
+    expect(parse(payload, NUMBER).events?.find((event) => event.provider_code === 'FPX_C_SPLS')?.stage).toBe('accepted');
+    payload.data[0].tracks = [{ ...track('FPX_C_SPLS'), tkDateStr: '2026-03-10 01:57:00' }, track('FPX_C_ADFF'), track('FPX_C_AAF'), track('FPX_L_RPIF')];
+    const result = parse(payload, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'registered']);
+  });
+
   it('proves the declared capabilities using the synthetic response', () => {
     const result = parse(fixture(), NUMBER);
     const checks: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some((event) => event.location)), delivered_at: Boolean(result.delivered_at),
