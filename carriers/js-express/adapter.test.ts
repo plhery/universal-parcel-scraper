@@ -810,7 +810,10 @@ describe('JS Express tracking adapter', () => {
     await expect(lookup(page('not-found'))).rejects.toMatchObject({ kind: 'not_found' });
     await expect(lookup('  ')).rejects.toMatchObject({ kind: 'indeterminate' });
     await expect(lookup(CLOUDFLARE)).rejects.toMatchObject({ kind: 'challenge' });
-    await expect(lookup('<html><body>Sample maintenance page</body></html>')).rejects.toMatchObject({ kind: 'schema' });
+    // A web page under HTTP 200 where the JSON belongs is the tracker failing, not a changed reply.
+    await expect(lookup('<html><body>Sample maintenance page</body></html>')).rejects.toMatchObject({ kind: 'transport' });
+    await expect(lookup('<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body></body>\r\n</html>')).rejects.toMatchObject({ kind: 'transport' });
+    await expect(lookup('Sample plain notice')).rejects.toMatchObject({ kind: 'schema' });
     await expect(lookup('{"code":1,"message":"非法请求"}')).rejects.toMatchObject({ kind: 'challenge' });
     // Without the page as its referrer, the lookup prints its refusal and then answers.
     await expect(lookup(`{"code":1,"message":"非法请求"}${page('delivered')}`, DELIVERED)).resolves.toMatchObject({ status: 'delivered' });

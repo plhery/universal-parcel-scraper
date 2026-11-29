@@ -22,6 +22,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   waybill without scans, which the page's script shows as "暂无轨迹数据", has no history. An
   empty reply is inconclusive. A 403, a Cloudflare check, a captcha prompt or the lookup's
   refusal alone in place of the answer is a challenge. A 404 or a redirect is a moved route.
+  Another web page under HTTP 200, which the lookup sends now and then, is the tracker
+  failing, so the lookup is unavailable rather than its reply changed.
 - The reply must name the whole requested number as `jsWaybillNo`. The tracker matches whole
   numbers only.
 - The lookup also answers a shop's order number, letters then digits, with the waybill whose

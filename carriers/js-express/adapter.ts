@@ -17,6 +17,8 @@ export const JS_EXPRESS_TRACKER = 'https://www.js-exp.com/EN/index.php?c=trace';
 const REDIRECTS = [301, 302, 303, 307, 308];
 // A missing route is not a missing parcel: the lookup answers unknown numbers itself.
 const GONE = [404, 410];
+// A web page, not a challenge, where the lookup's JSON belongs.
+const WEB_PAGE = /^\s*<(?:!doctype|html)\b/i;
 
 /** The API serves JSON as HTML, so a browser can wrap its text in a document. */
 function browserReply(html: string): unknown {
@@ -48,7 +50,17 @@ export class JsExpressTracker {
         maxBytes: JS_EXPRESS_MAX_BYTES, redirect: 'manual', allowHttpStatuses: [...REDIRECTS, ...GONE], fetcher: this.options.fetcher });
       if (REDIRECTS.includes(response.status)) throw new IndeterminateError(PROVIDER, 'JS Express sent the lookup to another page');
       if (GONE.includes(response.status)) throw new TransportError(PROVIDER, 'The JS Express tracker is unavailable', { status: response.status });
-      return parseJsExpress(jsExpressReply(decodeText(bytes)), number);
+      const body = decodeText(bytes);
+      let reply: unknown;
+      try { reply = jsExpressReply(body); } catch (error) {
+        // Now and then the lookup answers HTTP 200 with a web page, the tracker or a gateway before it failing, and the
+        // next lookup answers again: the tracker is unavailable, its JSON has not changed.
+        if (error instanceof SchemaError && WEB_PAGE.test(body)) {
+          throw new TransportError(PROVIDER, 'JS Express answered with a web page instead of its lookup', { cause: error });
+        }
+        throw error;
+      }
+      return parseJsExpress(reply, number);
     };
     // A request that fails to reach the tracker, or hangs, gets one more try:
     // the first gets half of the budget, so the retry fits in the rest.
