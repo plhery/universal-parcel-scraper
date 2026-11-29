@@ -1,0 +1,27 @@
+{
+  "carrier": "runbail",
+  "records": [
+    {
+      "number": "A892121603792356",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/runbail.shtml",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "royal-mail"
+        ]
+      },
+      "note": "Kuaidi100's carrier list gives it as the test number for 润百特货. Runbai's Hualei tracker answers it as the shipper's reference of a parcel on its postal line to Brazil, under a China Post registered number: posted in Shenzhen, held in Curitiba until the import fee went unpaid, then sent back to China."
+    }
+  ]
+}

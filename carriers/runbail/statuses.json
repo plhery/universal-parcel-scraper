@@ -1,0 +1,30 @@
+{
+  "carrier": "runbail",
+  "entries": [
+    {"wording": "货物电子信息已经收到", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "The order row: the shipment's data received."},
+    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Runbai's receiving point in Shenzhen took the parcel in."},
+    {"code": "SHIPMENT", "wording": "货物离开操作中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "The parcel left Runbai's warehouse for China Post."},
+    {"wording": "【…】已收寄", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "China Post's acceptance at the office in brackets, after Runbai's own receipt; the courier and phone after it are cut."},
+    {"wording": "Objeto postado", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Correios's copy of China Post's acceptance, after Runbai's own receipt."},
+    {"wording": "离开【…】,下一站【…】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "China Post: left the first office for the second."},
+    {"wording": "到达【…】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "China Post: arrived at the office."},
+    {"wording": "Objeto recebido na unidade de exportação no país de origem", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Correios's copy of the arrival at China's office of exchange."},
+    {"wording": "Objeto em trânsito - por favor aguarde", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Correios's copy of the dispatch from China to Brazil."},
+    {"wording": "【…】已出口直封", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "China Post closed the parcel into an export dispatch at the office of exchange."},
+    {"wording": "航空公司接收", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "The airline received the dispatch."},
+    {"wording": "到达寄达地", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "China Post's record of the arrival in the destination country, on the destination post's clock."},
+    {"wording": "到达寄达地处理中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "China Post's record of the arrival at the destination's processing centre, on the destination post's clock."},
+    {"wording": "Objeto recebido pelos Correios do Brasil", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Correios received the parcel from abroad."},
+    {"wording": "Liberado sem tributação", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Brazil's customs released the parcel without duty."},
+    {"wording": "Liberado sem tributação. Aguardando pagamento do despacho postal", "language": "pt", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Released without duty, but Correios's despacho postal fee is due before the import goes on."},
+    {"wording": "Aguardando pagamento do despacho postal", "language": "pt", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Correios holds the import until the recipient pays its despacho postal fee; the line copies the deadline after it."},
+    {"wording": "Prazo de pagamento encerrado", "language": "pt", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "The time to pay the import's fee ran out; Correios then decides where the parcel goes."},
+    {"wording": "Prazo de pagamento encerrado. Objeto em análise de destinação", "language": "pt", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "The time to pay ran out and Correios is deciding where the parcel goes."},
+    {"wording": "离开境外出口互换局(尚未抵达中国邮政)", "language": "zh", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "The post abroad dispatched the parcel to China, which China Post has not received yet: on Runbai's export line, the parcel going back."},
+    {"wording": "送交进口海关", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Handed to China's import customs, on the way back."},
+    {"wording": "应地方防疫要求,邮件消毒、静置", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "The mail disinfected and held, as local epidemic rules required."},
+    {"wording": "邮件消毒、静置结束", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "The disinfection hold ended."},
+    {"wording": "到达【…】（经转）", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "China Post: arrived at the office, passing through."},
+    {"wording": "离开【…】,下一站【…】（经转）", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "China Post: left the first office for the second, passing through."}
+  ]
+}
