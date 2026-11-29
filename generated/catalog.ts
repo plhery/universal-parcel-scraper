@@ -13657,6 +13657,47 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "bluecare-express": {
+    "displayName": "Bluecare Express",
+    "color": "#2A6DD9",
+    "aliases": [
+      "Bluecare",
+      "Bluecare Express Ltd"
+    ],
+    "countries": [
+      "GB",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "Europe/London",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bluecare-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.bluecare.express/",
+    "trackingUrlTemplate": "https://www.bluecare.express/Tracking?trackingReference={trackingNumber}",
+    "trackingSearchUrl": "https://www.bluecare.express/",
+    "helpUrl": "https://www.bluecare.express/Home/Contact",
+    "linkRules": [
+      {
+        "domains": [
+          "bluecare.express",
+          "www.bluecare.express"
+        ],
+        "pathPattern": "^/Tracking/?$",
+        "params": [
+          "trackingReference"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^BCE[A-Z]{2}\\d{10}YQ$",
+        "confidence": "high"
+      }
+    ]
+  },
   "blueex": {
     "displayName": "BlueEX",
     "color": "#1946ba",
@@ -29074,6 +29115,34 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "query": "^(?!(?:.*&)?appcont=(?!3895(?:&|$)))(?:.*&)?awbno=([^&]+)(?=&|$)"
       }
     ],
+    "detectionRules": []
+  },
+  "fandaguoji": {
+    "displayName": "Fardar International",
+    "color": "#0B5BE1",
+    "aliases": [
+      "颿达国际",
+      "颿达国际快递",
+      "Fardar",
+      "Fardar Worldwide",
+      "FDE",
+      "深圳市颿达国际物流有限公司"
+    ],
+    "countries": [
+      "CN",
+      "HK",
+      "TW",
+      "VN",
+      "ID"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fandaguoji",
+      "localClocks": true
+    },
+    "linkRules": [],
     "detectionRules": []
   },
   "far-international": {
@@ -68072,6 +68141,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "stonewzealand": {
+    "displayName": "Stone New Zealand",
+    "color": "#F39800",
+    "aliases": [
+      "新西兰申通快递",
+      "申通快递(新西兰)",
+      "申通新西兰",
+      "NZSTO",
+      "STO New Zealand"
+    ],
+    "countries": [
+      "NZ",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Auckland",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "stonewzealand",
+      "localClocks": true
+    },
+    "linkRules": [],
+    "detectionRules": []
+  },
   "stop-start": {
     "displayName": "Stop Start",
     "color": "#d85b2d",
@@ -81770,6 +81863,7 @@ export const CARRIER_IDS = [
   "blackhaul",
   "blitznow",
   "blue-express",
+  "bluecare-express",
   "blueex",
   "bluegrace-logistics",
   "bluesky-parcel",
@@ -82216,6 +82310,7 @@ export const CARRIER_IDS = [
   "fan-courier",
   "fan-courier-international",
   "fan-courier-md",
+  "fandaguoji",
   "far-international",
   "fardar-express-lk",
   "fare-rata",
@@ -83375,6 +83470,7 @@ export const CARRIER_IDS = [
   "steadfast",
   "stg-ltl",
   "stone3pl",
+  "stonewzealand",
   "stop-start",
   "straightship",
   "streck",
@@ -84129,6 +84225,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "blackhaul": [],
   "blitznow": [],
   "blue-express": [],
+  "bluecare-express": ["bluecare-express-1"],
   "blueex": [],
   "bluegrace-logistics": [],
   "bluesky-parcel": [],
@@ -84575,6 +84672,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fan-courier": ["fan-courier-2","fan-courier-1"],
   "fan-courier-international": ["fan-courier-international-1"],
   "fan-courier-md": [],
+  "fandaguoji": [],
   "far-international": ["far-international-1"],
   "fardar-express-lk": [],
   "fare-rata": [],
@@ -85734,6 +85832,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "steadfast": ["steadfast-1"],
   "stg-ltl": [],
   "stone3pl": ["stone3pl-s18"],
+  "stonewzealand": [],
   "stop-start": [],
   "straightship": ["straightship-1","straightship-ca","straightship-2"],
   "streck": [],

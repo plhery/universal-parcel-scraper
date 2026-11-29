@@ -134,6 +134,7 @@ import { adapter as blackhaul } from '../carriers/blackhaul/adapter.js';
 import { adapter as blitznow } from '../carriers/blitznow/adapter.js';
 import { adapter as blueDart } from '../carriers/blue-dart/adapter.js';
 import { adapter as blueExpress } from '../carriers/blue-express/adapter.js';
+import { adapter as bluecareExpress } from '../carriers/bluecare-express/adapter.js';
 import { adapter as blueex } from '../carriers/blueex/adapter.js';
 import { adapter as bluegraceLogistics } from '../carriers/bluegrace-logistics/adapter.js';
 import { adapter as bmCargo } from '../carriers/bm-cargo/adapter.js';
@@ -417,6 +418,7 @@ import { adapter as expressOneBg } from '../carriers/express-one-bg/adapter.js';
 import { adapter as express2global } from '../carriers/express2global/adapter.js';
 import { adapter as fanCourier } from '../carriers/fan-courier/adapter.js';
 import { adapter as fanCourierInternational } from '../carriers/fan-courier-international/adapter.js';
+import { adapter as fandaguoji } from '../carriers/fandaguoji/adapter.js';
 import { adapter as farInternational } from '../carriers/far-international/adapter.js';
 import { adapter as fargoCourier } from '../carriers/fargo-courier/adapter.js';
 import { adapter as fargoUz } from '../carriers/fargo-uz/adapter.js';
@@ -1136,6 +1138,7 @@ import { adapter as starken } from '../carriers/starken/adapter.js';
 import { adapter as starlinksGlobal } from '../carriers/starlinks-global/adapter.js';
 import { adapter as sto } from '../carriers/sto/adapter.js';
 import { adapter as stone3pl } from '../carriers/stone3pl/adapter.js';
+import { adapter as stonewzealand } from '../carriers/stonewzealand/adapter.js';
 import { adapter as straightship } from '../carriers/straightship/adapter.js';
 import { adapter as stwles } from '../carriers/stwles/adapter.js';
 import { adapter as suhu } from '../carriers/suhu/adapter.js';
@@ -1537,6 +1540,7 @@ export const REGISTRY: RegistryDefinition = {
     "blitznow": blitznow,
     "blue-dart": blueDart,
     "blue-express": blueExpress,
+    "bluecare-express": bluecareExpress,
     "blueex": blueex,
     "bluegrace-logistics": bluegraceLogistics,
     "bm-cargo": bmCargo,
@@ -1820,6 +1824,7 @@ export const REGISTRY: RegistryDefinition = {
     "express2global": express2global,
     "fan-courier": fanCourier,
     "fan-courier-international": fanCourierInternational,
+    "fandaguoji": fandaguoji,
     "far-international": farInternational,
     "fargo-courier": fargoCourier,
     "fargo-uz": fargoUz,
@@ -2539,6 +2544,7 @@ export const REGISTRY: RegistryDefinition = {
     "starlinks-global": starlinksGlobal,
     "sto": sto,
     "stone3pl": stone3pl,
+    "stonewzealand": stonewzealand,
     "straightship": straightship,
     "stwles": stwles,
     "suhu": suhu,
@@ -3044,6 +3050,7 @@ export const REGISTRY: RegistryDefinition = {
     "blitznow": "blitznow",
     "blue-dart": "blue-dart",
     "blue-express": "blue-express",
+    "bluecare-express": "bluecare-express",
     "blueex": "blueex",
     "bluegrace-logistics": "bluegrace-logistics",
     "bluesky-parcel": "universal",
@@ -3519,6 +3526,7 @@ export const REGISTRY: RegistryDefinition = {
     "fan-courier": "fan-courier",
     "fan-courier-international": "fan-courier-international",
     "fan-courier-md": "universal",
+    "fandaguoji": "fandaguoji",
     "far-international": "far-international",
     "fardar-express-lk": "universal",
     "fare-rata": "universal",
@@ -4727,6 +4735,7 @@ export const REGISTRY: RegistryDefinition = {
     "stg-ltl": "universal",
     "sto": "sto",
     "stone3pl": "stone3pl",
+    "stonewzealand": "stonewzealand",
     "stop-start": "universal",
     "straightship": "straightship",
     "streck": "universal",
