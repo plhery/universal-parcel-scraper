@@ -166,13 +166,12 @@ describe('S10-shaped numbers', () => {
     }
   });
 
-  it('asks Australia Post and Ukrposhta first about the numbers they issue without selecting them', () => {
+  it('asks Australia Post, in the browser phase, and Ukrposhta first about the numbers they issue without selecting them', () => {
     expect(detectCarrierMatch('rr 123 456 785 au')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
-    expect(recognitionCandidates('rr 123 456 785 au')).toEqual([
-      { carrier: 'australia-post', needsInput: null, preferred: true },
-      { carrier: 'chronopost', needsInput: null, preferred: false },
-    ]);
-    expect(recognitionAskedCarriers('RR123456789AU')).not.toContain('australia-post');
+    // Australia Post's gateway refuses plain HTTP from servers, so only the browser phase asks it.
+    expect(recognitionCandidates('rr 123 456 785 au')).toEqual([{ carrier: 'chronopost', needsInput: null, preferred: false }]);
+    expect(recognitionCandidates('rr 123 456 785 au', { phase: 'browser' })[0]).toMatchObject({ carrier: 'australia-post', preferred: true });
+    expect(recognitionAskedCarriers('RR123456789AU', { phase: 'browser' })).not.toContain('australia-post');
     expect(detectCarrierMatch('PA123456785UA')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
     expect(recognitionCandidates('PA123456785UA')).toEqual([
       { carrier: 'ukrposhta', needsInput: null, preferred: true },
@@ -351,7 +350,8 @@ describe('Australia Post barcodes', () => {
     expect(detectCarrierMatch('33ABC1234567')).toEqual({
       carrier: 'unknown', confidence: 'low', candidates: ['australia-post'], preferred: ['australia-post'],
     });
-    expect(recognitionAskedCarriers('33ABC1234567')).toEqual(['australia-post']);
+    expect(recognitionAskedCarriers('33ABC1234567')).toEqual([]);
+    expect(recognitionAskedCarriers('33ABC1234567', { phase: 'browser' })).toEqual(['australia-post']);
     expect(detectCarrierMatch('343AY1234567').candidates).toContain('australia-post');
     expect(detectCarrierMatch('331231234567').candidates).not.toContain('australia-post');
   });
@@ -360,7 +360,7 @@ describe('Australia Post barcodes', () => {
     expect(detectCarrierMatch(number)).toEqual({
       carrier: 'unknown', confidence: 'low', candidates: ['australia-post'], preferred: ['australia-post'],
     });
-    expect(recognitionAskedCarriers(number)[0]).toBe('australia-post');
+    expect(recognitionAskedCarriers(number, { phase: 'browser' })[0]).toBe('australia-post');
   });
 
   it.each(['ABCD12345678', 'ABZ12345678', 'ABCZ123456789', 'ABCZ1234567A'])(
@@ -385,7 +385,7 @@ describe('Australia Post barcodes', () => {
     expect(detectCarrierMatch('R999999999999999999999980')).toEqual({
       carrier: 'unknown', confidence: 'low', candidates: ['australia-post'], preferred: [],
     });
-    expect(recognitionAskedCarriers('R999999999999999999999980')).toEqual(['australia-post']);
+    expect(recognitionAskedCarriers('R999999999999999999999980', { phase: 'browser' })).toEqual(['australia-post']);
     for (const number of ['R00000000000000000000001', 'R0000000000000000000000001', 'RR00000000000000000000001', 'S000000000000000000000001']) {
       expect(detectCarrierMatch(number).candidates ?? []).not.toContain('australia-post');
     }
@@ -394,7 +394,7 @@ describe('Australia Post barcodes', () => {
   it('suggests Australia Post for a 22-digit prepaid barcode only when its GS1 check passes', () => {
     expect(detectCarrierMatch('0208061234567890123456')).toMatchObject({ carrier: 'unknown', confidence: 'low' });
     expect(detectCarrierMatch('0208061234567890123456').candidates).toContain('australia-post');
-    expect(recognitionAskedCarriers('0208061234567890123456')[0]).toBe('australia-post');
+    expect(recognitionAskedCarriers('0208061234567890123456', { phase: 'browser' })[0]).toBe('australia-post');
     expect(detectCarrierMatch('0208061234567890123457').candidates).not.toContain('australia-post');
     expect(checksumRejections('0208061234567890123457')).toEqual([
       { carrier: 'australia-post', rule: 'australia-post-prepaid', checksum: 'gs1' },

@@ -5067,9 +5067,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "tracking": {
       "mode": "automatic",
       "adapter": "australia-post",
-      "recognitionRank": 500,
       "browserRecognitionRank": 500,
-      "browserRecognitionPattern": "^(?:\\d{2}(?!\\d{3})[A-Z0-9]{3}\\d{7}|(?=[A-Z0-9]{0,2}[A-Z])[A-Z0-9]{3}Z\\d{8}|R\\d{24}|0[0-3]\\d{20})$",
+      "browserRecognitionPattern": "^(?:\\d{2}(?!\\d{3})[A-Z0-9]{3}\\d{7}|(?=[A-Z0-9]{0,2}[A-Z])[A-Z0-9]{3}Z\\d{8}|R\\d{24}|0[0-3]\\d{20}|[A-Z]{2}\\d{9}AU)$",
       "localClocks": true,
       "browser": true
     },
@@ -22658,7 +22657,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "preferred": true
       },
       {
-        "pattern": "^JXC[A-Z]{2}\\d{10}YQ$",
+        "pattern": "^JXC(?:US|YI|YT|ZI|ZO)\\d{10}YQ$",
         "confidence": "low",
         "preferred": true
       }

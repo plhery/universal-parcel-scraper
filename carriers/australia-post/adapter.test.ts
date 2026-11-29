@@ -486,13 +486,6 @@ describe('Australia Post direct retrieval', () => {
     await failed.tracker.fetch(NUMBER);
     await failed.tracker.fetch(NUMBER);
     expect(failed.fetcher).toHaveBeenCalledTimes(2);
-    // Recognition has no browser to go to, and still asks the gateway.
-    const gateway = refused();
-    const instance = adapter({ trawl: browserService(vi.fn<typeof fetch>().mockImplementation(async () => Response.json(service()))),
-      fetcher: gateway, recorder: NOOP_RECORDER, env: {}, browserExecutablePath: null });
-    await instance.track({ number: NUMBER });
-    await instance.recognize!(NUMBER).catch(() => undefined);
-    expect(gateway).toHaveBeenCalledTimes(2);
     // Once the rest is over, the gateway is asked again.
     const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + DIRECT_REST_MS + 1);
     try { await client.fetch(NUMBER); } finally { later.mockRestore(); }
@@ -518,30 +511,10 @@ describe('Australia Post direct retrieval', () => {
 });
 
 describe('Australia Post recognition', () => {
-  it('asks the gateway alone and reads only its not-found entry as unknown', async () => {
-    const browser = vi.fn<typeof fetch>().mockImplementation(async () => Response.json(service()));
-    const fetcher = vi.fn<typeof fetch>();
-    const instance = adapter({ trawl: browserService(browser), fetcher, recorder: NOOP_RECORDER, env: {}, browserExecutablePath: null });
-    fetcher.mockResolvedValueOnce(Response.json(fixture()));
-    await expect(instance.recognize!(NUMBER)).resolves.toEqual({ known: true, lastActivityAt: '2026-06-08T04:10:00.000Z', finished: true });
-    // A recognition budget past the lookup's minute still asks.
-    fetcher.mockResolvedValueOnce(Response.json(fixture()));
-    await expect(instance.recognize!(NUMBER, { budgetMs: 120_000 })).resolves.toEqual({ known: true, lastActivityAt: '2026-06-08T04:10:00.000Z', finished: true });
-    const unknown = empty(); unknown[0].trackingIds = [NUMBER];
-    fetcher.mockResolvedValueOnce(Response.json(unknown));
-    await expect(instance.recognize!(NUMBER)).resolves.toEqual({ known: false });
-    // A refusal and an unprocessable reference are not answers; a known article without scans is Australia Post's.
-    fetcher.mockResolvedValueOnce(new Response('{}', { status: 403 }));
-    await expect(instance.recognize!(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
-    fetcher.mockResolvedValueOnce(Response.json([{ status: 500, trackingIds: [NUMBER], error: { errorCode: -1, message: 'Unexpected exception' } }]));
-    await expect(instance.recognize!(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
-    const bare = fixture(); bare[0].shipment.articles[0].details[0].events = [];
-    fetcher.mockResolvedValueOnce(Response.json(bare));
-    await expect(instance.recognize!(NUMBER)).resolves.toEqual({ known: true, lastActivityAt: null });
-    expect(browser).not.toHaveBeenCalled();
-    fetcher.mockClear();
-    await expect(instance.recognize!('ABC123')).resolves.toEqual({ known: false });
-    expect(fetcher).not.toHaveBeenCalled();
+  it('has no HTTP recognition, since the gateway refuses plain HTTP from servers', () => {
+    const instance = adapter({ trawl: null, fetcher: refused(), recorder: NOOP_RECORDER, env: {}, browserExecutablePath: null });
+    expect(instance.recognize).toBeUndefined();
+    expect(instance.recognizeWithBrowser).toBeTypeOf('function');
   });
 
   it('confirms a number in the opt-in browser phase through the lookup the gateway refuses, for its own shapes', async () => {
@@ -917,16 +890,10 @@ describe('Australia Post opt-in browser proxy recovery', () => {
     catch (error) { expect(String(error)).not.toContain('PRIVATE_PASSWORD'); }
   });
 
-  it('reads host configuration for tracking while HTTP recognition never opens either browser route', async () => {
+  it('reads host configuration for tracking', async () => {
     const browser = vi.fn<typeof fetch>().mockImplementation(async () => Response.json(service()));
-    const instance = adapter({ trawl: browserService(browser), fetcher: refused(), recorder: NOOP_RECORDER,
-      env: { AUSTRALIA_POST_FALLBACK_PROXY_URL: proxy }, browserExecutablePath: null });
-    await expect(instance.recognize!(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
-    expect(browser).not.toHaveBeenCalled();
     const first = adapter({ trawl: browserService(browser), fetcher: refused(), recorder: NOOP_RECORDER,
       env: { AUSTRALIA_POST_FALLBACK_PROXY_URL: proxy, AUSTRALIA_POST_FIRST_ROUTE: ' residential ' }, browserExecutablePath: null });
-    await expect(first.recognize!(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
-    expect(browser).not.toHaveBeenCalled();
     await expect(first.track({ number: NUMBER })).resolves.toMatchObject({ status: 'delivered' });
     expect(bodies(browser).map(body => body.proxy)).toEqual([proxy]);
     const adaptive = adapter({ trawl: browserService(browser), fetcher: refused(), recorder: NOOP_RECORDER,

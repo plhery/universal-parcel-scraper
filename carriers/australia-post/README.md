@@ -3,12 +3,11 @@
 Australia Post articles and consignments (10–34 alphanumeric characters), tracked through the
 anonymous shipments API behind the official [tracking app](https://auspost.com.au/mypost/track/).
 Plain HTTP answers when the request looks like the official Android app's; the TRAWL browser
-service takes over when it is refused. HTTP recognition asks the same API over plain HTTP only, so a
-refusal there starts no browser. The gateway refuses plain HTTP from many networks, so the opt-in
-browser recognition reads the parcel as a lookup does, for the consignment shapes its rules suggest
-Australia Post for first (a location ID with a letter after two digits, StarTrack's), `R` and
-twenty-four digits, and prepaid barcodes whose GS1 check digit passes. Only a dated record confirms
-the number.
+service takes over when it is refused. The gateway refuses plain HTTP from server networks, so
+recognition has no HTTP phase: the opt-in browser recognition reads the parcel as a lookup does,
+for the consignment shapes its rules suggest Australia Post for first (a location ID with a letter
+after two digits, StarTrack's), `R` and twenty-four digits, prepaid barcodes whose GS1 check digit
+passes, and international numbers ending in `AU`. Only a dated record confirms the number.
 
 ## How it works
 
@@ -18,7 +17,7 @@ the number.
    Direct and captured API refusals keep their HTTP status and a fixed `http_401` or `http_403`
    reason for diagnostics, without the response body or headers.
    After a 401/403, lookups with a browser service skip this step for a few hours, then ask the
-   gateway again. Recognition always asks it.
+   gateway again.
 2. `trawl`: TRAWL opens `/mypost/track/details/{number}` (tiers 2–3, no plain HTTP) and captures
    exactly the same GET.
    - The Australia Post helper ([`australia-post-browser.mjs`](../../trawl/australia-post-browser.mjs),
@@ -48,8 +47,7 @@ service sends nothing back. A read cut short this way moves on like a challenge.
 transport allowance and usable browser time remain. Missing parcels, inconclusive replies, rate limits and schema errors
 take no other route. A read a proxy fails to carry, or the browser service fails on with a server
 error, moves to the next route. Step telemetry names the route (`default`, `datacenter` or
-`residential`), never the proxy, and does not infer an IP family. HTTP recognition never uses a
-browser route.
+`residential`), never the proxy, and does not infer an IP family.
 
 The residential proxy is paid by the byte, so it carries a read only within a daily share:
 `AUSTRALIA_POST_FALLBACK_PROXY_DAILY_BYTES`, 33 MB by default (about 1 GB a month), charged 0.15 MB a

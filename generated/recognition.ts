@@ -43,7 +43,6 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "asendia": 675,
   "asyad-express": 778,
   "ats-healthcare": 103,
-  "australia-post": 500,
   "austrian-post": 830,
   "averitt": 921,
   "aymakan": 942,
