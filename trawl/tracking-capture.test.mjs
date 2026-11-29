@@ -112,6 +112,15 @@ test('YunExpress captures a JM waybill as it captures a YT one', async () => {
   assert.equal((await capture.drain()).capturedResponses[0]?.body, yunReply(jm));
 });
 
+test('YunExpress captures an Aramex New Zealand label as it captures a waybill', async () => {
+  const label = 'MX0000000017';
+  const { capture, respond } = await fixture(yunUrl.replace(yunNumber, label), yunApi);
+  await respond(yunReply(label), { method: 'POST', requestBody: yunRequest([label]) });
+  await capture.settle(100);
+  assert.equal((await capture.drain()).capturedResponses[0]?.body, yunReply(label));
+  assert.equal(await attachTrackingCapture({}, yunUrl.replace(yunNumber, 'MX000000001'), { captureResponses: [yunApi] }), undefined);
+});
+
 test('YunExpress keeps returned identity failures for the adapter rather than waiting for an older success', async () => {
   const { capture, respond } = await fixture(yunUrl, yunApi);
   const body = yunReply('YT0000000000000002');

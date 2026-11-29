@@ -49,6 +49,26 @@ describe('YunExpress captured response projection', () => {
     expect(parse(payload, jm).events).toHaveLength(14);
     expect(() => parse(payload, NUMBER)).toThrow('different or ambiguous');
   });
+  it('binds an Aramex New Zealand label to the waybill YunExpress handed over with it', () => {
+    const label = 'MX0000000017';
+    const payload = fixture();
+    payload.ResultList[0].Id = label;
+    payload.ResultList[0].TrackInfo.TrackingNumber = label;
+    payload.ResultList[0].TrackInfo.DestinationCountryCode = 'NZ';
+    expect(parse(payload, label).events).toHaveLength(14);
+    payload.ResultList[0].TrackInfo.DestinationCountryCode = 'AU';
+    expect(() => parse(payload, label)).toThrow('inconsistent parcel identity');
+    payload.ResultList[0].TrackInfo.DestinationCountryCode = 'NZ';
+    payload.ResultList[0].TrackInfo.TrackingNumber = 'MX0000000025';
+    expect(() => parse(payload, label)).toThrow('inconsistent parcel identity');
+    payload.ResultList[0].TrackInfo.TrackingNumber = label;
+    payload.ResultList[0].TrackInfo.WaybillNumber = label;
+    expect(() => parse(payload, label)).toThrow('inconsistent parcel identity');
+    const unknown = fixture('not-found');
+    unknown.ResultList[0].Id = label;
+    unknown.ResultList[0].TrackInfo.WaybillNumber = label;
+    expect(() => parse(unknown, label)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+  });
   it('binds both result identities, preserves per-event clock evidence and reads the consignee', () => {
     const result = normalizeCarrierResult(parse(fixture(), NUMBER));
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', last_update: '2026-03-20T13:39:00-04:00',

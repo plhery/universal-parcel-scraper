@@ -5,6 +5,12 @@ both alike. Detection names YunExpress for YT numbers only, since no public JM s
 to test a rule against; the adapter takes a JM number a consumer routes to it, such as one a
 universal provider names YunExpress for.
 
+Its tracker also answers by the Aramex New Zealand `MX` label of a parcel YunExpress hands to
+Aramex there: the reply names YunExpress's own waybill and gives the label as the last mile's
+number. The adapter takes such a label a consumer routes to it, and binds it only to a reply
+that gives it as the last mile's number beside a YT or JM waybill bound for New Zealand.
+Detection keeps the label on Aramex New Zealand.
+
 The adapter loads the official Yuntrack page and captures its tracking API
 response. Plain HTTP is rejected by the site's request protection even with the
 current public browser signature. The browser creates the request signature and

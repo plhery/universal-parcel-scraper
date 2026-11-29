@@ -56,7 +56,9 @@ does not offer it.
 
 ## Limitations
 
-Labels with a letter and a digit reach the adapter only when the carrier is chosen.
+Labels with a letter and a digit reach the adapter only when the carrier is chosen. Parcels
+YunExpress hands over carry an `MX` label from China, but this tracker shows nothing until they
+reach New Zealand; YunExpress's adapter answers the same label for that leg.
 
 ## Links
 

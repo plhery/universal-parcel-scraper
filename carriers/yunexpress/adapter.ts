@@ -26,10 +26,14 @@ const MAX_BYTES = 1_000_000;
 
 // YunExpress's waybills: YT and sixteen digits, or JM and sixteen digits for some routes, which its tracker binds alike.
 export const YUNEXPRESS_NUMBER = /^(?:YT|JM)\d{16}$/;
+// Aramex New Zealand's MX labels, by which the tracker also answers for the parcels YunExpress hands to Aramex there.
+const ARAMEX_NZ_LABEL = /^MX\d{10}$/;
 
 export function normalizeYunExpressNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '');
-  if (!YUNEXPRESS_NUMBER.test(number)) throw new InvalidInputError('YunExpress', 'YunExpress requires a YT or JM parcel reference');
+  if (!YUNEXPRESS_NUMBER.test(number) && !ARAMEX_NZ_LABEL.test(number)) {
+    throw new InvalidInputError('YunExpress', 'YunExpress requires a YT or JM parcel reference, or the Aramex New Zealand label it hands a parcel over with');
+  }
   return number;
 }
 
@@ -263,7 +267,12 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const matches = payload.ResultList.filter((item) => isRecord(item) && item.Id === number);
   if (matches.length !== 1 || !isRecord(matches[0])) throw new SchemaError('YunExpress', 'YunExpress returned a different or ambiguous shipment');
   const item = matches[0];
-  if (!isRecord(item.TrackInfo) || item.TrackInfo.WaybillNumber !== number || !isRecord(item.TrackData)) throw new SchemaError('YunExpress', 'YunExpress returned inconsistent parcel identity');
+  if (!isRecord(item.TrackInfo) || !isRecord(item.TrackData)) throw new SchemaError('YunExpress', 'YunExpress returned inconsistent parcel identity');
+  // Asked by Aramex New Zealand's label, the tracker names its own waybill and gives the label as the last mile's number.
+  const waybill = item.TrackInfo.WaybillNumber;
+  const handedOver = ARAMEX_NZ_LABEL.test(number) && typeof waybill === 'string' && YUNEXPRESS_NUMBER.test(waybill)
+    && item.TrackInfo.TrackingNumber === number && clean(item.TrackInfo.DestinationCountryCode, 8).toUpperCase() === 'NZ';
+  if (waybill !== number && !handedOver) throw new SchemaError('YunExpress', 'YunExpress returned inconsistent parcel identity');
   const info = item.TrackInfo;
   const groups = item.TrackData.ProcessGroupList;
   if (!Array.isArray(groups)) throw new SchemaError('YunExpress');
@@ -273,6 +282,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     && isRecord(info.LastTrackEvent) && info.LastTrackEvent.TrackingStatus === 0
     && info.LastTrackEvent.ProcessDate === '' && info.LastTrackEvent.ProcessContent === ''
     && info.LastTrackEvent.ProcessLocation === '') throw new NotFoundError('YunExpress');
+  // A label it does not know comes back echoed as the waybill, as an unknown waybill does; any other answer to one names a waybill.
+  if (ARAMEX_NZ_LABEL.test(number) && !handedOver) throw new SchemaError('YunExpress', 'YunExpress returned inconsistent parcel identity');
   if (!groups.length) throw new IndeterminateError('YunExpress', 'YunExpress returned no parcel scans');
   if (groups.length > 500) throw new SchemaError('YunExpress');
   const last = isRecord(info.LastTrackEvent) ? info.LastTrackEvent : {};
