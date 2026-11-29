@@ -11,8 +11,8 @@
       },
       "context": {
         "service": "GCX e-commerce imports into Israel",
-        "reportedRole": "recipient-reported tracking number",
-        "assessment": "candidate"
+        "reportedRole": "The recipient posts this tracking number in their GCX review. GCX's tracker returned its history, delivered by an Israeli delivery company.",
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -20,8 +20,7 @@
         "candidates": [
           "rl-carriers"
         ]
-      },
-      "note": "The recipient posts this exact tracking input in their GCX review or complaint. The catalogued public tracking page returned HTTP 404 before a shipment lookup could be submitted."
+      }
     },
     {
       "number": "SN7062052",
@@ -33,8 +32,8 @@
       },
       "context": {
         "service": "GCX e-commerce imports into Israel",
-        "reportedRole": "recipient-reported tracking number",
-        "assessment": "candidate"
+        "reportedRole": "The recipient posts this tracking number in their GCX review. GCX's tracker returned its history, held by customs and confiscated.",
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -42,8 +41,7 @@
         "candidates": [
           "rl-carriers"
         ]
-      },
-      "note": "The recipient posts this exact tracking input in their GCX review or complaint. The catalogued public tracking page returned HTTP 404 before a shipment lookup could be submitted."
+      }
     },
     {
       "number": "GCX-SN6629790",
@@ -55,14 +53,13 @@
       },
       "context": {
         "service": "GCX e-commerce imports into Israel",
-        "reportedRole": "recipient-reported tracking number",
-        "assessment": "candidate"
+        "reportedRole": "The recipient posts this tracking number in their GCX review, with the brand in front. GCX's tracker cannot find it so; it returned the history of SN6629790, a finished return.",
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
-      },
-      "note": "The recipient posts this exact tracking input in their GCX review or complaint. The catalogued public tracking page returned HTTP 404 before a shipment lookup could be submitted."
+      }
     }
   ]
 }

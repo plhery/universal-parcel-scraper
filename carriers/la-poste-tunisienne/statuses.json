@@ -9,9 +9,13 @@
     {"wording": "Reception de l'envoi au Centre de Traitement", "stage": "in_transit", "language": "fr", "confirmedBy": "portal", "note": "Seen on the e-suivi tracker."},
     {"wording": "Inserer envoi dans le sac (Otb)", "stage": "in_transit", "language": "fr", "confirmedBy": "portal", "note": "Bagged for dispatch abroad."},
     {"wording": "Recevoir les envois aux bureaux echanges (Otb)", "stage": "in_transit", "language": "fr", "confirmedBy": "portal", "note": "Received at the exchange office for export."},
+    {"wording": "Expedié envoie vers sa destination", "stage": "in_transit", "language": "fr", "confirmedBy": "portal"},
+    {"wording": "Send item abroad (EDI-received)", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The origin post's dispatch abroad, relayed in English."},
     {"wording": "recevoir envoi au bureau echange (Inb)", "stage": "in_transit", "language": "fr", "confirmedBy": "portal", "note": "Received at the destination country's exchange office."},
     {"wording": "Remettre envoi a la douane (Inb)", "stage": "customs", "language": "fr", "confirmedBy": "portal", "note": "Shown with a retention reason in the other-information column."},
     {"wording": "Recevoir envoi au bureau de livraison (Inb)", "stage": "in_transit", "language": "fr", "confirmedBy": "portal", "note": "Received at the delivery office."},
-    {"wording": "Envoyer Les colis aux centres douaniers", "stage": "customs", "language": "fr", "confirmedBy": "portal", "note": "Seen on an inbound item: parcels sent on to the customs centres."}
+    {"wording": "Envoyer Les colis aux centres douaniers", "stage": "customs", "language": "fr", "confirmedBy": "portal", "note": "Seen on an inbound item: parcels sent on to the customs centres."},
+    {"wording": "Colis visité", "stage": "customs", "language": "fr", "confirmedBy": "portal", "note": "Customs inspected the parcel."},
+    {"wording": "Envoi Livré", "stage": "delivered", "language": "fr", "confirmedBy": "portal", "note": "The other-information column names the signatory, which the adapter leaves out."}
   ]
 }

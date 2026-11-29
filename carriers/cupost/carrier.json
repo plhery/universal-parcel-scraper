@@ -21,18 +21,53 @@
   "timezone": "Asia/Seoul",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "cupost",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "service_name"
+  ],
   "portal": {
     "url": "https://www.cupost.co.kr/postbox/delivery/allResult.cupost?invoice_no={trackingNumber}",
     "searchUrl": "https://www.cupost.co.kr/postbox/delivery/all.cupost",
     "canaryUrl": "https://www.cupost.co.kr/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "service_name",
+      "progress_rail",
+      "sender_name",
+      "recipient_name",
+      "item_category",
+      "payment_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "service_name"
+    ],
+    "discarded": [
+      "progress_rail",
+      "sender_name",
+      "recipient_name",
+      "item_category",
+      "payment_details"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "signatory",
+      "proof_of_delivery",
+      "offset_timestamps",
+      "delivery_partner"
+    ]
   },
   "links": [
     {

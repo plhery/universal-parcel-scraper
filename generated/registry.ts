@@ -274,6 +274,7 @@ import { adapter as ctt } from '../carriers/ctt/adapter.js';
 import { adapter as cttExpress } from '../carriers/ctt-express/adapter.js';
 import { adapter as cttyex } from '../carriers/cttyex/adapter.js';
 import { adapter as cuLines } from '../carriers/cu-lines/adapter.js';
+import { adapter as cupost } from '../carriers/cupost/adapter.js';
 import { adapter as customCompanies } from '../carriers/custom-companies/adapter.js';
 import { adapter as cvc } from '../carriers/cvc/adapter.js';
 import { adapter as cyprusPost } from '../carriers/cyprus-post/adapter.js';
@@ -479,6 +480,7 @@ import { adapter as garudaIndonesiaCargo } from '../carriers/garuda-indonesia-ca
 import { adapter as garudavega } from '../carriers/garudavega/adapter.js';
 import { adapter as gati } from '../carriers/gati/adapter.js';
 import { adapter as gbsBroker } from '../carriers/gbs-broker/adapter.js';
+import { adapter as gcx } from '../carriers/gcx/adapter.js';
 import { adapter as gdex } from '../carriers/gdex/adapter.js';
 import { adapter as gdjida56 } from '../carriers/gdjida56/adapter.js';
 import { adapter as gdkl } from '../carriers/gdkl/adapter.js';
@@ -723,6 +725,7 @@ import { adapter as lPost } from '../carriers/l-post/adapter.js';
 import { adapter as laPoste } from '../carriers/la-poste/adapter.js';
 import { adapter as laPosteBurkinaFaso } from '../carriers/la-poste-burkina-faso/adapter.js';
 import { adapter as laPosteSenegal } from '../carriers/la-poste-senegal/adapter.js';
+import { adapter as laPosteTunisienne } from '../carriers/la-poste-tunisienne/adapter.js';
 import { adapter as laarCourier } from '../carriers/laar-courier/adapter.js';
 import { adapter as labaih } from '../carriers/labaih/adapter.js';
 import { adapter as lafasta } from '../carriers/lafasta/adapter.js';
@@ -1681,6 +1684,7 @@ export const REGISTRY: RegistryDefinition = {
     "ctt-express": cttExpress,
     "cttyex": cttyex,
     "cu-lines": cuLines,
+    "cupost": cupost,
     "custom-companies": customCompanies,
     "cvc": cvc,
     "cyprus-post": cyprusPost,
@@ -1886,6 +1890,7 @@ export const REGISTRY: RegistryDefinition = {
     "garudavega": garudavega,
     "gati": gati,
     "gbs-broker": gbsBroker,
+    "gcx": gcx,
     "gdex": gdex,
     "gdjida56": gdjida56,
     "gdkl": gdkl,
@@ -2130,6 +2135,7 @@ export const REGISTRY: RegistryDefinition = {
     "la-poste": laPoste,
     "la-poste-burkina-faso": laPosteBurkinaFaso,
     "la-poste-senegal": laPosteSenegal,
+    "la-poste-tunisienne": laPosteTunisienne,
     "laar-courier": laarCourier,
     "labaih": labaih,
     "lafasta": lafasta,
@@ -3286,7 +3292,7 @@ export const REGISTRY: RegistryDefinition = {
     "ctt-express": "ctt-express",
     "cttyex": "cttyex",
     "cu-lines": "cu-lines",
-    "cupost": "universal",
+    "cupost": "cupost",
     "curiera": "universal",
     "custom-companies": "custom-companies",
     "cvc": "cvc",
@@ -3628,7 +3634,7 @@ export const REGISTRY: RegistryDefinition = {
     "garudavega": "garudavega",
     "gati": "gati",
     "gbs-broker": "gbs-broker",
-    "gcx": "universal",
+    "gcx": "gcx",
     "gdex": "gdex",
     "gdjida56": "gdjida56",
     "gdkl": "gdkl",
@@ -4018,7 +4024,7 @@ export const REGISTRY: RegistryDefinition = {
     "la-poste-burkina-faso": "la-poste-burkina-faso",
     "la-poste-ci": "universal",
     "la-poste-senegal": "la-poste-senegal",
-    "la-poste-tunisienne": "universal",
+    "la-poste-tunisienne": "la-poste-tunisienne",
     "laar-courier": "laar-courier",
     "labaih": "labaih",
     "lafasta": "lafasta",

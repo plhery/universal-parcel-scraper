@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+ <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script type="text/javascript" src="https://www.googletagmanager.com/gtag/js?id=UA-104979724-1"></script>
+    <script type="text/javascript">
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'UA-104979724-1');
+
+    </script>
+
+    <title>
+	GCX Track Delivery מעקב משלוחים
+</title><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="The description of my page" />
+    <!--<link rel="icon" href="https://info.gcx.co.il/gcx_event/Images/favicon.png" />-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" /><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&amp;display=swap" rel="stylesheet" />
+
+    <style type="text/css"></style>
+</head>
+<body onload="CheckHBLText()" >
+    <form method="post" action="./Default.aspx" id="MainForm">
+<div class="aspNetHidden">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="state-for-the-gcx-tests" />
+</div>
+
+<div class="aspNetHidden">
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="9851B275" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="validation-for-the-gcx-tests" />
+</div>
+        <div class="hidden_Fields">
+
+        </div>
+
+        <div id="form_container">
+            <!-- Search Form -->
+            <div class="inner_container" id="tracking_num">
+                <label for="tbHAWB_NUM" class="label">סטטוס מעקב / AWB Number</label>
+                <div class="flex_row">
+                    <div class="text-field-container">
+                        <input name="tbHAWB_NUM" type="text" id="tbHAWB_NUM" />
+                        <i id="clear-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="17.121" height="17.121" viewBox="0 0 17.121 17.121">
+                                <g id="Group_8" transform="translate(-771.439 -439.439)">
+                                    <line id="Line_4" x2="15" y2="15" transform="translate(772.5 440.5)" fill="none" stroke="#707070" stroke-width="3" />
+                                    <line id="Line_5" x1="15" y2="15" transform="translate(772.5 440.5)" fill="none" stroke="#707070" stroke-width="3" />
+                                </g>
+                            </svg>
+                        </i>
+                    </div>
+                    <input type="submit" name="BtnTrack" value="TRACK / עקוב" id="BtnTrack" />
+                </div>
+            </div>
+
+            <!-- No Results -->
+            <div class="inner_container" id="no-results">
+
+            </div>
+
+                <div>
+
+                </div>
+
+        </div>
+        <script type="text/javascript">
+            var closeIcon = document.getElementById("clear-icon");
+            var awbField = document.getElementById("tbHAWB_NUM");
+
+            function clickListener() {
+                document.getElementById("tbHAWB_NUM").value = "";
+                closeIcon.classList.remove("show");
+                document.getElementById("BtnTrack").click();
+            }
+
+            function CheckHBLText() {
+                if (document.getElementById("tbHAWB_NUM").value != "")
+                    closeIcon.classList.add("show");
+            }
+
+            closeIcon.addEventListener("click", clickListener);
+
+            awbField.addEventListener('change', function () {
+                if (awbField.value != "") {
+                    closeIcon.classList.add("show");
+                } else {
+                    closeIcon.classList.remove("show");
+                }
+            });
+
+            var toggle = document.getElementById("toggle_switch");
+            toggle.addEventListener("click", function () {
+                document.getElementById("inner_toggle").classList.toggle("open");
+                document.getElementById("toggle").classList.toggle("open");
+            });
+
+        </script>
+    </form>
+
+</body>
+
+</html>

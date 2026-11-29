@@ -1,4 +1,12 @@
 {
   "carrier": "cupost",
-  "entries": []
+  "entries": [
+    {"wording": "접수완료", "language": "ko", "stage": "accepted", "confirmedBy": "portal", "note": "The first of CUpost's four steps: accepted at the store. The adapter words the acceptance the page's header shows with it."},
+    {"wording": "택배집하", "language": "ko", "stage": "accepted", "confirmedBy": "live", "note": "CUpost's summary scan for the delivering network's collection from the store."},
+    {"wording": "배송중", "language": "ko", "stage": "in_transit", "confirmedBy": "live", "note": "CUpost's second step and summary scan: on its way, not out for delivery."},
+    {"wording": "배송출발", "language": "ko", "stage": "out_for_delivery", "confirmedBy": "portal", "note": "CUpost's third step: left for delivery."},
+    {"wording": "배송완료", "language": "ko", "stage": "delivered", "confirmedBy": "live", "note": "CUpost's last step and summary scan: delivered."},
+    {"wording": "집화처리", "language": "ko", "stage": "accepted", "confirmedBy": "fixture", "note": "A relayed CJ Logistics scan in an archived reply: collected from the store."},
+    {"wording": "SM입고", "language": "ko", "stage": "in_transit", "confirmedBy": "fixture", "note": "A relayed CJ Logistics scan in an archived reply: received at the delivery camp, not out for delivery."}
+  ]
 }

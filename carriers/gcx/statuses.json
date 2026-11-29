@@ -1,4 +1,33 @@
 {
   "carrier": "gcx",
-  "entries": []
+  "entries": [
+    {"wording": "In transit to Israel", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "On its way from abroad to GCX in Israel."},
+    {"wording": "משלוח בדרך מחו\"ל", "stage": "in_transit", "language": "he", "confirmedBy": "live"},
+    {"wording": "Arrived in Israel", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Landed in Israel, before customs."},
+    {"wording": "נחת בישראל", "stage": "in_transit", "language": "he", "confirmedBy": "live"},
+    {"wording": "Pending pickup by courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Waiting at GCX for the delivery company to collect it; the Hebrew names the distributor, not the recipient."},
+    {"wording": "ממתין לאיסוף ע\"י מפיץ", "stage": "in_transit", "language": "he", "confirmedBy": "live"},
+    {"wording": "Cleared Customs", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Released by Israeli customs, so it moves on."},
+    {"wording": "שוחרר ממכס", "stage": "in_transit", "language": "he", "confirmedBy": "live"},
+    {"wording": "Shipment received at delivery warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Taken in at the delivery company's branch; the Hebrew reads entry to the branch."},
+    {"wording": "כניסה לסניף", "stage": "in_transit", "language": "he", "confirmedBy": "live"},
+    {"wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"wording": "יציאה לפיזור", "stage": "out_for_delivery", "language": "he", "confirmedBy": "live"},
+    {"wording": "Delivered to Recipient", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"wording": "נמסר לנמען", "stage": "delivered", "language": "he", "confirmedBy": "live"},
+    {"wording": "Prohibited/Restricted Goods", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Customs holds the contents as prohibited or restricted: a customs problem."},
+    {"wording": "טובין אסור", "stage": "exception", "language": "he", "confirmedBy": "live"},
+    {"wording": "Required by Shipper", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "A hold at the sender's request, recorded with a restricted-goods hold."},
+    {"wording": "נדרש לבקשת השולח", "stage": "exception", "language": "he", "confirmedBy": "live"},
+    {"wording": "Notification sent to recipient", "language": "en", "confirmedBy": "live", "note": "A message to the recipient, not a movement: the parcel keeps the stage of the scan before it."},
+    {"wording": "נשלחה הודעה ללקוח", "language": "he", "confirmedBy": "live", "note": "A message to the recipient, not a movement: the parcel keeps the stage of the scan before it."},
+    {"wording": "Terminal Storage", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Held in storage at the airport cargo terminal, which the Hebrew names, until customs releases it."},
+    {"wording": "אחסון במסוף מטענים", "stage": "customs", "language": "he", "confirmedBy": "live"},
+    {"wording": "Shipment Confiscated", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Confiscated after a customs hold."},
+    {"wording": "המשלוח הוחרם", "stage": "exception", "language": "he", "confirmedBy": "live"},
+    {"wording": "Return to warehouse", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Back at GCX's warehouse instead of going on to the recipient, with no delivery attempt before it."},
+    {"wording": "חזר למחסן", "stage": "exception", "language": "he", "confirmedBy": "live"},
+    {"wording": "Returned Finished", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "The return is complete."},
+    {"wording": "החזרה הושלמה", "stage": "returned", "language": "he", "confirmedBy": "live"}
+  ]
 }

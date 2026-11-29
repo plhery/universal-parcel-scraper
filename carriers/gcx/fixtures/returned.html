@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+ <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script type="text/javascript" src="https://www.googletagmanager.com/gtag/js?id=UA-104979724-1"></script>
+    <script type="text/javascript">
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'UA-104979724-1');
+
+    </script>
+
+    <title>
+	GCX Track Delivery מעקב משלוחים
+</title><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="The description of my page" />
+    <!--<link rel="icon" href="https://info.gcx.co.il/gcx_event/Images/favicon.png" />-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" /><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&amp;display=swap" rel="stylesheet" />
+
+    <style type="text/css"></style>
+</head>
+<body onload="CheckHBLText()" >
+    <form method="post" action="./Default.aspx" id="MainForm">
+<div class="aspNetHidden">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="state-for-the-gcx-tests" />
+</div>
+
+<div class="aspNetHidden">
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="9851B275" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="validation-for-the-gcx-tests" />
+</div>
+        <div class="hidden_Fields">
+
+        </div>
+
+        <div id="form_container">
+            <!-- Search Form -->
+            <div class="inner_container" id="tracking_num">
+                <label for="tbHAWB_NUM" class="label">סטטוס מעקב / AWB Number</label>
+                <div class="flex_row">
+                    <div class="text-field-container">
+                        <input name="tbHAWB_NUM" type="text" value="SN6629790" id="tbHAWB_NUM" />
+                        <i id="clear-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="17.121" height="17.121" viewBox="0 0 17.121 17.121">
+                                <g id="Group_8" transform="translate(-771.439 -439.439)">
+                                    <line id="Line_4" x2="15" y2="15" transform="translate(772.5 440.5)" fill="none" stroke="#707070" stroke-width="3" />
+                                    <line id="Line_5" x1="15" y2="15" transform="translate(772.5 440.5)" fill="none" stroke="#707070" stroke-width="3" />
+                                </g>
+                            </svg>
+                        </i>
+                    </div>
+                    <input type="submit" name="BtnTrack" value="TRACK / עקוב" id="BtnTrack" />
+                </div>
+            </div>
+
+            <!-- No Results -->
+            <div class="inner_container" id="no-results">
+
+            </div>
+
+            <div id="DataPanel" class="auto-style6">
+
+                <!-- Current Status -->
+                <div class="inner_container" id="current_status">
+                    <span class="label">סטטוס עדכני / Current Status</span>
+                    <div class="status_container">
+                        <div class="status">
+                            <span>
+                                <span id="LbCurrentStatusHeb" class="auto-style4">החזרה הושלמה</span></span>
+                            <span>
+                                <span id="LbCurrentStatusEng" class="auto-style3">Returned Finished</span></span>
+                        </div>
+                        <div class="time">
+                            <span id="CurDateStat">
+                                <span id="LbDateOfCurrentStat">04/05/2026</span></span>
+                            <span id="CurTimeStatus">
+                                <span id="LBTimeOfCurrentStat">13:09:07</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Details -->
+                <div class="inner_container" id="order_details">
+                    <span class="label"></span>
+                    <div class="details_row">
+                        <div class="name_column d_column">
+
+                        </div>
+                        <div class="data_column d_column">
+
+                        </div>
+                    </div>
+                    <div class="details_row">
+                        <div class="name_column d_column">פרטי חברת ההפצה / Delivery company</div>
+                        <div class="data_column d_column">
+                            <span id="comapny_name">
+                                <span id="lbDeliveryCompnyName"></span>
+                            </span>
+                            <span id="company_website">
+
+                                &nbsp;
+                        <br />
+                                <br />
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- fold -->
+                    <div id="toggle" class="toggle">
+                        <span id="toggle_switch" class="label">פרטים נוספים / More Details <i class="folded">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13.517" height="8.88" viewBox="0 0 13.517 8.88">
+                                <path id="Path_5"  d="M2035.895,1967.2l-5.7-5.7-5.7,5.7" transform="translate(-2023.439 -1959.379)" fill="none" stroke="#000" stroke-width="3" />
+                            </svg>
+                        </i></span>
+                        <div id="inner_toggle">
+                            <!--<div class="details_row">
+                                <div class="name_column d_column">ערך $ / Goods in value</div>
+                                <div class="data_column d_column">
+                                    <span id="lbGoodsValue"></span>
+                                </div>
+                            </div>-->
+                            <div class="details_row">
+                                <div class="name_column d_column">נשלח מ / Sent from</div>
+                                <div class="data_column d_column">
+                                    <span id="lbSentFrom">CHINA</span>
+                                </div>
+                            </div>
+                            <div class="details_row">
+                                <div class="name_column d_column">
+                                    </div>
+                                <div class="data_column d_column">
+
+                                </div>
+                            </div>
+                            <div class="details_row">
+                                <div class="name_column d_column">
+
+                                </div>
+                                <div class="data_column d_column">
+
+                                </div>
+                            </div>
+                            <div class="details_row">
+                                <div class="name_column d_column">
+
+                                </div>
+                                <div class="data_column d_column">
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History -->
+                <div class="inner_container" id="history">
+                    <span class="label">היסטוריה / History</span>
+                </div>
+
+</div>
+                <div>
+                    <table id="EventsTable" class="auto-style5" cellpadding="0" style="border-width:0px;width:100%;">
+	<tr>
+		<td id="c1" class="cell" colspan="2" style="background-color:White;"><span id="lbEventDescrEng2" class="lable1" style="display:inline-block;height:30px;text-align:right;width:50%;">Returned Finished</span><span id="lbEventDate2" class="lable2" style="display:inline-block;height:30px;text-align:left;width:50%;">04/05/2026<br /></span><span id="lbEventDescrHeb2" class="lable1" style="display:inline-block;height:30px;text-align:right;width:50%;">החזרה הושלמה</span><span id="lbEventTime2" class="lable2" style="display:inline-block;height:30px;text-align:left;width:50%;">13:09:07</span></td>
+	</tr><tr>
+		<td id="c2" class="cell" colspan="2" style="background-color:White;"><span id="lbEventDescrEng3" class="lable1" style="display:inline-block;height:30px;text-align:right;width:50%;">Return to warehouse</span><span id="lbEventDate3" class="lable2" style="display:inline-block;height:30px;text-align:left;width:50%;">04/05/2026<br /></span><span id="lbEventDescrHeb3" class="lable1" style="display:inline-block;height:30px;text-align:right;width:50%;">חזר למחסן</span><span id="lbEventTime3" class="lable2" style="display:inline-block;height:30px;text-align:left;width:50%;">13:09:07</span></td>
+	</tr><tr>
+		<td id="c3" class="cell" colspan="2" style="background-color:White;"><span id="lbEventDescrEng4" class="lable1" style="display:inline-block;height:30px;text-align:right;width:50%;">Cleared Customs</span><span id="lbEventDate4" class="lable2" style="display:inline-block;height:30px;text-align:left;width:50%;">01/05/2026<br /></span><span id="lbEventDescrHeb4" class="lable1" style="display:inline-block;height:30px;text-align:right;width:50%;">שוחרר ממכס</span><span id="lbEventTime4" class="lable2" style="display:inline-block;height:30px;text-align:left;width:50%;">12:13:38</span></td>
+	</tr><tr>
+		<td id="c4" class="cell" colspan="2" style="background-color:White;"><span id="lbEventDescrEng5" class="lable1" style="display:inline-block;height:30px;text-align:right;width:50%;">Pending pickup by courier</span><span id="lbEventDate5" class="lable2" style="display:inline-block;height:30px;text-align:left;width:50%;">01/05/2026<br /></span><span id="lbEventDescrHeb5" class="lable1" style="display:inline-block;height:30px;text-align:right;width:50%;">ממתין לאיסוף ע"י מפיץ</span><span id="lbEventTime5" class="lable2" style="display:inline-block;height:30px;text-align:left;width:50%;">12:11:56</span></td>
+	</tr><tr>
+		<td id="c5" class="cell" colspan="2" style="background-color:White;"><span id="lbEventDescrEng6" class="lable1" style="display:inline-block;height:30px;text-align:right;width:50%;">Arrived in Israel</span><span id="lbEventDate6" class="lable2" style="display:inline-block;height:30px;text-align:left;width:50%;">01/05/2026<br /></span><span id="lbEventDescrHeb6" class="lable1" style="display:inline-block;height:30px;text-align:right;width:50%;">נחת בישראל</span><span id="lbEventTime6" class="lable2" style="display:inline-block;height:30px;text-align:left;width:50%;">12:11:56</span></td>
+	</tr><tr>
+		<td id="c6" class="cell" colspan="2" style="background-color:White;"><span id="lbEventDescrEng7" class="lable1" style="display:inline-block;height:30px;text-align:right;width:50%;">In transit to Israel</span><span id="lbEventDate7" class="lable2" style="display:inline-block;height:30px;text-align:left;width:50%;">15/02/2026<br /></span><span id="lbEventDescrHeb7" class="lable1" style="display:inline-block;height:30px;text-align:right;width:50%;">משלוח בדרך מחו"ל</span><span id="lbEventTime7" class="lable2" style="display:inline-block;height:30px;text-align:left;width:50%;">01:21:39</span></td>
+	</tr>
+</table>
+                </div>
+
+        </div>
+        <script type="text/javascript">
+            var closeIcon = document.getElementById("clear-icon");
+            var awbField = document.getElementById("tbHAWB_NUM");
+
+            function clickListener() {
+                document.getElementById("tbHAWB_NUM").value = "";
+                closeIcon.classList.remove("show");
+                document.getElementById("BtnTrack").click();
+            }
+
+            function CheckHBLText() {
+                if (document.getElementById("tbHAWB_NUM").value != "")
+                    closeIcon.classList.add("show");
+            }
+
+            closeIcon.addEventListener("click", clickListener);
+
+            awbField.addEventListener('change', function () {
+                if (awbField.value != "") {
+                    closeIcon.classList.add("show");
+                } else {
+                    closeIcon.classList.remove("show");
+                }
+            });
+
+            var toggle = document.getElementById("toggle_switch");
+            toggle.addEventListener("click", function () {
+                document.getElementById("inner_toggle").classList.toggle("open");
+                document.getElementById("toggle").classList.toggle("open");
+            });
+
+        </script>
+    </form>
+
+</body>
+
+</html>

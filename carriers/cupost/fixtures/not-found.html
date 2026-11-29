@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>배송조회 - CUpost</title>
+</head>
+<body>
+<div id="container">
+    <section id="gotoMainContents" class="contents" style="width:auto;">
+<head>
+	<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+</head>
+<div class="tracking sub-content">
+	<h3 class="sub-title">배송조회</h3>
+	<div class="tracking-wrap">
+		<div class="tracking-result tracking-domestic">
+			<div class="flex-container flex-between-center mt-30">
+				<strong class="fsize-24 fweight-700 color-green">조회결과</strong>
+								<!-- 배송조회 결과없음 -->
+			</div>
+			<div class="sub-box mt-16">
+						<ul class="tracking-list">
+							<li class="sub-box tracking-list-item tracking-list-none none-shadow">
+									<span class="tracking-list-icon">
+										<img src="/new_img/ico/ico_noresult-search.png" alt="">
+									</span>
+								<p class="tracking-list-message">배송조회 결과가 없습니다.</p>
+							</li>
+						</ul>
+			</div>
+			<div class="btn-step">
+				<div class="left">
+					<button id="btn-back" class="btn-step-prev" title="이전 단계">BACK</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script>
+	$(document).ready(function() {
+		// BACK 버튼
+		$("#btn-back").on("click", function(e) {
+			history.back();
+		});
+	});
+</script>
+    </section>
+</div>
+</body>
+</html>

@@ -1331,6 +1331,9 @@ import { statusMap as jiachi56 } from '../../carriers/jiachi56/status.js';
 import { statusMap as ahgbwl } from '../../carriers/ahgbwl/status.js';
 import { statusMap as stonewzealand } from '../../carriers/stonewzealand/status.js';
 import { statusMap as fandaguoji } from '../../carriers/fandaguoji/status.js';
+import { statusMap as laPosteTunisienne } from '../../carriers/la-poste-tunisienne/status.js';
+import { statusMap as gcx } from '../../carriers/gcx/status.js';
+import { statusMap as cupost } from '../../carriers/cupost/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -1705,6 +1708,9 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   ahgbwl,
   stonewzealand,
   fandaguoji,
+  'la-poste-tunisienne': laPosteTunisienne,
+  gcx,
+  cupost,
 };
 
 /** The carrier the app files the universal providers' scans under. */

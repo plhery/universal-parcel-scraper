@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>배송조회 - CUpost</title>
+</head>
+<body>
+<div id="container">
+    <section id="gotoMainContents" class="contents" style="width:auto;">
+<div class="tracking sub-content">
+	<h3 class="sub-title">배송조회</h3>
+	<div class="tracking-wrap">
+		<div class="tracking-result tracking-domestic">
+			<div class="flex-container flex-between-center mt-30">
+				<strong class="fsize-24 fweight-700 color-green">조회결과</strong>
+								<!-- 국내택배 / 홈 프리미엄 -->
+								<span class="fsize-14 fweight-600 color-white tracking-badge">국내택배</span>
+			</div>
+			<div class="sub-box mt-16">
+						<!-- 국내/홈 택배 -->
+						<div class="box-row">
+							<span class="fsize-16 fweight-600 color-green">기본 배송정보</span>
+						</div>
+						<div class="box-row flex-container flex-between-center mt-24">
+							<div class="flex-container flex-start-center">
+								<span class="fsize-22 fweight-500 color-black">364776877291</span>
+										<span class="tracking-status fsize-16 fweight-600 color-green ml-20">배송중</span>
+							</div>
+							<div class="flex-container flex-end-center">
+								<span class="fsize-14 fweight-500 color-b4">2024-06-19 21:05</span>
+								<span class="tracking-store fsize-15 fweight-600 color-b4 ml-10">CU ******점</span>
+							</div>
+						</div>
+						<div class="box-row flex-container flex-between-center mt-24">
+							<div class="flex-container flex-column flex-start-start">
+								<span class="fsize-14 fweight-700 color-b4">받는 분</span>
+								<div class="flex-container flex-start-center mt-3">
+									<span class="tracking-name fsize-24 fweight-600 color-black"></span>
+									<div class="tracking-product fsize-18 fweight-400 color-black ml-24">
+										<span>디지털</span>
+									</div>
+								</div>
+							</div>
+							<div class="flex-container flex-column flex-end-end">
+								<div class="flex-container flex-column flex-start-start">
+									<span class="fsize-14 fweight-700 color-b4">보내는 분</span>
+									<div class="flex-container flex-start-start mt-3">
+										<span class="tracking-name fsize-24 fweight-600 color-black"></span>
+										<span class="tracking-pay fsize-16 fweight-600 color-green ml-10">선불</span>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="tracking-result-status mt-26">
+							<span class="dp-block fsize-18 fweight-600 color-green">배송상태</span>
+							<p class="fsize-14 fweight-400 color-b4 mt-10">고객님의 개인정보 보호를 위하여 일부 *표 처리 하였습니다.</p>
+						</div>
+						<ul class="tracking-result-process flex-container flex-between-start mt-26">
+							<li class="tracking-result-process-item tracking-result-process-receipt ">
+								<span class="tracking-result-process-icon"></span>
+								<span class="tracking-result-process-text dp-block fsize-12 mt-4">접수완료</span>
+							</li>
+							<li class="tracking-result-process-item tracking-result-process-in active">
+								<span class="tracking-result-process-icon"></span>
+								<span class="tracking-result-process-text dp-block fsize-12 mt-4">배송중</span>
+							</li>
+							<li class="tracking-result-process-item tracking-result-process-start ">
+								<span class="tracking-result-process-icon"></span>
+								<span class="tracking-result-process-text dp-block fsize-12 mt-4">배송출발</span>
+							</li>
+							<li class="tracking-result-process-item tracking-result-process-complete ">
+								<span class="tracking-result-process-icon"></span>
+								<span class="tracking-result-process-text dp-block fsize-12 mt-4">배송완료</span>
+							</li>
+						</ul>
+						<ul class="tracking-result-detail mt-30 asdad">
+										<li class="tracking-result-detail-item flex-container flex-start-start fweight-500 ">
+											<span class="tracking-result-detail-date fsize-14">
+												2024-06-20<br>12:00:52
+											</span>
+											<div class="tracking-result-detail-right flex-container flex-column flex-start-start">
+												<span class="tracking-result-detail-title fsize-18 fweight-600">집화처리</span>
+												<div class="tracking-result-detail-bottom flex-container flex-between-end fsize-15">
+													<span class="tracking-result-detail-name">경기화성남동탄</span>
+													<span class="tracking-result-detail-phone"></span>
+												</div>
+											</div>
+										</li>
+										<li class="tracking-result-detail-item flex-container flex-start-start fweight-500 active">
+											<span class="tracking-result-detail-date fsize-14">
+												2024-06-20<br>18:44:14
+											</span>
+											<div class="tracking-result-detail-right flex-container flex-column flex-start-start">
+												<span class="tracking-result-detail-title fsize-18 fweight-600">SM입고</span>
+												<div class="tracking-result-detail-bottom flex-container flex-between-end fsize-15">
+													<span class="tracking-result-detail-name">동탄MP</span>
+													<span class="tracking-result-detail-phone"></span>
+												</div>
+											</div>
+										</li>
+						</ul>
+			</div>
+			<div class="btn-step">
+				<div class="left">
+					<button id="btn-back" class="btn-step-prev" title="이전 단계">BACK</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script>
+	$(document).ready(function() {
+		// BACK 버튼
+		$("#btn-back").on("click", function(e) {
+			history.back();
+		});
+	});
+</script>
+    </section>
+</div>
+</body>
+</html>

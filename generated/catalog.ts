@@ -20820,7 +20820,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Seoul",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cupost",
+      "localClocks": true
     },
     "canaryUrl": "https://www.cupost.co.kr/",
     "trackingUrlTemplate": "https://www.cupost.co.kr/postbox/delivery/allResult.cupost?invoice_no={trackingNumber}",
@@ -32362,7 +32363,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Jerusalem",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "gcx",
+      "localClocks": true
     },
     "canaryUrl": "https://gcx.co.il/",
     "trackingSearchUrl": "https://gcx.co.il/%d7%9e%d7%a2%d7%a7%d7%91-%d7%9e%d7%a9%d7%9c%d7%95%d7%97%d7%99%d7%9d/",
@@ -44860,7 +44862,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Tunis",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "la-poste-tunisienne",
+      "localClocks": true
     },
     "canaryUrl": "https://www.poste.tn/",
     "trackingUrlTemplate": "https://rapidposte.poste.tn/fr/Item_Events.asp?ItemId={trackingNumber}",

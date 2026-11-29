@@ -33,7 +33,67 @@
           "sending"
         ]
       },
-      "note": "An archived CUpost result shows the whole waybill in transit with dated collection and terminal receipt scans."
+      "note": "An archived CUpost result shows the waybill in transit with relayed collection and terminal scans; the live tracker shows its delivery in CUpost's own summary."
+    },
+    {
+      "number": "6409909085",
+      "role": "negative",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20240712060951/https://www.cupost.co.kr/postbox/delivery/localResult.cupost?invoice_no=6409909085",
+        "date": "2024-07-12",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-express",
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "acs-courier",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "geniki-taxydromiki"
+        ]
+      },
+      "note": "An archived result on CUpost's older domestic page, which framed CJ Logistics' tracker for the parcel. The current result page answers 배송조회 결과가 없습니다 for it."
+    },
+    {
+      "number": "6702234313",
+      "role": "negative",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20201218155538/https://www.cupost.co.kr/postbox/delivery/localResult.cupost?invoice_no=6702234313",
+        "date": "2020-12-18",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-express",
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "acs-courier",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "geniki-taxydromiki"
+        ]
+      },
+      "note": "An archived result on CUpost's older domestic page, which framed CJ Logistics' tracker for the parcel. The current result page answers 배송조회 결과가 없습니다 for it."
     }
   ]
 }
