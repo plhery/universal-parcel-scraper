@@ -3195,6 +3195,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'jiachi56', number: '2099999992',
     route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=1WB%2FT7X%2FvcOOPd%2F8KEO01A%3D%3D&unit=2099999992$/,
     marker: /未找到运单|校验手机后四位|运单跟踪/ },
+  // The same page under Shunshanfa's company id.
+  { carrier: 'ahgbwl', number: '2099999993',
+    route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=rOPbM4rH3HB9GgJweZ2fvA%3D%3D&unit=2099999993$/,
+    marker: /未找到运单|校验手机后四位|运单跟踪/ },
   // The select page renders the waybill's table on the server, or a cell that it has none without the number.
   { carrier: 'yiluyz', number: 'YLA9999ZZ',
     route: /^https:\/\/www\.16zcn\.com\/select\/\?num=YLA9999ZZ$/,

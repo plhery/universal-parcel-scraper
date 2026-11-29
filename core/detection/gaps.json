@@ -7968,5 +7968,11 @@
     "pattern": "^\\d{8}$",
     "kind": "by_design",
     "reason": "Jiachi's waybills seen are eight bare digits, a counter many carriers' numbers share, so nothing in the number points to Jiachi. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "ahgbwl",
+    "pattern": "^\\d{7}$",
+    "kind": "by_design",
+    "reason": "Shunshanfa's waybills seen are seven bare digits, a counter many carriers' numbers share, so nothing in the number points to Shunshanfa. The adapter answers explicit selection."
   }
 ]

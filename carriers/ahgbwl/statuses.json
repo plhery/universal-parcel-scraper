@@ -1,0 +1,40 @@
+{
+  "carrier": "ahgbwl",
+  "entries": [
+    {
+      "wording": "开单入库",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The waybill opened and the freight taken into the Wuxi depot: the first row in the firm's hands."
+    },
+    {
+      "wording": "预计…到货",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "A row the depot types once the freight is on its way, with the day of the month it is expected at the destination."
+    },
+    {
+      "wording": "分流出库",
+      "unmapped": true,
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Sorted out of the Wuxi depot. On both samples the firm entered it days after the freight was signed for or collected, and the portal still heads the waybill 已签收, so the row keeps the stage of the one before it."
+    },
+    {
+      "wording": "已签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Signed for at delivery."
+    },
+    {
+      "wording": "办理提货",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The pickup or delivery done and signed for; the reader drops the signer the row names after it."
+    }
+  ]
+}
