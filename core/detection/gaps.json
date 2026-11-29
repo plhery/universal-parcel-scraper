@@ -7902,5 +7902,11 @@
     "pattern": "^BT\\d{10}$",
     "kind": "by_design",
     "reason": "BT and ten digits is ADIExpress's order number on Kuaidi100's test number, and two letters and ten digits is a shape Colis Privé's and Aramex's rules take, so detection does not name ADIExpress. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "yuansuhy",
+    "pattern": "^\\d{10}$",
+    "kind": "by_design",
+    "reason": "Ten digits is Yuansu Freight's order number on Kuaidi100's sample, a shape DHL's, Mondial Relay's and other carriers' rules take, so detection does not name Yuansu. The adapter answers explicit selection."
   }
 ]

@@ -1313,6 +1313,7 @@ import { statusMap as szxpwl } from '../../carriers/szxpwl/status.js';
 import { statusMap as auod } from '../../carriers/auod/status.js';
 import { statusMap as changwooair } from '../../carriers/changwooair/status.js';
 import { statusMap as adiexpress } from '../../carriers/adiexpress/status.js';
+import { statusMap as yuansuhy } from '../../carriers/yuansuhy/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -1674,6 +1675,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   auod,
   changwooair,
   adiexpress,
+  yuansuhy,
 };
 
 /** The carrier the app files the universal providers' scans under. */

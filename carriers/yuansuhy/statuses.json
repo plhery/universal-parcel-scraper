@@ -1,0 +1,45 @@
+{
+  "carrier": "yuansuhy",
+  "entries": [
+    {
+      "code": null,
+      "wording": "已揽件",
+      "language": "zh",
+      "english": "Picked up",
+      "stage": "accepted",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "已由【…】发往【…】",
+      "language": "zh",
+      "english": "Sent from … to …",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "到达【…】",
+      "language": "zh",
+      "english": "Arrived at …",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "正在派件",
+      "language": "zh",
+      "english": "Out for delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "已签收",
+      "language": "zh",
+      "english": "Signed for",
+      "stage": "delivered",
+      "confirmedBy": "live"
+    }
+  ]
+}

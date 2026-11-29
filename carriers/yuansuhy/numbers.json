@@ -1,0 +1,35 @@
+{
+  "carrier": "yuansuhy",
+  "records": [
+    {
+      "number": "3000215662",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/yuansuhy.shtml",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie"
+        ]
+      },
+      "note": "Kuaidi100's page for 鸢速货运 gives it as an order number. Yuansu's tracker answers it with an order picked up, sent from its Shanghai transfer centre to Fuzhou and Fuqing, and signed for."
+    }
+  ]
+}
