@@ -12,7 +12,8 @@ describe('Peninsula Truck Lines live retrieval', () => {
     expect(answer.result.events.length).toBeGreaterThan(0);
     // Every scan keeps its wall clock, without an offset.
     expect(answer.result.events.every(event => event.local_time && event.description && !event.time)).toBe(true);
-    expect(answer.result.events.some(event => event.stage && event.location)).toBe(true);
+    // An old shipment keeps only its status line, which names no place.
+    if (!answer.result.summary_only) expect(answer.result.events.some(event => event.stage && event.location)).toBe(true);
   }, 45_000);
 
   it.skipIf(!process.env.PENINSULA_TRUCK_LINES_UNKNOWN_NUMBER)('reads the lookup’s answer for an unknown PRO as not found', async () => {

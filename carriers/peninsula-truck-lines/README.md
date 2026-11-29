@@ -35,8 +35,9 @@ Columbia, based in Federal Way. Tracked by PRO through the lookup its tracking p
 - The status line settles a delivery, a return, a problem and the hand-off to a partner carrier
   ("TENDERED TO … ON THEIR PRO …"), and a shipment without a staged row. Otherwise the newest
   staged row is ahead of it.
-- A delivered status line ("DELIVERED TO {receiver} ON {day}") dates the delivery, and a log
-  without a delivery row gets one on that day. The receiver it names, or a signer named after a
+- A delivered status line ("DELIVERED TO {receiver} ON {day}", with "AT {time}" when it gives
+  one) dates the delivery, and a log without a delivery row gets one then. An old shipment's
+  reply can have no log at all, only that line. The receiver it names, or a signer named after a
   row's activity, is read as the signatory.
 - A delivered line or row that notes freight delivered short, over or damaged ("DELIVERED –
   SHORT/DAMAGED") keeps that note and reads as a problem: the consignee has a claim to settle.

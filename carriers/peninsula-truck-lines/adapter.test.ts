@@ -15,6 +15,8 @@ import statuses from './statuses.json' with { type: 'json' };
 const DELIVERED = '70012345';
 const IN_TRANSIT = '700123456';
 const UNKNOWN = '79999999';
+// The PRO TrackShip's Peninsula page gives, whose reply `delivered-summary` is.
+const SUMMARY = '336271655';
 
 type Row = Record<string, unknown>;
 type Reply = Row & { shipmentLog: Row[]; shipments: unknown[] };
@@ -166,6 +168,18 @@ describe('Peninsula Truck Lines HTTP adapter', () => {
     expect(other).not.toHaveProperty('current_stage');
     expect(other).not.toHaveProperty('last_update_local');
     expect(() => parsePeninsula(empty(''), DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
+  });
+
+  it('dates a delivery by the status line’s time, for a shipment whose log is gone', () => {
+    const result = parsePeninsula(fixture('delivered-summary'), SUMMARY);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      last_status_text: 'DELIVERED TO MARK ON 2024-03-05 AT 02:27pm', last_update_local: '2024-03-05T14:27:00', signed_by: 'MARK',
+      summary_only: true });
+    expect(events(result)).toEqual([['2024-03-05T14:27:00', 'DELIVERED TO MARK ON 2024-03-05 AT 02:27pm', 'delivered', null]]);
+    expect(result).not.toHaveProperty('receiver_name');
+    // A time a 12-hour clock does not have leaves the day.
+    const odd = shipment('delivered-summary', (body) => { body.proStatus = 'DELIVERED TO MARK ON 2024-03-05 AT 13:27pm'; });
+    expect(events(parsePeninsula(odd, SUMMARY))).toEqual([['2024-03-05', 'DELIVERED TO MARK ON 2024-03-05 AT 13:27pm', 'delivered', null]]);
   });
 
   it('reads the person a delivery or a scan names', () => {

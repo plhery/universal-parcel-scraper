@@ -22,9 +22,10 @@ const UNKNOWN_MESSAGE = /\bcould not be located\b/i;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ]00:00:00(?:\.0+)?Z?)?$/;
 // "10:14am": a 12-hour time with its half of the day straight after it.
 const TIME = /^(\d{1,2}):(\d{2})\s*([ap])\.?m\.?$/i;
-// The delivery day a delivered line ends with: "DELIVERED TO <receiver> ON 2023-02-17".
+// The delivery day a delivered line ends with, and its time when the line gives one:
+// "DELIVERED TO <receiver> ON 2023-02-17", "… ON 2024-03-05 AT 02:27pm".
 const DELIVERED = /^DELIVERED\b/i;
-const DELIVERY_DAY = /\bON\s+(\d{4})-(\d{2})-(\d{2})\b/i;
+const DELIVERY_DAY = /\bON\s+(\d{4})-(\d{2})-(\d{2})\b(?:\s+AT\s+(\d{1,2}:\d{2}\s*[ap]\.?m\.?)(?![\w.]))?/i;
 // A signer or receiver named after a scan's wording: "DELIVERED SIGNED BY <name>", "POD RECEIVED BY <name>".
 const SIGNER = /\b(?:SIGNED(?:\s+FOR)?(?:\s+BY)?|SIGNER|RECEIVED\s+BY|ACCEPTED\s+BY|REC'?D\s+BY)\s*:?\s+(.+?)\s*$/i;
 // The receiver a delivered line names: "DELIVERED TO <name> ON 2023-02-17", "DELIVERED – SHORT/DAMAGED TO <name>".
@@ -65,17 +66,24 @@ function dayOf(value: string): string | null {
   return match ? calendarDay(Number(match[1]), Number(match[2]), Number(match[3])) : null;
 }
 
+/** "10:14am" as a 24-hour clock, or null for a time a 12-hour clock does not have. */
+function clockOf(time: string): string | null {
+  const match = TIME.exec(time);
+  const hour = Number(match?.[1]);
+  if (!match || hour < 1 || hour > 12 || Number(match[2]) > 59) return null;
+  const hours = (hour % 12) + (match[3]!.toLowerCase() === 'p' ? 12 : 0);
+  return `${String(hours).padStart(2, '0')}:${match[2]}:00`;
+}
+
 /** A row's date and 12-hour time as a wall clock; a row without a time keeps its day. No clock names its zone. */
 function wallClock(row: Record<string, unknown>): string {
   const day = dayOf(text(row, 'date', 40));
   if (!day) invalid('Peninsula returned a log row without its date');
   const time = text(row, 'time', 20);
   if (!time) return day;
-  const match = TIME.exec(time);
-  const hour = Number(match?.[1]);
-  if (!match || hour < 1 || hour > 12 || Number(match[2]) > 59) invalid('Peninsula returned a log row with an invalid time');
-  const hours = (hour % 12) + (match[3]!.toLowerCase() === 'p' ? 12 : 0);
-  return `${day}T${String(hours).padStart(2, '0')}:${match[2]}:00`;
+  const clock = clockOf(time);
+  if (!clock) invalid('Peninsula returned a log row with an invalid time');
+  return `${day}T${clock}`;
 }
 
 /** Who signed for or received the freight, as a delivered line or a scan names them. */
@@ -122,14 +130,18 @@ function order(left: CarrierEvent | undefined, right: CarrierEvent | undefined):
   return from.slice(0, 10) !== to.slice(0, 10) || (from.length > 10 && to.length > 10) ? from.localeCompare(to) : 0;
 }
 
-/** The delivery the status line dates, placed among the rows by its day, when no row records it. */
+/**
+ * The delivery the status line dates, at its time when the line gives a valid one, placed among
+ * the rows by its day, when no row records it.
+ */
 function withDelivery(events: CarrierEvent[], status: string): CarrierEvent[] {
-  const day = DELIVERY_DAY.exec(status);
-  const local_time = day ? calendarDay(Number(day[1]), Number(day[2]), Number(day[3])) : null;
+  const dated = DELIVERY_DAY.exec(status);
+  const day = dated ? calendarDay(Number(dated[1]), Number(dated[2]), Number(dated[3])) : null;
   const stage = peninsulaStage(status)?.stage;
-  if (!local_time || events.some((event) => event.stage === stage)) return events;
-  const delivery = staged({ local_time, description: status }, status);
-  const at = events.findIndex((event) => event.local_time!.slice(0, 10) <= local_time);
+  if (!day || events.some((event) => event.stage === stage)) return events;
+  const clock = dated![4] ? clockOf(dated![4]) : null;
+  const delivery = staged({ local_time: clock ? `${day}T${clock}` : day, description: status }, status);
+  const at = events.findIndex((event) => event.local_time!.slice(0, 10) <= day);
   return at < 0 ? [...events, delivery] : [...events.slice(0, at), delivery, ...events.slice(at)];
 }
 

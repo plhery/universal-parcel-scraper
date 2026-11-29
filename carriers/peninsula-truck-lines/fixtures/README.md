@@ -10,4 +10,6 @@ shipper, the consignee, a bill of lading, a purchase order and the terminals. `i
 on its way between terminals with an empty status line. `not-found` is the answer for a PRO the
 lookup does not have, as the service gives it.
 
-Numbers, names, references, places and clocks are invented.
+`delivered-summary` is the lookup's whole reply for the PRO TrackShip's Peninsula page gives: an
+old delivery the lookup keeps as its status line, with its time, and no log. In the others,
+numbers, names, references, places and clocks are invented.
