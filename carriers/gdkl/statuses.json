@@ -1,0 +1,26 @@
+{
+  "carrier": "gdkl",
+  "entries": [
+    {
+      "wording": "已收件入库",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The goods taken in and booked into the branch the row places them at: the first row in the firm's hands."
+    },
+    {
+      "wording": "已分流出库",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Sorted out of the branch's warehouse onto its route."
+    },
+    {
+      "wording": "测试",
+      "unmapped": true,
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "\"Test\": a row with no place that the firm wrote on the waybill Kuaidi100 lists as its test number. Not a movement, so it keeps the stage of the row before it."
+    }
+  ]
+}

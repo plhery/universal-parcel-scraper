@@ -7818,5 +7818,11 @@
     "pattern": "^\\d{11}$",
     "kind": "by_design",
     "reason": "Kuaiyun Lianmeng's one public sample is eleven bare digits, a length many carriers' numbers share, so nothing in the number points to the alliance. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "gdkl",
+    "pattern": "^\\d{7}$",
+    "kind": "by_design",
+    "reason": "Seven digits is the test number Kuaidi100 lists for Kuailong Logistics, a bare digit run many carriers' numbers share, so nothing in it points to Kuailong. The adapter answers explicit selection."
   }
 ]

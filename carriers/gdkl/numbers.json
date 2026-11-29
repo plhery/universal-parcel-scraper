@@ -1,0 +1,25 @@
+{
+  "carrier": "gdkl",
+  "records": [
+    {
+      "number": "1000001",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cdn.kuaidi100.com/js/share/company.js",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": ["seur"]
+      },
+      "note": "Kuaidi100's carrier list gives it as the test number for 快龙物流. The firm's waybill query answers it with the goods taken in and sorted out at Guangzhou, then a row worded 测试 (test)."
+    }
+  ]
+}
