@@ -35,6 +35,9 @@ const WORDING: Readonly<Record<string, Stage>> = {
   'Handled by local carrier': 'in_transit',
   // DHL's sort in Germany as CNE relays it after the hand-over, under its shipping code.
   'The shipment has been processed in the parcel center of origin.': 'in_transit',
+  // YWE's depot sending the parcel on after receiving it, as CNE relays it under its shipping code and YWE's own map
+  // reads it.
+  'Parcel departed from Facility.': 'in_transit',
   // CTT Express's statuses in Spain as CNE relays them, "label,explanation": its pre-advice, registered as
   // CTT Express and the other forwarders read it, the despatch, the delivery round and the delivery.
   'Pendiente de recepción en CTT Express': 'registered', Enviado: 'in_transit', 'En reparto': 'out_for_delivery',

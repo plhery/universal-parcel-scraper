@@ -133,6 +133,14 @@
       "note": "DHL's sort in Germany relayed after the hand-over, coded 2 (Shipping)."
     },
     {
+      "wording": "Parcel departed from Facility.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-27",
+      "note": "YWE's depot sending the parcel on, relayed after YWE received it, coded 2 (Shipping); YWE's own map reads it in transit."
+    },
+    {
       "wording": "Pendiente de recepción en CTT Express",
       "language": "es",
       "stage": "registered",
