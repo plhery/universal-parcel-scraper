@@ -66304,6 +66304,34 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "smurfs-express": {
+    "displayName": "Smurf's Express",
+    "color": "#1f6fd1",
+    "aliases": [
+      "Smurfs Express",
+      "蓝精灵速递",
+      "深圳蓝精灵速递有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "smurfs-express",
+      "recognitionRank": 677,
+      "recognitionPattern": "^LP\\d{8}$",
+      "localClocks": true
+    },
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^LP\\d{8}$",
+        "confidence": "low"
+      }
+    ]
+  },
   "sofex-post": {
     "displayName": "SofEx Post",
     "color": "#ed6b1a",
@@ -83425,6 +83453,7 @@ export const CARRIER_IDS = [
   "smafrakt",
   "smartpost-genova",
   "smsa-express",
+  "smurfs-express",
   "sofex-post",
   "sol-express",
   "sorthub",
@@ -85787,6 +85816,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "smafrakt": [],
   "smartpost-genova": [],
   "smsa-express": ["smsa-express-1"],
+  "smurfs-express": ["smurfs-express-1"],
   "sofex-post": [],
   "sol-express": [],
   "sorthub": [],

@@ -1,0 +1,118 @@
+{
+  "carrier": "smurfs-express",
+  "entries": [
+    {
+      "code": "200",
+      "wording": "签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "A record's `trackstatusSid` with its `status` 签收 (signed for), on a delivered parcel."
+    },
+    {
+      "wording": "订单信息已收到",
+      "stage": "registered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Order information received: the sender has booked the parcel, before Smurf's Express has it."
+    },
+    {
+      "wording": "货件信息已发送给 FedEx",
+      "stage": "registered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Shipment information sent to FedEx: the express carrier has the label data, not yet the parcel."
+    },
+    {
+      "wording": "进入分拨中心",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Entered the distribution centre: Smurf's Express's sorting warehouse at Shenzhen airport has the parcel."
+    },
+    {
+      "wording": "离开分拨中心",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Left the distribution centre, towards the express carrier."
+    },
+    {
+      "wording": "已收取",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Picked up: the express carrier has collected the parcel."
+    },
+    {
+      "wording": "已离开 FedEx 始发地服务站",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Left FedEx's origin station."
+    },
+    {
+      "wording": "途中",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "In transit between FedEx stations."
+    },
+    {
+      "wording": "到达FedEx集散中心",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Arrived at a FedEx hub."
+    },
+    {
+      "wording": "国际货物放行 - 进口",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "International shipment released - import: customs has cleared the parcel, which moves on."
+    },
+    {
+      "wording": "途中,您的包裹可能延迟 - 当地递送受限",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "In transit, the parcel may be delayed by a local delivery restriction: FedEx's notice while the parcel keeps moving."
+    },
+    {
+      "wording": "离开FedEx集散中心",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Left a FedEx hub."
+    },
+    {
+      "wording": "抵达目的地分拣中心",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Arrived at the destination's sorting centre."
+    },
+    {
+      "wording": "抵达当地 FedEx 服务站",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Arrived at the local FedEx station."
+    },
+    {
+      "wording": "已装上 FedEx 车辆等待递送",
+      "stage": "out_for_delivery",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "On the FedEx vehicle for delivery."
+    },
+    {
+      "wording": "已送达",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Delivered."
+    }
+  ]
+}

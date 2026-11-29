@@ -15,6 +15,7 @@ export const plainHttpFrontDoors = {
   jiajisong: "its tracker is Keppon's tracking page on se.keppon.cn:8056, served over plain HTTP only",
   ks2home: 'www.ks2home.de serves its tracker over plain HTTP and refuses HTTPS',
   pengyuntong: 'its tracker is the 3PL waybill query on 3pl.56news.cn, served over plain HTTP only and refusing HTTPS',
+  'smurfs-express': "track.smurfsexpress.com serves its tracker over plain HTTP; its HTTPS certificate has expired",
   stonewzealand: 'www.stonewzealand.com serves its site and its GInfo tracker over plain HTTP and refuses HTTPS',
   yadex: 'yadex.com.cn serves its waybill page over plain HTTP on port 9000 and refuses HTTPS',
 };

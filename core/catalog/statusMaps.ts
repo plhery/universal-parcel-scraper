@@ -848,6 +848,7 @@ import { statusMap as slgtrax } from '../../carriers/slgtrax/status.js';
 import { statusMap as slovakParcelService } from '../../carriers/slovak-parcel-service/status.js';
 import { statusMap as slovenskaPosta } from '../../carriers/slovenska-posta/status.js';
 import { statusMap as smsaExpress } from '../../carriers/smsa-express/status.js';
+import { statusMap as smurfsExpress } from '../../carriers/smurfs-express/status.js';
 import { statusMap as southAfricanPost } from '../../carriers/south-african-post-office/status.js';
 import { statusMap as southeasternFreightLines } from '../../carriers/southeastern-freight-lines/status.js';
 import { statusMap as southwesternMotorTransport } from '../../carriers/southwestern-motor-transport/status.js';
@@ -1544,7 +1545,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'shree-anjani': shreeAnjani, 'shree-maruti': shreeMaruti, 'singapore-post': singaporePost, 'skroutz-last-mile': skroutzLastMile,
   skybox, skyking, 'skynet-in': skynetIn, 'skynet-sa': skynetSa, 'skynet-worldwide': skynetWorldwide, skypostal, skyquick, slgtrax,
   'slovak-parcel-service': slovakParcelService,
-  'slovenska-posta': slovenskaPosta, 'smsa-express': smsaExpress, 'south-african-post-office': southAfricanPost,
+  'slovenska-posta': slovenskaPosta, 'smsa-express': smsaExpress, 'smurfs-express': smurfsExpress, 'south-african-post-office': southAfricanPost,
   'southeastern-freight-lines': southeasternFreightLines,
   'southwestern-motor-transport': southwesternMotorTransport, 'sp-express': spExpress, 'spark-kz': sparkKz, 'spee-dee': speeDee, 'speed-and-safe': speedAndSafe, speedaf, speedex, speedpak, speedx, speedy, 'spring-gds': springGds, sptexp, 'spx-br': spxBr, 'spx-id': spxId, 'spx-my': spxMy, 'spx-sg': spxSg,
   'spx-ph': spxPh, 'spx-th': spxTh, 'spx-tw': spxTw, 'spx-vn': spxVn, 'st-courier': stCourier, 'stallion-express': stallionExpress, 'starex-az': starexAz, starken, 'starlinks-global': starlinksGlobal, sto, stone3pl, straightship, 'sundarban-courier': sundarbanCourier, suhu, sunyou, suocang, 'suteng-express': sutengExpress, swiftx, 'swiss-post': swissPost, 'swiss-post-cargo': swissPostCargo, 'sxw-express': sxwExpress, szendex,

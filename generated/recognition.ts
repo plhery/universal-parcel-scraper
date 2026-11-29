@@ -478,6 +478,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "slovak-parcel-service": 180,
   "slovenska-posta": 170,
   "smsa-express": 448,
+  "smurfs-express": 677,
   "south-african-post-office": 933,
   "southeastern-freight-lines": 919,
   "sp-express": 839,

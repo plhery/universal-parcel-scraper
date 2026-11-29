@@ -106471,6 +106471,21 @@
     ]
   },
   {
+    "input": "LP80161915",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "gls-it",
+      "smurfs-express",
+      "tnt-it"
+    ],
+    "asked": [
+      "gls-it",
+      "smurfs-express",
+      "tnt-it"
+    ]
+  },
+  {
     "input": "LP99999999999999980",
     "carrier": "unknown",
     "confidence": "low",

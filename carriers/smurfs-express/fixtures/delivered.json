@@ -1,0 +1,115 @@
+{
+  "ok": true,
+  "httpStatus": 200,
+  "data": {
+    "statusCode": "success",
+    "returnDatas": [
+      {
+        "statusCode": "success",
+        "trackNumber": "LP80161915",
+        "track": {
+          "billid": "LP80161915",
+          "transBillid": "889232774156",
+          "countryCode": "US",
+          "country": "美国",
+          "destination": "PORT RICHEY US",
+          "dateTime": "2026-03-06 11:30:00",
+          "trackstatusSid": "200",
+          "status": "签收"
+        },
+        "items": [
+          {
+            "dateTime": "2026-03-06 11:30:00",
+            "location": "PORT RICHEY US",
+            "info": "已送达"
+          },
+          {
+            "dateTime": "2026-03-06 08:33:28",
+            "location": "TAMPA US",
+            "info": "已装上 FedEx 车辆等待递送"
+          },
+          {
+            "dateTime": "2026-03-06 07:04:35",
+            "location": "TAMPA US",
+            "info": "抵达当地 FedEx 服务站"
+          },
+          {
+            "dateTime": "2026-03-05 23:37:00",
+            "location": "TAMPA US",
+            "info": "抵达当地 FedEx 服务站"
+          },
+          {
+            "dateTime": "2026-03-05 19:02:00",
+            "location": "TAMPA US",
+            "info": "抵达目的地分拣中心"
+          },
+          {
+            "dateTime": "2026-03-05 16:18:00",
+            "location": "MEMPHIS US",
+            "info": "离开FedEx集散中心"
+          },
+          {
+            "dateTime": "2026-03-05 09:39:00",
+            "location": "MEMPHIS US",
+            "info": "国际货物放行 - 进口"
+          },
+          {
+            "dateTime": "2026-03-05 03:11:00",
+            "location": "MEMPHIS US",
+            "info": "途中,您的包裹可能延迟 - 当地递送受限"
+          },
+          {
+            "dateTime": "2026-03-05 03:04:00",
+            "location": "SENNAN-SHI JP",
+            "info": "途中"
+          },
+          {
+            "dateTime": "2026-03-05 01:18:00",
+            "location": "MEMPHIS US",
+            "info": "国际货物放行 - 进口"
+          },
+          {
+            "dateTime": "2026-03-05 00:50:00",
+            "location": "MEMPHIS US",
+            "info": "到达FedEx集散中心"
+          },
+          {
+            "dateTime": "2026-03-04 20:05:00",
+            "location": "CHEK LAP KOK HK",
+            "info": "途中"
+          },
+          {
+            "dateTime": "2026-03-04 15:43:00",
+            "location": "TSUEN WAN HK",
+            "info": "已离开 FedEx 始发地服务站"
+          },
+          {
+            "dateTime": "2026-03-04 14:22:00",
+            "location": "TSUEN WAN HK",
+            "info": "已收取"
+          },
+          {
+            "dateTime": "2026-03-04 10:06:04",
+            "location": "深圳机场分拣仓",
+            "info": "离开分拨中心"
+          },
+          {
+            "dateTime": "2026-03-03 11:17:18",
+            "location": "深圳机场分拣仓",
+            "info": "进入分拨中心"
+          },
+          {
+            "dateTime": "2026-03-02 23:04:59",
+            "location": "",
+            "info": "货件信息已发送给 FedEx"
+          },
+          {
+            "dateTime": "2026-03-02 15:51:47",
+            "location": "深圳机场分拣仓",
+            "info": "订单信息已收到"
+          }
+        ]
+      }
+    ]
+  }
+}

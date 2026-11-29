@@ -1,0 +1,30 @@
+{
+  "carrier": "smurfs-express",
+  "records": [
+    {
+      "number": "LP80161915",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "http://track.smurfsexpress.com/freight/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "Waybill Smurf's Express's tracker gives for the first example under its tracking box",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it",
+          "smurfs-express",
+          "tnt-it"
+        ]
+      },
+      "note": "The tracking page prints a FedEx number as its first example; the tracker answers it with this waybill, a parcel from Shenzhen handed to FedEx in Hong Kong and delivered in Florida, and answers this waybill with the same record."
+    }
+  ]
+}

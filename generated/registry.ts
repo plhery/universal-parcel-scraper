@@ -1108,6 +1108,7 @@ import { adapter as slovakParcelService } from '../carriers/slovak-parcel-servic
 import { adapter as slovenskaPosta } from '../carriers/slovenska-posta/adapter.js';
 import { adapter as smLine } from '../carriers/sm-line/adapter.js';
 import { adapter as smsaExpress } from '../carriers/smsa-express/adapter.js';
+import { adapter as smurfsExpress } from '../carriers/smurfs-express/adapter.js';
 import { adapter as southAfricanPostOffice } from '../carriers/south-african-post-office/adapter.js';
 import { adapter as southPost } from '../carriers/south-post/adapter.js';
 import { adapter as southeasternFreightLines } from '../carriers/southeastern-freight-lines/adapter.js';
@@ -2519,6 +2520,7 @@ export const REGISTRY: RegistryDefinition = {
     "slovenska-posta": slovenskaPosta,
     "sm-line": smLine,
     "smsa-express": smsaExpress,
+    "smurfs-express": smurfsExpress,
     "south-african-post-office": southAfricanPostOffice,
     "south-post": southPost,
     "southeastern-freight-lines": southeasternFreightLines,
@@ -4692,6 +4694,7 @@ export const REGISTRY: RegistryDefinition = {
     "smafrakt": "universal",
     "smartpost-genova": "universal",
     "smsa-express": "smsa-express",
+    "smurfs-express": "smurfs-express",
     "sofex-post": "universal",
     "sol-express": "universal",
     "sorthub": "universal",

@@ -533,6 +533,15 @@
     "reason": "A TNT Italy waybill typed with the check digit its label prints after a dash has GLS Italy's two letters and nine digits once the dash is dropped. TNT Italy is offered first only for the typed dash; recognition confirms the carrier."
   },
   {
+    "shape": "LP9{8}",
+    "carriers": [
+      "gls-it",
+      "tnt-it",
+      "smurfs-express"
+    ],
+    "reason": "Smurf's Express waybills, LP and eight digits, have the two letters and eight digits GLS Italy and TNT Italy read; all three are offered at low confidence and recognition confirms the carrier."
+  },
+  {
     "shape": "AA9{9}IT with a valid S10 check digit",
     "carriers": [
       "chronopost",

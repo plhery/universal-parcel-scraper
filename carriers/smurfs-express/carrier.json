@@ -1,0 +1,71 @@
+{
+  "id": "smurfs-express",
+  "displayName": "Smurf's Express",
+  "aliases": [
+    "Smurfs Express",
+    "蓝精灵速递",
+    "深圳蓝精灵速递有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1f6fd1"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "smurfs-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "recognition": {
+      "rank": 677,
+      "pattern": "^LP\\d{8}$"
+    }
+  },
+  "capabilities": [
+    "history",
+    "destination_country",
+    "offset_timestamps",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "shows": [
+      "status",
+      "history",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "provider_code",
+      "eta",
+      "weight",
+      "delivered_at",
+      "service_name"
+    ]
+  },
+  "links": [],
+  "detection": [
+    {
+      "id": "smurfs-express-1",
+      "pattern": "^LP\\d{8}$",
+      "confidence": "low"
+    }
+  ]
+}
