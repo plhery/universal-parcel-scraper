@@ -44,8 +44,9 @@ abroad on a line such as 17FEIA's. Tracked through the lookup the order search o
   numbers, else the one carrier whose high-confidence rule claims it, else nobody. The channel's
   name does not name the delivering carrier (an EU DHL channel can end with DPD Germany) and is
   not read. 17FEIA's own result names its delivering partner.
-- 17FEIA's estimated departure is no scan, so the adapter drops it with rows dated after the
-  read and repeated rows. Its delayed flight is no movement: the row keeps the stage of the row
+- A line's estimated departure, 17FEIA's in English or a take-off day in Chinese
+  ("预计…航班起飞"), is no scan, so the adapter drops it with rows dated after the read and
+  repeated rows. Its delayed flight is no movement: the row keeps the stage of the row
   before it.
 - The order's status code is not read: the rows give the stage.
 

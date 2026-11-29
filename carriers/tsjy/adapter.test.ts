@@ -136,6 +136,18 @@ describe('TSJY HTTP adapter', () => {
     expect(statusMapAnswer({ carrier: 'tsjy', description: wording })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
+  it('reads a line reaching the port it flies from, and drops its estimated take-off in Chinese', () => {
+    const wording = '到达始发口岸 Arrived Origin Hub';
+    const arrived = parseTsjy(changed('relayed-journey', (order) => { order.trackList[0]!.event = wording; }), JOURNEY, LATER);
+    expect(arrived.events![0]).toMatchObject({ description: wording, stage: 'in_transit', stage_source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'tsjy', description: wording })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    for (const estimate of ['预计2026/9/29航班起飞', '预计11.30航班起飞']) {
+      const result = parseTsjy(changed('relayed-journey', (order) => { order.trackList[0]!.event = estimate; }), JOURNEY, LATER);
+      expect(result.events!.some((event) => event.description === estimate)).toBe(false);
+      expect(result.events!.length).toBe(arrived.events!.length - 1);
+    }
+  });
+
   it('holds back rows dated after the read', () => {
     const result = parseTsjy(fixture('relayed-journey'), JOURNEY, Date.parse('2026-03-16T20:00:00+08:00'));
     expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Flight Arrived at Clearance Port.', last_update_local: '2026-03-16T15:30:00' });

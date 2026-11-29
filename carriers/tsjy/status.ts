@@ -39,6 +39,8 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['货物出库 left origin facility.', 'in_transit'],
   // That line's parcel on its way, hours after its warehouse sent it on, in Chinese and English.
   ['你的包裹转运中 your parcel is in transit', 'in_transit'],
+  // That line's parcel reaching the port it flies from, days after it was on its way, in Chinese and English.
+  ['到达始发口岸 arrived origin hub', 'in_transit'],
   // That line handing the parcel back an hour after taking it in, while TSJY's order still reads in transit
   // (运输途中): TSJY has it back and may book it on another line, so the journey is held up, not over.
   ['包裹已退件', 'exception'],
@@ -63,8 +65,11 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['customs clearance completed.', 'in_transit'],
 ]);
 
-/** 17FEIA's estimated departure, written before the flight: no scan, so the adapter drops the row. */
-export const ESTIMATE = /^estimated departure date\b/i;
+/**
+ * A line's estimated departure, written before the flight: 17FEIA's in English, or a take-off day in Chinese
+ * ("预计2026/9/29航班起飞"). No scan, so the adapter drops the row.
+ */
+export const ESTIMATE = /^estimated departure date\b|^预计(?:\d{4}[/.-])?\d{1,2}[/.-]\d{1,2}日?航班起飞$/i;
 
 /** 17FEIA's delayed flight, between the estimate and the take-off: no movement. */
 const DELAY = 'flight delayed.';
