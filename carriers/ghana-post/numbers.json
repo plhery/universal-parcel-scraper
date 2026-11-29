@@ -57,6 +57,26 @@
         "confidence": "high"
       },
       "note": "ParcelPanel's Ghana Post page offered it as the sample to try in every capture from October 2024; it is not described as a live shipment, and Ghana Post's own tracker has not been asked."
+    },
+    {
+      "number": "EG044177885GH",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/ghana-post/",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "intl-post",
+        "confidence": "high"
+      },
+      "note": "TrackShip's Ghana Post page gives it as a tracking number example. Ghana Post's tracker asks for a reCAPTCHA, so it has not been looked up.",
+      "quarantine": true
     }
   ]
 }

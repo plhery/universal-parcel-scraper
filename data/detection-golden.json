@@ -37227,6 +37227,14 @@
     ]
   },
   {
+    "input": "261178828",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd-ie"
+    ]
+  },
+  {
     "input": "26120307",
     "carrier": "unknown",
     "confidence": "low",
@@ -61780,6 +61788,36 @@
     ],
     "asked": [
       "aras-kargo"
+    ]
+  },
+  {
+    "input": "60850316232139",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd",
+      "mondial-relay",
+      "chronopost",
+      "ciblex",
+      "seur",
+      "brt",
+      "best-express-my",
+      "dhl-ecommerce-uk",
+      "dpd-be",
+      "dpd-de",
+      "dpd-hu",
+      "dpd-nl",
+      "dpd-pt",
+      "dpd-uk",
+      "gls-nl",
+      "jadlog"
+    ],
+    "asked": [
+      "dpd-be",
+      "dpd",
+      "dpd-nl",
+      "dpd-de",
+      "chronopost"
     ]
   },
   {
@@ -95404,6 +95442,17 @@
     ]
   },
   {
+    "input": "EG044177885GH",
+    "carrier": "intl-post",
+    "confidence": "high",
+    "candidates": [
+      "intl-post"
+    ],
+    "asked": [
+      "chronopost"
+    ]
+  },
+  {
     "input": "EG100124135PA",
     "carrier": "intl-post",
     "confidence": "high",
@@ -97632,6 +97681,19 @@
     ],
     "asked": [
       "c-chez-vous"
+    ]
+  },
+  {
+    "input": "FHT742259568",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "purolator",
+      "tnt-au"
+    ],
+    "asked": [
+      "tnt-au",
+      "purolator"
     ]
   },
   {
@@ -114037,6 +114099,17 @@
     "confidence": "low",
     "candidates": [
       "ets-express"
+    ]
+  },
+  {
+    "input": "RF006896458LK",
+    "carrier": "intl-post",
+    "confidence": "high",
+    "candidates": [
+      "intl-post"
+    ],
+    "asked": [
+      "chronopost"
     ]
   },
   {
