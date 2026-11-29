@@ -1146,6 +1146,7 @@ import { adapter as sxwExpress } from '../carriers/sxw-express/adapter.js';
 import { adapter as szctc } from '../carriers/szctc/adapter.js';
 import { adapter as szendex } from '../carriers/szendex/adapter.js';
 import { adapter as szhst56 } from '../carriers/szhst56/adapter.js';
+import { adapter as szxpwl } from '../carriers/szxpwl/adapter.js';
 import { adapter as tCat } from '../carriers/t-cat/adapter.js';
 import { adapter as tGroup } from '../carriers/t-group/adapter.js';
 import { adapter as tailwindShippingLines } from '../carriers/tailwind-shipping-lines/adapter.js';
@@ -2531,6 +2532,7 @@ export const REGISTRY: RegistryDefinition = {
     "szctc": szctc,
     "szendex": szendex,
     "szhst56": szhst56,
+    "szxpwl": szxpwl,
     "t-cat": tCat,
     "t-group": tGroup,
     "tailwind-shipping-lines": tailwindShippingLines,
@@ -4715,6 +4717,7 @@ export const REGISTRY: RegistryDefinition = {
     "szctc": "szctc",
     "szendex": "szendex",
     "szhst56": "szhst56",
+    "szxpwl": "szxpwl",
     "t-cat": "t-cat",
     "t-group": "t-group",
     "tailwind-shipping-lines": "tailwind-shipping-lines",

@@ -68694,6 +68694,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "szxpwl": {
+    "displayName": "Xingpeng Logistics",
+    "color": "#0089e1",
+    "aliases": [
+      "兴鹏物流",
+      "深圳市兴鹏物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "szxpwl",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.szxpwl.com/track.html",
+    "trackingSearchUrl": "https://www.szxpwl.com/track.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "t-cat": {
     "displayName": "T-CAT",
     "color": "#009481",
@@ -82819,6 +82841,7 @@ export const CARRIER_IDS = [
   "szctc",
   "szendex",
   "szhst56",
+  "szxpwl",
   "t-cat",
   "t-group",
   "tailwind-shipping-lines",
@@ -85160,6 +85183,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "szctc": [],
   "szendex": [],
   "szhst56": [],
+  "szxpwl": [],
   "t-cat": [],
   "t-group": ["t-group-1"],
   "tailwind-shipping-lines": [],

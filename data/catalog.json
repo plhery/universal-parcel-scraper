@@ -68689,6 +68689,28 @@
     ],
     "detectionRules": []
   },
+  "szxpwl": {
+    "displayName": "Xingpeng Logistics",
+    "color": "#0089e1",
+    "aliases": [
+      "兴鹏物流",
+      "深圳市兴鹏物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "szxpwl",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.szxpwl.com/track.html",
+    "trackingSearchUrl": "https://www.szxpwl.com/track.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "t-cat": {
     "displayName": "T-CAT",
     "color": "#009481",
