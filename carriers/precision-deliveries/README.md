@@ -33,8 +33,9 @@ parcels to Precision's tracker. Tracked through the lookup its tracking page mak
 - Amazon parcels carry Amazon's scan codes, other parcels Precision's. The page's own code table
   files the out-for-delivery and delivery codes, which the map follows; the other codes mapped
   are those seen in replies. `Manifest Scan`, code `1`, is the shipper's manifest before any
-  physical scan. A code the map does not name falls to the shared wording rules, and a route
-  transfer has no stage.
+  physical scan. `Received at Terminal` is the first physical scan; after an earlier acceptance,
+  another one is the parcel reaching a terminal again on its way, so it is in transit. A code the
+  map does not name falls to the shared wording rules, and a route transfer has no stage.
 - The estimate is the calendar day of `edd`, dropped after a delivery.
 - Every scan repeats the recipient's and shipper's names, addresses, phones and email, and a
   delivered one carries the signer, signature, delivery photos, the driver's name and comments

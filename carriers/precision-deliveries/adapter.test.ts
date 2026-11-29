@@ -73,6 +73,11 @@ describe('Precision Deliveries HTTP adapter', () => {
     ]);
     expect(result.events!.at(-1)).not.toHaveProperty('time');
     expect(result).not.toHaveProperty('last_update_local');
+    // A second Received at Terminal, the next morning after the manifest, is the parcel on its way.
+    const again = parsePrecision(changed('delivered', (parcel) => {
+      parcel.scanevents.splice(2, 0, { ...parcel.scanevents[1]!, scandatetime: '2026-01-20 13:10:00', scandatetimelocal: '2026-01-20 08:10:00' });
+    }), DELIVERED);
+    expect(again.events!.filter((event) => event.provider_code === 'AMZ_INBOUND_X4_NS').map((event) => event.stage)).toEqual(['in_transit', 'accepted']);
     expect(JSON.stringify(result)).not.toMatch(/Sample|X0X|000-000|example\.invalid|SMPL|U0FNUExF|45\.5|AMZ_FREIGHT|Livré/);
   });
 
@@ -84,7 +89,8 @@ describe('Precision Deliveries HTTP adapter', () => {
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.provider_code, event.stage ?? null])).toEqual([
       ['2026-07-03T08:15:40-04:00', 'AMNS1', 'out_for_delivery'],
       ['2026-07-02T11:30:20-04:00', 'ROUTE_TRANSFER', null],
-      ['2026-07-02T09:45:00-04:00', 'AMZ_INBOUND_X4_NS', 'accepted'],
+      // Received at Terminal after the first-mile receipt is movement, not a second acceptance.
+      ['2026-07-02T09:45:00-04:00', 'AMZ_INBOUND_X4_NS', 'in_transit'],
       ['2026-06-30T17:10:05-04:00', 'INBOUND_RCVD', 'accepted'],
       ['2026-06-29T13:02:11', '1', 'registered'],
     ]);

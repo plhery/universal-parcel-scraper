@@ -30,6 +30,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['AMZ_DELIVERY_D1_SP', 'delivered'], // Delivered - Safe location.
 ]);
 
+/** Received at Terminal, Precision's and Amazon's code: the parcel's first physical scan at a Precision terminal. */
+export const TERMINAL_RECEIPTS: ReadonlySet<string> = new Set(['X4NS1', 'AMZ_INBOUND_X4_NS']);
+
 /** The stage Precision's codes give a scan code. */
 export function precisionMappedStage(code: string): Stage | undefined {
   return CODES.get(code.trim().toUpperCase());

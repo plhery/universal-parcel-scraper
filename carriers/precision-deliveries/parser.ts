@@ -5,7 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { precisionStage } from './status.js';
+import { precisionStage, TERMINAL_RECEIPTS } from './status.js';
 
 export const PROVIDER = 'Precision Deliveries';
 // Every scan repeats the parcel's addresses, and a delivered one can carry its
@@ -148,6 +148,14 @@ export function parsePrecision(payload: unknown, raw: string): CarrierResult {
   if (!scans.length) throw new NoHistoryError(PROVIDER);
   // The page reads the scans oldest first, its last one being the current status; a newest-first reply stays as it is.
   const events = (scans[0]!.order > scans.at(-1)!.order ? scans : scans.reverse()).map((scan) => scan.event);
+  // After an earlier acceptance, Received at Terminal is the parcel reaching a terminal again on its way, not a second acceptance.
+  let accepted = false;
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const event = events[index]!;
+    if (event.stage !== 'accepted') continue;
+    if (accepted && TERMINAL_RECEIPTS.has(event.provider_code?.toUpperCase() ?? '')) events[index] = { ...event, stage: 'in_transit' };
+    accepted = true;
+  }
 
   const newest = events[0]!;
   const decider = events.find((event) => event.stage);
