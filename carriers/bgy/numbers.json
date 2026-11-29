@@ -1,0 +1,24 @@
+{
+  "carrier": "bgy",
+  "records": [
+    {
+      "number": "KJT0000000032987",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://trackship.com/shipping-provider/bgy/",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "TrackShip's page for BGY gives it as the tracking number pattern. BGY's tracker answers it with a US-line waybill whose shipment information was received and names its onward number."
+    }
+  ]
+}

@@ -7920,5 +7920,11 @@
     "pattern": "^A\\d{14}$",
     "kind": "by_design",
     "reason": "A and fourteen digits is Boxinda's order number on Kuaidi100's test number, a merchant's order serial rather than a carrier's own format, so detection does not name Boxinda. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "bgy",
+    "pattern": "^KJT\\d{13}$",
+    "kind": "by_design",
+    "reason": "KJT and thirteen digits is the one BGY waybill TrackShip gives as its pattern; a single sample is too thin to claim the prefix, so detection does not name BGY. The adapter answers explicit selection."
   }
 ]

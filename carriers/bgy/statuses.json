@@ -1,0 +1,13 @@
+{
+  "carrier": "bgy",
+  "entries": [
+    {
+      "code": null,
+      "wording": "Shipmentinformation received",
+      "language": "en",
+      "english": "Shipment information received",
+      "stage": "registered",
+      "confirmedBy": "live"
+    }
+  ]
+}
