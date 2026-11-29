@@ -397,6 +397,25 @@ describe('shared provider result', () => {
       expect(event('2026-11-05T00:00:00+02:00', wording)).toMatchObject({ stage, stage_source: 'wording:provider' });
     }
   });
+
+  it("takes Israel Post's office, or the empty place it leaves, out of the line it heads, read with it", () => {
+    const office = (description: string, location?: string) => ({ ...localEvent('2026-11-05T00:00:00', description)!, ...(location ? { location } : {}) });
+    const { events } = result([
+      office(', - The item has been received for shipping'),
+      office('EXAMPLE INT BAG, - the item has been shipped', 'EXAMPLE INTERNATIONAL AIR BAG'),
+      office('EXAMPLE 1 AB , - הפריט נשלח .'),
+      office('Received information about a package intended to be sent'),
+    ], 'ParcelsApp', true);
+    expect(events!.map((scan) => [scan.description, scan.location ?? null, scan.original_description ?? null, scan.stage])).toEqual([
+      ['The item has been received for shipping', null, null, 'accepted'],
+      ['The item has been shipped', 'EXAMPLE INTERNATIONAL AIR BAG', 'EXAMPLE INT BAG, - the item has been shipped', 'in_transit'],
+      ['הפריט נשלח .', 'EXAMPLE 1 AB', 'EXAMPLE 1 AB , - הפריט נשלח .', expect.any(String)],
+      ['Received information about a package intended to be sent', null, null, 'registered'],
+    ]);
+    // A wording with a comma and a dash further on keeps its words.
+    expect(result([office('Example Town, Custom Clearance in process - Import')], 'ParcelsApp').events![0]!.description)
+      .toBe('Example Town, Custom Clearance in process - Import');
+  });
   it("reads Russian Post's steps on mail from abroad, as 17TRACK and ParcelsApp relay them", () => {
     const stages: ReadonlyArray<readonly [string, string]> = [
       ['Prepared for shipping', 'registered'],

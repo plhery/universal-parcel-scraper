@@ -1026,6 +1026,30 @@ function aheadStep(value: CarrierEvent, now: number): CarrierEvent {
 
 const WORDING_KEY = (value: string) => value.trim().replace(/\s+/g, ' ').replace(/[.!]$/, '').toLowerCase();
 
+// Israel Post's lines on mail from abroad, as ParcelsApp translates them and 17TRACK relays its Hebrew: the office
+// that recorded the step, in capitals, or nothing, then ", - " and the step ("TOKYO INT BAG, - the item has been shipped").
+const OFFICE_AHEAD = /^([A-Z0-9][A-Z0-9 .()/&'-]{0,59})?\s*,\s*-\s+(?=\S)/;
+
+/** Israel Post's step and the office ahead of it, empty where it leaves none, in a relayed wording; undefined for any other. */
+export function officeAhead(description: string): { office: string; step: string } | undefined {
+  const ahead = OFFICE_AHEAD.exec(description);
+  if (!ahead) return undefined;
+  const step = description.slice(ahead[0].length);
+  return { office: ahead[1]?.trim() ?? '', step: step.charAt(0).toUpperCase() + step.slice(1) };
+}
+
+/**
+ * Israel Post's office ahead of its step, or the empty place it leaves there, out of the wording: the office becomes the
+ * location of a scan that has none, and the wording as it came stays beside it. The stage was read with it.
+ */
+function withoutOfficeAhead(value: CarrierEvent): CarrierEvent {
+  const ahead = value.description ? officeAhead(value.description) : undefined;
+  if (!ahead) return value;
+  return { ...value, description: ahead.step,
+    ...(ahead.office ? { original_description: value.original_description ?? value.description } : {}),
+    ...(ahead.office && !value.location ? { location: ahead.office } : {}) };
+}
+
 /** A location that only repeats the scan's wording, as 17TRACK relays a customs step of Juxi Express's, names no place. */
 function withoutWordingAsPlace(value: CarrierEvent): CarrierEvent {
   if (!value.location) return value;
@@ -1223,7 +1247,7 @@ export function result(events: CarrierEvent[], source: UniversalSource, preserve
   const copies = new Map<string, number[]>();
   const now = Date.now();
   for (const entry of events) {
-    const event = withoutWordingAsPlace(aheadStep(entry, now));
+    const event = withoutWordingAsPlace(withoutOfficeAhead(aheadStep(entry, now)));
     if (lookupNotice(event, now)) continue;
     const key = `${moment(event)}|${copyWording(event)}`;
     const rows = copies.get(key) ?? [];

@@ -125,7 +125,9 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
   stage of the scan before it, as do USPS's reminder to book a redelivery and its closed
   research case. A Cainiao step relayed with the carrier's note after it ("…, Carrier note: …")
   shows Cainiao's wording alone, as Cainiao's tracker does; the note is read only when that
-  wording settles no stage.
+  wording settles no stage. An Israel Post line headed by its office, or by the empty place it
+  leaves there (", - The item has been received for shipping"), shows the step alone; the office
+  becomes the location of a scan that has none, and the stage is read with it.
 - `fetchSource()` treats a history in which no scan has an instant (only wall times with
   no known zone) as inconclusive: `indeterminate` with reason `undated_history`, so the
   chain moves on. UPU is exempt, because its local clocks are by design.

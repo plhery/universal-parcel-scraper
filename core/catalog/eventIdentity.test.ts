@@ -347,6 +347,22 @@ describe('same-instant identity policies', () => {
     ]) expect(policy?.matches?.(incoming, different)).toBe(false);
   });
 
+  it("lets a universal copy of an Israel Post line without the office ahead of its step take over its stored row", () => {
+    const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
+    const empty = { stage: 'accepted', description: ', - The item has been received for shipping', location: '', providerCode: '' };
+    expect(policy?.matches?.({ ...empty, description: 'The item has been received for shipping' }, empty)).toBe(true);
+    // Stored with the office ahead and the provider's longer name for it as the location, or with no location.
+    const shipped = { stage: 'in_transit', description: 'EXAMPLE INT BAG, - the item has been shipped', location: 'EXAMPLE INTERNATIONAL AIR BAG', providerCode: '' };
+    const incoming = { ...shipped, description: 'The item has been shipped' };
+    expect(policy?.matches?.(incoming, shipped)).toBe(true);
+    expect(policy?.matches?.({ ...incoming, location: 'EXAMPLE INT BAG' }, { ...shipped, location: '' })).toBe(true);
+    for (const different of [
+      { ...shipped, description: 'EXAMPLE INT BAG, - The item is at the sorting center. Abroad' },
+      { ...shipped, location: 'OTHER INTERNATIONAL AIR BAG' },
+    ]) expect(policy?.matches?.(incoming, different)).toBe(false);
+    expect(policy?.matches?.({ ...incoming, location: 'OTHER INT BAG' }, { ...shipped, location: '' })).toBe(false);
+  });
+
   it('lets a universal delivery in the carrier\'s own words take over the row stored as a bare "Delivered"', () => {
     const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
     const stored = { stage: 'delivered', description: 'Delivered', location: '', providerCode: 'Delivered_Other' };
