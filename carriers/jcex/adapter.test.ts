@@ -148,6 +148,8 @@ describe('JCEX HTTP adapter', () => {
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'Delivered_Other',
       description: 'Received and ready for processing, your parcel has arrived at Exampleville depot' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'Delivered_Other', description: 'Teleported' })).toEqual({ kind: 'unknown' });
+    // A row with only the label before a row's Chinese names nothing.
+    expect(statusMapAnswer({ carrier: 'jcex', providerCode: null, description: '(中文:)' })).toMatchObject({ kind: 'intentional_gap' });
   });
 
   it('keeps a wall clock whose offset its place does not have then', () => {
@@ -659,8 +661,9 @@ describe('JCEX status vocabulary', () => {
   it('records every row the map knows with the stage it gives', () => {
     for (const entry of statuses.entries) {
       const code = 'code' in entry ? entry.code ?? null : null;
-      expect(statusMap.stage(code, normalizeStatusWording(entry.wording))).toBe(entry.stage);
-      expect(statusMapAnswer({ carrier: 'jcex', providerCode: code ?? '', description: entry.wording })).toEqual({ kind: 'mapped', stage: entry.stage });
+      expect(statusMap.stage(code, normalizeStatusWording(entry.wording))).toBe(entry.stage ?? undefined);
+      expect(statusMapAnswer({ carrier: 'jcex', providerCode: code ?? '', description: entry.wording }))
+        .toMatchObject(entry.stage ? { kind: 'mapped', stage: entry.stage } : { kind: 'intentional_gap' });
     }
     // The code decides, whatever the wording.
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'InTransit_Other', description: 'Synthetic note' })).toEqual({ kind: 'mapped', stage: 'in_transit' });

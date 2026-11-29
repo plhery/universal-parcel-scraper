@@ -8,8 +8,10 @@ const HUB_RECEIPT = /^(深圳集散中心 已收货) *, *[^,]+, *cn$/;
 
 const key = (code: string | null, wording: string) => JSON.stringify([code, wording]);
 // The rows seen, by their code and `normalizeStatusWording` wording.
-const ROWS = new Map<string, Stage>(statuses.entries
+const ROWS = new Map<string, Stage>(statuses.entries.filter((entry) => entry.stage)
   .map((entry) => [key('code' in entry ? entry.code ?? null : null, normalizeStatusWording(entry.wording)), entry.stage as Stage]));
+// The rows the map lists without a stage, such as one with only the label JCEX puts before a row's Chinese: they name nothing.
+const GAPS = statuses.entries.flatMap((entry) => (entry.stage ? [] : [{ wording: normalizeStatusWording(entry.wording), note: entry.note ?? '' }]));
 
 /**
  * The stage JCEX's map gives a row. JCEX files its scans under 17TRACK's
@@ -31,4 +33,4 @@ export function jcexStage(code: string | null, wording: string): Stage | undefin
   return worded.source === 'none' ? undefined : worded.stage;
 }
 
-export const statusMap: CarrierStatusMap = { stage: jcexStage, gaps: [] };
+export const statusMap: CarrierStatusMap = { stage: jcexStage, gaps: GAPS };
