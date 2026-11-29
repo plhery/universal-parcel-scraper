@@ -18,6 +18,9 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['206', { status: 'exception', stage: 'failed_attempt' }],
   // Back at GOFO's facility after a failed attempt, for another: GOFO's own summary stays Transit, not its Returned.
   ['209', { status: 'in_transit', stage: 'in_transit' }],
+  // A round that ended without the parcel delivered, written that night with no attempt or reason: GOFO's summary keeps
+  // the parcel in Transit, and it goes out again.
+  ['306', { status: 'in_transit', stage: 'in_transit' }],
   // The address is wrong or incomplete: the parcel waits for details. Once they are in, the corrected address moves it on.
   // GOFO writes it on a hub's arrival (322), or the day after a failed attempt for that reason (601).
   ['322', { status: 'exception', stage: 'exception' }],

@@ -322,6 +322,8 @@ describe('GOFO US history', () => {
   it('maps every code in the status catalogue, including the hub departure and line-haul codes', () => {
     const catalogue = JSON.parse(readFileSync(new URL('./statuses.json', import.meta.url), 'utf8')) as { entries: { code: string; wording: string; stage: string }[] };
     for (const entry of catalogue.entries) expect(gofoStatus(entry.code, entry.wording)?.stage).toBe(entry.stage);
+    // A round that ended without the parcel delivered, which GOFO's summary keeps in Transit.
+    expect(statusMapAnswer({ carrier: 'gofo', providerCode: '306', description: 'delivery not completed.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     // The address held for details, after a failed attempt for that reason as on a hub's arrival.
     expect(statusMapAnswer({ carrier: 'gofo', providerCode: '601', description: 'incorrect/insufficient address, additional details required for delivery.' }))
       .toEqual({ kind: 'mapped', stage: 'exception' });

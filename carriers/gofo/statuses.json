@@ -73,6 +73,15 @@
       "note": "The day after code 206's failed attempt: the parcel is back at GOFO's facility for another try. GOFO's own summary for the parcel stays Transit, not its Returned."
     },
     {
+      "code": "306",
+      "wording": "Delivery Not Completed.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-29",
+      "note": "The night after a round out for delivery that did not deliver the parcel, with no attempt or reason. GOFO's own summary for the parcel stays Transit, and the parcel goes out again."
+    },
+    {
       "code": "322",
       "wording": "Incorrect/Insufficient Address, Additional Details Required for Delivery.",
       "language": "en",
