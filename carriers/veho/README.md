@@ -33,7 +33,8 @@ the hour, so a home address sees about one page load an hour while lookups go on
 With `VEHO_FALLBACK_PROXY_URL` set, a refusal on the browser service's own address is followed
 by one read through that proxy. A path that was refused is left alone, so a refused lookup costs
 no page load in that time: half an hour for the browser service and the proxy, six hours for the
-private browser.
+private browser. A host that keeps adapters' holds (`keepAdapterHolds`) keeps each rest across
+restarts, under the path and a tag of its address.
 
 The query is the tracker's own without the recipient's address, the support case and the
 delivery PIN. The operations, their labels and the sentence for each delivery issue come from

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AdapterEnvironment } from '../../core/adapter/index.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { TransportError } from '../../core/errors/index.js';
+import { keepAdapterHolds, resetAdapterHolds, type AdapterHold } from '../../core/runner/holds.js';
 import { STAGES } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecord } from '../../core/telemetry/index.js';
@@ -356,6 +357,37 @@ describe('Veho adapter', () => {
     expect((await tracker.fetch(NUMBER)).events).toHaveLength(9);
     expect(attestInBrowser).toHaveBeenCalledTimes(3);
     expect(JSON.stringify(records)).not.toContain('PRIVATE');
+  });
+
+  it('saves a refused path\'s rest, which a restarted host takes up for that address alone', async () => {
+    const endpoint = 'ws://browser.test/PRIVATE-RESTARTED';
+    const saved: AdapterHold[] = [];
+    await keepAdapterHolds({ load: async () => [], save: async (hold) => { saved.push(hold); } });
+    try {
+      privately(403);
+      const first = setup({ trawl: browser([attestation()]).trawl, env: { VEHO_BROWSER_WS_ENDPOINT: endpoint } });
+      expect((await first.tracker.fetch(NUMBER)).events).toHaveLength(9);
+      expect(saved).toEqual([{ key: expect.stringMatching(/^veho-rest\/private [0-9a-z]+$/), until: expect.any(Number) }]);
+      expect(saved[0]!.until - Date.now()).toBeGreaterThan(5.9 * 3_600_000);
+      expect(JSON.stringify(saved)).not.toContain('PRIVATE');
+    } finally { resetAdapterHolds(); }
+    // The next process takes the rest up: its tracker leaves that private browser alone until the rest ends.
+    await expect(keepAdapterHolds({ load: async () => saved, save: async () => {} })).resolves.toBe(1);
+    try {
+      let clock = Date.now();
+      const restarted = setup({ trawl: browser([attestation()]).trawl, env: { VEHO_BROWSER_WS_ENDPOINT: endpoint }, now: () => clock });
+      expect((await restarted.tracker.fetch(NUMBER)).events).toHaveLength(9);
+      expect(attestInBrowser).toHaveBeenCalledTimes(1);
+      expect(restarted.records).toMatchObject([{ step: 'browser', outcome: 'challenge' }, { step: 'trawl', outcome: 'ok', fallbackFrom: 'browser' }]);
+      privately(200, 200);
+      const other = setup({ env: { VEHO_BROWSER_WS_ENDPOINT: 'ws://browser.test/PRIVATE-OTHER' } });
+      expect((await other.tracker.fetch(NUMBER)).events).toHaveLength(9);
+      expect(attestInBrowser).toHaveBeenCalledTimes(2);
+      clock += 6 * 3_600_000 + 1;
+      expect((await restarted.tracker.fetch(NUMBER)).events).toHaveLength(9);
+      expect(attestInBrowser).toHaveBeenCalledTimes(3);
+      expect(restarted.records.at(-1)).toMatchObject({ step: 'browser', outcome: 'ok' });
+    } finally { resetAdapterHolds(); }
   });
 
   it('leaves the browser service its turn when the private browser fails to attest, and spaces private reads', async () => {

@@ -1,6 +1,7 @@
 import { recognizeFromBrowserLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, ChallengeError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { HoldKind, serviceTag } from '../../core/runner/holds.js';
 import { runSteps } from '../../core/runner/index.js';
 import type { StepRecord, StepRecorder } from '../../core/telemetry/index.js';
 import { browserContextProxy } from '../../core/transport/browserRouteTrial.js';
@@ -28,6 +29,16 @@ const ROUTES: Record<Path, Route> = { private: 'residential', service: 'default'
  * operator's own address, so it rests longest.
  */
 const REFUSAL_REST_MS: Record<Path, number> = { private: 6 * 3_600_000, service: 30 * 60_000, proxy: 30 * 60_000 };
+/** The longest rest a saved hold puts back, whatever Retry-After asked for. */
+const MAX_TAKEN_UP_MS = 24 * 3_600_000;
+/**
+ * The rests saved before a restart, by path and address (`restKey`), put back when the host keeps
+ * adapters' holds (`keepAdapterHolds`). Every tracker in the process reads them.
+ */
+const takenUp = new Map<string, number>();
+const restHolds = new HoldKind('veho-rest', (key, until) => {
+  takenUp.set(key, Math.max(takenUp.get(key) ?? 0, Math.min(until, Date.now() + MAX_TAKEN_UP_MS)));
+});
 /** The private browser reads at most this often, whatever the outcome. */
 const PRIVATE_SPACING_MS = 10 * 60_000;
 const QUERY_TIMEOUT_MS = 10_000;
@@ -37,7 +48,8 @@ const freshRead = (): ReadRoute => ({ path: null, route: null, reads: 0, attesti
 /**
  * Veho's order service takes a guest attestation its tracker's page obtains in a browser. The
  * attestation lasts an hour and is not bound to a number, so one browser read serves every
- * lookup of that hour over plain HTTP. It stays in memory.
+ * lookup of that hour over plain HTTP. It stays in memory. A refused path's rest is saved as a
+ * hold, so a restart of a host that keeps them does not ask that path again before the rest ends.
  */
 export class VehoTracker {
   private readonly fallbackProxy: string | null;
@@ -57,6 +69,18 @@ export class VehoTracker {
 
   /** Whether a browser can obtain an attestation. */
   get browses(): boolean { return !!this.browserEndpoint || !!this.environment.trawl; }
+
+  /** A path's key among saved rests: the path and a tag of the address Veho attests, never the address itself. */
+  private restKey(path: Path): string {
+    const service = this.environment.trawl?.endpoint?.href ?? '';
+    const address = path === 'private' ? this.browserEndpoint ?? '' : path === 'proxy' ? `${service} ${this.fallbackProxy}` : service;
+    return `${path} ${serviceTag(address)}`;
+  }
+
+  /** When a path's rest ends: one this tracker started, or one saved before a restart. */
+  private restsUntil(path: Path): number {
+    return Math.max(this.rests.get(path) ?? 0, takenUp.get(this.restKey(path)) ?? 0);
+  }
 
   private token(): string | null {
     if (this.held && this.held.until <= this.now()) this.held = null;
@@ -106,7 +130,7 @@ export class VehoTracker {
   private async attest(signal: AbortSignal, timeoutMs: number, path: Path, read: ReadRoute): Promise<string> {
     read.path = path;
     read.route = ROUTES[path];
-    if ((this.rests.get(path) ?? 0) > this.now()) throw new ChallengeError(PROVIDER, 'Veho refused this address a guest attestation');
+    if (this.restsUntil(path) > this.now()) throw new ChallengeError(PROVIDER, 'Veho refused this address a guest attestation');
     if (path === 'private' && this.privateAfter > this.now()) {
       throw new ChallengeError(PROVIDER, 'The private browser asked Veho for an attestation moments ago');
     }
@@ -119,7 +143,9 @@ export class VehoTracker {
     if (!response) throw new ChallengeError(PROVIDER, "Veho's page obtained no guest attestation");
     if ([401, 403, 429].includes(response.status)) {
       const refusal = response.status === 429 ? pageHttpError(PROVIDER, 429, { 'retry-after': response.retryAfter }) : null;
-      this.rests.set(path, this.now() + Math.max(REFUSAL_REST_MS[path], refusal?.retryAfterMs ?? 0));
+      const until = this.now() + Math.max(REFUSAL_REST_MS[path], refusal?.retryAfterMs ?? 0);
+      this.rests.set(path, until);
+      restHolds.save(this.restKey(path), until);
       if (refusal) throw refusal;
       throw new ChallengeError(PROVIDER, 'Veho refused this address a guest attestation');
     }
