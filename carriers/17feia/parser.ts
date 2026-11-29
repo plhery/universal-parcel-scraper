@@ -26,6 +26,13 @@ const HOME_ZONE = SEVENTEENFEIA_HOME_ZONE;
  * destination line's, whatever the step's clock.
  */
 const WAREHOUSE_STEPS: ReadonlySet<string> = new Set(['包裹在去设施路上', '仓库收货', '订单待客户确认', '订单已确认', '订单已出库', '出口报关中', '国内退回']);
+/**
+ * The country a truck's row on the road to Europe says it reached, by its label, as its wording does too ("Arrived
+ * in Belarus"). The row names no place of its own, and the country is where the parcel is.
+ */
+const ROAD_COUNTRIES: Readonly<Record<string, string>> = {
+  卡车到达哈萨克斯坦: 'Kazakhstan', 卡车到达俄罗斯: 'Russia', 卡车到达白俄: 'Belarus', 卡车到达波兰: 'Poland', 进入英国境内: 'United Kingdom',
+};
 /** A line's system name where a place would go, as "DE-DHL-server" on a domestic return: no place. */
 const SYSTEM_PLACE = /-server$/i;
 // States whose places keep different clocks, so a state does not settle a clock's zone.
@@ -110,7 +117,8 @@ function projectRow(row: unknown, readAt: number): { key: string; event: Carrier
   const { at, ...clock } = clockOf(stamp, label, text(row, 'timeZone', 16), country, country === 'US' ? text(row, 'state', 8).toUpperCase() : '');
   // A row dated after the read is not a scan yet.
   if (at > readAt) return null;
-  const place = [text(row, 'location', 200), text(row, 'city', 200)].find((part) => part && !SYSTEM_PLACE.test(part)) ?? '';
+  const place = [text(row, 'location', 200), text(row, 'city', 200)].find((part) => part && !SYSTEM_PLACE.test(part))
+    ?? (Object.hasOwn(ROAD_COUNTRIES, label) ? ROAD_COUNTRIES[label]! : '');
   // A relayed place often ends with its country already, as `Town, MA, US` or `FR`.
   const named = /^[A-Z]{2}$/.test(country) && place.split(/,\s*/).at(-1)?.toUpperCase() !== country;
   const location = [place, named ? country : ''].filter(Boolean).join(', ');

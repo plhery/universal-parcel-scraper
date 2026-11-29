@@ -102,6 +102,12 @@ describe('17FEIA HTTP adapter', () => {
       ['2026-02-08T17:18:00', 'in_transit', 'carrier_map'], ['2026-02-08T14:34:00', 'in_transit', 'carrier_map'],
       ['2026-02-07T14:30:00', 'in_transit', 'carrier_map'], ['2026-02-05T19:05:33', 'in_transit', 'carrier_map'],
     ]);
+    // The border rows name the country the truck reached, which is their place; their clocks stay wall clocks.
+    expect(result.events!.slice(0, 8).map((event) => [event.description, event.location ?? null, event.local_time !== undefined])).toEqual([
+      ['Arrived at customs clearance. 2026-02-16 23:23:00', null, true], ['Entry into the United Kingdom.', 'United Kingdom', true],
+      ['Arrived in Poland', 'Poland', true], ['Entered the EU.', null, true], ['Arrived in Belarus', 'Belarus', true],
+      ['Arrived in Russia', 'Russia', true], ['Arrived in Kazakhstan', 'Kazakhstan', true], ['Truck has departed the country.', null, true],
+    ]);
   });
 
   it('dates the warehouse’s receipt on Beijing time without its country or offset', () => {

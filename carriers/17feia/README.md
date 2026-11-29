@@ -55,7 +55,9 @@ Tracked through the lookup its tracking page makes.
   stage of the row before it.
 - Some orders go to Europe by truck, through Kazakhstan, Russia and Belarus, some on to the United
   Kingdom. The row for the road leg to the border names an estimated arrival at the exit port in
-  its wording, not as its time.
+  its wording, not as its time. A border row names no place, but its label and wording name the
+  country the truck reached ("Arrived in Belarus"), which becomes its place. Its clock stays a wall
+  clock, as the other milestones' do.
 - The partner is handed over from an explicit table of 17FEIA's names: `DPD-DE` to `dpd-de`,
   `DE-DHL` to `dhl` and `FEDEX-GROUND` to `fedex`, and only when the partner's detection accepts
   the number. A DPD number is passed as the fourteen digits DPD's tracking takes, without a
