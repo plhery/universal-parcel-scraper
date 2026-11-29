@@ -7956,5 +7956,11 @@
     "pattern": "^A\\d{15}$",
     "kind": "by_design",
     "reason": "A and fifteen digits is the shipper's reference on Kuaidi100's test number for Runbai, the shipper's own order serial rather than a Runbai format, so detection does not name Runbai. Its tracker also finds the parcel by the China Post registered number, which detection gives to China Post. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "zhongbang",
+    "pattern": "^\\d{7}$",
+    "kind": "by_design",
+    "reason": "Zhongbang's waybills seen are seven bare digits, a counter many carriers' numbers share, so nothing in the number points to Zhongbang. The adapter answers explicit selection."
   }
 ]

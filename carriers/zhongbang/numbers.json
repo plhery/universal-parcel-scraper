@@ -1,0 +1,27 @@
+{
+  "carrier": "zhongbang",
+  "records": [
+    {
+      "number": "2400001",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/zhongbang.shtml",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "seur"
+        ]
+      },
+      "note": "Kuaidi100's 众邦物流 page gives it as the number to try, as does its carrier list (cdn.kuaidi100.com/js/share/company.js). The firm's Lanqiao portal answers it as a waybill from Kunshan collected at the Taicang branch."
+    }
+  ]
+}
