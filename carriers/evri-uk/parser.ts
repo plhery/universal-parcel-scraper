@@ -31,7 +31,8 @@ const POINTS = new Map<string, Stage>([
 // parcel's own rail. A day without a delivery, the parcel going out again the next working day,
 // is transit, and so is a delay ("we're working to get it on its way on the next working day",
 // "we'll update your tracking when it's on the way on the next working day"); a fraud flag on the
-// record moves nothing. Other points there stay unstaged.
+// record moves nothing. A courier's visit that did not deliver (`NOT_DELIVERED_`, such as a business
+// found closed) is a failed attempt, as on the courier rail. Other points there stay unstaged.
 const INFO_POINTS = new Map<string, Stage>([
   ['DELAY_ASAP', 'in_transit'], ['DELAY_ONEDAY', 'in_transit'], ['DELAY_ONEDAY_B', 'in_transit'], ['DELAY_WORKING_ON_IT', 'in_transit'],
   ['RE_ATTEMPT_NOT_WITHIN_GEOFENCE', 'in_transit'],
@@ -39,7 +40,7 @@ const INFO_POINTS = new Map<string, Stage>([
 ]);
 
 function stageOf(stageCode: string, pointCode: string): Stage | undefined {
-  if (stageCode === '6_INFO') return INFO_POINTS.get(pointCode);
+  if (stageCode === '6_INFO') return INFO_POINTS.get(pointCode) ?? (pointCode.startsWith('NOT_DELIVERED_') ? 'failed_attempt' : undefined);
   const rail = STAGES.get(stageCode);
   if (!rail) return undefined;
   if (rail === 'ready_for_pickup' || stageCode === '5_SHOP') return rail;
