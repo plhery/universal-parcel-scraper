@@ -32087,6 +32087,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "gdkl": {
+    "displayName": "Kuailong Logistics",
+    "color": "#00733a",
+    "aliases": [
+      "快龙物流",
+      "广东快龙",
+      "广东快龙供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gdkl",
+      "localClocks": true
+    },
+    "linkRules": [],
+    "detectionRules": []
+  },
   "gdqwwl": {
     "displayName": "Quanwang Logistics",
     "color": "#E60012",
@@ -81531,6 +81552,7 @@ export const CARRIER_IDS = [
   "gbs-broker",
   "gcx",
   "gdex",
+  "gdkl",
   "gdqwwl",
   "gebrueder-weiss",
   "geis",
@@ -83863,6 +83885,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gbs-broker": ["gbs-broker-1"],
   "gcx": [],
   "gdex": ["gdex-1"],
+  "gdkl": [],
   "gdqwwl": [],
   "gebrueder-weiss": [],
   "geis": [],

@@ -470,6 +470,7 @@ import { adapter as garudavega } from '../carriers/garudavega/adapter.js';
 import { adapter as gati } from '../carriers/gati/adapter.js';
 import { adapter as gbsBroker } from '../carriers/gbs-broker/adapter.js';
 import { adapter as gdex } from '../carriers/gdex/adapter.js';
+import { adapter as gdkl } from '../carriers/gdkl/adapter.js';
 import { adapter as gdqwwl } from '../carriers/gdqwwl/adapter.js';
 import { adapter as gebruederWeiss } from '../carriers/gebrueder-weiss/adapter.js';
 import { adapter as geis } from '../carriers/geis/adapter.js';
@@ -1846,6 +1847,7 @@ export const REGISTRY: RegistryDefinition = {
     "gati": gati,
     "gbs-broker": gbsBroker,
     "gdex": gdex,
+    "gdkl": gdkl,
     "gdqwwl": gdqwwl,
     "gebrueder-weiss": gebruederWeiss,
     "geis": geis,
@@ -3557,6 +3559,7 @@ export const REGISTRY: RegistryDefinition = {
     "gbs-broker": "gbs-broker",
     "gcx": "universal",
     "gdex": "gdex",
+    "gdkl": "gdkl",
     "gdqwwl": "gdqwwl",
     "gebrueder-weiss": "gebrueder-weiss",
     "geis": "geis",
