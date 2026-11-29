@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="ISO8859-1" standalone="yes"?>
+<protrace>
+  <pronumb>3232076</pronumb>
+  <trn>00</trn>
+  <billno>SHIPPER BILL</billno>
+  <pono>SHIPPER PO</pono>
+  <quotenumber>764157</quotenumber>
+  <shipdate>10/10/2023</shipdate>
+  <shipdateiso>2023-10-10</shipdateiso>
+  <origcity>Chino</origcity>
+  <origstate>CA</origstate>
+  <origzip>91710</origzip>
+  <origterm>MLA</origterm>
+  <destcity>La Puente</destcity>
+  <deststate>CA</deststate>
+  <destzip>91744</destzip>
+  <destterm>MLA</destterm>
+  <pallets>1</pallets>
+  <palletpositions></palletpositions>
+  <pieces>1</pieces>
+  <weight>278</weight>
+  <prodelivered>Yes</prodelivered>
+  <deldate>10/16/2023</deldate>
+  <deldateiso>2023-10-16</deldateiso>
+  <deltime>11:47</deltime>
+  <delstatus>OK</delstatus>
+  <receivedby>SIGNER NAME</receivedby>
+  <status>DELIVERY COMPLETE 10/16/23 11:47 Signed: SIGNER NAME</status>
+  <lifecycle>Delivered</lifecycle>
+  <temperaturecode></temperaturecode>
+  <temperaturedesc></temperaturedesc>
+  <shiphists>
+    <shiphist>
+      <histcode>Delivered</histcode>
+      <histdate>2023-10-16</histdate>
+      <histtime>11:52</histtime>
+      <histremarks>La Puente, CA</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>En-route</histcode>
+      <histdate>2023-10-16</histdate>
+      <histtime>11:33</histtime>
+      <histremarks>Rancho</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Out For Delivery</histcode>
+      <histdate>2023-10-16</histdate>
+      <histtime>07:06</histtime>
+      <histremarks>On Local Delivery Truck</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Appointment Required For Delivery</histcode>
+      <histdate>2023-10-10</histdate>
+      <histtime>00:00</histtime>
+      <histremarks>Delivering Terminal</histremarks>
+    </shiphist>
+  </shiphists>
+</protrace>

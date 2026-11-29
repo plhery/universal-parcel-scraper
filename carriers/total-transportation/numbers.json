@@ -1,7 +1,28 @@
 {
   "carrier": "total-transportation",
-  "gap": "Only an aggregator's example shows a Total Transportation & Distribution PRO number.",
   "records": [
+    {
+      "number": "3232076",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://tracking.carrierlogistics.com/scripts/tot.pol/boldetail.htm?wbtn=PRO&wpro1=3232076&nav=top",
+        "date": "2026-11-29",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "seur"
+        ]
+      },
+      "note": "A search engine indexed Total Transportation's own shipment details page for it. The trace shows freight from Chino delivered in La Puente, California, after an appointment notice."
+    },
     {
       "number": "CJN002844519",
       "role": "shipment",
@@ -11,7 +32,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "quarantine"
       },
       "expect": {
         "carrier": "unknown",
@@ -21,7 +42,8 @@
           "tnt-au"
         ]
       },
-      "note": "TrackShip's Total Transportation page gives it as a tracking code example."
+      "note": "TrackShip's Total Transportation page gives it as a tracking code example. Total Transportation's PROs are plain numbers and its trace answers this one as an invalid PRO, so it is kept as quarantined evidence.",
+      "quarantine": true
     }
   ]
 }

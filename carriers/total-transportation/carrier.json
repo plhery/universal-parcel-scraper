@@ -18,19 +18,55 @@
   "timezone": "America/Los_Angeles",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "total-transportation",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "weight"
+  ],
   "portal": {
     "url": "https://tracking.carrierlogistics.com/scripts/tot.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
     "searchUrl": "https://tracking.carrierlogistics.com/scripts/tot.pol/facts.htm",
     "helpUrl": "https://ttdwest.com/contact-us/",
     "canaryUrl": "https://tracking.carrierlogistics.com/scripts/tot.pol/facts.htm",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "delivered_at",
+      "weight",
+      "parcel_count",
+      "customer_reference",
+      "origin",
+      "destination",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "weight"
+    ],
+    "discarded": [
+      "delivered_at",
+      "parcel_count",
+      "customer_reference",
+      "origin",
+      "destination",
+      "signatory"
+    ],
+    "unavailable": [
+      "offset_timestamps",
+      "provider_code"
+    ]
   },
   "links": [
     {

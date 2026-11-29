@@ -71920,7 +71920,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Los_Angeles",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "total-transportation",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.carrierlogistics.com/scripts/tot.pol/facts.htm",
     "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/tot.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",

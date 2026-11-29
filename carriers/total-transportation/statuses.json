@@ -1,4 +1,11 @@
 {
   "carrier": "total-transportation",
-  "entries": []
+  "entries": [
+    {"wording": "Pickup Request Received", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Seen as the first row, at the Customer Care Center, before the pickup."},
+    {"wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Seen with the shipper's town and state as its remark."},
+    {"wording": "Out For Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Seen with On Local Delivery Truck as its remark."},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "A history row at the consignee's town and state, and the shipment's lifecycle above the rows, with the delivered flag set."},
+    {"wording": "En-route", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Seen between Out For Delivery and the delivery, with the terminal's short name as its remark. It keeps the stage before it."},
+    {"wording": "Appointment Required For Delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "Seen at the Delivering Terminal on the ship day, before any movement. It keeps the stage before it."}
+  ]
 }

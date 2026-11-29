@@ -5933,9 +5933,9 @@
   },
   {
     "carrier": "total-transportation",
-    "pattern": "^[A-Z]{3}\\d{9}$",
-    "kind": "collision",
-    "reason": "Total Transportation & Distribution numbers of three letters and nine digits share their shape with other carriers' numbers, so the shape cannot name Total Transportation & Distribution."
+    "pattern": "^[1-9]\\d{0,9}$",
+    "kind": "by_design",
+    "reason": "Total Transportation PROs are bare whole numbers with no known check, a shape many carriers share, so nothing in the number points to Total Transportation."
   },
   {
     "carrier": "transportes-rapex",

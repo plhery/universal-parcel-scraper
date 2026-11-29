@@ -1219,6 +1219,7 @@ import { adapter as topyou } from '../carriers/topyou/adapter.js';
 import { adapter as torbon } from '../carriers/torbon/adapter.js';
 import { adapter as torrestir } from '../carriers/torrestir/adapter.js';
 import { adapter as totalExpress } from '../carriers/total-express/adapter.js';
+import { adapter as totalTransportation } from '../carriers/total-transportation/adapter.js';
 import { adapter as toyou } from '../carriers/toyou/adapter.js';
 import { adapter as tpLogisticsTh } from '../carriers/tp-logistics-th/adapter.js';
 import { adapter as trackingsGe } from '../carriers/trackings-ge/adapter.js';
@@ -2621,6 +2622,7 @@ export const REGISTRY: RegistryDefinition = {
     "torbon": torbon,
     "torrestir": torrestir,
     "total-express": totalExpress,
+    "total-transportation": totalTransportation,
     "toyou": toyou,
     "tp-logistics-th": tpLogisticsTh,
     "trackings-ge": trackingsGe,
@@ -4848,7 +4850,7 @@ export const REGISTRY: RegistryDefinition = {
     "torbon": "torbon",
     "torrestir": "torrestir",
     "total-express": "total-express",
-    "total-transportation": "universal",
+    "total-transportation": "total-transportation",
     "toten-transport": "universal",
     "toyou": "toyou",
     "tp-logistics-th": "tp-logistics-th",
