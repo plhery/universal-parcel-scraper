@@ -29,6 +29,7 @@ import { adapter as aerolineasArgentinasCargo } from '../carriers/aerolineas-arg
 import { adapter as aeropost } from '../carriers/aeropost/adapter.js';
 import { adapter as aexParaguay } from '../carriers/aex-paraguay/adapter.js';
 import { adapter as afimex } from '../carriers/afimex/adapter.js';
+import { adapter as ahgbwl } from '../carriers/ahgbwl/adapter.js';
 import { adapter as airArabiaCargo } from '../carriers/air-arabia-cargo/adapter.js';
 import { adapter as airEuropaCargo } from '../carriers/air-europa-cargo/adapter.js';
 import { adapter as airGreenland } from '../carriers/air-greenland/adapter.js';
@@ -664,6 +665,7 @@ import { adapter as jetlineCouriers } from '../carriers/jetline-couriers/adapter
 import { adapter as jetspeed } from '../carriers/jetspeed/adapter.js';
 import { adapter as jgex } from '../carriers/jgex/adapter.js';
 import { adapter as jhgj } from '../carriers/jhgj/adapter.js';
+import { adapter as jiachi56 } from '../carriers/jiachi56/adapter.js';
 import { adapter as jiajisong } from '../carriers/jiajisong/adapter.js';
 import { adapter as jiayang } from '../carriers/jiayang/adapter.js';
 import { adapter as jifan } from '../carriers/jifan/adapter.js';
@@ -934,6 +936,7 @@ import { adapter as postHaste } from '../carriers/post-haste/adapter.js';
 import { adapter as postInternational } from '../carriers/post-international/adapter.js';
 import { adapter as postLuxembourg } from '../carriers/post-luxembourg/adapter.js';
 import { adapter as postOne } from '../carriers/post-one/adapter.js';
+import { adapter as postaBezHranic } from '../carriers/posta-bez-hranic/adapter.js';
 import { adapter as postaFaroe } from '../carriers/posta-faroe/adapter.js';
 import { adapter as postaKenya } from '../carriers/posta-kenya/adapter.js';
 import { adapter as postaMoldovei } from '../carriers/posta-moldovei/adapter.js';
@@ -1020,6 +1023,7 @@ import { adapter as royalMail } from '../carriers/royal-mail/adapter.js';
 import { adapter as royaleInternational } from '../carriers/royale-international/adapter.js';
 import { adapter as rozetkaDelivery } from '../carriers/rozetka-delivery/adapter.js';
 import { adapter as rpxIndonesia } from '../carriers/rpx-indonesia/adapter.js';
+import { adapter as runbail } from '../carriers/runbail/adapter.js';
 import { adapter as runforint } from '../carriers/runforint/adapter.js';
 import { adapter as runnerExpress } from '../carriers/runner-express/adapter.js';
 import { adapter as russianPost } from '../carriers/russian-post/adapter.js';
@@ -1382,6 +1386,7 @@ import { adapter as zeleris } from '../carriers/zeleris/adapter.js';
 import { adapter as zesExpress } from '../carriers/zes-express/adapter.js';
 import { adapter as zgtux } from '../carriers/zgtux/adapter.js';
 import { adapter as zheldor } from '../carriers/zheldor/adapter.js';
+import { adapter as zhongbang } from '../carriers/zhongbang/adapter.js';
 import { adapter as zhongzhouLogistics } from '../carriers/zhongzhou-logistics/adapter.js';
 import { adapter as zim } from '../carriers/zim/adapter.js';
 import { adapter as zimpost } from '../carriers/zimpost/adapter.js';
@@ -1426,6 +1431,7 @@ export const REGISTRY: RegistryDefinition = {
     "aeropost": aeropost,
     "aex-paraguay": aexParaguay,
     "afimex": afimex,
+    "ahgbwl": ahgbwl,
     "air-arabia-cargo": airArabiaCargo,
     "air-europa-cargo": airEuropaCargo,
     "air-greenland": airGreenland,
@@ -2061,6 +2067,7 @@ export const REGISTRY: RegistryDefinition = {
     "jetspeed": jetspeed,
     "jgex": jgex,
     "jhgj": jhgj,
+    "jiachi56": jiachi56,
     "jiajisong": jiajisong,
     "jiayang": jiayang,
     "jifan": jifan,
@@ -2331,6 +2338,7 @@ export const REGISTRY: RegistryDefinition = {
     "post-international": postInternational,
     "post-luxembourg": postLuxembourg,
     "post-one": postOne,
+    "posta-bez-hranic": postaBezHranic,
     "posta-faroe": postaFaroe,
     "posta-kenya": postaKenya,
     "posta-moldovei": postaMoldovei,
@@ -2417,6 +2425,7 @@ export const REGISTRY: RegistryDefinition = {
     "royale-international": royaleInternational,
     "rozetka-delivery": rozetkaDelivery,
     "rpx-indonesia": rpxIndonesia,
+    "runbail": runbail,
     "runforint": runforint,
     "runner-express": runnerExpress,
     "russian-post": russianPost,
@@ -2779,6 +2788,7 @@ export const REGISTRY: RegistryDefinition = {
     "zes-express": zesExpress,
     "zgtux": zgtux,
     "zheldor": zheldor,
+    "zhongbang": zhongbang,
     "zhongzhou-logistics": zhongzhouLogistics,
     "zim": zim,
     "zimpost": zimpost,
@@ -2851,6 +2861,7 @@ export const REGISTRY: RegistryDefinition = {
     "afimex": "afimex",
     "agt-kurye": "universal",
     "ahamove": "universal",
+    "ahgbwl": "ahgbwl",
     "ahl-courier": "universal",
     "aics": "universal",
     "aiolos-courier": "universal",
@@ -3899,6 +3910,7 @@ export const REGISTRY: RegistryDefinition = {
     "jgex": "jgex",
     "jhgj": "jhgj",
     "jiachen-express": "universal",
+    "jiachi56": "jiachi56",
     "jiajisong": "jiajisong",
     "jiayang": "jiayang",
     "jiaying-express": "universal",
@@ -4389,6 +4401,7 @@ export const REGISTRY: RegistryDefinition = {
     "post-luxembourg": "post-luxembourg",
     "post-modern": "universal",
     "post-one": "post-one",
+    "posta-bez-hranic": "posta-bez-hranic",
     "posta-e-kosoves": "universal",
     "posta-express": "universal",
     "posta-faroe": "posta-faroe",
@@ -4528,6 +4541,7 @@ export const REGISTRY: RegistryDefinition = {
     "rrs-logistics": "universal",
     "rtt": "universal",
     "ruiqi": "universal",
+    "runbail": "runbail",
     "runforint": "runforint",
     "runner-express": "runner-express",
     "russian-post": "russian-post",
@@ -5125,6 +5139,7 @@ export const REGISTRY: RegistryDefinition = {
     "zes-express": "zes-express",
     "zgtux": "zgtux",
     "zheldor": "zheldor",
+    "zhongbang": "zhongbang",
     "zhongzhou-logistics": "zhongzhou-logistics",
     "ziegler": "universal",
     "zim": "zim",

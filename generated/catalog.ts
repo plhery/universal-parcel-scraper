@@ -7822,6 +7822,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "ahgbwl": {
+    "displayName": "Shunshanfa Logistics",
+    "color": "#0f8b4d",
+    "aliases": [
+      "顺善发物流",
+      "无锡顺善发供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ahgbwl",
+      "localClocks": true
+    },
+    "canaryUrl": "https://wx.lqfast.com/wx/waybillquery/",
+    "trackingUrlTemplate": "https://wx.lqfast.com/Pub/UnitListDetail?companyid=rOPbM4rH3HB9GgJweZ2fvA%3D%3D&unit={trackingNumber}",
+    "trackingSearchUrl": "https://wx.lqfast.com/wx/waybillquery/#/?companyid=rOPbM4rH3HB9GgJweZ2fvA%3D%3D",
+    "linkRules": [
+      {
+        "domains": [
+          "wx.lqfast.com"
+        ],
+        "pathPattern": "^/Pub/UnitListDetail$",
+        "query": "^(?=(?:.*&)?companyid=rOPbM4rH3HB9GgJweZ2fvA==(?:&|$))(?:.*&)?unit=([^&]+)(?=&|$)"
+      },
+      {
+        "domains": [
+          "wx.lqfast.com"
+        ],
+        "pathPattern": "^/wx/waybillquery/?$",
+        "fragment": "^/(?:waybillquery/orderDetail)?\\?(?=(?:.*&)?companyid=rOPbM4rH3HB9GgJweZ2fvA==(?:&|$))(?:.*&)?(?:unit|seek)=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "ahl-courier": {
     "displayName": "AHL Courier",
     "color": "#1b75bc",
@@ -41626,6 +41664,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "jiachi56": {
+    "displayName": "Jiachi Logistics",
+    "color": "#ff613e",
+    "aliases": [
+      "嘉驰物流",
+      "深圳市嘉驰物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jiachi56",
+      "localClocks": true
+    },
+    "canaryUrl": "https://wx.lqfast.com/wx/waybillquery/",
+    "trackingUrlTemplate": "https://wx.lqfast.com/Pub/UnitListDetail?companyid=1WB%2FT7X%2FvcOOPd%2F8KEO01A%3D%3D&unit={trackingNumber}",
+    "trackingSearchUrl": "https://wx.lqfast.com/wx/waybillquery/#/?companyid=1WB%2FT7X%2FvcOOPd%2F8KEO01A%3D%3D",
+    "linkRules": [
+      {
+        "domains": [
+          "wx.lqfast.com"
+        ],
+        "pathPattern": "^/Pub/UnitListDetail$",
+        "query": "^(?=(?:.*&)?companyid=1WB/T7X/vcOOPd/8KEO01A==(?:&|$))(?:.*&)?unit=([^&]+)(?=&|$)"
+      },
+      {
+        "domains": [
+          "wx.lqfast.com"
+        ],
+        "pathPattern": "^/wx/waybillquery/?$",
+        "fragment": "^/(?:waybillquery/orderDetail)?\\?(?=(?:.*&)?companyid=1WB/T7X/vcOOPd/8KEO01A==(?:&|$))(?:.*&)?(?:unit|seek)=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "jiajisong": {
     "displayName": "Jiajisong Transport",
     "color": "#e17000",
@@ -57518,6 +57594,52 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "posta-bez-hranic": {
+    "displayName": "Pošta bez hranic",
+    "color": "#0CA64D",
+    "aliases": [
+      "Posta bez hranic",
+      "FROGGATE"
+    ],
+    "countries": [
+      "CZ",
+      "AT",
+      "BG",
+      "DE",
+      "HU",
+      "LT",
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Prague",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "posta-bez-hranic",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.postabezhranic.cz/",
+    "trackingUrlTemplate": "https://tracking.postabezhranic.cz/detail-{trackingNumber}",
+    "trackingSearchUrl": "https://tracking.postabezhranic.cz/",
+    "helpUrl": "https://www.postabezhranic.cz/",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.postabezhranic.cz"
+        ],
+        "path": "^/detail-(\\d{3,5}-[A-Za-z0-9]{3,15})/?$"
+      },
+      {
+        "domains": [
+          "postabezhranic.cz"
+        ],
+        "pathPattern": "^/sledovani\\.php$",
+        "params": [
+          "sledovani"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "posta-e-kosoves": {
     "displayName": "Posta e Kosovës",
     "color": "#ffde00",
@@ -61773,6 +61895,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "runbail": {
+    "displayName": "Runbai International Logistics",
+    "color": "#1d2088",
+    "aliases": [
+      "润百国际物流",
+      "Runbai",
+      "润百",
+      "润百特货"
+    ],
+    "countries": [
+      "CN",
+      "BR"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "runbail",
+      "localClocks": true
+    },
+    "canaryUrl": "https://t.17track.net/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "runforint": {
     "displayName": "Runforint Logistics",
@@ -80687,6 +80833,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "zhongbang": {
+    "displayName": "Zhongbang Logistics",
+    "color": "#ff613e",
+    "aliases": [
+      "众邦物流",
+      "昆山众邦物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhongbang",
+      "localClocks": true
+    },
+    "canaryUrl": "https://wx.lqfast.com/wx/waybillquery/",
+    "trackingUrlTemplate": "https://wx.lqfast.com/Pub/UnitListDetail?companyid=jgxQlnsGL3NtPq0gLRsLWA%3D%3D&unit={trackingNumber}",
+    "trackingSearchUrl": "https://wx.lqfast.com/wx/waybillquery/#/?companyid=jgxQlnsGL3NtPq0gLRsLWA%3D%3D",
+    "linkRules": [
+      {
+        "domains": [
+          "wx.lqfast.com"
+        ],
+        "pathPattern": "^/Pub/UnitListDetail$",
+        "query": "^(?=(?:.*&)?companyid=jgxQlnsGL3NtPq0gLRsLWA==(?:&|$))(?:.*&)?unit=([^&]+)(?=&|$)"
+      },
+      {
+        "domains": [
+          "wx.lqfast.com"
+        ],
+        "pathPattern": "^/wx/waybillquery/?$",
+        "fragment": "^/(?:waybillquery/orderDetail)?\\?(?=(?:.*&)?companyid=jgxQlnsGL3NtPq0gLRsLWA==(?:&|$))(?:.*&)?(?:unit|seek)=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "zhongzhou-logistics": {
     "displayName": "Zhongzhou Logistics",
     "color": "#0074d9",
@@ -81412,6 +81596,7 @@ export const CARRIER_IDS = [
   "afimex",
   "agt-kurye",
   "ahamove",
+  "ahgbwl",
   "ahl-courier",
   "aics",
   "aiolos-courier",
@@ -82405,6 +82590,7 @@ export const CARRIER_IDS = [
   "jgex",
   "jhgj",
   "jiachen-express",
+  "jiachi56",
   "jiajisong",
   "jiayang",
   "jiaying-express",
@@ -82879,6 +83065,7 @@ export const CARRIER_IDS = [
   "post-luxembourg",
   "post-modern",
   "post-one",
+  "posta-bez-hranic",
   "posta-e-kosoves",
   "posta-express",
   "posta-faroe",
@@ -83010,6 +83197,7 @@ export const CARRIER_IDS = [
   "rrs-logistics",
   "rtt",
   "ruiqi",
+  "runbail",
   "runforint",
   "runner-express",
   "russian-post",
@@ -83582,6 +83770,7 @@ export const CARRIER_IDS = [
   "zes-express",
   "zgtux",
   "zheldor",
+  "zhongbang",
   "zhongzhou-logistics",
   "ziegler",
   "zim",
@@ -83766,6 +83955,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "afimex": [],
   "agt-kurye": [],
   "ahamove": [],
+  "ahgbwl": [],
   "ahl-courier": [],
   "aics": [],
   "aiolos-courier": [],
@@ -84759,6 +84949,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jgex": [],
   "jhgj": ["jhgj-1"],
   "jiachen-express": [],
+  "jiachi56": [],
   "jiajisong": [],
   "jiayang": ["jiayang-1"],
   "jiaying-express": [],
@@ -85233,6 +85424,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "post-luxembourg": ["post-luxembourg-s10"],
   "post-modern": [],
   "post-one": ["post-one-1"],
+  "posta-bez-hranic": [],
   "posta-e-kosoves": [],
   "posta-express": [],
   "posta-faroe": [],
@@ -85364,6 +85556,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "rrs-logistics": [],
   "rtt": [],
   "ruiqi": ["ruiqi-1"],
+  "runbail": [],
   "runforint": [],
   "runner-express": [],
   "russian-post": ["russian-post-1","russian-post-own","russian-post-s10"],
@@ -85936,6 +86129,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zes-express": ["zes-express-1"],
   "zgtux": [],
   "zheldor": [],
+  "zhongbang": [],
   "zhongzhou-logistics": [],
   "ziegler": [],
   "zim": [],
