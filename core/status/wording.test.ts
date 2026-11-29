@@ -1295,8 +1295,13 @@ describe('classifyWording', () => {
       // A hub identifying a parcel as bulky, at the second it receives it.
       ['INFORMATION. PARCEL IDENTIFIED AS BULKY GOOD (ESI)', 'in_transit'], ['Information. Parcel identified as bulky good', 'in_transit'],
       ['Tracking number changed, Carrier note: Package relabeled', 'in_transit'],
-      // A US line's origin processing, with its place or without; DPD UK's drop-off and screening; a German depot.
+      // A US line's origin and destination processing, with its place or without; DPD UK's drop-off and screening; a
+      // German depot.
       ['Origin Processing', 'in_transit'], ['Origin Processing, EXAMPLE CITY, CA, US', 'in_transit'],
+      ['Destination Processing', 'in_transit'], ['Destination Processing, EXAMPLE CITY, OR, US', 'in_transit'],
+      // A line's hub sending the parcel on to its last mile, the last mile's number in brackets, the row repeated.
+      ['Package left operation hub', 'in_transit'],
+      ['Package left operation hub (Lastmile tracking number EXAMPLE1 )(Package left operation hub (Lastmile tracking number EXAMPLE1 ))', 'in_transit'],
       ['Your parcel has been dropped off at a DPD Pickup Shop', 'accepted'],
       ['We have x-rayed your parcel as part of our normal security procedures', 'in_transit'], ['Paket im Paketzustellzentrum', 'in_transit'],
       ['The goods leave the operation center', 'in_transit'], ['Goods leaving the operation center', 'in_transit'],

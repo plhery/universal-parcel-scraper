@@ -854,8 +854,12 @@ export function trackingLanguageStage(description: string): Stage | undefined {
     || /^during the panel removal process$|^about to be sent to the (?:\[[^[\]]{1,60}\] )?warehouse$/.test(text)
     || /^move to the next lower level branch office$/.test(text)) return 'in_transit';
   if (/^inspection documents are being submitted$/.test(text)) return 'customs';
-  // A US line's processing at its origin facility, with the place after it, as ParcelsApp relays it with no carrier.
-  if (/^origin processing(?:, [^,]{1,60}){0,3}$/.test(text)) return 'in_transit';
+  // A US line's processing at its origin facility, then at the destination's, with the place after it, as ParcelsApp
+  // relays it with no carrier.
+  if (/^(?:origin|destination) processing(?:, [^,]{1,60}){0,3}$/.test(text)) return 'in_transit';
+  // A line's hub sending the parcel on to its last mile, as ParcelsApp relays it with no carrier: the last mile's
+  // number follows in brackets, and the whole row is sometimes repeated in brackets after it.
+  if (/^(?:the )?(?:package|parcel|shipment) (?:has )?left (?:the )?operations? hub\b/.test(text)) return 'in_transit';
   // DPD UK's whole sentences, as ParcelsApp relays them: the sender's drop-off at a Pickup shop, which a recipient's
   // chosen shop ("your chosen pickup shop") is not, and its security screening on the way, as DPD UK's map reads them.
   if (/^your parcel has been dropped off at a dpd pickup shop$/.test(text)) return 'accepted';
