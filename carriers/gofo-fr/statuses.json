@@ -25,6 +25,15 @@
       "note": "The round could not reach the recipient or the delivery point; the next round delivered the parcel."
     },
     {
+      "code": "206",
+      "wording": "Livraison échouée, motif : Report de livraison à la date demandée par le destinataire",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-19",
+      "note": "The round did not deliver and the recipient asked for another day; GOFO's English copy of the same scan reads it as a failed delivery."
+    },
+    {
       "code": "208",
       "wording": "Le chauffeur est en route pour la livraison",
       "language": "fr",
