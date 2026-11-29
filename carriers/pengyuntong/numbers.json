@@ -1,0 +1,27 @@
+{
+  "carrier": "pengyuntong",
+  "records": [
+    {
+      "number": "2226088",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cdn.kuaidi100.com/js/share/company.js",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "seur"
+        ]
+      },
+      "note": "Kuaidi100's carrier list, and its page for 鹏运通物流, give it as the test number. The firm's waybill query answers it as freight from its Xili branch in Shenzhen to Ningbo, signed for."
+    }
+  ]
+}

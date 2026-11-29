@@ -1,0 +1,57 @@
+{
+  "id": "pengyuntong",
+  "displayName": "Pengyuntong Freight",
+  "aliases": [
+    "鹏运通物流",
+    "鹏运通",
+    "深圳市鹏运通货运有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1e5fa8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "pengyuntong",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination",
+      "weight",
+      "milestones"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "destination",
+      "weight",
+      "milestones"
+    ],
+    "unavailable": [
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

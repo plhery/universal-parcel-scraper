@@ -7854,5 +7854,11 @@
     "pattern": "^(?:\\d{9}|\\d{12})$",
     "kind": "by_design",
     "reason": "Nine and twelve bare digits are Guiyang Jiaji Transport's waybills on Kuaidi100's page and test number, digit runs many carriers' numbers share, so nothing in them points to the firm. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "pengyuntong",
+    "pattern": "^\\d{7}$",
+    "kind": "by_design",
+    "reason": "Seven bare digits are Pengyuntong Freight's waybill on Kuaidi100's test number, a digit run many carriers' numbers share, so nothing in it points to the firm. The adapter answers explicit selection."
   }
 ]

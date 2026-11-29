@@ -1,0 +1,68 @@
+{
+  "carrier": "pengyuntong",
+  "entries": [
+    {
+      "wording": "已开单入库",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The waybill opened and the freight taken into the branch the row starts with, its city and branch."
+    },
+    {
+      "wording": "装车配载",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Loaded onto a line truck."
+    },
+    {
+      "wording": "从…配载中心发车",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The truck left the loading centre of the city the row names."
+    },
+    {
+      "wording": "运输途中",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "On the road."
+    },
+    {
+      "wording": "到目的仓",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Arrived at the destination warehouse."
+    },
+    {
+      "wording": "预约车牌送货",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "A delivery truck booked with the consignee."
+    },
+    {
+      "wording": "客户…号收货",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The consignee takes delivery on the day of the month the row names; the delivery itself follows."
+    },
+    {
+      "wording": "货物正在派送中",
+      "stage": "out_for_delivery",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Out for delivery."
+    },
+    {
+      "wording": "货物已签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Signed for."
+    }
+  ]
+}

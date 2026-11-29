@@ -1,0 +1,284 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><meta http-equiv="Content-Type" content="text/html; charset=gb2312" /><title>
+	,客户自助登录平台
+</title><link href="css/admin.css" rel="stylesheet" type="text/css" />
+    <style type="text/css">
+        .ShowNote
+        {
+            cursor: hand;
+        }
+    </style>
+
+    <script type="text/javascript" language="javascript">
+function showhand()
+        {
+            document.getElementById("IMG1").style.cursor="hand";
+        }
+window.onload=function()
+{
+    fodx(document.getElementById("aa"));
+}
+	  function fodx(obj)
+		  {
+		   	//var p = document.getElementById("Fod_list").getElementsByTagName("div");
+			var pxN = document.getElementById("Fod_listx");
+			var px = obj.parentNode.parentNode.parentNode.parentNode.parentNode;
+			var px1 = obj.parentNode.getElementsByTagName("div");
+			var tx = px.getElementsByTagName("tr")[1].getElementsByTagName("ul");
+			var n = px1.length;
+			for(i=0;i<n;i++)
+			{
+				if(px1[i] == obj)
+				{
+					pxN.className = "sx" + i;
+					px1[i].className = "sx";
+					tx[i].className = "dis";
+				}
+				else
+				{
+					px1[i].className = "x";
+					tx[i].className = "undis";				
+				}
+			}
+	  }
+        function showindex()
+        {
+            var idserver=document.getElementById('idserver').value;
+            window.open("index.aspx?id="+idserver,"_parent");
+        }
+
+function IMG1_onclick()
+{
+
+    values=document.getElementById('txtarr_content').value;
+    if(values=="")
+    {
+        alert('请输入查询信息！');
+        return;
+    }
+    document.getElementById('wait').innerHTML="<table  width='580' border='2' align='center' cellpadding='0' cellspacing='0' bordercolor='#5bb2e4'><tr><td bgcolor='#F7FCFF' class='bigpurple'><img src='images/ico_search.gif' width='62' height='55' align='absmiddle' />&nbsp;&nbsp;&nbsp;正在为您查询，请稍后... ...&nbsp;&nbsp;&nbsp;&nbsp;<img src='images/loading.gif' align='middle'/></td></tr></table>";
+   setTimeout(clear,3000);
+}
+var values;
+function clear()
+{
+      var id= document.getElementById("idserver").value;
+      var txtarr_content= document.getElementById("txtarr_content").value;
+
+//    window.open("search_result.aspx?id="+values + '&values='+ id);
+    //document.location.reload();
+    location.href="search_result.aspx?id="+id + "&values="+ txtarr_content;
+}
+    </script>
+
+</head>
+<body>
+    <form name="form1" method="post" action="search_result.aspx?id=342&amp;values=2226088" id="form1">
+<div>
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="/wEPDwULLTEyNTkwNTMyMDYPZBYEAgEPZBYCAgEPZBYCZg8WAh4EVGV4dAUZLOWuouaIt+iHquWKqeeZu+W9leW5s+WPsGQCAw9kFg4CAQ8PFggeCEltYWdlVXJsBRNpbWFnZXMveGpkLWxvZ28uSlBHHgVXaWR0aBsAAAAAAGCCQAEAAAAeBkhlaWdodBsAAAAAAMBQQAEAAAAeBF8hU0ICgANkZAIEDw8WAh8AZWRkAgwPDxYCHwBlZGQCDg8WAh4JaW5uZXJodG1sBQcyMjI2MDg4ZAIQDw8WAh8ABQEwZGQCHg8PFgIeB1Zpc2libGVoZBYCAgEPDxYCHwAFBzIyMjYwODhkZAIiDxYEHgVzdHlsZQUOZGlzcGxheTpibG9jazseA3NyYwVMa2YtRXF1ZXJ5L1RyYWNrZGV0YWlsLmFzcHg/cGd1aWQ9MjlkNTI2NzMtMzZiMC00ZTgzLThlMDEtYzZjYzFhOTgxODEwJmlkPTM0MmQYAQUeX19Db250cm9sc1JlcXVpcmVQb3N0QmFja0tleV9fFgEFDGltZ19jbGllbnRMbwwZhx4KbrO6QTgMUNI7nCe7uuPr" />
+</div>
+
+<div>
+
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="/wEWDALmnM7YBAKB74S+DwKbzqrYDQK6m6qxCQKfr89iAuf758MDApWl2oYLAqT4zukJAtWT3M0CArSclcEIAp7L2LYGAvaUi6IOr154gzL42HFPNg6Wr77QKv7D2wM=" />
+</div>
+    <div>
+        <p align="center">
+            <img id="clinetimg" src="images/xjd-logo.JPG" style="height:67px;width:588px;border-width:0px;" /><input name="idserver" type="hidden" id="idserver" value="342" /></p>
+        <table width="590" border="0" align="center" cellpadding="0" cellspacing="0" id="fodsx">
+            <tr>
+                <td height="61" class="sx0" id="Fod_listx" style="width: 365px">
+                    <p>
+                    </p>
+                    <div class="sx" onclick="showindex()">
+                        客户登录</div>
+                    <div class="x" id="aa" onclick="fodx(this)">
+                        单号查询</div>
+                    <div class="x" id="adminIn" onclick="showindex()">
+                        客户留言</div>
+                </td>
+                <td width="224" align="right" background="images/top_menu_right.gif" style="padding-top: 8px;">
+                    <a href="#" onclick="window.opener='anyone';window.close();">
+                        <img src="images/ico_close.gif" width="19" height="17" border="0" /></a>&nbsp;&nbsp;&nbsp;&nbsp;
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" valign="top" style="height: 251px">
+                    <ul class="dis">
+                        <li>
+                            <table width="100%" border="0" align="center" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td height="252" valign="top" background="images/top_bg_B.gif">
+                                        <table width="86%" border="0" align="center" cellpadding="0" cellspacing="0">
+                                            <tr>
+                                                <td height="50" colspan="3">
+                                                    <img src="images/ico_images.gif" width="14" height="13" />&nbsp;&nbsp;欢迎光临<span class="bigred"><span id="Label2"></span></span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td width="3%" height="50">
+                                                    &nbsp;
+                                                </td>
+                                                <td width="16%" class="blue_13B">
+                                                    <img src="images/ico_ren.gif" width="14" height="16" />&nbsp;&nbsp;用户名：
+                                                </td>
+                                                <td width="81%">
+                                                    <input name="txt_name" type="text" id="txt_name" class="inputBG" />
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td height="30">
+                                                    &nbsp;
+                                                </td>
+                                                <td class="blue_13B">
+                                                    <img src="images/ico_shuo.gif" width="16" height="14" />&nbsp;&nbsp;密 码：
+                                                </td>
+                                                <td>
+                                                    <input name="txt_pwd" type="password" id="txt_pwd" class="inputBG" />
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td height="50">
+                                                    &nbsp;
+                                                </td>
+                                                <td>
+                                                    <input type="image" name="img_clientLo" id="img_clientLo" src="images/botton_denglv.gif" onclick="setCookie();" style="border-width:0px;" />
+                                                </td>
+                                                <td>
+                                                    <img id="cz" src="images/botton_congzi.gif" onclick="clear();" />
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </li>
+                    </ul>
+                    <ul class="undis">
+                        <li>
+                            <table width="100%" border="0" align="center" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td height="252" valign="top" background="images/top_bg_S.gif">
+                                        <table width="85%" border="0" align="center" cellpadding="0" cellspacing="0">
+                                            <tr>
+                                                <td width="100%" height="45" class="deepred">
+                                                    <img src="images/ico_tanhao.gif" width="16" height="16" align="absbottom" />&nbsp;&nbsp;客户查询电话：<span id="tel"></span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td height="103" align="left" valign="top">
+                                                    <textarea name="txtarr_content" id="txtarr_content" rows="5" style="border: 0; overflow: hidden; width: 500px; font-family: Arial, Helvetica, sans-serif;
+                                                        font-size: 16px; font-weight: bold;">2226088</textarea>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <table width="90%" border="0" align="center" cellpadding="0" cellspacing="0">
+                                            <tr>
+                                                <td width="22%" rowspan="2" valign="bottom">
+                                                    <img id="IMG1" src="images/botton_search.gif" onmouseover="showhand()" onclick="IMG1_onclick()" />
+                                                </td>
+                                                <td width="78%" height="35" valign="bottom" class="gray_12 paddingB">
+                                                    &nbsp;
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="gray_12">
+                                                    <img src="images/ico_jiantou.gif" width="14" height="11" />&nbsp;&nbsp;例如，您可以输入：<span id="lblbillno">0</span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </li>
+                    </ul>
+                    <ul class="undis">
+                        <li>
+                            <table width="100%" border="0" align="center" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td height="252" valign="top" background="images/top_bg_S.gif">
+                                        <table border="0" align="center" cellpadding="0" cellspacing="0" style="width: 93%;
+                                            height: 210px;">
+                                            <tr height="2px">
+                                                <td>
+                                                    <img src="images/ico_ren.gif" width="14" height="16" />您的姓名：
+                                                </td>
+                                                <td>
+                                                    <input name="contantname" type="text" id="contantname" style="width:130px;" />
+                                                </td>
+                                                <td>
+                                                    <img src="images/ico_ren.gif" width="14" height="16" />联系电话：
+                                                </td>
+                                                <td>
+                                                    <input name="contanttel" type="text" id="contanttel" />
+                                                </td>
+                                            </tr>
+                                            <tr visible="false">
+                                                <td class="style24">
+                                                    <img src="images/ico_ren.gif" width="14" height="16" />E-mail ：
+                                                </td>
+                                                <td colspan="3">
+                                                    <input name="contantEmail" type="text" id="contantEmail" style="width:131px;" />
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <img src="images/ico_ren.gif" width="14" height="16" />留言内容：
+                                                </td>
+                                                <td colspan="3">
+                                                    <textarea name="contantInfo" rows="2" cols="20" id="contantInfo" style="height:61px;width:363px;margin-top: 0px"></textarea>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="4">
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                    <input type="submit" name="btn_contant" value="留言" id="btn_contant" style="background-color:#66CCFF;height:27px;width:46px;" />
+                                                    &nbsp;
+                                                    <input type="submit" name="btn_canceltant" value="清空" id="btn_canceltant" style="background-color:#66CCFF;height:27px;width:46px;" />
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </li>
+                    </ul>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="height: 1px" valign="bottom">
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" valign="top" align="center">
+                    <div id="wait">
+                    </div>
+                    
+                    &nbsp;
+                </td>
+            </tr>
+        </table>
+        <table id="hidde2" align="center" border="2" bordercolor="#5bb2e4" cellpadding="0"
+            cellspacing="0" width="60%">
+            <tbody>
+                <tr>
+                    <td valign="top" align="center">
+                      
+                        <span id="lblMessage"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <iframe id="IFream_i" style="display:block;" name="IFream_i" width="850px" height="800px" src="kf-Equery/Trackdetail.aspx?pguid=29d52673-36b0-4e83-8e01-c6cc1a981810&amp;id=342">
+                        </iframe>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    </form>
+</body>
+</html>
