@@ -1,0 +1,61 @@
+{
+  "carrier": "gyjjwl",
+  "entries": [
+    {
+      "wording": "已收入，等待装车",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Taken into the branch the row starts with, waiting to be loaded."
+    },
+    {
+      "wording": "已发出，准备发往下一站",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Sent out from the branch for the next stop."
+    },
+    {
+      "wording": "车辆到达…分拨中心，准备发往…分拨中心",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The truck arrived at a sorting centre, to go on to the next one the row names."
+    },
+    {
+      "wording": "车辆已发车，下一站：…",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The truck left for the next stop the row names."
+    },
+    {
+      "wording": "车辆到达…分拨中心，预计派送时间：…",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Arrived at the destination's sorting centre, with the day delivery is planned for, which stays in the wording."
+    },
+    {
+      "wording": "货物已装车派送，预计签收时间：…",
+      "stage": "out_for_delivery",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Loaded for delivery, with the day it should be signed for."
+    },
+    {
+      "wording": "货物已完好签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Signed for in good condition."
+    },
+    {
+      "wording": "已签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Signed for at delivery; the page names the signer after it, which the reader drops."
+    }
+  ]
+}

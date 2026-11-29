@@ -1,0 +1,63 @@
+{
+  "carrier": "gyjjwl",
+  "records": [
+    {
+      "number": "300563181531",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cdn.kuaidi100.com/js/share/company.js",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "poste-italiane",
+          "brt",
+          "japan-post",
+          "sf-express",
+          "sto",
+          "zto",
+          "yamato",
+          "j-and-t",
+          "lbc-express",
+          "paquetexpress",
+          "sagawa",
+          "sending"
+        ]
+      },
+      "note": "Kuaidi100's carrier list gives it as the test number for 贵阳佳吉. The firm's Keppon tracking page answers it as a waybill opened at its Guiyang branch and handed on to a partner."
+    },
+    {
+      "number": "240000337",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/gyjjwl.shtml",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-ie"
+        ]
+      },
+      "note": "Kuaidi100's page for 贵阳佳吉 gives it as the example number. The firm's Keppon tracking page answers it as a waybill from Guiyang to Shijiazhuang, signed for."
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "gyjjwl",
+  "displayName": "Guiyang Jiaji Transport",
+  "aliases": [
+    "贵阳佳吉",
+    "贵阳佳吉运输有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#d7000f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "gyjjwl",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "milestones",
+      "recipient_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "origin",
+      "milestones",
+      "recipient_name"
+    ],
+    "unavailable": [
+      "destination",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

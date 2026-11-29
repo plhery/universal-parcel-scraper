@@ -7848,5 +7848,11 @@
     "pattern": "^SYS\\d{9}$",
     "kind": "collision",
     "reason": "SYS and nine digits is the number Suyou's home page shows in its tracking box and ZTCCE's waybill shape on the same forwarding platform, and three letters and nine digits is a shape Purolator's and TNT Australia's rules take, so detection does not name Suyou. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "gyjjwl",
+    "pattern": "^(?:\\d{9}|\\d{12})$",
+    "kind": "by_design",
+    "reason": "Nine and twelve bare digits are Guiyang Jiaji Transport's waybills on Kuaidi100's page and test number, digit runs many carriers' numbers share, so nothing in them points to the firm. The adapter answers explicit selection."
   }
 ]
