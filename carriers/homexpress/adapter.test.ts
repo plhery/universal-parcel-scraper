@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { Agent } from 'undici';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -49,7 +50,7 @@ describe('HOMEXPRESS HTTP adapter', () => {
     expect(homexpressTraceUrl('A&B')).toBe(`${HOMEXPRESS_TRACE}?orderNo=A%26B`);
   });
 
-  it('reads the tracker over the global fetch trusting the intermediate it leaves out, and a host’s own fetcher as given', async () => {
+  it('reads the tracker over the global fetch trusting the intermediate it leaves out, and through a host’s own fetcher with a dispatcher that trusts it', async () => {
     trusting.mockImplementation(async () => reply(trace('trace-delivered')));
     await expect(new HomexpressTracker().fetch(DELIVERED)).resolves.toMatchObject({ status: 'delivered' });
     await expect(createTracker({ providers: [], env: {} }).track({ number: DELIVERED, carrier: 'homexpress' }))
@@ -60,6 +61,7 @@ describe('HOMEXPRESS HTTP adapter', () => {
     await expect(createTracker({ fetcher: own, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'homexpress' }))
       .resolves.toMatchObject({ source: 'homexpress' });
     expect(own).toHaveBeenCalledTimes(1);
+    expect(own.mock.calls.map(([, init]) => (init as { dispatcher?: unknown } | undefined)?.dispatcher)).toEqual([expect.any(Agent)]);
     expect(trusting).toHaveBeenCalledTimes(2);
   });
 

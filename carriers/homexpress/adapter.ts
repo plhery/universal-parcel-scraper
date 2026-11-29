@@ -3,8 +3,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { fetchTrusting } from '../../core/transport/https.js';
-import { transportOf } from '../../core/transport/transportOf.js';
+import { trustingIntermediates } from '../../core/transport/intermediates.js';
 import { getJson, orderRouteUrl } from '../ewe/trace.js';
 import { SECTIGO_DV_R36 } from './certificate.js';
 import { normalizeHomexpressNumber, parseHomexpressTrace, PROVIDER } from './parser.js';
@@ -13,15 +12,14 @@ import { normalizeHomexpressNumber, parseHomexpressTrace, PROVIDER } from './par
 export const HOMEXPRESS_TRACE = 'https://www.homexpress.com.au/api/trace/orderRoute';
 export const homexpressTraceUrl = (number: string) => orderRouteUrl(HOMEXPRESS_TRACE, number);
 // The tracker sends its certificate without the intermediate, which Node does not fetch itself.
-let trusting: typeof fetch | undefined;
-const trustingFetch = () => trusting ??= fetchTrusting([SECTIGO_DV_R36]);
+const trusting = trustingIntermediates([SECTIGO_DV_R36]);
 
 export class HomexpressTracker {
   readonly #fetcher: typeof fetch;
 
-  /** Over the global fetch, the tracker trusts the intermediate its certificate needs; a host's own fetcher is used as given. */
+  /** The tracker is read trusting the intermediate its certificate needs, over the global fetch or a host's own fetcher. */
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {
-    this.#fetcher = transportOf(options.fetcher) === undefined ? trustingFetch() : options.fetcher!;
+    this.#fetcher = trusting(options.fetcher);
   }
 
   private async read(number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {

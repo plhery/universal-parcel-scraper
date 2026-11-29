@@ -3,13 +3,11 @@ import { TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { fetchTrusting } from '../../core/transport/https.js';
-import { transportOf } from '../../core/transport/transportOf.js';
+import { trustingIntermediates } from '../../core/transport/intermediates.js';
 import { DIGICERT_GLOBAL_G2_CA1 } from './certificate.js';
 import { normalizeNumber, parseTracking, PROVIDER } from './parser.js';
 
-let trusting: typeof fetch | undefined;
-const trustingFetch = () => trusting ??= fetchTrusting([DIGICERT_GLOBAL_G2_CA1]);
+const trusting = trustingIntermediates([DIGICERT_GLOBAL_G2_CA1]);
 
 export const adapter: AdapterFactory = environment => ({
   id: 'diakinisis',
@@ -22,7 +20,7 @@ export const adapter: AdapterFactory = environment => ({
       carrier: 'diakinisis', signal: context.signal, budgetMs: context.budgetMs ?? 15_000,
       recorder: environment.recorder ?? NOOP_RECORDER,
     }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
-      const fetcher = transportOf(environment.fetcher) === undefined ? trustingFetch() : environment.fetcher;
+      const fetcher = trusting(environment.fetcher);
       const { bytes } = await fetchBounded('https://pod.diakinisis.gr/server_handler_ext.php', {
         method: 'POST', signal,
         headers: {

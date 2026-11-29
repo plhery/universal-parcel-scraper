@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { Agent } from 'undici';
 import { describe, expect, it, vi } from 'vitest';
 import { STATUS_MAPS, statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -58,7 +59,7 @@ describe('Fliway adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'fliway', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the lookup over the global fetch trusting the root its chain leaves out, and a host’s own fetcher as given', async () => {
+  it('reads the lookup over the global fetch trusting the root its chain leaves out, and through a host’s own fetcher with a dispatcher that trusts it', async () => {
     trusting.mockImplementation(async () => json(text(`${NUMBER}.json`)));
     await expect(new FliwayTracker().fetch(NUMBER)).resolves.toMatchObject({ current_stage: 'delivered' });
     await expect(createTracker({ providers: [], env: {} }).track({ number: NUMBER, carrier: 'fliway' })).resolves.toMatchObject({ source: 'fliway' });
@@ -67,6 +68,7 @@ describe('Fliway adapter', () => {
     const own = vi.fn<typeof fetch>().mockImplementation(async () => json(text(`${NUMBER}.json`)));
     await expect(createTracker({ fetcher: own, providers: [], env: {} }).track({ number: NUMBER, carrier: 'fliway' })).resolves.toMatchObject({ source: 'fliway' });
     expect(own).toHaveBeenCalledOnce();
+    expect(own.mock.calls.map(([, init]) => (init as { dispatcher?: unknown } | undefined)?.dispatcher)).toEqual([expect.any(Agent)]);
     expect(trusting).toHaveBeenCalledTimes(2);
   });
 

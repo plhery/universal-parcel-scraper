@@ -25,9 +25,9 @@ carrier.
   with the shipment's bill of lading and never shows the barcode, so the page must hold
   exactly one shipment, whose bill of lading becomes `canonical_tracking_number`.
 - The site sends its certificate without the intermediate, Sectigo Public Server
-  Authentication CA DV R36, which Node does not fetch. Over the global fetch the adapter trusts
-  that intermediate, which HOMEXPRESS's [certificate.ts](../homexpress/certificate.ts) holds; a
-  host's own fetcher is used as given and has to trust the chain itself.
+  Authentication CA DV R36, which Node does not fetch. The adapter trusts that intermediate,
+  which HOMEXPRESS's [certificate.ts](../homexpress/certificate.ts) holds, over the global fetch
+  and through a host's own fetcher.
 - Recognition makes the same request.
 
 ## Notes

@@ -19,9 +19,9 @@ delivery system on HOMEXPRESS's own host. Tracked through the lookup its trackin
 - A 429 is a rate limit, a 403 or a bot check a challenge, and a redirect or a 404 a moved route.
 - Every scan must name the whole number asked.
 - The server sends its certificate without the intermediate, Sectigo Public Server
-  Authentication CA DV R36, which Node does not fetch. Over the global fetch the adapter trusts
-  that intermediate, which [certificate.ts](certificate.ts) holds; a host's own fetcher is used
-  as given and has to trust the chain itself.
+  Authentication CA DV R36, which Node does not fetch. The adapter trusts that intermediate,
+  which [certificate.ts](certificate.ts) holds, over the global fetch and through a host's own
+  fetcher.
 - No recognition: no rule claims HOMEXPRESS's numbers.
 
 ## Notes

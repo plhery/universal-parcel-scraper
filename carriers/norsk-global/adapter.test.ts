@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { Agent } from 'undici';
 import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
@@ -261,7 +262,7 @@ describe('Norsk Global HTTP adapter', () => {
     expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'GET', redirect: 'manual', headers: { RSC: '1', Accept: 'text/x-component' } });
   });
 
-  it('reads the page over the global fetch trusting the intermediate it leaves out, and a host’s own fetcher as given', async () => {
+  it('reads the page over the global fetch trusting the intermediate it leaves out, and through a host’s own fetcher with a dispatcher that trusts it', async () => {
     const global = vi.fn<typeof fetch>().mockResolvedValueOnce(refused()).mockResolvedValueOnce(reply(fixture('delivered')));
     trusting.mockImplementation(async () => page(FRESH));
     vi.stubGlobal('fetch', global);
@@ -278,6 +279,8 @@ describe('Norsk Global HTTP adapter', () => {
     await expect(createTracker({ fetcher: own, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'norsk-global' }))
       .resolves.toMatchObject({ source: 'norsk-global' });
     expect(own).toHaveBeenCalledTimes(3);
+    // Only the page leaves out its intermediate; the lookup API is asked as given.
+    expect(own.mock.calls.map(([, init]) => (init as { dispatcher?: unknown } | undefined)?.dispatcher)).toEqual([undefined, expect.any(Agent), undefined]);
     expect(trusting).toHaveBeenCalledTimes(1);
   });
 

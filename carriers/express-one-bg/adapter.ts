@@ -4,9 +4,8 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { fetchTrusting } from '../../core/transport/https.js';
+import { trustingIntermediates } from '../../core/transport/intermediates.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { transportOf } from '../../core/transport/transportOf.js';
 import { SECTIGO_DV_R36 } from '../homexpress/certificate.js';
 import {
   CARRIER, EXPRESS_ONE_BG_MAX_BYTES, normalizeExpressOneBgNumber, parseExpressOneBg, PROVIDER, readExpressOneBgToken,
@@ -22,8 +21,7 @@ const REFUSED = 422;
 // The session cookie the form token belongs to.
 const SESSION_COOKIE = /^PHPSESSID=[A-Za-z0-9,-]{16,128}(?=;|$)/;
 // The site sends its certificate without the intermediate, which Node does not fetch itself.
-let trusting: typeof fetch | undefined;
-const trustingFetch = () => trusting ??= fetchTrusting([SECTIGO_DV_R36]);
+const trusting = trustingIntermediates([SECTIGO_DV_R36]);
 
 /**
  * The same failure without the request and response details fetchBounded
@@ -38,9 +36,9 @@ function withoutSession(error: unknown): unknown {
 export class ExpressOneBgTracker {
   readonly #fetcher: typeof fetch;
 
-  /** Over the global fetch, the site is read trusting the intermediate its certificate needs; a host's own fetcher is used as given. */
+  /** The site is read trusting the intermediate its certificate needs, over the global fetch or a host's own fetcher. */
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {
-    this.#fetcher = transportOf(options.fetcher) === undefined ? trustingFetch() : options.fetcher!;
+    this.#fetcher = trusting(options.fetcher);
   }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {

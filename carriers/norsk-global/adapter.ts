@@ -3,9 +3,8 @@ import { ChallengeError, SchemaError, TransportError } from '../../core/errors/i
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { fetchTrusting } from '../../core/transport/https.js';
+import { trustingIntermediates } from '../../core/transport/intermediates.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { transportOf } from '../../core/transport/transportOf.js';
 import { GO_DADDY_SECURE_CA_G2 } from './certificate.js';
 import { NORSK_GLOBAL_MAX_BYTES, normalizeNorskGlobalNumber, parseNorskGlobal, PROVIDER } from './parser.js';
 
@@ -20,8 +19,7 @@ const PAGE_MAX_BYTES = 1024 * 1024;
 // The `norsk` site's settings in the page's server components, up to its first client token.
 const SITE_TOKEN = /"_id":"clients\/norsk"[^{}]{0,2000}?"clientToken1":"([A-Za-z0-9]{8,64})"/;
 // The page's server sends its certificate without the intermediate, which Node does not fetch itself.
-let trusting: typeof fetch | undefined;
-const trustingFetch = () => trusting ??= fetchTrusting([GO_DADDY_SECURE_CA_G2]);
+const trusting = trustingIntermediates([GO_DADDY_SECURE_CA_G2]);
 // Bot checks a CDN or firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|challenge-platform|<title>\s*(?:Just a moment|Attention Required)/i;
 
@@ -38,10 +36,10 @@ export class NorskGlobalTracker {
   #token: string;
   readonly #pageFetcher: typeof fetch;
 
-  /** Over the global fetch, the page is read trusting the intermediate it leaves out; a host's own fetcher is used as given. */
+  /** The page is read trusting the intermediate it leaves out, over the global fetch or a host's own fetcher. */
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; token?: string } = {}) {
     this.#token = options.token ?? NORSK_GLOBAL_TOKEN;
-    this.#pageFetcher = transportOf(options.fetcher) === undefined ? trustingFetch() : options.fetcher!;
+    this.#pageFetcher = trusting(options.fetcher);
   }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {

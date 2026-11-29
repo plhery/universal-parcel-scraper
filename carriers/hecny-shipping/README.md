@@ -8,7 +8,7 @@ The adapter sets the page's `keyword` query field, then reads the tracking histo
 
 In-gate and out-gate scans occur during port transfers as well as at origin and destination, so they count as transit. Empty equipment pickup stays visible without changing the cargo stage. Multi-container house bills need a shipment-level interpretation of the separate histories.
 
-Hecny’s server currently sends its leaf certificate alone. The default transport supplies the issuer intermediate for this host and keeps Node’s normal root and hostname verification. The intermediate expires in September 2035.
+Hecny’s server currently sends its leaf certificate alone. The adapter supplies the issuer intermediate for this host, over the default transport and through a host’s own fetcher, and keeps Node’s normal root and hostname verification. The intermediate expires in September 2035.
 
 ## Testing
 

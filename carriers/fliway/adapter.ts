@@ -4,9 +4,8 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { fetchTrusting } from '../../core/transport/https.js';
+import { trustingIntermediates } from '../../core/transport/intermediates.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { transportOf } from '../../core/transport/transportOf.js';
 import { ISRG_ROOT_YR_X1 } from './certificate.js';
 import {
   FLIWAY_MAX_BYTES, fliwayMissing, fliwayPayload, normalizeFliwayNumber, parseFliwayConsignment, parseFliwayItem, PROVIDER,
@@ -20,8 +19,7 @@ const REDIRECTS = [301, 302, 303, 307, 308];
 const UNAVAILABLE = [404, 405, 410];
 const DEFAULT_BUDGET_MS = 20_000;
 // The site sends its certificate without the cross-signed root between its intermediate and one Node trusts.
-let trusting: typeof fetch | undefined;
-const trustingFetch = () => trusting ??= fetchTrusting([ISRG_ROOT_YR_X1]);
+const trusting = trustingIntermediates([ISRG_ROOT_YR_X1]);
 
 /** The bodies the tracker page's script posts: a consignment note number, or an item's number. */
 export const fliwayRequest = (number: string, lookup: 'connote' | 'item'): string => JSON.stringify(lookup === 'connote'
@@ -30,9 +28,9 @@ export const fliwayRequest = (number: string, lookup: 'connote' | 'item'): strin
 export class FliwayTracker {
   readonly #fetcher: typeof fetch;
 
-  /** Over the global fetch, the lookup is read trusting the certificate its chain leaves out; a host's own fetcher is used as given. */
+  /** The lookup is read trusting the certificate its chain leaves out, over the global fetch or a host's own fetcher. */
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {
-    this.#fetcher = transportOf(options.fetcher) === undefined ? trustingFetch() : options.fetcher!;
+    this.#fetcher = trusting(options.fetcher);
   }
 
   private async ask(number: string, lookup: 'connote' | 'item', signal: AbortSignal, timeoutMs: number): Promise<unknown> {

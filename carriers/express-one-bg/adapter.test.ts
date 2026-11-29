@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { Agent } from 'undici';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
@@ -62,7 +63,7 @@ describe('Express One Bulgaria HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the site over the global fetch trusting the intermediate it leaves out, and a host’s own fetcher as given', async () => {
+  it('reads the site over the global fetch trusting the intermediate it leaves out, and through a host’s own fetcher with a dispatcher that trusts it', async () => {
     const reply = async (url: RequestInfo | URL) => (String(url) === EXPRESS_ONE_BG_TRACKING ? page() : html(text('delivered.html')));
     trusting.mockImplementation(reply);
     await expect(new ExpressOneBgTracker().fetch(BILL)).resolves.toMatchObject({ status: 'delivered' });
@@ -74,6 +75,9 @@ describe('Express One Bulgaria HTTP adapter', () => {
     await expect(createTracker({ fetcher: own, providers: [], env: {} }).track({ number: BILL, carrier: 'express-one-bg' }))
       .resolves.toMatchObject({ source: 'express-one-bg' });
     expect(own).toHaveBeenCalledTimes(2);
+    const [first, second] = own.mock.calls.map(([, init]) => (init as { dispatcher?: unknown } | undefined)?.dispatcher);
+    expect(first).toBeInstanceOf(Agent);
+    expect(second).toBe(first);
     expect(trusting).toHaveBeenCalledTimes(4);
   });
 

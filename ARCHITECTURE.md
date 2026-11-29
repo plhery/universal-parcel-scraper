@@ -141,6 +141,12 @@ whole seconds, or an HTTP date unless the carrier only sends seconds, with a dig
 has one. An adapter whose wait has its own cap, floor or default keeps its own reading.
 An adapter reads AWS WAF's action on a reply with [awsWafAction](core/transport/awsWaf.ts) and
 decides itself which actions and statuses are its challenge.
+A server that sends its certificate without the intermediate is read through
+[trustingIntermediates](core/transport/intermediates.ts) with the intermediate the adapter
+keeps: over the global fetch through Node's HTTPS client, and through a host's own fetcher with
+a dispatcher on each request that trusts Node's roots and that intermediate. A fetcher that
+routes the host through a dispatcher of its own, such as a proxy, uses that one instead. The
+process's trusted certificates never change.
 A direct step that a check only a browser passes refuses, such as Correios's Turnstile page,
 can rest through [DirectRest](core/runner/directRest.ts): the carrier's lookups with a browser
 service then skip it for a few hours, and the next one after that asks it again. Only that

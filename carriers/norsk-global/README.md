@@ -17,8 +17,8 @@ Global, for delivery. Tracked through the lookup its tracker makes.
   once more and keeps the new token. A page without the token of the `norsk` site, or a token
   refused again, is a changed tracker.
 - The tracking page's server sends its certificate without its intermediate, Go Daddy Secure
-  Certificate Authority - G2. Over the global fetch the adapter reads the page trusting the
-  intermediate in [certificate.ts](certificate.ts); a host's own fetcher is used as given. The
+  Certificate Authority - G2. The adapter reads the page trusting the intermediate in
+  [certificate.ts](certificate.ts), over the global fetch and through a host's own fetcher. The
   lookup's server sends the whole chain.
 - The shipment's own `hawb` must be the reference asked.
 - Recognition makes the same request.

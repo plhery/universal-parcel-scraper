@@ -20,9 +20,9 @@ of one of the consignment's items.
 - RedShield's firewall in front of the lookup refuses some addresses with HTTP 403 and its block
   page, which the adapter reports as a challenge.
 - The server sends its certificate and the Let's Encrypt intermediate, but not the cross-signed
-  ISRG root between that intermediate and the root Node trusts. Over the global fetch the adapter
-  trusts that certificate, kept in [`certificate.ts`](certificate.ts); a host's own fetcher is
-  used as given.
+  ISRG root between that intermediate and the root Node trusts. The adapter trusts that
+  certificate, kept in [`certificate.ts`](certificate.ts), over the global fetch and through a
+  host's own fetcher.
 - Recognition is off, as no rule offers these numbers.
 
 ## Notes

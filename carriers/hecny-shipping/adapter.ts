@@ -1,16 +1,14 @@
 import type { AdapterFactory } from '../../core/adapter/index.js';
 import { ChallengeError, InvalidInputError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { fetchTrusting } from '../../core/transport/https.js';
+import { trustingIntermediates } from '../../core/transport/intermediates.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { transportOf } from '../../core/transport/transportOf.js';
 import { ZEROSSL_RSA_DV_SSL_CA_2 } from './certificate.js';
 import { parseTrackingPage, provider } from './parser.js';
 
 const trackingUrl = 'https://www.hecny.com/en/track-and-trace';
 
-let trusting: typeof fetch | undefined;
-const trustingFetch = () => trusting ??= fetchTrusting([ZEROSSL_RSA_DV_SSL_CA_2]);
+const trusting = trustingIntermediates([ZEROSSL_RSA_DV_SSL_CA_2]);
 
 export const adapter: AdapterFactory = environment => ({
   id: provider,
@@ -26,8 +24,8 @@ export const adapter: AdapterFactory = environment => ({
     }, [{
       id: 'direct',
       async run({ signal, remainingMs }) {
-        // The public server omits its intermediate. A caller's own transport keeps its TLS policy.
-        const fetcher = transportOf(environment.fetcher) === undefined ? trustingFetch() : environment.fetcher;
+        // The public server omits its intermediate, which the request trusts over any transport.
+        const fetcher = trusting(environment.fetcher);
         const { bytes, response } = await fetchBounded(url.href, {
           headers: { Accept: 'text/html', 'User-Agent': userAgentOf(environment.userAgent) },
           signal,
