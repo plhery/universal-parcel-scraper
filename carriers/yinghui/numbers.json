@@ -1,0 +1,17 @@
+{
+  "carrier": "yinghui",
+  "records": [
+    {
+      "number": "YHGJWL9999S998",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-11-29",
+      "expect": {
+        "carrier": "yinghui",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a parcel the app tracked on a sea freight line to Europe, which Yinghui’s Kingtrans tracker answered and 17TRACK filed under Yinghui: YHGJWL, four digits, S and three digits. Its serial sits far beyond the range in use."
+    }
+  ]
+}

@@ -8905,6 +8905,34 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "alibaba-com-logistics": {
+    "displayName": "Alibaba.com Logistics",
+    "color": "#FF6A00",
+    "aliases": [
+      "Alibaba.com Logistics",
+      "阿里巴巴国际站物流服务",
+      "阿里巴巴國際站物流服務"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://track.alibaba.com/",
+    "trackingUrlTemplate": "https://logistics.alibaba.com/",
+    "trackingSearchUrl": "https://track.alibaba.com/",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^ALS\\d{11}$",
+        "confidence": "high"
+      }
+    ]
+  },
   "alil-post": {
     "displayName": "Alil Post",
     "color": "#f68c1e",
@@ -79539,6 +79567,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yinghui": {
+    "displayName": "Yinghui International",
+    "color": "#01B1EC",
+    "aliases": [
+      "Yinghui",
+      "英荟国际",
+      "英薈國際",
+      "深圳市英荟国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yinghui",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yinghui.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://www.yinghuiguoji.com/",
+    "trackingSearchUrl": "https://yinghui.kingtrans.net/WebTrack",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^YHGJWL\\d{4}S\\d{3}$",
+        "confidence": "high"
+      }
+    ]
+  },
   "yingtu": {
     "displayName": "Yingtu Supply Chain",
     "color": "#122a88",
@@ -81338,6 +81396,7 @@ export const CARRIER_IDS = [
   "alfa-transportes",
   "alfta-frakt",
   "algerie-poste",
+  "alibaba-com-logistics",
   "alil-post",
   "allegro-one",
   "alliance-air-freight",
@@ -83436,6 +83495,7 @@ export const CARRIER_IDS = [
   "yilong-logistics",
   "yiluyz",
   "yimidida",
+  "yinghui",
   "yingtu",
   "yitu",
   "yji",
@@ -83689,6 +83749,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "alfa-transportes": [],
   "alfta-frakt": [],
   "algerie-poste": ["algerie-poste-1","algerie-poste-s10","algerie-poste-ey"],
+  "alibaba-com-logistics": ["alibaba-com-logistics-1"],
   "alil-post": [],
   "allegro-one": ["allegro-one-1","allegro-one-2"],
   "alliance-air-freight": [],
@@ -85787,6 +85848,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yilong-logistics": ["yilong-logistics-1"],
   "yiluyz": [],
   "yimidida": [],
+  "yinghui": ["yinghui-1"],
   "yingtu": [],
   "yitu": [],
   "yji": [],

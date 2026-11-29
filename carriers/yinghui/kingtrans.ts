@@ -1,0 +1,177 @@
+/**
+ * The Kingtrans (金创) forwarder platform's public tracker, `/WebTrack` on a
+ * tenant's host. Its page posts the numbers to `?action=list`, which keeps
+ * them in the session it opens, and then asks `?action=repeat` in that session
+ * for an XML record per number. The repeat request without that session
+ * answers an empty record.
+ */
+import { load } from 'cheerio';
+import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { leadingScan } from '../../core/result/unstaged.js';
+import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { countryCode } from '../../core/time/index.js';
+import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { clean } from '../../core/transport/text.js';
+
+export interface KingtransTenant {
+  readonly carrier: string;
+  readonly provider: string;
+  /** The tenant's tracker host, as `https://<tenant>.kingtrans.net`. */
+  readonly origin: string;
+  /** A row's stage from its text, or null when neither the tenant's map nor the shared rules know it. */
+  readonly stage: (description: string) => ClassifiedWording | null;
+  readonly statusMap: CarrierStatusMap;
+}
+
+export interface KingtransOptions { fetcher?: typeof fetch; userAgent?: string }
+
+// The page and a record are a few kilobytes.
+const MAX_BYTES = 512 * 1024;
+const MAX_ROWS = 300;
+// The tracker takes any waybill; the page allows 125 characters for ten of them.
+const NUMBER = /^(?=[A-Z-]*\d)[A-Z0-9-]{6,40}$/;
+const SESSION = /^JSESSIONID=[A-Za-z0-9._-]{8,200}$/;
+// "2026-01-02 08:30:00": a wall clock, on China's clock for the rows written in China and on the
+// facility's for a partner's scans abroad.
+const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
+// A clause that names a person or gives a phone.
+const CONTACT = /电话|手机|致电|联系|电联|快递员|派送员|派件员|配送员|业务员|司机|姓名|签收人|代收人|收件人|收货人(?!已)|\d{7,}/u;
+const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
+
+/** A waybill on a Kingtrans tracker, without spaces. */
+export function normalizeKingtransNumber(raw: string, provider: string): string {
+  const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
+  if (!NUMBER.test(number)) throw new InvalidInputError(provider, `${provider} waybills are 6 to 40 letters and digits`);
+  return number;
+}
+
+/** A row's text without the clauses that name a person or give a phone. */
+export function kingtransText(value: string): string {
+  const text = clean(value, 1000);
+  const kept = text.split(/(?<=[，,；;。])/u).filter((clause) => !CONTACT.test(clause));
+  return clean(kept.join(''), 300).replace(/^[\s,，;；:：。]+|[\s,，;；:：。]+$/gu, '');
+}
+
+function wallClock(value: string, provider: string): string {
+  const match = CLOCK.exec(clean(value, 40));
+  if (!match) throw new SchemaError(provider, `${provider} returned an invalid row time`);
+  const [, year, month, day, hour, minute, second] = match.map(Number) as [number, number, number, number, number, number, number];
+  const date = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day
+    || date.getUTCHours() !== hour || date.getUTCMinutes() !== minute) {
+    throw new SchemaError(provider, `${provider} returned an invalid row time`);
+  }
+  return `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:${match[6]}`;
+}
+
+/**
+ * The record `?action=repeat` gives for one waybill: `xdoc > xout > track`, whose attributes name
+ * the waybill (`billid`, the changed number `newbillid` and the partner's `transbillid`), the line
+ * (`rchannelid`) and the destination (`countryEn`), and whose `trackitem` children are the rows,
+ * newest first, each a wall clock (`sdate`), a place and a text (`intro`). A track without
+ * `transbillid` is the tracker's answer for a number it does not know. The rows keep their wall
+ * clocks: the forwarder writes China's and relays a partner's scans abroad on the facility's.
+ * The customer's reference and the weight are never read.
+ */
+export function parseKingtransRecord(xml: string, raw: string, tenant: KingtransTenant): CarrierResult {
+  const { provider } = tenant;
+  const number = normalizeKingtransNumber(raw, provider);
+  if (CHALLENGE.test(xml.slice(0, 64_000))) throw new ChallengeError(provider, `${provider} answered with a browser check`);
+  const $ = load(xml, { xml: true });
+  const out = $('xdoc > xout');
+  if (out.length !== 1) throw new SchemaError(provider, `${provider} returned a reply without its record`);
+  const tracks = out.children('track');
+  // Without the session the list request opened, the record is empty.
+  if (!tracks.length) throw new SchemaError(provider, `${provider} returned a record without the number`);
+  if (tracks.length > 10) throw new SchemaError(provider, `${provider} returned an invalid record`);
+  const numbersOf = (index: number) => ['billid', 'newbillid', 'transbillid']
+    .map((name) => normalizeTrackingNumber(clean(tracks.eq(index).attr(name) ?? '', 64)));
+  const index = tracks.toArray().findIndex((_, position) => numbersOf(position).includes(number));
+  if (index < 0) throw new SchemaError(provider, `${provider} answered for another number`);
+  const track = tracks.eq(index);
+  if (track.attr('transbillid') === undefined) throw new NotFoundError(provider, `${provider} has no waybill under this number`);
+  const items = track.children('trackitem').filter((_, item) => $(item).attr('intro') !== undefined);
+  if (items.length > MAX_ROWS) throw new SchemaError(provider, `${provider} returned an invalid history`);
+
+  const seen = new Set<string>();
+  const events: CarrierEvent[] = [];
+  for (const item of items.toArray()) {
+    const row = $(item);
+    const local = wallClock(row.attr('sdate') ?? '', provider);
+    const description = kingtransText(row.attr('intro') ?? '');
+    if (!description) continue;
+    const location = clean(row.attr('place') ?? '', 120);
+    const key = JSON.stringify([local, description, location]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const staged = tenant.stage(description);
+    events.push({
+      local_time: local, description, ...(location ? { location } : {}),
+      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    });
+  }
+  if (!events.length) throw new NoHistoryError(provider);
+
+  const latest = events[0]!;
+  const lead = leadingScan(events, tenant.statusMap);
+  const stage = lead?.stage as Stage | undefined;
+  const billid = normalizeTrackingNumber(clean(track.attr('billid') ?? '', 64));
+  const service = clean(track.attr('rchannelid') ?? '', 80);
+  const destination = countryCode(clean(track.attr('countryEn') ?? '', 60));
+  return {
+    status: stage ? languageStageStatus(stage) : 'unknown',
+    ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
+    last_status_text: latest.description!,
+    last_update: null,
+    last_update_local: latest.local_time!,
+    expected_delivery: null,
+    ...(service ? { service_name: service } : {}),
+    ...(destination ? { destination_country: destination } : {}),
+    ...(billid && billid !== number && NUMBER.test(billid) ? { canonical_tracking_number: billid } : {}),
+    events,
+  };
+}
+
+/** The session the list request opened, from its `Set-Cookie`. */
+function sessionCookie(response: Response): string | undefined {
+  return response.headers.getSetCookie().map((header) => header.split(';', 1)[0]!.trim()).find((pair) => SESSION.test(pair));
+}
+
+/**
+ * One lookup: the list request with the number, whose page must hold it back in its form, then
+ * the repeat request in the session the first opened. Both share `timeoutMs`.
+ */
+export async function readKingtrans(number: string, tenant: KingtransTenant, options: KingtransOptions,
+  signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
+  const { provider, origin } = tenant;
+  const deadline = Date.now() + timeoutMs;
+  const remaining = () => Math.max(1, deadline - Date.now());
+  const headers = { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'User-Agent': userAgentOf(options.userAgent) };
+  const post = async (action: string, body: URLSearchParams, extra: Record<string, string>) => {
+    const { response, bytes } = await fetchBounded(`${origin}/WebTrack?action=${action}`, {
+      method: 'POST', signal, body: body.toString(), headers: { ...headers, ...extra },
+    }, { provider, fetcher: options.fetcher, maxBytes: MAX_BYTES, timeoutMs: remaining(), redirect: 'manual',
+      allowHttpStatuses: [301, 302, 303, 307, 308, 400, 404, 405, 410] });
+    // Anything but HTTP 200 is a moved route or a request the server now refuses.
+    if (response.status !== 200) throw new TransportError(provider, `${provider} tracking lookup is unavailable`, { status: response.status });
+    return { response, text: decodeText(bytes, 'utf-8') };
+  };
+
+  const list = await post('list', new URLSearchParams({ bills: number, istrack: 'false', language: 'zh', zhongXingTrackMaxNum: '10' }),
+    { Accept: 'text/html,application/xhtml+xml,*/*;q=0.8', Referer: `${origin}/WebTrack` });
+  if (CHALLENGE.test(list.text.slice(0, 64_000))) throw new ChallengeError(provider, `${provider} answered with a browser check`);
+  const form = load(list.text)('form#ks_trackform textarea[name=bills]');
+  if (form.length !== 1) throw new SchemaError(provider, `${provider} returned a tracking page without its form`);
+  if (normalizeTrackingNumber(clean(form.text(), 200)) !== number) throw new SchemaError(provider, `${provider} kept another number`);
+  const cookie = sessionCookie(list.response);
+  if (!cookie) throw new SchemaError(provider, `${provider} opened no tracking session`);
+
+  const record = await post('repeat', new URLSearchParams({ billids: number, indexes: '0', billid: number, isRepeat: 'no', language: 'zh' }), {
+    Accept: 'application/xml, text/xml, */*; q=0.01', Cookie: cookie, 'X-Requested-With': 'XMLHttpRequest',
+    Referer: `${origin}/WebTrack?action=list`,
+  });
+  return parseKingtransRecord(record.text, number, tenant);
+}

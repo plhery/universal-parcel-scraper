@@ -1353,6 +1353,7 @@ import { adapter as yhtlogistics } from '../carriers/yhtlogistics/adapter.js';
 import { adapter as yijiangky } from '../carriers/yijiangky/adapter.js';
 import { adapter as yilongLogistics } from '../carriers/yilong-logistics/adapter.js';
 import { adapter as yiluyz } from '../carriers/yiluyz/adapter.js';
+import { adapter as yinghui } from '../carriers/yinghui/adapter.js';
 import { adapter as yitu } from '../carriers/yitu/adapter.js';
 import { adapter as yji } from '../carriers/yji/adapter.js';
 import { adapter as yjsChina } from '../carriers/yjs-china/adapter.js';
@@ -2748,6 +2749,7 @@ export const REGISTRY: RegistryDefinition = {
     "yijiangky": yijiangky,
     "yilong-logistics": yilongLogistics,
     "yiluyz": yiluyz,
+    "yinghui": yinghui,
     "yitu": yitu,
     "yji": yji,
     "yjs-china": yjsChina,
@@ -2882,6 +2884,7 @@ export const REGISTRY: RegistryDefinition = {
     "alfa-transportes": "universal",
     "alfta-frakt": "universal",
     "algerie-poste": "algerie-poste",
+    "alibaba-com-logistics": "universal",
     "aliexpress": "aliexpress",
     "alil-post": "universal",
     "allegro-one": "allegro-one",
@@ -5081,6 +5084,7 @@ export const REGISTRY: RegistryDefinition = {
     "yilong-logistics": "yilong-logistics",
     "yiluyz": "yiluyz",
     "yimidida": "universal",
+    "yinghui": "yinghui",
     "yingtu": "universal",
     "yitu": "yitu",
     "yji": "yji",

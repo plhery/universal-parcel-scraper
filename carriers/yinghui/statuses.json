@@ -1,0 +1,221 @@
+{
+  "carrier": "yinghui",
+  "entries": [
+    {
+      "code": null,
+      "wording": "入仓",
+      "language": "zh",
+      "english": "Taken into the warehouse",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "The first row: the parcel reaches the forwarder's warehouse in China."
+    },
+    {
+      "code": null,
+      "wording": "进入分拨中心",
+      "language": "zh",
+      "english": "Entered the sorting centre",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "出仓",
+      "language": "zh",
+      "english": "Left the warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "在…提空箱",
+      "language": "zh",
+      "english": "Empty container collected at the terminal",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Listed with the terminal as an ellipsis."
+    },
+    {
+      "code": null,
+      "wording": "…装柜…",
+      "language": "zh",
+      "english": "Loaded into the container",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Listed with the date and the vessel as ellipses."
+    },
+    {
+      "code": null,
+      "wording": "在…装船",
+      "language": "zh",
+      "english": "Loaded on the vessel",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Listed with the port as an ellipsis."
+    },
+    {
+      "code": null,
+      "wording": "货物离开起运港",
+      "language": "zh",
+      "english": "Left the port of loading",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "预计…",
+      "language": "zh",
+      "english": "Expected",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "A forecast the staff write while the vessel sails: departure or arrival on a date. Listed with the rest as an ellipsis."
+    },
+    {
+      "code": null,
+      "wording": "…已开船…",
+      "language": "zh",
+      "english": "The vessel sailed",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Listed with the date and the position as ellipses."
+    },
+    {
+      "code": null,
+      "wording": "目前位于…",
+      "language": "zh",
+      "english": "Currently near",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The vessel's position at sea. Listed with the place as an ellipsis."
+    },
+    {
+      "code": null,
+      "wording": "在…卸船",
+      "language": "zh",
+      "english": "Unloaded from the vessel",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Listed with the port as an ellipsis."
+    },
+    {
+      "code": null,
+      "wording": "货物已到港",
+      "language": "zh",
+      "english": "Arrived at the port",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "在…交货地抵达",
+      "language": "zh",
+      "english": "Arrived at the place of delivery",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Listed with the port as an ellipsis."
+    },
+    {
+      "code": null,
+      "wording": "在…靠泊",
+      "language": "zh",
+      "english": "The vessel berthed",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Listed with the port as an ellipsis."
+    },
+    {
+      "code": null,
+      "wording": "提柜到仓",
+      "language": "zh",
+      "english": "Container taken to the warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "目的地清关完成",
+      "language": "zh",
+      "english": "Customs clearance at the destination completed",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Customs released the goods, so they are back in transit."
+    },
+    {
+      "code": null,
+      "wording": "寄售",
+      "language": "zh",
+      "english": "Consigned",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The delivery partner's first scan, in the forwarder's translation."
+    },
+    {
+      "code": null,
+      "wording": "被取走",
+      "language": "zh",
+      "english": "Collected",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The delivery partner collected the parcel at the overseas warehouse."
+    },
+    {
+      "code": null,
+      "wording": "已卸货在海外仓，等待操作出库",
+      "language": "zh",
+      "english": "Unloaded at the overseas warehouse, waiting to be sent out",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "收录",
+      "language": "zh",
+      "english": "Recorded",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The delivery partner recorded the parcel."
+    },
+    {
+      "code": null,
+      "wording": "已交DHL,可在官网自行查询",
+      "language": "zh",
+      "english": "Handed to DHL, trackable on its site",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The hand-off to DHL for the last mile; the rows after it are DHL's scans."
+    },
+    {
+      "code": null,
+      "wording": "在终端接收",
+      "language": "zh",
+      "english": "Received at the terminal",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "从码头发货",
+      "language": "zh",
+      "english": "Dispatched from the terminal",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "即将交付",
+      "language": "zh",
+      "english": "Out for delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "尝试DHL投递——…",
+      "language": "zh",
+      "english": "DHL delivery attempted",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "note": "Followed by the reason, as 收货人已关闭 when the recipient was closed. Listed with the reason as an ellipsis."
+    }
+  ]
+}

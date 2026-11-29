@@ -1,0 +1,22 @@
+# Alibaba.com Logistics
+
+Alibaba.com Logistics parcels use enabled universal providers. There is no dedicated adapter.
+
+Alibaba.com Logistics (阿里巴巴国际站物流服务) is the shipping service Alibaba.com sells to buyers
+on its B2B marketplace. It books lines with partners and hands parcels to a local carrier for the
+last mile. It is not [AliExpress / Cainiao](../aliexpress/README.md).
+
+## Numbers
+
+Its numbers read `ALS` and eleven digits. ParcelsApp and 17TRACK file them under Alibaba.com
+Logistics, and no other carrier prints the layout, so the rule is high confidence.
+
+## Why there is no adapter
+
+Alibaba's global tracker at track.alibaba.com reads these numbers through 17TRACK, as its channel
+list shows, and gives a guest five lookups a month. Cainiao's global tracker does not know them.
+
+## Testing
+
+Provider live-test inputs and commands are in the
+[provider READMEs](../../providers/README.md).

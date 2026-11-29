@@ -1,0 +1,114 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import { detectCarrierMatch } from '../../core/detection/index.js';
+import { NoHistoryError } from '../../core/errors/index.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { adapter, YINGHUI_ORIGIN, YinghuiTracker } from './adapter.js';
+import { kingtransText } from './kingtrans.js';
+import { normalizeYinghuiNumber, parseYinghui } from './parser.js';
+import { statusMap, yinghuiForm, yinghuiStage } from './status.js';
+import numbers from './numbers.json' with { type: 'json' };
+import statuses from './statuses.json' with { type: 'json' };
+
+const NUMBER = numbers.records[0]!.number;
+const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+const SESSION = 'JSESSIONID=SYNTHETIC0123456789ABCDEF; Path=/; Secure; HttpOnly';
+const page = (body = fixture('list.html'), cookie: string | null = SESSION) => new Response(body,
+  { status: 200, headers: { 'content-type': 'text/html;charset=utf-8', ...(cookie ? { 'set-cookie': cookie } : {}) } });
+const xml = (body: string) => new Response(body, { status: 200, headers: { 'content-type': 'text/xml;charset=utf-8' } });
+
+describe('Yinghui International tracking lookup', () => {
+  it('posts the number to the list page, then asks for its record in the session that page opened', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(page()).mockResolvedValueOnce(xml(fixture('record.xml')));
+    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
+    const result = await new YinghuiTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' })
+      .fetch(` ${NUMBER.slice(0, 6)} ${NUMBER.slice(6)} `, { budgetMs: 5000 });
+    expect(result.events).toHaveLength(14);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    const [listUrl, listInit] = fetcher.mock.calls[0]!;
+    expect(String(listUrl)).toBe(`${YINGHUI_ORIGIN}/WebTrack?action=list`);
+    expect(listInit).toMatchObject({ method: 'POST', redirect: 'manual', signal: expect.any(AbortSignal),
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'User-Agent': 'SyntheticHost/1.0' } });
+    expect(Object.fromEntries(new URLSearchParams(String(listInit!.body)))).toEqual(
+      { bills: NUMBER, istrack: 'false', language: 'zh', zhongXingTrackMaxNum: '10' });
+    const [recordUrl, recordInit] = fetcher.mock.calls[1]!;
+    expect(String(recordUrl)).toBe(`${YINGHUI_ORIGIN}/WebTrack?action=repeat`);
+    expect(recordInit).toMatchObject({ method: 'POST',
+      headers: { Cookie: 'JSESSIONID=SYNTHETIC0123456789ABCDEF', 'X-Requested-With': 'XMLHttpRequest' } });
+    expect(Object.fromEntries(new URLSearchParams(String(recordInit!.body)))).toEqual(
+      { billids: NUMBER, indexes: '0', billid: NUMBER, isRepeat: 'no', language: 'zh' });
+    expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'yinghui', step: 'direct', outcome: 'ok' }));
+  });
+
+  it('reads the record newest first on its wall clocks, with the line and the destination, without a phone', () => {
+    const result = parseYinghui(fixture('record.xml'), NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '已签收',
+      last_update: null, last_update_local: '2026-03-06T14:20:00', expected_delivery: null,
+      service_name: '欧洲海运_T', destination_country: 'DE' });
+    expect(result).not.toHaveProperty('canonical_tracking_number');
+    expect(result.events!.map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
+      ['2026-03-06T14:20:00', '已签收', 'BERLIN', 'delivered'],
+      ['2026-03-06T08:05:00', '即将交付', 'BERLIN', 'out_for_delivery'],
+      ['2026-03-05T16:40:00', '尝试DHL投递——收货人已关闭', 'BERLIN', 'failed_attempt'],
+      ['2026-03-05T06:10:00', '在终端接收', 'BERLIN', 'in_transit'],
+      ['2026-03-04T21:30:00', '从码头发货', 'HAMBURG', 'in_transit'],
+      ['2026-03-04T09:00:00', '已交DHL,可在官网自行查询', 'HAMBURG', 'in_transit'],
+      ['2026-03-03T15:00:00', '已卸货在海外仓，等待操作出库', 'HAMBURG', 'in_transit'],
+      ['2026-03-02T10:00:00', '目的地清关完成', 'ROTTERDAM', 'in_transit'],
+      ['2026-02-28T18:00:00', '在ROTTERDAM (NL)卸船', 'ROTTERDAM', 'in_transit'],
+      ['2026-02-10T03:00:00', '目前位于新加坡附近，预计2.27到达鹿特丹港口', undefined, 'in_transit'],
+      ['2026-01-30T12:00:00', '在NINGBO, CHINA (CN)装船', 'NINGBO', 'in_transit'],
+      ['2026-01-28T09:30:00', '1.28装柜 预计1.30开船', '宁波', 'in_transit'],
+      ['2026-01-26T10:15:00', '出仓', '深圳', 'in_transit'],
+      ['2026-01-24T16:13:48', '入仓', '深圳', 'accepted'],
+    ]);
+    expect(result.events!.every((event) => event.time === undefined)).toBe(true);
+    expect(JSON.stringify(result)).not.toMatch(/13800000000|REF-0000|YH0000000000|12\.000/);
+  });
+
+  it('follows a number the tracker knows as the changed or partner number under its own waybill', () => {
+    const changed = fixture('record.xml').replace('newbillid="YHGJWL9999S998"', 'newbillid="YHGJWL9999S990"');
+    expect(parseYinghui(changed, 'YHGJWL9999S990')).toMatchObject({ canonical_tracking_number: NUMBER });
+    expect(() => parseYinghui(fixture('record.xml'), 'YHGJWL9999S990')).toThrow('another number');
+  });
+
+  it('reads a track without a partner number as not found and an empty record as a lost session', async () => {
+    expect(() => parseYinghui(fixture('not-found.xml'), 'YHGJWL9999S997')).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    expect(() => parseYinghui(fixture('empty.xml'), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    const bare = fixture('record.xml').replace(/<trackitem [^>]*\/>\s*/g, '');
+    expect(() => parseYinghui(bare, NUMBER)).toThrow(NoHistoryError);
+  });
+
+  it('refuses a list page without the session, with another number or behind a check, and a moved route', async () => {
+    const run = (first: Response, second = xml(fixture('record.xml'))) => new YinghuiTracker({
+      fetcher: vi.fn<typeof fetch>().mockResolvedValueOnce(first).mockResolvedValueOnce(second),
+    }).fetch(NUMBER, { budgetMs: 5000 });
+    await expect(run(page(undefined, null))).rejects.toMatchObject({ kind: 'schema', message: expect.stringContaining('no tracking session') });
+    await expect(run(page(fixture('list.html').replace(NUMBER, 'YHGJWL9999S990')))).rejects.toMatchObject({ kind: 'schema' });
+    await expect(run(page('<html><head><title>Just a moment...</title></head></html>'))).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(run(new Response('', { status: 302, headers: { location: '/login' } }))).rejects.toMatchObject({ kind: 'transport' });
+    await expect(run(page(), xml(fixture('empty.xml')))).rejects.toMatchObject({ kind: 'schema' });
+  });
+
+  it('takes a waybill as letters and digits, and detection names Yinghui for its own layout', () => {
+    expect(normalizeYinghuiNumber(` ${NUMBER.toLowerCase()} `)).toBe(NUMBER);
+    expect(() => normalizeYinghuiNumber('YHGJWL')).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'yinghui', confidence: 'high' });
+    expect(detectCarrierMatch('YHGJWL9999A998').carrier).not.toBe('yinghui');
+    const recognize = adapter({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null }).recognize!;
+    expect(recognize).toBeTypeOf('function');
+  });
+
+  it('maps every listed wording, and lists each row by its form', () => {
+    for (const entry of statuses.entries) {
+      expect(statusMap.stage(entry.code, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+    }
+    expect(yinghuiForm('在HAMBURG (DE)靠泊')).toBe('在…靠泊');
+    expect(yinghuiForm('预计2026/01/30 00:00:00离港')).toBe('预计…');
+    expect(yinghuiForm('1.30已开船 目前位于宁波附近')).toBe('…已开船…');
+    expect(yinghuiForm('尝试DHL投递——地址不详')).toBe('尝试DHL投递——…');
+    expect(yinghuiStage('货物已到港')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(kingtransText('已到仓，司机张三，电话13800000000')).toBe('已到仓');
+  });
+});

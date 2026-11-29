@@ -1,0 +1,42 @@
+{
+  "id": "alibaba-com-logistics",
+  "displayName": "Alibaba.com Logistics",
+  "aliases": [
+    "Alibaba.com Logistics",
+    "阿里巴巴国际站物流服务",
+    "阿里巴巴國際站物流服務"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#FF6A00"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://logistics.alibaba.com/",
+    "searchUrl": "https://track.alibaba.com/",
+    "canaryUrl": "https://track.alibaba.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": [
+    {
+      "id": "alibaba-com-logistics-1",
+      "pattern": "^ALS\\d{11}$",
+      "confidence": "high"
+    }
+  ]
+}

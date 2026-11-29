@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="YHGJWL9999S998" transbillid="YHGJWL9999S998" refernum="REF-0000" corpbillid="YH0000000000" rchannelid="欧洲海运_T" goodstype=" " trackstatusname="已签收" newbillid="YHGJWL9999S998" country="德国" intro="已签收" desti="BERLIN" countryEn="GERMANY" sdate="2026-03-06 14:20:00" path="" goodsnum="1" rweight="12.000" trackstatus="120" trackurl="" chantype="海运">
+      <trackitem index="trackitem_0_0" sdate="2026-03-06 14:20:00" manual="0" place="BERLIN" intro="已签收" />
+      <trackitem index="trackitem_0_1" sdate="2026-03-06 08:05:00" manual="0" place="BERLIN" intro="即将交付" />
+      <trackitem index="trackitem_0_2" sdate="2026-03-05 16:40:00" manual="0" place="BERLIN" intro="尝试DHL投递——收货人已关闭" />
+      <trackitem index="trackitem_0_3" sdate="2026-03-05 06:10:00" manual="0" place="BERLIN" intro="在终端接收" />
+      <trackitem index="trackitem_0_4" sdate="2026-03-04 21:30:00" manual="0" place="HAMBURG" intro="从码头发货" />
+      <trackitem index="trackitem_0_5" sdate="2026-03-04 09:00:00" manual="0" place="HAMBURG" intro="已交DHL,可在官网自行查询" />
+      <trackitem index="trackitem_0_6" sdate="2026-03-03 15:00:00" manual="0" place="HAMBURG" intro="已卸货在海外仓，等待操作出库" />
+      <trackitem index="trackitem_0_7" sdate="2026-03-02 10:00:00" manual="0" place="ROTTERDAM" intro="目的地清关完成" />
+      <trackitem index="trackitem_0_8" sdate="2026-02-28 18:00:00" manual="0" place="ROTTERDAM" intro="在ROTTERDAM (NL)卸船" />
+      <trackitem index="trackitem_0_9" sdate="2026-02-28 18:00:00" manual="0" place="ROTTERDAM" intro="在ROTTERDAM (NL)卸船" />
+      <trackitem index="trackitem_0_10" sdate="2026-02-10 03:00:00" manual="1" place="" intro="目前位于新加坡附近，预计2.27到达鹿特丹港口" />
+      <trackitem index="trackitem_0_11" sdate="2026-01-30 12:00:00" manual="0" place="NINGBO" intro="在NINGBO, CHINA (CN)装船" />
+      <trackitem index="trackitem_0_12" sdate="2026-01-28 09:30:00" manual="1" place="宁波" intro="1.28装柜 预计1.30开船，联系电话13800000000" />
+      <trackitem index="trackitem_0_13" sdate="2026-01-26 10:15:00" manual="0" place="深圳" intro="出仓" />
+      <trackitem index="trackitem_0_14" sdate="2026-01-24 16:13:48" manual="0" place="深圳" intro="入仓" />
+      <trackitem index="trackitem_0_15" sdate="2026-01-24 16:13:48" manual="0" place="深圳" />
+    </track>
+  </xout>
+</xdoc>

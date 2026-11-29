@@ -1,0 +1,30 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta name="k5-web-page" content="track" />
+<title>轨迹查询</title>
+<script type="text/javascript">var ks_viewTransbillid = '1';</script>
+</head>
+<body>
+  <div class="ks_main">
+    <div class="ks_search_box">
+      <h1>运单轨迹查询</h1>
+      <form name="ks_trackform" id="ks_trackform" action="/WebTrack?action=list" onsubmit="return checkData(this)" method="post">
+        <input type="hidden" name="zhongXingTrackMaxNum" value="10" />
+        <input type="hidden" name="language" value="zh" />
+        <input type="hidden" name="istrack" value="false" />
+        <ul>
+          <li>请输入运单单号(最多10个),用回车键分隔</li>
+          <li><textarea name="bills" class="ks_text" title="运单号码|~125:!">YHGJWL9999S998</textarea></li>
+          <li><input class="ks_js_button" type="submit" name="Submit" value="查询" /></li>
+        </ul>
+      </form>
+    </div>
+    <div class="ks_search_content">
+      <div id="ks_trackdiv" style="float: left;width:100%"><p name="Error" ></p></div>
+      <div id="ks_trackitemdiv" style="float: left;width:100%;"></div>
+    </div>
+  </div>
+</body>
+<script>ks_loadding_webtrack();</script>
+</html>
