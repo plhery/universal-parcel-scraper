@@ -1,9 +1,9 @@
 /**
  * Keppon's online tracking page (科邦在线查询平台), the guest page of the TMS Keppon (科邦, keppon.cn)
- * sells road freight firms. Each firm's page is `OnlineTrack.aspx` on a host and port of its own,
- * reached with a tenant id (`cid`) and up to five comma-separated waybills (`yid`); the server renders
- * each waybill's summary and its rows into the page. This module holds the request and the reader a
- * firm on it shares; the firm keeps its page, tenant id, number shape and wordings.
+ * sells road freight firms. Firms share the platform's host: its page `OnlineTrack.aspx` takes a
+ * tenant id (`cid`) and up to five comma-separated waybills (`yid`), finds a waybill only under its
+ * firm's tenant id, and renders each waybill's summary and its rows into the page. This module holds
+ * the request and the reader the firms share; each keeps its page, tenant id, number shape and wordings.
  */
 import type { TrackingContext } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
@@ -61,7 +61,7 @@ export interface KepponTenant {
   readonly carrier: string;
   /** The name errors and telemetry give. */
   readonly provider: string;
-  /** The firm's `OnlineTrack.aspx`, on its own host and port. */
+  /** The `OnlineTrack.aspx` the firm links, on the platform's host. */
   readonly page: string;
   /** The tenant id the firm's links give the page. */
   readonly cid: string;

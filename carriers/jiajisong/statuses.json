@@ -1,0 +1,75 @@
+{
+  "carrier": "jiajisong",
+  "entries": [
+    {
+      "wording": "已收入，等待装车",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Taken into the branch the row starts with, waiting to be loaded."
+    },
+    {
+      "wording": "已发出，准备发往下一站",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Sent out from the branch for the next stop."
+    },
+    {
+      "wording": "快件已在…分拨中心承接装车，发往下一站…",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Loaded at a sorting centre for the next stop the row names."
+    },
+    {
+      "wording": "快件已到达…分拨中心，等待卸车",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Arrived at a sorting centre, waiting to be unloaded."
+    },
+    {
+      "wording": "运输中，快件已在…公司入库，待中转",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Taken into the partner firm's depot in the city the row names, waiting to be sent on."
+    },
+    {
+      "wording": "运输中，快件在前往…途中",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "On the road to the city the row names."
+    },
+    {
+      "wording": "运输中，快件已到达…，车辆等待卸车",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Arrived in the destination city, the truck waiting to be unloaded."
+    },
+    {
+      "wording": "运输中，快件已在…公司入库，等待安排配送",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Taken into the depot of the destination city, waiting for a delivery round."
+    },
+    {
+      "wording": "运输中，快件正在送货途中",
+      "stage": "out_for_delivery",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Out for delivery."
+    },
+    {
+      "wording": "已签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Signed for at delivery; the page names the signer after it, which the reader drops."
+    }
+  ]
+}

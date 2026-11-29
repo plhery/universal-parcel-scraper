@@ -1,8 +1,8 @@
 # Huaxintai Logistics
 
 Huaxintai Logistics (华鑫泰物流) is a road freight firm whose waybills leave from its Shenyang branch.
-It tracks them on the online tracking page of Keppon's TMS (科邦在线查询平台), on a host and port
-of its own, which Kuaidi100's carrier list gives as the firm's tracker.
+It tracks them on the shared online tracking page of Keppon's TMS (科邦在线查询平台), under the
+tenant id Kuaidi100's carrier list links with as the firm's tracker.
 
 ## How it works
 
@@ -14,8 +14,7 @@ of its own, which Kuaidi100's carrier list gives as the firm's tracker.
 - The summary row and the bold number over the rows must both be the number asked. The summary's
   line 没有搜到任何运单信息 is not found; a page without the summary is a changed page, or a challenge
   when it is a bot check.
-- The page answers the same whatever `cid` it gets, and on the neighbouring port too: the host is
-  the firm's, so the reader keeps the firm's own tenant id and port as its listing gives them.
+- The page finds a waybill only under its firm's tenant id: other firms share the host.
 
 ## Notes
 

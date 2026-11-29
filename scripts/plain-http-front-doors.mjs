@@ -8,6 +8,7 @@
 export const plainHttpFrontDoors = {
   gdkl: 'www.gdkuailong.com serves its waybill query over plain HTTP and resets HTTPS connections',
   'hongshu-express': 'hexpress.ca serves its tracker over plain HTTP; its HTTPS certificate does not verify',
+  jiajisong: "its tracker is Keppon's tracking page on se.keppon.cn:8056, served over plain HTTP only",
   ks2home: 'www.ks2home.de serves its tracker over plain HTTP and refuses HTTPS',
   yadex: 'yadex.com.cn serves its waybill page over plain HTTP on port 9000 and refuses HTTPS',
 };

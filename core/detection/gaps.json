@@ -7824,5 +7824,11 @@
     "pattern": "^\\d{7}$",
     "kind": "by_design",
     "reason": "Seven digits is the test number Kuaidi100 lists for Kuailong Logistics, a bare digit run many carriers' numbers share, so nothing in it points to Kuailong. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "jiajisong",
+    "pattern": "^JJS\\d{7}$",
+    "kind": "by_design",
+    "reason": "JJS and seven digits is the waybill series of Jiajisong Transport seen on its one public sample, a prefix and a counter nothing documents as the firm's alone. The adapter answers explicit selection."
   }
 ]
