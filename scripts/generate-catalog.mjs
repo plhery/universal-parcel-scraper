@@ -4,6 +4,7 @@ import { readFile, writeFile, mkdir, readdir, access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
+import { plainHttpFrontDoors } from './plain-http-front-doors.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const carriersPath = path.join(root, 'carriers');
 const carrierSchemaPath = path.join(root, 'core/catalog/carrier.schema.json');
@@ -105,7 +106,11 @@ function validateCarrierSemantics(carrier, adapterFolders) {
       + '"universal" nor a carrier folder containing adapter.ts.',
     );
   }
-  if (tracking.mode === 'automatic') {
+  if (Object.hasOwn(plainHttpFrontDoors, carrier.id)) {
+    if (tracking.mode !== 'automatic' || portal.canaryUrl !== undefined) {
+      throw new Error(`${where} is listed in scripts/plain-http-front-doors.mjs, so it must be automatic and define no portal.canaryUrl`);
+    }
+  } else if (tracking.mode === 'automatic') {
     let canaryUrl;
     try {
       canaryUrl = new URL(portal.canaryUrl);

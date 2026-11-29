@@ -16,6 +16,8 @@ import {
   type CanaryResult,
   type CanaryTarget,
 } from './carrier-canary.js';
+import { plainHttpFrontDoors } from './plain-http-front-doors.mjs';
+import catalog from '../data/catalog.json' with { type: 'json' };
 
 vi.mock('node:https', () => ({ request: vi.fn() }));
 
@@ -196,7 +198,8 @@ describe('carrier front-door canaries', () => {
     expect(urls).toBeLessThan(targets.length);
     expect(fetch).toHaveBeenCalledTimes(urls + 1);
     const unreachable = Object.keys(unreachableFrontDoors).length;
-    expect(lines.at(-1)).toBe(`${urls}/${urls} canary URLs reachable for ${targets.length} automatic carriers; ${unreachable} not probed from this network`);
+    const plainHttp = Object.keys(plainHttpFrontDoors).length;
+    expect(lines.at(-1)).toBe(`${urls}/${urls} canary URLs reachable for ${targets.length} automatic carriers; ${unreachable} not probed from this network; ${plainHttp} without HTTPS`);
     expect(lines.join('\n')).not.toContain('private-token');
   });
 
@@ -214,6 +217,15 @@ describe('carrier front-door canaries', () => {
     expect(await carrierCanaryMain(['--attempts', '1'])).toBe(1);
     expect(fs.readFileSync(summary, 'utf8')).toMatch(/\| ❌ failed \| swiss-post[a-z,-]* \(mys\.post\.ch\) \| `HTTP 404` \|/);
     expect(fs.readFileSync(output, 'utf8')).toMatch(/^failures<<(EOF_[\w-]+)\n- `swiss-post[a-z,-]* \(mys\.post\.ch\)`: HTTP 404\n\1\n$/);
+  });
+
+  it('lists carriers without HTTPS instead of probing a stand-in page for them', () => {
+    const targets = new Set(automaticCanaryTargets().map((item) => item.carrierId));
+    for (const carrier of Object.keys(plainHttpFrontDoors)) {
+      expect(targets, carrier).not.toContain(carrier);
+      expect(catalog[carrier as keyof typeof catalog], carrier).toMatchObject({ tracking: { mode: 'automatic' } });
+      expect(catalog[carrier as keyof typeof catalog], carrier).not.toHaveProperty('canaryUrl');
+    }
   });
 
   it('keeps unreachable front doors only for automatic carriers', () => {

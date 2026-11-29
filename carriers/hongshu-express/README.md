@@ -13,7 +13,7 @@ form on its own site.
    budget, so the retry fits in the rest.
 
 - The site serves no HTTPS, so the lookup goes over plain HTTP and the catalog has no tracking link or
-  search page for it; the weekly canary probes 17TRACK instead.
+  search page for it; the weekly canary, which speaks HTTPS only, lists it without probing it.
 - 货单不存在 is the site's answer for a number it holds nothing under, which is not found. A page without
   the result heading is a changed route or a browser check. The bar must name the whole number asked.
 

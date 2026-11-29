@@ -1,0 +1,12 @@
+/**
+ * Automatic carriers whose site serves no HTTPS, and why. They have no canary URL: the weekly probe speaks HTTPS
+ * only, and a stand-in page would say nothing about the carrier. The catalog accepts them without one, and the probe
+ * lists them in its summary instead of probing them.
+ *
+ * @type {Record<string, string>}
+ */
+export const plainHttpFrontDoors = {
+  'hongshu-express': 'hexpress.ca serves its tracker over plain HTTP; its HTTPS certificate does not verify',
+  ks2home: 'www.ks2home.de serves its tracker over plain HTTP and refuses HTTPS',
+  yadex: 'yadex.com.cn serves its waybill page over plain HTTP on port 9000 and refuses HTTPS',
+};

@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import catalog from '../data/catalog.json' with { type: 'json' };
 const contract = { 'x-carriers': catalog };
 import { writeCanaryReport } from './canary-report.mjs';
+import { plainHttpFrontDoors } from './plain-http-front-doors.mjs';
 import type { CarrierId } from '../generated/catalog.js';
 
 /**
@@ -152,6 +153,7 @@ export function automaticCanaryTargets(
     if (!isRecord(value) || !isRecord(value.tracking) || value.tracking.mode !== 'automatic') {
       continue;
     }
+    if (value.canaryUrl === undefined && Object.hasOwn(plainHttpFrontDoors, carrierId)) continue;
     if (typeof value.displayName !== 'string' || typeof value.canaryUrl !== 'string') {
       throw new TypeError(`Automatic carrier ${carrierId} has no canary metadata`);
     }
@@ -334,7 +336,7 @@ export async function carrierCanaryMain(argv = process.argv.slice(2)): Promise<n
   })}`);
   // Many carriers share a front door (every universal one uses the same
   // provider page), so each URL is probed once and reported for all of them.
-  // A front door this network cannot reach is listed, not probed.
+  // A front door this network cannot reach, or one without HTTPS, is listed, not probed.
   const targets = automaticCanaryTargets();
   const unreachable = targets.filter((target) => unreachableReason(target.carrierId));
   const probed = targets.filter((target) => !unreachableReason(target.carrierId));
@@ -366,8 +368,13 @@ export async function carrierCanaryMain(argv = process.argv.slice(2)): Promise<n
     console.log(`SKIP ${target.carrierId} ${hostname} ${reason}`);
     rows.push({ result: 'unverified', check: `${target.carrierId} (${hostname})`, reason });
   }
+  const plainHttp = Object.entries(plainHttpFrontDoors);
+  for (const [carrierId, reason] of plainHttp) {
+    console.log(`SKIP ${carrierId} no HTTPS: ${reason}`);
+    rows.push({ result: 'unverified', check: carrierId, reason: `Not probed: ${reason}` });
+  }
   const totals = `${healthy}/${results.length} canary URLs reachable for ${probed.length} automatic carriers; `
-    + `${unreachable.length} not probed from this network`;
+    + `${unreachable.length} not probed from this network; ${plainHttp.length} without HTTPS`;
   console.log(totals);
   writeCanaryReport({ title: 'Public carrier reachability', totals, rows });
   return healthy === results.length ? 0 : 1;

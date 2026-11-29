@@ -20,7 +20,8 @@ waybill page with the firm's own rows.
 - Rows keep their wall clock alone. The page names no zone, and its German and Chinese rows may share
   one clock.
 - The site has no HTTPS address, so the catalog gives no link to its page, which the apps could not
-  open, and the canary probes 17TRACK. A pasted link to the page still reads as Ks2Home's.
+  open, and the weekly canary, which speaks HTTPS only, lists it without probing it. A pasted link to
+  the page still reads as Ks2Home's.
 
 ## Limitations
 

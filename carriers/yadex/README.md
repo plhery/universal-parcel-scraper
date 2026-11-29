@@ -37,8 +37,8 @@ ten to fourteen digits.
 
 ## Links
 
-The waybill page is plain HTTP on port 9000, so no portal link is published, and the canary checks
-17TRACK.
+The waybill page is plain HTTP on port 9000, so no portal link is published and the weekly canary,
+which speaks HTTPS only, lists the carrier without probing it.
 
 ## Testing
 

@@ -34,7 +34,6 @@
     "delivery_partner"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
     "shows": [
       "status",
       "history",
