@@ -19,18 +19,68 @@
   "timezone": "America/Toronto",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "polaris-transport",
+    "steps": [
+      "direct"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta",
+    "eta_window",
+    "delivered_at",
+    "offset_timestamps",
+    "weight"
+  ],
   "portal": {
     "url": "https://polaristransport.com/en/trace-polaris.php?pro={trackingNumber}",
     "searchUrl": "https://polaristransport.com/en/trace-polaris.php",
     "canaryUrl": "https://polaristransport.com/en/trace-polaris.php",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "provider_code",
+      "location",
+      "eta",
+      "eta_window",
+      "delivered_at",
+      "offset_timestamps",
+      "origin",
+      "destination",
+      "parcel_count",
+      "weight",
+      "customs",
+      "signatory",
+      "delivery_partner"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "location",
+      "eta",
+      "eta_window",
+      "delivered_at",
+      "offset_timestamps",
+      "weight"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "customs",
+      "signatory",
+      "delivery_partner"
+    ],
+    "unavailable": [
+      "scan_times",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {

@@ -40,7 +40,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -55,7 +55,7 @@
           "polaris-transport"
         ]
       },
-      "note": "An archived lookup on Polaris's former quick trace page, which showed this PRO in a frame from Polaris's own bill viewer; the capture was opened, but the archive kept no copy of the frame, so no history is visible."
+      "note": "An archived lookup on Polaris's former quick trace page, which showed this PRO in a frame from Polaris's own bill viewer; the archive kept no copy of the frame. Polaris's trace service answers it as delivered."
     }
   ]
 }

@@ -57195,7 +57195,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Toronto",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "polaris-transport"
     },
     "canaryUrl": "https://polaristransport.com/en/trace-polaris.php",
     "trackingUrlTemplate": "https://polaristransport.com/en/trace-polaris.php?pro={trackingNumber}",

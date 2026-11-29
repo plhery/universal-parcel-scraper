@@ -935,6 +935,7 @@ import { adapter as planeteCourrier } from '../carriers/planete-courrier/adapter
 import { adapter as planzer } from '../carriers/planzer/adapter.js';
 import { adapter as pocztaPolska } from '../carriers/poczta-polska/adapter.js';
 import { adapter as polarExpress } from '../carriers/polar-express/adapter.js';
+import { adapter as polarisTransport } from '../carriers/polaris-transport/adapter.js';
 import { adapter as polonez } from '../carriers/polonez/adapter.js';
 import { adapter as posIndonesia } from '../carriers/pos-indonesia/adapter.js';
 import { adapter as posMalaysia } from '../carriers/pos-malaysia/adapter.js';
@@ -2345,6 +2346,7 @@ export const REGISTRY: RegistryDefinition = {
     "planzer": planzer,
     "poczta-polska": pocztaPolska,
     "polar-express": polarExpress,
+    "polaris-transport": polarisTransport,
     "polonez": polonez,
     "pos-indonesia": posIndonesia,
     "pos-malaysia": posMalaysia,
@@ -4406,7 +4408,7 @@ export const REGISTRY: RegistryDefinition = {
     "poczta-polska": "poczta-polska",
     "pointpack": "universal",
     "polar-express": "polar-express",
-    "polaris-transport": "universal",
+    "polaris-transport": "polaris-transport",
     "polonez": "polonez",
     "pony-express": "universal",
     "porlor": "universal",

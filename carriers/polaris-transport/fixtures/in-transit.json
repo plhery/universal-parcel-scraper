@@ -1,0 +1,23 @@
+{
+    "TRACE_API_Response": {
+        "Probill_Number": "P1234567",
+        "Origin": "QUINCY, IL",
+        "Destination": "BRAMPTON, ON",
+        "Current_Status": "IN TRNS/ON FILE",
+        "Current_Location": "TORONTO, ON",
+        "Pickup_by": "2022-06-01T12:00:00.000-04:00",
+        "Pickup_by_end": "2022-06-01T16:00:00.000-04:00",
+        "Deliver_by": "2022-06-03T09:00:00.000-04:00",
+        "Deliver_by_end": "2022-06-03T16:30:00.000-04:00",
+        "Actual_Pickup": "2022-06-01T15:49:00.003-04:00",
+        "Actual_Delivery": null,
+        "POD_signed_by": null,
+        "POD_signed_date": null,
+        "Pallets": "1.0",
+        "Weight_LBS": "1800.0",
+        "Customs_Doc_Rcv": "True",
+        "Message": null,
+        "Tracking_URL": null,
+        "Error": "N"
+    }
+}
