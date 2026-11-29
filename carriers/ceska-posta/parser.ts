@@ -14,7 +14,8 @@ export const CESKA_POSTA_MAX_BYTES = 256_000;
 
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
-const CODE = /^-?[A-Z0-9]{1,4}$/;
+// A row's state code, kept as written: some, such as Hz, have a lower-case letter.
+const CODE = /^-?[A-Za-z0-9]{1,4}$/;
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 // Rows the service adds to every answer, which are not scans: a line pointing
 // to the customer line, no record for the number, and a type it does not show.

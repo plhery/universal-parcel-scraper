@@ -135,6 +135,11 @@ describe('Česká pošta tracking adapter', () => {
       { local_time: '2026-03-06', description: 'Delivery of the consignment.', provider_code: '91', location: 'Example Town', stage: 'delivered', stage_source: 'carrier_map' },
     ]);
     expect(result.events!.filter(event => event.provider_code === '91')).toHaveLength(1);
+    const lower = parseCeskaPosta(edited('collected', item => {
+      item.states.state.push({ id: 'Hz', date: '2026-03-05', text: 'The consignment was deposited at the delivering post office in the destination country.' });
+    }), COLLECTED);
+    expect(lower.current_stage).toBe('delivered');
+    expect(lower.events!.filter(event => event.provider_code === 'Hz')).toHaveLength(1);
     const long = parseCeskaPosta(edited('collected', item => {
       item.states.state.unshift(...Array.from({ length: 120 }, (_, index) => ({ id: '-F', date: '2026-03-03', text: `The consignment is transported ${index}.` })));
     }), COLLECTED);
