@@ -123,31 +123,9 @@ export function normalizeJdNumber(raw: string): string {
  */
 const noHistory = () => new IndeterminateError(PROVIDER, 'JD Logistics returned no international history', { reason: 'portal_not_found' });
 
-/** The international website returns one parent reference with its constituent waybills. */
-export function parseJdLogistics(payload: unknown, raw: string): CarrierResult {
-  const number = normalizeJdNumber(raw);
-  if (!isRecord(payload) || payload.code !== 1 || !Array.isArray(payload.data) || payload.data.length > 100) {
-    throw new SchemaError(PROVIDER, 'JD Logistics returned an invalid tracking response');
-  }
-  if (!payload.data.length) throw noHistory();
-  if (payload.data.length !== 1 || !isRecord(payload.data[0])
-    || returnedTrackingNumber(payload.data[0].waybillNo) !== number) {
-    throw new SchemaError(PROVIDER, 'JD Logistics returned a different or ambiguous shipment');
-  }
-  const item = payload.data[0];
-  if (item.waybillNum === 0) throw noHistory();
-  if ((item.waybillNum !== undefined && item.waybillNum !== 1)
-    || !Array.isArray(item.wayBillTrackItemDtoList) || item.wayBillTrackItemDtoList.length !== 1
-    || !isRecord(item.wayBillTrackItemDtoList[0])) {
-    throw new SchemaError(PROVIDER, 'JD Logistics returned missing or multiple waybills');
-  }
-  const waybill = item.wayBillTrackItemDtoList[0];
-  if (!clean(waybill.waybillNo, 64) || !Array.isArray(waybill.trackNodeList) || waybill.trackNodeList.length > 1000) {
-    throw new SchemaError(PROVIDER, 'JD Logistics returned an invalid waybill history');
-  }
-  if (!waybill.trackNodeList.length) throw noHistory();
-  const partners = new Set<string>();
-  const events: CarrierEvent[] = waybill.trackNodeList.flatMap(node => {
+/** One piece's scans as JD lists them, newest first, each with its wall clock as JD wrote it. */
+function pieceScans(nodes: readonly unknown[], partners: Set<string>): { event: CarrierEvent; wall: string }[] {
+  const scans = nodes.flatMap(node => {
     if (!isRecord(node)) throw new SchemaError(PROVIDER);
     // Never keep the courier's name and phone, nor the partner's number in the wording.
     const text = clean(node.operatorDesc, 1000);
@@ -173,13 +151,73 @@ export function parseJdLogistics(payload: unknown, raw: string): CarrierResult {
     const code = clean(node.operationCode, 32);
     const mapped = jdLogisticsStatus(code, description);
     const classification = classifyWording(description);
-    return [{ description, ...(instant ? { time: instant.iso } : { local_time: wall.toFormat("yyyy-MM-dd'T'HH:mm:ss") }),
+    const local = wall.toFormat("yyyy-MM-dd'T'HH:mm:ss");
+    const event: CarrierEvent = { description, ...(instant ? { time: instant.iso } : { local_time: local }),
       ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
       ...(mapped ? { stage: mapped.stage, stage_source: 'carrier_map' }
-        : classification.source !== 'none' ? { stage: classification.stage, stage_source: classification.source } : {}) }];
+        : classification.source !== 'none' ? { stage: classification.stage, stage_source: classification.source } : {}) };
+    return [{ event, wall: local }];
   });
-  if (!events.length) throw new SchemaError(PROVIDER, 'JD Logistics returned an incomplete scan');
+  if (!scans.length) throw new SchemaError(PROVIDER, 'JD Logistics returned an incomplete scan');
   // JD lists the newest first. Only a fully dated history is ordered by instant, ties kept.
+  if (scans.every(scan => scan.event.time)) scans.sort((a, b) => Date.parse(b.event.time!) - Date.parse(a.event.time!));
+  return scans;
+}
+
+/**
+ * The international website returns one parent reference with its constituent waybills, one per
+ * piece, and counts them.
+ */
+export function parseJdLogistics(payload: unknown, raw: string): CarrierResult {
+  const number = normalizeJdNumber(raw);
+  if (!isRecord(payload) || payload.code !== 1 || !Array.isArray(payload.data) || payload.data.length > 100) {
+    throw new SchemaError(PROVIDER, 'JD Logistics returned an invalid tracking response');
+  }
+  if (!payload.data.length) throw noHistory();
+  if (payload.data.length !== 1 || !isRecord(payload.data[0])
+    || returnedTrackingNumber(payload.data[0].waybillNo) !== number) {
+    throw new SchemaError(PROVIDER, 'JD Logistics returned a different or ambiguous shipment');
+  }
+  const item = payload.data[0];
+  if (item.waybillNum === 0) throw noHistory();
+  const pieces = item.wayBillTrackItemDtoList;
+  if (!Array.isArray(pieces) || !pieces.length || pieces.length > 50
+    || (item.waybillNum === undefined ? pieces.length !== 1 : item.waybillNum !== pieces.length)
+    || !pieces.every(isRecord)) {
+    throw new SchemaError(PROVIDER, 'JD Logistics returned missing or multiple waybills');
+  }
+  for (const piece of pieces) {
+    if (!clean(piece.waybillNo, 64) || !Array.isArray(piece.trackNodeList) || piece.trackNodeList.length > 1000) {
+      throw new SchemaError(PROVIDER, 'JD Logistics returned an invalid waybill history');
+    }
+  }
+  if (new Set(pieces.map(piece => clean(piece.waybillNo, 64))).size !== pieces.length) {
+    throw new SchemaError(PROVIDER, 'JD Logistics returned missing or multiple waybills');
+  }
+  const lists = pieces.map(piece => piece.trackNodeList as unknown[]);
+  if (lists.every(list => !list.length)) throw noHistory();
+  // The pieces of one parcel travel together, each scanned on its own, seconds or minutes apart.
+  // Pieces at different steps have no one progress, and choosing one could show another piece's.
+  const diverged = () => new IndeterminateError(PROVIDER, 'JD Logistics returned pieces at different steps');
+  if (lists.some(list => !list.length)) throw diverged();
+  const partners = new Set<string>();
+  const histories = lists.map(list => pieceScans(list, partners));
+  const step = (event: CarrierEvent) => JSON.stringify({ ...event, time: undefined, local_time: undefined });
+  const newest = step(histories[0]![0]!.event);
+  if (histories.some(history => step(history[0]!.event) !== newest)) throw diverged();
+  // The longest history gives the order. Another piece's own scans join it before the first scan
+  // whose wall clock is not later, and a fully dated history is ordered by instant anyway.
+  const [base, ...rest] = [...histories].sort((a, b) => b.length - a.length);
+  const merged = [...base!];
+  const keys = new Set(merged.map(scan => JSON.stringify(scan.event)));
+  for (const scan of rest.flat()) {
+    const key = JSON.stringify(scan.event);
+    if (keys.has(key)) continue;
+    keys.add(key);
+    const at = merged.findIndex(other => other.wall <= scan.wall);
+    merged.splice(at < 0 ? merged.length : at, 0, scan);
+  }
+  const events = merged.map(scan => scan.event);
   if (events.every(event => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   const seen = new Set<string>();
   const unique = events.filter(event => {

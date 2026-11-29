@@ -36,6 +36,34 @@ describe('JD Logistics international projection', () => {
     expect(parseJdLogistics(reply, NUMBER).events).toHaveLength(2);
   });
 
+  it('merges the pieces of one parcel whose newest scan is the same step and refuses pieces at different steps', () => {
+    const twoPieces = () => {
+      const reply = history();
+      const [piece] = reply.data[0]!.wayBillTrackItemDtoList;
+      reply.data[0]!.waybillNum = 2;
+      // The second piece reaches the last step a little later, and holds a scan the first one lacks.
+      reply.data[0]!.wayBillTrackItemDtoList.push({ ...piece!, waybillNo: `${NUMBER}-2`, trackNodeList: [
+        { ...piece!.trackNodeList[0]!, operatorTime: '2026-09-03 10:01:30' },
+        { operatorTime: '2026-09-02 15:00:00', operatorDesc: 'Departed from sorting facility', routeCityName: 'Example Hub', timeZone: 'CST' },
+        { ...piece!.trackNodeList[1]! },
+      ] });
+      return reply;
+    };
+    const merged = parseJdLogistics(twoPieces(), NUMBER);
+    expect(merged).toMatchObject({ status: 'delivered', last_update_local: '2026-09-03T10:01:30' });
+    expect(merged.events?.map(event => [event.description, event.local_time])).toEqual([
+      ['Delivered', '2026-09-03T10:01:30'], ['Delivered', '2026-09-03T10:00:00'],
+      ['Departed from sorting facility', '2026-09-02T15:00:00'], ['Arrived at sorting facility', '2026-09-02T12:00:00'],
+    ]);
+    const diverging = expect.objectContaining({ kind: 'indeterminate', message: 'JD Logistics returned pieces at different steps' });
+    const behind = twoPieces(); behind.data[0]!.wayBillTrackItemDtoList[1]!.trackNodeList.shift();
+    expect(() => parseJdLogistics(behind, NUMBER)).toThrow(diverging);
+    const unscanned = twoPieces(); unscanned.data[0]!.wayBillTrackItemDtoList[1]!.trackNodeList = [];
+    expect(() => parseJdLogistics(unscanned, NUMBER)).toThrow(diverging);
+    const repeated = twoPieces(); repeated.data[0]!.wayBillTrackItemDtoList[1]!.waybillNo = NUMBER;
+    expect(() => parseJdLogistics(repeated, NUMBER)).toThrow('multiple waybills');
+  });
+
   it('keeps missing international history inconclusive, as JD\'s own answer rather than an outage', () => {
     const answer = expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' });
     expect(() => parseJdLogistics({ code: 1, data: [] }, NUMBER)).toThrow(answer);

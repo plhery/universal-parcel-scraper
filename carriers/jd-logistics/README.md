@@ -12,8 +12,10 @@ whole identifier.
 ## How it works
 
 One JSON POST queries the website's international tracking proxy. The parent reference must
-match the requested number and contain one waybill with dated scans. Multiple pieces are
-rejected because selecting one could return another parcel's progress.
+match the requested number and list as many waybills as it counts, one per piece. Pieces travel
+together but are scanned one by one, so pieces whose newest scan is the same step are read as one
+history with each piece's scans; pieces at different steps stay inconclusive because selecting one
+could show another piece's progress.
 
 The domestic step, `trawl`, opens the official order-search page in a fresh context and uses its
 own search, guest session and service-selected verification branch. The service asks every guest
