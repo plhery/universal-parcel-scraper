@@ -7985,5 +7985,11 @@
     "pattern": "^ST\\d{11}$",
     "kind": "by_design",
     "reason": "Stone New Zealand's waybills seen are ST and eleven digits; nothing documents the two-letter prefix as its own, and other carriers' rules take ST and digits. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "fandaguoji",
+    "pattern": "^\\d{10,11}$",
+    "kind": "by_design",
+    "reason": "Fardar International's waybills seen are ten or eleven bare digits, shapes many carriers' numbers share, so nothing in the number points to Fardar. The adapter answers explicit selection."
   }
 ]

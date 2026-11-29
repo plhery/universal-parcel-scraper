@@ -1,0 +1,80 @@
+{
+  "id": "fandaguoji",
+  "displayName": "Fardar International",
+  "aliases": [
+    "颿达国际",
+    "颿达国际快递",
+    "Fardar",
+    "Fardar Worldwide",
+    "FDE",
+    "深圳市颿达国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "HK",
+      "TW",
+      "VN",
+      "ID"
+    ]
+  },
+  "brand": {
+    "color": "#0B5BE1"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "fandaguoji",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "parcel_count",
+      "delivered_at",
+      "signatory",
+      "courier_name",
+      "sender_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "delivered_at",
+      "signatory",
+      "courier_name",
+      "sender_name"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

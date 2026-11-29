@@ -1,0 +1,226 @@
+{
+  "carrier": "fandaguoji",
+  "entries": [
+    {
+      "wording": "PICKED UP",
+      "language": "en",
+      "english": "Picked up",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "The tracker writes it twice or three times, in capitals and not; rows at one clock read once."
+    },
+    {
+      "wording": "ARRIVED AT FDE … STATION",
+      "language": "en",
+      "english": "Arrived at an FDE station",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "FDE is Fardar's own network, in China and at the destination."
+    },
+    {
+      "wording": "SHIPMENT IN TRANSIT",
+      "language": "en",
+      "english": "Shipment in transit",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "【…】已装袋，袋号【…】清关条码【…】",
+      "language": "zh",
+      "english": "Bagged at the station, with its bag number and clearance barcode",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "转单：…",
+      "language": "zh",
+      "english": "Handed to another carrier under the number given",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The number is reported as the delivery carrier's when that carrier's own rules claim it at high confidence."
+    },
+    {
+      "wording": "海关已放行",
+      "language": "zh",
+      "english": "Released by customs",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "OUT FOR DELIVERY",
+      "language": "en",
+      "english": "Out for delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "已签收，图片签收",
+      "language": "zh",
+      "english": "Signed for, with a photo",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The photo is never read."
+    },
+    {
+      "wording": "【签名】已签收",
+      "language": "zh",
+      "english": "Signed for with a signature",
+      "stage": "delivered",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "【收发章签收】已签收",
+      "language": "zh",
+      "english": "Signed for with the receiving stamp",
+      "stage": "delivered",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "COMPANY STAMP",
+      "language": "en",
+      "english": "Received under the consignee's company stamp",
+      "stage": "delivered",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "快件已在[…]签收",
+      "language": "zh",
+      "english": "Signed for at the place in brackets",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The adapter leaves out who signed."
+    },
+    {
+      "wording": "PROCESS ABROAD:…",
+      "language": "en",
+      "english": "Processed by the partner abroad",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The Indonesian partner's rows; the part after the colon names a service or a depot code."
+    },
+    {
+      "wording": "NOTICE OF ARRIVAL",
+      "language": "en",
+      "english": "Notice of arrival",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "ESTIMATED TIME OF ARRIVAL:…",
+      "language": "en",
+      "english": "Estimated arrival of the flight",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "ARRIVAL:…",
+      "language": "en",
+      "english": "Arrived in the destination country, with its manifest references",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "CUSTOM PROCESS:…",
+      "language": "en",
+      "english": "Customs processing documents",
+      "stage": "customs",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "SPPB:FINISHED CUSTOM CLEARANCE",
+      "language": "en",
+      "english": "Customs clearance finished (SPPB is Indonesian customs' release)",
+      "stage": "customs",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "GATE OUT:…",
+      "language": "en",
+      "english": "Left the airport warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "ARRIVED AT DELIVERY POINT:…",
+      "language": "en",
+      "english": "Arrived at the delivery depot",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "FORWARDED:…",
+      "language": "en",
+      "english": "Forwarded to the depot named",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "DELIVERED",
+      "language": "en",
+      "english": "Delivered",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The partner's row names who received the parcel after RECEIVED BY; the adapter leaves it out."
+    },
+    {
+      "wording": "[…]… 已收取快件",
+      "language": "zh",
+      "english": "Collected by the Chinese courier",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "SF Express's row once Fardar hands it the parcel. The adapter leaves out the courier's name and phone."
+    },
+    {
+      "wording": "[…]快件在【…】完成分拣，准备发往 【…】",
+      "language": "zh",
+      "english": "Sorted, leaving for the next facility",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "[…]快件离开 【…】，已在发往 【…】 的路上",
+      "language": "zh",
+      "english": "Left for the next facility",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "[…]快件到达 【…】",
+      "language": "zh",
+      "english": "Arrived at the facility",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The adapter leaves out the street address SF gives inside a store's bracket."
+    },
+    {
+      "wording": "[…]快件开始长途运输，两站距离…",
+      "language": "zh",
+      "english": "Long-haul transport started",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "车辆正在长途运输中，车辆临近【…】",
+      "language": "zh",
+      "english": "The truck is on the long haul, near the city in brackets",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "[…]快件交给快递员，正在派送途中",
+      "language": "zh",
+      "english": "Handed to the courier for delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "note": "The adapter leaves out the courier's name and phone."
+    },
+    {
+      "wording": "[…]您的快件已派送至本人",
+      "language": "zh",
+      "english": "Delivered to the recipient in person",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The adapter leaves out the courier's name and phone and the closing notice."
+    }
+  ]
+}

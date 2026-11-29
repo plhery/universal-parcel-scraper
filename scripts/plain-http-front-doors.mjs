@@ -6,6 +6,7 @@
  * @type {Record<string, string>}
  */
 export const plainHttpFrontDoors = {
+  fandaguoji: 'its tracker is an ASP.NET page on the bare address 43.247.68.241:8028, served over plain HTTP only',
   fuliyuan: "its tracker is Keppon's tracking page on se.keppon.cn:8057, served over plain HTTP only",
   gdkl: 'www.gdkuailong.com serves its waybill query over plain HTTP and resets HTTPS connections',
   gyjjwl: "its tracker is Keppon's tracking page on se.keppon.cn:8057, served over plain HTTP only",
