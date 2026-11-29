@@ -10,7 +10,9 @@ Sagawa suspended its public shipment inquiry service and its inquiry API after
 unauthorized access to the inquiry service, as its
 [official service FAQ](https://www2.sagawa-exp.co.jp/information/detail/425/) explains; it
 asks customers to call their local office for a parcel's progress. No shipment history can
-be read from Sagawa while that lasts. The widget of the Android app
+be read from Sagawa while that lasts. Its search page sends every visitor to the maintenance
+notice (`k2k.sagawa-exp.co.jp/sys_sorry`), so the catalog gives no search page until the
+service resumes. The widget of the Android app
 `jp.co.sagawa.SagawaOfficialApp` still answers with one state per waybill, and that is all
 this adapter reads. The app shows history only by opening the suspended inquiry page.
 
@@ -68,5 +70,7 @@ this adapter reads. The app shows history only by opening the suspended inquiry 
 
 ## Testing
 
-`npm run test:carriers:live -- carriers/sagawa` sends a well-formed waybill the widget has
-no data for. Set `SAGAWA_TRACKING_NUMBER` to a real waybill, outside Git, to read one state.
+`npm run test:carriers:live -- carriers/sagawa` first asks the API host's root whether this
+network gets Access Denied. From Japan it sends a well-formed waybill the widget has no data
+for and expects not found; from elsewhere it expects that request refused as a challenge. Set
+`SAGAWA_TRACKING_NUMBER` to a real waybill, outside Git, to read one state from Japan.

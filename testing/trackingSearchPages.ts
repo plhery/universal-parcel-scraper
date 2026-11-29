@@ -57,6 +57,7 @@ export const carriersWithoutSearchPage: Partial<Record<CarrierId, string>> = {
   'post-one': 'postone.eu opens a parcel only from the number in its tracking address; its track page shows a sign-in form',
   'redbox-mv': 'redbox.mv/tracking shows no number field; it opens a parcel only from the number in its address',
   rivigo: 'Rivigo\'s public tracker is a hash route on zoom.rivigo.com whose other pages redirect to the staff sign-in; a consignment opens at its own address',
+  sagawa: 'Sagawa suspended its public shipment inquiry: its search page sends every visitor to the maintenance notice at k2k.sagawa-exp.co.jp/sys_sorry until the service resumes',
   'skynet-worldwide': 'SkyNet\'s tracker shows its number field only with a network parameter in the address, and skynetworldwide.com has no tracking page of its own',
   torrestir: 'Torrestir hides its number field on phone-sized screens, in a collapsed menu; its Track & Trace button opens the tracker with the number',
   'travel-express': 'the portal\'s tracking number field sits in a visitor card that its own style sheet hides, and its track page asks visitors to sign in; a shipment opens at its own address',
