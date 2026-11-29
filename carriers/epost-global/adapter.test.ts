@@ -345,6 +345,9 @@ describe('ePost Global status vocabulary', () => {
     }
     expect(statusMapAnswer({ carrier: 'epost-global', providerCode: '41', description: 'In transit via Post NL PACKTRACKED DIRECT tracking #:  LX000000005NL' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // Royal Mail's British partner's customs release.
+    expect(statusMapAnswer({ carrier: 'epost-global', providerCode: 'CUSTOMS-CLEARED', description: 'Customs cleared' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     // PostNL's 30 is not ePost Global's receipt.
     expect(statusMapAnswer({ carrier: 'epost-global', providerCode: '30', description: 'Synthetic unrecognized partner wording' }))
       .toEqual({ kind: 'unknown' });
