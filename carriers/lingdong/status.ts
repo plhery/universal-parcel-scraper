@@ -31,6 +31,8 @@ const FLIGHT_BOOKED = [FLIGHT_DAY, FLIGHT_DATE, ENGLISH_FLIGHT_DAY, ENGLISH_FLIG
 const ARRIVAL_FORECAST = /^(?:there is a delay in the flight schedule\. )?it is expected to arrive at the local time on the \d{1,2}(?:st|nd|rd|th)\.?$/;
 // The flight's arrival names the airport, "Arrived at <town> Airport".
 const AIRPORT_ARRIVAL = /^(arrived at )[a-z][a-z .'-]{0,40}( airport)$/;
+// A last mile's arrival at a town, in Chinese alone: "抵达<town>".
+const TOWN_ARRIVAL = /^(抵达)\p{Script=Han}{2,12}$/u;
 
 /** Whether a row, whole or by its English half, is the flight booked for the parcel before it flies: a forecast. */
 export function isLingdongFlightBooked(wording: string): boolean {
@@ -50,12 +52,13 @@ export const isLingdongEmptyRow = (wording: string): boolean => /^[\p{P}\s]+$/u.
 
 function mapped(wording: string): Stage | undefined {
   return WORDINGS.get(wording.replace(FLIGHT_DAY, '$1…$2…').replace(FLIGHT_DATE, '$1…$2…$3')
-    .replace(ENGLISH_FLIGHT_DAY, '$1…').replace(ENGLISH_FLIGHT_DATE, '$1…$2').replace(AIRPORT_ARRIVAL, '$1…$2'));
+    .replace(ENGLISH_FLIGHT_DAY, '$1…').replace(ENGLISH_FLIGHT_DATE, '$1…$2').replace(AIRPORT_ARRIVAL, '$1…$2')
+    .replace(TOWN_ARRIVAL, '$1…'));
 }
 
 /**
  * The stage Lingdong International's map gives a row, by its `normalizeStatusWording` wording or
- * the English half shown for it, with a booked flight's day and an arrival's airport read as ellipses. A row in both
+ * the English half shown for it, with a booked flight's day and an arrival's airport or town read as ellipses. A row in both
  * languages that the map lacks whole is read by its English half.
  * A row's kind code, when it has one, groups many wordings and decides nothing.
  */

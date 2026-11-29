@@ -217,6 +217,11 @@ describe('Lingdong International tracking adapter', () => {
     for (const description of ['Departed from Port of Origin', 'Arrived at Sample Airport', 'Arrived at Sample Town Airport']) {
       expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // The last mile's arrival at a town, in Chinese alone, whatever the town; the flight's arrival keeps its own wording.
+    for (const description of ['抵达示例', '抵达示例城市']) {
+      expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: '抵达' }).kind).toBe('unknown');
     // The delivery partner's scans as the forwarder relays them, in capitals.
     for (const description of ['FIRST PARCEL SCAN ALONG POSTE ITALIANE’S LOGISTIC NETWORK', 'IN TRANSIT ALONG POSTE ITALIANE’S LOGISTIC NETWORK']) {
       expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description })).toEqual({ kind: 'mapped', stage: 'in_transit' });
