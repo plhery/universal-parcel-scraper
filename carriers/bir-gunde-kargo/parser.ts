@@ -11,8 +11,9 @@ export const PROVIDER = 'Bir Günde Kargo';
 export const BIR_GUNDE_MAX_BYTES = 512 * 1024;
 const PAGE = 'https://takip.birgundekargo.com/intranet/Tracking_kargo.asp';
 const TITLE = 'Bir Günde Kargo Gönderi Sorgulama';
-// The carrier's barcodes; the page takes any other reference as the shop's order number.
-const BARCODE = /^B\d{6,12}$/;
+// The carrier's barcodes: a B and digits, or KRC, digits and letters for parcels a partner such as Bovo hands
+// over. The page takes any other reference as the shop's order number.
+const BARCODE = /^(?:B\d{6,12}|KRC\d{8,16}[A-Z]{0,8})$/;
 const REFERENCE = /^[A-Z0-9]{6,24}$/;
 // The alerts the page shows instead of a shipment: a reference it does not know, and a parcel whose round is over.
 const ABSENT = 'Takip bilgilerinizi kontrol ediniz.';

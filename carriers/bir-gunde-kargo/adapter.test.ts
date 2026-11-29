@@ -35,6 +35,7 @@ describe('Bir Günde Kargo tracking page', () => {
   it('opens the page by barcode or by order number', () => {
     expect(birGundeUrl(' b10187 3107 ')).toBe('https://takip.birgundekargo.com/intranet/Tracking_kargo.asp?bgk_barkod=B101873107');
     expect(birGundeUrl(ORDER)).toBe(`https://takip.birgundekargo.com/intranet/Tracking_kargo.asp?alici_musteri_kodu=${ORDER}`);
+    expect(birGundeUrl('krc000000000000aaaaa')).toBe('https://takip.birgundekargo.com/intranet/Tracking_kargo.asp?bgk_barkod=KRC000000000000AAAAA');
     expect(() => normalizeBirGundeNumber('B1')).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
   });
 

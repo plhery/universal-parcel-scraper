@@ -8,8 +8,10 @@ across Turkey.
 
 ## Numbers
 
-Its barcodes are a `B` and nine digits. The page also takes the order number the shop gave, and
-then names the barcode. Both shapes are common elsewhere, so there is no detection rule.
+Its barcodes are a `B` and nine digits. Parcels Bovo hands over carry a `KRC` barcode of digits
+and letters, which Bovo's link to the page asks for as a barcode; asked as an order number, the
+page does not know it. The page also takes the order number the shop gave, and then names the
+barcode. Both shapes are common elsewhere, so there is no detection rule.
 
 ## Retrieval
 
