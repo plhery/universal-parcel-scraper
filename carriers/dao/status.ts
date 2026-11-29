@@ -28,6 +28,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   // A failed home delivery: the parcel goes on to a daoSHOP.
   ['Home/64', 'failed_attempt'],
   ['Shop/32', 'ready_for_pickup'],
+  // A reminder to the recipient, days later, that the parcel still waits at the daoSHOP.
+  ['Shop/34', 'ready_for_pickup'],
   ['Home/11', 'delivered'],
   // Collected at the daoSHOP.
   ['Shop/51', 'delivered'],

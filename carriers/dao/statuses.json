@@ -88,6 +88,14 @@
       "firstSeen": "2026-10-12"
     },
     {
+      "code": "Shop/34",
+      "wording": "Pickup reminder sent",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "note": "A reminder to the recipient, days after \"Ready for pickup\", that the parcel still waits at the daoSHOP."
+    },
+    {
       "code": "Shop/51",
       "wording": "Parcel delivered",
       "language": "en",

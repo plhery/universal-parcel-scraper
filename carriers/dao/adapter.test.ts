@@ -88,6 +88,9 @@ describe('DAO tracking adapter', () => {
       ['2026-03-12T01:20:00', 'Home/10', 'in_transit', 'dao Eksempelby', 'Parcel arrived at dao depot'],
       ['2026-03-10T20:29:22', 'Home/1', 'registered', null, 'Shipment created, awaiting registration'],
     ]);
+    // A reminder that the parcel still waits there keeps it ready for pickup.
+    const reminded = parseDao(edited('shop', parcel => { parcel.events.unshift(scan('2026-03-15 11:41:00', '34', 'Pickup reminder sent', 'Shop')); }), SHOP);
+    expect(reminded).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map', pickup_point: 'Eksempel Kiosk' });
     const collected = parseDao(edited('shop', parcel => { parcel.events.unshift(scan('2026-03-14 15:02:41', '51', 'Parcel delivered', 'Shop')); }), SHOP);
     expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered', pickup_point: 'Eksempel Kiosk' });
   });
