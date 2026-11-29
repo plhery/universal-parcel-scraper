@@ -91,10 +91,11 @@ describe('general delivery handoff candidates', () => {
     expect(deliveryHandoff('aliexpress', 'UA123456785CN', { destination_country: 'FR' }))
       .toEqual({ carrier: 'la-poste', number: 'UA123456785CN', basis: 'destination' });
   });
-  it('hands Algérie Poste EMS from abroad, the only mail its tracker holds', () => {
+  it('hands Algérie Poste EMS and parcels from abroad, the mail its tracker holds', () => {
     expect(deliveryHandoff('emirates-post', 'EE123456785AE', { destination_country: 'DZ' }))
       .toEqual({ carrier: 'algerie-poste', number: 'EE123456785AE', basis: 'destination' });
-    expect(deliveryHandoff('emirates-post', 'CP123456785AE', { destination_country: 'DZ' })).toBeNull();
+    expect(deliveryHandoff('emirates-post', 'CP123456785AE', { destination_country: 'DZ' }))
+      .toEqual({ carrier: 'algerie-poste', number: 'CP123456785AE', basis: 'destination' });
     expect(deliveryHandoff('emirates-post', 'RR123456785AE', { destination_country: 'Algeria' })).toBeNull();
     expect(deliveryHandoff('japan-post', 'RA123456785JP', {}, 'DZ')).toBeNull();
   });

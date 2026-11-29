@@ -181,8 +181,8 @@ export function deliveryHandoff(carrier: string, number: string, result: Carrier
     target = carrier === 'dhl' && /^C[A-Z]\d{9}DE$/.test(reference) && country && Object.hasOwn(DHL_PARCEL_PARTNERS, country)
       ? DHL_PARCEL_PARTNERS[country] ?? undefined : nationalPostCandidate(destination ?? looked);
     if ((target === 'japan-post' || target === 'chunghwa-post') && reference.startsWith('U')) target = undefined;
-    // EMS Champion Post Algérie's tracker holds EMS items, not the parcels and registered mail other posts send to Algeria.
-    if (target === 'algerie-poste' && !reference.startsWith('E')) target = undefined;
+    // EMS Champion Post Algérie's tracker holds the EMS items and parcels other posts send to Algeria, not their registered mail.
+    if (target === 'algerie-poste' && !/^[CE]/.test(reference)) target = undefined;
     // Parcelforce is the United Kingdom's EMS operator (https://www.ems.post/en/global-network/ems-operators/ems-uk):
     // EMS from abroad is its to deliver, not Royal Mail's.
     if (target === 'royal-mail' && reference.startsWith('E')) target = 'parcelforce';

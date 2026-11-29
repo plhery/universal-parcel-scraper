@@ -1,7 +1,7 @@
 # Algérie Poste
 
-Tracks Algérie Poste's EMS items, its own and those other posts send to Algeria, through the
-tracker of its express subsidiary, EMS Champion Post Algérie, at ems.dz.
+Tracks Algérie Poste's EMS items, its own and those other posts send to Algeria, and parcels from
+abroad, through the tracker of its express subsidiary, EMS Champion Post Algérie, at ems.dz.
 
 ## How it works
 
@@ -38,9 +38,9 @@ tracker of its express subsidiary, EMS Champion Post Algérie, at ems.dz.
 - The tracker, like Algérie Poste's own site, poste.dz, answers only Algerian addresses. From
   elsewhere the connection times out, and the adapter reports the tracker unreachable.
 - The page has no ETA, weight, service, destination or delivery instant with a zone.
-- Registered letters and parcels quoted in public reports, from abroad or of Algérie Poste's own,
-  were not found on the tracker, while EMS items were. Older items drop out of its records
-  unevenly.
+- Registered letters quoted in public reports, from abroad or of Algérie Poste's own, were not
+  found on the tracker, while EMS items and parcels from abroad were. Older items drop out of its
+  records unevenly.
 
 ## Numbers
 
@@ -57,8 +57,8 @@ Algérie Poste about them, and `algerie-poste-ey` about its `EY` codes without a
 digit, which Chronopost's broad rule matches too. `algerie-poste-1` suggests Algérie Poste for
 the domestic numbers with low confidence; La Poste's broad rule for two characters and eleven
 digits matches them too. Mail from abroad reaches Algérie Poste when a caller names it, a
-provider names it, or a result gives Algeria as the destination of an EMS item, the only mail from
-abroad the tracker was seen holding. The samples and their sources are in
+provider names it, or a result gives Algeria as the destination of an EMS item or a parcel (`C`),
+the mail from abroad the tracker was seen holding. The samples and their sources are in
 [`numbers.json`](numbers.json).
 
 ## Links
