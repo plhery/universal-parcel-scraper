@@ -3227,6 +3227,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'auod', number: 'B9999999123',
     route: /^https:\/\/www\.auodexpress\.com\/user\.html#\/way-search\/B9999999123$/,
     marker: /运单查询结果|货物跟踪信息/ },
+  // The etrackie page takes the number from its address, shows it as a tag and asks its service as it opens.
+  { carrier: 'adiexpress', number: 'BT9999999917',
+    route: /^https:\/\/etrackie\.com\/\?order_no=BT9999999917$/,
+    marker: /暂未查到与您单号相关的物流信息|正在查询/ },
 ];
 
 /**

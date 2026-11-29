@@ -1,0 +1,75 @@
+{
+  "id": "adiexpress",
+  "displayName": "ADIExpress",
+  "aliases": [
+    "ADI Express",
+    "安达易",
+    "安达易国际速递"
+  ],
+  "region": {
+    "countries": [
+      "FR",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#39c00d"
+  },
+  "selectable": true,
+  "timezone": "Europe/Paris",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "adiexpress",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://etrackie.com/?order_no={trackingNumber}",
+    "searchUrl": "https://www.adiexpress.fr/",
+    "canaryUrl": "https://etrackie.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "adiexpress.fr"
+      ],
+      "pathPattern": "^/$",
+      "params": [
+        "_order_no_"
+      ]
+    }
+  ],
+  "detection": []
+}

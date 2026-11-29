@@ -7896,5 +7896,11 @@
     "pattern": "^CW\\d{9}$",
     "kind": "by_design",
     "reason": "CW and nine digits is Changwoo Air's waybill on Kuaidi100's test number, and two letters and nine digits is a shape many carriers' rules take, so detection does not name Changwoo Air. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "adiexpress",
+    "pattern": "^BT\\d{10}$",
+    "kind": "by_design",
+    "reason": "BT and ten digits is ADIExpress's order number on Kuaidi100's test number, and two letters and ten digits is a shape Colis Privé's and Aramex's rules take, so detection does not name ADIExpress. The adapter answers explicit selection."
   }
 ]

@@ -1,0 +1,33 @@
+{
+  "status": "success",
+  "code": 200,
+  "message": "获取成功",
+  "data": {
+    "show_str": "跟踪号：",
+    "show_no": "EL293998556HK",
+    "from": "",
+    "to": "",
+    "routes": [
+      {
+        "time": "2018-05-31 19:14:06",
+        "context": "【法国巴黎】航空运输途中",
+        "comment": null
+      },
+      {
+        "time": "2018-05-30 16:12:45",
+        "context": "【法国巴黎】已付款，等待发运回国",
+        "comment": null
+      },
+      {
+        "time": "2018-05-30 16:12:40",
+        "context": "【法国巴黎】已称重，等待付款",
+        "comment": null
+      },
+      {
+        "time": "2018-05-30 11:15:51",
+        "context": "【法国巴黎】已生成订单，等待称重",
+        "comment": null
+      }
+    ]
+  }
+}

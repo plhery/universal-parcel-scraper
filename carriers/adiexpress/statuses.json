@@ -1,0 +1,40 @@
+{
+  "carrier": "adiexpress",
+  "entries": [
+    {
+      "code": null,
+      "wording": "【…】已生成订单，等待称重",
+      "language": "zh",
+      "english": "Order created at …, waiting to be weighed",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "The first row: the order exists in ADIExpress's system, at the Paris warehouse on the public sample."
+    },
+    {
+      "code": null,
+      "wording": "【…】已称重，等待付款",
+      "language": "zh",
+      "english": "Weighed at …, waiting for payment",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "The warehouse holds and has weighed the parcel."
+    },
+    {
+      "code": null,
+      "wording": "【…】已付款，等待发运回国",
+      "language": "zh",
+      "english": "Paid at …, waiting to be shipped to China",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "Still in the warehouse, waiting for the flight."
+    },
+    {
+      "code": null,
+      "wording": "【…】航空运输途中",
+      "language": "zh",
+      "english": "In air transport from …",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    }
+  ]
+}
