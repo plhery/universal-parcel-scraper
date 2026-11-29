@@ -39,8 +39,8 @@ export class AuodTracker {
     return { Accept: 'application/json, text/plain, */*', Origin: ORIGIN, Referer: `${ORIGIN}/`, 'User-Agent': userAgentOf(this.options.userAgent) };
   }
 
-  private async json(url: string, init: RequestInit, maxBytes: number, timeoutMs: number): Promise<unknown> {
-    const { response, bytes } = await fetchBounded(url, init, { provider: PROVIDER, fetcher: this.options.fetcher, maxBytes,
+  private async json(url: string, init: RequestInit, signal: AbortSignal, maxBytes: number, timeoutMs: number): Promise<unknown> {
+    const { response, bytes } = await fetchBounded(url, { ...init, signal }, { provider: PROVIDER, fetcher: this.options.fetcher, maxBytes,
       timeoutMs: Math.max(1, Math.floor(timeoutMs)), redirect: 'manual', allowHttpStatuses: [...REDIRECTS, 400, 401, 403, 404, 405, 410] });
     // An unknown waybill is HTTP 200 too; anything else is a moved route or a request the API now refuses.
     if (response.status !== 200) throw new TransportError(PROVIDER, `${PROVIDER} tracking lookup is unavailable`, { status: response.status });
@@ -54,7 +54,7 @@ export class AuodTracker {
 
   /** A signing token for a new visitor, as the page asks for one: the visitor's id is `user-` and a random UUID. */
   private async token(guid: string, signal: AbortSignal, timeoutMs: number): Promise<string> {
-    const payload = await this.json(`${AUOD_TOKEN}?${new URLSearchParams({ guid })}`, { signal, headers: this.headers() }, TOKEN_MAX_BYTES, timeoutMs);
+    const payload = await this.json(`${AUOD_TOKEN}?${new URLSearchParams({ guid })}`, { headers: this.headers() }, signal, TOKEN_MAX_BYTES, timeoutMs);
     if (!isRecord(payload) || typeof payload.result !== 'boolean') throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid token reply`);
     if (!payload.result) throw new IndeterminateError(PROVIDER, `${PROVIDER} gave no visitor token`);
     const token = isRecord(payload.data) ? payload.data.signToken : undefined;
@@ -72,9 +72,9 @@ export class AuodTracker {
     const nonce = Math.random().toString(36).slice(2);
     // The API answers without the signature as well; the page's signed request keeps a check it starts enforcing
     // from reading as an unknown waybill.
-    const payload = await this.json(AUOD_ROUTES, { method: 'POST', signal, body, headers: { ...this.headers(),
+    const payload = await this.json(AUOD_ROUTES, { method: 'POST', body, headers: { ...this.headers(),
       'Content-Type': 'application/json;charset=UTF-8', timestamp, nonce, guid, signature: auodSignature(timestamp, nonce, guid, signToken, body),
-    } }, AUOD_MAX_BYTES, deadline - Date.now());
+    } }, signal, AUOD_MAX_BYTES, deadline - Date.now());
     return parseAuod(payload, number);
   }
 
