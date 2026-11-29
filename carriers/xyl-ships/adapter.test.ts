@@ -76,6 +76,13 @@ describe('XYL-Ships tracker', () => {
     expect(result.events![0]).not.toHaveProperty('stage');
   });
 
+  it('reads the quotes and ampersands the tracker escapes for HTML', () => {
+    const p = fixture();
+    p.data.events[0] = { ...p.data.events[0], location: 'Example&#039;s Hub &amp; Depot', content: 'Delivered to &quot;front door&quot;' };
+    const event = parseXylShips(p, NUMBER).events![0]!;
+    expect(event).toMatchObject({ location: "Example's Hub & Depot", description: 'Delivered to "front door"' });
+  });
+
   it('uses the supplied transport and the tracker GET without a session', async () => {
     const fetcher = vi.fn(async (url, init) => {
       expect(String(url)).toBe(`https://siking-track.com/api/tracking/?transfer_no=${NUMBER}&documentCode=${NUMBER}`);
