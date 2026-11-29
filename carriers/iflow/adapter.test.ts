@@ -71,7 +71,9 @@ describe('iFLOW tracking adapter', () => {
       expect(fetcher).toHaveBeenCalledOnce();
     }
     expect(parseIflowSearch('{"tracking_id":123456}', NUMBER)).toBe(ID);
-    for (const body of ['[]', '"123456"', '{"statusCode":404,"message":"Not Found"}', '{"tracking_id":"12a"}', '{"tracking_id":-1}',
+    // Some orders' ids are letters then digits, and the order read takes them.
+    expect(parseIflowSearch('{"tracking_id":"AB0000123456"}', NUMBER)).toBe('AB0000123456');
+    for (const body of ['[]', '"123456"', '{"statusCode":404,"message":"Not Found"}', '{"tracking_id":"12/a"}', '{"tracking_id":"12 a"}', '{"tracking_id":-1}',
       '{"tracking_id":{"id":1}}', '{"tracking_id":1.5}']) {
       expect(() => parseIflowSearch(body, NUMBER), body).toThrow(expect.objectContaining({ kind: 'schema' }));
     }

@@ -15,7 +15,8 @@ export const IFLOW_MAX_BYTES = 512 * 1024;
 
 // The tracker trims and upper-cases what it is given and takes any code: letters and digits with a digit.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/;
-const TRACKING_ID = /^\d{1,20}$/;
+// The order's internal id: digits, or letters then digits for some orders.
+const TRACKING_ID = /^[A-Z0-9]{1,24}$/i;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required!|Access Denied)|g-recaptcha|h-captcha/i;
 // `dateSort`: an instant with its offset.
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -66,7 +67,7 @@ export function isIflowServerError(body: string): boolean {
 
 /**
  * The tracker's internal id for a code, from `GET /tracking/order/search/{code}`:
- * `{"tracking_id":"<digits>"}`. A reply without an id is what the tracker words as
+ * `{"tracking_id":"<id>"}`, digits or letters and digits. A reply without an id is what the tracker words as
  * "No pudimos encontrar tu número de seguimiento".
  */
 export function parseIflowSearch(body: string, raw: string): string {
