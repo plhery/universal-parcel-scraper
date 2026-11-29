@@ -60,7 +60,7 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-09-08",
-      "note": "Shipment collected by Hermes"
+      "note": "Shipment collected by Hermes. After INTERNATIONAL_TRANSIT it is the hand-over from the line that carried the parcel from abroad, which the adapter reads in transit."
     },
     {
       "code": "PICKED_UP",

@@ -12,8 +12,8 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import {
-  COLLECTED_AT_PARCELSHOP, DELIVERED_ABROAD, hermesGermanyMilestone, IGNORED_BOOKING_STATUS, IN_PARCELBOX, type Milestone,
-  NOT_COLLECTED_ABROAD, RETURN_HANDOVER, RETURN_LEG, SENT_BACK,
+  COLLECTED_AT_PARCELSHOP, DELIVERED_ABROAD, hermesGermanyMilestone, IGNORED_BOOKING_STATUS, IN_PARCELBOX, LINE_HANDOVER, type Milestone,
+  NOT_COLLECTED_ABROAD, ON_ITS_WAY, RETURN_HANDOVER, RETURN_LEG, SENT_BACK, TAKEOVER,
 } from './status.js';
 
 // Public recipient protocol inspected 2026-09-08:
@@ -228,8 +228,15 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
   let uncollected = false;
   let sentBack = false;
   let shopReadyAt: number | null = null;
+  let onItsWay = false;
   for (const entry of [...events].reverse()) {
     const code = entry.event.provider_code;
+    // Hermes taking over a parcel already on its way to it from abroad is the line's hand-over, in transit.
+    if (onItsWay && TAKEOVER.has(String(code))) {
+      entry.metadata = LINE_HANDOVER;
+      entry.event.stage = LINE_HANDOVER.stage;
+    }
+    onItsWay ||= code === ON_ITS_WAY;
     // The partner abroad sorting the parcel minutes after the shop reported it ready for collection
     // tells that receipt again: a notice that keeps the parcel waiting at the shop.
     if (code === ABROAD_SORTED && shopReadyAt !== null && entry.timestamp - shopReadyAt <= SHOP_ECHO_MS) {

@@ -66,6 +66,9 @@ tracking page shows them in the visitor's zone like Hermes's own.
 - The sender's drop-off at a ParcelShop (`PARCELSHOP_DROP_OFF`) reads as accepted,
   like a drop-off at another network's parcel shop: the shop takes the parcel in
   for Hermes. The driver's collection from the shop follows it.
+- Hermes taking a parcel over (`TAKEN_OVER_BY_HERMES`, `HANDED_OVER…`) is its acceptance, unless
+  the parcel was already on its way to Hermes from abroad (`INTERNATIONAL_TRANSIT`): a
+  cross-border line carried it there, so the takeover is the line's hand-over, in transit.
 - A row with an unknown code carries no stage of its own: the shared wording
   classifier reads its text. As the newest row, with nothing saying delivered,
   it reports the shipment as `unknown` with the history intact. Defaulting to

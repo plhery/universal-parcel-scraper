@@ -122,6 +122,18 @@ describe('Hermes Germany', () => {
       .toEqual(['DELIVERY_TOUR_STARTED', 'HANDED_OVER', 'ANNOUNCED']);
   });
 
+  it('reads Hermes taking over a parcel already on its way to it from abroad as the line\'s hand-over, in transit', () => {
+    const payload = (codes: string[]) => [{ barcode: NUMBER,
+      parcelProgress: codes.map((parcelStatus, day) => ({ parcelStatus, timestamp: `2026-09-0${day + 1}T09:00:00Z` })) }];
+    const inbound = parseHermesGermanyResponse(payload(['ANNOUNCED', 'INTERNATIONAL_TRANSIT', 'TAKEN_OVER_BY_HERMES']), NUMBER);
+    expect(inbound).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(inbound.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'registered']);
+    expect(parseHermesGermanyResponse(payload(['INTERNATIONAL_TRANSIT', 'HANDED_OVER_TO_HERMES', 'SORTED']), NUMBER).events?.[1]?.stage).toBe('in_transit');
+    // A parcel handed to Hermes in Germany is accepted, and so is a takeover before any transit from abroad.
+    expect(parseHermesGermanyResponse(payload(['ANNOUNCED', 'TAKEN_OVER_BY_HERMES']), NUMBER)).toMatchObject({ current_stage: 'accepted' });
+    expect(parseHermesGermanyResponse(payload(['TAKEN_OVER_BY_HERMES', 'INTERNATIONAL_TRANSIT']), NUMBER).events?.[1]?.stage).toBe('accepted');
+  });
+
   it('gives no estimate from a delivery that happened or once the parcel goes back', () => {
     const payload = (code: string, extra: Record<string, unknown>) => [{ barcode: NUMBER, ...extra,
       parcelProgress: [{ parcelStatus: 'SORTED', timestamp: '2026-09-02T09:00:00Z' }, { parcelStatus: code, timestamp: '2026-09-03T09:00:00Z' }] }];

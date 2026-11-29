@@ -117,6 +117,14 @@ export const NOT_COLLECTED_ABROAD = 'INTERNATIONAL_PUDO_NOT_COLLECTED';
 export const DELIVERED_ABROAD = 'INTERNATIONAL_DELIVERED';
 export const RETURN_HANDOVER = milestone('exception', 'exception', 'Returning to sender');
 
+/**
+ * A parcel from abroad on its way to Hermes (`INTERNATIONAL_TRANSIT`) is already moving with its line, so Hermes
+ * taking it over afterwards is the line's hand-over, in transit, not the parcel's acceptance.
+ */
+export const ON_ITS_WAY = 'INTERNATIONAL_TRANSIT';
+export const TAKEOVER: ReadonlySet<string> = new Set(['TAKEN_OVER_BY_HERMES', 'HANDED_OVER', 'HANDED_OVER_TO_HERMES']);
+export const LINE_HANDOVER = milestone('in_transit', 'in_transit', 'Shipment taken over by Hermes');
+
 /** A return parcel's sorting and delivery round, and the stages that make it a parcel sent back rather than a customer's own return. */
 export const RETURN_LEG: ReadonlySet<string> = new Set(['RETOURE_SORTED', 'RETOURE_IN_DELIVERY']);
 export const SENT_BACK: ReadonlySet<string> = new Set<Stage>(['failed_attempt', 'exception', 'returned']);
