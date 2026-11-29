@@ -1,0 +1,61 @@
+{
+  "id": "gdjida56",
+  "displayName": "Jida Logistics",
+  "aliases": [
+    "继达物流",
+    "顺德继达物流",
+    "佛山市顺德区继达物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ed6c00"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "gdjida56",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "dateOnlyScans": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://www.1008656.com/index.aspx?id=85253&keyword={trackingNumber}",
+    "searchUrl": "https://www.1008656.com/index.aspx?id=85253",
+    "canaryUrl": "https://www.1008656.com/ZXB/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "signatory",
+      "vehicle"
+    ],
+    "unavailable": [
+      "scan_times",
+      "offset_timestamps",
+      "eta",
+      "weight"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

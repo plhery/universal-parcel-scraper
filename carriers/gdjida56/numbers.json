@@ -1,0 +1,27 @@
+{
+  "carrier": "gdjida56",
+  "records": [
+    {
+      "number": "2301987",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cdn.kuaidi100.com/js/share/company.js",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "seur"
+        ]
+      },
+      "note": "Kuaidi100's carrier list gives it as the test number for 继达物流. The firm's tracking page answers it as goods booked in at Xingtan, carried through partner hubs and collected."
+    }
+  ]
+}

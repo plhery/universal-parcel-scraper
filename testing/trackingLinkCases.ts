@@ -3163,6 +3163,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'rensu56', number: '2042156',
     route: /^https:\/\/www\.1008656\.com\/index\.aspx\?id=90875&keyword=2042156$/,
     marker: /厦门仁速物流有限公司在线查询平台/ },
+  // The same platform under Jida's company id.
+  { carrier: 'gdjida56', number: '2301987',
+    route: /^https:\/\/www\.1008656\.com\/index\.aspx\?id=85253&keyword=2301987$/,
+    marker: /佛山市继达物流有限公司在线查询平台/ },
   // Hongshuntong's tracking page renders the number's heading on the server, or the line that it holds no record under it.
   { carrier: 'szhst56', number: '9281593',
     route: /^https:\/\/www\.szhst56\.com\/tracking\.php\?s=9281593$/,
