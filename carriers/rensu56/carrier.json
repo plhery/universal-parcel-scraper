@@ -1,0 +1,60 @@
+{
+  "id": "rensu56",
+  "displayName": "Rensu Logistics",
+  "aliases": [
+    "仁速物流",
+    "厦门仁速物流",
+    "厦门仁速物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#005298"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "rensu56",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "dateOnlyScans": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://www.1008656.com/index.aspx?id=90875&keyword={trackingNumber}",
+    "searchUrl": "https://www.1008656.com/index.aspx?id=90875",
+    "canaryUrl": "https://www.1008656.com/ZXB/",
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "vehicle"
+    ],
+    "unavailable": [
+      "scan_times",
+      "offset_timestamps",
+      "eta",
+      "weight",
+      "signatory"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

@@ -16,6 +16,8 @@ asked. Any other refusal, or a notice about another number, is indeterminate.
 
 ## Notes
 
+- The platform reader is shared in [`lanqiaoPage.ts`](lanqiaoPage.ts): other firms on the platform reuse it with
+  their own company id, provider name and status map.
 - The platform serves every firm on it; the company id in the request is what binds the reply to Longxinshun. A
   waybill's reply names neither the firm nor the number, so the adapter cannot check either.
 - Rows are dated by their day alone (`2023/11/4`), kept as `local_time`. A row that gives a clock is

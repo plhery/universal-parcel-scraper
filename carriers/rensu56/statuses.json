@@ -1,0 +1,61 @@
+{
+  "carrier": "rensu56",
+  "entries": [
+    {
+      "wording": "开单入库",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "The waybill written and the goods booked into the branch that took them."
+    },
+    {
+      "wording": "分流出库",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The goods sorted and sent out of the branch onto their line."
+    },
+    {
+      "wording": "预计…走车",
+      "language": "zh",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "note": "The day the truck is expected to leave, typed by the branch: no scan, so the row keeps the stage of the one before it."
+    },
+    {
+      "wording": "已到…了，在排队卸货",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The truck at the destination city, waiting to unload."
+    },
+    {
+      "wording": "预计…到…",
+      "language": "zh",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "note": "An expected arrival typed by the branch, such as tomorrow evening at the next city: no scan."
+    },
+    {
+      "wording": "站点已安排送货",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "note": "The destination station has put the goods on a delivery run."
+    },
+    {
+      "wording": "签收回单",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The signed delivery receipt booked in at the branch that took the goods, after the delivery."
+    },
+    {
+      "wording": "回单已拍照回传",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The signed delivery receipt photographed and sent back."
+    }
+  ]
+}
