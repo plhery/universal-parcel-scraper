@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="ISO8859-1" standalone="yes"?>
+<protrace>
+  <pronumb>7411535326</pronumb>
+  <trn>00</trn>
+  <billno>7411535326</billno>
+  <pono>SHIPPER PO</pono>
+  <shipdate>07/14/2023</shipdate>
+  <shipdateiso>2023-07-14</shipdateiso>
+  <origcity>Brampton</origcity>
+  <origstate>ON</origstate>
+  <origzip></origzip>
+  <origterm>TOR</origterm>
+  <destcity>Saskatoon</destcity>
+  <deststate>SK</deststate>
+  <destzip></destzip>
+  <destterm>SAS</destterm>
+  <pallets>1</pallets>
+  <palletpositions></palletpositions>
+  <pieces>1</pieces>
+  <weight>285</weight>
+  <prodelivered>Yes</prodelivered>
+  <deldate>07/17/2023</deldate>
+  <deldateiso>2023-07-17</deldateiso>
+  <deltime>15:09</deltime>
+  <delstatus>OK</delstatus>
+  <receivedby>SIGNER NAME</receivedby>
+  <status>CLEAR NO EXCEPTIONS 07/17/23 15:09 Signed: SIGNER NAME</status>
+  <lifecycle>Delivered</lifecycle>
+  <temperaturecode></temperaturecode>
+  <temperaturedesc></temperaturedesc>
+  <shiphists>
+    <shiphist>
+      <histcode>Delivered</histcode>
+      <histdate>2023-07-17</histdate>
+      <histtime>15:23</histtime>
+      <histremarks>Saskatoon, SK</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Out For Delivery</histcode>
+      <histdate>2023-07-17</histdate>
+      <histtime>09:51</histtime>
+      <histremarks>Saskatoon</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Manifested</histcode>
+      <histdate>2023-07-17</histdate>
+      <histtime>07:51</histtime>
+      <histremarks>Saskatoon</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Trailer Arrived</histcode>
+      <histdate>2023-07-17</histdate>
+      <histtime>06:00</histtime>
+      <histremarks>In Transit</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Trailer Departed For Saskatoon From</histcode>
+      <histdate>2023-07-15</histdate>
+      <histtime>01:04</histtime>
+      <histremarks>Toronto Vulcan Hub</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Manifested</histcode>
+      <histdate>2023-07-15</histdate>
+      <histtime>00:55</histtime>
+      <histremarks>Toronto Vulcan Hub</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>In Transit</histcode>
+      <histdate>2023-07-14</histdate>
+      <histtime>22:47</histtime>
+      <histremarks>In Transit</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Picked Up</histcode>
+      <histdate>2023-07-14</histdate>
+      <histtime>17:14</histtime>
+      <histremarks>In Transit</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Pickup Request Received</histcode>
+      <histdate>2023-07-14</histdate>
+      <histtime>00:31</histtime>
+      <histremarks>Customer Care Center</histremarks>
+    </shiphist>
+  </shiphists>
+</protrace>

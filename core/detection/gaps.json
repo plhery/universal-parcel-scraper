@@ -7944,5 +7944,11 @@
     "pattern": "^ST\\d{10}$",
     "kind": "by_design",
     "reason": "ST and ten digits is Shengtong International's waybill on Kuaidi100's test number, two letters and ten digits being a shape Colis Privé's and Aramex's rules take, so detection does not name Shengtong. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "purolator-freight",
+    "pattern": "^[1-9]\\d{9}$",
+    "kind": "by_design",
+    "reason": "Purolator Freight's PROs are ten bare digits with no known check, a shape many carriers share, so nothing in the number points to Purolator Freight."
   }
 ]

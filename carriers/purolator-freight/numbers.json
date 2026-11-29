@@ -1,0 +1,155 @@
+{
+  "carrier": "purolator-freight",
+  "records": [
+    {
+      "number": "7411535326",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20230717193847/https://www.purolatorfreight.com/scripts/cgiip.exe/boldetail.htm?wbtn=PRO&wpro1=7411535326&seskey=&nav=top&language=ENGLISH",
+        "date": "2023-07-17",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie"
+        ]
+      },
+      "note": "An archived capture of Purolator Freight's shipment details page shows the shipment out for delivery in Saskatoon; its trace now shows it delivered, with its history from the pickup request."
+    },
+    {
+      "number": "8069634189",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20240112204403/https://www.purolatorfreight.com/scripts/cgiip.exe/boldetail.htm?wbtn=PRO&wpro1=8069634189&seskey=&nav=top&language=ENGLISH%20",
+        "date": "2024-01-12",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie"
+        ]
+      },
+      "note": "Archived on its ship day, before Purolator Freight's tracker held it; its trace now shows a delivery within Toronto."
+    },
+    {
+      "number": "7424067549",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20230714165849/https://freight.purolator.com/scripts/cgiip.exe/boldetail.htm?wbtn=PRO&wpro1=7424067549&seskey=&nav=top&language=",
+        "date": "2023-07-14",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie"
+        ]
+      },
+      "note": "An archived capture of Purolator Freight's shipment details page shows the shipment at Vancouver; its trace now shows it delivered in Saskatoon."
+    },
+    {
+      "number": "7419573642",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20230120152702/https://www.purolatorfreight.com/scripts/cgiip.exe/boldetail.htm?wbtn=PRO&wpro1=7419573642&seskey=&nav=top&language=ENGLISH",
+        "date": "2023-01-20",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie"
+        ]
+      },
+      "note": "An archived capture of Purolator Freight's shipment details page shows the shipment leaving Toronto; its trace now shows it delivered in Saskatoon."
+    },
+    {
+      "number": "8071968161",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260226220649/https://www.purolatorfreight.com/scripts/cgiip.exe/boldetail.htm?wbtn=PRO&wpro1=8071968161&seskey=&nav=top&language=ENGLISH%20",
+        "date": "2026-02-26",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie"
+        ]
+      },
+      "note": "Archived before the freight shipped, when Purolator Freight's tracker did not hold it yet; its trace now shows a delivery within Toronto."
+    }
+  ]
+}

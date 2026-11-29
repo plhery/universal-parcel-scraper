@@ -59009,6 +59009,57 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "purolator-freight": {
+    "displayName": "Purolator Freight",
+    "color": "#da291c",
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "purolator-freight",
+      "localClocks": true
+    },
+    "canaryUrl": "https://freight.purolator.com/",
+    "trackingUrlTemplate": "https://freight.purolator.com/scripts/cgiip.exe/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://freight.purolator.com/scripts/cgiip.exe/protrace.htm",
+    "helpUrl": "https://freight.purolator.com/contactus.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "freight.purolator.com",
+          "purolatorfreight.com"
+        ],
+        "pathPattern": "^(?:/scripts/cgiip\\.exe)?/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "freight.purolator.com",
+          "purolatorfreight.com"
+        ],
+        "pathPattern": "^/scripts/cgiip\\.exe/(?:facts|main-frame|proalert|protracexml)\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      },
+      {
+        "domains": [
+          "freight.purolator.com",
+          "purolatorfreight.com"
+        ],
+        "pathPattern": "^/scripts/cgiip\\.exe/protrace\\.htm$",
+        "params": [
+          "wpronumb"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "pushpak-courier": {
     "displayName": "Pushpak Courier",
     "color": "#f62c2c",
@@ -82872,6 +82923,7 @@ export const CARRIER_IDS = [
   "ptt",
   "pullman-cargo",
   "puntopost",
+  "purolator-freight",
   "pushpak-courier",
   "pwb",
   "pxc-pacific",
@@ -85225,6 +85277,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ptt": ["ptt-1","ptt-s10"],
   "pullman-cargo": [],
   "puntopost": [],
+  "purolator-freight": [],
   "pushpak-courier": [],
   "pwb": ["pwb-1"],
   "pxc-pacific": [],

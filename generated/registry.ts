@@ -967,6 +967,7 @@ import { adapter as ptt } from '../carriers/ptt/adapter.js';
 import { adapter as pullmanCargo } from '../carriers/pullman-cargo/adapter.js';
 import { adapter as puntopost } from '../carriers/puntopost/adapter.js';
 import { adapter as purolator } from '../carriers/purolator/adapter.js';
+import { adapter as purolatorFreight } from '../carriers/purolator-freight/adapter.js';
 import { adapter as pwb } from '../carriers/pwb/adapter.js';
 import { adapter as pxcPacific } from '../carriers/pxc-pacific/adapter.js';
 import { adapter as qalwl } from '../carriers/qalwl/adapter.js';
@@ -2363,6 +2364,7 @@ export const REGISTRY: RegistryDefinition = {
     "pullman-cargo": pullmanCargo,
     "puntopost": puntopost,
     "purolator": purolator,
+    "purolator-freight": purolatorFreight,
     "pwb": pwb,
     "pxc-pacific": pxcPacific,
     "qalwl": qalwl,
@@ -4436,6 +4438,7 @@ export const REGISTRY: RegistryDefinition = {
     "pullman-cargo": "pullman-cargo",
     "puntopost": "puntopost",
     "purolator": "purolator",
+    "purolator-freight": "purolator-freight",
     "pushpak-courier": "universal",
     "pwb": "pwb",
     "pxc-pacific": "pxc-pacific",

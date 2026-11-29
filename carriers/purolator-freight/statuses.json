@@ -1,0 +1,17 @@
+{
+  "carrier": "purolator-freight",
+  "entries": [
+    {"wording": "Pickup Request Received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Seen live as the first row, at the Customer Care Center, before the pickup."},
+    {"wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Seen live, with In Transit as its remark."},
+    {"wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Loaded On Trailer", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen live at a terminal on the way and at the delivering terminal."},
+    {"wording": "Trailer Departed For Saskatoon From", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen live with several terminals: the wording names the next terminal, the remark the one the trailer left."},
+    {"wording": "Out For Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A history row at the consignee's town and province, and the shipment's lifecycle above the rows, with the delivered flag set."},
+    {"wording": "Manifested", "language": "en", "confirmedBy": "live", "note": "A trailer manifest, seen at terminals on the way and once at another terminal after Out For Delivery. It keeps the stage before it."},
+    {"wording": "Manifested For Delivery", "language": "en", "confirmedBy": "live", "note": "Seen live with Out For Delivery at the same clock. It keeps the stage before it."},
+    {"wording": "Trailer Arrived", "language": "en", "confirmedBy": "live", "note": "Seen live with In Transit as its remark, also after Out For Delivery and after the delivery. It keeps the stage before it."},
+    {"wording": "Appointment Required For Delivery", "language": "en", "confirmedBy": "live", "note": "Seen live at the Delivering Terminal before any movement. It keeps the stage before it."},
+    {"wording": "Erp Billed", "language": "en", "confirmedBy": "live", "note": "Seen live weeks after the delivery. It keeps the stage before it."}
+  ]
+}

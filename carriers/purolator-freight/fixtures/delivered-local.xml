@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="ISO8859-1" standalone="yes"?>
+<protrace>
+  <pronumb>8069634189</pronumb>
+  <trn>00</trn>
+  <billno>8069634189</billno>
+  <pono>SHIPPER PO</pono>
+  <shipdate>01/12/2024</shipdate>
+  <shipdateiso>2024-01-12</shipdateiso>
+  <origcity>Mississauga</origcity>
+  <origstate>ON</origstate>
+  <origzip></origzip>
+  <origterm>TOR</origterm>
+  <destcity>Toronto</destcity>
+  <deststate>ON</deststate>
+  <destzip></destzip>
+  <destterm>TOR</destterm>
+  <pallets>1</pallets>
+  <palletpositions></palletpositions>
+  <pieces>1</pieces>
+  <weight>85</weight>
+  <prodelivered>Yes</prodelivered>
+  <deldate>01/17/2024</deldate>
+  <deldateiso>2024-01-17</deldateiso>
+  <deltime>12:26</deltime>
+  <delstatus>OK</delstatus>
+  <receivedby>SIGNER NAME</receivedby>
+  <status>CLEAR NO EXCEPTIONS 01/17/24 12:26 Signed: SIGNER NAME</status>
+  <lifecycle>Delivered</lifecycle>
+  <temperaturecode></temperaturecode>
+  <temperaturedesc></temperaturedesc>
+  <shiphists>
+    <shiphist>
+      <histcode>Trailer Arrived</histcode>
+      <histdate>2024-01-17</histdate>
+      <histtime>16:13</histtime>
+      <histremarks>In Transit</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Delivered</histcode>
+      <histdate>2024-01-17</histdate>
+      <histtime>12:44</histtime>
+      <histremarks>Toronto, ON</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Out For Delivery</histcode>
+      <histdate>2024-01-17</histdate>
+      <histtime>07:08</histtime>
+      <histremarks>Toronto Vulcan Hub</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Loaded On Trailer</histcode>
+      <histdate>2024-01-17</histdate>
+      <histtime>07:08</histtime>
+      <histremarks>Toronto Vulcan Hub</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>In Transit</histcode>
+      <histdate>2024-01-17</histdate>
+      <histtime>06:07</histtime>
+      <histremarks>In Transit</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Trailer Departed For Toronto Vulcan Hub From</histcode>
+      <histdate>2024-01-16</histdate>
+      <histtime>18:30</histtime>
+      <histremarks>Woodstock Freight</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Loaded On Trailer</histcode>
+      <histdate>2024-01-16</histdate>
+      <histtime>18:28</histtime>
+      <histremarks>Woodstock Freight</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Trailer Departed For Woodstock Freight From</histcode>
+      <histdate>2024-01-15</histdate>
+      <histtime>15:15</histtime>
+      <histremarks>Toronto Vulcan Hub</histremarks>
+    </shiphist>
+    <shiphist>
+      <histcode>Appointment Required For Delivery</histcode>
+      <histdate>2024-01-12</histdate>
+      <histtime>19:00</histtime>
+      <histremarks>Delivering Terminal</histremarks>
+    </shiphist>
+  </shiphists>
+</protrace>

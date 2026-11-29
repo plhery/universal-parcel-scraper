@@ -1,0 +1,102 @@
+{
+  "id": "purolator-freight",
+  "displayName": "Purolator Freight",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#da291c"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "purolator-freight",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "weight"
+  ],
+  "portal": {
+    "url": "https://freight.purolator.com/scripts/cgiip.exe/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "searchUrl": "https://freight.purolator.com/scripts/cgiip.exe/protrace.htm",
+    "helpUrl": "https://freight.purolator.com/contactus.htm",
+    "canaryUrl": "https://freight.purolator.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "estimated_delivery",
+      "delivered_at",
+      "weight",
+      "parcel_count",
+      "customer_reference",
+      "origin",
+      "destination",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "weight"
+    ],
+    "discarded": [
+      "estimated_delivery",
+      "delivered_at",
+      "parcel_count",
+      "customer_reference",
+      "origin",
+      "destination",
+      "signatory"
+    ],
+    "unavailable": [
+      "offset_timestamps",
+      "provider_code"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "freight.purolator.com",
+        "purolatorfreight.com"
+      ],
+      "pathPattern": "^(?:/scripts/cgiip\\.exe)?/boldetail\\.htm$",
+      "params": [
+        "wpro1"
+      ]
+    },
+    {
+      "domains": [
+        "freight.purolator.com",
+        "purolatorfreight.com"
+      ],
+      "pathPattern": "^/scripts/cgiip\\.exe/(?:facts|main-frame|proalert|protracexml)\\.htm$",
+      "params": [
+        "pronum"
+      ]
+    },
+    {
+      "domains": [
+        "freight.purolator.com",
+        "purolatorfreight.com"
+      ],
+      "pathPattern": "^/scripts/cgiip\\.exe/protrace\\.htm$",
+      "params": [
+        "wpronumb"
+      ]
+    }
+  ],
+  "detection": []
+}
