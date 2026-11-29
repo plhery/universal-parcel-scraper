@@ -51,6 +51,8 @@ and it resolves a piece identifier without a browser. DHL allows a key one call 
 seconds: calls through a key take turns, and a lookup whose turn would come more than ten
 seconds later, or too late for its budget, skips the API with the reason `self_paced`. A rate limit pauses the key for
 DHL's retry window, or an hour without one, and a refused key (HTTP 401 or 403) for an hour.
+A host that keeps adapters' holds (`keepAdapterHolds`) keeps the pause across restarts, under a
+tag of the key.
 DHL's not-found ends the lookup there; any other failure leaves the number to `trawl`. DHL's
 terms for the key bind the consumer: they ask for the line "Delivered by Deutsche Post DHL
 Group" beside the data, its deletion 30 days after delivery, and no use with advertising.

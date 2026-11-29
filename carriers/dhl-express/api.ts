@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import type { AdapterEnvironment, LookupBudget } from '../../core/adapter/index.js';
 import { NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
+import { HoldKind, serviceTag } from '../../core/runner/holds.js';
 import { fetchBounded, parseJsonBytes } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
 import { isRecord } from '../../core/types.js';
@@ -40,11 +41,21 @@ function retryAfterMs(header: string | null): number | null {
 /**
  * When a key may next be asked through one transport: its next turn, and the end of a pause
  * DHL's answer began. Every adapter instance in the process that sends through the same
- * fetcher with the same key shares it, as a host's several registries do. A restart forgets it.
+ * fetcher with the same key shares it, as a host's several registries do. A restart forgets
+ * the turn; the pause is saved as a hold (`pauses`).
  */
 interface KeyState { nextAt: number; pausedUntil: number }
 const states = new WeakMap<object, Map<string, KeyState>>();
 const GLOBAL_FETCH = {};
+
+/**
+ * The pauses saved before a restart, by a tag of the key, put back when the host keeps adapters'
+ * holds (`keepAdapterHolds`). DHL paused the key, not a transport: the pause holds on every one.
+ */
+const takenUp = new Map<string, number>();
+const pauses = new HoldKind('dhl-express-key-pause', (tag, until) => {
+  takenUp.set(tag, Math.max(takenUp.get(tag) ?? 0, Math.min(until, Date.now() + MAX_PAUSE_MS)));
+});
 
 function keyState(fetcher: typeof fetch | undefined, key: string): KeyState {
   const transport = transportOf(fetcher) ?? GLOBAL_FETCH;
@@ -62,10 +73,23 @@ function keyState(fetcher: typeof fetch | undefined, key: string): KeyState {
 export class DhlTrackingApi {
   private readonly key: string | null;
   private readonly state: KeyState | null;
+  /** The key's tag among saved pauses, never the key itself. */
+  private readonly tag: string | null;
 
   constructor(private readonly environment: AdapterEnvironment) {
     this.key = environment.env.DHL_API_KEY?.trim() || null;
     this.state = this.key ? keyState(environment.fetcher, this.key) : null;
+    this.tag = this.key ? serviceTag(this.key) : null;
+  }
+
+  /** When the key's pause ends: one DHL's answer began through this transport, or one saved before a restart. */
+  private pausedUntil(): number {
+    return Math.max(this.state?.pausedUntil ?? 0, this.tag ? takenUp.get(this.tag) ?? 0 : 0);
+  }
+
+  private pause(state: KeyState, pauseMs: number): void {
+    state.pausedUntil = Date.now() + pauseMs;
+    if (this.tag) pauses.save(this.tag, state.pausedUntil);
   }
 
   get configured(): boolean {
@@ -74,7 +98,7 @@ export class DhlTrackingApi {
 
   /** Whether DHL's last answer paused the key, so a lookup would fail without a request. */
   paused(): boolean {
-    return !!this.state && this.state.pausedUntil > Date.now();
+    return this.pausedUntil() > Date.now();
   }
 
   /**
@@ -87,7 +111,8 @@ export class DhlTrackingApi {
     const state = this.state;
     if (!this.key || !state) throw new TransportError(PROVIDER, 'DHL tracking API needs DHL_API_KEY');
     const now = Date.now();
-    if (state.pausedUntil > now) throw new ApiPacedError(state.pausedUntil - now);
+    const pausedUntil = this.pausedUntil();
+    if (pausedUntil > now) throw new ApiPacedError(pausedUntil - now);
     const turn = Math.max(now, state.nextAt);
     if (turn - now > Math.min(MAX_WAIT_MS, budget.remainingMs() - REPLY_MS)) throw new ApiPacedError(turn - now);
     state.nextAt = turn + SPACING_MS;
@@ -107,11 +132,11 @@ export class DhlTrackingApi {
     budget.signal.throwIfAborted();
     if (response.status === 429) {
       const pauseMs = retryAfterMs(response.headers.get('retry-after')) ?? PAUSE_MS;
-      state.pausedUntil = Date.now() + pauseMs;
+      this.pause(state, pauseMs);
       throw new RateLimitedError(PROVIDER, pauseMs, 'DHL tracking API is rate limiting the key');
     }
     if (response.status === 401 || response.status === 403) {
-      state.pausedUntil = Date.now() + PAUSE_MS;
+      this.pause(state, PAUSE_MS);
       throw new TransportError(PROVIDER, 'DHL tracking API refused the key', { status: response.status, reason: 'credentials_rejected' });
     }
     if (response.status === 404) {

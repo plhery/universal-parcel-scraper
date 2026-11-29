@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
+import { keepAdapterHolds, resetAdapterHolds, type AdapterHold } from '../../core/runner/holds.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError, TransportError, UpstreamNetworkError } from '../../core/errors/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
@@ -874,6 +875,33 @@ describe('DHL tracking API', () => {
         expect(scrape).toHaveBeenCalledTimes(5);
       }
     } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('saves the key\'s pause without the key, and a restarted host keeps to it on every transport', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const saved: AdapterHold[] = [];
+    try {
+      await keepAdapterHolds({ load: async () => [], save: async (hold) => { saved.push(hold); } });
+      try {
+        const limited = apiFetcher(() => new Response('{}', { status: 429, headers: { 'retry-after': '120' } }));
+        await expect(new DhlExpressTracker(keyed(limited, browser().trawl, 'restarted-key')).fetch(number)).resolves.toMatchObject({ status: 'delivered' });
+        expect(saved).toEqual([{ key: expect.stringMatching(/^dhl-express-key-pause\/[0-9a-z]+$/), until: Date.now() + 120_000 }]);
+        expect(JSON.stringify(saved)).not.toContain('restarted-key');
+      } finally { resetAdapterHolds(); }
+      // The next process takes the pause up: its own transport leaves the key alone until DHL's window ends.
+      await expect(keepAdapterHolds({ load: async () => saved, save: async () => {} })).resolves.toBe(1);
+      const fetcher = apiFetcher();
+      const tracker = new DhlExpressTracker(keyed(fetcher, browser().trawl, 'restarted-key'));
+      await expect(tracker.fetch(number)).resolves.toMatchObject({ status: 'delivered' });
+      expect(apiCalls(fetcher)).toHaveLength(0);
+      await new DhlExpressTracker(keyed(fetcher, browser().trawl, 'another-key')).fetch(number);
+      expect(apiCalls(fetcher)).toHaveLength(1);
+      later(120_000);
+      await tracker.fetch(number);
+      expect(apiCalls(fetcher)).toHaveLength(2);
+    } finally {
+      resetAdapterHolds();
       vi.useRealTimers();
     }
   });
