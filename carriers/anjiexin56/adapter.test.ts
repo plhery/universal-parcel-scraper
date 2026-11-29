@@ -129,6 +129,10 @@ describe('ANJIEXIN Logistics on Lanqiao\'s waybill portal', () => {
     expect(() => parse({ ...json('delivered'), Data: '{"rows":[]}' })).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parse(withRows([{ billdate: '2023-05-30 24:00:00', content: '货物已签收' }]))).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parse(withRows([{ billdate: '2023/05/30 16:38:00', content: '货物已签收' }]))).toThrow(expect.objectContaining({ kind: 'schema' }));
+    // Synthetic: a clock written without its leading zeros, as some tenants do.
+    expect(parse(withRows([{ billdate: '2023-5-30 9:05', content: '货物已签收' }])).events![0]).toMatchObject({
+      local_time: '2023-05-30T09:05:00', time: '2023-05-30T09:05:00+08:00' });
+    expect(() => parse(withRows([{ billdate: '2023-5-30 9:5', content: '货物已签收' }]))).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parse(withRows([]))).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
     const lookup = (body: string, init?: ResponseInit) => new LqfastTracker(ANJIEXIN, { fetcher: vi.fn<typeof fetch>().mockResolvedValue(response(body, init)) })
       .fetch(NUMBER, { budgetMs: 5000 });

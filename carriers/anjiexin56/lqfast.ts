@@ -36,7 +36,8 @@ const WRITTEN = /^[A-Z0-9]+(?:-[A-Z0-9]+){1,4}$/;
 // The portal reads a waybill number as a 32-bit integer. A number of digits past this one, unless a
 // cargo number is so written, gets an empty reply, another of the firm's waybills or not found.
 const MAX_WAYBILL = 2_147_483_647;
-const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}(?::\d{2})?)$/;
+// Some tenants write a clock without its leading zeros, as 2025-6-4 9:05.
+const CLOCK = /^(\d{4})-(\d{1,2})-(\d{1,2}) (\d{1,2}):(\d{2})(?::(\d{2}))?$/;
 // The portal's answer for a number the tenant holds no waybill under.
 const NOT_FOUND = /^未找到运单[!！]?$/;
 // Bot checks a CDN or a cloud firewall could put in place of the reply.
@@ -127,7 +128,8 @@ function numberField(record: Record<string, unknown>, key: string, provider: str
 /** A row's wall clock to the second; a time the calendar has not is a changed reply. */
 function wallClock(value: unknown, provider: string): string {
   const match = typeof value === 'string' ? CLOCK.exec(value.trim()) : null;
-  const local = match ? `${match[1]}T${match[2]!.length === 5 ? `${match[2]}:00` : match[2]}` : '';
+  const pad = (digits: string | undefined) => (digits ?? '0').padStart(2, '0');
+  const local = match ? `${match[1]}-${pad(match[2])}-${pad(match[3])}T${pad(match[4])}:${match[5]}:${pad(match[6])}` : '';
   // Read in UTC only to check the calendar digits: a clock that does not read back unchanged is not one.
   const parsed = local ? isoTime(local, 'UTC') : null;
   if (!parsed || parsed.iso.slice(0, 19) !== local) throw new SchemaError(provider, `${provider} returned an invalid scan time`);
