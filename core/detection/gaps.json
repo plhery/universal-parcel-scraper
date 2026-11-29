@@ -3498,7 +3498,7 @@
     "carrier": "palletonline",
     "pattern": "^N\\d{8}$",
     "kind": "collision",
-    "reason": "PalletOnline's order IDs have the shape of DTDC's N waybills, which DTDC's high-confidence rule takes, so the shape cannot name PalletOnline."
+    "reason": "PalletOnline's order IDs have the shape of DTDC's N waybills. DTDC's high-confidence rule keeps the shape, as a national courier prints far more of it than one pallet broker, so an order ID reaches PalletOnline when it is filed under PalletOnline or opened from its link."
   },
   {
     "carrier": "palletways",
