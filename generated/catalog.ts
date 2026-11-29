@@ -42395,7 +42395,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       },
       {
         "pattern": "^JCHSG\\d{13}$",
-        "confidence": "low"
+        "confidence": "low",
+        "preferred": true
       }
     ]
   },

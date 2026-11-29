@@ -163,8 +163,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "jch",
-          "js-express"
+          "js-express",
+          "jch"
         ]
       },
       "note": "Made-up number in the shape of a JCH reference the app tracked, which JCH's tracker did not know and JS Express's lookup answered on its waybill to France. Its serial sits far beyond the range in use."

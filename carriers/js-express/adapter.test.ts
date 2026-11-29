@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { settleRecognition } from '../../core/recognition/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -935,7 +937,17 @@ describe('JS Express tracking adapter', () => {
     // A JCH reference is thirteen digits after JCHSG.
     await expect(carrier(fetcher).recognize!('JCHSG990000000001')).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);
-    expect(detectCarrierMatch(JCH)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['jch', 'js-express'] });
+    expect(detectCarrierMatch(JCH)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['js-express', 'jch'], preferred: ['js-express'] });
+  });
+
+  it('is the carrier recognition takes when JCH lists the same reference, and leaves JCH the ones only it knows', () => {
+    const now = new Date('2026-11-29T21:00:00Z');
+    const outcomes = (known: Record<string, boolean>) => recognitionCandidates('JCHSG9900000000001').map((candidate) => ({
+      ...candidate, status: known[candidate.carrier] ? 'known' as const : 'unknown' as const,
+      lastActivityAt: known[candidate.carrier] ? '2026-11-27T11:15:00Z' : null,
+    }));
+    expect(settleRecognition(outcomes({ jch: true, 'js-express': true }), now)).toEqual({ carrier: 'js-express', choices: [] });
+    expect(settleRecognition(outcomes({ jch: true }), now)).toEqual({ carrier: 'jch', choices: [] });
   });
 
   it("takes JS Express waybills and shops' order numbers, and nothing else, without a request", async () => {

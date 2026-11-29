@@ -29,7 +29,7 @@ describe('JCH numbers', () => {
   });
 
   it('offers its JCHSG references whole, with JS Express, and nothing shorter or longer', () => {
-    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['jch', 'js-express'] });
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['js-express', 'jch'], preferred: ['js-express'] });
     for (const number of [NUMBER.slice(0, -1), `${NUMBER}0`, `JCHSA${NUMBER.slice(5)}`, `JCSG${NUMBER.slice(5)}`]) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('jch');
     }

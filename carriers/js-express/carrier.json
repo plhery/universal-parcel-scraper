@@ -85,7 +85,8 @@
     {
       "id": "js-express-jch",
       "pattern": "^JCHSG\\d{13}$",
-      "confidence": "low"
+      "confidence": "low",
+      "preferred": true
     }
   ]
 }

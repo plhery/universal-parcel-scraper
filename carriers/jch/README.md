@@ -35,8 +35,11 @@ Recognition asks the same lookup: a row says JCH holds the number.
 ## Numbers
 
 JCH's references have `JCHSG` and thirteen digits, as ParcelPanel's sample shows. JCH also books
-parcels with [JS Express](../js-express/README.md) under them, and then only JS Express's lookup
-knows the number, so both rules are low and the tracker that knows it decides.
+parcels with [JS Express](../js-express/README.md) under them. JS Express's lookup then knows the
+number and names the delivering carrier, while JCH's tracker may not list it yet or lists the same
+scans without that carrier. Both rules are low and JS Express's is preferred: when both trackers
+know a reference, recognition takes JS Express, and one only JCH knows, such as ParcelPanel's on
+the line to the United States, stays JCH's.
 
 ## Links
 
