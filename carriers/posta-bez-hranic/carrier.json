@@ -1,0 +1,86 @@
+{
+  "id": "posta-bez-hranic",
+  "displayName": "Pošta bez hranic",
+  "aliases": [
+    "Posta bez hranic",
+    "FROGGATE"
+  ],
+  "region": {
+    "countries": [
+      "CZ",
+      "AT",
+      "BG",
+      "DE",
+      "HU",
+      "LT",
+      "RO"
+    ]
+  },
+  "brand": {
+    "color": "#0CA64D"
+  },
+  "selectable": true,
+  "timezone": "Europe/Prague",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "posta-bez-hranic",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "weight"
+  ],
+  "portal": {
+    "url": "https://tracking.postabezhranic.cz/detail-{trackingNumber}",
+    "searchUrl": "https://tracking.postabezhranic.cz/",
+    "helpUrl": "https://www.postabezhranic.cz/",
+    "canaryUrl": "https://tracking.postabezhranic.cz/",
+    "shows": [
+      "status",
+      "history",
+      "weight",
+      "destination",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "office_contact_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "weight",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "destination",
+      "office_contact_details"
+    ],
+    "unavailable": [
+      "offset_timestamps",
+      "eta",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "tracking.postabezhranic.cz"
+      ],
+      "path": "^/detail-(\\d{3,5}-[A-Za-z0-9]{3,15})/?$"
+    },
+    {
+      "domains": [
+        "postabezhranic.cz"
+      ],
+      "pathPattern": "^/sledovani\\.php$",
+      "params": [
+        "sledovani"
+      ]
+    }
+  ],
+  "detection": []
+}

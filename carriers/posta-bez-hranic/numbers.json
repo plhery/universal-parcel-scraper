@@ -1,0 +1,53 @@
+{
+  "carrier": "posta-bez-hranic",
+  "records": [
+    {
+      "number": "4728-bb267563",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260430162623/https://tracking.postabezhranic.cz/detail-4728-bb267563",
+        "date": "2026-04-30",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "An archived link to Pošta bez hranic's own tracker; the tracker still answers it with a parcel Speedy delivered to a locker in Bulgaria, naming Speedy's number."
+    },
+    {
+      "number": "13376-25051763",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250902231645/https://tracking.postabezhranic.cz/detail-13376-25051763",
+        "date": "2025-09-02",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "An archived link to Pošta bez hranic's own tracker; the tracker still answers it with a parcel SmartPosti delivered in Lithuania, naming SmartPosti's number."
+    }
+  ]
+}

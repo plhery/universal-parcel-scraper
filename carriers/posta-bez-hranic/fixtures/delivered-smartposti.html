@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="FROGGATE s.r.o.">
+    <title>Shipment tracking</title>
+    <link href="/netteStyle/packageTracking/fonts/montserrat.css" rel="stylesheet" type="text/css" media="all">
+    <link rel="stylesheet" href="/netteStyle/admin/bower/font-awesome-4.7.0/css/font-awesome.min.css">
+    <link href="/netteStyle/packageTracking/bootstrap/css/bootstrap.css" rel="stylesheet">
+    <link href="/netteStyle/packageTracking/style.css?v=1.1" rel="stylesheet">
+    <script src="/netteStyle/packageTracking/js/lottie-player.js?v2.0.12"></script>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8797022112832592" crossorigin="anonymous"></script>
+        <!-- Google Tag Manager -->
+        <script >(function(w,d,s,l,i){ w[l]=w[l]||[];w[l].push({'gtm.start':
+                    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+                j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+                'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+            })(window,document,'script','dataLayer',"GTM-P9RWKNC");</script>
+        <!-- End Google Tag Manager -->
+        <style>
+        #language-switcher {
+            background-image: url("/netteStyle/packageTracking/images/language_switcher_btn_green.png");
+        }
+    </style>
+    <script>
+        function delivery_details_toggle(m){
+            if (m === "over"){
+                document.getElementById('tracking-details-icon').src='/netteStyle/packageTracking/images/tracking_details_hover.png';
+                document.getElementById('tracking-details-text').style.color = '#5B58C3';
+            }
+            if (m === "out"){
+                document.getElementById('tracking-details-icon').src='/netteStyle/packageTracking/images/tracking_details.png';
+                document.getElementById('tracking-details-text').style.color = '#0CA64D';
+            }
+        }
+    </script>
+</head>
+<body class="d-flex flex-column min-vh-100 pt-5">
+
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P9RWKNC" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+
+
+
+<div class="container" id="container-trackpage">
+<div class="row align-items-center mb-5">
+    <div class="col-12 col-md-6 col-lg-9 text-center text-md-start" id="logo">
+
+        <a href="/detail-13376-25051763?do=Homepage">
+           <img src="/netteStyle/packageTracking/images/logo.png">
+        </a>
+
+    </div>
+    <div class="col-12 col-md-6 col-lg-3 text-center text-md-end mt-3 mt-lg-0">
+        <form action="https://tracking.postabezhranic.cz/detail-13376-25051763" method="post" class="form-horizontal" id="frm-languageSwitcher">
+<select name="language" id="language-switcher" class="float-right form-control" onChange="this.form.submit()"><option value="cz">Čeština</option><option value="sk">Slovenčina</option><option value="en" selected>English</option><option value="de">Deutsch</option><option value="es">Español </option><option value="et">Eesti keel </option><option value="fr">Français</option><option value="hr">Hrvatski</option><option value="hu">Magyar</option><option value="it">Italiano</option><option value="lt">Lietuvių kalba</option><option value="pl">Polski</option><option value="ro">Limba română</option></select>        <input type="hidden" name="_do" value="languageSwitcher-submit"><!--[if IE]><input type=IEbug disabled style="display:none"><![endif]-->
+</form>
+
+    </div>
+</div>
+    <div class="row" id="trackpage-body">
+
+        <div class="col-lg-4 text-center text-lg-end mb-5">
+            <lottie-player src="/netteStyle/packageTracking/images/trackimages/4_green.json" background="transparent"  speed="1"  style="" loop autoplay></lottie-player>
+        </div>
+        <div class="col-lg-8">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h1 id="package-info-header" class="mb-1 mx-4 text-start"
+                    >
+                            Your package was delivered!
+                    </h1>
+                    <p id="package-info-text" class="mt-4 mx-4 mb-0 text-start">
+                            The parcel was successfully delivered to the location listed as the adress.
+                            For more information visit either the courier’s site or
+                        <a id="tracking-details-text"
+                           onmouseover="delivery_details_toggle('over')"
+                           onmouseout="delivery_details_toggle('out')"
+                           href="#" onclick="document.getElementById('delivery-details').classList.toggle('d-none'); return false">view delivery details here
+                        </a>
+                    </p>
+
+                        <div class="mx-4 text-center text-center">
+                            <a id="tracking-details-btn" href="#"
+                               onclick="document.getElementById('delivery-details').classList.toggle('d-none'); return false">
+                                <img id="tracking-details-icon" style="height: 100px"
+                                     onmouseover="delivery_details_toggle('over')"
+                                     onmouseout="delivery_details_toggle('out')"
+                                     src="/netteStyle/packageTracking/images/tracking_details.png">
+                            </a>
+                        </div>
+                        <div id="delivery-details" class="mt-4 mx-4 mb-2 d-none">
+                            <div class="row py-2" id="delivery-details-head"
+>
+                                <div class="col-12 col-sm-8">
+                                    Delivery details
+                                </div>
+                                <div class="col-12 col-sm-4 d-none d-sm-block">
+                                    Area
+                                </div>
+                            </div>
+                                <div class="row py-2 delivery-detail-row">
+                                    <div class="col-12 col-sm-8">
+                                        <div class="">Exception</div>
+                                        <div class="delivery-detail-row-brd py-2">8.9.2025 07:57</div>
+                                    </div>
+                                    <div class="col-12 col-sm-4">
+                                        <div class="delivery-detail-row-brd2"></div>
+                                        <div class="delivery-detail-row-brd2 py-2">
+                                                Area unknown
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row py-2 delivery-detail-row">
+                                    <div class="col-12 col-sm-8">
+                                        <div class="">Delivery</div>
+                                        <div class="delivery-detail-row-brd py-2">8.9.2025 07:56</div>
+                                    </div>
+                                    <div class="col-12 col-sm-4">
+                                        <div class="delivery-detail-row-brd2"></div>
+                                        <div class="delivery-detail-row-brd2 py-2">
+                                                Area unknown
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row py-2 delivery-detail-row">
+                                    <div class="col-12 col-sm-8">
+                                        <div class="">Out for delivery</div>
+                                        <div class="delivery-detail-row-brd py-2">8.9.2025 06:05</div>
+                                    </div>
+                                    <div class="col-12 col-sm-4">
+                                        <div class="delivery-detail-row-brd2"></div>
+                                        <div class="delivery-detail-row-brd2 py-2">
+                                                Area unknown
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row py-2 delivery-detail-row">
+                                    <div class="col-12 col-sm-8">
+                                        <div class="">Sorting</div>
+                                        <div class="delivery-detail-row-brd py-2">5.9.2025 13:17</div>
+                                    </div>
+                                    <div class="col-12 col-sm-4">
+                                        <div class="delivery-detail-row-brd2"></div>
+                                        <div class="delivery-detail-row-brd2 py-2">
+                                                Area unknown
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row py-2 delivery-detail-row">
+                                    <div class="col-12 col-sm-8">
+                                        <div class="">Sorting</div>
+                                        <div class="delivery-detail-row-brd py-2">5.9.2025 13:16</div>
+                                    </div>
+                                    <div class="col-12 col-sm-4">
+                                        <div class="delivery-detail-row-brd2"></div>
+                                        <div class="delivery-detail-row-brd2 py-2">
+                                                Area unknown
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row py-2 delivery-detail-row">
+                                    <div class="col-12 col-sm-8">
+                                        <div class="">EDI message</div>
+                                        <div class="delivery-detail-row-brd py-2">2.9.2025 15:26</div>
+                                    </div>
+                                    <div class="col-12 col-sm-4">
+                                        <div class="delivery-detail-row-brd2"></div>
+                                        <div class="delivery-detail-row-brd2 py-2">
+                                                Area unknown
+                                        </div>
+                                    </div>
+                                </div>
+                            <div><a href="#" onclick="document.getElementById('delivery-details').classList.toggle('d-none'); return false">Hide details</a></div>
+                        </div>
+
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-8 pt-sm-3">
+                    <div id="package-info" class="mt-1 mb-sm-3">
+                        <div class="row py-2">
+                            <div class="col-12 text-center text-sm-start col-sm-6">Package number:</div>
+                            <div class="col-12 text-center text-sm-start col-sm-6">13376-25051763</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 text-center text-sm-start col-sm-6 py-2">Package weight:</div>
+                            <div class="col-12 text-center text-sm-start col-sm-6 py-2"> 0.61  kg</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 text-center text-sm-start col-sm-6 py-2">Target city:</div>
+                            <div class="col-12 text-center text-sm-start col-sm-6 py-2">TARGET CITY</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 text-center text-sm-start col-sm-6 py-2">Delivered by:</div>
+                            <div class="col-12 text-center text-sm-start col-sm-6 py-2">SmartPosti</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 text-center text-sm-start col-sm-6 py-2">Tracking number ITELLA</div>
+                                <div class="col-12 text-center text-sm-start col-sm-6 py-2 d-table-cell align-middle">00264300487119674927</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 pt-sm-3">
+                    <div class="mt-3 mb-3 text-center text-lg-start" id="courier-contact">
+                        <div class="mb-3"><strong>Courier contact:</strong></div>
+                        <div class="pt-1 pb-1 courier-contact-line"><img src="/netteStyle/packageTracking/images/icon_car_green.png" alt="">&nbsp;&nbsp;SmartPosti</div>
+                        <div class="pt-1 pb-1 courier-contact-line"><img src="/netteStyle/packageTracking/images/icon_tel_green.png" alt="">&nbsp;&nbsp;</div>
+                        <div class="mt-3 text-center text-lg-start">
+                            <a target="_blank" href="https://itella.lt/verslui/siuntos-sekimas/?trackingCode=00264300487119674927"
+                                    class="btn"  id="btn-track"><span class="btn-label"><i class="fa fa-map-marker"></i></span>&nbsp;&nbsp;Package tracking</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+    <footer class="py-4 px-4 mt-auto"
+>
+        <div class="container" id="container-footer">
+            <div class="row">
+
+                <div class="col-8 col-md-12">
+                    <div>
+                        <div class="row">
+
+                            <div class="col-md-2">Need help?</div>
+                            <div class="col-md-2">
+                                    
+                            </div>
+                            <div class="col-md-1 text-md-right">
+                                        info@postabezhranic.cz
+                            </div>
+                            <div class="col-md-7 text-md-end">
+                                    postabezhranic.cz
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4 text-center d-md-none d-flex align-items-center justify-content-center">
+                    <div>
+                        <img src="/netteStyle/packageTracking/images/footer_logo.png">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+<script src="/netteStyle/packageTracking/bootstrap/js/bootstrap.bundle.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        let input = document.querySelector('[name="packageNumber"]');
+        input.addEventListener('keyup', function(){
+            this.value = this.value.replaceAll('\/', '');
+        });
+    });
+</script>
+
+</body>
+</html>

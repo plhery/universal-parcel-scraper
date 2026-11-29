@@ -84,6 +84,11 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'emo-trans', number: 'S2600A00000000',
     route: /^https:\/\/portal\.emotrans-global\.com\/track\/quicktrack\?shipment=S2600A00000000$/,
     marker: /Emo Trans\. All Rights Reserved/i },
+  // The page names the number only in its forms' addresses, and answers an unknown one with its not-found notice.
+  { carrier: 'posta-bez-hranic', number: '9999-ZZ9000001',
+    route: /^https:\/\/tracking\.postabezhranic\.cz\/detail-9999-ZZ9000001$/,
+    marker: /either the package doesn.t exist or You.ve typed invalid package number/,
+    forwarding: { notFound: /either the package doesn.t exist or You.ve typed invalid package number/ } },
   { carrier: 'westjet-cargo', number: '83800000000',
     route: /^https:\/\/westjet\.smartkargo\.com\/FrmAWBTracking\.aspx$/,
     marker: /Track Air Waybill/i, forwarding: 'none' },

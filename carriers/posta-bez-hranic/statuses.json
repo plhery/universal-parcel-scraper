@@ -1,0 +1,30 @@
+{
+  "carrier": "posta-bez-hranic",
+  "entries": [
+    {"code": "4", "wording": "Your package was delivered!", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The page's heading, drawn with the animation trackimages/4; the delivering carrier's own scans may stop before the delivery."},
+    {"code": "6", "wording": "Your package was returned!", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "The page's heading, drawn with the animation trackimages/6, over the delivering carrier's scans of a parcel sent back."},
+    {"wording": "Shipment data received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Speedy's scans: the shipper's data reached Speedy."},
+    {"wording": "Courier Pick-up", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"wording": "Received in Office", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Departure Scan", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Arrival Scan", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Prepared for Self-collecting by Consignee", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "The parcel waits in a Speedy office or locker for the recipient."},
+    {"wording": "Office/Locker ready for pickup message sent", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live"},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"wording": "EDI message", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "SmartPosti's scans: the shipper's data reached SmartPosti."},
+    {"wording": "Sorting", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"wording": "Delivery", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "SmartPosti's delivery scan, under the page's delivered heading."},
+    {"wording": "PRENOTIFICATION_RECEIVED", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "DHL's scans arrive as DHL's own event codes."},
+    {"wording": "ARRIVED_AT_INBOUND_GATEWAY", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "SORTED_AT_DESTINATION_HUB", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "LOAD_VEHICLE", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Loaded on the delivery vehicle, followed by the delivery or a missed one."},
+    {"wording": "NOT_HOME", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "The recipient was not at home; an access point delivery followed."},
+    {"wording": "DELIVERED_AT_ACCESSPOINT", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "Left at a DHL access point for the recipient to collect."},
+    {"wording": "DELIVERED", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"wording": "Elektronische Auftragsdaten wurden vom Versender übermittelt", "stage": "registered", "language": "de", "confirmedBy": "live", "note": "Österreichische Post's scans keep its German wording."},
+    {"wording": "Sendung in Verteilung", "stage": "in_transit", "language": "de", "confirmedBy": "live"},
+    {"wording": "Sendung in Zustellung", "stage": "out_for_delivery", "language": "de", "confirmedBy": "live"},
+    {"wording": "Sendung zugestellt", "stage": "delivered", "language": "de", "confirmedBy": "live"}
+  ]
+}

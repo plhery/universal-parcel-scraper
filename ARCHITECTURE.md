@@ -193,7 +193,8 @@ LIMIT's adapter puts them back for its form. It also drops the slash MRW's recei
 digits; MRW's tracker knows the number without it. A Tiui folio keeps its hyphens when Tiui is
 the carrier, a JRS Express reference, an airbill and its branch code, its hyphen when JRS
 Express is, an IQ Fulfillment order reference the hyphen before its suffix when IQ
-Fulfillment is, and a ZMC Express reference its hyphens when ZMC Express is, since their digits
+Fulfillment is, a ZMC Express reference its hyphens when ZMC Express is, and a Pošta bez hranic
+package number its hyphen when Pošta bez hranic is, since their digits
 alone do not give them back: `carrierTrackingNumber()` gives the
 number as its carrier knows it, for consumers to store, and the same shape under another carrier
 normalizes. A

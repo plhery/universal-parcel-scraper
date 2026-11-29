@@ -3755,6 +3755,11 @@
     "reason": "Eight-digit charge labels are shared by many carriers, and nothing in the number points to Post Haste."
   },
   {
+    "carrier": "posta-bez-hranic",
+    "kind": "by_design",
+    "reason": "A Pošta bez hranic number is the client's id in digits, a hyphen and the shipper's own reference in that shipper's layout, so no layout points to Pošta bez hranic."
+  },
+  {
     "carrier": "posta-moldovei",
     "pattern": "^LC\\d{11}$",
     "kind": "by_design",
