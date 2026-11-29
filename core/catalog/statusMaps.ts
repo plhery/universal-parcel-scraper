@@ -208,6 +208,7 @@ import { statusMap as blackhaul } from '../../carriers/blackhaul/status.js';
 import { statusMap as blitznow } from '../../carriers/blitznow/status.js';
 import { statusMap as blueDart } from '../../carriers/blue-dart/status.js';
 import { statusMap as blueExpress } from '../../carriers/blue-express/status.js';
+import { statusMap as bluecareExpress } from '../../carriers/bluecare-express/status.js';
 import { statusMap as blueex } from '../../carriers/blueex/status.js';
 import { statusMap as bluegraceLogistics } from '../../carriers/bluegrace-logistics/status.js';
 import { statusMap as bombino } from '../../carriers/bombino/status.js';
@@ -1372,7 +1373,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'gold-star-line': goldStarLine,
   'sarjak-container-lines': sarjakContainerLines, 'ck-line': ckLine, 'vasco-maritime': vascoMaritime, romocean, amass,
   'high-energy-transport': highEnergyTransport, 'ryder-last-mile': ryderLastMile,
-  danx, 'posta-bez-hranic': postaBezHranic, airmee, 'e24metro-ca': e24metroCa, kargolife, 'emo-trans': emoTrans, topparcel, 'usend-chile': usendChile, 'phantom-couriers': phantomCouriers, 'gaint-logistic': gaintLogistic, milaha,
+  danx, 'posta-bez-hranic': postaBezHranic, 'bluecare-express': bluecareExpress, airmee, 'e24metro-ca': e24metroCa, kargolife, 'emo-trans': emoTrans, topparcel, 'usend-chile': usendChile, 'phantom-couriers': phantomCouriers, 'gaint-logistic': gaintLogistic, milaha,
   'wan-hai': wanHai, 'cu-lines': cuLines, 'wanjia-logistics': wanjiaLogistics, kmtc, 'swire-shipping': swireShipping, 'air-inuit': airInuit, 'acpl-cargo': acplCargo, 'jtl-express-id': jtlExpressId, '21-express-id': twentyOneExpress, spedire,
   'ocean-network-express': oceanNetworkExpress, 'cosco-shipping-lines': coscoShippingLines, oocl, maersk, msc, hmm, zim, 'yang-ming': yangMing,
   'bir-gunde-kargo': birGundeKargo, golilla, 'yol-kargo': yolKargo, matson, 'skif-cargo': skifCargo, 'hi-trans': hiTrans,

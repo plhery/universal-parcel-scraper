@@ -1,0 +1,86 @@
+{
+  "id": "bluecare-express",
+  "displayName": "Bluecare Express",
+  "aliases": [
+    "Bluecare",
+    "Bluecare Express Ltd"
+  ],
+  "region": {
+    "countries": [
+      "GB",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#2A6DD9"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "bluecare-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country"
+  ],
+  "portal": {
+    "url": "https://www.bluecare.express/Tracking?trackingReference={trackingNumber}",
+    "searchUrl": "https://www.bluecare.express/",
+    "helpUrl": "https://www.bluecare.express/Home/Contact",
+    "canaryUrl": "https://www.bluecare.express/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "receiver_address"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "destination",
+      "delivery_partner",
+      "receiver_address"
+    ],
+    "unavailable": [
+      "offset_timestamps",
+      "eta",
+      "weight",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "bluecare.express",
+        "www.bluecare.express"
+      ],
+      "pathPattern": "^/Tracking/?$",
+      "params": [
+        "trackingReference"
+      ]
+    }
+  ],
+  "detection": [
+    {
+      "id": "bluecare-express-1",
+      "pattern": "^BCE[A-Z]{2}\\d{10}YQ$",
+      "confidence": "high"
+    }
+  ]
+}

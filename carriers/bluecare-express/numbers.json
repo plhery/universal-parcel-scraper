@@ -1,0 +1,119 @@
+{
+  "carrier": "bluecare-express",
+  "records": [
+    {
+      "number": "BCECV6699904312YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.bluecare.express/Tracking?trackingReference=BCECV6699904312YQ",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bluecare-express",
+        "confidence": "high"
+      },
+      "note": "A tracking page on Bluecare Express's own host that search engines index (https://search.brave.com/search?q=bluecare.express+Tracking+trackingReference lists it). The tracker answers it with a parcel delivered in Scotland and names the delivering carrier's number."
+    },
+    {
+      "number": "BCEDE6772087549YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.bluecare.express/Tracking?trackingReference=BCEDE6772087549YQ",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bluecare-express",
+        "confidence": "high"
+      },
+      "note": "A tracking page on Bluecare Express's own host that https://search.brave.com/search?q=bluecare.express+Tracking+trackingReference lists. The tracker answers it with a parcel delivered in Scotland."
+    },
+    {
+      "number": "BCEBY4908029800YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.bluecare.express/Tracking?trackingReference=BCEBY4908029800YQ",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bluecare-express",
+        "confidence": "high"
+      },
+      "note": "A tracking page on Bluecare Express's own host that https://search.brave.com/search?q=bluecare.express+Tracking+trackingReference lists. The tracker answers it with UPS's scans of a parcel going back to its sender in the United States, naming UPS's number."
+    },
+    {
+      "number": "BCEBD1468162981YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.bluecare.express/Tracking?trackingReference=BCEBD1468162981YQ",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bluecare-express",
+        "confidence": "high"
+      },
+      "note": "A tracking page on Bluecare Express's own host that https://search.brave.com/search?q=bluecare.express+Tracking+trackingReference lists. The tracker answers it with Amazon's scans of a parcel delivered in the United States, naming Amazon's number."
+    },
+    {
+      "number": "BCECN1126209454YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20240521044554/https://www.bluecare.express/Tracking?trackingReference=BCECN1126209454YQ",
+        "date": "2024-05-21",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bluecare-express",
+        "confidence": "high"
+      },
+      "note": "An archived lookup on Bluecare Express's own tracker; the tracker still answers it with a China Post item USPS delivered in the United States, naming the postal number."
+    },
+    {
+      "number": "BCELD7570110904YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20211026045751/https://www.bluecare.express/Tracking?trackingReference=BCELD7570110904YQ",
+        "date": "2021-10-26",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bluecare-express",
+        "confidence": "high"
+      },
+      "note": "An archived lookup on Bluecare Express's own tracker; the tracker still answers it with a refused parcel being returned in the United States."
+    }
+  ]
+}

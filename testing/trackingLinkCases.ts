@@ -89,6 +89,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
     route: /^https:\/\/tracking\.postabezhranic\.cz\/detail-9999-ZZ9000001$/,
     marker: /either the package doesn.t exist or You.ve typed invalid package number/,
     forwarding: { notFound: /either the package doesn.t exist or You.ve typed invalid package number/ } },
+  // The page renders the reference at its address on the server and names it over its not-found notice.
+  { carrier: 'bluecare-express', number: 'BCEZZ9900000001YQ',
+    route: /^https:\/\/www\.bluecare\.express\/Tracking\?trackingReference=BCEZZ9900000001YQ$/,
+    marker: /Unfortunately, we.re unable to provide any information for this Parcel/ },
   { carrier: 'westjet-cargo', number: '83800000000',
     route: /^https:\/\/westjet\.smartkargo\.com\/FrmAWBTracking\.aspx$/,
     marker: /Track Air Waybill/i, forwarding: 'none' },
