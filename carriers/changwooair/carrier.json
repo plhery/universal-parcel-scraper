@@ -1,0 +1,66 @@
+{
+  "id": "changwooair",
+  "displayName": "Changwoo Air",
+  "aliases": [
+    "CWA",
+    "昌宇国际",
+    "昌宇国际快递",
+    "창우"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#3e2b8c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Seoul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "changwooair",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "canaryUrl": "https://www.kuaidi100.com/all/changwooair.shtml",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "changwooair.com"
+      ],
+      "pathPattern": "^/Home/Tracking$",
+      "params": [
+        "BL_NO"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -1,0 +1,64 @@
+{
+  "carrier": "changwooair",
+  "entries": [
+    {
+      "code": "10",
+      "wording": "深圳已取件",
+      "language": "zh",
+      "english": "Picked up in Shenzhen",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "The first row: the parcel is collected from the sender."
+    },
+    {
+      "code": "20",
+      "wording": "深圳已入仓",
+      "language": "zh",
+      "english": "Received at the Shenzhen warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "23",
+      "wording": "货物往目的地机场运输中",
+      "language": "zh",
+      "english": "On the way to the destination airport",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "27",
+      "wording": "货物已到达韩国仁川机场",
+      "language": "zh",
+      "english": "Arrived at Incheon Airport, Korea",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "30",
+      "wording": "已清关完毕",
+      "language": "zh",
+      "english": "Customs clearance complete",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "50",
+      "wording": "韩国 首尔市 已到达 准备派送中",
+      "language": "zh",
+      "english": "Arrived in Seoul, Korea, preparing for delivery",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The row names the delivery depot and its courier's mobile on a second line, which the adapter leaves out. Preparing for delivery is not yet a round."
+    },
+    {
+      "code": "60",
+      "wording": "韩国 首尔市 派送完毕",
+      "language": "zh",
+      "english": "Delivered in Seoul, Korea",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The depot and its courier's mobile on the second line are left out."
+    }
+  ]
+}

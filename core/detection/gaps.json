@@ -7890,5 +7890,11 @@
     "pattern": "^B\\d{10}$",
     "kind": "by_design",
     "reason": "B and ten digits is AUOD's waybill on the public sample, a letter and a digit run several carriers' numbers share, so nothing in it points to the firm. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "changwooair",
+    "pattern": "^CW\\d{9}$",
+    "kind": "by_design",
+    "reason": "CW and nine digits is Changwoo Air's waybill on Kuaidi100's test number, and two letters and nine digits is a shape many carriers' rules take, so detection does not name Changwoo Air. The adapter answers explicit selection."
   }
 ]
