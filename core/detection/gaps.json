@@ -7884,5 +7884,11 @@
     "pattern": "^\\d{6}$",
     "kind": "by_design",
     "reason": "Six bare digits are Xingpeng Logistics' waybill on Kuaidi100's test number, a digit run many carriers' numbers share, so nothing in it points to the firm. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "auod",
+    "pattern": "^B\\d{10}$",
+    "kind": "by_design",
+    "reason": "B and ten digits is AUOD's waybill on the public sample, a letter and a digit run several carriers' numbers share, so nothing in it points to the firm. The adapter answers explicit selection."
   }
 ]

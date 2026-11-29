@@ -1,0 +1,28 @@
+{
+  "carrier": "auod",
+  "records": [
+    {
+      "number": "B0002823871",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/auod.shtml",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dtdc",
+          "gls-it"
+        ]
+      },
+      "note": "Kuaidi100's page for 澳德物流 gives it as a waybill. AUOD's tracker answers it with a parcel received at its Sydney warehouse, flown to China, cleared at Xi'an and handed to YTO, which left it at a pickup point."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "auod",
+  "displayName": "AUOD",
+  "aliases": [
+    "AUOD Express",
+    "澳德物流",
+    "澳德快递"
+  ],
+  "region": {
+    "countries": [
+      "AU",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#2178f1"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "auod",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://www.auodexpress.com/user.html#/way-search/{trackingNumber}",
+    "searchUrl": "https://www.auodexpress.com/user.html#/way-search",
+    "canaryUrl": "https://www.auodexpress.com/user.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "weight",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "recipient_address"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "weight",
+      "recipient_address"
+    ],
+    "unavailable": [
+      "eta",
+      "service_name",
+      "sender_name",
+      "recipient_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "auodexpress.com"
+      ],
+      "pathPattern": "^/user\\.html$",
+      "fragment": "^/way-search/([A-Za-z0-9]{6,30})/?$"
+    }
+  ],
+  "detection": []
+}

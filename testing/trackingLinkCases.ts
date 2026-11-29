@@ -3223,6 +3223,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'suyoukd', number: 'SY99000017',
     route: /^https:\/\/suyoukd\.com\/index\.php\?m=content&c=index&a=lists&catid=19\?key=SY99000017$/,
     marker: /走进速优/ },
+  // The single-page tracker fills its box from the address fragment, asks its API and shows its result headings.
+  { carrier: 'auod', number: 'B9999999123',
+    route: /^https:\/\/www\.auodexpress\.com\/user\.html#\/way-search\/B9999999123$/,
+    marker: /运单查询结果|货物跟踪信息/ },
 ];
 
 /**

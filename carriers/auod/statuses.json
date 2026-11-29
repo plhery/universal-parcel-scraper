@@ -1,0 +1,109 @@
+{
+  "carrier": "auod",
+  "entries": [
+    {
+      "code": null,
+      "wording": "悉尼仓仓库已成功收件，等待理货运输",
+      "language": "zh",
+      "english": "The Sydney warehouse received the parcel, waiting to be sorted for shipping",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "The first scan: the parcel is in AUOD's Sydney warehouse."
+    },
+    {
+      "code": null,
+      "wording": "订单创建成功",
+      "language": "zh",
+      "english": "Order created",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "The order is entered in AUOD's system; on the public sample this comes a day after the warehouse received the parcel."
+    },
+    {
+      "code": null,
+      "wording": "出库扫描完毕，等待发往机场",
+      "language": "zh",
+      "english": "Scanned out of the warehouse, waiting to go to the airport",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "包裹已到达机场等待发运",
+      "language": "zh",
+      "english": "The parcel reached the airport and waits to be flown",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "航班起飞",
+      "language": "zh",
+      "english": "The flight took off",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "航班到达",
+      "language": "zh",
+      "english": "The flight arrived",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "清关中",
+      "language": "zh",
+      "english": "Customs clearance in progress",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "The tracker writes the row's own clock after the text; the adapter drops it."
+    },
+    {
+      "code": null,
+      "wording": "您的快件在【…】已揽收",
+      "language": "zh",
+      "english": "Your parcel was picked up at …",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "YTO, relayed: YTO collects the cleared parcel in China. The collector and the phone are left out."
+    },
+    {
+      "code": null,
+      "wording": "您的快件离开【…】，已发往【…】",
+      "language": "zh",
+      "english": "Your parcel left … for …",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "YTO, relayed."
+    },
+    {
+      "code": null,
+      "wording": "您的快件已经到达【…】",
+      "language": "zh",
+      "english": "Your parcel arrived at …",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "YTO, relayed. The closing hotline bracket is left out."
+    },
+    {
+      "code": null,
+      "wording": "【…】正在为您派件",
+      "language": "zh",
+      "english": "… is delivering your parcel",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "note": "YTO, relayed. The courier's name and phone are left out."
+    },
+    {
+      "code": null,
+      "wording": "您的快件已到达[代收点](…)…，请及时取件",
+      "language": "zh",
+      "english": "Your parcel reached the pickup point …; please collect it",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "note": "YTO, relayed: the pickup point and the place beside it are listed as an ellipsis. The station's and the courier's phones and the hotline are left out."
+    }
+  ]
+}
