@@ -17,18 +17,53 @@
   "timezone": "Asia/Karachi",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "postex",
+    "upstreamName": "PostEx",
+    "steps": [
+      "direct"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "delivered_at",
+    "offset_timestamps"
+  ],
   "portal": {
-    "url": "https://callcourier.com.pk/tracking/?tc={trackingNumber}",
-    "searchUrl": "https://callcourier.com.pk/tracking/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": [],
-    "canaryUrl": "https://callcourier.com.pk/tracking/"
+    "url": "https://postex.pk/tracking?cn={trackingNumber}",
+    "siteName": "PostEx",
+    "searchUrl": "https://postex.pk/tracking",
+    "helpUrl": "https://postex.pk/contact-us",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivered_at",
+      "recipient_name",
+      "sender_name",
+      "booking_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "delivered_at",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "recipient_name",
+      "sender_name",
+      "booking_details"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "delivery_tracking_number"
+    ],
+    "canaryUrl": "https://postex.pk/tracking"
   },
   "links": [
     {

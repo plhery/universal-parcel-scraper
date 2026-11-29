@@ -3003,10 +3003,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'just-ship-sg', number: '000000A000R00',
     route: /^https:\/\/www\.justship\.sg\/tracking\?trackingNumber=000000A000R00$/,
     marker: /No shipment found with tracking number 000000A000R00/ },
-  // The server renders the page with the consignment number in its search box.
+  // Call Courier's page sends readers to PostEx's, which reads the number from its address.
   { carrier: 'callcourier', number: '10000000000000',
-    route: /^https:\/\/callcourier\.com\.pk\/tracking\/\?tc=10000000000000$/,
-    marker: /Track your order status with your consignment number/ },
+    route: /^https:\/\/postex\.pk\/tracking\?cn=10000000000000$/,
+    marker: /Tracking a Call Courier shipment\?/ },
   // The page reads the number from its address and answers an unknown one with a notice whose search field holds it.
   { carrier: 'gel-express', number: '9999999990',
     route: /^https:\/\/www\.gel-express\.de\/de\/sendungsverfolgung\/\?snr=9999999990$/,
