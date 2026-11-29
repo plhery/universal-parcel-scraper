@@ -1,0 +1,19 @@
+{
+  "carrier": "kylm360",
+  "entries": [
+    {
+      "wording": "…网点已经开动",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "A member's station started the waybill on its way: the first row of the public sample, an hour before the station sent it to a hub."
+    },
+    {
+      "wording": "…网点发往…",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "A member's station sent the waybill to a sorting hub (分拨中心)."
+    }
+  ]
+}

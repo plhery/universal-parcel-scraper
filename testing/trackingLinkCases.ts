@@ -3224,6 +3224,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'greenway-vn': 'The tracking page renders the package logs in the browser from the service the adapter reads, and no public code is current to check the page against.',
   'the-human-express': 'The tracking page renders the package logs in the browser from the service the adapter reads, and no public code is current to check the page against.',
   xiongda: 'The page reads the number from its address and answers an unknown one with an alert dialog alone, leaving no wording or number on the page; only a real waybill would show rows.',
+  kylm360: 'The track page renders the waybill rows in the browser from the service the adapter reads, and no public waybill is current to check the page against.',
   ztcce: 'The site\'s server answers some of the page\'s own script requests with HTTP 403 when a browser asks them together, so a rendered check passes or fails at random; the page reads the number from its address and asks the service once jQuery loads.',
   'emirates-skycargo': 'eSkyCargo’s result route finds a waybill only as eleven digits without a hyphen, which the link template cannot ensure, so the catalog links to its search page.',
   'high-energy-transport': 'The DispatchTrack page draws its answer inside a frame, so the page\'s own text holds none of the tracker\'s wording; native retrieval asks the lookup the frame makes',

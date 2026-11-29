@@ -7812,5 +7812,11 @@
     "pattern": "^\\d{12}$",
     "kind": "by_design",
     "reason": "Zhengxin Xiaofeixia's waybills seen are twelve bare digits from a counter, a length many carriers' numbers share, so nothing in the number points to the firm. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "kylm360",
+    "pattern": "^\\d{11}$",
+    "kind": "by_design",
+    "reason": "Kuaiyun Lianmeng's one public sample is eleven bare digits, a length many carriers' numbers share, so nothing in the number points to the alliance. The adapter answers explicit selection."
   }
 ]
