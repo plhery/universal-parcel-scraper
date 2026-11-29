@@ -1,8 +1,10 @@
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, ChallengeError, IndeterminateError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
+import { HoldKind } from '../../core/runner/holds.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
+import { transportOf } from '../../core/transport/transportOf.js';
 import { isRecord } from '../../core/types.js';
 import { DtdcOcr } from './ocr.js';
 import { parseDtdcPage } from './page.js';
@@ -18,6 +20,26 @@ const SHIPMENT_PAGE = `${ORIGIN}/trackshipment`;
 const PICTURE_KEY = 'TlY5pUTfHG1cec/Ei4XNJNQb1tpoTvUx+9lqENUXegY='; // gitleaks:allow
 const PICTURES = 3;
 type Solver = (bytes: Uint8Array, signal: AbortSignal) => Promise<string>;
+
+/** Shipments in a row the feed refused with its generic failure and the page then showed, before the feed rests. */
+export const DTDC_FEED_STRIKES = 3;
+/** How long lookups go straight to the tracking page once the feed rests; the next one then asks the feed again. */
+export const DTDC_FEED_REST_MS = 6 * 3_600_000;
+interface Feed { strikes: number; restedUntil: number }
+const GLOBAL_FETCH = {};
+const feeds = new WeakMap<object, Feed>();
+/** The end of a rest the host's saved holds put back, for every transport in the process. */
+let restTakenUp = 0;
+const feedRests = new HoldKind('dtdc-feed-rest', (_key, until) => {
+  restTakenUp = Math.max(restTakenUp, Math.min(until, Date.now() + DTDC_FEED_REST_MS));
+});
+
+function feedOf(fetcher: typeof fetch | undefined): Feed {
+  const key = transportOf(fetcher) ?? GLOBAL_FETCH;
+  let feed = feeds.get(key);
+  if (!feed) feeds.set(key, feed = { strikes: 0, restedUntil: 0 });
+  return feed;
+}
 
 /** The picture of `GET generate-captcha`: base64 of its key and AES-GCM picture, the IV first and the tag last. */
 async function picture(payload: unknown): Promise<{ key: string; png: Uint8Array }> {
@@ -88,22 +110,38 @@ export class DtdcTracker {
 
   async fetch(raw: string, context: TrackingContext = {}) {
     const number = normalizeDtdcNumber(raw);
+    const feed = feedOf(this.options.fetcher);
+    let refused = false;
     return runSteps({ carrier: 'dtdc', signal: context.signal, budgetMs: context.budgetMs ?? 30_000,
-      recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
+      recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', enabled: Math.max(feed.restedUntil, restTakenUp) <= Date.now(), run: async ({ signal, remainingMs }) => {
+      let result;
       try {
         // The feed's failure leaves time for the tracking page.
         const { bytes } = await fetchBounded(`${ENDPOINT}?reference_number=${number}`, { signal, headers: { Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) } }, {
           provider: 'DTDC', timeoutMs: Math.max(1, Math.floor(remainingMs / 3)), maxBytes: 1_000_000, fetcher: this.options.fetcher,
         });
-        return parseDtdc(parseJsonBytes(bytes, 'DTDC'), number);
+        result = parseDtdc(parseJsonBytes(bytes, 'DTDC'), number);
       } catch (error) {
         // The feed answers unavailable references with a generic HTTP 400,
         // which does not prove absence. Endpoint 404s are not parcel absence.
-        if (error instanceof UpstreamHttpError && error.status === 400) throw new IndeterminateError('DTDC', 'DTDC could not return shipment details', { cause: error });
+        if (error instanceof UpstreamHttpError && error.status === 400) {
+          refused = true;
+          throw new IndeterminateError('DTDC', 'DTDC could not return shipment details', { cause: error });
+        }
         if (error instanceof UpstreamHttpError && [404, 410].includes(error.status)) throw new TransportError('DTDC', 'DTDC tracking endpoint is unavailable', { cause: error });
         throw error;
       }
-    } }, { id: 'website', run: step => this.website(number, step) }]);
+      feed.strikes = 0;
+      return result;
+    } }, { id: 'website', run: async step => {
+      const result = await this.website(number, step);
+      // The feed refused a shipment the page shows. A few in a row, and lookups skip it for a while.
+      if (refused && (feed.strikes += 1) >= DTDC_FEED_STRIKES) {
+        feed.restedUntil = Date.now() + DTDC_FEED_REST_MS;
+        feedRests.save('feed', feed.restedUntil);
+      }
+      return result;
+    } }]);
   }
 
   close() { return this.ocr.close(); }

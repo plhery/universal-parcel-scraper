@@ -2,10 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { keepAdapterHolds, resetAdapterHolds, type AdapterHold } from '../../core/runner/holds.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import type { StepRecord } from '../../core/telemetry/index.js';
-import { adapter, DtdcTracker } from './adapter.js';
+import { adapter, DTDC_FEED_REST_MS, DTDC_FEED_STRIKES, DtdcTracker } from './adapter.js';
 import carrier from './carrier.json' with { type: 'json' };
 import { parseDtdcPage } from './page.js';
 import { normalizeDtdcNumber, parseDtdc } from './parser.js';
@@ -249,7 +250,7 @@ describe('DTDC tracking page', () => {
 });
 
 /** A guest lookup on www.dtdc.com: a sealed picture, its check, the shipment lookup and the shipment page. */
-async function website(options: { answers?: string[]; accepted?: string; page?: string; opened?: unknown } = {}) {
+async function website(options: { answers?: string[]; accepted?: string; page?: string; opened?: unknown; feed?: () => Response } = {}) {
   const plain = new Uint8Array([137, 80, 78, 71, 1, 2, 3]);
   const key = await crypto.subtle.importKey('raw', Buffer.from(PICTURE_KEY, 'base64'), { name: 'AES-GCM' }, false, ['encrypt']);
   const iv = new Uint8Array(12).fill(7);
@@ -258,7 +259,7 @@ async function website(options: { answers?: string[]; accepted?: string; page?: 
   const solveCaptcha = vi.fn(async (bytes: Uint8Array) => { expect([...bytes]).toEqual([...plain]); return answers.shift() ?? ''; });
   const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url, init) => {
     const target = String(url);
-    if (target.startsWith(FEED)) return new Response('Failure', { status: 400 });
+    if (target.startsWith(FEED)) return options.feed?.() ?? new Response('Failure', { status: 400 });
     if (target.startsWith('https://www.dtdc.com/wp-json/custom/v1/generate-captcha?t=')) {
       return Response.json({ data: Buffer.from(JSON.stringify({ k: 'synthetic-key-0001', i: sealed })).toString('base64') });
     }
@@ -281,7 +282,8 @@ async function website(options: { answers?: string[]; accepted?: string; page?: 
   });
   const steps: StepRecord[] = [];
   const tracker = new DtdcTracker({ fetcher, solveCaptcha, recorder: { step: record => steps.push(record), lookup: () => undefined } });
-  return { fetcher, solveCaptcha, steps, track: () => tracker.fetch(NUMBER) };
+  const feedAsked = () => fetcher.mock.calls.filter(([url]) => String(url).startsWith(FEED)).length;
+  return { fetcher, solveCaptcha, steps, feedAsked, track: () => tracker.fetch(NUMBER) };
 }
 
 describe('DTDC tracking page retrieval', () => {
@@ -306,6 +308,55 @@ describe('DTDC tracking page retrieval', () => {
       .rejects.toMatchObject({ kind: 'schema' });
     await expect((await website({ opened: '<!doctype html><title>Example</title>' })).track()).rejects.toMatchObject({ kind: 'indeterminate' });
     await expect((await website({ page: notFound(NUMBER) })).track()).rejects.toMatchObject({ kind: 'not_found' });
+  });
+
+  it('goes straight to the page for a while once the feed has refused a few shipments in a row that the page shows', async () => {
+    const lookup = await website({ answers: Array(10).fill('ABC123') });
+    for (let tries = 0; tries < DTDC_FEED_STRIKES; tries += 1) await lookup.track();
+    expect(lookup.feedAsked()).toBe(DTDC_FEED_STRIKES);
+    await expect(lookup.track()).resolves.toMatchObject({ status: 'delivered' });
+    expect(lookup.feedAsked()).toBe(DTDC_FEED_STRIKES);
+    expect(lookup.steps.at(-1)).toMatchObject({ step: 'website', outcome: 'ok', fallbackFrom: null });
+    const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + DTDC_FEED_REST_MS + 1);
+    try {
+      // The rest over, the feed is asked again; one more refusal rests it again.
+      await lookup.track();
+      expect(lookup.feedAsked()).toBe(DTDC_FEED_STRIKES + 1);
+      await lookup.track();
+      expect(lookup.feedAsked()).toBe(DTDC_FEED_STRIKES + 1);
+    } finally { later.mockRestore(); }
+  });
+
+  it('keeps asking the feed after a shipment it answers or one the page does not show', async () => {
+    const missing = await website({ answers: Array(10).fill('ABC123'), page: notFound(NUMBER) });
+    for (let tries = 0; tries <= DTDC_FEED_STRIKES; tries += 1) await expect(missing.track()).rejects.toMatchObject({ kind: 'not_found' });
+    expect(missing.feedAsked()).toBe(DTDC_FEED_STRIKES + 1);
+    const replies = [400, 400, 200, 400, 400, 400];
+    const answered = await website({ answers: Array(10).fill('ABC123'),
+      feed: () => (replies.shift() === 200 ? new Response(JSON.stringify(fixture())) : new Response('Failure', { status: 400 })) });
+    for (let tries = 0; tries < 6; tries += 1) await answered.track();
+    expect(answered.feedAsked()).toBe(6);
+    await answered.track();
+    expect(answered.feedAsked()).toBe(6);
+  });
+
+  it('saves the feed\'s rest to the host\'s holds, which a restarted host takes up', async () => {
+    const saved: AdapterHold[] = [];
+    await keepAdapterHolds({ load: async () => [], save: async hold => { saved.push(hold); } });
+    try {
+      const lookup = await website({ answers: Array(10).fill('ABC123') });
+      for (let tries = 0; tries < DTDC_FEED_STRIKES; tries += 1) await lookup.track();
+      expect(saved).toEqual([{ key: 'dtdc-feed-rest/feed', until: expect.any(Number) }]);
+      // Taken up in a past week, so the rest it puts back has ended for the other tests.
+      const past = Date.now() - 7 * 86_400_000;
+      const then = vi.spyOn(Date, 'now').mockReturnValue(past);
+      try {
+        await keepAdapterHolds({ load: async () => [{ key: 'dtdc-feed-rest/feed', until: past + 60_000 }], save: async () => undefined });
+        const restarted = await website();
+        await expect(restarted.track()).resolves.toMatchObject({ status: 'delivered' });
+        expect(restarted.feedAsked()).toBe(0);
+      } finally { then.mockRestore(); }
+    } finally { resetAdapterHolds(); }
   });
 });
 

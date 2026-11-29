@@ -23,6 +23,12 @@ is read, with its current scan, since a delivery appears only there. Its clocks 
 The page's "Shipment Details Not Found" notice, which repeats the number, is a missing
 shipment; a web page in place of a JSON reply is not.
 
+The feed can refuse every number with its generic failure for weeks, the web app's own
+lookups included. Once it has refused three shipments in a row that the page then showed,
+lookups go straight to the page for six hours and then ask the feed again, so its scan
+locations return when it does. The rest is saved as an adapter hold, which a host that keeps
+holds takes up after a restart.
+
 Return booking and movement keep active stages so later progress can be synced.
 Only delivery on the return leg completes the return; it does not set a recipient
 delivery time.
@@ -58,9 +64,8 @@ The adapter does not ask it: the reply does not repeat the number, the notes car
 addresses and staff names, and the clocks name no zone. Deliveries abroad fall in working
 hours only when read as UTC.
 
-The feed can answer every number with its generic failure for long periods. The tracking
-page shows no scan location, and a return travels under its own waybill, which the page
-links and the adapter does not follow. Pictures and lookups in quick succession get
+The tracking page shows no scan location, and a return travels under its own waybill, which
+the page links and the adapter does not follow. Pictures and lookups in quick succession get
 HTTP 403, which stays a challenge.
 
 ## Testing
