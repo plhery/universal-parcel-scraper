@@ -1,0 +1,29 @@
+{
+  "carrier": "shengtongscm",
+  "records": [
+    {
+      "number": "ST1034038254",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/shengtongscm.shtml",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "aramex-au",
+          "aramex-nz"
+        ]
+      },
+      "note": "Kuaidi100's page for 盛通快递 gives it as the test number. Shengtong's tracker answers it with a waybill made at the Guangzhou warehouse, cleared out of China, carried through Vietnam, cleared into Cambodia and signed for at the Phnom Penh warehouse."
+    }
+  ]
+}

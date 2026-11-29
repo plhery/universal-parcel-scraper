@@ -7926,5 +7926,11 @@
     "pattern": "^KJT\\d{13}$",
     "kind": "by_design",
     "reason": "KJT and thirteen digits is the one BGY waybill TrackShip gives as its pattern; a single sample is too thin to claim the prefix, so detection does not name BGY. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "shengtongscm",
+    "pattern": "^ST\\d{10}$",
+    "kind": "by_design",
+    "reason": "ST and ten digits is Shengtong International's waybill on Kuaidi100's test number, two letters and ten digits being a shape Colis Privé's and Aramex's rules take, so detection does not name Shengtong. The adapter answers explicit selection."
   }
 ]

@@ -1,0 +1,63 @@
+{
+  "id": "shengtongscm",
+  "displayName": "Shengtong International",
+  "aliases": [
+    "盛通国际",
+    "盛通快递",
+    "STIL",
+    "Shengtong International Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "KH"
+    ]
+  },
+  "brand": {
+    "color": "#1f5fa8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "shengtongscm",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "canaryUrl": "https://www.kuaidi100.com/all/shengtongscm.shtml",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "eta",
+      "signatory"
+    ],
+    "unavailable": [
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

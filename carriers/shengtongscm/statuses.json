@@ -1,0 +1,77 @@
+{
+  "carrier": "shengtongscm",
+  "entries": [
+    {
+      "code": "制单",
+      "wording": "制单",
+      "language": "zh",
+      "english": "Waybill made at the Guangzhou warehouse",
+      "stage": "registered",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "发柜",
+      "wording": "发柜",
+      "language": "zh",
+      "english": "Container sent",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "出口报关",
+      "wording": "出口报关",
+      "language": "zh",
+      "english": "Export customs declaration",
+      "stage": "customs",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "出口放行",
+      "wording": "出口放行",
+      "language": "zh",
+      "english": "Released by export customs",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "运输中",
+      "wording": "运输中",
+      "language": "zh",
+      "english": "In transit",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "预计清关",
+      "wording": "预计清关",
+      "language": "zh",
+      "english": "Import clearance expected",
+      "stage": "customs",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "进口放行",
+      "wording": "进口放行",
+      "language": "zh",
+      "english": "Released by import customs",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "到柜",
+      "wording": "到柜",
+      "language": "zh",
+      "english": "Container arrived at the destination warehouse",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "签收",
+      "wording": "签收",
+      "language": "zh",
+      "english": "Signed for",
+      "stage": "delivered",
+      "confirmedBy": "live"
+    }
+  ]
+}
