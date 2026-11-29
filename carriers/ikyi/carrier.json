@@ -1,0 +1,53 @@
+{
+  "id": "ikyi",
+  "displayName": "Kuaiyi Logistics",
+  "aliases": [
+    "快翼物流",
+    "快翼物流有限公司",
+    "精翼运通"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#3488ea"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ikyi",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "vehicle"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps",
+      "eta",
+      "weight",
+      "signatory"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

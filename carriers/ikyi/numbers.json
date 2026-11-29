@@ -1,0 +1,27 @@
+{
+  "carrier": "ikyi",
+  "records": [
+    {
+      "number": "S2308160498",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cdn.kuaidi100.com/js/share/company.js",
+        "date": "2026-11-29",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it"
+        ]
+      },
+      "note": "Kuaidi100's carrier list gives it as the test number for 精翼运通, with i-kyi.com as the firm's site. That site's tracking page answers it as a delivered waybill."
+    }
+  ]
+}

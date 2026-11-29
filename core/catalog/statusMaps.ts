@@ -1308,6 +1308,7 @@ import { statusMap as gyjjwl } from '../../carriers/gyjjwl/status.js';
 import { statusMap as pengyuntong } from '../../carriers/pengyuntong/status.js';
 import { statusMap as rensu56 } from '../../carriers/rensu56/status.js';
 import { statusMap as gdjida56 } from '../../carriers/gdjida56/status.js';
+import { statusMap as ikyi } from '../../carriers/ikyi/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -1664,6 +1665,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   pengyuntong,
   rensu56,
   gdjida56,
+  ikyi,
 };
 
 /** The carrier the app files the universal providers' scans under. */

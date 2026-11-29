@@ -1,0 +1,54 @@
+{
+  "carrier": "ikyi",
+  "entries": [
+    {
+      "wording": "配载运单",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The waybill loaded onto a truck's manifest. The service writes the truck and the driver after it, which the reader drops."
+    },
+    {
+      "wording": "发车",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The truck left."
+    },
+    {
+      "wording": "已到达",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The goods at the destination branch, before the delivery."
+    },
+    {
+      "wording": "预计…送",
+      "language": "zh",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "note": "The day the branch expects to deliver, as 预计8/26送: no scan, so the row keeps the stage of the one before it."
+    },
+    {
+      "wording": "撤回到运输中",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "A later row withdrawn, the waybill set back to in transit."
+    },
+    {
+      "wording": "撤回到已到达",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "A delivery withdrawn, the waybill set back to arrived at the destination branch."
+    },
+    {
+      "wording": "已签收",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "Delivered and signed for."
+    }
+  ]
+}
