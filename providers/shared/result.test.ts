@@ -597,6 +597,13 @@ describe('shared provider result', () => {
     }
   });
 
+  it("reads Pro Carrier's hub putting the parcel on a pallet, as ParcelsApp relays it, as transit", () => {
+    for (const wording of ['Parcel added to pallet/group. Scanned to pallet/load', 'parcel added to pallet/group']) {
+      expect(event('2026-01-07T10:02:00+00:00', wording)).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
+    }
+    expect(event('2026-01-07T10:02:00+00:00', 'Parcel added to pallet/group. Scanned to pallet/unload')).toMatchObject({ stage_source: 'none' });
+  });
+
   it("reads 17TRACK's earlier wording of the airline taking China Post's dispatch as transit, as its later one", () => {
     for (const wording of ['Carrier received shipment', 'Received by carrier', 'Received by carrier [CN]']) {
       expect(event('2026-01-07T12:45:00+08:00', wording)).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
