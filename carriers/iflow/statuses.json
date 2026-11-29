@@ -39,6 +39,15 @@
       "language": "es",
       "confirmedBy": "live",
       "note": "Sent on to the branch nearest the recipient's address."
+    },
+    {
+      "code": "Pedido en Distribución",
+      "wording": "Tu pedido se encuentra en distribución y hoy te estaremos visitando!",
+      "stage": "out_for_delivery",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-29",
+      "note": "Out with the courier, who visits the recipient that day."
     }
   ]
 }
