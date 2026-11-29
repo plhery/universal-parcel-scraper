@@ -63,14 +63,25 @@ describe('refreshed expectations', () => {
 describe('refreshed collisions', () => {
   const pair: CollisionDeclaration = { shape: 'Twelve digits', carriers: ['beta', 'alpha'], reason: 'Both take any twelve digits.' };
 
-  it('names the added carrier in the declaration its overlap grew from', () => {
+  const grown: CollisionDeclaration = {
+    ...pair,
+    carriers: ['beta', 'alpha', 'newco'],
+    reason: 'Both take any twelve digits. newco takes numbers of this shape too.',
+  };
+
+  it('names the added carrier in the declaration its overlap grew from, and in its reason', () => {
     const result = refreshedCollisions([pair], new Map([['alpha,beta,newco', 'X1']]), added);
-    expect(result).toEqual({ collisions: [{ ...pair, carriers: ['beta', 'alpha', 'newco'] }], left: [] });
+    expect(result).toEqual({ collisions: [grown], left: [] });
+  });
+
+  it('names every added carrier in a grown reason', () => {
+    const result = refreshedCollisions([pair], new Map([['alpha,beta,newco,newer', 'X1']]), new Set(['newco', 'newer']));
+    expect(result.collisions.map((entry) => entry.reason)).toEqual(['Both take any twelve digits. newco, newer take numbers of this shape too.']);
   });
 
   it('keeps the declaration while another record still produces it', () => {
     const result = refreshedCollisions([pair], new Map([['alpha,beta', 'X1'], ['alpha,beta,newco', 'X2']]), added);
-    expect(result.collisions).toEqual([pair, { ...pair, carriers: ['beta', 'alpha', 'newco'] }]);
+    expect(result.collisions).toEqual([pair, grown]);
     expect(result.left).toEqual([]);
   });
 

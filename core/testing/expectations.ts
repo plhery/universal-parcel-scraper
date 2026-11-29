@@ -95,10 +95,18 @@ export function refreshedExpectation(
 }
 
 /**
+ * A grown overlap's reason: the reason of the declaration it grew from, which
+ * does not know the added carriers, followed by a sentence that names them.
+ */
+function grownReason(reason: string, extra: readonly string[]): string {
+  return `${reason} ${extra.join(', ')} ${extra.length === 1 ? 'takes' : 'take'} numbers of this shape too.`;
+}
+
+/**
  * The collision declarations with the added carriers. An overlap that only
- * gained added carriers copies the declaration it grew from, which goes once
- * no record produces it. `produced` maps each overlap the corpus produces to
- * an example number.
+ * gained added carriers copies the declaration it grew from, its reason naming
+ * the added carriers, and that declaration goes once no record produces it.
+ * `produced` maps each overlap the corpus produces to an example number.
  */
 export function refreshedCollisions(
   declared: readonly CollisionDeclaration[],
@@ -117,7 +125,7 @@ export function refreshedCollisions(
       continue;
     }
     const extra = carriers.filter((carrier) => !base.carriers.includes(carrier));
-    grown.set(base, [...(grown.get(base) ?? []), { ...base, carriers: [...base.carriers, ...extra] }]);
+    grown.set(base, [...(grown.get(base) ?? []), { ...base, carriers: [...base.carriers, ...extra], reason: grownReason(base.reason, extra) }]);
   }
   const collisions = declared.flatMap((entry) => {
     const successors = grown.get(entry) ?? [];
