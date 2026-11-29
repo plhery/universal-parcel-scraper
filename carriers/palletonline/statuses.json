@@ -1,4 +1,19 @@
 {
   "carrier": "palletonline",
-  "entries": []
+  "entries": [
+    {"wording": "Booked", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The progress rail's first step: the order is booked and no collection is confirmed yet."},
+    {"wording": "Collection Scheduled", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "A scan: the collecting depot has confirmed the collection, which has not happened yet."},
+    {"wording": "Collected", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The progress rail's step once the pallet is collected."},
+    {"wording": "Collected & Scanned", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "A scan: the pallet was collected and scanned in at the collecting depot."},
+    {"wording": "Quality Control", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A scan: a check at the collecting depot after the pallet is scanned in."},
+    {"wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The progress rail's step between the collection and the delivery round."},
+    {"wording": "Moving to Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A scan: on the way to the network's hub."},
+    {"wording": "Hub Process", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A scan: sorted at the hub for the delivery depot."},
+    {"wording": "Arrived at Delivery Depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A scan: the pallet reached the depot that delivers it."},
+    {"wording": "Ready for Delivery", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A scan: loaded on the delivery vehicle, which has not left the depot yet."},
+    {"wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "A scan, and the progress rail's step with the same wording: the vehicle has left the depot with the pallet."},
+    {"wording": "Onsite for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "A scan: the driver is at the delivery address and has not completed the delivery yet."},
+    {"wording": "Delivery Complete", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A scan: the pallet was delivered."},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The progress rail's last step and the headline of a delivered order."}
+  ]
 }

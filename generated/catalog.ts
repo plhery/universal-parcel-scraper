@@ -54345,7 +54345,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/London",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "palletonline",
+      "localClocks": true
     },
     "canaryUrl": "https://palletonline.co.uk/track",
     "trackingUrlTemplate": "https://palletonline.co.uk/track?tn={trackingNumber}",

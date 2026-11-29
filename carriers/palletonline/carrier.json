@@ -16,19 +16,56 @@
   "timezone": "Europe/London",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "palletonline",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "service_name",
+    "weight"
+  ],
   "portal": {
     "url": "https://palletonline.co.uk/track?tn={trackingNumber}",
     "searchUrl": "https://palletonline.co.uk/track",
     "helpUrl": "https://palletonline.co.uk/help/",
     "canaryUrl": "https://palletonline.co.uk/track",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "service_name",
+      "weight",
+      "progress_rail",
+      "parcel_count",
+      "proof_of_delivery",
+      "recipient_address"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "service_name",
+      "weight",
+      "progress_rail"
+    ],
+    "discarded": [
+      "parcel_count",
+      "proof_of_delivery",
+      "recipient_address"
+    ],
+    "unavailable": [
+      "offset_timestamps",
+      "eta",
+      "provider_code",
+      "sender_name",
+      "recipient_name",
+      "signatory"
+    ]
   },
   "links": [
     {

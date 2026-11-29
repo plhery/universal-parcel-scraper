@@ -630,6 +630,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
     route: /^https:\/\/www\.mrw\.es\/seguimiento(?:\/|$)/,
     marker: /Seguimiento de envíos|Seguimiento de envios|Número de envío|Nº de envío/i,
     forwarding: 'none' },
+  // The tracker sends an unknown order ID back to its form, which names the problem without the ID.
+  { carrier: 'palletonline', number: 'N00000001',
+    route: /^https:\/\/palletonline\.co\.uk\/track\?errors=invalid_reference$/,
+    marker: /Order ID not recognised/, forwarding: { notFound: /Order ID not recognised/ } },
   { carrier: 'parcelforce', number: 'CP000000005GB',
     route: /^https:\/\/www\.royalmail\.com\/track-your-item(?:#|$)/,
     marker: /Track your item|Tracking number|Enter your.*number/i, renderTimeoutMs: 20_000 },

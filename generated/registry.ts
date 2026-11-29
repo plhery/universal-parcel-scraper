@@ -888,6 +888,7 @@ import { adapter as pactic } from '../carriers/pactic/adapter.js';
 import { adapter as padtf } from '../carriers/padtf/adapter.js';
 import { adapter as paketCl } from '../carriers/paket-cl/adapter.js';
 import { adapter as pakistanPost } from '../carriers/pakistan-post/adapter.js';
+import { adapter as palletonline } from '../carriers/palletonline/adapter.js';
 import { adapter as palletways } from '../carriers/palletways/adapter.js';
 import { adapter as panduLogistics } from '../carriers/pandu-logistics/adapter.js';
 import { adapter as paperfly } from '../carriers/paperfly/adapter.js';
@@ -2294,6 +2295,7 @@ export const REGISTRY: RegistryDefinition = {
     "padtf": padtf,
     "paket-cl": paketCl,
     "pakistan-post": pakistanPost,
+    "palletonline": palletonline,
     "palletways": palletways,
     "pandu-logistics": panduLogistics,
     "paperfly": paperfly,
@@ -4312,7 +4314,7 @@ export const REGISTRY: RegistryDefinition = {
     "pakettipiste": "universal",
     "pakistan-post": "pakistan-post",
     "palletforce": "universal",
-    "palletonline": "universal",
+    "palletonline": "palletonline",
     "palletways": "palletways",
     "pallex": "universal",
     "pallex-it": "universal",
