@@ -55,6 +55,7 @@
     {"wording": "Outward MC - Handheld Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "Royal Mail's scan at its mail centre on a line to the UK, after the departure from the sort facility: the last-mile carrier taking the parcel on, not its acceptance."},
     {"wording": "Inward MC - Handheld Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Royal Mail's scan at its inward mail centre on the same line, after its outward mail centre's: the last-mile carrier moving the parcel on, not its acceptance."},
     {"wording": "Inward MC - Automation Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Outward Mail Centre Automation Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-28", "note": "Royal Mail's machine scan at its outward mail centre on a line to the UK, the centre spelled out: the last-mile carrier taking the parcel on, not its acceptance."},
     {"wording": "Item Flight departure", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Initial landing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The first leg's flight landed at its transfer airport."},
     {"wording": "Connecting flights flight takeoff", "language": "en", "stage": "in_transit", "confirmedBy": "live"},

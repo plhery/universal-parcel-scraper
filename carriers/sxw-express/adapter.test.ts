@@ -23,8 +23,7 @@ const shared = (name: string) => readFileSync(new URL(`../gzyl/fixtures/${name}`
 const reply = (body: string) => new Response(body, { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
-it('maps the inward mail centre automation scan as onward transit', () => {
-  const wording = 'Inward MC - Automation Acceptance';
+it.each(['Inward MC - Automation Acceptance', 'Outward Mail Centre Automation Acceptance'])('maps the mail centre automation scan %s as onward transit', (wording) => {
   const payload = JSON.parse(own('track.json'));
   const shipment = payload[0].data[0];
   shipment.trackDetails[0].track_content = wording;
