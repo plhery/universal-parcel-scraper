@@ -455,6 +455,16 @@ describe('JS Express tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DDE', description: 'Delay in transit' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
+  it("reads a courier's round ending on a wrong address as a miss, and its hub storing the parcel then moves nothing", () => {
+    const missed = parseJsExpress(withList([{ ...row('2026-05-03 11:40:00', 'Sample Hub', 'HUB Storage'), code: 'OIT' } as Row,
+      { ...row('2026-05-03 11:40:00', 'Sample Hub', 'Wrong address'), code: 'DDE' } as Row,
+      { ...row('2026-05-03 09:36:00', 'Sample Town', 'Out for Delivery'), code: 'DIG' } as Row]), DELIVERED);
+    expect(missed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map', last_status_text: 'HUB Storage' });
+    expect(missed.events?.map((event) => event.stage)).toEqual([undefined, 'failed_attempt', 'out_for_delivery']);
+    expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DDE', description: 'Wrong address' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: 'HUB Storage' })).toMatchObject({ kind: 'intentional_gap' });
+  });
+
   it("reads USPS's address problem after its round as a missed delivery, and the return it starts as not yet back", () => {
     expect(jsExpressStage('Insufficient Address', 'DDE')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DDE', description: 'Insufficient Address' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });

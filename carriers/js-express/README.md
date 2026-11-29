@@ -144,7 +144,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   the new delivery address, or a preferred place or neighbour.
 - JS Express's own notice that the address is wrong or unclear and the recipient should call its local
   office is an exception: the parcel waits for the recipient's answer before it is returned or disposed
-  of. A round the destination courier missed is its own scan.
+  of. A round the destination courier missed is its own scan: "Wrong address" under `DDE` after the
+  parcel went out is such a miss, and the courier's hub storing the parcel in the same minute moves nothing.
 - The waybill's `estimateArriveTime` is the expected delivery, its day alone since a clock after
   it names no zone. Straightship's round gives its own day in the town's province instead, while
   the parcel is on it.
