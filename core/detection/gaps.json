@@ -7836,5 +7836,17 @@
     "pattern": "^FLY\\d{8}$",
     "kind": "by_design",
     "reason": "FLY and eight digits is the waybill series of Fuliyuan Logistics seen on its one public sample, a prefix and a counter nothing documents as the firm's alone. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "suyoukd",
+    "pattern": "^SY\\d{8}$",
+    "kind": "by_design",
+    "reason": "SY and eight digits is Suyou International Express's waybill on Kuaidi100's test number, one sample of a forwarder's own series that nothing documents as the firm's alone. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "suyoukd",
+    "pattern": "^SYS\\d{9}$",
+    "kind": "collision",
+    "reason": "SYS and nine digits is the number Suyou's home page shows in its tracking box and ZTCCE's waybill shape on the same forwarding platform, and three letters and nine digits is a shape Purolator's and TNT Australia's rules take, so detection does not name Suyou. The adapter answers explicit selection."
   }
 ]

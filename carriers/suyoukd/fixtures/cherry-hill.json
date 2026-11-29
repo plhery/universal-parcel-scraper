@@ -1,0 +1,25 @@
+{
+  "state": 1,
+  "pkval": "SY24111143",
+  "startcity": "Cherry Hill",
+  "endcity": "*",
+  "p_airwaybill": "",
+  "expresscom": "韵达",
+  "expresscode": "",
+  "expressid": "7790062680589",
+  "phone": "",
+  "list": [
+    {
+      "context": "韵达物流信息暂时无法查询，请小时后再查看",
+      "createtime": "2026-11-29 13:43:40",
+      "state": "2",
+      "expresscode": "YD"
+    },
+    {
+      "context": "美国纽约仓库已收件",
+      "createtime": "2024-11-13 17:26:37",
+      "state": "已揽收",
+      "expresscode": ""
+    }
+  ]
+}

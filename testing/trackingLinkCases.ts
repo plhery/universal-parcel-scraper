@@ -3211,6 +3211,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'bmxps', number: 'BM9999000017',
     route: /^https:\/\/www\.bmxps\.com\/Home\/OrderTracking\?orderNumber=BM9999000017$/,
     marker: /订单不存在/ },
+  // The search page reads the number after the address's second question mark and asks the kdfei service as it opens.
+  { carrier: 'suyoukd', number: 'SY99000017',
+    route: /^https:\/\/suyoukd\.com\/index\.php\?m=content&c=index&a=lists&catid=19\?key=SY99000017$/,
+    marker: /走进速优/ },
 ];
 
 /**

@@ -1,0 +1,14 @@
+{
+  "carrier": "suyoukd",
+  "entries": [
+    {
+      "code": "已揽收",
+      "wording": "美国纽约仓库已收件",
+      "language": "zh",
+      "english": "Received at the New York warehouse",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "The first row when the US warehouse takes the parcel in."
+    }
+  ]
+}

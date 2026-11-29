@@ -29,6 +29,8 @@ waybill page asks.
   on, the rows are on China's clock with `destination` as the basis. A clock that would date a row after the
   lookup keeps its wall clock alone.
 - The platform's `state` is kept as the scan's code. `statuses.json` records each state with its text.
+- When the courier in China does not answer the platform, the platform adds a row dated when it asked, such as
+  韵达物流信息暂时无法查询. It is no scan of the parcel, and the reader leaves it out.
 - `expresscom` and `expressid` name the courier in China and its number. They become the delivery carrier and the
   delivery tracking number when `expresscom` names one courier and that courier's rules offer the number.
 - `phone` is never read; it was empty on every reply seen. The text of a row naming a courier, a signer or a phone

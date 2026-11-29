@@ -45,6 +45,9 @@ const CONTACT = /电话|手机|致电|联系|电联|热线|投诉|快递员|快�
 const SIGNED = /^(\s*[^,，;；:：]{0,12}?(?:签收|代收))\s*[:：]/u;
 const BRACKETED = /[（(][^（）()]{0,200}[）)]/gu;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
+// "韵达物流信息暂时无法查询，请小时后再查看": the platform's note, dated when it asked, that the courier in China
+// did not answer it; no scan of the parcel.
+const COURIER_UNAVAILABLE = /信息暂时无法查询/u;
 const MAX_ROWS = 200;
 
 export { kdfeiStatusMap, type KdfeiEntry } from './kdfeiStatus.js';
@@ -143,7 +146,8 @@ function handoffOf(waybill: Record<string, unknown>, number: string): Handoff | 
  * with the rows newest first, each a text, the platform's state and a wall clock without a zone. The rows until
  * the parcel reaches China are on the clock of the warehouse `startcity` names, when the tenant knows its zone,
  * else they keep their wall clock alone; from the arrival in China on, they are on China's clock. A zone that
- * would date a row after the lookup leaves it its wall clock alone. `phone` is never read. The courier in China
+ * would date a row after the lookup leaves it its wall clock alone. The platform's note that the courier in China
+ * did not answer it is no scan and is left out. `phone` is never read. The courier in China
  * `expresscom` names becomes the delivery carrier, with `expressid`.
  */
 export function parseKdfei(site: KdfeiSite, body: string, raw: string, readAt = Date.now()): CarrierResult {
@@ -178,7 +182,7 @@ export function parseKdfei(site: KdfeiSite, body: string, raw: string, readAt = 
   const read: CarrierEvent[] = [];
   for (const [index, entry] of rows.entries()) {
     const description = kdfeiText(entry.context) || entry.state;
-    if (!description) continue;
+    if (!description || COURIER_UNAVAILABLE.test(description)) continue;
     const key = JSON.stringify([entry.local, entry.state, description]);
     if (seen.has(key)) continue;
     seen.add(key);
