@@ -3231,6 +3231,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'adiexpress', number: 'BT9999999917',
     route: /^https:\/\/etrackie\.com\/\?order_no=BT9999999917$/,
     marker: /暂未查到与您单号相关的物流信息|正在查询/ },
+  // The tracking page reads the number from its address and answers it in a table under its search box.
+  { carrier: 'homecourier', number: 'HC0000000017',
+    route: /^https:\/\/homecourier\.ca\/tracking\/\?tnum=HC0000000017$/,
+    marker: /此单号不存在/ },
 ];
 
 /**

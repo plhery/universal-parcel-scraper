@@ -1,0 +1,72 @@
+{
+  "id": "homecourier",
+  "displayName": "Home Courier",
+  "aliases": [
+    "如家国际快递",
+    "如家快递",
+    "Home Courier Canada"
+  ],
+  "region": {
+    "countries": [
+      "CA",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#d7141a"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "homecourier",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://homecourier.ca/tracking/?tnum={trackingNumber}",
+    "searchUrl": "https://homecourier.ca/tracking/",
+    "canaryUrl": "https://homecourier.ca/tracking/",
+    "shows": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination_country"
+    ],
+    "discarded": [
+      "destination"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "homecourier.ca"
+      ],
+      "pathPattern": "^/tracking/$",
+      "params": [
+        "tnum"
+      ]
+    }
+  ],
+  "detection": []
+}

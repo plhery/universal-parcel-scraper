@@ -7908,5 +7908,11 @@
     "pattern": "^\\d{10}$",
     "kind": "by_design",
     "reason": "Ten digits is Yuansu Freight's order number on Kuaidi100's sample, a shape DHL's, Mondial Relay's and other carriers' rules take, so detection does not name Yuansu. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "homecourier",
+    "pattern": "^\\d{13}$",
+    "kind": "by_design",
+    "reason": "Thirteen digits is Home Courier's waybill on its archived public lookup, a shape DPD France's, Yunda's, Korea Post's and other carriers' rules take, so detection does not name Home Courier. The adapter answers explicit selection."
   }
 ]

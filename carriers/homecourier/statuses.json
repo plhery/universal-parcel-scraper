@@ -1,0 +1,37 @@
+{
+  "carrier": "homecourier",
+  "entries": [
+    {
+      "code": null,
+      "wording": "创建运单",
+      "language": "zh",
+      "english": "Waybill created",
+      "stage": "registered",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "包裹揽收",
+      "language": "zh",
+      "english": "Parcel picked up",
+      "stage": "accepted",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "包裹入库",
+      "language": "zh",
+      "english": "Parcel received at the warehouse",
+      "stage": "accepted",
+      "confirmedBy": "live"
+    },
+    {
+      "code": null,
+      "wording": "单号已删除",
+      "language": "zh",
+      "english": "Waybill deleted",
+      "stage": "exception",
+      "confirmedBy": "live"
+    }
+  ]
+}

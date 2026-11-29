@@ -1,0 +1,33 @@
+{
+  "carrier": "homecourier",
+  "records": [
+    {
+      "number": "1305381949208",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260416080549/https://homecourier.ca/tracking/?tnum=1305381949208",
+        "date": "2026-04-16",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "correos-chile",
+          "yunda",
+          "korea-post",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "An archived lookup on Home Courier's own tracker. The tracker still answers it with a waybill to Chengdu created, picked up and received at the warehouse, then deleted."
+    }
+  ]
+}
