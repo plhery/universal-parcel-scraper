@@ -33,9 +33,11 @@ page makes.
   names LIB beside DHLink. YouBang Express's `YB`, ten digits and `CN` are DHLink's too: its
   tracker holds YouBang's warehouse rows at the same clocks and the rest of the journey, so a
   preferred rule has recognition take DHLink over [YouBang](../youbang-express/README.md) when both know a number. Juxi Express's waybills, `JXC`, two letters,
-  ten digits and `YQ`, are numbers DHLink's tracker knows when it carries the parcel, on any of Juxi's lines. Juxi
-  issues them and detection names it, but only universal providers track Juxi, so DHLink's preferred rule still has
-  recognition ask DHLink. Their rules are low confidence, so
+  ten digits and `YQ`, are numbers DHLink's tracker knows when it carries the parcel. Juxi issues them and detection
+  names it, but only universal providers track Juxi, so DHLink's preferred rule still has recognition ask DHLink, on
+  the lines it has carried parcels for: `US`, `YI`, `YT`, `ZI` and `ZO`. Most Juxi parcels on those lines are not
+  DHLink's either, and their serials don't tell which are, so each costs a recognition request; the other lines have
+  given DHLink none. Their rules are low confidence, so
   DHLink is asked before it is named, except YLUS's: every parcel seen with such a number has been
   DHLink's, some for days before its first scan, so that rule names DHLink at once. Providers name XZG, QYEXP, Asus International and YLE for their
   numbers, so they are aliases and their hint asks DHLink. The two letters `YF` are too thin a mark of a

@@ -182,7 +182,7 @@
     },
     {
       "id": "dhlink-jxc",
-      "pattern": "^JXC[A-Z]{2}\\d{10}YQ$",
+      "pattern": "^JXC(?:US|YI|YT|ZI|ZO)\\d{10}YQ$",
       "confidence": "low",
       "preferred": true
     }

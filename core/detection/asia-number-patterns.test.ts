@@ -392,14 +392,20 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
-  it('names Juxi Express for its waybills and asks DHLink, whose tracker knows the parcels it carries on any line', () => {
-    for (const number of ['JXCYI0000000001YQ', 'JXCZO0000000001YQ', 'JXCUS0000000001YQ', 'JXCZI0000000001YQ',
-      'JXCYT0000000001YQ', 'JXCYQ0000000001YQ', 'JXCYG0000000001YQ', 'JXCNI0000000001YQ', 'JXCOZ0000000001YQ', 'JXCSU0000000001YQ']) {
+  it('names Juxi Express for its waybills and asks DHLink on the lines it has carried parcels for', () => {
+    for (const number of ['JXCYI0000000001YQ', 'JXCZO0000000001YQ', 'JXCUS0000000001YQ', 'JXCZI0000000001YQ', 'JXCYT0000000001YQ']) {
       expect(detectCarrierMatch(number), number).toMatchObject({
         carrier: 'juxi-express', confidence: 'high', candidates: ['juxi-express'],
       });
       expect(recognitionAskedCarriers(number), number).toEqual(['dhlink']);
       expect(recognitionCandidates(number)[0], number).toMatchObject({ carrier: 'dhlink', preferred: true });
+    }
+    // Juxi's other lines have given DHLink no parcel: they stay Juxi's, tracked by universal providers.
+    for (const number of ['JXCYQ0000000001YQ', 'JXCYG0000000001YQ', 'JXCNI0000000001YQ', 'JXCOZ0000000001YQ', 'JXCSU0000000001YQ']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({
+        carrier: 'juxi-express', confidence: 'high', candidates: ['juxi-express'],
+      });
+      expect(recognitionAskedCarriers(number), number).toEqual([]);
     }
     expect(recognitionAskedCarriers('jxczo 0000 0000 01 yq')).toEqual(['dhlink']);
     // A carrier whose check a number passes by chance is not asked beside a carrier without a tracker.
