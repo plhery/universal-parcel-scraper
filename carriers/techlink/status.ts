@@ -4,6 +4,7 @@ import { imileRelayedStage } from '../imile/status.js';
 import { jAndTAuRelayedStage } from '../j-and-t-au/status.js';
 import { speedxRelayedStage } from '../speedx/status.js';
 import { swiftxRelayedStage } from '../swiftx/status.js';
+import { uspsStage } from '../usps/status.js';
 import { yweMappedStage } from '../ywe/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -12,11 +13,19 @@ type Entry = { code?: string; wording: string; stage?: string };
 // A code ending in `_Other`, or in `_Other` and a number, stands for any scan of its family without a code of its own, and a
 // failed delivery's code (`DlvFail_…`) also carries the new round after it, so the map reads their rows by code and wording together. Abroad they are the delivering partner's scans in its
 // words: iMile's in Italy, which open with the centre's name in 【】, J&T Express Australia's, whose
-// pickup is Techlink's handover, and YWE's, SpeedX's and SwiftX's in the United States. Their readings stage a family's row
+// pickup is Techlink's handover, and YWE's, SpeedX's, SwiftX's and USPS's in the United States. Their readings stage a family's row
 // the map does not list, whatever centre or reason it names, and the sentence decides over the family:
 // a failure's code on an out-for-delivery line is a new round.
 const FAMILY = /_Other(?:_\d{1,3})?$|^DlvFail_/;
 const key = (code: string, wording: string): string => (FAMILY.test(code) ? `${code}\n${normalizeStatusWording(wording)}` : code);
+
+// USPS's scan relayed with USPS's own sentence after an arrow ("Arrived at USPS Facility -> Your item arrived at …"):
+// USPS's map reads the scan before the arrow.
+const USPS_RELAY = /^(.{1,80}?) -> your item\b/;
+const uspsRelayedStage = (wording: string): Stage | undefined => {
+  const label = USPS_RELAY.exec(normalizeStatusWording(wording))?.[1];
+  return label ? uspsStage(label) ?? undefined : undefined;
+};
 
 /** The stage each scan code seen on Techlink's tracker gives. */
 const CODES = new Map<string, Stage>((statuses.entries as readonly Entry[]).filter((entry) => entry.code && entry.stage)
@@ -25,7 +34,7 @@ const CODES = new Map<string, Stage>((statuses.entries as readonly Entry[]).filt
 /** The stage Techlink's map gives a scan code, and its wording, or its partner's reading of it, where the code is a family's. */
 export function techlinkMappedStage(code: string, wording: string): Stage | undefined {
   return CODES.get(key(code, wording)) ?? (FAMILY.test(code) ? imileRelayedStage(wording) ?? jAndTAuRelayedStage(wording) ?? yweMappedStage(wording)
-    ?? speedxRelayedStage(wording) ?? swiftxRelayedStage(wording) : undefined);
+    ?? speedxRelayedStage(wording) ?? swiftxRelayedStage(wording) ?? uspsRelayedStage(wording) : undefined);
 }
 
 /** A scan's stage: its code, else the shared wording rules, else none. */

@@ -253,6 +253,13 @@ describe('Techlink status vocabulary', () => {
     expect(techlinkStage('Delivered_Other', 'Delivered to PUDO')).toEqual({ stage: 'ready_for_pickup', source: 'carrier_map' });
     // SwiftX's own notice that it is looking for the parcel.
     expect(techlinkStage('DlvFail_Other', 'Package missing')).toEqual({ stage: 'exception', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'InTransit_Other', description: 'Departed Origin Hub' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // USPS's scans, with USPS's own sentence after an arrow: its map reads the scan before it.
+    expect(techlinkStage('InTransit_Other', 'Arrived at USPS Facility -> Your item arrived at our EXAMPLE CITY DISTRIBUTION CENTER origin facility '
+      + 'on November 2, 2026 at 4:47 pm. The item is currently in transit to the destination.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(techlinkStage('Delivered_Other', 'Delivered, In/At Mailbox -> Your item was delivered in or at the mailbox at 1:05 pm on November 3, 2026 in EXAMPLE CITY.'))
+      .toEqual({ stage: 'delivered', source: 'carrier_map' });
+    expect(techlinkStage('InTransit_Other', 'Synthetic scan -> Your item is somewhere')).not.toMatchObject({ source: 'carrier_map' });
     // Only a family's code takes a partner's reading.
     expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'Synthetic_Code', description: 'Delivered. Position: Front Door' })).toEqual({ kind: 'unknown' });
   });
