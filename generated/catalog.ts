@@ -31578,6 +31578,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "fuliyuan": {
+    "displayName": "Fuliyuan Logistics",
+    "color": "#e17000",
+    "aliases": [
+      "富利源物流",
+      "贵州富利源物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fuliyuan",
+      "localClocks": true
+    },
+    "linkRules": [],
+    "detectionRules": []
+  },
   "furdeco": {
     "displayName": "Furdeco",
     "color": "#5ace58",
@@ -41296,6 +41316,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "jiajisong": {
+    "displayName": "Jiajisong Transport",
+    "color": "#e17000",
+    "aliases": [
+      "加急送",
+      "贵州加急送运输有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jiajisong",
+      "localClocks": true
+    },
+    "linkRules": [],
     "detectionRules": []
   },
   "jiayang": {
@@ -68035,6 +68075,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "suyoukd": {
+    "displayName": "Suyou International Express",
+    "color": "#004487",
+    "aliases": [
+      "速优国际快递",
+      "速优"
+    ],
+    "countries": [
+      "US",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "suyoukd",
+      "localClocks": true
+    },
+    "canaryUrl": "https://suyoukd.com/",
+    "trackingUrlTemplate": "https://suyoukd.com/index.php?m=content&c=index&a=lists&catid=19?key={trackingNumber}",
+    "trackingSearchUrl": "https://suyoukd.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "svenns-transport": {
     "displayName": "Svenns Transport",
     "color": "#00488d",
@@ -81535,6 +81599,7 @@ export const CARRIER_IDS = [
   "ftd-nz",
   "fudu-logistics",
   "fukuyama",
+  "fuliyuan",
   "furdeco",
   "furniture-logis",
   "futa-express",
@@ -81825,6 +81890,7 @@ export const CARRIER_IDS = [
   "jgex",
   "jhgj",
   "jiachen-express",
+  "jiajisong",
   "jiayang",
   "jiaying-express",
   "jidi-11000miles",
@@ -82618,6 +82684,7 @@ export const CARRIER_IDS = [
   "suteng-express",
   "suto-logistics",
   "sutongst",
+  "suyoukd",
   "svenns-transport",
   "svuum",
   "sway",
@@ -83868,6 +83935,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ftd-nz": [],
   "fudu-logistics": [],
   "fukuyama": [],
+  "fuliyuan": [],
   "furdeco": [],
   "furniture-logis": [],
   "futa-express": [],
@@ -84158,6 +84226,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jgex": [],
   "jhgj": ["jhgj-1"],
   "jiachen-express": [],
+  "jiajisong": [],
   "jiayang": ["jiayang-1"],
   "jiaying-express": [],
   "jidi-11000miles": [],
@@ -84951,6 +85020,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "suteng-express": [],
   "suto-logistics": [],
   "sutongst": ["sutongst-1"],
+  "suyoukd": [],
   "svenns-transport": [],
   "svuum": [],
   "sway": [],

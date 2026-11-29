@@ -460,6 +460,7 @@ import { adapter as fsqh } from '../carriers/fsqh/adapter.js';
 import { adapter as fstExpress } from '../carriers/fst-express/adapter.js';
 import { adapter as ftdNz } from '../carriers/ftd-nz/adapter.js';
 import { adapter as fukuyama } from '../carriers/fukuyama/adapter.js';
+import { adapter as fuliyuan } from '../carriers/fuliyuan/adapter.js';
 import { adapter as fxdcPost } from '../carriers/fxdc-post/adapter.js';
 import { adapter as fynex } from '../carriers/fynex/adapter.js';
 import { adapter as g2Ocean } from '../carriers/g2-ocean/adapter.js';
@@ -653,6 +654,7 @@ import { adapter as jetlineCouriers } from '../carriers/jetline-couriers/adapter
 import { adapter as jetspeed } from '../carriers/jetspeed/adapter.js';
 import { adapter as jgex } from '../carriers/jgex/adapter.js';
 import { adapter as jhgj } from '../carriers/jhgj/adapter.js';
+import { adapter as jiajisong } from '../carriers/jiajisong/adapter.js';
 import { adapter as jiayang } from '../carriers/jiayang/adapter.js';
 import { adapter as jifan } from '../carriers/jifan/adapter.js';
 import { adapter as jingguangLogistics } from '../carriers/jingguang-logistics/adapter.js';
@@ -1127,6 +1129,7 @@ import { adapter as suocang } from '../carriers/suocang/adapter.js';
 import { adapter as suratKargo } from '../carriers/surat-kargo/adapter.js';
 import { adapter as sutengExpress } from '../carriers/suteng-express/adapter.js';
 import { adapter as sutongst } from '../carriers/sutongst/adapter.js';
+import { adapter as suyoukd } from '../carriers/suyoukd/adapter.js';
 import { adapter as sway } from '../carriers/sway/adapter.js';
 import { adapter as swiftx } from '../carriers/swiftx/adapter.js';
 import { adapter as swireShipping } from '../carriers/swire-shipping/adapter.js';
@@ -1837,6 +1840,7 @@ export const REGISTRY: RegistryDefinition = {
     "fst-express": fstExpress,
     "ftd-nz": ftdNz,
     "fukuyama": fukuyama,
+    "fuliyuan": fuliyuan,
     "fxdc-post": fxdcPost,
     "fynex": fynex,
     "g2-ocean": g2Ocean,
@@ -2030,6 +2034,7 @@ export const REGISTRY: RegistryDefinition = {
     "jetspeed": jetspeed,
     "jgex": jgex,
     "jhgj": jhgj,
+    "jiajisong": jiajisong,
     "jiayang": jiayang,
     "jifan": jifan,
     "jingguang-logistics": jingguangLogistics,
@@ -2504,6 +2509,7 @@ export const REGISTRY: RegistryDefinition = {
     "surat-kargo": suratKargo,
     "suteng-express": sutengExpress,
     "sutongst": sutongst,
+    "suyoukd": suyoukd,
     "sway": sway,
     "swiftx": swiftx,
     "swire-shipping": swireShipping,
@@ -3542,6 +3548,7 @@ export const REGISTRY: RegistryDefinition = {
     "ftd-nz": "ftd-nz",
     "fudu-logistics": "universal",
     "fukuyama": "fukuyama",
+    "fuliyuan": "fuliyuan",
     "furdeco": "universal",
     "furniture-logis": "universal",
     "futa-express": "universal",
@@ -3847,6 +3854,7 @@ export const REGISTRY: RegistryDefinition = {
     "jgex": "jgex",
     "jhgj": "jhgj",
     "jiachen-express": "universal",
+    "jiajisong": "jiajisong",
     "jiayang": "jiayang",
     "jiaying-express": "universal",
     "jidi-11000miles": "universal",
@@ -4673,6 +4681,7 @@ export const REGISTRY: RegistryDefinition = {
     "suteng-express": "suteng-express",
     "suto-logistics": "universal",
     "sutongst": "sutongst",
+    "suyoukd": "suyoukd",
     "svenns-transport": "universal",
     "svuum": "universal",
     "sway": "sway",
