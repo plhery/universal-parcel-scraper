@@ -62,6 +62,8 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   eingeworfen: SUMMARY.ZU,
   // A notice (RU, reason HS) of a parcel a partner abroad keeps for its recipient to collect.
   'sendung zur selbstabholung hinterlegt': SUMMARY.EB,
+  // A notice (RU) that the parcel is sent on to the recipient's new address, logged with the round that takes it there.
+  'sendung wird an ihre neue adresse nachgesendet': SUMMARY.IV,
 };
 const byWording = (text: string) => WORDINGS[text.trim().toLowerCase()];
 // Customs scans of an item from abroad: the declaration under way (CUS), the item

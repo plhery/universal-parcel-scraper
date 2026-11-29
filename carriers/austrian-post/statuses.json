@@ -291,6 +291,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
       "note": "A notice, with reason HS, of a parcel the partner abroad keeps for its recipient to collect."
+    },
+    {
+      "code": "RU",
+      "wording": "Sendung wird an Ihre neue Adresse nachgesendet",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-28",
+      "note": "A notice that the parcel is sent on to the recipient's new address, logged in the same minute as the round out for delivery."
     }
   ]
 }

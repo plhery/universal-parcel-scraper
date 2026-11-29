@@ -378,6 +378,9 @@ describe('Austrian Post public tracking', () => {
     // That partner keeping the parcel for its recipient to collect.
     expect(austrianPostEventStatus('RU', 'HS', 'Sendung zur Selbstabholung hinterlegt')?.stage).toBe('ready_for_pickup');
     expect(statusMap.stage('RU', 'sendung zur selbstabholung hinterlegt')).toBe('ready_for_pickup');
+    // The parcel sent on to the recipient's new address.
+    expect(austrianPostEventStatus('RU', '', 'Sendung wird an Ihre neue Adresse nachgesendet')?.stage).toBe('in_transit');
+    expect(statusMap.stage('RU', 'sendung wird an ihre neue adresse nachgesendet')).toBe('in_transit');
     // The arrival's code yields to a return or a delivery round its wording names, as the scan does.
     expect(statusMap.stage('IMP', 'sendung im zielland angekommen')).toBe('in_transit');
     expect(statusMap.stage('IMP', '')).toBe('in_transit');
