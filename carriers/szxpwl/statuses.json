@@ -1,0 +1,40 @@
+{
+  "carrier": "szxpwl",
+  "entries": [
+    {
+      "wording": "已收到货物",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "The firm took the goods in."
+    },
+    {
+      "wording": "货物到达…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The goods at a branch or a city, as 货物到达【深圳机场分部】 or 货物到达北京."
+    },
+    {
+      "wording": "货物扫描装车即将发往…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The goods scanned onto a truck for the next hub, named in brackets."
+    },
+    {
+      "wording": "派送中",
+      "language": "zh",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "note": "Out for delivery."
+    },
+    {
+      "wording": "已签收",
+      "language": "zh",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "Delivered and signed for."
+    }
+  ]
+}

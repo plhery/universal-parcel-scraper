@@ -7878,5 +7878,11 @@
     "pattern": "^S\\d{10}$",
     "kind": "by_design",
     "reason": "S and ten digits, six of them a date, is the test number Kuaidi100 lists for Kuaiyi Logistics; the shape is undocumented and says nothing about the firm. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "szxpwl",
+    "pattern": "^\\d{6}$",
+    "kind": "by_design",
+    "reason": "Six bare digits are Xingpeng Logistics' waybill on Kuaidi100's test number, a digit run many carriers' numbers share, so nothing in it points to the firm. The adapter answers explicit selection."
   }
 ]
