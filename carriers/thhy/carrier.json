@@ -99,7 +99,7 @@
     {
       "id": "thhy-1",
       "pattern": "^AT\\d{10}TH$",
-      "confidence": "low"
+      "confidence": "high"
     }
   ]
 }

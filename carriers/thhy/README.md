@@ -40,9 +40,10 @@ cannot be checked against a post's tracker: the record names no post number.
 
 ## Numbers
 
-Tianhui Hengyuan's waybills are AT, ten digits and TH, made by a Hualei number rule. Neither
-part is the carrier's name, so the rule has low confidence and recognition asks the tracker.
-No public number has been found, so the corpus holds a synthetic one.
+Tianhui Hengyuan's waybills are AT, ten digits and TH, made by a Hualei number rule; TH is the
+forwarder's short name. Every parcel of this shape the app tracked was on its tracker, so the
+rule names the carrier with high confidence. A new waybill can reach the tracker a while after
+the label is made. No public number has been found, so the corpus holds a synthetic one.
 
 ## Testing
 

@@ -70652,7 +70652,7 @@
     "detectionRules": [
       {
         "pattern": "^AT\\d{10}TH$",
-        "confidence": "low"
+        "confidence": "high"
       }
     ]
   },
