@@ -3,7 +3,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
-import { clean } from '../../core/transport/text.js';
+import { clean, unescapeHtmlQuotes } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { xylShipsStage } from './status.js';
 
@@ -18,12 +18,8 @@ export function normalizeXylShipsNumber(raw: string): string {
 
 function field(value: unknown, max: number): string {
   if (typeof value !== 'string' || value.length > max) throw new SchemaError(PROVIDER, 'XYL-Ships returned an invalid tracking field');
-  return clean(unescaped(value), max);
-}
-
-/** The tracker escapes quotes and ampersands for HTML in its places and wordings (`&#039;` for an apostrophe). */
-function unescaped(value: string): string {
-  return value.replace(/&#0*39;|&apos;/g, "'").replace(/&quot;|&#0*34;/g, '"').replace(/&amp;/g, '&');
+  // The tracker escapes quotes and ampersands for HTML in its places and wordings (`&#039;` for an apostrophe).
+  return clean(unescapeHtmlQuotes(value), max);
 }
 
 /** The tracker's JSON: one transfer bound to the whole number, with scans stamped with their offset. */

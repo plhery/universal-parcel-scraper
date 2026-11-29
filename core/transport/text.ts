@@ -27,6 +27,14 @@ export function repairMisreadUtf8(value: string): string {
   });
 }
 
+/**
+ * Plain text in which a provider escaped quotes and ampersands for HTML, as PHP's `htmlspecialchars` does
+ * (`&#039;` for an apostrophe, `&quot;`, `&amp;`), read back once. Angle brackets stay escaped.
+ */
+export function unescapeHtmlQuotes(value: string): string {
+  return value.replace(/&#0*39;|&apos;/g, "'").replace(/&quot;|&#0*34;/g, '"').replace(/&amp;/g, '&');
+}
+
 export function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

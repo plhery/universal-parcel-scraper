@@ -25,6 +25,8 @@ Tracked through the lookup its tracking page makes.
   has printed but not scanned comes back with its numbers, the same status and no rows: it has
   no history yet. Any other refusal is inconclusive.
 - Redirects are not followed, and a bot check in place of the reply is a challenge.
+- Some wordings and places come with quotes and ampersands escaped for HTML ("scanned &amp;
+  bagged"), which the adapter reads back.
 
 ## Notes
 

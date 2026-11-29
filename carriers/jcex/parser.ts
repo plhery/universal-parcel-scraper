@@ -8,6 +8,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { countryCode, countryTimeZone, firstOccurrence, usStateTimeZone, type ParsedTime } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
+import { unescapeHtmlQuotes } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { otherRegionZones } from '../../places/zones.js';
 import { jcexStage } from './status.js';
@@ -145,14 +146,15 @@ interface Row {
 
 function rowOf(row: unknown, index: number): Row | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'JCEX returned an invalid scan');
-  const description = text(row, 'eventDetailEn') || text(row, 'eventDetailCn');
+  // The tracker escapes quotes and ampersands for HTML in its wordings and places ("scanned &amp; bagged").
+  const description = unescapeHtmlQuotes(text(row, 'eventDetailEn') || text(row, 'eventDetailCn'));
   if (!description) return null;
   const wall = WALL_CLOCK.exec(text(row, 'eventTime', 64));
   const local = wall ? `${wall[1]}T${wall[2]}` : '';
   const home = local ? firstOccurrence(DateTime.fromISO(local, { zone: HOME_ZONE })) : null;
   // Luxon rolls 24:00:00 over to the next day; only a clock that reads back unchanged is kept.
   if (!home?.isValid || home.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local) throw new SchemaError(PROVIDER, 'JCEX returned an invalid scan time');
-  const location = text(row, 'location', 200);
+  const location = unescapeHtmlQuotes(text(row, 'location', 200));
   return { index, description, location: placeOf(location), written: writtenPlace(location), country: text(row, 'countryCode', 8).toUpperCase(),
     code: text(row, 'platformEventCode', 64), label: text(row, 'timeZone', 16), local, home: home.toMillis() };
 }

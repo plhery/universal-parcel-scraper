@@ -72,6 +72,17 @@ describe('JCEX HTTP adapter', () => {
     expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body))).toEqual({ numberList: [SEA] });
   });
 
+  it('reads back the quotes and ampersands the tracker escapes for HTML in wordings and places', () => {
+    const envelope = changed('delivered', (content) => {
+      const row = content.trackDetails.find((candidate) => candidate.eventTime === '2026-04-18 13:07:00')!;
+      row.eventDetailEn = 'Warehouse scanned &amp; bagged';
+      row.location = 'Example&#039;s Hub';
+    });
+    const events = parseJcex(envelope, NUMBER, READ).events!;
+    expect(events.find((event) => event.description === 'Warehouse scanned & bagged')).toBeDefined();
+    expect(JSON.stringify(events)).not.toMatch(/&amp;|&#0*39;/);
+  });
+
   it('dates a scan on its place’s clock and keeps the clocks no place settles', () => {
     const result = parseJcex(fixture('delivered'), NUMBER, READ);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
