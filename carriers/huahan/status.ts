@@ -115,6 +115,10 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['parcel received by destination facility.', 'in_transit'],
   ['parcel received by local facility.', 'in_transit'],
   ['parcel is out for delivery.', 'out_for_delivery'],
+  // Canada Post's scans on the Canadian line after its customs release, under IA and ND: its processing plant's scan and its
+  // transfer on.
+  ['item processed', 'in_transit'],
+  ['item in transit', 'in_transit'],
 ]);
 // Milestones in Chinese with the English after them, and lines with a day, a flight, a time or a place.
 const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [

@@ -70,12 +70,12 @@ to the destination carrier's scans.
   vocabulary reads them; its receipt after HuaHan's own acceptance is the hand-over, in transit.
   A destination post's posting record after the hand-off (`Posting/collection`), like any
   acceptance after `JY`, is in transit too, and its rounds that did not deliver come under `FI`, read by their words.
-- USPS's facility scans come under `ND` and are read by their words. HuaHan also puts its
-  out-for-delivery code `CB` on USPS's departure from a distribution centre, so under `CB`,
-  `PB` and `CC` the words decide when the map knows them and the code otherwise. It puts `CB`
-  on Landmark Global's depot departure too, days before bpost's delivery round. USPS's
-  pre-advice and DHL's record of the sender's data, written while HuaHan still has the parcel,
-  are registered.
+- USPS's facility scans come under `ND` and are read by their words, as are Canada Post's
+  scans under `IA` and `ND`. HuaHan also puts its out-for-delivery code `CB` on USPS's
+  departure from a distribution centre, so under `CB`, `PB` and `CC` the words decide when the
+  map knows them and the code otherwise. It puts `CB` on Landmark Global's depot departure too,
+  days before bpost's delivery round. USPS's pre-advice and DHL's record of the sender's data,
+  written while HuaHan still has the parcel, are registered.
 
 ## Numbers
 
