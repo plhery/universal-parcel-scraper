@@ -21,6 +21,7 @@
     "mode": "automatic",
     "adapter": "mbe-es",
     "steps": [
+      "hub",
       "direct",
       "retry",
       "trawl"

@@ -15,6 +15,12 @@ const DELIVERED = fixture('delivered');
 const NOT_FOUND = fixture('not-found');
 const ACCESS_DENIED = fixture('access-denied');
 const html = (body: string, init: ResponseInit = {}) => new Response(body, { ...init, headers: { 'Content-Type': 'text/html; charset=UTF-8' } });
+// The MBE hub's replies: the sample's, with UPS's scans, and its HTTP 404 for a code it does not hold.
+const hubFixture = (name: string) => readFileSync(new URL(`../mbe-it/fixtures/${name}.json`, import.meta.url), 'utf8');
+const json = (body: string, init: ResponseInit = {}) => new Response(body, { ...init, headers: { 'Content-Type': 'application/json' } });
+const HUB = 'https://api.mbehub.it/tracking';
+/** A fetcher that answers the hub and the page each its own way. */
+const routed = (hub: () => Response, page: () => Response) => vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url).startsWith(HUB) ? hub() : page()));
 const refused = () => html(ACCESS_DENIED, { status: 403 });
 const trawlOf = (page: string, url = mbeEsTrackingUrl(SAMPLE)) => ({ scrape: vi.fn(async () => ({ html: page, url })) }) as unknown as TrawlClient & { scrape: ReturnType<typeof vi.fn> };
 const carrier = (fetcher: typeof fetch, trawl: TrawlClient | null = null) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl, browserExecutablePath: null });
@@ -34,13 +40,34 @@ describe('MBE Spain codes', () => {
 });
 
 describe('MBE Spain tracking adapter', () => {
+  it('reads the MBE hub first: the courier’s scans with their seconds, staged by the page’s map, and the courier’s number', async () => {
+    const fetcher = routed(() => json(hubFixture('history-es')), () => html(DELIVERED));
+    const result = await carrier(fetcher).track({ number: 'ES00610L000000VTHP' });
+    expect(result).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map', last_update_local: '2026-11-13T10:45:01',
+      delivery_carrier: 'ups' });
+    expect(result.events).toHaveLength(9);
+    expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
+    expect(fetcher).toHaveBeenCalledOnce();
+    expect(String(fetcher.mock.calls[0]![0])).toBe(`${HUB}?trackingNumber=${SAMPLE}&countryId=ES`);
+    expect(carrier(fetcher)).toMatchObject({ id: 'mbe-es', recordsSteps: true, steps: ['hub', 'direct', 'retry', 'trawl'] });
+  });
+
+  it('leaves the last word to the page when the hub holds nothing or fails', async () => {
+    const missing = routed(() => json(hubFixture('not-found'), { status: 404 }), () => html(DELIVERED));
+    await expect(carrier(missing).track({ number: SAMPLE })).resolves.toMatchObject({ current_stage: 'delivered', last_update_local: '2026-11-13T10:45:00' });
+    expect(missing).toHaveBeenCalledTimes(2);
+    const both = routed(() => json(hubFixture('not-found'), { status: 404 }), () => html(NOT_FOUND));
+    await expect(carrier(both).track({ number: INVENTED })).rejects.toMatchObject({ kind: 'not_found' });
+    const down = routed(() => json('{}', { status: 503 }), () => html(DELIVERED));
+    await expect(carrier(down).track({ number: SAMPLE })).resolves.toMatchObject({ current_stage: 'delivered' });
+  });
+
   it('reads the page an HTTP client gets, when Akamai lets it through', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => html(DELIVERED));
     await expect(carrier(fetcher).track({ number: 'ES00610L000000VTHP' })).resolves.toMatchObject({ current_stage: 'delivered' });
-    const [url, init] = fetcher.mock.calls[0]!;
+    const [url, init] = fetcher.mock.calls[1]!;
     expect(String(url)).toBe(`https://www.mbe.es/es/tracking?c=${SAMPLE}`);
     expect(init).toMatchObject({ method: 'GET', redirect: 'manual', signal: expect.any(AbortSignal) });
-    expect(carrier(fetcher)).toMatchObject({ id: 'mbe-es', recordsSteps: true, steps: ['direct', 'retry', 'trawl'] });
   });
 
   it('takes Akamai’s refusal to the browser service, which opens the same page', async () => {

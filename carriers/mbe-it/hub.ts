@@ -1,7 +1,7 @@
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -95,9 +95,11 @@ function handoff(courier: string, reference: string): Pick<CarrierResult, 'deliv
  * The hub's reply for one code: one entry per package, `IT0086-0V-0000002ESY-01` for the first.
  * Each names the courier, its number, the current status with its clock and, for couriers the
  * hub follows, their scans newest first, with the courier's wording and the hub's own code. The
- * signer stays behind. A code for the whole shipment reads its first package.
+ * signer stays behind. A code for the whole shipment reads its first package. A country's adapter
+ * may stage the wordings its own tracker shows first; the hub's map stages the rest.
  */
-export function parseMbeHub(payload: unknown, code: string, provider: string, name: string): CarrierResult {
+export function parseMbeHub(payload: unknown, code: string, provider: string, name: string,
+  stageOf: (wording: string, code: string) => ClassifiedWording | null = mbeHubStage): CarrierResult {
   const invalid = (message: string): never => { throw new SchemaError(provider, message); };
   if (!Array.isArray(payload) || payload.length > 99) return invalid(`${name} returned a reply that is not its tracking list`);
   const shipment = code.replace(/-\d{2}$/, '');
@@ -123,7 +125,7 @@ export function parseMbeHub(payload: unknown, code: string, provider: string, na
     const local = wallClock(text(scan.date, provider, name, 40), SCAN_CLOCK);
     if (!description || !local) return invalid(`${name} returned a scan without its wording or clock`);
     const place = text(scan.city, provider, name, 120);
-    const staged = mbeHubStage(description, text(scan.mbeCode, provider, name, 8));
+    const staged = stageOf(description, text(scan.mbeCode, provider, name, 8));
     return { local_time: local, description, ...(place ? { location: place } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
   });
@@ -131,7 +133,7 @@ export function parseMbeHub(payload: unknown, code: string, provider: string, na
   const currentText = text(entry.currentCourierStatusDescr, provider, name) || text(entry.currentCourierStatus, provider, name);
   const currentClock = wallClock(text(entry.trackingDate, provider, name, 40), CURRENT_CLOCK);
   if (!events.length && currentText && currentClock) {
-    const staged = mbeHubStage(currentText, '');
+    const staged = stageOf(currentText, '');
     events.push({ local_time: currentClock, description: currentText, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   }
   if (!events.length) {
