@@ -104958,6 +104958,14 @@
     ]
   },
   {
+    "input": "KUN8888896895",
+    "carrier": "kun-express",
+    "confidence": "high",
+    "candidates": [
+      "kun-express"
+    ]
+  },
+  {
     "input": "KUN9991027071",
     "carrier": "kun-express",
     "confidence": "high",

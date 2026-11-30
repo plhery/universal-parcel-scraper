@@ -57,6 +57,25 @@
         "confidence": "high"
       },
       "note": "ParcelPanel offered it as a sample on a page it labels KunYi. Kun Express's own tracker answers it as a parcel of its US line that USPS delivered."
+    },
+    {
+      "number": "KUN8888896895",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/kunyi/",
+        "date": "2026-11-26",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "kun-express",
+        "confidence": "high"
+      },
+      "note": "ParcelPanel's KunYi page offered it as its example. Kun Express's own tracker answers it as a parcel of its US line that USPS delivered to a parcel locker."
     }
   ]
 }
