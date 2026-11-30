@@ -170,7 +170,8 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   postcode, followed by that country. A US town can come with its state and ZIP code, `[Town, CA 00000]`, and keeps
   them, as USPS writes its places. A bracket can also name a country alone, `[ES]` or `[Spain 00000]`, which puts
   the postcode first so the country stays last. A country code a state shares is written out
-  ("Canada"). Otherwise the location is the town alone.
+  ("Canada"). Otherwise the location is the town alone. A bracket with no letter or digit, as
+  `[{}]`, is the town left unfilled: the wording drops it and the scan has no place.
 - In the United States a scan's offset follows its site, so the place lookup can tell
   same-named towns apart by it.
 - Some steps, the transit sorting centers' scans and the last-mile notice among them, have the

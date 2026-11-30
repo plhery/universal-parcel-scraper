@@ -414,6 +414,16 @@ describe('Cainiao projection', () => {
       expect(scan(wording).events?.[0]).toMatchObject({ location: '', description: wording });
       expect(scan(wording).last_status_text).toBe(wording);
     }
+    // A bracket with no letter or digit is the town left unfilled: the wording drops it and the scan has no place.
+    for (const wording of ['[{}] Departed from sorting center', '[] Departed from sorting center', '[ - ] Departed from sorting center']) {
+      expect(scan(wording).events?.[0]).toMatchObject({ location: '', description: 'Departed from sorting center', original_description: wording });
+      expect(scan(wording).last_status_text).toBe('Departed from sorting center');
+    }
+    // The row stored with the unfilled bracket is the same scan.
+    const policy = sameInstantIdentityPolicy('aliexpress', { supportsScanMatching: true });
+    const stored = { stage: 'in_transit', description: '[{}] Departed from sorting center', location: '', providerCode: 'GTMS_SC_DEPART' };
+    expect(policy?.matches?.({ ...stored, description: 'Departed from sorting center' }, stored)).toBe(true);
+    expect(policy?.matches?.({ ...stored, description: 'Arrived at sorting center' }, stored)).toBe(false);
   });
 
   it('words a step whose standard wording is the "Carrier update" placeholder with its own', () => {

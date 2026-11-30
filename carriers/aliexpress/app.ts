@@ -18,7 +18,8 @@ export function replacesCainiaoPlaceholder(incoming: SameInstantScan, stored: Sa
 
 // A scan stored while its town was still part of the wording, "[Bordeaux] Out for
 // delivery" or "[USA,Example City] Arrived" without a location, is the same scan as
-// "Out for delivery" in Bordeaux or "Arrived" at "Example City, USA", and one stored
+// "Out for delivery" in Bordeaux or "Arrived" at "Example City, USA". One stored with
+// the town left unfilled, "[{}] Arrived", is "Arrived" with no place, and one stored
 // with the placeholder is the same scan worded as its step.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'aliexpress', storedSources: ['aliexpress'], requireProviderCode: false,
@@ -27,9 +28,10 @@ export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
     const wording = normalized(incoming.description);
     const location = normalized(incoming.location);
     const moved = placedWording(stored.description, new Set());
-    const movedLocation = Boolean(location) && !normalized(stored.location)
-      && (normalized(stored.description) === `[${location}] ${wording}`
-        || (normalized(moved.location) === location && normalized(moved.description) === wording));
+    const movedLocation = !normalized(stored.location) && (location
+      ? normalized(stored.description) === `[${location}] ${wording}`
+        || (normalized(moved.location) === location && normalized(moved.description) === wording)
+      : Boolean(moved.original) && !moved.location && normalized(moved.description) === wording);
     if (replacesCainiaoPlaceholder(incoming, stored)) return true;
     if (!wording || ['', 'unknown'].includes(incoming.stage)) return false;
     if (incoming.stage === stored.stage) return movedLocation;

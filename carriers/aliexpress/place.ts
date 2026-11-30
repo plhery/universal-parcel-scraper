@@ -71,10 +71,13 @@ function bracketPlace(value: string, carriers: ReadonlySet<string>): string {
  * of its standard wording, "[Bordeaux] Out for delivery", in every language,
  * sometimes after its country, "[USA,Example City]", or its country alone, "[ES]".
  * A bracket that reads as a place becomes the location and the wording keeps the rest;
- * `original` is then the wording as Cainiao wrote it.
+ * `original` is then the wording as Cainiao wrote it. A bracket with no letter or digit is
+ * the town left unfilled, "[{}] Departed from sorting center": the wording keeps the rest
+ * and the scan has no place.
  */
 export function placedWording(wording: string, carriers: ReadonlySet<string>): { description: string; location: string; original?: string } {
-  const match = /^\s*\[([^[\]]{1,80})\]\s*(\S[\s\S]*)$/.exec(wording);
+  const match = /^\s*\[([^[\]]{0,80})\]\s*(\S[\s\S]*)$/.exec(wording);
+  if (match && !/[\p{L}\p{N}]/u.test(match[1]!)) return { description: match[2]!.trim(), location: '', original: wording };
   const place = match ? bracketPlace(match[1]!, carriers) : '';
   return place ? { description: match![2]!.trim(), location: place, original: wording } : { description: wording, location: '' };
 }
