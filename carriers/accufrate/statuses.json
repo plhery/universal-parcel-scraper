@@ -1,0 +1,89 @@
+{
+  "carrier": "accufrate",
+  "entries": [
+    {
+      "wording": "LTL - At origin",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "accepted",
+      "note": "At the LTL carrier's origin terminal after the pickup; XPO's own tracker words this step the same."
+    },
+    {
+      "wording": "LTL - En route to interim",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "in_transit"
+    },
+    {
+      "wording": "LTL - Arrived at interim",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "in_transit"
+    },
+    {
+      "wording": "LTL - At interim",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "in_transit"
+    },
+    {
+      "wording": "LTL - En route to destination",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "in_transit"
+    },
+    {
+      "wording": "LTL - Arrived at destination",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "in_transit",
+      "note": "At the destination terminal, before the delivery run."
+    },
+    {
+      "wording": "LTL - Arrived at destination terminal",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "in_transit"
+    },
+    {
+      "wording": "LTL - En route to {place}",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "in_transit",
+      "note": "{place} stands for the next terminal's town and two-letter state, where the freight is going rather than where it was scanned."
+    },
+    {
+      "wording": "LTL - At {place}",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "in_transit",
+      "note": "{place} stands for the terminal's town and two-letter state."
+    },
+    {
+      "wording": "LTL - Out for delivery",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "out_for_delivery"
+    },
+    {
+      "wording": "LTL - Out for delivery to customer",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "out_for_delivery"
+    },
+    {
+      "wording": "LTL - Out for delivery in {place}",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "out_for_delivery",
+      "note": "{place} stands for the delivering terminal's town and two-letter state."
+    },
+    {
+      "wording": "LTL - Delivered",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "delivered",
+      "note": "The tracker dates it by its day alone, at 12:00 AM."
+    }
+  ]
+}

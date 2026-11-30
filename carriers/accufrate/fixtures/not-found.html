@@ -1,0 +1,169 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><meta http-equiv="X-UA-Compatible" content="IE=edge" /><meta name="viewport" content="width=1520" /><title>
+	accuFRATE - Track Shipment
+</title><link type="text/css" rel="stylesheet" href="/RadControls/Grid/Skins/Vista/Styles.css" /><link type="text/css" rel="stylesheet" href="/RadControls/Grid/Skins/Metro/Styles.css" /><link type="text/css" rel="stylesheet" href="/Styles/styles.css" />
+    <script src="/js/jquery-1.11.1.min.js"
+        type="text/javascript"></script>
+    <script src="/js/jquery-1.11.1.js"
+        type="text/javascript"></script>
+    <style>
+        .HeaderAlign {
+            margin-left: 200px;
+            width: calc(100% - 400px);
+        }
+
+        .contentAlign {
+            width: calc(100% - 400px);
+        }
+
+        .RadGrid_Metro .rgRow > td, .RadGrid_Metro .rgAltRow > td, .RadGrid_Metro .rgEditRow > td {
+            border-width: 1px 1px 1px 1px !important;
+        }
+
+        .RadGrid_Metro td.rgGroupCol, .RadGrid_Metro td.rgExpandCol {
+            background: white !important;
+            border-width: 0px !important;
+        }
+
+        .wrapperDiv {
+            overflow: auto !important;
+        }
+    </style>
+</head>
+<body>
+    <form name="frmTracking" method="post" action="./TrackShipment.aspx?trackNo=XYZ123&amp;token=639315836174718096" id="frmTracking">
+<div>
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="VIEWSTATE-PLACEHOLDER" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['frmTracking'];
+if (!theForm) {
+    theForm = document.frmTracking;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/WebResource.axd?d=IuSAGLt5hU7pD02GAWAcvAIzmAiBwBZ7yYpF1RPb1Z44kfs7nXEv5GUB8TNJaXwvx55ttMml1LZAhuZSE2IDy1OLiixXUCUSdE1Gykoefvc1&amp;t=639190592600000000" type="text/javascript"></script>
+
+
+<script src="/ScriptResource.axd?d=_ouzWrGjt_rvh4LjTMZxD7vHgxh71jUEtslCQie1fwjSy-4PfSCvRWbjg0JV3Z8TWIf8pT4bhjF1tu5M0-TMr4hqE69RllUl5wFmeU5eqx7XFfznjcmgl2lPC0NdCLdPa3EsF2tQqWo5LRF2FTh107ehd2P8e1j61c-Ff2SmQ5c1&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=dSrBGZeqAZLUq2NVwHkQxGN8Yn33LAe65kAxh_ap6j2fmJQIIbmUjauccxpCTHdmQbVgqv4ozywhmTyOuWq1nc2b8SDVG1nj6_v_6IP3L_utBz9FMSlF0Yo4a-X7TnhTh3dfigedrd7jbWoVvo3a13zZ1gexeizxKCwn6eYrtFFXWQCCr1f5p7B0iW0MnEI80&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<div>
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="D8ACF874" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="EVENTVALIDATION-PLACEHOLDER" />
+</div>
+        <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ScriptManager1', 'frmTracking', ['tupTrack',''], [], [], 90, '');
+//]]>
+</script>
+
+         <div id="BOLProgress" style="display:none;">
+	
+            <div id="divFade" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; height: 100%; width: 100%; margin: 0; padding: 0; background: #fff; opacity: .75; filter: alpha(opacity=75); -moz-opacity: 0.75; z-index: 10010;">
+                <table align="center">
+                    <tr>
+                        <td style="text-align:center">
+                            <p style="padding-top: 200px; font-weight: bold; font-size: medium;">
+                                Please wait...
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:center">
+                            <img src="../img/loader.gif" alt="Loading.." />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        
+</div>
+        <div class="clearFix topHeader HeaderAlign">
+            <div class="logoDiv">
+                <img id="imgLogo" src="../Logo/1-accufRate.jpg" style="height:100px;border-width:0px;" />
+            </div>
+            <div class="headTab">
+            </div>
+        </div>
+        <div class="rightCol2 contentAlign">
+            <div class="headFixedBar contentAlign"></div>
+            <div class="containerDiv">
+                <div class="wrapperDiv">
+                    <!-- Content -->
+                    <div id="upTrack">
+	
+                            <div class="clearFix">
+                                <div class="clearFix contentTopBtm">
+                                    <div class="clearFix headingBgDiv">
+                                        <div class="leftDiv">
+                                            <h2>Tracking
+                                            </h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div id="pnlError">
+		
+                                    <div class="clearFix contentTopBtm sidePadding">
+                                        This tracking number cannot be found, please check the number and try again.
+                                    </div>
+                                    <div class="clearFix contentTopBtm">
+                                        <div class="col-xs-2">
+                                            <div class="sidePadding">
+                                                <div class="col-xs-4">
+                                                    <input name="txtTrackNo" type="text" id="txtTrackNo" tabindex="1" class="textBox" />
+                                                    <div class="smallgreytxt">
+                                                        Tracking Number
+                                                    </div>
+                                                </div>
+                                                <div class="col-xs-6 sidePadding">
+                                                    <input type="submit" name="btnTrack" value="Track" id="btnTrack" class="searchbtn" style="height: 35px;" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+	</div>
+                            </div>
+
+                        
+</div>
+                </div>
+            </div>
+            <!-- Footer Starts here -->
+            <div class="footerDiv">
+                © accufRATE, Inc. 2009-2026 </br>Patent Pending
+	            <div class="clearFix">
+                    <img src="../images/footer-logo.png" alt="Footer" />
+                </div>
+            </div>
+        </div>
+        <link type="text/css" rel="stylesheet" href="/Styles/grid.css" />
+    
+
+<script type="text/javascript">
+//<![CDATA[
+Sys.Application.add_init(function() {
+    $create(Sys.UI._UpdateProgress, {"associatedUpdatePanelId":null,"displayAfter":0,"dynamicLayout":true}, null, null, $get("BOLProgress"));
+});
+//]]>
+</script>
+</form>
+</body>
+</html>

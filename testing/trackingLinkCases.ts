@@ -1735,6 +1735,11 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'a-duie-pyle', number: '999999990',
     route: /^https:\/\/aduiepyle\.com\/resources\/shipment-status\/\?tracking=999999990$/,
     marker: /We are unable to find this shipment\.|Track with Pyle Pro Number/ },
+  // The link redirects to the same page with a token and the number; its notice for an unknown number names no number.
+  { carrier: 'accufrate', number: 'ZZ0000001',
+    route: /^https:\/\/app\.accufrate\.com\/common\/TrackShipment\.aspx\?trackNo=ZZ0000001&token=\d+$/,
+    marker: /This tracking number cannot be found/,
+    forwarding: { notFound: /This tracking number cannot be found/ } },
   // The direct link renders the shipment on the server; its notice for an unknown PRO names no number.
   { carrier: 'averitt', number: '9999999999',
     route: /^https:\/\/tools\.averitt\.com\/servlet\/rsoLTLtrack\?Type=PN&Number=9999999999$/,

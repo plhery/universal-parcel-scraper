@@ -1,0 +1,335 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><meta http-equiv="X-UA-Compatible" content="IE=edge" /><meta name="viewport" content="width=1520" /><title>
+	accuFRATE - Track Shipment
+</title><link type="text/css" rel="stylesheet" href="/RadControls/Grid/Skins/Vista/Styles.css" /><link type="text/css" rel="stylesheet" href="/RadControls/Grid/Skins/Metro/Styles.css" /><link type="text/css" rel="stylesheet" href="/Styles/styles.css" />
+    <script src="/js/jquery-1.11.1.min.js"
+        type="text/javascript"></script>
+    <script src="/js/jquery-1.11.1.js"
+        type="text/javascript"></script>
+    <style>
+        .HeaderAlign {
+            margin-left: 200px;
+            width: calc(100% - 400px);
+        }
+
+        .contentAlign {
+            width: calc(100% - 400px);
+        }
+
+        .RadGrid_Metro .rgRow > td, .RadGrid_Metro .rgAltRow > td, .RadGrid_Metro .rgEditRow > td {
+            border-width: 1px 1px 1px 1px !important;
+        }
+
+        .RadGrid_Metro td.rgGroupCol, .RadGrid_Metro td.rgExpandCol {
+            background: white !important;
+            border-width: 0px !important;
+        }
+
+        .wrapperDiv {
+            overflow: auto !important;
+        }
+    </style>
+<link href="/WebResource.axd?d=J2adXHrBnHP9mvOrWHVs849DRll5Alk2LFGL1SKgTEzSdRvy-ny-03z0yJXxpbvWaVKNIsrNFRMK9M-2HXuIgPbZIPst7MWQEumiwKrXgIMDVhFnyu-BF3_L2m_qjA1YAZlJS8uOc6T8VAlNc6uISg2&amp;t=637272569399994230" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=r-CA0jG3ML0gSWaMFAxa8dK-4aIbjFaZhaPbAMcaHMXqDTrdtN8fzmSJ7KeQCgphMHSTzTafEn1UydO0CgUXck6mMgF_2c39o4Y4GUVjJ80qVGbmbjQaFcLfo7xvUsly_vuDyA4WQM5-kTE2AxQQAfZo-l_fjsAiqcS3kPSMGDM1&amp;t=637272569400153731" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /></head>
+<body>
+    <form name="frmTracking" method="post" action="./TrackShipment.aspx?trackNo=1840753494&amp;token=639315803272528755" id="frmTracking">
+<div>
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="VIEWSTATE-PLACEHOLDER" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['frmTracking'];
+if (!theForm) {
+    theForm = document.frmTracking;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/WebResource.axd?d=IuSAGLt5hU7pD02GAWAcvAIzmAiBwBZ7yYpF1RPb1Z44kfs7nXEv5GUB8TNJaXwvx55ttMml1LZAhuZSE2IDy1OLiixXUCUSdE1Gykoefvc1&amp;t=639190592600000000" type="text/javascript"></script>
+
+
+<script src="/ScriptResource.axd?d=_ouzWrGjt_rvh4LjTMZxD7vHgxh71jUEtslCQie1fwjSy-4PfSCvRWbjg0JV3Z8TWIf8pT4bhjF1tu5M0-TMr4hqE69RllUl5wFmeU5eqx7XFfznjcmgl2lPC0NdCLdPa3EsF2tQqWo5LRF2FTh107ehd2P8e1j61c-Ff2SmQ5c1&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=dSrBGZeqAZLUq2NVwHkQxGN8Yn33LAe65kAxh_ap6j2fmJQIIbmUjauccxpCTHdmQbVgqv4ozywhmTyOuWq1nc2b8SDVG1nj6_v_6IP3L_utBz9FMSlF0Yo4a-X7TnhTh3dfigedrd7jbWoVvo3a13zZ1gexeizxKCwn6eYrtFFXWQCCr1f5p7B0iW0MnEI80&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=b4NqXfMc723cRhhttTENX4_gDVUn3yicmc5b0SdwxtUybi-xzNMTMsIDmnkBais4izMSAQp912_IgslBqJhYXOnnxMV_8XNlguiBvMwk6ttcFHIicCfgelZfcMllgd6NUJeuZlLClJcoKvDh3kOq8A2&amp;t=ffffffffcd00b330" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=pu1jjA1XcxWPlhVspeRgBNlbjiic_NWafPxHMfBkyMUQZtRadc03hxF2G7D7C1OGbjUvWUSodq8Ed8ArrhmEaHR1OeKqDew24eObZvb9SKe58t5vYhAmzFrV2sw_oLle6P9pyqqzJjewzLciOO2gnUfMcPCr_hSpR_RIrqB_af99nTe6q73ffokc8xi6aN0O0&amp;t=ffffffffcd00b330" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=KYwOtnLLRrVy2eOQZI3HdrFlTOYCLFazKTdDDTYeSMhfWdyt44m-r9UWeziK2I-D4jqtbvGTC0JOFbWWtXPrMrcdfPPp247AbC-N6ogUiZt3brZ1-TZ1BilTCIC5bBUMybDS61F1mJyQzLdXHBfC_w2&amp;t=ffffffffcd00b330" type="text/javascript"></script>
+<div>
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="D8ACF874" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="EVENTVALIDATION-PLACEHOLDER" />
+</div>
+        <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ScriptManager1', 'frmTracking', ['tupTrack',''], [], [], 90, '');
+//]]>
+</script>
+
+         <div id="BOLProgress" style="display:none;">
+	
+            <div id="divFade" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; height: 100%; width: 100%; margin: 0; padding: 0; background: #fff; opacity: .75; filter: alpha(opacity=75); -moz-opacity: 0.75; z-index: 10010;">
+                <table align="center">
+                    <tr>
+                        <td style="text-align:center">
+                            <p style="padding-top: 200px; font-weight: bold; font-size: medium;">
+                                Please wait...
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:center">
+                            <img src="../img/loader.gif" alt="Loading.." />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        
+</div>
+        <div class="clearFix topHeader HeaderAlign">
+            <div class="logoDiv">
+                <img id="imgLogo" src="../Logo/1-accufRate.jpg" style="height:100px;border-width:0px;" />
+            </div>
+            <div class="headTab">
+            </div>
+        </div>
+        <div class="rightCol2 contentAlign">
+            <div class="headFixedBar contentAlign"></div>
+            <div class="containerDiv">
+                <div class="wrapperDiv">
+                    <!-- Content -->
+                    <div id="upTrack">
+	
+                            <div class="clearFix">
+                                <div class="clearFix contentTopBtm">
+                                    <div class="clearFix headingBgDiv">
+                                        <div class="leftDiv">
+                                            <h2>Tracking
+                                            </h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="pnlTracking">
+		
+                                    <div class="clearFix contentTopBtm">
+                                        <div class="col-xs-3">
+                                            <div class="sidePadding">
+                                                <div class="col-xs-4">
+                                                    <span id="lblShipDate" class="textBox" style="display:inline-block;width:180px;">10/3/2014</span>
+                                                    <div class="smallgreytxt">
+                                                        Ship Date
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="clearFix sidePadding">
+                                                <div class="clearFix">
+                                                    <span id="lblOrigin" class="textBox" style="display:inline-block;width:180px;">FLOWER MOUND, TX. 75028</span>
+                                                    <div class="smallgreytxt clearFix">
+                                                        Origin
+                                                    </div>
+                                                </div>
+                                            </div>
+                                             <div class="clearFix sidePadding">
+                                                <div class="clearFix">
+                                                    <span id="lblConsignee" class="textBox" style="display:inline-block;width:180px;">Consignee Placeholder</span>
+                                                    <div class="smallgreytxt clearFix">
+                                                        Consignee
+                                                    </div>
+                                                </div>
+                                            </div>
+                                             <div class="clearFix sidePadding">
+                                                    <div class="clearFix">
+                                                        <span id="lblDestination" class="textBox" style="width:auto;white-space:nowrap;">SALT LAKE CITY, UT. 84104</span>
+                                                        <div class="smallgreytxt clearFix">
+                                                            Destination
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                        </div>
+                                        <div class="col-xs-3">
+                                            <div class="aligncenter">
+                                                <img id="imgStatus" src="../Images/delivery_intransit.png?id=1840753494" style="border-width:0px;" />
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-3">
+                                            <div class="floatRight">
+                                                <div class="sidePadding">
+                                                    <div class="clearFix">
+                                                        <span id="lblCurrentStatus" class="textBox" style="display:inline-block;width:180px;">LTL - Out for delivery to customer</span>
+                                                        <div class="smallgreytxt">
+                                                            Current Status
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="clearFix sidePadding">
+                                                <div class="clearFix">
+                                                    <span id="lblLTLETA" class="textBox" style="display:inline-block;width:180px;">10/8/2014</span>
+                                                    <div class="smallgreytxt clearFix">
+                                                        LTL ETA
+                                                    </div>
+                                                </div>
+                                            </div>
+                                               
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="clearFix contentTopBtm">
+                                        <div class="clearFix headingBgDiv">
+                                            <div class="leftDiv">
+                                                <h2>Travel History
+                                                </h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="clearFix contentTopBtm">
+                                        <div id=''>
+                                            <div id="rgTravelHistory" class="RadGrid RadGrid_Metro">
+
+		<!-- 2020.2.512.45 --><table class="rgMasterTable" border="0" id="rgTravelHistory_ctl00" style="border-width:0px;width:100%;table-layout:auto;empty-cells:show;">
+			<colgroup>
+		<col style="width:20px" />
+		<col style="width:15%" />
+		<col style="width:65%" />
+		<col style="width:20%" />
+	</colgroup>
+<thead>
+				<tr>
+					<th scope="col" class="rgHeader rgGroupCol" style="text-align:right;">&nbsp;</th><th scope="col" class="rgHeader" style="text-align:left;">Date & Time</th><th scope="col" class="rgHeader" style="text-align:left;">Activity</th><th scope="col" class="rgHeader" style="text-align:right;">Location</th>
+				</tr>
+			</thead><tbody>
+			<tr class="rgGroupHeader" style="font-weight:bold;text-align:left;">
+				<td class="rgGroupCol"><input type="submit" name="rgTravelHistory$ctl00$ctl04$ctl00" value=" " title="Collapse group" class="rgCollapse" id="rgTravelHistory_ctl00__2__0" /></td><td colspan="3"><p>Date: Tuesday, 10/07/2014</p></td>
+			</tr><tr class="rgRow" id="rgTravelHistory_ctl00__0" style="border-color:Gray;text-align:right;">
+				<td class="rgGroupCol">&nbsp;</td><td align="left">5:55 AM</td><td align="left">LTL - Out for delivery to customer</td><td align="left">&nbsp;</td>
+			</tr><tr class="rgAltRow" id="rgTravelHistory_ctl00__1" style="background-color:White;">
+				<td class="rgGroupCol">&nbsp;</td><td align="left">12:00 AM</td><td align="left">LTL - Delivered</td><td align="left">&nbsp;</td>
+			</tr><tr class="rgFooter">
+				<td class="rgGroupCol">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td>
+			</tr><tr class="rgGroupHeader" style="font-weight:bold;text-align:left;">
+				<td class="rgGroupCol"><input type="submit" name="rgTravelHistory$ctl00$ctl10$ctl00" value=" " title="Collapse group" class="rgCollapse" id="rgTravelHistory_ctl00__8__0" /></td><td colspan="3"><p>Date: Monday, 10/06/2014</p></td>
+			</tr><tr class="rgRow" id="rgTravelHistory_ctl00__2" style="border-color:Gray;text-align:right;">
+				<td class="rgGroupCol">&nbsp;</td><td align="left">2:53 PM</td><td align="left">LTL - At SALT LAKE CITY, UT</td><td align="left">&nbsp;</td>
+			</tr><tr class="rgAltRow" id="rgTravelHistory_ctl00__3" style="background-color:White;">
+				<td class="rgGroupCol">&nbsp;</td><td align="left">12:43 PM</td><td align="left">LTL - En route to SALT LAKE CITY, UT</td><td align="left">&nbsp;</td>
+			</tr><tr class="rgFooter">
+				<td class="rgGroupCol">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td><td align="left">&nbsp;</td>
+			</tr>
+			</tbody>
+
+		</table><div id="rgTravelHistory_SharedCalendarContainer" style="display:none;">
+
+		</div><input id="rgTravelHistory_ClientState" name="rgTravelHistory_ClientState" type="hidden" />	</div>
+		
+                                        </div>
+                                    </div>
+
+                                    <div class="clearFix contentTopBtm">
+                                        <div class="clearFix headingBgDiv">
+                                            <div class="leftDiv">
+                                                <h2>Shipment Facts
+                                                </h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="clearFix contentTopBtm">
+                                        <div class="col-xs-3">
+                                            <div class="sidePadding">
+                                                <div class="col-xs-4">
+                                                    <span id="lblBolNumber" class="textBox" style="display:inline-block;width:180px;">189960</span>
+                                                    <div class="smallgreytxt">
+                                                        BOL #
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="clearFix sidePadding">
+                                                <div class="col-xs-4">
+                                                    <span id="lblPRO" class="textBox" style="display:inline-block;width:180px;">1840753494</span>
+                                                    <div class="smallgreytxt">
+                                                        PRO #
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="clearFix sidePadding">
+                                                <div class="col-xs-4">
+                                                    <span id="lblWGTrackingNo" class="textBox" style="display:inline-block;width:180px;"></span>
+                                                    <div class="smallgreytxt">
+                                                        WG Tracking #
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-xs-3">
+                                            <div>
+                                                <div class="sidePadding">
+                                                    <div class="clearFix">
+                                                        <span id="lblCarrier" class="textBox" style="display:inline-block;width:180px;">Estes</span>
+                                                        <div class="smallgreytxt clearFix">
+                                                            Carrier
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="clearFix sidePadding">
+                                                    <div class="clearFix">
+                                                        <span id="lblWeight" class="textBox" style="display:inline-block;width:180px;">2800 lbs</span>
+                                                        <div class="smallgreytxt clearFix">
+                                                            Weight
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="clearFix sidePadding">
+                                                    <div class="clearFix">
+                                                        <span id="lblPieces" class="textBox" style="display:inline-block;width:180px;">7</span>
+                                                        <div class="smallgreytxt clearFix">
+                                                            Total Pieces
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+	</div>
+                                
+                            </div>
+
+                        
+</div>
+                </div>
+            </div>
+            <!-- Footer Starts here -->
+            <div class="footerDiv">
+                © accufRATE, Inc. 2009-2026 </br>Patent Pending
+	            <div class="clearFix">
+                    <img src="../images/footer-logo.png" alt="Footer" />
+                </div>
+            </div>
+        </div>
+        <link type="text/css" rel="stylesheet" href="/Styles/grid.css" />
+    
+
+<script type="text/javascript">
+//<![CDATA[
+Sys.Application.add_init(function() {
+    $create(Sys.UI._UpdateProgress, {"associatedUpdatePanelId":null,"displayAfter":0,"dynamicLayout":true}, null, null, $get("BOLProgress"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadGrid, {"ClientID":"rgTravelHistory","ClientSettings":{"AllowAutoScrollOnDragDrop":true,"ShouldCreateRows":true,"DataBinding":{},"Selecting":{"CellSelectionMode":0},"Scrolling":{},"Resizing":{},"ClientMessages":{},"KeyboardNavigationSettings":{"AllowActiveRowCycle":false,"EnableKeyboardShortcuts":true,"FocusKey":89,"InitInsertKey":73,"RebindKey":82,"ExitEditInsertModeKey":27,"UpdateInsertItemKey":13,"DeleteActiveRow":127,"ExpandDetailTableKey":39,"CollapseDetailTableKey":37,"MoveDownKey":40,"MoveUpKey":38,"SaveChangesKey":85,"CancelChangesKey":81},"Animation":{},"Virtualization":{}},"Skin":"Metro","UniqueID":"rgTravelHistory","_activeRowIndex":"","_controlToFocus":"","_currentPageIndex":0,"_defaultDateTimeFormat":"M/d/yyyy h:mm:ss tt","_editIndexes":"[]","_embeddedSkin":true,"_freezeText":"Freeze","_gridTableViewsData":"[{\"ClientID\":\"rgTravelHistory_ctl00\",\"UniqueID\":\"rgTravelHistory$ctl00\",\"PageSize\":10,\"PageCount\":1,\"EditMode\":\"EditForms\",\"AllowPaging\":false,\"CurrentPageIndex\":0,\"VirtualItemCount\":0,\"AllowMultiColumnSorting\":false,\"AllowNaturalSort\":true,\"AllowFilteringByColumn\":false,\"PageButtonCount\":10,\"HasDetailTables\":false,\"HasMultiHeaders\":false,\"CheckListWebServicePath\":\"\",\"GroupLevelsCount\":\"1\",\"EnableGroupsExpandAll\":false,\"GroupHeadersCount\":[2],\"DataFieldHeaderText\":{\"TimeZone\":\"Date \\u0026 Time\",\"Description\":\"Activity\",\"Location\":\"Location\",\"Exception\":\"Exception\"},\"GroupLoadMode\":\"Server\",\"PagerAlwaysVisible\":false,\"IsItemInserted\":false,\"clientDataKeyNames\":[],\"hasDetailItemTemplate\":false,\"_dataBindTemplates\":false,\"_selectedItemStyle\":\"\",\"_selectedItemStyleClass\":\"rgSelectedRow\",\"_columnsData\":[{\"UniqueName\":\"column\",\"Resizable\":false,\"Reorderable\":false,\"Selectable\":false,\"Groupable\":false,\"ColumnType\":\"GridGroupSplitterColumn\",\"ColumnGroupName\":\"\",\"Editable\":false,\"DataTypeName\":\"System.String\",\"Display\":true},{\"UniqueName\":\"TimeZone\",\"Resizable\":true,\"Reorderable\":true,\"Selectable\":true,\"Groupable\":true,\"ColumnType\":\"GridBoundColumn\",\"ColumnGroupName\":\"\",\"Editable\":true,\"DataTypeName\":\"System.String\",\"DataField\":\"TimeZone\",\"Display\":true},{\"UniqueName\":\"Description\",\"Resizable\":true,\"Reorderable\":true,\"Selectable\":true,\"Groupable\":true,\"ColumnType\":\"GridBoundColumn\",\"ColumnGroupName\":\"\",\"Editable\":true,\"DataTypeName\":\"System.String\",\"DataField\":\"Description\",\"Display\":true},{\"UniqueName\":\"Location\",\"Resizable\":true,\"Reorderable\":true,\"Selectable\":true,\"Groupable\":true,\"ColumnType\":\"GridBoundColumn\",\"ColumnGroupName\":\"\",\"Editable\":true,\"DataTypeName\":\"System.String\",\"DataField\":\"Location\",\"Display\":true}]}]","_masterClientID":"rgTravelHistory_ctl00","_shouldFocusOnPage":false,"_unfreezeText":"Unfreeze","allowMultiRowSelection":false,"clientStateFieldID":"rgTravelHistory_ClientState","expandItems":{},"renderMode":1}, null, null, $get("rgTravelHistory"));
+});
+//]]>
+</script>
+</form>
+</body>
+</html>

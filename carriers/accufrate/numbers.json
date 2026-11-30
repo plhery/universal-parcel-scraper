@@ -1,0 +1,143 @@
+{
+  "carrier": "accufrate",
+  "records": [
+    {
+      "number": "441651582",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20160804002048/http://app.accufrate.com/BOL/CONWAY_441651582.pdf",
+        "date": "2016-08-04",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "LTL freight",
+        "reportedRole": "LTL carrier PRO",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tnt",
+          "dpd-ie",
+          "tforce-freight",
+          "xpo-ltl"
+        ]
+      },
+      "note": "accuFRATE's archived bill of lading for freight it booked with Con-way, named by Con-way's PRO. accuFRATE's tracker finds the shipment, delivered, and names XPO Logistics as its carrier."
+    },
+    {
+      "number": "379297",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20160804002048/http://app.accufrate.com/BOL/CONWAY_441651582.pdf",
+        "date": "2016-08-04",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "LTL freight",
+        "reportedRole": "accuFRATE BOL number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "accuFRATE's own BOL number, printed on the same archived bill of lading. Its tracker answers it with the same shipment as the PRO."
+    },
+    {
+      "number": "1840753494",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20141031060542/http://app.accufrate.com/POD/ESTES_1840753494.pdf",
+        "date": "2014-10-31",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "service": "LTL freight",
+        "reportedRole": "LTL carrier PRO",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "cargus",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "gls-es"
+        ]
+      },
+      "note": "The archived address of accuFRATE's proof of delivery for an Estes shipment, named by Estes' PRO; the file was not opened. accuFRATE's tracker finds the shipment and names Estes as its carrier."
+    },
+    {
+      "number": "223-0578299",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20141031060630/http://app.accufrate.com/POD/ESTES_223-0578299.pdf",
+        "date": "2014-10-31",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "service": "LTL freight",
+        "reportedRole": "LTL carrier PRO",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie"
+        ]
+      },
+      "note": "The archived address of accuFRATE's proof of delivery for an Estes shipment, named by Estes' PRO with its dash; the file was not opened. accuFRATE's tracker finds the shipment with or without the dash and shows the PRO without it."
+    },
+    {
+      "number": "I636324282",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20150701162459/http://app.accufrate.com/POD/RNL_I636324282.pdf",
+        "date": "2015-07-01",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "service": "LTL freight",
+        "reportedRole": "LTL carrier PRO",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "australia-post",
+          "rl-carriers"
+        ]
+      },
+      "note": "The archived address of accuFRATE's proof of delivery for an R+L Carriers shipment, named by R+L's PRO; the file was not opened. accuFRATE's tracker finds the shipment and names R & L as its carrier."
+    }
+  ]
+}

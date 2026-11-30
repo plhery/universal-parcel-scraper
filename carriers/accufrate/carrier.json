@@ -1,0 +1,93 @@
+{
+  "id": "accufrate",
+  "displayName": "accuFRATE",
+  "aliases": [
+    "accuFRATE, Inc.",
+    "accufRATE"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#891313"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "accufrate",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "eta",
+    "weight",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://app.accufrate.com/common/trackShipment.aspx?trackNo={trackingNumber}",
+    "searchUrl": "https://www.accufrate.com/tracking",
+    "canaryUrl": "https://app.accufrate.com/common/trackShipment.aspx",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "departure_date",
+      "origin",
+      "destination",
+      "recipient_name",
+      "customer_reference",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "related_tracking_numbers",
+      "weight",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "weight",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "departure_date",
+      "origin",
+      "destination",
+      "recipient_name",
+      "customer_reference",
+      "related_tracking_numbers",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "offset_timestamps",
+      "sender_name",
+      "signatory",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "app.accufrate.com"
+      ],
+      "pathPattern": "^/common/trackshipment\\.aspx$",
+      "params": [
+        "trackNo"
+      ]
+    }
+  ],
+  "detection": []
+}

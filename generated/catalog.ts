@@ -6989,6 +6989,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "accufrate": {
+    "displayName": "accuFRATE",
+    "color": "#891313",
+    "aliases": [
+      "accuFRATE, Inc.",
+      "accufRATE"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "accufrate",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.accufrate.com/common/trackShipment.aspx",
+    "trackingUrlTemplate": "https://app.accufrate.com/common/trackShipment.aspx?trackNo={trackingNumber}",
+    "trackingSearchUrl": "https://www.accufrate.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "app.accufrate.com"
+        ],
+        "pathPattern": "^/common/trackshipment\\.aspx$",
+        "params": [
+          "trackNo"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "accurate-courier": {
     "displayName": "Accurate Courier Express",
     "color": "#eb2026",
@@ -83398,6 +83431,7 @@ export const CARRIER_IDS = [
   "abest-express",
   "abf-freight",
   "abx-express",
+  "accufrate",
   "accurate-courier",
   "ace-ee",
   "ace-lt",
@@ -85817,6 +85851,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "abest-express": [],
   "abf-freight": [],
   "abx-express": [],
+  "accufrate": [],
   "accurate-courier": [],
   "ace-ee": [],
   "ace-lt": [],

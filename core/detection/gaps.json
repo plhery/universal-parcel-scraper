@@ -8015,5 +8015,10 @@
     "pattern": "^\\d{10,11}$",
     "kind": "by_design",
     "reason": "Fardar International's waybills seen are ten or eleven bare digits, shapes many carriers' numbers share, so nothing in the number points to Fardar. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "accufrate",
+    "kind": "by_design",
+    "reason": "accuFRATE tracks its own BOL numbers, short bare counters, and the PRO of the LTL carrier it booked, which belongs to that carrier, so no number points to accuFRATE. The adapter answers explicit selection and accuFRATE's tracking links."
   }
 ]
