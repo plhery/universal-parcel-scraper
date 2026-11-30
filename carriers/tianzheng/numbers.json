@@ -1,0 +1,27 @@
+{
+  "carrier": "tianzheng",
+  "records": [
+    {
+      "number": "TZTEU0000014323YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/tzgjwl/",
+        "date": "2026-11-26",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tianzheng"
+        ]
+      },
+      "note": "ParcelPanel's Tianzheng page offered it to try. The Kingtrans tracker Tianzheng's site posted its form to answers it as a parcel on the line to Europe, handed to DPD UK and signed for."
+    }
+  ]
+}

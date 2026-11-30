@@ -1,0 +1,14 @@
+{
+  "carrier": "tianzheng",
+  "entries": [
+    {"code": "200", "wording": "签收", "language": "zh", "english": "Delivered", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The record's `trackstatus`, which it names `trackstatusname` 签收, signed for. The sample's record says so while its newest row is the customs release in Europe: the line's staff type the rows, and the record's status is the carrier's word on the parcel."},
+    {"wording": "Item inbound in sorting center.", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The first row: the parcel enters the line's sorting centre in China."},
+    {"wording": "Item is in transit.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30"},
+    {"wording": "Item departed from origin.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30"},
+    {"wording": "Item is ready for departure.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30"},
+    {"wording": "Item arrived at destination.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The line's arrival in Europe, before customs there."},
+    {"wording": "Item is being presented to customs.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-11-30"},
+    {"wording": "Item is awaiting customs clearance.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-11-30"},
+    {"wording": "Item was released from customs.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Customs in Europe released the parcel, which moves on to the delivering network."}
+  ]
+}

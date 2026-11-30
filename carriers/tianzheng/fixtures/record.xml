@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="TZTEU0000014323YQ" transbillid="13499301206384" refernum="0000000000000000" corpbillid="EYT0000000000SZ" rchannelid="EUR" goodstype=" " trackstatusname="签收" newbillid="TZTEU0000014323YQ" country="英国" intro="Item was released from customs." desti="PL" countryEn="UNITED KINGDOM" sdate="2020-10-21 21:20:40" path="" goodsnum="1" rweight="4.000" trackstatus="200" trackurl="http://www.dpd.co.uk/apps/tracking/?reference=tablechanneltransid#results" chantype="欧洲专线">
+      <trackitem index="trackitem_0_0" sdate="2020-10-21 21:20:40" manual="1" place="PL" intro="Item was released from customs." />
+      <trackitem index="trackitem_0_1" sdate="2020-10-16 10:42:00" manual="1" place="PL" intro="Item is awaiting customs clearance." />
+      <trackitem index="trackitem_0_2" sdate="2020-10-09 10:20:43" manual="1" place="PL" intro="Item is being presented to customs." />
+      <trackitem index="trackitem_0_3" sdate="2020-10-05 07:10:49" manual="1" place="CN" intro="Item arrived at destination." />
+      <trackitem index="trackitem_0_4" sdate="2020-09-30 15:45:00" manual="1" place="CN" intro="Item is ready for departure." />
+      <trackitem index="trackitem_0_5" sdate="2020-09-26 09:10:00" manual="1" place="CN" intro="Item departed from origin." />
+      <trackitem index="trackitem_0_6" sdate="2020-09-22 17:30:00" manual="1" place="CN" intro="Item is in transit." />
+      <trackitem index="trackitem_0_7" sdate="2020-09-18 10:00:00" manual="1" place="CN" intro="Item inbound in sorting center." />
+    </track>
+  </xout>
+</xdoc>
+

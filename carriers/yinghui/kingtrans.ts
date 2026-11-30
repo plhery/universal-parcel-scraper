@@ -24,6 +24,11 @@ export interface KingtransTenant {
   /** A row's stage from its text, or null when neither the tenant's map nor the shared rules know it. */
   readonly stage: (description: string) => ClassifiedWording | null;
   readonly statusMap: CarrierStatusMap;
+  /**
+   * The tenant's reading of what the record's track says beyond its rows: the result as the
+   * platform's layout gives it, and the track's attribute by name, cleaned.
+   */
+  readonly track?: (result: CarrierResult, attribute: (name: string) => string) => CarrierResult;
 }
 
 export interface KingtransOptions { fetcher?: typeof fetch; userAgent?: string }
@@ -121,7 +126,7 @@ export function parseKingtransRecord(xml: string, raw: string, tenant: Kingtrans
   const billid = normalizeTrackingNumber(clean(track.attr('billid') ?? '', 64));
   const service = clean(track.attr('rchannelid') ?? '', 80);
   const destination = countryCode(clean(track.attr('countryEn') ?? '', 60));
-  return {
+  const result: CarrierResult = {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
@@ -133,6 +138,7 @@ export function parseKingtransRecord(xml: string, raw: string, tenant: Kingtrans
     ...(billid && billid !== number && NUMBER.test(billid) ? { canonical_tracking_number: billid } : {}),
     events,
   };
+  return tenant.track ? tenant.track(result, (name) => clean(track.attr(name) ?? '', 300)) : result;
 }
 
 /** The session the list request opened, from its `Set-Cookie`. */

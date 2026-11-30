@@ -1308,6 +1308,7 @@ import { adapter as theCourierGuy } from '../carriers/the-courier-guy/adapter.js
 import { adapter as theDeliveryGroup } from '../carriers/the-delivery-group/adapter.js';
 import { adapter as theHumanExpress } from '../carriers/the-human-express/adapter.js';
 import { adapter as thhy } from '../carriers/thhy/adapter.js';
+import { adapter as tianzheng } from '../carriers/tianzheng/adapter.js';
 import { adapter as tigFreight } from '../carriers/tig-freight/adapter.js';
 import { adapter as tiki } from '../carriers/tiki/adapter.js';
 import { adapter as timeMatters } from '../carriers/time-matters/adapter.js';
@@ -2851,6 +2852,7 @@ export const REGISTRY: RegistryDefinition = {
     "the-delivery-group": theDeliveryGroup,
     "the-human-express": theHumanExpress,
     "thhy": thhy,
+    "tianzheng": tianzheng,
     "tig-freight": tigFreight,
     "tiki": tiki,
     "time-matters": timeMatters,
@@ -5168,6 +5170,7 @@ export const REGISTRY: RegistryDefinition = {
     "the-human-express": "the-human-express",
     "thelorry": "universal",
     "thhy": "thhy",
+    "tianzheng": "tianzheng",
     "tig-freight": "tig-freight",
     "tiki": "tiki",
     "tikinow-logistics": "universal",

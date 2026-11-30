@@ -73157,6 +73157,47 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "tianzheng": {
+    "displayName": "Tianzheng International Freight",
+    "color": "#5f99d7",
+    "aliases": [
+      "Tianzheng",
+      "TZT",
+      "天正国际物流",
+      "深圳市天正国际物流有限公司",
+      "Shenzhen Tianzheng International Logistics"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tianzheng",
+      "localClocks": true
+    },
+    "canaryUrl": "https://zstz.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://zstz.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://zstz.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "zstz.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^TZTEU\\d{10}YQ$",
+        "confidence": "low"
+      }
+    ]
+  },
   "tig-freight": {
     "displayName": "TIG Freight",
     "color": "#17479e",
@@ -86692,6 +86733,7 @@ export const CARRIER_IDS = [
   "the-human-express",
   "thelorry",
   "thhy",
+  "tianzheng",
   "tig-freight",
   "tiki",
   "tikinow-logistics",
@@ -89150,6 +89192,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "the-human-express": ["the-human-express-1"],
   "thelorry": ["thelorry-1"],
   "thhy": ["thhy-1"],
+  "tianzheng": ["tianzheng-1"],
   "tig-freight": [],
   "tiki": [],
   "tikinow-logistics": [],
