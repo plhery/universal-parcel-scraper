@@ -37435,7 +37435,12 @@
     },
     "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^HGD[A-Z]{2}\\d{10}YQ$",
+        "confidence": "low"
+      }
+    ]
   },
   "hhh": {
     "displayName": "Haihehui International",
@@ -59389,7 +59394,13 @@
         "query": "(?:^|&)(?:consignmentid|track|query|consignment_id_ref|consignment_id|label_number)=(?:CU\\.\\.)?([^&.]+)(?=[.&]|$)"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      }
+    ]
   },
   "post-international": {
     "displayName": "Post-International",
@@ -72422,7 +72433,13 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      }
+    ]
   },
   "team-worldwide": {
     "displayName": "Team Worldwide",

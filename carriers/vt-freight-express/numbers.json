@@ -35,7 +35,11 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "post-haste",
+          "team-global-express"
+        ]
       },
       "note": "An archived lookup on VT Freight Express's own tracker shows it delivered; the number opens with its sender's prefix. The tracker no longer finds it."
     },

@@ -37440,7 +37440,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^HGD[A-Z]{2}\\d{10}YQ$",
+        "confidence": "low"
+      }
+    ]
   },
   "hhh": {
     "displayName": "Haihehui International",
@@ -59394,7 +59399,13 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "query": "(?:^|&)(?:consignmentid|track|query|consignment_id_ref|consignment_id|label_number)=(?:CU\\.\\.)?([^&.]+)(?=[.&]|$)"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      }
+    ]
   },
   "post-international": {
     "displayName": "Post-International",
@@ -72427,7 +72438,13 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      }
+    ]
   },
   "team-worldwide": {
     "displayName": "Team Worldwide",
@@ -87955,7 +87972,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "heung-a-line": [],
   "hey-couriers": [],
   "hfd": [],
-  "hgd": [],
+  "hgd": ["hgd-1"],
   "hhh": [],
   "hi-trans": [],
   "high-energy-transport": [],
@@ -88615,7 +88632,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pos-indonesia": ["pos-indonesia-1","pos-indonesia-s10"],
   "post-anatolia": [],
   "post-and-post": [],
-  "post-haste": [],
+  "post-haste": ["post-haste-1"],
   "post-international": [],
   "post-luxembourg": ["post-luxembourg-s10"],
   "post-modern": [],
@@ -89003,7 +89020,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tdv-group": [],
   "tealca": [],
   "team-express-ae": [],
-  "team-global-express": [],
+  "team-global-express": ["team-global-express-nz"],
   "team-worldwide": [],
   "techlink": ["techlink-1"],
   "tecmar": [],

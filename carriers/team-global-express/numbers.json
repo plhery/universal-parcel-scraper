@@ -365,7 +365,11 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "post-haste",
+          "team-global-express"
+        ]
       },
       "note": "An archived search on Team Global Express's New Zealand Fast Tracker lists this consignment's items; the tracker still answers it."
     }

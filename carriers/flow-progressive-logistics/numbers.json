@@ -9,8 +9,17 @@
         "url": "https://www.flowpl.com/order-tracking/?ref_num=FLOW1224685&searchBy=referenceNumber",
         "access": "indexed_excerpt"
       },
-      "context": { "assessment": "confirmed" },
-      "expect": { "carrier": "unknown", "confidence": "none" },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "post-haste",
+          "team-global-express"
+        ]
+      },
       "note": "The indexed public tracker URL contains the waybill. Submitting it to the official form returned fourteen dated October 2026 scans."
     }
   ]

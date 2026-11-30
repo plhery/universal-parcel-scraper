@@ -129,5 +129,12 @@
       "query": "(?:^|&)(?:consignmentid|track|query|consignment_id_ref|consignment_id|label_number)=(?:CU\\.\\.)?([^&.]+)(?=[.&]|$)"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "post-haste-1",
+      "pattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    }
+  ]
 }

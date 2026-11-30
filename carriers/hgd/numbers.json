@@ -16,7 +16,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "hgd"
+        ]
       },
       "note": "The example tracking number a tracking directory's HGD page showed earlier the same day. HGD's tracker answers it with a parcel for the United Kingdom, in transit."
     },
@@ -35,7 +38,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "hgd"
+        ]
       },
       "note": "The example the same page showed later; the page's sample rotates. HGD's tracker answers it with a parcel for the United States, handed to the airline."
     }

@@ -40,9 +40,10 @@ its own tracking server, a Neoman GInfo system, whose waybills on its dedicated 
 
 ## Numbers
 
-The public samples are HGD, two letters, ten digits and YQ, a layout Hualei forwarders share. Two
-samples are too few to tell its series from theirs, so no rule claims it and the adapter answers
-explicit selection. The samples and their source are in [`numbers.json`](numbers.json).
+HGD's waybills are HGD, two letters, ten digits and YQ, a layout Hualei forwarders share with
+their own letters. HGD's tracker answers both public samples and a parcel an app reader tracked,
+which [DHLink](../dhlink/README.md) carried and knew too, so a low-confidence rule has recognition
+ask HGD. The samples and their source are in [`numbers.json`](numbers.json).
 
 ## Testing
 

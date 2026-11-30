@@ -42,7 +42,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "express-ru"
+          "express-ru",
+          "post-haste",
+          "team-global-express"
         ]
       },
       "note": "The waybill number in the examples of Express.Ru's API guide."

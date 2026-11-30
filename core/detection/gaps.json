@@ -4733,12 +4733,6 @@
   },
   {
     "carrier": "team-global-express",
-    "pattern": "^[A-Z]{4}\\d{7}$",
-    "kind": "by_design",
-    "reason": "New Zealand consignments are a sender's four letters and seven digits, a sender-prefix layout other carriers can print, and no published format ties it to Team Global Express."
-  },
-  {
-    "carrier": "team-global-express",
     "pattern": "^[A-Z]{3}\\d{8}$",
     "kind": "by_design",
     "reason": "One archived lookup; nothing in the layout points to Team Global Express alone."
@@ -6846,11 +6840,6 @@
     "carrier": "runforint",
     "kind": "open",
     "reason": "Runforint waybills are RF and twelve digits; two public samples from one series are too few to claim the shape from other carriers' numbers, so the adapter answers explicit selection."
-  },
-  {
-    "carrier": "hgd",
-    "kind": "open",
-    "reason": "Two public waybills, HGD, two letters, ten digits and YQ: too few to tell the series from the Hualei forwarders' numbers of the same layout."
   },
   {
     "carrier": "ywd",

@@ -124,5 +124,12 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "team-global-express-nz",
+      "pattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    }
+  ]
 }

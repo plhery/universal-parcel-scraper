@@ -62,5 +62,11 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "hgd-1",
+      "pattern": "^HGD[A-Z]{2}\\d{10}YQ$",
+      "confidence": "low"
+    }
+  ]
 }

@@ -59,6 +59,11 @@ page gives the samples, and archived lookups on the tracker give the tickets. Ne
 Couriers, another Freightways brand, prints tickets in the same layout, and eight digits are
 shared by many carriers, so no rule claims either. A consignment number is the sender's own, as
 [New Zealand Couriers' notes](../nz-couriers/README.md#numbers) describe, so no rule claims it.
+Four letters and seven digits, the layout of parcels app readers tracked that the lookup
+answered, make Post Haste a low-confidence candidate in New Zealand, beside
+[Team Global Express](../team-global-express/README.md), whose New Zealand consignments share it.
+Without recognition, Post Haste is only suggested. A container number's layout, with `U`, `J` or `Z` as its fourth letter, is left
+out.
 
 ## Links
 

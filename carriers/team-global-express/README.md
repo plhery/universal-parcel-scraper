@@ -78,7 +78,10 @@ five more digits, which are cut before Fast Tracker is asked. All of these are s
 carriers print: four letters and six digits is C Chez Vous's layout, and the digit runs are
 shared widely. The twelve-digit numbers seen, Keke International's hand-over among them, end in
 the remainder of the first eleven divided by seven, a check digit Sagawa's, Japan Post's and many
-other carriers' numbers carry too. No rule claims them, so a lookup needs the carrier named. The samples and their
+other carriers' numbers carry too. A low-confidence rule offers Team Global Express for the New
+Zealand layout, beside [Post Haste](../post-haste/README.md), whose parcels app readers tracked
+share it, and leaves out a container number's `U`, `J` or `Z` as the fourth letter. No rule claims
+the others, so a lookup needs the carrier named. The samples and their
 sources are in [`numbers.json`](numbers.json).
 
 ## Links

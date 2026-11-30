@@ -9099,5 +9099,22 @@
       "gls-it"
     ],
     "reason": "AM and nine digits is the reference Amazon gives the parcels it hands to Airmee, and GLS Italy's rule takes any two letters and nine digits. Both are low-confidence suggestions; recognition asks Airmee's tracker, which repeats the reference it holds."
+  },
+  {
+    "shape": "Four letters and seven digits, without a container's U, J or Z as the fourth letter",
+    "carriers": [
+      "post-haste",
+      "team-global-express"
+    ],
+    "reason": "A New Zealand sender's consignment number: a prefix and seven digits are the layout of Team Global Express's New Zealand consignments and of Post Haste parcels app readers tracked. Recognition asks Team Global Express; Post Haste has none and is only suggested."
+  },
+  {
+    "shape": "WEBN and seven digits",
+    "carriers": [
+      "express-ru",
+      "post-haste",
+      "team-global-express"
+    ],
+    "reason": "Express.Ru's waybills fit the four letters and seven digits of a New Zealand sender's consignment number. All three rules are low confidence; direct tracking must confirm the carrier."
   }
 ]

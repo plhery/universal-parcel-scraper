@@ -150,6 +150,22 @@
         ]
       },
       "note": "A courier ticket looked up on Post Haste's own tracker, as an archived address shows; the capture was not opened."
+    },
+    {
+      "number": "ABCD9999990",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-11-30",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "post-haste",
+          "team-global-express"
+        ]
+      },
+      "note": "Made-up number in the layout of parcels app readers tracked that Post Haste's lookup answered: four letters, a sender's, and seven digits. Its letters and serial are not theirs."
     }
   ]
 }
