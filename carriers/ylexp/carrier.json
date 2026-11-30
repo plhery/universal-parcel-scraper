@@ -31,7 +31,8 @@
     "weight"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://open.ylexp.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "searchUrl": "http://www.ylexp.com/",
     "shows": [
       "status",
       "history",
@@ -56,6 +57,16 @@
       "delivery_tracking_number"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "open.ylexp.com"
+      ],
+      "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+      "params": [
+        "cno"
+      ]
+    }
+  ],
   "detection": []
 }

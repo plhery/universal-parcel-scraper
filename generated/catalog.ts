@@ -28334,8 +28334,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "recognitionRank": 87,
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.esoway.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.esoway.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.esoway.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^ES\\d{10}CA$",
@@ -37523,8 +37534,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "hgd",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://139.196.154.164/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.365igo.com.cn/",
+    "linkRules": [
+      {
+        "domains": [
+          "139.196.154.164"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^HGD[A-Z]{2}\\d{10}YQ$",
@@ -42643,8 +42665,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "jdexpressusa",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.jdexpressusa.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.jdexpressusa.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.jdexpressusa.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "jdiex": {
@@ -61679,8 +61712,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "qinhang-transportation",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.qinhang56.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.qinhang56.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.qinhang56.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "qlgj": {
@@ -63731,8 +63775,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "roh56",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.roh56.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.roh56.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.roh56.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "rohlig": {
@@ -70307,8 +70362,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "srj",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://huayu-ex.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://huayu-ex.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "huayu-ex.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "st-courier": {
@@ -82905,8 +82971,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "yhtlogistics",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.yhtlogistics.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.yhtlogistics.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.yhtlogistics.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "yifei": {
@@ -83260,8 +83337,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "ylexp",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://open.ylexp.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.ylexp.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "open.ylexp.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "yme": {

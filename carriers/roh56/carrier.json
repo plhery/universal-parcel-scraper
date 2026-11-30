@@ -32,7 +32,8 @@
     "offset_timestamps"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://www.roh56.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "searchUrl": "http://www.roh56.com/",
     "shows": [
       "status",
       "history",
@@ -64,6 +65,16 @@
       "recipient_address"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "www.roh56.com"
+      ],
+      "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+      "params": [
+        "cno"
+      ]
+    }
+  ],
   "detection": []
 }

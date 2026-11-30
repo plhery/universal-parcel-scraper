@@ -37,7 +37,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://www.esoway.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "searchUrl": "http://www.esoway.com/",
     "shows": [
       "status",
       "history",
@@ -75,7 +76,17 @@
       "recipient_address"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "www.esoway.com"
+      ],
+      "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+      "params": [
+        "cno"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "esoway-1",

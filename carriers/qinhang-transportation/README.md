@@ -13,10 +13,12 @@ server, a Neoman GInfo system, which HGD, SRJ, Yi Long Express, King Delivery an
 2. `retry`: one more request when the first fails to reach the server or hangs. The first gets half of the
    budget, so the retry fits in the rest.
 
-- The site's tracking form posts to the same server's `EmmisTrackE` page, which renders the same record as
-  HTML. The server answers only plain HTTP, so the catalog links neither.
-- `-102` is the answer for a number the server holds nothing under, which is not found. Any other code but
-  `100` is inconclusive, and a non-200 reply is a moved route. `TRCKING_NBR` must be the whole number asked.
+- The site's tracking form posts to the same server's `EmmisTrackE` page, which renders the same
+  record as HTML. The server answers only plain HTTP, and portal links open that page over it with
+  the number as `cno`.
+- `-102` is the answer for a number the server holds nothing under, which is not found. Any other
+  code but `100` is inconclusive, and a non-200 reply is a moved route. `TRCKING_NBR` must be the
+  whole number asked.
 
 ## Notes
 

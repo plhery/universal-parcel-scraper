@@ -34,7 +34,8 @@
     "weight"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://139.196.154.164/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "searchUrl": "http://www.365igo.com.cn/",
     "shows": [
       "status",
       "history",
@@ -61,7 +62,17 @@
       "delivery_tracking_number"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "139.196.154.164"
+      ],
+      "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+      "params": [
+        "cno"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "hgd-1",

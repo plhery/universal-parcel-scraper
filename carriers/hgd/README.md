@@ -12,15 +12,15 @@ its own tracking server, a Neoman GInfo system, whose waybills on its dedicated 
 2. `retry`: one more request when the first fails to reach the server or hangs. The first gets
    half of the budget, so the retry fits in the rest.
 
-- The tracking form on 365igo.com.cn posts to the same server's `EmmisTrack` page, which renders
-  the same record as HTML. The adapter reads the record itself. The server and the site answer
-  only plain HTTP, so the catalog links neither.
+- The tracking form on 365igo.com.cn posts to the same server's `EmmisTrack` page, which renders the
+  same record as HTML. The adapter reads the record itself. The server and the site answer only
+  plain HTTP, and portal links open the server's page over it with the number as `cno`.
 - SRJ and Yi Long Express run the same server software; the request and the record's reader are
   shared in [`ginfo.ts`](ginfo.ts).
 - `-102` is the answer for a number the server holds nothing under, which is not found. Any other
   code but `100` is inconclusive, and a non-200 reply is a moved route.
-- `TRCKING_NBR` must be the whole number asked: a request without a number gets some other
-  waybill back.
+- `TRCKING_NBR` must be the whole number asked: a request without a number gets some other waybill
+  back.
 
 ## Notes
 
