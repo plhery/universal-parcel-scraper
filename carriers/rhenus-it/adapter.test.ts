@@ -15,6 +15,8 @@ describe('Rhenus Italia home-delivery tracking', () => {
     const result = await adapter({ trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER, fetcher })
       .track({ number: directTrackingNumber('rhenus-it', number) }, {});
     expect(new URL(String(fetcher.mock.calls[0]?.[0])).searchParams.get('s')).toBe(number);
+    // A host's own fetcher gets the dispatcher that leaves out the server's undersized DH suites.
+    expect((fetcher.mock.calls[0]?.[1] as { dispatcher?: unknown } | undefined)?.dispatcher).toBeDefined();
     expect(result.current_stage).toBe('delivered');
     expect(result.events).toHaveLength(8);
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-02-09T11:38:00', stage: 'delivered' });

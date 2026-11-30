@@ -15,9 +15,10 @@ timeline. An appointment booking keeps the stage of the preceding movement.
 The service-unavailable page also appears for an unknown number, so it is
 reported as inconclusive.
 
-The default Node transport omits finite-field DH suites for this host because
-the server offers undersized DH parameters. TLS certificate verification stays
-enabled.
+Requests omit finite-field DH suites for this host because the server offers
+undersized DH parameters. A host's own fetcher gets the same dispatcher with each
+request, which a fetcher built on fetch uses unless it routes the host through a
+dispatcher of its own, such as a proxy. TLS certificate verification stays enabled.
 
 ## Numbers
 

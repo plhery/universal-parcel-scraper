@@ -4,7 +4,6 @@ import { TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { transportOf } from '../../core/transport/transportOf.js';
 import { normalizeNumber, parseTracking, PROVIDER } from './parser.js';
 
 const ORIGIN = 'https://tracking.rhenusitalia.it';
@@ -26,13 +25,15 @@ export const adapter: AdapterFactory = environment => ({
       carrier: 'rhenus-it', signal: context.signal, budgetMs: context.budgetMs ?? 15_000,
       recorder: environment.recorder ?? NOOP_RECORDER,
     }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
-      const dispatcher = transportOf(environment.fetcher) === undefined ? await rhenusPool() : undefined;
+      // A host's own fetcher gets the same dispatcher, which a fetcher built on fetch uses for a host it
+      // does not route through a dispatcher of its own, such as a proxy.
+      const dispatcher = await rhenusPool();
       signal.throwIfAborted();
       const url = new URL('/rhenus/tracking.jsf', ORIGIN);
       url.searchParams.set('s', number);
       const { bytes } = await fetchBounded(url, {
         signal, headers: { Accept: 'text/html', 'User-Agent': userAgentOf(environment.userAgent) },
-        ...(dispatcher ? { dispatcher } : {}),
+        ...{ dispatcher },
       }, {
         provider: PROVIDER, fetcher: environment.fetcher, maxBytes: 500_000,
         timeoutMs: Math.max(1, Math.floor(remainingMs)),
