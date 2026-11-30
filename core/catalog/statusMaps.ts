@@ -1342,6 +1342,12 @@ import { statusMap as polarisTransport } from '../../carriers/polaris-transport/
 import { statusMap as wardTrucking } from '../../carriers/ward-trucking/status.js';
 import { statusMap as herculesFreight } from '../../carriers/hercules-freight/status.js';
 import { statusMap as orian } from '../../carriers/orian/status.js';
+import { statusMap as uvan } from '../../carriers/uvan/status.js';
+import { statusMap as westweg } from '../../carriers/westweg/status.js';
+import { statusMap as bel } from '../../carriers/bel/status.js';
+import { statusMap as syd } from '../../carriers/syd/status.js';
+import { statusMap as xinsu } from '../../carriers/xinsu/status.js';
+import { statusMap as tusou } from '../../carriers/tusou/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -1723,6 +1729,12 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'ward-trucking': wardTrucking,
   'hercules-freight': herculesFreight,
   orian,
+  uvan,
+  westweg,
+  bel,
+  syd,
+  xinsu,
+  tusou,
 };
 
 /** The carrier the app files the universal providers' scans under. */

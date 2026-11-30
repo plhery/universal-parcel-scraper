@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="TUS0000000001" transbillid="00340000000000000002" refernum="REF-0000" rchannelid="德国专线" goodstype=" " trackstatusname="签收" newbillid="TUS0000000001" country="德国" intro="Die Sendung wurde erfolgreich zugestellt." desti="KOBLENZ" countryEn="GERMANY" sdate="2026-06-20 11:05:00" path="" goodsnum="1" rweight="1.150" trackstatus="200" trackurl="" chantype="DHL">
+      <trackitem index="trackitem_0_0" sdate="2026-06-20 11:05:00" place="Koblenz" intro="Die Sendung wurde erfolgreich zugestellt." />
+      <trackitem index="trackitem_0_1" sdate="2026-06-20 07:30:00" place="Koblenz" intro="The shipment has been loaded onto the delivery vehicle" />
+      <trackitem index="trackitem_0_2" sdate="2026-06-19 04:12:00" place="Hamburg" intro="The shipment has been processed in the parcel center" />
+      <trackitem index="trackitem_0_3" sdate="2026-06-18 15:00:00" place="Hamburg" intro="已交DHL派送" />
+      <trackitem index="trackitem_0_4" sdate="2026-06-17 10:00:00" place="Frankfurt" intro="清关完成" />
+      <trackitem index="trackitem_0_5" sdate="2026-06-15 02:40:00" place="合肥" intro="航班已起飞" />
+      <trackitem index="trackitem_0_6" sdate="2026-06-14 17:00:00" place="合肥" intro="已离开合肥仓库" />
+      <trackitem index="trackitem_0_7" sdate="2026-06-13 09:20:31" place="合肥" intro="已入库" />
+    </track>
+  </xout>
+</xdoc>

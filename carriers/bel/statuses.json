@@ -1,4 +1,26 @@
 {
   "carrier": "bel",
-  "entries": []
+  "entries": [
+    {"code": null, "wording": "Order received", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The first row, placed at BEL's warehouse in China: the warehouse takes the order in."},
+    {"code": null, "wording": "Order issued", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The warehouse sends the order out, hours after taking it in."},
+    {"code": null, "wording": "Item is in transit.", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": null, "wording": "Item is awaiting customs clearance.", "language": "en", "stage": "customs", "confirmedBy": "live"},
+    {"code": null, "wording": "Item was released from customs.", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": null, "wording": "Next stop in Moscow.", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": null, "wording": "Закончено таможенное оформление и отправлено в Москву.", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "\"Customs clearance finished and sent to Moscow\": released, so not read as customs, as the shared rules would."},
+    {"code": null, "wording": "Товар прибыл в Москву.", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "\"The goods arrived in Moscow\", before the hand-over to CDEK."},
+    {"code": null, "wording": "Создан", "language": "ru", "stage": "registered", "confirmedBy": "live", "note": "\"Created\": CDEK's order for the leg in Russia, written while the parcel is still in customs."},
+    {"code": null, "wording": "Принят на склад отправителя", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "\"Taken into the sending city's warehouse\": CDEK takes the parcel in near Moscow for the domestic leg; BEL had it long before."},
+    {"code": null, "wording": "Выдан на отправку в г. отправителе", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "\"Issued for dispatch in the sending city.\""},
+    {"code": null, "wording": "Сдан перевозчику в г. отправителе", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "\"Handed to the line haul in the sending city.\""},
+    {"code": null, "wording": "Отправлен в г. транзит", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "\"Sent to the transit city.\""},
+    {"code": null, "wording": "Встречен в г. транзите", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "\"Met in the transit city.\""},
+    {"code": null, "wording": "Принят на склад транзита", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "\"Taken into the transit warehouse.\""},
+    {"code": null, "wording": "Выдан на отправку в г. транзите", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "\"Issued for dispatch in the transit city.\""},
+    {"code": null, "wording": "Сдан перевозчику в г. транзите", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "\"Handed to the line haul in the transit city.\""},
+    {"code": null, "wording": "Отправлен в г. получатель", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "\"Sent to the recipient's city.\""},
+    {"code": null, "wording": "Принят на склад доставки", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "\"Taken into the delivering office's warehouse.\""},
+    {"code": null, "wording": "Принят на склад до востребования", "language": "ru", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "\"Taken into stock to be collected\": the parcel waits at the office for the recipient."},
+    {"code": null, "wording": "Вручен", "language": "ru", "stage": "delivered", "confirmedBy": "live", "note": "\"Handed over\" to the recipient."}
+  ]
 }

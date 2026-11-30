@@ -3284,6 +3284,13 @@ export const trackingLinkCases: TrackingLinkCase[] = [
  */
 export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   yinghui: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  syd: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  xinsu: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  tusou: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  bel: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, which the adapter tests cover with the public waybill\'s record.',
+  gofast: 'The Hualei page draws a record on the server, and no public GoFast waybill is known to check the page against.',
+  yingtu: 'The Hualei page draws a record on the server, and no public Yingtu waybill is known to check the page against.',
+  'hy-express': 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public HY Express waybill is known to check the page against.',
   qalwl: 'the page looks the number in its address up but answers an unknown one by stopping after its form, with neither the number nor a notice, so only a real waybill verifies the link',
   fastgo: 'The waybill page renders its scans in the browser from the route service the adapter reads, and no public waybill is current to check the page against.',
   'greenway-vn': 'The tracking page renders the package logs in the browser from the service the adapter reads, and no public code is current to check the page against.',

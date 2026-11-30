@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="SYD0000000001" transbillid="9200000000000000000002" refernum="REF-0000" rchannelid="美国专线" goodstype=" " trackstatusname="签收" newbillid="SYD0000000001" country="美国" intro="Delivered, In/At Mailbox" desti="BROOKLYN" countryEn="UNITED STATES" sdate="2026-04-18 13:42:00" path="" goodsnum="1" rweight="0.450" trackstatus="200" trackurl="" chantype="USPS">
+      <trackitem index="trackitem_0_0" sdate="2026-04-18 13:42:00" place="BROOKLYN NY" intro="Delivered, In/At Mailbox" />
+      <trackitem index="trackitem_0_1" sdate="2026-04-18 08:10:00" place="BROOKLYN NY" intro="Out for Delivery" />
+      <trackitem index="trackitem_0_2" sdate="2026-04-17 21:03:00" place="JAMAICA NY" intro="Arrived at USPS Regional Facility" />
+      <trackitem index="trackitem_0_3" sdate="2026-04-16 10:30:00" place="NEW YORK" intro="清关完成" />
+      <trackitem index="trackitem_0_4" sdate="2026-04-15 22:00:00" place="NEW YORK" intro="航班已抵达" />
+      <trackitem index="trackitem_0_5" sdate="2026-04-14 01:20:00" place="深圳" intro="航班已起飞" />
+      <trackitem index="trackitem_0_6" sdate="2026-04-13 18:00:00" place="深圳" intro="已出仓" />
+      <trackitem index="trackitem_0_7" sdate="2026-04-13 18:00:00" place="深圳" intro="已出仓" />
+      <trackitem index="trackitem_0_8" sdate="2026-04-12 16:25:13" place="深圳" intro="已入库" />
+      <trackitem index="trackitem_0_9" sdate="2026-04-12 16:25:13" place="深圳" />
+    </track>
+  </xout>
+</xdoc>

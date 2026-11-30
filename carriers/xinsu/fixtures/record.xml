@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="XS0000000001" transbillid="XS0000000001" refernum="REF-0000" rchannelid="英国专线" goodstype=" " trackstatusname="签收" newbillid="XS0000000011" country="英国" intro="Your parcel has been delivered" desti="LONDON" countryEn="UNITED KINGDOM" sdate="2026-05-09 15:20:00" path="" goodsnum="2" rweight="3.200" trackstatus="200" trackurl="" chantype="快递">
+      <trackitem index="trackitem_0_0" sdate="2026-05-09 15:20:00" place="LONDON" intro="Your parcel has been delivered" />
+      <trackitem index="trackitem_0_1" sdate="2026-05-09 07:45:00" place="LONDON" intro="派送中，派送员电话13800000000" />
+      <trackitem index="trackitem_0_2" sdate="2026-05-08 12:00:00" place="COVENTRY" intro="Arrived at the UK hub" />
+      <trackitem index="trackitem_0_3" sdate="2026-05-07 09:30:00" place="LONDON" intro="目的地清关完成" />
+      <trackitem index="trackitem_0_4" sdate="2026-05-05 23:10:00" place="广州" intro="航班已起飞" />
+      <trackitem index="trackitem_0_5" sdate="2026-05-04 19:00:00" place="广州" intro="已出仓" />
+      <trackitem index="trackitem_0_6" sdate="2026-05-04 10:12:40" place="广州" intro="已入库" />
+    </track>
+  </xout>
+</xdoc>

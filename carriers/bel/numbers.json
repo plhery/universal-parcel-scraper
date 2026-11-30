@@ -13,7 +13,7 @@
       },
       "context": {
         "reportedRole": "tracking number",
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -23,7 +23,7 @@
           "tnt-au"
         ]
       },
-      "note": "A customer posted the shipment tracking number on the BEL carrier page. Lookup blocked by verification (HTTP 403 from the BEL tracking portal)."
+      "note": "A customer posted the shipment tracking number on trackru's BEL page. BEL's Kingtrans tracker holds a waybill under it on its China–Russia line, handed to CDEK near Moscow and delivered."
     }
   ]
 }

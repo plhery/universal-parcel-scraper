@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="BEL000017110" transbillid="1429325832" refernum="REF-0000" rchannelid="中俄经济" goodstype=" " trackstatusname="签收" newbillid="BEL000017110" country="俄罗斯" intro="Вручен" desti="Липецк" countryEn="RUSSIA" sdate="2023-05-29 12:04:47" path="" goodsnum="1" rweight="0.600" trackstatus="200" trackurl="" chantype="直发CDEK">
+      <trackitem index="trackitem_0_0" sdate="2023-05-29 12:04:47" place="Липецк" intro="Вручен" />
+      <trackitem index="trackitem_0_1" sdate="2023-05-29 11:39:46" place="Липецк" intro="Принят на склад до востребования" />
+      <trackitem index="trackitem_0_2" sdate="2023-05-29 07:46:01" place="Липецк" intro="Отправлен в г. получатель" />
+      <trackitem index="trackitem_0_3" sdate="2023-05-29 07:42:59" place="Липецк" intro="Сдан перевозчику в г. транзите" />
+      <trackitem index="trackitem_0_4" sdate="2023-05-29 07:24:43" place="Липецк" intro="Выдан на отправку в г. транзите" />
+      <trackitem index="trackitem_0_5" sdate="2023-05-29 07:24:37" place="Липецк" intro="Принят на склад транзита" />
+      <trackitem index="trackitem_0_6" sdate="2023-05-28 09:40:30" place="Липецк" intro="Встречен в г. транзите" />
+      <trackitem index="trackitem_0_7" sdate="2023-05-28 08:52:09" place="Липецк" intro="Отправлен в г. транзит" />
+      <trackitem index="trackitem_0_8" sdate="2023-05-28 08:50:41" place="Липецк" intro="Сдан перевозчику в г. транзите" />
+      <trackitem index="trackitem_0_9" sdate="2023-05-28 08:37:25" place="Липецк" intro="Выдан на отправку в г. транзите" />
+      <trackitem index="trackitem_0_10" sdate="2023-05-27 10:23:12" place="Липецк" intro="Принят на склад транзита" />
+      <trackitem index="trackitem_0_11" sdate="2023-05-27 10:23:12" place="Липецк" intro="Принят на склад транзита" />
+      <trackitem index="trackitem_0_12" sdate="2023-05-27 09:18:03" place="Липецк" intro="Принят на склад доставки" />
+      <trackitem index="trackitem_0_13" sdate="2023-05-25 21:26:01" place="Москва" intro="Отправлен в г. получатель" />
+      <trackitem index="trackitem_0_14" sdate="2023-05-25 20:53:33" place="Москва" intro="Сдан перевозчику в г. транзите" />
+      <trackitem index="trackitem_0_15" sdate="2023-05-23 22:07:00" place="Москва" intro="Выдан на отправку в г. транзите" />
+      <trackitem index="trackitem_0_16" sdate="2023-05-23 22:05:36" place="Москва" intro="Принят на склад транзита" />
+      <trackitem index="trackitem_0_17" sdate="2023-05-23 21:01:03" place="Подольск" intro="Отправлен в г. транзит" />
+      <trackitem index="trackitem_0_18" sdate="2023-05-23 19:41:47" place="Подольск" intro="Сдан перевозчику в г. отправителе" />
+      <trackitem index="trackitem_0_19" sdate="2023-05-23 19:41:37" place="Подольск" intro="Сдан перевозчику в г. отправителе" />
+      <trackitem index="trackitem_0_20" sdate="2023-05-23 09:34:26" place="Подольск" intro="Выдан на отправку в г. отправителе" />
+      <trackitem index="trackitem_0_21" sdate="2023-05-23 09:30:35" place="Подольск" intro="Принят на склад отправителя" />
+      <trackitem index="trackitem_0_22" sdate="2023-05-22 17:49:41" place="Moscow" intro="Товар прибыл в Москву." />
+      <trackitem index="trackitem_0_23" sdate="2023-05-13 13:02:36" place="Moscow" intro="Item is awaiting customs clearance." />
+      <trackitem index="trackitem_0_24" sdate="2023-05-12 15:09:55" place="Русский порт" intro="Закончено таможенное оформление и отправлено в Москву." />
+      <trackitem index="trackitem_0_25" sdate="2023-05-12 03:20:36" place="" intro="Создан" />
+      <trackitem index="trackitem_0_26" sdate="2023-05-11 15:02:36" place="/" intro="Next stop in Moscow." />
+      <trackitem index="trackitem_0_27" sdate="2023-05-11 00:02:36" place="/" intro="Item was released from customs." />
+      <trackitem index="trackitem_0_28" sdate="2023-05-10 07:02:35" place="/" intro="Item is awaiting customs clearance." />
+      <trackitem index="trackitem_0_29" sdate="2023-05-06 18:02:40" place="Guang Zhou" intro="Item is in transit." />
+      <trackitem index="trackitem_0_30" sdate="2023-05-05 19:51:45" place="warehouse" intro="Order issued" />
+      <trackitem index="trackitem_0_31" sdate="2023-05-05 17:47:01" place="warehouse" intro="Order received" />
+    </track>
+  </xout>
+</xdoc>
