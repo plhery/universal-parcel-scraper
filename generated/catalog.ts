@@ -17455,6 +17455,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "chengtian": {
+    "displayName": "Chengtian International",
+    "color": "#e60012",
+    "aliases": [
+      "CTGJ",
+      "诚天国际",
+      "诚天国际供应链",
+      "诚天国际供应链（深圳）有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.233trans.com/query",
+    "trackingUrlTemplate": "https://www.233trans.com/query",
+    "trackingSearchUrl": "https://www.233trans.com/query",
+    "helpUrl": "https://www.233trans.com/contact",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "chengyangex": {
     "displayName": "Chengyang Express",
     "color": "#0B3A53",
@@ -28443,6 +28468,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "euroexpress.ba"
         ],
         "path": "^/pracenje-posiljke/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "europarcel": {
+    "displayName": "Europarcel",
+    "color": "#dd3333",
+    "aliases": [
+      "EuroParcel",
+      "Europarcel International Service"
+    ],
+    "countries": [
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Australia/Perth",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://europarcel.com.au/parcel-tracking/",
+    "trackingUrlTemplate": "https://europarcel.com.au/parcel-tracking/?ext_number={trackingNumber}",
+    "trackingSearchUrl": "https://europarcel.com.au/parcel-tracking/",
+    "helpUrl": "https://europarcel.com.au/contact/",
+    "linkRules": [
+      {
+        "domains": [
+          "europarcel.com.au",
+          "www.europarcel.com.au"
+        ],
+        "pathPattern": "^/parcel-tracking/?$",
+        "params": [
+          "ext_number"
+        ]
       }
     ],
     "detectionRules": []
@@ -51060,6 +51119,42 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/scripts/mor\\.pol/facts\\.htm$",
         "params": [
           "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "more-logistics": {
+    "displayName": "More Logistics",
+    "color": "#ff5555",
+    "aliases": [
+      "More Logistics Limited",
+      "茂业国际物流",
+      "茂业国际物流有限公司",
+      "茂业物流",
+      "广州茂业货运代理有限公司"
+    ],
+    "countries": [
+      "HK",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Hong_Kong",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.gzmywl.com/p/tracking",
+    "trackingUrlTemplate": "https://www.gzmywl.com/p/tracking?t={trackingNumber}",
+    "trackingSearchUrl": "https://www.gzmywl.com/p/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "www.gzmywl.com"
+        ],
+        "pathPattern": "^/p/tracking/?$",
+        "params": [
+          "t"
         ]
       }
     ],
@@ -81519,6 +81614,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "yuex": {
+    "displayName": "YUEX Logistics",
+    "color": "#2366a9",
+    "aliases": [
+      "YUEX",
+      "悦翔国际",
+      "深圳市悦翔国际货运代理有限公司",
+      "Shenzhen YUEX International Transport"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://yx.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://yx.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://yx.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "yx.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yuexi-logistics": {
     "displayName": "YXL Logistics",
     "color": "#ff6400",
@@ -82201,6 +82330,42 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "params": [
           "ttn"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "zhong-yuan-express": {
+    "displayName": "Zhong Yuan International Express",
+    "color": "#ff6600",
+    "aliases": [
+      "ZY",
+      "中远快运",
+      "中远国际快运",
+      "中远国际快运有限公司",
+      "中遠國際快運有限公司",
+      "Zhong Yuan International Express Co., Limited"
+    ],
+    "countries": [
+      "HK",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Hong_Kong",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.zy100-express.com/",
+    "trackingUrlTemplate": "https://www.zy100-express.com/search_kuai_di/search/orderid/{trackingNumber}",
+    "trackingSearchUrl": "https://www.zy100-express.com/",
+    "helpUrl": "https://www.zy100-express.com/cms/c/contactus",
+    "linkRules": [
+      {
+        "domains": [
+          "www.zy100-express.com",
+          "zy100-express.com"
+        ],
+        "path": "^/search_kuai_di/search/orderid/([^/?#]+)/?$"
       }
     ],
     "detectionRules": []
@@ -83257,6 +83422,7 @@ export const CARRIER_IDS = [
   "cheetah-delivery",
   "chemcouriers",
   "chengchain",
+  "chengtian",
   "chengyangex",
   "chic-express",
   "chilexpress",
@@ -83570,6 +83736,7 @@ export const CARRIER_IDS = [
   "eudore",
   "eurodis",
   "euroexpress-ba",
+  "europarcel",
   "europochta",
   "europoshta",
   "eurosender",
@@ -84251,6 +84418,7 @@ export const CARRIER_IDS = [
   "moova",
   "moovin",
   "moran-transportation",
+  "more-logistics",
   "morelink56",
   "morning-global",
   "motorex",
@@ -85167,6 +85335,7 @@ export const CARRIER_IDS = [
   "yuansuhy",
   "yuanzk",
   "yuema-express",
+  "yuex",
   "yuexi-logistics",
   "yulongwuliu",
   "yunant",
@@ -85188,6 +85357,7 @@ export const CARRIER_IDS = [
   "zes-express",
   "zgtux",
   "zheldor",
+  "zhong-yuan-express",
   "zhongbang",
   "zhongzhou-logistics",
   "ziegler",
@@ -85662,6 +85832,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "cheetah-delivery": [],
   "chemcouriers": [],
   "chengchain": [],
+  "chengtian": [],
   "chengyangex": [],
   "chic-express": [],
   "chilexpress": [],
@@ -85975,6 +86146,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "eudore": [],
   "eurodis": [],
   "euroexpress-ba": [],
+  "europarcel": [],
   "europochta": ["europochta-1"],
   "europoshta": [],
   "eurosender": [],
@@ -86656,6 +86828,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "moova": [],
   "moovin": [],
   "moran-transportation": [],
+  "more-logistics": [],
   "morelink56": [],
   "morning-global": ["morning-global-1"],
   "motorex": [],
@@ -87572,6 +87745,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yuansuhy": [],
   "yuanzk": [],
   "yuema-express": [],
+  "yuex": [],
   "yuexi-logistics": [],
   "yulongwuliu": [],
   "yunant": [],
@@ -87593,6 +87767,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zes-express": ["zes-express-1"],
   "zgtux": [],
   "zheldor": [],
+  "zhong-yuan-express": [],
   "zhongbang": [],
   "zhongzhou-logistics": [],
   "ziegler": [],

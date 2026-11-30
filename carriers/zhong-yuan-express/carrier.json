@@ -1,0 +1,49 @@
+{
+  "id": "zhong-yuan-express",
+  "displayName": "Zhong Yuan International Express",
+  "aliases": [
+    "ZY",
+    "中远快运",
+    "中远国际快运",
+    "中远国际快运有限公司",
+    "中遠國際快運有限公司",
+    "Zhong Yuan International Express Co., Limited"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ff6600"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.zy100-express.com/search_kuai_di/search/orderid/{trackingNumber}",
+    "searchUrl": "https://www.zy100-express.com/",
+    "helpUrl": "https://www.zy100-express.com/cms/c/contactus",
+    "canaryUrl": "https://www.zy100-express.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "www.zy100-express.com",
+        "zy100-express.com"
+      ],
+      "path": "^/search_kuai_di/search/orderid/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

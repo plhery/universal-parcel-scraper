@@ -1,0 +1,38 @@
+{
+  "id": "chengtian",
+  "displayName": "Chengtian International",
+  "aliases": [
+    "CTGJ",
+    "诚天国际",
+    "诚天国际供应链",
+    "诚天国际供应链（深圳）有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#e60012"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.233trans.com/query",
+    "searchUrl": "https://www.233trans.com/query",
+    "helpUrl": "https://www.233trans.com/contact",
+    "canaryUrl": "https://www.233trans.com/query",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

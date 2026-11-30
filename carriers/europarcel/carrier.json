@@ -1,0 +1,47 @@
+{
+  "id": "europarcel",
+  "displayName": "Europarcel",
+  "aliases": [
+    "EuroParcel",
+    "Europarcel International Service"
+  ],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#dd3333"
+  },
+  "selectable": true,
+  "timezone": "Australia/Perth",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://europarcel.com.au/parcel-tracking/?ext_number={trackingNumber}",
+    "searchUrl": "https://europarcel.com.au/parcel-tracking/",
+    "helpUrl": "https://europarcel.com.au/contact/",
+    "canaryUrl": "https://europarcel.com.au/parcel-tracking/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "europarcel.com.au",
+        "www.europarcel.com.au"
+      ],
+      "pathPattern": "^/parcel-tracking/?$",
+      "params": [
+        "ext_number"
+      ]
+    }
+  ],
+  "detection": []
+}

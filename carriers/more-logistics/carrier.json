@@ -1,0 +1,49 @@
+{
+  "id": "more-logistics",
+  "displayName": "More Logistics",
+  "aliases": [
+    "More Logistics Limited",
+    "茂业国际物流",
+    "茂业国际物流有限公司",
+    "茂业物流",
+    "广州茂业货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ff5555"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.gzmywl.com/p/tracking?t={trackingNumber}",
+    "searchUrl": "https://www.gzmywl.com/p/tracking",
+    "canaryUrl": "https://www.gzmywl.com/p/tracking",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "www.gzmywl.com"
+      ],
+      "pathPattern": "^/p/tracking/?$",
+      "params": [
+        "t"
+      ]
+    }
+  ],
+  "detection": []
+}
