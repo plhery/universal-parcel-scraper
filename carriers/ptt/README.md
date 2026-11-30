@@ -44,7 +44,8 @@ Latin ones; wording the map does not know goes to the shared wording rules. A de
 after a slash who signed for the item, masked. The scan keeps that name and the map reads the
 wording before it. The reply's masked recipient name is read, and so is the masked name of who
 took a delivered item. Its masked sender name, postage and offices of acceptance and delivery
-are not.
+are not. An instruction given for the item, "Talimat Verildi" such as a new holding period at
+the office, moves nothing: it keeps no stage, and the scan before it sets the parcel's.
 
 Scan clocks carry no offset and are kept as local times. Domestic scans are on Turkish time;
 the events a foreign post relays for an item sent abroad are on that post's clock and name the

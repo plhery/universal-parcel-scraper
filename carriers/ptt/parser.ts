@@ -3,11 +3,12 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
+import { movesNothing } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { pttStage } from './status.js';
+import { pttStage, statusMap } from './status.js';
 
 export const PROVIDER = 'PTT';
 // A reply with a long history is a few kilobytes.
@@ -136,11 +137,14 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
   }
 
   const latest = events[0]!;
-  const stage = latest.stage as Stage | undefined;
+  // An instruction given for the item moves nothing: the scans before it set the stage.
+  const moving = events.filter(event => !movesNothing(event, statusMap));
+  const lead = moving[0] ?? latest;
+  const stage = lead.stage as Stage | undefined;
   // The office an item waits at is its pickup point. A delivered item was
   // collected there when it waited there last before the delivery.
-  const earlier = events.slice(1);
-  const waiting = stage === 'ready_for_pickup' ? latest
+  const earlier = moving.slice(1);
+  const waiting = stage === 'ready_for_pickup' ? lead
     : stage === 'delivered' && lastMovement(earlier) === 'ready_for_pickup'
       ? earlier.find(event => event.stage === 'ready_for_pickup')
       : undefined;
@@ -151,7 +155,7 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
-    ...(stage ? { current_stage: stage, current_stage_source: latest.stage_source } : {}),
+    ...(stage ? { current_stage: stage, current_stage_source: lead.stage_source } : {}),
     last_status_text: latest.description!,
     last_update: null,
     last_update_local: latest.local_time!,

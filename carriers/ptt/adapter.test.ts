@@ -88,6 +88,18 @@ describe('PTT tracking adapter', () => {
     expect(door.pickup_point).toBeUndefined();
   });
 
+  it('passes over an instruction given for a waiting item, which keeps its stage and pickup point', () => {
+    const instruction = { IMERK: 'ÖRNEKİL/ÖRNEK MÜDÜRLÜĞÜ', ISAAT: '09:30:00', ISLEM: 'Talimat Verildi(Bekleme Suresini Değiştirme)', ITARIH: '11/03/2026', siraNo: 5 };
+    const instructed = parsePtt(edited('collected', payload => { payload.dongu!.splice(0, 1, instruction); }), COLLECTED);
+    expect(instructed).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
+      pickup_point: 'ÖRNEKKÖY ŞUBE ÖRNEKİL-MERKEZ', last_status_text: 'Talimat Verildi(Bekleme Suresini Değiştirme)' });
+    expect(instructed.events![0]!.stage).toBeUndefined();
+    // Collected after the instruction: the delivery leads.
+    const collected = parsePtt(edited('collected', payload => { payload.dongu!.splice(1, 0, instruction); }), COLLECTED);
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'ÖRNEKKÖY ŞUBE ÖRNEKİL-MERKEZ' });
+    expect(statusMapAnswer({ carrier: 'ptt', description: 'Talimat Verildi(Bekleme Suresini Değiştirme)' }).kind).not.toBe('mapped');
+  });
+
   it('reads a return and the office holding it as such, not as a delivery or a pickup', () => {
     const result = parsePtt(fixture('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception',

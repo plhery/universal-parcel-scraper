@@ -59,8 +59,14 @@ export function pttStage(wording: string): ClassifiedWording | null {
   return worded.source === 'none' ? null : worded;
 }
 
+// "Talimat Verildi (Bekleme Süresini Değiştirme)": an instruction given for the item, such as a
+// new holding period at the office that keeps it. It moves nothing.
+const INSTRUCTION = /^talimat verildi\b/;
+const INSTRUCTION_NOTE = 'An instruction given for the item, such as a new holding period at the office that keeps it: the item does not move.';
+
 /** The scans carry wording only. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? undefined : pttScanStage(wording)),
   gaps: [],
+  gapNote: (code, wording) => (!code && INSTRUCTION.test(foldPttWording(wording)) ? INSTRUCTION_NOTE : undefined),
 };
