@@ -206,6 +206,7 @@ import { adapter as ccfs } from '../carriers/ccfs/adapter.js';
 import { adapter as cdek } from '../carriers/cdek/adapter.js';
 import { adapter as cdl } from '../carriers/cdl/adapter.js';
 import { adapter as cdxinchen56 } from '../carriers/cdxinchen56/adapter.js';
+import { adapter as celChangda } from '../carriers/cel-changda/adapter.js';
 import { adapter as celeritas } from '../carriers/celeritas/adapter.js';
 import { adapter as celero } from '../carriers/celero/adapter.js';
 import { adapter as centex } from '../carriers/centex/adapter.js';
@@ -1751,6 +1752,7 @@ export const REGISTRY: RegistryDefinition = {
     "cdek": cdek,
     "cdl": cdl,
     "cdxinchen56": cdxinchen56,
+    "cel-changda": celChangda,
     "celeritas": celeritas,
     "celero": celero,
     "centex": centex,
@@ -3437,7 +3439,7 @@ export const REGISTRY: RegistryDefinition = {
     "cdek": "cdek",
     "cdl": "cdl",
     "cdxinchen56": "cdxinchen56",
-    "cel-changda": "universal",
+    "cel-changda": "cel-changda",
     "celeritas": "celeritas",
     "celero": "celero",
     "centex": "centex",

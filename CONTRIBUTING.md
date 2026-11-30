@@ -80,6 +80,8 @@ apps paint the carrier's parcels with it, and the grey is kept for the unknown c
    page. A link no case can open gets its reason in `uncheckedTrackingLinks` instead.
    `npm run test:tracking-links -- -t <id>` opens it.
 8. Run `npm run generate` to rebuild the catalog and the registry.
+9. Run the full suite once. Only it catches a missing `trackingLinkCases.ts` entry, or a carrier
+   with no public number missing its synthetic one in `UNSAMPLED` in `testing/adapterContext.test.ts`.
 
 Every adapter follows these rules:
 

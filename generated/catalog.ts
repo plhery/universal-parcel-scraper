@@ -17102,7 +17102,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cel-changda",
+      "localClocks": true
     },
     "canaryUrl": "https://tms.celdt.cn/track_query.aspx",
     "trackingSearchUrl": "https://tms.celdt.cn/track_query.aspx",
