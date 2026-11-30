@@ -60,8 +60,9 @@ describe('Poste Italiane tracking normalization', () => {
     expect(normalizePosteItalianeTrackingNumber('2IMA0051035900')).toBe('2IMA0051035900');
     expect(normalizePosteItalianeTrackingNumber('cw 123 456 785 it')).toBe('CW123456785IT');
     expect(normalizePosteItalianeTrackingNumber('CP123456785IT')).toBe('CP123456785IT');
-    // International Express: ZC, nine digits and IT, whatever the last digit.
+    // International Express: ZA or ZC, nine digits and IT, whatever the last digit.
     expect(normalizePosteItalianeTrackingNumber('zc 900 000 001 it')).toBe('ZC900000001IT');
+    expect(normalizePosteItalianeTrackingNumber('ZA900000001IT')).toBe('ZA900000001IT');
     // PROMOPACCO PLUS: F, three digits, D and eight digits.
     expect(normalizePosteItalianeTrackingNumber('f990d00000001')).toBe('F990D00000001');
     // D, five digits, a letter and six digits.
@@ -254,6 +255,7 @@ describe('Poste Italiane response parsing', () => {
       ['la spedizione è in attesa di istruzioni da parte del mittente per rifiuto del destinatario', 'exception', 'exception'],
       ['disponibile per il ritiro dal giorno lavorativo successivo alla data indicata', 'out_for_delivery', 'ready_for_pickup'],
       ['Disponibile per il ritiro entro i termini indicati su SMS/email', 'out_for_delivery', 'ready_for_pickup'],
+      ["disponibile per il ritiro presso la sede dell'operatore estero", 'out_for_delivery', 'ready_for_pickup'],
       ["all'estero", 'in_transit', 'in_transit'],
       ['presso il Centro di lavorazione Internazionale', 'in_transit', 'in_transit'],
       ['in lavorazione per la consegna', 'in_transit', 'in_transit'],

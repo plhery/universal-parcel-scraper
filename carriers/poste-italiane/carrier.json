@@ -145,7 +145,7 @@
     },
     {
       "id": "poste-italiane-international-express",
-      "pattern": "^ZC\\d{9}IT$",
+      "pattern": "^Z[AC]\\d{9}IT$",
       "confidence": "high"
     },
     {

@@ -110,6 +110,9 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
     case 'disponibile per il ritiro dal giorno lavorativo successivo alla data indicata':
     // A parcel left at a PuntoPoste or locker, to collect within the time the notice gives.
     case 'disponibile per il ritiro entro i termini indicati su sms/email':
+    // Held for collection by the post that delivers it abroad.
+    case 'disponibile per il ritiro presso la sede dell\'operatore estero':
+    case 'disponibile per il ritiro presso la sede dell’operatore estero':
       return { status: 'out_for_delivery', stage: 'ready_for_pickup' };
     default:
       return undefined;

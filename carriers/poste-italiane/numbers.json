@@ -355,6 +355,18 @@
       "note": "Made-up number in the shape of a Poste Delivery International Express code whose last digit fails the S10 check; Poste's tracker follows such codes."
     },
     {
+      "number": "ZA900000001IT",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-11-30",
+      "expect": {
+        "carrier": "poste-italiane",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a Poste Delivery International Express ZA code whose last digit fails the S10 check; Poste's tracker follows such codes and names the product."
+    },
+    {
       "number": "CE009577060IT",
       "role": "shipment",
       "evidence": "public_shipment_report",
