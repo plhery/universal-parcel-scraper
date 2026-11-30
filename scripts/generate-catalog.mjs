@@ -127,15 +127,19 @@ function validateCarrierSemantics(carrier, adapterFolders) {
       throw new Error(`${where} must define a public HTTPS portal.canaryUrl`);
     }
   }
-  if (portal.searchUrl !== undefined) {
-    let searchUrl;
+  // The apps open portal links over HTTPS; plain HTTP stays with the carriers whose site has none.
+  const linkProtocols = Object.hasOwn(plainHttpFrontDoors, carrier.id) ? ['https:', 'http:'] : ['https:'];
+  for (const field of ['url', 'searchUrl']) {
+    if (portal[field] === undefined) continue;
+    let link;
     try {
-      searchUrl = new URL(portal.searchUrl);
+      link = new URL(portal[field].replaceAll('{trackingNumber}', 'number'));
     } catch {
-      throw new Error(`${where} must define a valid portal.searchUrl`);
+      throw new Error(`${where} must define a valid portal.${field}`);
     }
-    if (searchUrl.username || searchUrl.password) {
-      throw new Error(`${where} must define a credential-free portal.searchUrl`);
+    if (link.username || link.password) throw new Error(`${where} must define a credential-free portal.${field}`);
+    if (!linkProtocols.includes(link.protocol)) {
+      throw new Error(`${where} must define an HTTPS portal.${field}, unless scripts/plain-http-front-doors.mjs lists its carrier`);
     }
   }
   const fields = new Set();

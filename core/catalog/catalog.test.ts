@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { plainHttpFrontDoors } from '../../scripts/plain-http-front-doors.mjs';
 import {
   AUTOMATIC_CARRIER_IDS,
   CARRIERS,
@@ -39,10 +40,12 @@ describe('the derived CARRIERS record', () => {
     expect(tracksAutomatically('swiss-post')).toBe(true);
   });
 
-  it('links every carrier over HTTPS, as the apps require', () => {
+  it('links every carrier over HTTPS, unless its site serves none', () => {
     for (const carrier of Object.values(CARRIERS)) {
-      const url = carrier.trackingUrl?.('AB 12/3');
-      if (url) expect(url, carrier.id).toMatch(/^https:\/\/[^/]+\//);
+      const scheme = Object.hasOwn(plainHttpFrontDoors, carrier.id) ? 'https?' : 'https';
+      for (const url of [carrier.trackingUrl?.('AB 12/3'), carrier.trackingSearchUrl]) {
+        if (url) expect(url, carrier.id).toMatch(new RegExp(`^${scheme}://[^/]+/`));
+      }
     }
   });
 

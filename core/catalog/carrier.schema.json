@@ -247,13 +247,13 @@
       ],
       "properties": {
         "url": {
-          "description": "Public tracking URL template containing {trackingNumber}.",
+          "description": "Public tracking URL template containing {trackingNumber}. HTTPS, or plain HTTP for a carrier listed in scripts/plain-http-front-doors.mjs.",
           "type": "string"
         },
         "searchUrl": {
-          "description": "Public page, with no number in it, where a visitor on a phone types a tracking number. Linked when the number is hidden. Left out when the carrier has no such page.",
+          "description": "Public page, with no number in it, where a visitor on a phone types a tracking number. Linked when the number is hidden. Left out when the carrier has no such page. HTTPS, or plain HTTP for a carrier listed in scripts/plain-http-front-doors.mjs.",
           "type": "string",
-          "pattern": "^https://[^\\s{}]+$"
+          "pattern": "^https?://[^\\s{}]+$"
         },
         "helpUrl": {
           "description": "The carrier's official page where someone receiving a parcel gets help or reaches its customer service. Linked when a parcel stops moving. Left out when the carrier has no such page.",

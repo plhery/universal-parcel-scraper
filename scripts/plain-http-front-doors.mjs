@@ -1,7 +1,8 @@
 /**
  * Automatic carriers whose site serves no HTTPS, and why. They have no canary URL: the weekly probe speaks HTTPS
  * only, and a stand-in page would say nothing about the carrier. The catalog accepts them without one, and the probe
- * lists them in its summary instead of probing them.
+ * lists them in its summary instead of probing them. Their portal links may use plain HTTP; every other carrier's
+ * must use HTTPS. Remove a carrier once its site answers over HTTPS.
  *
  * @type {Record<string, string>}
  */
