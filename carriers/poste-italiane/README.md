@@ -96,6 +96,8 @@ it is its receipt from that post and reads as transit.
   leaves the label with the sender, which holds the scans from before Italy.
 - Poste Delivery Business Internazionale Plus codes start with `8UW`, as `1UW` and `3UW` codes
   do for Poste's other parcels. Poste's tracker follows them.
+- Crono Express codes are `1P`, two digits, a letter and eight digits, the form of the `5P`
+  codes. Poste's tracker follows them and names the product Crono Express.
 - AliExpress parcels to Italy can carry a `5P` code before Poste has them. Aggregators then name
   SENGI Express, Poste's line from China, beside Cainiao. Its keyless tracker, a POST of
   `{"trackingNumberList": [number], "type": 1}` to `https://portal.sengiexpress.com/api-v2/tracking/web`,

@@ -67,6 +67,12 @@ describe('Poste Italiane tracking normalization', () => {
     expect(normalizePosteItalianeTrackingNumber('f990d00000001')).toBe('F990D00000001');
     // D, five digits, a letter and six digits.
     expect(normalizePosteItalianeTrackingNumber('d99000a999980')).toBe('D99000A999980');
+    // Crono Express: 1P, two digits, a letter and eight digits.
+    const crono = `1P99C${'0'.repeat(7)}1`;
+    expect(normalizePosteItalianeTrackingNumber(crono.toLowerCase())).toBe(crono);
+    for (const raw of [`1P9AC${'0'.repeat(7)}1`, `1P99C${'0'.repeat(6)}A1`, `1P99C${'0'.repeat(8)}1`]) {
+      expect(() => normalizePosteItalianeTrackingNumber(raw), raw).toThrow(InvalidInputError);
+    }
     // Registered mail: eleven digits and the check digit, printed after a dash or a space.
     expect(normalizePosteItalianeTrackingNumber('99000000001-0')).toBe('990000000010');
     expect(normalizePosteItalianeTrackingNumber('99000000001 0')).toBe('990000000010');

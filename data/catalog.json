@@ -3314,6 +3314,10 @@
         "confidence": "high"
       },
       {
+        "pattern": "^1P\\d{2}[A-Z]\\d{8}$",
+        "confidence": "high"
+      },
+      {
         "pattern": "^JJITA[A-Z0-9]{13}$",
         "confidence": "high"
       },

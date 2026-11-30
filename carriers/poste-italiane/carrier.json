@@ -113,6 +113,11 @@
       "confidence": "high"
     },
     {
+      "id": "poste-italiane-crono-express",
+      "pattern": "^1P\\d{2}[A-Z]\\d{8}$",
+      "confidence": "high"
+    },
+    {
       "id": "poste-italiane-plate",
       "pattern": "^JJITA[A-Z0-9]{13}$",
       "confidence": "high"
