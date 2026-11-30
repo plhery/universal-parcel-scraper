@@ -1,0 +1,27 @@
+{
+  "carrier": "zhenna",
+  "records": [
+    {
+      "number": "ZN006682030310",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/zhenna/",
+        "date": "2026-11-26",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "zhenna"
+        ]
+      },
+      "note": "ParcelPanel's Zhenna Supply Chain page offered it to try. The tracker Zhenna's site searches answers it as a parcel flown from China to the United States that GOFO delivered."
+    }
+  ]
+}

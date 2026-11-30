@@ -84567,6 +84567,43 @@
     ],
     "detectionRules": []
   },
+  "zhenna": {
+    "displayName": "Zhenna Supply Chain",
+    "color": "#1b6ec2",
+    "aliases": [
+      "Zhenna",
+      "ZNGYL",
+      "臻纳"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhenna",
+      "localClocks": true
+    },
+    "canaryUrl": "https://t.17track.net/",
+    "linkRules": [
+      {
+        "domains": [
+          "ywjfgj.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^ZN\\d{12}$",
+        "confidence": "low"
+      }
+    ]
+  },
   "zhong-yuan-express": {
     "displayName": "Zhong Yuan International Express",
     "color": "#ff6600",

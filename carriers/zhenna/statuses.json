@@ -1,0 +1,23 @@
+{
+  "carrier": "zhenna",
+  "entries": [
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The line's order row (`IR`, 快件电子信息已经收到), before its facility has the parcel."},
+    {"wording": "Shipment arrived at facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`AF` (快件到达作业中心): the line's facility in China takes the parcel in, its first scan of it."},
+    {"wording": "Package arrived at international transit warehouse, awaiting last-mile carrier label replacement.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`A021` (包裹到达国际转运仓,等待更换末端服务商标签)."},
+    {"wording": "Last-mile carrier label replacement completed, awaiting packing.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`A022` (末端服务商标签更换完成,等待装箱): the delivering network's label is on."},
+    {"wording": "Your package has been packed completed, awaiting departure.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`BC02` (您的包裹已经装箱完成,等待起运)."},
+    {"wording": "Departed international transit warehouse, en route to origin airport.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`BC03` (离开国际转运仓,前往始发地机场)."},
+    {"wording": "Arrived at origin airport, awaiting flight departure.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`BC04` (包裹到达始发地机场,等到航班起飞)."},
+    {"wording": "Departed origin country via international flight.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`BC07` (国际航班起飞,离开始发国)."},
+    {"wording": "Flight arrived at the destination country.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`BC09` (航班已抵达目的国)."},
+    {"wording": "Submitted to destination customs, awaiting clearance.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`BC11` (包裹递交目的国海关,等待清关): the import clearance under way in the United States."},
+    {"wording": "Shipping Label Created", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "GOFO's label, made while the line's transit warehouse in China held the parcel: no scan of the parcel, so it moves nothing."},
+    {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO: its first hub after import clearance, and the next ones."},
+    {"wording": "Loaded on Vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO: loaded at a hub for the next one, not the delivery round."},
+    {"wording": "Departed GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO."},
+    {"wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO."},
+    {"wording": "Arrived at GOFO Delivery Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO: its station before the delivery round."},
+    {"wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO: its delivery round."},
+    {"wording": "Delivered, Door/Yard.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from GOFO, without the support line it appends; the record's `track_status` reads `CC` (派送妥投)."}
+  ]
+}

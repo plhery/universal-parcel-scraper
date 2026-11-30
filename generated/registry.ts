@@ -1532,6 +1532,7 @@ import { adapter as zeleris } from '../carriers/zeleris/adapter.js';
 import { adapter as zesExpress } from '../carriers/zes-express/adapter.js';
 import { adapter as zgtux } from '../carriers/zgtux/adapter.js';
 import { adapter as zheldor } from '../carriers/zheldor/adapter.js';
+import { adapter as zhenna } from '../carriers/zhenna/adapter.js';
 import { adapter as zhongbang } from '../carriers/zhongbang/adapter.js';
 import { adapter as zhongyunTongda } from '../carriers/zhongyun-tongda/adapter.js';
 import { adapter as zhongzhouLogistics } from '../carriers/zhongzhou-logistics/adapter.js';
@@ -3081,6 +3082,7 @@ export const REGISTRY: RegistryDefinition = {
     "zes-express": zesExpress,
     "zgtux": zgtux,
     "zheldor": zheldor,
+    "zhenna": zhenna,
     "zhongbang": zhongbang,
     "zhongyun-tongda": zhongyunTongda,
     "zhongzhou-logistics": zhongzhouLogistics,
@@ -5535,6 +5537,7 @@ export const REGISTRY: RegistryDefinition = {
     "zes-express": "zes-express",
     "zgtux": "zgtux",
     "zheldor": "zheldor",
+    "zhenna": "zhenna",
     "zhong-yuan-express": "universal",
     "zhongbang": "zhongbang",
     "zhongyun-tongda": "zhongyun-tongda",

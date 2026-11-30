@@ -84572,6 +84572,43 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "zhenna": {
+    "displayName": "Zhenna Supply Chain",
+    "color": "#1b6ec2",
+    "aliases": [
+      "Zhenna",
+      "ZNGYL",
+      "臻纳"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhenna",
+      "localClocks": true
+    },
+    "canaryUrl": "https://t.17track.net/",
+    "linkRules": [
+      {
+        "domains": [
+          "ywjfgj.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^ZN\\d{12}$",
+        "confidence": "low"
+      }
+    ]
+  },
   "zhong-yuan-express": {
     "displayName": "Zhong Yuan International Express",
     "color": "#ff6600",
@@ -87692,6 +87729,7 @@ export const CARRIER_IDS = [
   "zes-express",
   "zgtux",
   "zheldor",
+  "zhenna",
   "zhong-yuan-express",
   "zhongbang",
   "zhongyun-tongda",
@@ -90155,6 +90193,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zes-express": ["zes-express-1"],
   "zgtux": [],
   "zheldor": [],
+  "zhenna": ["zhenna-1"],
   "zhong-yuan-express": [],
   "zhongbang": [],
   "zhongyun-tongda": [],
