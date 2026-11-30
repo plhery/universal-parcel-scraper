@@ -965,6 +965,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // A forwarder or its last-mile partner collecting a flight's parcels from the destination airport: "Picked up at
   // destination airport", as ParcelsApp relays Juxi Express's line after the flight landed.
   if (/^picked up (?:at|from) (?:the )?destination airport$/.test(text)) return 'in_transit';
+  // BUFFALO's local courier collecting a parcel from BUFFALO's depot in South Africa, as Yanwen relays it after the
+  // depot's receipt: "The parcel has been picked up from Buffalo. Site: <courier and depot>". The round follows.
+  if (/^(?:the |your )?(?:parcel|package|shipment) (?:has been |was )?picked up from buffalo\b/.test(text)) return 'in_transit';
   // The pallets broken down after that pickup, before clearance, as DHLink's map reads its own and ParcelsApp relays them
   // for a Juxi Express parcel on that US line: "Pallet deconsolidation in progress".
   if (/^(?:flight arrived, )?pallet (?:breakdown|deconsolidation) in progress\.?$/.test(text)) return 'in_transit';

@@ -33,6 +33,10 @@ from any provider.
 A depot taking the parcel back from the courier, "Returned to BUFFALO warehouse[…]" with the depot's code, is
 an exception: no round goes on.
 
+Yanwen relays the local courier collecting a parcel from BUFFALO's depot as "The parcel has been picked up from
+Buffalo", with the courier and depot after "Site:". It comes after the depot's receipt, so it is in transit, not
+the acceptance from the sender that a bare pickup is elsewhere.
+
 ## Links
 
 `buffaloex.com/tracks.html?order={number}` is the address the site's home page form submits to;

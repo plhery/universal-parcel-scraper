@@ -812,6 +812,8 @@ describe('classifyWording', () => {
       // A forwarder's warehouse steps, its collection from the destination airport and the pallets broken down after it.
       ['Weighed at Warehouse', 'in_transit'], ['Consolidation Completed', 'in_transit'],
       ['Picked up at destination airport', 'in_transit'],
+      // BUFFALO's local courier collecting a parcel from BUFFALO's depot, as Yanwen relays it.
+      ['The parcel has been picked up from Buffalo. Site: CIT JHB', 'in_transit'],
       ['Pallet deconsolidation in progress', 'in_transit'], ['Flight arrived, pallet breakdown in progress', 'in_transit'],
       // BUFFALO's depot taking back a parcel from its local courier, which gave up on the delivery.
       ['Returned to BUFFALO warehouse[JHBDC]', 'exception'],
