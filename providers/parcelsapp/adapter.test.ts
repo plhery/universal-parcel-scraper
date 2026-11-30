@@ -1544,6 +1544,22 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
+  it("reads WINIT's copies of USPS's scans at a US town, state and ZIP code on that place's clock", () => {
+    // Live shape: WINIT relays USPS's scans at USPS's wall clock, with seconds and the place written
+    // without a space. On WINIT's Chinese clock each came 13 hours before USPS's own row of it.
+    const result = parseParcelsAppResponse({ carriers: ['USPS', 'Winit'], destinationCode: 'US', states: [
+      { date: '2026-11-28T02:14:51Z', status: 'Departed Shipping Partner Facility', carrier: 1, location: 'EXAMPLE TOWN,NY 10001' },
+      { date: '2026-11-27T22:44:51Z', status: 'Picked up by Shipping Partner', carrier: 1, location: 'EXAMPLE TOWN,NY 10001' },
+      { date: '2026-11-25T09:30:00Z', status: 'Departed from warehouse', carrier: 1, location: 'Shenzhen' },
+    ] }, number, identity(), 'UTC');
+    expect(result.events?.map((scan) => [scan.description, scan.time, scan.time_zone])).toEqual([
+      ['Departed Shipping Partner Facility', '2026-11-28T07:14:51.000Z', 'America/New_York'],
+      ['Picked up by Shipping Partner', '2026-11-28T03:44:51.000Z', 'America/New_York'],
+      // Its own rows in China keep its clock.
+      ['Departed from warehouse', '2026-11-25T01:30:00.000Z', 'Asia/Shanghai'],
+    ]);
+  });
+
   it('reads Asendia scans filed under another name in their place\'s clock, not as UTC', () => {
     // Live shape (2026-09-30): an eBay shipment whose Asendia scans ParcelsApp
     // files under "EasyShip", on local clocks. Ship24's instants agree.

@@ -707,6 +707,15 @@ function usStateClock(location: string): string | null {
   const region = countryCode(lastPlace(location)) === 'US' ? regionClock(location) : null;
   return region?.certain ? region.zone : null;
 }
+/**
+ * WINIT relays the North American carrier's scans at that carrier's place and wall clock: its copies of USPS's
+ * scans at a town, its state and a ZIP code ("EXAMPLE TOWN,NY 10001") have USPS's digits, which USPS's own
+ * tracker dates on the place's clock. On WINIT's Chinese clock they came 13 hours before USPS's rows of them.
+ */
+function winitRelayClock(location: string): string | null {
+  const region = regionClock(location);
+  return region?.certain ? region.zone : null;
+}
 /** Whether DHLink's feed holds one label row: beside DHLink's own, SwiftX's copy goes (`dropDhlinkCopies`). */
 function soleDhlinkLabel(payload: Record<string, unknown>): boolean {
   return (Array.isArray(payload.states) ? payload.states : []).filter((raw: unknown) => {
@@ -1577,6 +1586,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
     if (usStateClock(scanLocation(name, state.location))) return undefined;
     if (SWIFTX_LABEL.test(status.trim()) && soleDhlinkLabel(payload)) return SWIFTX_LABEL_CLOCK;
   }
+  if (carrier === 'winit' && winitRelayClock(scanLocation(name, state.location))) return undefined;
   if (carrier === 'swiftx' && SWIFTX_LABEL.test(status.trim())) return SWIFTX_LABEL_CLOCK;
   if (carrier === 'swiftx' && swiftxSiteZone(payload, state, scanLocation(name, state.location))) return undefined;
   if (carrier === 'muser' && muserTownZone(scanLocation(name, state.location), destination)) return undefined;
@@ -1724,7 +1734,8 @@ function siteZone(payload: Record<string, unknown>, state: Record<string, unknow
   if (carrier === 'swiftx') return swiftxSiteZone(payload, state, location) ?? undefined;
   const muser = carrier === 'muser' ? muserTownZone(location, destination) : null;
   if (muser) return muser;
-  const relayed = carrier === 'dhlink' && swiftxRelayed(number, destination) ? usStateClock(location) : null;
+  const relayed = carrier === 'dhlink' && swiftxRelayed(number, destination) ? usStateClock(location)
+    : carrier === 'winit' ? winitRelayClock(location) : null;
   if (relayed) return relayed;
   if (carrier === 'spring-gds') {
     const country = countryCode(lastPlace(location));

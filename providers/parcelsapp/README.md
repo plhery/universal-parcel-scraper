@@ -290,6 +290,10 @@ alone is enough. The browser step exists for future protocol changes.
   own number DHLink relays SwiftX's scans at SwiftX's digits, recording them hours after their
   US reading and half a day after China's: a DHLink row under a US town and state takes that
   state's clock, and DHLink's only label row SwiftX's label clock. Its other rows keep China's.
+- WINIT relays USPS's scans at USPS's wall clock, with seconds, at a town, its state and a ZIP
+  code written without a space ("EXAMPLE TOWN,NY 10001"). A WINIT row placed that way in the US or
+  Canada takes its place's clock: on WINIT's Chinese clock each came 13 hours before USPS's own row
+  of it. Its other rows keep China's.
 - 4PX's page relays GOFO's US scans in Spanish ("Llegó al centro regional de gofo") at GOFO's
   digits to the second, with another scan's place or none. A 4PX state at the second and stage
   of a GOFO state is that copy and is not read as a scan: it came twice, on another clock than
