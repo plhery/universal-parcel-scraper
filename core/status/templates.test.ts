@@ -11,7 +11,7 @@ const templates: Record<string, { stage: string; text: Record<string, string> }>
 
 describe('scan templates', () => {
   it('gives every template its text in each language the app shows, and one template each text', () => {
-    expect(vocabulary.languages).toEqual(['en', 'de', 'fr', 'it', 'es', 'pt', 'pt-br', 'pl', 'ru', 'zh']);
+    expect(vocabulary.languages).toEqual(['en', 'de', 'fr', 'it', 'es', 'pt', 'pt-br', 'pl', 'ru', 'zh', 'uk']);
     for (const language of vocabulary.languages) {
       const texts = Object.values(templates).map((template) => template.text[language]);
       expect(texts.every((text) => typeof text === 'string' && text.length > 0 && text === text.trim()), language).toBe(true);
