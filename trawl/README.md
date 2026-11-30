@@ -2,7 +2,7 @@
 
 Some carriers and universal providers only answer a full browser session. This image extends
 [TRAWL](https://github.com/germondai/trawl) with identity-bound capture for DHL Express, FedEx, UPS, USPS, Royal Mail,
-Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Gintracom, Transglobal Express, Turkon Line, Hapag-Lloyd, Biman and Kuwait Post. The adapter checks the captured response against
+Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Gintracom, Easyship, Transglobal Express, Turkon Line, Hapag-Lloyd, Biman and Kuwait Post. The adapter checks the captured response against
 the requested parcel. A solved challenge alone is not tracking history.
 
 MailAmericas lets the official page complete its AWS check in a fresh context, then captures
@@ -68,6 +68,14 @@ captures that lookup alone and passes on the status, the stage and the dated row
 shop, the contents, the amount to collect, the return risk or the delivery-day choice. A token
 reCAPTCHA refuses gets 422, and the helper reloads the page once for a new token; when the check
 shows its pictures instead, the helper stops and says so.
+
+Easyship opens its trackmyshipment.co page for the shipment id once Cloudflare lets it load. The
+page gets a reCAPTCHA v3 token and sends it in a header with its lookup of the id on Easyship's API,
+which answers in brotli the generic capture does not read. Only that lookup and its preflight reach
+the API, at most twice: the helper keeps the decoded reply and passes on the courier, its number, the
+status, the dates and the scans, without the seller, insurance and duty offers, the destination town,
+postcodes or coordinates. An unknown id keeps its answer; a refused token gets a request to reload,
+and the helper reloads the page once for a new one.
 Turkon Line opens its tracking page once Cloudflare's check reloads it, types the number into
 the page's search box and presses Enter. The page then asks for the booking's milestones and for
 each container's moves, as a guest. The helper lets only those two lookups for the whole number

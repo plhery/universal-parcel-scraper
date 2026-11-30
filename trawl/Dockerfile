@@ -64,6 +64,7 @@ COPY onex-browser.mjs /app/packages/tiers/src/utils/onex-browser.mjs
 COPY neighbour-express-browser.mjs /app/packages/tiers/src/utils/neighbour-express-browser.mjs
 COPY magic-trans-browser.mjs /app/packages/tiers/src/utils/magic-trans-browser.mjs
 COPY gintracom-browser.mjs /app/packages/tiers/src/utils/gintracom-browser.mjs
+COPY easyship-browser.mjs /app/packages/tiers/src/utils/easyship-browser.mjs
 COPY transglobal-express-browser.mjs /app/packages/tiers/src/utils/transglobal-express-browser.mjs
 COPY turkon-line-browser.mjs /app/packages/tiers/src/utils/turkon-line-browser.mjs
 COPY hapag-lloyd-browser.mjs /app/packages/tiers/src/utils/hapag-lloyd-browser.mjs

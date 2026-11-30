@@ -82,6 +82,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
   if (carrierPage && neighbourBrowserNumber(url, capture)) return await runNeighbourBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && magicTransBrowserNumber(url, capture)) return await runMagicTransBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && gintracomBrowserNumber(url, capture)) return await runGintracomBrowser({ ...carrierRun, signal: budget.signal })
+  if (carrierPage && easyshipBrowserNumber(url, capture)) return await runEasyshipBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && transglobalBrowserNumber(url, capture)) return await runTransglobalBrowser({ ...carrierRun, signal: budget.signal,
     waitCloudflare: waitPaxelCloudflare })
   if (carrierPage && turkonBrowserNumber(url, capture)) return await runTurkonBrowser({ ...carrierRun, signal: budget.signal })
@@ -187,6 +188,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     + 'import { neighbourBrowserNumber, runNeighbourBrowser } from "../utils/neighbour-express-browser.mjs"\n'
     + 'import { magicTransBrowserNumber, runMagicTransBrowser } from "../utils/magic-trans-browser.mjs"\n'
     + 'import { gintracomBrowserNumber, runGintracomBrowser } from "../utils/gintracom-browser.mjs"\n'
+    + 'import { easyshipBrowserNumber, runEasyshipBrowser } from "../utils/easyship-browser.mjs"\n'
     + 'import { transglobalBrowserNumber, runTransglobalBrowser } from "../utils/transglobal-express-browser.mjs"\n'
     + 'import { turkonBrowserNumber, runTurkonBrowser } from "../utils/turkon-line-browser.mjs"\n'
     + 'import { hapagBrowserNumber, runHapagBrowser } from "../utils/hapag-lloyd-browser.mjs"\n'
