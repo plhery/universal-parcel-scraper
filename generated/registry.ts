@@ -3966,6 +3966,7 @@ export const REGISTRY: RegistryDefinition = {
     "islandwide-express": "islandwide-express",
     "isle-of-man-post": "universal",
     "israel-post": "israel-post",
+    "istore-isend": "universal",
     "itc-delivery": "universal",
     "itide": "universal",
     "j-and-t": "j-and-t",

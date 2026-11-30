@@ -1,0 +1,38 @@
+{
+  "id": "istore-isend",
+  "displayName": "iStore iSend",
+  "aliases": [
+    "iStoreiSend",
+    "Store & Send Logistics",
+    "Store & Send Logistics Sdn. Bhd."
+  ],
+  "region": {
+    "countries": [
+      "MY",
+      "SG",
+      "TH"
+    ]
+  },
+  "brand": {
+    "color": "#028db1"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuala_Lumpur",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://istoreisend.com/tracking-page/",
+    "searchUrl": "https://istoreisend.com/tracking-page/",
+    "canaryUrl": "https://istoreisend.com/tracking-page/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

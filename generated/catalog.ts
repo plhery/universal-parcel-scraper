@@ -41011,6 +41011,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "istore-isend": {
+    "displayName": "iStore iSend",
+    "color": "#028db1",
+    "aliases": [
+      "iStoreiSend",
+      "Store & Send Logistics",
+      "Store & Send Logistics Sdn. Bhd."
+    ],
+    "countries": [
+      "MY",
+      "SG",
+      "TH"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kuala_Lumpur",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://istoreisend.com/tracking-page/",
+    "trackingUrlTemplate": "https://istoreisend.com/tracking-page/",
+    "trackingSearchUrl": "https://istoreisend.com/tracking-page/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "itc-delivery": {
     "displayName": "ITC Delivery",
     "color": "#d4212a",
@@ -84330,6 +84355,7 @@ export const CARRIER_IDS = [
   "islandwide-express",
   "isle-of-man-post",
   "israel-post",
+  "istore-isend",
   "itc-delivery",
   "itide",
   "j-and-t-au",
@@ -86747,6 +86773,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "islandwide-express": ["islandwide-express-1"],
   "isle-of-man-post": [],
   "israel-post": ["israel-post-1","israel-post-s10"],
+  "istore-isend": [],
   "itc-delivery": [],
   "itide": [],
   "j-and-t-au": ["j-and-t-au-1"],
