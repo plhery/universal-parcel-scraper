@@ -165,6 +165,8 @@ describe('DayOne HTTP adapter', () => {
       (item: Item) => { item.server_hawbcode = `${DELIVERED}1`; },
       (item: Item, whole: Reply) => { whole.data.push({ ...item }); },
       (_item: Item, whole: Reply) => { whole.data = []; },
+    ]) expect(() => parseDayone(changed(change), DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    for (const change of [
       (_item: Item, whole: Reply) => { whole.success = 1.5; },
       (_item: Item, whole: Reply) => { delete (whole as Row).data; },
       (item: Item) => { (item as Row).details = null; },
@@ -259,7 +261,7 @@ describe('DayOne HTTP adapter', () => {
     await expect(lookup('<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>'))
       .rejects.toMatchObject({ kind: 'challenge' });
     await expect(lookup(text('erp'), { status: 404 })).rejects.toMatchObject({ kind: 'transport' });
-    await expect(lookup(changedErp((item) => { item.server_hawbcode = 'DOT1990000000000002'; }))).rejects.toMatchObject({ kind: 'schema' });
+    await expect(lookup(changedErp((item) => { item.server_hawbcode = 'DOT1990000000000002'; }))).rejects.toMatchObject({ kind: 'indeterminate' });
     for (const clock of ['2026-04-14T21:30:00', '2026-04-14T21:30:00+08:00', '2026-04-14T24:30:00Z', '2026-04-14T21:30Z']) {
       await expect(lookup(changedErp((item) => { item.details[0]!.track_occur_date = clock; })), clock).rejects.toMatchObject({ kind: 'schema' });
     }

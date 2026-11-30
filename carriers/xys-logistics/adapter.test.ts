@@ -95,8 +95,8 @@ describe('XYS Logistics tracking lookup', () => {
       reply.data[0]!.server_hawbcode = 'ZZ0000000000ZZ';
       reply.data[0]!.channel_hawbcode = SAMPLE;
     });
-    expect(() => parseXys(elsewhere, SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseXys(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseXys(elsewhere, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseXys(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseXys(changed((r) => { r.data[0]!.server_hawbcode = 'xys106664200cn'; }), SAMPLE)).toMatchObject({ current_stage: 'delivered' });
   });
 

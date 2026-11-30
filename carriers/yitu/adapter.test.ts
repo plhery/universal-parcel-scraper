@@ -66,8 +66,8 @@ describe('YITU tracking lookup', () => {
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {
     expect(() => parseYitu(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
-    expect(() => parseYitu(changed((r) => { r.data[0]!.server_hawbcode = UNKNOWN; }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseYitu(changed((r) => { r.data.push(r.data[0]!); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseYitu(changed((r) => { r.data[0]!.server_hawbcode = UNKNOWN; }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseYitu(changed((r) => { r.data.push(r.data[0]!); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseYitu({ success: 0, enmessage: 'Try again later' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseYitu(changed((r) => { r.data[0]!.details = []; }), NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
     expect(() => parseYitu(changed((r) => { r.data[0]!.details[0]!.track_occur_date = '2026-11-31 14:16:44'; }), NUMBER))

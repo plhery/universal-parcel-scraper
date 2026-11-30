@@ -90,8 +90,8 @@ describe('Chengchuang Supply Chain tracking lookup', () => {
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {
     expect(() => parseChengchain(fixture('not-found'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseChengchain(null, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parseChengchain(changed((r) => { r.data[0]!.server_hawbcode = 'ZZ0000000000ZZ'; }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseChengchain(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseChengchain(changed((r) => { r.data[0]!.server_hawbcode = 'ZZ0000000000ZZ'; }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseChengchain(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseChengchain({ success: 0, enmessage: 'Try again later' }, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseChengchain(changed((r) => { r.data[0]!.details = []; }), SAMPLE)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
     expect(() => parseChengchain(changed((r) => { r.data[0]!.details[0]!.track_occur_date = '2026-06-31 00:51:05'; }), SAMPLE))

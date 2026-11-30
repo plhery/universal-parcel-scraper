@@ -99,7 +99,7 @@ describe('Tianzheng International Freight tracking lookup', () => {
 
   it('reads a track without a partner number as not found and an empty record as a lost session', () => {
     expect(() => parseTianzheng(fixture('not-found.xml'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
-    expect(() => parseTianzheng(fixture('not-found.xml'), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseTianzheng(fixture('not-found.xml'), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseTianzheng(fixture('empty.xml'), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseTianzheng(record((body) => body.replace(/<trackitem [^>]*\/>\s*/g, '')), NUMBER)).toThrow(NoHistoryError);
     expect(() => parseTianzheng(record((body) => body.replace('sdate="2020-10-21 21:20:40" manual', 'sdate="2020-10-32 21:20:40" manual')), NUMBER))
@@ -111,7 +111,7 @@ describe('Tianzheng International Freight tracking lookup', () => {
       fetcher: vi.fn<typeof fetch>().mockResolvedValueOnce(first).mockResolvedValueOnce(second),
     }).fetch(NUMBER, { budgetMs: 5000 });
     await expect(run(page(undefined, null))).rejects.toMatchObject({ kind: 'schema', message: expect.stringContaining('no tracking session') });
-    await expect(run(page(fixture('list.html').replace(NUMBER, UNKNOWN)))).rejects.toMatchObject({ kind: 'schema' });
+    await expect(run(page(fixture('list.html').replace(NUMBER, UNKNOWN)))).rejects.toMatchObject({ kind: 'indeterminate' });
     await expect(run(page('<html><head><title>Just a moment...</title></head></html>'))).rejects.toMatchObject({ kind: 'challenge' });
     await expect(run(new Response('', { status: 302, headers: { location: '/login' } }))).rejects.toMatchObject({ kind: 'transport' });
     await expect(run(new Response('Forbidden', { status: 403 }))).rejects.toMatchObject({ kind: 'challenge' });

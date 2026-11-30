@@ -73,8 +73,8 @@ describe('Torbon tracking lookup', () => {
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {
     expect(() => parseTorbon(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseTorbon(null, DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parseTorbon(changed((r) => { r.data[0]!.server_hawbcode = UNKNOWN; }), DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseTorbon(changed((r) => { r.data.push(r.data[0]!); }), DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseTorbon(changed((r) => { r.data[0]!.server_hawbcode = UNKNOWN; }), DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseTorbon(changed((r) => { r.data.push(r.data[0]!); }), DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseTorbon({ success: 0, enmessage: 'Try again later' }, DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseTorbon(changed((r) => { r.data[0]!.details = []; }), DELIVERED)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
     expect(() => parseTorbon(changed((r) => { r.data[0]!.details[0]!.track_occur_date = '2025-04-31 10:33:48'; }), DELIVERED))

@@ -90,8 +90,8 @@ describe('Huayutong tracking lookup', () => {
       reply.data[0]!.server_hawbcode = 'ZZ0000000000ZZ';
       reply.data[0]!.shipper_hawbcode = SAMPLE;
     });
-    expect(() => parseHuayutong(elsewhere, SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseHuayutong(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseHuayutong(elsewhere, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseHuayutong(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseHuayutong(changed((r) => { r.data[0]!.server_hawbcode = 'jcy0806041625dh'; }), SAMPLE)).toMatchObject({ current_stage: 'delivered' });
   });
 

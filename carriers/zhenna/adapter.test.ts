@@ -104,8 +104,8 @@ describe('Zhenna Supply Chain tracking lookup', () => {
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {
     expect(() => parseZhenna(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
-    expect(() => parseZhenna(changed((item) => { item.server_hawbcode = UNKNOWN; }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseZhenna(changed((item, reply) => { reply.data.push(item); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseZhenna(changed((item) => { item.server_hawbcode = UNKNOWN; }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseZhenna(changed((item, reply) => { reply.data.push(item); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseZhenna({ success: 0, enmessage: 'Try again later' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseZhenna(changed((item) => { item.details = []; }), NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
     expect(() => parseZhenna(changed((item) => { item.details[0]!.track_occur_date = '2026-06-31 16:00:00'; }), NUMBER))

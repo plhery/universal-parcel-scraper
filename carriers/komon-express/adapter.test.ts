@@ -104,6 +104,8 @@ describe('Komon Express HTTP adapter', () => {
     for (const change of [
       (item: Item) => { item.server_hawbcode = UNKNOWN; },
       (item: Item, whole: Reply) => { whole.data.push({ ...item }); },
+    ]) expect(() => parseKomon(changed(change), PARCEL)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    for (const change of [
       (item: Item) => { (item as Row).details = null; },
       (item: Item) => { item.details[0]!.track_occur_date = '2026-02-30 08:00:00'; },
       (item: Item) => { item.details[0]!.track_code = 'KM-12'; },

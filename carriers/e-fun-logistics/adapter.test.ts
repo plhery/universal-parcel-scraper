@@ -73,7 +73,7 @@ describe('E-FUN Logistics tracking lookup', () => {
 
   it('reads a track without a partner number as not found and the error page without the session as a failure', () => {
     expect(() => parseEFun(fixture('not-found.xml'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
-    expect(() => parseEFun(fixture('not-found.xml'), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseEFun(fixture('not-found.xml'), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseEFun(fixture('no-session.json'), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     const bare = fixture('record.xml').replace(/<trackitem [^>]*\/>\s*/g, '');
     expect(() => parseEFun(bare, NUMBER)).toThrow(NoHistoryError);
@@ -86,7 +86,7 @@ describe('E-FUN Logistics tracking lookup', () => {
       fetcher: vi.fn<typeof fetch>().mockResolvedValueOnce(first).mockResolvedValueOnce(second),
     }).fetch(NUMBER, { budgetMs: 5000 });
     await expect(run(page(undefined, null))).rejects.toMatchObject({ kind: 'schema', message: expect.stringContaining('no tracking session') });
-    await expect(run(page(fixture('list.html').replace(NUMBER, UNKNOWN)))).rejects.toMatchObject({ kind: 'schema' });
+    await expect(run(page(fixture('list.html').replace(NUMBER, UNKNOWN)))).rejects.toMatchObject({ kind: 'indeterminate' });
     await expect(run(page('<html><head><title>Just a moment...</title></head></html>'))).rejects.toMatchObject({ kind: 'challenge' });
     await expect(run(new Response('', { status: 302, headers: { location: '/login' } }))).rejects.toMatchObject({ kind: 'transport' });
     await expect(run(new Response('Forbidden', { status: 403 }))).rejects.toMatchObject({ kind: 'challenge' });

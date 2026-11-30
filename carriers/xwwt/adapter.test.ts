@@ -81,10 +81,10 @@ describe('XWWT tracking lookup', () => {
   });
 
   it('reads only the entry whose waybill is the whole number asked', () => {
-    expect(() => parseXwwt(fixture('delivered'), ONWARD)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseXwwt(fixture('delivered'), ONWARD)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseXwwt(changed((r) => { r.data[0]!.server_hawbcode = 'XWWT9900000033'; }), NUMBER))
-      .toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseXwwt(changed((r) => { r.data.push(r.data[0]!); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseXwwt(changed((r) => { r.data.push(r.data[0]!); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseXwwt(changed((r) => { r.data[0]!.server_hawbcode = 'xwwt 9900 0000 17'; }), NUMBER)).toMatchObject({ current_stage: 'delivered' });
   });
 

@@ -88,16 +88,16 @@ describe('luluExpress tracking lookup', () => {
       reply.data[0]!.shipper_hawbcode = SAMPLE;
       reply.data[0]!.channel_hawbcode = SAMPLE;
     });
-    expect(() => parseLuluExpress(elsewhere, SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseLuluExpress(elsewhere, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseLuluExpress(changed((r) => { r.data[0]!.server_hawbcode = 'LULU10006741567'; }), SAMPLE))
-      .toThrow(expect.objectContaining({ kind: 'schema' }));
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseLuluExpress(changed((r) => { r.data[0]!.server_hawbcode = 'lulu1000674156'; }), SAMPLE)).toMatchObject({ current_stage: 'delivered' });
   });
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {
     expect(() => parseLuluExpress(fixture('not-found'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseLuluExpress(null, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parseLuluExpress(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseLuluExpress(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseLuluExpress({ success: 0, enmessage: 'Try again later' }, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseLuluExpress(changed((r) => { r.data[0]!.details = []; }), SAMPLE)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
     expect(() => parseLuluExpress(changed((r) => { r.data[0]!.details[0]!.track_occur_date = '2026-06-31 15:27:00'; }), SAMPLE))

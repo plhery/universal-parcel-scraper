@@ -53,10 +53,10 @@ describe('SheenSync tracking lookup', () => {
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {
     expect(() => parseSheensync(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
-    expect(() => parseSheensync(changed((r) => { r.data[0].server_hawbcode = UNKNOWN; }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseSheensync(changed((r) => { r.data[0].server_hawbcode = UNKNOWN; }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseSheensync(changed((r) => { r.data[0].server_hawbcode = 'HZ0'; r.data[0].shipper_hawbcode = NUMBER; }), NUMBER))
-      .toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseSheensync(changed((r) => { r.data.push(r.data[0]); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseSheensync(changed((r) => { r.data.push(r.data[0]); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseSheensync({ success: 0, enmessage: 'Try again later' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseSheensync(changed((r) => { r.data[0].details = []; }), NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
     expect(() => parseSheensync(changed((r) => { r.data[0].details[0].track_occur_date = '2026-06-31 08:57:14'; }), NUMBER))

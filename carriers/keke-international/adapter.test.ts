@@ -96,10 +96,10 @@ describe('Keke International tracking lookup', () => {
   it('reads only the entry whose waybill or delivering network’s number is the number asked', () => {
     // The lookup also finds a parcel by the merchant's reference, which is never read.
     const reference = changed((reply) => { reply.data[0]!.shipper_hawbcode = 'XM1234567890'; });
-    expect(() => parseKeke(reference, 'XM1234567890')).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseKeke(changed((r) => { r.data[0]!.channel_hawbcode = '816009764534'; }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseKeke(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseKeke(changed((r) => { r.data.push(r.data[0]!); }), WAYBILL)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseKeke(reference, 'XM1234567890')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseKeke(changed((r) => { r.data[0]!.channel_hawbcode = '816009764534'; }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseKeke(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseKeke(changed((r) => { r.data.push(r.data[0]!); }), WAYBILL)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseKeke(changed((r) => { r.data[0]!.server_hawbcode = 'kk 1165 2371'; }), SAMPLE)).toMatchObject({ canonical_tracking_number: WAYBILL });
   });
 

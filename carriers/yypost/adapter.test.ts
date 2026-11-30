@@ -187,11 +187,14 @@ describe('YYpost HTTP adapter', () => {
   });
 
   it('reads only the entry that names the whole number asked, and rejects a changed reply', () => {
+    // An answer about another parcel, several under the number or none says nothing sure about the one asked.
     for (const change of [
       (item: Item) => { item.server_hawbcode = UNKNOWN; },
       (item: Item) => { item.server_hawbcode = `${PARCEL}1`; },
       (item: Item, whole: Reply) => { whole.data.push({ ...item }); },
       (_item: Item, whole: Reply) => { whole.data = []; },
+    ]) expect(() => parseYypost(changed(change), PARCEL)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    for (const change of [
       (_item: Item, whole: Reply) => { whole.success = 1.5; },
       (_item: Item, whole: Reply) => { delete (whole as Row).data; },
       (item: Item) => { (item as Row).details = null; },

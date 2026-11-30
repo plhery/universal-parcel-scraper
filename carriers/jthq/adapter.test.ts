@@ -112,8 +112,8 @@ describe('JTHQ tracking lookup', () => {
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {
     expect(() => parseJthq(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseJthq(null, IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parseJthq(changed((r) => { r.data[0]!.server_hawbcode = UNKNOWN; }), IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseJthq(changed((r) => { r.data.push(r.data[0]!); }), IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseJthq(changed((r) => { r.data[0]!.server_hawbcode = UNKNOWN; }), IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseJthq(changed((r) => { r.data.push(r.data[0]!); }), IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseJthq({ success: 0, enmessage: 'Try again later' }, IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseJthq(changed((r) => { r.data[0]!.details = []; }), IN_TRANSIT)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
     expect(() => parseJthq(changed((r) => { r.data[0]!.details[0]!.track_occur_date = '2026-11-32 17:55:00'; }), IN_TRANSIT))

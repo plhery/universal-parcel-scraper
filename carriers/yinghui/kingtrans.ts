@@ -7,7 +7,7 @@
  */
 import { load } from 'cheerio';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
-import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
@@ -95,7 +95,8 @@ export function parseKingtransRecord(xml: string, raw: string, tenant: Kingtrans
   const numbersOf = (index: number) => ['billid', 'newbillid', 'transbillid']
     .map((name) => normalizeTrackingNumber(clean(tracks.eq(index).attr(name) ?? '', 64)));
   const index = tracks.toArray().findIndex((_, position) => numbersOf(position).includes(number));
-  if (index < 0) throw new SchemaError(provider, `${provider} answered for another number`);
+  // The tracker's answer about a number other than the one asked: it says nothing about this one.
+  if (index < 0) throw new IndeterminateError(provider, `${provider} answered for another number`);
   const track = tracks.eq(index);
   if (track.attr('transbillid') === undefined) throw new NotFoundError(provider, `${provider} has no waybill under this number`);
   const items = track.children('trackitem').filter((_, item) => $(item).attr('intro') !== undefined);
@@ -171,7 +172,7 @@ export async function readKingtrans(number: string, tenant: KingtransTenant, opt
   if (CHALLENGE.test(list.text.slice(0, 64_000))) throw new ChallengeError(provider, `${provider} answered with a browser check`);
   const form = load(list.text)('form#ks_trackform textarea[name=bills]');
   if (form.length !== 1) throw new SchemaError(provider, `${provider} returned a tracking page without its form`);
-  if (normalizeTrackingNumber(clean(form.text(), 200)) !== number) throw new SchemaError(provider, `${provider} kept another number`);
+  if (normalizeTrackingNumber(clean(form.text(), 200)) !== number) throw new IndeterminateError(provider, `${provider} kept another number`);
   const cookie = sessionCookie(list.response);
   if (!cookie) throw new SchemaError(provider, `${provider} opened no tracking session`);
 

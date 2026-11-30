@@ -111,8 +111,8 @@ describe('WE Logistics tracking lookup', () => {
       reply.data[0]!.server_hawbcode = CHANNEL;
       reply.data[0]!.channel_hawbcode = SAMPLE;
     });
-    expect(() => parseWeLogistics(elsewhere, SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseWeLogistics(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseWeLogistics(elsewhere, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseWeLogistics(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseWeLogistics(changed((r) => { r.data[0]!.server_hawbcode = SAMPLE.toLowerCase(); }), SAMPLE)).toMatchObject({ current_stage: 'delivered' });
   });
 

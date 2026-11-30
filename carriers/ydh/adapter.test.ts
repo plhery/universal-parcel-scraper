@@ -126,6 +126,8 @@ describe('YDH HTTP adapter', () => {
     for (const change of [
       (item: Item) => { item.server_hawbcode = UNKNOWN; },
       (item: Item, whole: Reply) => { whole.data.push({ ...item }); },
+    ]) expect(() => parseYdh(changed(change), DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    for (const change of [
       (item: Item) => { (item as Row).details = null; },
       (item: Item) => { item.details = [{ ...scan('2026-03-19 08:00:00', 'Out for Delivery', 'OD'), track_occur_date: '2026-02-30 08:00:00' }]; },
       (item: Item) => { item.details = [scan('2026-03-19 08:00:00', 'Out for Delivery', 'O-D')]; },

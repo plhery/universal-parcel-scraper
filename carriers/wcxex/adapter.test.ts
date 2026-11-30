@@ -156,9 +156,9 @@ describe('WCXEX tracking lookup', () => {
       reply.data[0]!.server_hawbcode = SPEEDX;
       reply.data[0]!.channel_hawbcode = SITE_SAMPLE;
     }, 'delivered-speedx');
-    expect(() => parseWcxex(elsewhere, SITE_SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseWcxex(fixture('delivered-speedx'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseWcxex(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseWcxex(elsewhere, SITE_SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseWcxex(fixture('delivered-speedx'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseWcxex(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseWcxex(changed((r) => { r.data[0]!.server_hawbcode = SAMPLE.toLowerCase(); }), SAMPLE)).toMatchObject({ current_stage: 'delivered' });
   });
 

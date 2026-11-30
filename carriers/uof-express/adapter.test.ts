@@ -57,13 +57,13 @@ describe('UOF International tracking', () => {
 
   it('rejects a response whose waybill only starts with the requested number', async () => {
     const { tracker } = trackWith(delivered.replaceAll(number, number + 'X'));
-    await expect(tracker.track({ number })).rejects.toMatchObject({ kind: 'schema' });
+    await expect(tracker.track({ number })).rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
   it.each([
     ['trackingCallback({"success":0,"enmessage":"No query to track information"})', 200, 'not_found'],
     ['trackingCallback({"success":0,"enmessage":"Parameter error"})', 200, 'schema'],
-    ['trackingCallback({"success":1,"data":[]})', 200, 'schema'],
+    ['trackingCallback({"success":1,"data":[]})', 200, 'indeterminate'],
     ['<title>Just a moment...</title>', 200, 'challenge'],
     ['Not Found', 404, 'transport'],
     ['Too Many Requests', 429, 'rate_limited'],

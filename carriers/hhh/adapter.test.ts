@@ -98,15 +98,15 @@ describe('Haihehui International tracking lookup', () => {
       reply.data[0]!.shipper_hawbcode = SAMPLE;
       reply.data[0]!.channel_hawbcode = SAMPLE;
     });
-    expect(() => parseHhh(elsewhere, SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseHhh(changed((r) => { r.data[0]!.server_hawbcode = LATER; }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseHhh(elsewhere, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseHhh(changed((r) => { r.data[0]!.server_hawbcode = LATER; }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseHhh(changed((r) => { r.data[0]!.server_hawbcode = 'hhh1001984021yq'; }), SAMPLE)).toMatchObject({ current_stage: 'delivered' });
   });
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {
     expect(() => parseHhh(fixture('not-found'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseHhh(null, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parseHhh(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseHhh(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseHhh({ success: 0, enmessage: 'Try again later' }, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseHhh(changed((r) => { r.data[0]!.details = []; }), SAMPLE)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
     expect(() => parseHhh(changed((r) => { r.data[0]!.details[0]!.track_occur_date = '2026-02-30 13:04:00'; }), SAMPLE))

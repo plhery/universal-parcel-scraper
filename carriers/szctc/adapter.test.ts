@@ -86,8 +86,8 @@ describe('CTC Supply Chain tracking lookup', () => {
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {
     expect(() => parseSzctc(fixture('not-found'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseSzctc(null, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parseSzctc(changed((r) => { r.data[0]!.server_hawbcode = 'CTC202600000000'; }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseSzctc(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseSzctc(changed((r) => { r.data[0]!.server_hawbcode = 'CTC202600000000'; }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseSzctc(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseSzctc({ success: 0, enmessage: 'Try again later' }, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseSzctc(changed((r) => { r.data[0]!.details = []; }), SAMPLE)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
     expect(() => parseSzctc(changed((r) => { r.data[0]!.details[0]!.track_occur_date = '2026-04-31 08:57:45'; }), SAMPLE))

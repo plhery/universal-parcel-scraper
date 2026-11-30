@@ -60,10 +60,10 @@ describe('DpdEx tracking lookup', () => {
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {
     expect(() => parseDpdex(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
-    expect(() => parseDpdex(changed((r) => { r.data[0]!.server_hawbcode = UNKNOWN; }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseDpdex(changed((r) => { r.data[0]!.server_hawbcode = UNKNOWN; }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseDpdex(changed((r) => { r.data[0]!.server_hawbcode = 'SN261117043446'; }), NUMBER))
-      .toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseDpdex(changed((r) => { r.data.push(r.data[0]!); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseDpdex(changed((r) => { r.data.push(r.data[0]!); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseDpdex({ success: 0, enmessage: 'Try again later' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseDpdex(changed((r) => { r.data[0]!.details = []; }), NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
     expect(() => parseDpdex(changed((r) => { r.data[0]!.details[0]!.track_occur_date = '2026-11-31 11:45:04'; }), NUMBER))

@@ -80,10 +80,10 @@ describe('Changjun International tracking lookup', () => {
   });
 
   it('reads only the entry whose waybill is the whole number asked', () => {
-    expect(() => parseChangjun(fixture('delivered'), ONWARD)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseChangjun(fixture('delivered'), ONWARD)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseChangjun(changed((r) => { r.data[0]!.server_hawbcode = 'YWCJ9900000033'; }), NUMBER))
-      .toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseChangjun(changed((r) => { r.data.push(r.data[0]!); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseChangjun(changed((r) => { r.data.push(r.data[0]!); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseChangjun(changed((r) => { r.data[0]!.server_hawbcode = 'ywcj 9900 0000 17'; }), NUMBER)).toMatchObject({ current_stage: 'delivered' });
   });
 

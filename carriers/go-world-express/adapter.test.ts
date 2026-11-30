@@ -80,10 +80,10 @@ describe('Go World Express tracking lookup', () => {
   });
 
   it('reads only the entry whose waybill is the whole number asked', () => {
-    expect(() => parseGoWorldExpress(fixture('delivered'), ONWARD)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseGoWorldExpress(fixture('delivered'), ONWARD)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseGoWorldExpress(changed((r) => { r.data[0]!.server_hawbcode = 'GWEX9900000033'; }), NUMBER))
-      .toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseGoWorldExpress(changed((r) => { r.data.push(r.data[0]!); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseGoWorldExpress(changed((r) => { r.data.push(r.data[0]!); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseGoWorldExpress(changed((r) => { r.data[0]!.server_hawbcode = 'gwex 9900 0000 17'; }), NUMBER)).toMatchObject({ current_stage: 'delivered' });
   });
 

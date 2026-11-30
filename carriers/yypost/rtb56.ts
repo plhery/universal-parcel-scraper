@@ -70,7 +70,9 @@ export function rtb56Entry(payload: unknown, number: string, provider: string): 
   if (payload.success !== 1 || !Array.isArray(payload.data)) throw new SchemaError(provider, `${provider} returned an invalid reply`);
   const bound = payload.data.filter((item: unknown) => isRecord(item) && typeof item.server_hawbcode === 'string'
     && normalizeTrackingNumber(item.server_hawbcode) === number) as Record<string, unknown>[];
-  if (bound.length !== 1) throw new SchemaError(provider, `${provider} did not answer for the parcel asked`);
+  // An answer without the parcel asked, about other parcels or several under the number, says nothing sure about it.
+  if (!bound.length) throw new IndeterminateError(provider, `${provider} did not answer for the parcel asked`);
+  if (bound.length > 1) throw new IndeterminateError(provider, `${provider} holds several parcels under the number`);
   const item = bound[0]!;
   const rows = item.details;
   if (!Array.isArray(rows)) throw new SchemaError(provider, `${provider} returned a parcel with invalid scans`);

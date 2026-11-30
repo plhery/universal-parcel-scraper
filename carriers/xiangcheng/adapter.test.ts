@@ -80,10 +80,10 @@ describe('Xiangcheng tracking lookup', () => {
   });
 
   it('reads only the entry whose waybill is the whole number asked', () => {
-    expect(() => parseXiangcheng(fixture('delivered'), ONWARD)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseXiangcheng(fixture('delivered'), ONWARD)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseXiangcheng(changed((r) => { r.data[0]!.server_hawbcode = 'XCEX9900000033'; }), NUMBER))
-      .toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseXiangcheng(changed((r) => { r.data.push(r.data[0]!); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseXiangcheng(changed((r) => { r.data.push(r.data[0]!); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseXiangcheng(changed((r) => { r.data[0]!.server_hawbcode = 'xcex 9900 0000 17'; }), NUMBER)).toMatchObject({ current_stage: 'delivered' });
   });
 

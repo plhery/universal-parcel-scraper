@@ -46,7 +46,7 @@ describe('ZES Express guest RTB56 adapter', () => {
       changed(d => { d.data[0].server_hawbcode = UNKNOWN; d.data[0].shipper_hawbcode = NUMBER; }),
       changed(d => { delete d.data[0].server_hawbcode; d.data[0].shipper_hawbcode = NUMBER; }),
       changed(d => { d.data.push(d.data[0]); }),
-    ]) expect(() => parseZesExpress(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    ]) expect(() => parseZesExpress(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseZesExpress(changed(d => { d.data[0].destination_country = 'US'; }), NUMBER))
       .toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
   });
