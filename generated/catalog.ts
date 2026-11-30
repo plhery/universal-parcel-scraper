@@ -29603,7 +29603,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Hong_Kong",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "extrans",
+      "localClocks": true
     },
     "canaryUrl": "https://extrans.itdida.com/",
     "trackingSearchUrl": "https://extrans.itdida.com/",
@@ -30767,7 +30768,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "feijiang",
+      "localClocks": true
     },
     "canaryUrl": "https://feijiang.itdida.com/",
     "trackingSearchUrl": "https://feijiang.itdida.com/",

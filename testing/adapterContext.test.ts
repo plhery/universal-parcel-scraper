@@ -144,6 +144,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'wangjing-3cq': ['888002000000001'],
   'zhongzhou-logistics': ['ZZ0000000001CN'],
   gofast: ['GOFAST99000025'],
+  feijiang: ['TEST0000000001'],
+  extrans: ['TEST0000000001'],
   huiyangda: ['TEST0000000001'],
   lianhang: ['TEST0000000001'],
   shengyu: ['TEST0000000001'],

@@ -442,6 +442,7 @@ import { adapter as expeditors } from '../carriers/expeditors/adapter.js';
 import { adapter as expressOne } from '../carriers/express-one/adapter.js';
 import { adapter as expressOneBg } from '../carriers/express-one-bg/adapter.js';
 import { adapter as express2global } from '../carriers/express2global/adapter.js';
+import { adapter as extrans } from '../carriers/extrans/adapter.js';
 import { adapter as fanCourier } from '../carriers/fan-courier/adapter.js';
 import { adapter as fanCourierInternational } from '../carriers/fan-courier-international/adapter.js';
 import { adapter as fandaguoji } from '../carriers/fandaguoji/adapter.js';
@@ -460,6 +461,7 @@ import { adapter as fedexFreight } from '../carriers/fedex-freight/adapter.js';
 import { adapter as fedexInternationalConnect } from '../carriers/fedex-international-connect/adapter.js';
 import { adapter as fedexPl } from '../carriers/fedex-pl/adapter.js';
 import { adapter as feibaoLogistics } from '../carriers/feibao-logistics/adapter.js';
+import { adapter as feijiang } from '../carriers/feijiang/adapter.js';
 import { adapter as feima } from '../carriers/feima/adapter.js';
 import { adapter as fermopoint } from '../carriers/fermopoint/adapter.js';
 import { adapter as fezDelivery } from '../carriers/fez-delivery/adapter.js';
@@ -1948,6 +1950,7 @@ export const REGISTRY: RegistryDefinition = {
     "express-one": expressOne,
     "express-one-bg": expressOneBg,
     "express2global": express2global,
+    "extrans": extrans,
     "fan-courier": fanCourier,
     "fan-courier-international": fanCourierInternational,
     "fandaguoji": fandaguoji,
@@ -1966,6 +1969,7 @@ export const REGISTRY: RegistryDefinition = {
     "fedex-international-connect": fedexInternationalConnect,
     "fedex-pl": fedexPl,
     "feibao-logistics": feibaoLogistics,
+    "feijiang": feijiang,
     "feima": feima,
     "fermopoint": fermopoint,
     "fez-delivery": fezDelivery,
@@ -3741,7 +3745,7 @@ export const REGISTRY: RegistryDefinition = {
     "express-ru": "universal",
     "express2global": "express2global",
     "expressgodo": "universal",
-    "extrans": "universal",
+    "extrans": "extrans",
     "ezship": "universal",
     "f2-logistics": "universal",
     "famafutar": "universal",
@@ -3775,7 +3779,7 @@ export const REGISTRY: RegistryDefinition = {
     "fedex-international-connect": "fedex-international-connect",
     "fedex-pl": "fedex-pl",
     "feibao-logistics": "feibao-logistics",
-    "feijiang": "universal",
+    "feijiang": "feijiang",
     "feima": "feima",
     "fennoroad": "universal",
     "fercam": "universal",
