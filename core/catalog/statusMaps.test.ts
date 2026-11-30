@@ -2200,7 +2200,7 @@ describe('declared status maps', () => {
   it.each([
     'airways-courier-in', 'akis-express', 'ambro-express', 'apg-ecommerce', 'bigfoot-express', 'biz-courier', 'cvc', 'diakinisis',
     'delivery-auto', 'faster-shipe', 'fastway-za', 'first-flight-me', 'gbs-broker', 'gls-ca', 'gollog', 'herona-express', 'hop-envios',
-    'interlogistica', 'intertown-transport', 'intras-jp', 'jas-worldwide', 'king-kong-express', 'lafasta', 'lex-th', 'm24-logistics',
+    'interlogistica', 'intertown-transport', 'intras-jp', 'jas-worldwide', 'jkj-express', 'king-kong-express', 'lafasta', 'lex-th', 'm24-logistics',
     'masspack', 'moran-transportation', 'primetime-express', 'pxc-pacific', 'rayspeed', 'relay-express', 'rhenus-it', 'sentral-cargo', 'shipgce', 'sway', 'tamex',
     'tig-freight', 'tiui', 'uof-express', 'usea-express', 'velocity-express-in', 'wangjing-3cq', 'xindus',
   ])('answers %s by the code and wording its statuses.json records', (carrier) => {

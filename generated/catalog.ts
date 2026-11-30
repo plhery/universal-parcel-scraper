@@ -43462,7 +43462,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Johannesburg",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jkj-express",
+      "localClocks": true
     },
     "canaryUrl": "https://jkjexpress.pperfect.com/",
     "trackingUrlTemplate": "https://jkjexpress.pperfect.com/?w={trackingNumber}",

@@ -724,6 +724,7 @@ import { adapter as jifeiLogistics } from '../carriers/jifei-logistics/adapter.j
 import { adapter as jingguangLogistics } from '../carriers/jingguang-logistics/adapter.js';
 import { adapter as jintaida } from '../carriers/jintaida/adapter.js';
 import { adapter as jitsu } from '../carriers/jitsu/adapter.js';
+import { adapter as jkjExpress } from '../carriers/jkj-express/adapter.js';
 import { adapter as jne } from '../carriers/jne/adapter.js';
 import { adapter as jomkirim } from '../carriers/jomkirim/adapter.js';
 import { adapter as joomLogistics } from '../carriers/joom-logistics/adapter.js';
@@ -2232,6 +2233,7 @@ export const REGISTRY: RegistryDefinition = {
     "jingguang-logistics": jingguangLogistics,
     "jintaida": jintaida,
     "jitsu": jitsu,
+    "jkj-express": jkjExpress,
     "jne": jne,
     "jomkirim": jomkirim,
     "joom-logistics": joomLogistics,
@@ -4179,7 +4181,7 @@ export const REGISTRY: RegistryDefinition = {
     "jintaida": "jintaida",
     "jitsu": "jitsu",
     "jiufang": "universal",
-    "jkj-express": "universal",
+    "jkj-express": "jkj-express",
     "jlog": "universal",
     "jne": "jne",
     "johnny-air-cargo": "universal",
