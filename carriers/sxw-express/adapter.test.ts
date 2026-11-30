@@ -305,6 +305,8 @@ it.each([
   'Item Flight departure', 'Initial landing', 'Connecting flights flight takeoff', 'Item Flight landing',
   'HKG-Notification of arrival from SZX', 'The goods have been picked up abroad', 'Released From Import Customs',
   'Shipment in transit to DHL', '【iMile Sample DC Center】Received.', '【iMile Sample DC Center】Shipment dispatched.', '【SMP Z】Arrived.',
+  'Delivered to Hub', 'Package is received by J&T', 'Package is departing from 【Drop Point Sample Town 001】',
+  'Package is arrived to 【Transit Center Sample_Gateway】',
 ])('reads the flight, arrival, import and handover scan %s as transit', (wording) => {
   const payload = JSON.parse(own('track.json'));
   const shipment = payload[0].data[0];
