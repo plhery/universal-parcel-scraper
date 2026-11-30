@@ -7,7 +7,7 @@ import { createTracker } from '../../facade/index.js';
 import { adapter, EPOST_GLOBAL_ENDPOINT, EpostGlobalTracker } from './adapter.js';
 import { normalizeEpostGlobalNumber, parseEpostGlobal } from './parser.js';
 import { osmStage } from '../osm-worldwide/status.js';
-import { epostGlobalScanStage, statusMap } from './status.js';
+import { epostGlobalScanStage, epostGlobalStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const SPRING = 'EPG990000000000001';
@@ -348,6 +348,8 @@ describe('ePost Global status vocabulary', () => {
     // Royal Mail's British partner's customs release.
     expect(statusMapAnswer({ carrier: 'epost-global', providerCode: 'CUSTOMS-CLEARED', description: 'Customs cleared' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // Its delivery, staged by the map rather than the shared wording rules.
+    expect(epostGlobalStage('Delivered', 'DELV')).toEqual({ stage: 'delivered', source: 'carrier_map' });
     // PostNL's 30 is not ePost Global's receipt.
     expect(statusMapAnswer({ carrier: 'epost-global', providerCode: '30', description: 'Synthetic unrecognized partner wording' }))
       .toEqual({ kind: 'unknown' });

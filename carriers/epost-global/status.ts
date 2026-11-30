@@ -57,6 +57,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['arrived in customs', 'customs'],
   ['shipment departed depot', 'in_transit'],
   ['ready for collection', 'ready_for_pickup'],
+  // Its delivery, under its bucket DELV.
+  ['delivered', 'delivered'],
   // Its customs releasing the parcel in the United Kingdom, after the hub's departure.
   ['customs cleared', 'in_transit'],
   // The delivering partner at the destination: duties the recipient owes, their payment, and a pickup point holding
