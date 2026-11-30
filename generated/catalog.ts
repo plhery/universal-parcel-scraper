@@ -25508,6 +25508,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "e-fun-logistics": {
+    "displayName": "E-FUN Logistics",
+    "color": "#0e88bb",
+    "aliases": [
+      "亿方物流",
+      "深圳市亿方国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://shyf.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://shyf.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://shyf.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "shyf.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "e-pick": {
     "displayName": "E-Pick",
     "color": "#0a1550",
@@ -25741,6 +25773,71 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "www.ecnetwork.co.uk"
         ],
         "path": "^/order-list/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "ecg-express": {
+    "displayName": "ECG Express",
+    "color": "#78b6e5",
+    "aliases": [
+      "ECG",
+      "易通全球",
+      "深圳市易通全球国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://ecg.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://ecg.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://ecg.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "ecg.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "ecgo": {
+    "displayName": "ECGO Logistics",
+    "color": "#3b52a2",
+    "aliases": [
+      "ECGO",
+      "ECGO Logistics Co., Ltd."
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://ecgo.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://ecgo.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://ecgo.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "ecgo.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
       }
     ],
     "detectionRules": []
@@ -26653,6 +26750,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/[Tt][Tt]/?$",
         "params": [
           "keyword"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "ema-logistics": {
+    "displayName": "EMA Logistics",
+    "color": "#0181d7",
+    "aliases": [
+      "EMA",
+      "易玛出海",
+      "易玛物流",
+      "广州易玛国际供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.ema56.com/",
+    "trackingUrlTemplate": "https://ema56.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://www.ema56.com/",
+    "helpUrl": "https://www.ema56.com/?contact/",
+    "linkRules": [
+      {
+        "domains": [
+          "ema56.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
         ]
       }
     ],
@@ -29186,6 +29318,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "localClocks": true
     },
     "linkRules": [],
+    "detectionRules": []
+  },
+  "fanglian": {
+    "displayName": "Fanglian International Logistics",
+    "color": "#ffb600",
+    "aliases": [
+      "FLGJ",
+      "方联国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://flqq.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://flqq.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://flqq.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "flqq.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "far-international": {
@@ -35009,6 +35173,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "gorto": {
+    "displayName": "GORTO Logistics",
+    "color": "#0072ad",
+    "aliases": [
+      "GORTO",
+      "国润通物流",
+      "深圳市国润通物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.china-grt.com/",
+    "trackingSearchUrl": "https://grtexp.nextsls.com/tracking/app#/tracking",
+    "helpUrl": "https://www.china-grt.com/contact.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "grand-slam-express": {
     "displayName": "Grand Slam Express",
     "color": "#f1592a",
@@ -37155,6 +37342,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://www.ht56.com/",
     "trackingSearchUrl": "https://www.ht56.com/orderSearch.html",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "hongxing-express": {
+    "displayName": "Hongxing Yuntong",
+    "color": "#ff6600",
+    "aliases": [
+      "HONGXING",
+      "鸿兴运通",
+      "深圳市鸿兴运通国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://hxyt.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://hxyt.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://hxyt.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "hxyt.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "honour-lane-shipping": {
@@ -41811,6 +42031,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ],
         "pathPattern": "^/wx/waybillquery/?$",
         "fragment": "^/(?:waybillquery/orderDetail)?\\?(?=(?:.*&)?companyid=1WB/T7X/vcOOPd/8KEO01A==(?:&|$))(?:.*&)?(?:unit|seek)=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
+  "jiahao": {
+    "displayName": "Jiahao International",
+    "color": "#127884",
+    "aliases": [
+      "JIAHAO",
+      "嘉昊国际",
+      "广州市嘉昊国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://jiahao.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://jiahao.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://jiahao.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "jiahao.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
       }
     ],
     "detectionRules": []
@@ -52748,6 +53001,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/csw/ECSWG0201R00003P\\.do$",
         "params": [
           "cwbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "octopus-logistics": {
+    "displayName": "Octopus Cross-Border Logistics",
+    "color": "#0b69d4",
+    "aliases": [
+      "Octopus",
+      "八爪鱼跨境电商物流",
+      "八爪鱼国际物流",
+      "八爪鱼跨境电商物流（深圳）有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://bzy.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://bzy.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://bzy.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "bzy.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
         ]
       }
     ],
@@ -82303,6 +82590,7 @@ export const CARRIER_IDS = [
   "dypaq",
   "e-cargo",
   "e-commerce-international",
+  "e-fun-logistics",
   "e-pick",
   "e24metro-ca",
   "eac-cn",
@@ -82310,6 +82598,8 @@ export const CARRIER_IDS = [
   "easy-mail",
   "easycourier",
   "ec-courier-network",
+  "ecg-express",
+  "ecgo",
   "ecms-express",
   "eco-express-ae",
   "ecohai",
@@ -82335,6 +82625,7 @@ export const CARRIER_IDS = [
   "elog-luxembourg",
   "elta",
   "em-distribusjon",
+  "ema-logistics",
   "emex",
   "emile",
   "emirates-courier-express",
@@ -82409,6 +82700,7 @@ export const CARRIER_IDS = [
   "fan-courier-international",
   "fan-courier-md",
   "fandaguoji",
+  "fanglian",
   "far-international",
   "fardar-express-lk",
   "fare-rata",
@@ -82576,6 +82868,7 @@ export const CARRIER_IDS = [
   "goodmaji",
   "gopost",
   "gordom-logistika",
+  "gorto",
   "grand-slam-express",
   "greenposta",
   "greenway-vn",
@@ -82648,6 +82941,7 @@ export const CARRIER_IDS = [
   "hongshu-express",
   "hongsuda",
   "hongtai-logistics",
+  "hongxing-express",
   "honour-lane-shipping",
   "hop-envios",
   "hop-nhat",
@@ -82786,6 +83080,7 @@ export const CARRIER_IDS = [
   "jhgj",
   "jiachen-express",
   "jiachi56",
+  "jiahao",
   "jiajisong",
   "jiayang",
   "jiaying-express",
@@ -83119,6 +83414,7 @@ export const CARRIER_IDS = [
   "ock-cn",
   "ocolchonespack",
   "ocs-ana",
+  "octopus-logistics",
   "odm-express",
   "okaken",
   "okay-parcel",
@@ -84668,6 +84964,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dypaq": [],
   "e-cargo": [],
   "e-commerce-international": ["e-commerce-international-1"],
+  "e-fun-logistics": [],
   "e-pick": [],
   "e24metro-ca": [],
   "eac-cn": [],
@@ -84675,6 +84972,8 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "easy-mail": [],
   "easycourier": [],
   "ec-courier-network": [],
+  "ecg-express": [],
+  "ecgo": [],
   "ecms-express": ["ecms-express-1"],
   "eco-express-ae": [],
   "ecohai": [],
@@ -84700,6 +84999,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "elog-luxembourg": [],
   "elta": ["elta-s10"],
   "em-distribusjon": [],
+  "ema-logistics": [],
   "emex": [],
   "emile": ["emile-1","emile-2"],
   "emirates-courier-express": [],
@@ -84774,6 +85074,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fan-courier-international": ["fan-courier-international-1"],
   "fan-courier-md": [],
   "fandaguoji": [],
+  "fanglian": [],
   "far-international": ["far-international-1"],
   "fardar-express-lk": [],
   "fare-rata": [],
@@ -84941,6 +85242,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "goodmaji": [],
   "gopost": [],
   "gordom-logistika": [],
+  "gorto": [],
   "grand-slam-express": [],
   "greenposta": [],
   "greenway-vn": [],
@@ -85013,6 +85315,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hongshu-express": [],
   "hongsuda": [],
   "hongtai-logistics": [],
+  "hongxing-express": [],
   "honour-lane-shipping": [],
   "hop-envios": [],
   "hop-nhat": [],
@@ -85151,6 +85454,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jhgj": ["jhgj-1"],
   "jiachen-express": [],
   "jiachi56": [],
+  "jiahao": [],
   "jiajisong": [],
   "jiayang": ["jiayang-1"],
   "jiaying-express": [],
@@ -85484,6 +85788,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ock-cn": [],
   "ocolchonespack": [],
   "ocs-ana": [],
+  "octopus-logistics": [],
   "odm-express": [],
   "okaken": [],
   "okay-parcel": [],

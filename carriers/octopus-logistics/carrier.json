@@ -1,0 +1,47 @@
+{
+  "id": "octopus-logistics",
+  "displayName": "Octopus Cross-Border Logistics",
+  "aliases": [
+    "Octopus",
+    "八爪鱼跨境电商物流",
+    "八爪鱼国际物流",
+    "八爪鱼跨境电商物流（深圳）有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0b69d4"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://bzy.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "searchUrl": "https://bzy.kingtrans.net/WebTrack",
+    "canaryUrl": "https://bzy.kingtrans.net/WebTrack",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "bzy.kingtrans.net"
+      ],
+      "pathPattern": "^/WebTrack$",
+      "params": [
+        "bills"
+      ]
+    }
+  ],
+  "detection": []
+}
