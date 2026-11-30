@@ -659,21 +659,25 @@ describe('Chronopost direct tracking', () => {
     expect(normalizeChronopostNumber('99999999999984E')).toBe('99999999999984E');
     expect(normalizeChronopostNumber('1234 5678 9012 34')).toBe('12345678901234');
     expect(normalizeChronopostNumber('xn 9999 9999 9980')).toBe('XN999999999980');
+    expect(normalizeChronopostNumber('xn 99999 99999 017')).toBe('XN9999999999017');
     expect(normalizeChronopostNumber('xr 99999 99999 980')).toBe('XR9999999999980');
     expect(normalizeChronopostNumber('xr 99999 99999 97a')).toBe('XR999999999997A');
-    for (const invalid of ['12345678901234A', '6A00000000000', '1234567890123', 'XN24681357902', 'XN2468135790246', 'XM246813579024',
+    for (const invalid of ['12345678901234A', '6A00000000000', '1234567890123', 'XN24681357902', 'XN99999999999999', 'XM246813579024',
       'XR999999999998', 'XR99999999999980', 'XR99999999999A', 'XR99999999999AB', 'XR9999999999A7A', 'XN99999999999A', number + '<tag>']) {
       expect(() => normalizeChronopostNumber(invalid)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'chronopost', confidence: 'high' });
     expect(detectCarrierMatch('XN999999999980')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
     expect(recognitionAskedCarriers('XN999999999980')[0]).toBe('chronopost');
+    // So does XN with its check character.
+    expect(detectCarrierMatch('XN9999999999017')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
+    expect(recognitionAskedCarriers('XN9999999999017')[0]).toBe('chronopost');
     expect(detectCarrierMatch('XR9999999999980')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
     expect(recognitionAskedCarriers('XR9999999999980')[0]).toBe('chronopost');
     // The XR check character can be a letter.
     expect(detectCarrierMatch('XR999999999997A')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
     expect(recognitionAskedCarriers('XR999999999997A')[0]).toBe('chronopost');
-    for (const other of ['XN24681357902', 'XN2468135790246', 'XM246813579024', 'XR99999999999A', 'XR99999999999AB', 'XR9999999999A7A', 'XN99999999999A']) {
+    for (const other of ['XN24681357902', 'XN99999999999999', 'XM246813579024', 'XR99999999999A', 'XR99999999999AB', 'XR9999999999A7A', 'XN99999999999A']) {
       expect(detectCarrierMatch(other).candidates ?? []).not.toContain('chronopost');
     }
     // GC and FR without an S10 check digit: Chronopost's own scans answered such a parcel.
