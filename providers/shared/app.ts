@@ -3,6 +3,7 @@ import { matchesLocationEnrichment, matchesRereadLocation } from '../../core/cat
 import { chinaPostEnglish, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
 import { ytoRelayedWording } from '../../carriers/yto/wording.js';
 import { withoutCarrierNote } from '../../carriers/aliexpress/status.js';
+import { withoutChineseMobiles } from '../../core/result/phone.js';
 import { chronopostOfficeLabel } from '../seventeentrack/chronopost.js';
 import { officeAhead, place, trailingPlace } from './result.js';
 
@@ -95,17 +96,32 @@ function matchesBareDelivery(incoming: SameInstantScan, stored: SameInstantScan)
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
 }
 
+const matchesCopy = (incoming: SameInstantScan, stored: SameInstantScan): boolean => matchesLocationEnrichment(incoming, stored)
+  || matchesRereadLocation(incoming, stored, place) || matchesChinaPostEnglish(incoming, stored)
+  || matchesTrailingPlace(incoming, stored) || matchesYtoContacts(incoming, stored) || matchesCarrierNote(incoming, stored)
+  || matchesBareDelivery(incoming, stored) || matchesChronopostOffice(incoming, stored) || matchesOfficeAhead(incoming, stored);
+
+/**
+ * A scan stored with a courier's mobile number, before the providers' copies left it out
+ * (`withoutChineseMobiles`): the stored scan without it, read again as any other copy is.
+ */
+function matchesWithoutMobiles(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  const description = withoutChineseMobiles(stored.description);
+  if (description === stored.description) return false;
+  const read = { ...stored, description };
+  return (normalized(description) === normalized(incoming.description) && normalized(incoming.location) === normalized(stored.location)
+    && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode))
+    || matchesCopy(incoming, read);
+}
+
 // A copy may add a place, or drop a label it was once stored with that names
 // no place (Posti's "abroad", a feed's system user) or the words before a
 // depot's town, show a China Post label in English, or take the place from
-// after its wording, or leave out a YTO courier's contact, a Cainiao carrier's
-// note or the office ahead of an Israel Post line. A delivery stored as a bare
-// "Delivered" takes the carrier's own words.
+// after its wording, or leave out a YTO courier's contact, a courier's mobile
+// number, a Cainiao carrier's note or the office ahead of an Israel Post line.
+// A delivery stored as a bare "Delivered" takes the carrier's own words.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'unknown', storedSources: ['unknown'], requireProviderCode: false,
   matchEachScan: true,
-  matches: (incoming, stored) => matchesLocationEnrichment(incoming, stored)
-    || matchesRereadLocation(incoming, stored, place) || matchesChinaPostEnglish(incoming, stored)
-    || matchesTrailingPlace(incoming, stored) || matchesYtoContacts(incoming, stored) || matchesCarrierNote(incoming, stored)
-    || matchesBareDelivery(incoming, stored) || matchesChronopostOffice(incoming, stored) || matchesOfficeAhead(incoming, stored),
+  matches: (incoming, stored) => matchesCopy(incoming, stored) || matchesWithoutMobiles(incoming, stored),
 };

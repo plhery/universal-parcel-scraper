@@ -6,6 +6,17 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 
 describe('shared provider result', () => {
+  it("drops a courier's mobile number from relayed scan words and the status text", () => {
+    const mobile = ['139', '0000', '0000'].join('');
+    const answer = result([
+      event('2026-01-02T10:00:00+08:00', `您的快件已到达【示例站】，电话：${mobile}`)!,
+      event('2026-01-02T09:00:00+08:00', `电话：${mobile}`)!,
+      event('2026-01-01T10:00:00+08:00', `【示例网点】的示例（${mobile}）已取件`)!,
+    ], 'ParcelsApp');
+    expect(answer.events?.map(({ description }) => description)).toEqual(['您的快件已到达【示例站】', '【示例网点】的示例已取件']);
+    expect(answer.last_status_text).toBe('您的快件已到达【示例站】');
+  });
+
   it('keeps customs refusing a parcel an exception, not customs at work', () => {
     for (const wording of ['Customs clearance: Refusal to release', 'Return: Refusal by customs', 'Failed to clear at import customs',
       'Customs clearance: Return allowed']) expect(classifyEvent(wording), wording).toEqual({ stage: 'exception', stage_source: 'wording:provider' });

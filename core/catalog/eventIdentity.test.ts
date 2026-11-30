@@ -332,6 +332,20 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.(incoming, { ...stored, description: '您的快件在【示例市】已揽收' })).toBe(false);
   });
 
+  it("lets a universal copy without a courier's mobile number take over the row stored with it", () => {
+    const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
+    const mobile = ['139', '0000', '0000'].join('');
+    const stored = { stage: 'accepted', description: `【示例网点】的示例（${mobile}）已取件`, location: '示例市', providerCode: 'InTransit_PickedUp' };
+    const incoming = { ...stored, description: '【示例网点】的示例已取件' };
+    expect(policy?.matches?.(incoming, stored)).toBe(true);
+    // A copy that also adds the place it once lacked.
+    expect(policy?.matches?.(incoming, { ...stored, location: '' })).toBe(true);
+    for (const different of [
+      { ...stored, description: `【其他网点】的示例（${mobile}）已取件` },
+      { ...stored, location: '其他市' },
+    ]) expect(policy?.matches?.(incoming, different)).toBe(false);
+  });
+
   it("lets a universal copy of a Chronopost scan at its office take over the row stored with 17TRACK's office and label", () => {
     const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
     const incoming = { stage: 'in_transit', description: 'Shipment in transit', location: 'EXAMPLE CEDEX', providerCode: 'InTransit_Other' };

@@ -336,7 +336,9 @@ they name a code, a door number or a signature, for a host that shows the histor
 than the parcel's owner: it shows such a scan only to the owner.
 Result normalization drops an e-mail address from scan words, places and `last_status_text`,
 with the "to" or brackets around it: it says nothing about the parcel, and a scan's words go
-wherever the history is shown.
+wherever the history is shown. A universal provider's result drops a mainland Chinese mobile
+number from scan words too, with the label or brackets that introduce it: Chinese couriers'
+own results leave out the courier's phone, and a relayed copy shows no more than they do.
 
 A result's `pickup_point` is the point the parcel waits at for collection: its name, then its
 address on the following lines. On a delivered parcel it is the point the recipient collected

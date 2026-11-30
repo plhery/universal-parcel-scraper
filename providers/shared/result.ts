@@ -17,6 +17,7 @@ import { deliveryForecastRemainder, nonterminalEnglishReturn } from '../../core/
 import { STAGES as CATALOG_STAGES, type Stage } from '../../generated/catalog.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { withoutChineseMobiles } from '../../core/result/phone.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError } from '../../core/errors/index.js';
 import { PROGRESS } from '../../core/result/partial.js';
 import { comparablePlace } from '../../core/result/repeats.js';
@@ -1259,13 +1260,25 @@ function mergedCopy(earlier: CarrierEvent, later: CarrierEvent): CarrierEvent {
   return scan;
 }
 
+/**
+ * A relayed scan without the mainland Chinese mobile numbers its words give (`withoutChineseMobiles`), as the
+ * couriers' own results leave them out; none when its words were only that.
+ */
+function withoutMobiles(value: CarrierEvent): CarrierEvent | null {
+  const description = value.description ? withoutChineseMobiles(value.description) : value.description;
+  if (description === value.description) return value;
+  return description ? { ...value, description } : null;
+}
+
 export function result(events: CarrierEvent[], source: UniversalSource, preserveOrder = false): CarrierResult {
   // Wall times sort alongside UTC instants only approximately; providers that
   // omit offsets everywhere pass preserveOrder instead.
   const scans: CarrierEvent[] = [];
   const copies = new Map<string, number[]>();
   const now = Date.now();
-  for (const entry of events) {
+  for (const relayed of events) {
+    const entry = withoutMobiles(relayed);
+    if (!entry) continue;
     const event = withoutWordingAsPlace(withoutOfficeAhead(aheadStep(entry, now)));
     if (lookupNotice(event, now)) continue;
     const key = `${moment(event)}|${copyWording(event)}`;
