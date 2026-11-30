@@ -30368,6 +30368,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "feijiang": {
+    "displayName": "Feijiang International",
+    "color": "#3f3877",
+    "aliases": [
+      "Jfly",
+      "JFLY",
+      "飞江国际",
+      "飞江国际物流",
+      "广东飞江国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://feijiang.itdida.com/",
+    "trackingSearchUrl": "https://feijiang.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "feima": {
     "displayName": "Feima",
     "color": "#fe5624",
@@ -46390,6 +46414,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.lhtex.com.cn/",
     "helpUrl": "https://www.lhtex.com.cn/abouts_36/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "lianhang": {
+    "displayName": "Lianhang Supply Chain",
+    "color": "#dd102f",
+    "aliases": [
+      "Shenzhen Lianhang Supply Chain",
+      "联行供应链",
+      "深圳联行供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://api.szlxgyl.com/index/tracknumber/track",
+    "trackingUrlTemplate": "https://api.szlxgyl.com/index/tracknumber/track?nos={trackingNumber}",
+    "trackingSearchUrl": "https://api.szlxgyl.com/index/tracknumber/track",
+    "linkRules": [
+      {
+        "domains": [
+          "api.szlxgyl.com"
+        ],
+        "pathPattern": "^/index/tracknumber/track/?$",
+        "params": [
+          "nos"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "libang-logistics": {
@@ -65183,6 +65240,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "shengyu": {
+    "displayName": "Shengyu International Logistics",
+    "color": "#dd102f",
+    "aliases": [
+      "Shengyu",
+      "SYGJ",
+      "升誉国际",
+      "升誉国际物流",
+      "深圳市升誉国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://api.shengyugj.com/index/tracknumber/track",
+    "trackingUrlTemplate": "https://api.shengyugj.com/index/tracknumber/track?nos={trackingNumber}",
+    "trackingSearchUrl": "https://api.shengyugj.com/index/tracknumber/track",
+    "linkRules": [
+      {
+        "domains": [
+          "api.shengyugj.com"
+        ],
+        "pathPattern": "^/index/tracknumber/track/?$",
+        "params": [
+          "nos"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "shilianxin": {
     "displayName": "Shilianxin",
     "color": "#014e91",
@@ -78945,6 +79037,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "wse-logistics": {
+    "displayName": "WSE Logistics",
+    "color": "#0f9f57",
+    "aliases": [
+      "WSE",
+      "威速易",
+      "威速易供应链",
+      "广东威速易供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.gdwse.com/",
+    "trackingUrlTemplate": "https://www.gdwse.com/track.aspx?documentCode={trackingNumber}",
+    "trackingSearchUrl": "https://www.gdwse.com/track.html",
+    "linkRules": [
+      {
+        "domains": [
+          "www.gdwse.com"
+        ],
+        "pathPattern": "^/track\\.aspx$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "wyngs": {
     "displayName": "Wyngs",
     "color": "#1d6cb3",
@@ -83348,6 +83474,7 @@ export const CARRIER_IDS = [
   "fedex-international-connect",
   "fedex-pl",
   "feibao-logistics",
+  "feijiang",
   "feima",
   "fennoroad",
   "fercam",
@@ -83832,6 +83959,7 @@ export const CARRIER_IDS = [
   "lexship",
   "lezhong",
   "lhtex",
+  "lianhang",
   "libang-logistics",
   "libanpost",
   "liberty-express",
@@ -84395,6 +84523,7 @@ export const CARRIER_IDS = [
   "shengao",
   "shenghang",
   "shengtongscm",
+  "shengyu",
   "shilianxin",
   "shipa",
   "shipagent-in",
@@ -84807,6 +84936,7 @@ export const CARRIER_IDS = [
   "world-package",
   "wp-ground",
   "wpx",
+  "wse-logistics",
   "wyngs",
   "x-express-ba",
   "x-express-rs",
@@ -85742,6 +85872,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fedex-international-connect": ["fedex-international-connect-1"],
   "fedex-pl": ["fedex-pl-2","fedex-pl-1"],
   "feibao-logistics": [],
+  "feijiang": [],
   "feima": ["feima-1","feima-2"],
   "fennoroad": [],
   "fercam": ["fercam-1"],
@@ -86226,6 +86357,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lexship": [],
   "lezhong": [],
   "lhtex": [],
+  "lianhang": [],
   "libang-logistics": [],
   "libanpost": [],
   "liberty-express": [],
@@ -86789,6 +86921,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shengao": ["shengao-1"],
   "shenghang": [],
   "shengtongscm": [],
+  "shengyu": [],
   "shilianxin": [],
   "shipa": ["shipa-1"],
   "shipagent-in": [],
@@ -87201,6 +87334,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "world-package": [],
   "wp-ground": [],
   "wpx": [],
+  "wse-logistics": [],
   "wyngs": [],
   "x-express-ba": [],
   "x-express-rs": [],

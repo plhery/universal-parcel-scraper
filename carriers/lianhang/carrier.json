@@ -1,0 +1,46 @@
+{
+  "id": "lianhang",
+  "displayName": "Lianhang Supply Chain",
+  "aliases": [
+    "Shenzhen Lianhang Supply Chain",
+    "联行供应链",
+    "深圳联行供应链"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#dd102f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://api.szlxgyl.com/index/tracknumber/track?nos={trackingNumber}",
+    "searchUrl": "https://api.szlxgyl.com/index/tracknumber/track",
+    "canaryUrl": "https://api.szlxgyl.com/index/tracknumber/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "api.szlxgyl.com"
+      ],
+      "pathPattern": "^/index/tracknumber/track/?$",
+      "params": [
+        "nos"
+      ]
+    }
+  ],
+  "detection": []
+}

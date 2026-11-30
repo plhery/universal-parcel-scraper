@@ -1,0 +1,47 @@
+{
+  "id": "wse-logistics",
+  "displayName": "WSE Logistics",
+  "aliases": [
+    "WSE",
+    "威速易",
+    "威速易供应链",
+    "广东威速易供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0f9f57"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.gdwse.com/track.aspx?documentCode={trackingNumber}",
+    "searchUrl": "https://www.gdwse.com/track.html",
+    "canaryUrl": "https://www.gdwse.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "www.gdwse.com"
+      ],
+      "pathPattern": "^/track\\.aspx$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
+  "detection": []
+}
