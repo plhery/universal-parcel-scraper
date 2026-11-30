@@ -13,7 +13,10 @@ no rule.
 
 ## Why there is no adapter
 
-Its tracker reads an open JSON lookup, but no public reference has shown a found reply.
+Its tracker reads an open JSON lookup,
+`api/extbooking/v1/trackandtrace/shipments/bookinginfo?awbNumber=` on `my.jetpak.com`, with no
+sign-in. An unknown reference gets HTTP 200 with an empty body. No public reference has shown a
+found reply, and its event names are free text, so there is nothing to check a parser against.
 
 ## Links
 
