@@ -275,6 +275,17 @@ describe('China Post trace projection', () => {
       .toMatchObject({ description: 'Held by import customs abroad for inspection', stage: 'customs' });
   });
 
+  it('keeps the wall clock of the destination post\'s failed attempt', () => {
+    const attempted = parseChinaPostTraces(edit('delivered', (mail) => {
+      mail.receiverCountryName = '哥伦比亚';
+      Object.assign(scan(mail, 0), { operationCode: '462', operation: '【哥伦比亚】安排投递', stateDesc: '派送中', orgCode: 'CO', orgName: '哥伦比亚', time: '2026-08-26 08:04:00' });
+      Object.assign(scan(mail, 1), { operationCode: '542', operation: '【哥伦比亚】投递失败', stateDesc: '运送中', orgCode: 'CO', orgName: '哥伦比亚', time: '2026-08-26 16:19:00' });
+    }), NUMBER);
+    const attempt = attempted.events?.find((event) => event.provider_code === '542');
+    expect(attempt).toMatchObject({ local_time: '2026-08-26T16:19:00', location: 'Colombia', stage: 'failed_attempt' });
+    expect(attempt?.time).toBeUndefined();
+  });
+
   it('keeps a delivery that destination offices scanned again afterwards', () => {
     // Oldest first, as the service sends them: out for delivery, delivered,
     // then the destination office of exchange's arrival scan, uploaded later.
