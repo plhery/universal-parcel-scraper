@@ -119,7 +119,7 @@ describe('SEUR simplified anonymous tracking', () => {
     body.situaciones = [...body.situaciones, scan('GO003', '2026-01-21T10:35:00Z')] as typeof body.situaciones;
     expect(parseSeur(body, NUMBER).events?.at(-1)).toMatchObject({ provider_code: 'GO003', stage: 'registered' });
     for (const [code, stage] of [['GO003', 'registered'], ['GO002', 'registered'], ['GO001', 'registered'], ['GC002', 'registered'],
-      ['GI650', 'registered'], ['GL001', 'accepted'], ['GO008', 'accepted']] as const) {
+      ['GI650', 'registered'], ['GI642', 'registered'], ['GL001', 'accepted'], ['GO008', 'accepted']] as const) {
       const description = statuses.entries.find(entry => entry.code === code)!.wording.toLowerCase();
       expect(statusMapAnswer({ carrier: 'seur', providerCode: code, description }), code).toEqual({ kind: 'mapped', stage });
     }

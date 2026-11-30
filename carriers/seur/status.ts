@@ -67,6 +67,7 @@ const observed: Record<string, { group: string; wording: string; mapped: Classif
   GO001: { group: 'SOLICITUD REGISTRADA', wording: 'LA RECOGIDA HA SIDO MODIFICADA.', mapped: registered },
   GC002: { group: 'RECOGIDA CONFIRMADA', wording: 'LA RECOGIDA HA SIDO CONFIRMADA POR EL REPATIDOR.', mapped: registered },
   GI650: { group: 'EN INCIDENCIA', wording: 'RECOGIDA NO REALIZADA: CLIENTE CERRADO O AUSENTE. SE PUEDE REPROGRAMAR UNA NUEVA FECHA DE RECOGIDA.', mapped: registered },
+  GI642: { group: 'EN INCIDENCIA', wording: 'NO TIENEN MERCANCÍA.', mapped: registered },
   GL001: { group: 'RECOGIDA REALIZADA', wording: 'LA RECOGIDA HA SIDO REALIZADA.', mapped: accepted },
   GO008: { group: 'ENVÍO DEPOSITADO', wording: 'EL ENVÍO HA SIDO DEPOSITADO EN UN PUNTO SEUR PICKUP.', mapped: accepted },
 };

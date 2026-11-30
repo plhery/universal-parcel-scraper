@@ -63,6 +63,15 @@
       "note": "Group EN INCIDENCIA: the courier found the sender closed or absent, after GC002. The parcel is still with the sender, so it is no delivery attempt."
     },
     {
+      "code": "GI642",
+      "wording": "NO TIENEN MERCANCÍA.",
+      "language": "es",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-30",
+      "note": "Group EN INCIDENCIA: the courier came for the collection and the sender had no goods for it. The parcel is still with the sender, so it is no delivery attempt."
+    },
+    {
       "code": "SX605",
       "wording": "LA RECOGIDA HA SIDO REALIZADA.",
       "language": "es",
