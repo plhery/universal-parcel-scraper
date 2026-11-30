@@ -120205,6 +120205,14 @@
     ]
   },
   {
+    "input": "SYAEX99999901",
+    "carrier": "sunyou",
+    "confidence": "high",
+    "candidates": [
+      "sunyou"
+    ]
+  },
+  {
     "input": "SYCA007156427",
     "carrier": "sunyou",
     "confidence": "high",

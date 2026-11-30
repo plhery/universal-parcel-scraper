@@ -37,8 +37,8 @@ for the last mile. This folder covers the journey up to that handoff.
 - The departure's wording ends with that reference ("Carrier Tracking Number: …"). It is left
   out of the scan, since the hand-off carries it, and out of a universal provider's copy too.
 - `delivered_at` is the time of the newest scan when that scan is a delivery.
-- Numbers are `SY` and eleven digits, or `SY`, two letters and nine digits (`SYUS`, `SYGB`, `SYRM`,
-  `SYAE` and others). `SYMY` numbers seen in archives answer not found.
+- Numbers are `SY` and eleven digits, `SY`, two letters and nine digits (`SYUS`, `SYGB`, `SYRM`,
+  `SYAE` and others), or `SY`, three letters and eight digits. `SYMY` numbers seen in archives answer not found.
 
 ## Limitations
 
