@@ -1,0 +1,35 @@
+{
+  "id": "hosto",
+  "displayName": "HOSTO Logistics",
+  "aliases": [
+    "HOSTO",
+    "豪速通",
+    "深圳市豪速通物流科技有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ff5522"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://hasuto.nextsls.com/tracking/app#/tracking",
+    "canaryUrl": "https://hasuto.nextsls.com/tracking/app",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

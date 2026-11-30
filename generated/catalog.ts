@@ -37514,6 +37514,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "hosto": {
+    "displayName": "HOSTO Logistics",
+    "color": "#ff5522",
+    "aliases": [
+      "HOSTO",
+      "豪速通",
+      "深圳市豪速通物流科技有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://hasuto.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://hasuto.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "hotwms": {
     "displayName": "HOTWMS",
     "color": "#00BFD8",
@@ -45309,6 +45331,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingUrlTemplate": "https://lmtco.com/tracking-serices.html",
     "trackingSearchUrl": "https://lmtco.com/tracking-serices.html",
     "helpUrl": "https://lmtco.com/contact.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "lanjing": {
+    "displayName": "LANJING Logistics",
+    "color": "#0292c0",
+    "aliases": [
+      "LANJING",
+      "Blue Whale Cross-Border Logistics",
+      "蓝鲸跨境物流",
+      "深圳市蓝鲸跨境物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://lanjex.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://lanjex.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -58784,6 +58829,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "ppex": {
+    "displayName": "PPEX",
+    "color": "#f39801",
+    "aliases": [
+      "品牌运通",
+      "深圳市品牌运通国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.pyt56.com/",
+    "trackingSearchUrl": "https://szppyt.nextsls.com/tracking/app#/tracking",
+    "helpUrl": "https://www.pyt56.com/contact.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ppl": {
     "displayName": "PPL",
     "color": "#004b93",
@@ -62878,6 +62945,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "saiyascm": {
+    "displayName": "Saiya Supply Chain",
+    "color": "#409eff",
+    "aliases": [
+      "Saiyascm",
+      "塞亚供应链",
+      "上海塞亚供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.syascm.com/",
+    "trackingSearchUrl": "https://saiyax.nextsls.com/tracking/app#/tracking",
+    "helpUrl": "https://www.syascm.com/p-contact.html",
+    "linkRules": [],
     "detectionRules": []
   },
   "salam-pacific-indonesia-lines": {
@@ -77237,6 +77327,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "wanmeng": {
+    "displayName": "Wanmeng Supply Chain",
+    "color": "#0071bd",
+    "aliases": [
+      "WM Supply Chain",
+      "万盟供应链",
+      "深圳市万盟供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.wmengscm.com/",
+    "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=6682886a73f0425df76f636d",
+    "helpUrl": "https://www.wmengscm.com/contact",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ward-trucking": {
     "displayName": "Ward Transport & Logistics",
     "color": "#185640",
@@ -79591,6 +79704,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "xxz365": {
+    "displayName": "XXZ365",
+    "color": "#283593",
+    "aliases": [
+      "先行者国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://xxz365.com/",
+    "trackingSearchUrl": "https://szpene.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "xydwl": {
@@ -82947,6 +83080,7 @@ export const CARRIER_IDS = [
   "hop-nhat",
   "hopexpress",
   "horoz",
+  "hosto",
   "hotwms",
   "hound-express",
   "houng-ah-loun",
@@ -83179,6 +83313,7 @@ export const CARRIER_IDS = [
   "labaih",
   "lafasta",
   "lalji-mulji-transport",
+  "lanjing",
   "lao-post",
   "laser-logistics",
   "last-one-mile-coop",
@@ -83577,6 +83712,7 @@ export const CARRIER_IDS = [
   "postnet-za",
   "postplus",
   "posturinn",
+  "ppex",
   "ppl",
   "prd",
   "precision-deliveries",
@@ -83704,6 +83840,7 @@ export const CARRIER_IDS = [
   "sahara-express",
   "saia",
   "sailpost",
+  "saiyascm",
   "salam-pacific-indonesia-lines",
   "sallaum-lines",
   "sameday",
@@ -84135,6 +84272,7 @@ export const CARRIER_IDS = [
   "wanbexpress",
   "wangjing-3cq",
   "wanjia-logistics",
+  "wanmeng",
   "ward-trucking",
   "warp",
   "wassel",
@@ -84208,6 +84346,7 @@ export const CARRIER_IDS = [
   "xuchuan-logistics",
   "xun-tian-international",
   "xwwt",
+  "xxz365",
   "xydwl",
   "xyl",
   "xyl-ships",
@@ -85321,6 +85460,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hop-nhat": [],
   "hopexpress": [],
   "horoz": [],
+  "hosto": [],
   "hotwms": [],
   "hound-express": [],
   "houng-ah-loun": [],
@@ -85553,6 +85693,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "labaih": [],
   "lafasta": [],
   "lalji-mulji-transport": [],
+  "lanjing": [],
   "lao-post": [],
   "laser-logistics": [],
   "last-one-mile-coop": [],
@@ -85951,6 +86092,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "postnet-za": ["postnet-za-1"],
   "postplus": [],
   "posturinn": ["posturinn-s10"],
+  "ppex": [],
   "ppl": ["ppl-1"],
   "prd": ["prd-1"],
   "precision-deliveries": ["precision-deliveries-1"],
@@ -86078,6 +86220,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sahara-express": [],
   "saia": ["saia-1"],
   "sailpost": [],
+  "saiyascm": [],
   "salam-pacific-indonesia-lines": [],
   "sallaum-lines": [],
   "sameday": ["sameday-1","sameday-2","sameday-3"],
@@ -86509,6 +86652,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "wanbexpress": ["wanbexpress-1"],
   "wangjing-3cq": [],
   "wanjia-logistics": [],
+  "wanmeng": [],
   "ward-trucking": [],
   "warp": [],
   "wassel": [],
@@ -86582,6 +86726,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xuchuan-logistics": ["xuchuan-logistics-1"],
   "xun-tian-international": [],
   "xwwt": [],
+  "xxz365": [],
   "xydwl": [],
   "xyl": [],
   "xyl-ships": ["xyl-ships-1","xyl-ships-2","xyl-ships-3"],

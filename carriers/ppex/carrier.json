@@ -1,0 +1,35 @@
+{
+  "id": "ppex",
+  "displayName": "PPEX",
+  "aliases": [
+    "品牌运通",
+    "深圳市品牌运通国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#f39801"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://szppyt.nextsls.com/tracking/app#/tracking",
+    "helpUrl": "https://www.pyt56.com/contact.html",
+    "canaryUrl": "https://www.pyt56.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

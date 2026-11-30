@@ -1,0 +1,36 @@
+{
+  "id": "lanjing",
+  "displayName": "LANJING Logistics",
+  "aliases": [
+    "LANJING",
+    "Blue Whale Cross-Border Logistics",
+    "蓝鲸跨境物流",
+    "深圳市蓝鲸跨境物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0292c0"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://lanjex.nextsls.com/tracking/app#/tracking",
+    "canaryUrl": "https://lanjex.nextsls.com/tracking/app",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

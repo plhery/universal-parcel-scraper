@@ -1,0 +1,33 @@
+{
+  "id": "xxz365",
+  "displayName": "XXZ365",
+  "aliases": [
+    "先行者国际物流"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#283593"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://szpene.nextsls.com/tracking/app#/tracking",
+    "canaryUrl": "https://xxz365.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
