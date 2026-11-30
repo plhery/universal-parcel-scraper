@@ -54,6 +54,11 @@ on HTTP.
   so the two never read the same words differently.
 - A cancellation by the sender is an exception, and a missed round, which names
   the day of the next, a failed attempt.
+- A partner network abroad, as DPD France, words its own rows. Its Pickup point
+  having the parcel, and the messages that it is ready there, read as ready for
+  pickup. Its "The parcel has been collected" after that is the recipient's
+  collection, the delivery; its words alone name no one, so elsewhere it keeps
+  no stage.
 - Scans leave out the driver's name a sentence gives. The round's notice gives
   the hour of the delivery, then drops it once the round is over. A depot scan
   is reworded as the parcel moves on: it has arrived at the depot, then is there

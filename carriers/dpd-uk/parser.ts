@@ -102,7 +102,18 @@ const VERIFIED_WORDING: Readonly<Record<string, Stage>> = {
   'your parcel has been collected from your dpd pickup shop': 'delivered',
   // The Pickup shop the recipient chose could not take the parcel: the delivery is tried again, at home or another shop.
   'we were unable to deliver your parcel to your dpd pickup shop': 'failed_attempt',
+  // A partner's Pickup point abroad, as DPD France's: the parcel at the shop and ready there, and the messages saying so.
+  'the parcel has been received at the local pickup point': 'ready_for_pickup',
+  'the parcel is ready to be collected from the local pickup point': 'ready_for_pickup',
+  'we have sent an sms to confirm the parcel is ready to be collected': 'ready_for_pickup',
+  'we have sent an email to confirm the parcel is ready to be collected': 'ready_for_pickup',
+  // A partner's round that could not deliver; the parcel goes out again once the address is settled.
+  'we were unable to deliver the parcel as there was a query with the address': 'failed_attempt',
 };
+
+// A partner's collection: the recipient's from its Pickup point once the parcel was ready there. Its words alone name
+// no one, so elsewhere it keeps no stage.
+export const COLLECTED = 'the parcel has been collected';
 
 // A parcel its sender hands in at a Pickup shop: the order record of a label that waits for it, and
 // the drop-off. The account that booked such a label did not send it; on a return or donation label
@@ -214,6 +225,11 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
     handedIn ||= HANDED_IN.has(wording);
     received ||= event.stage === 'accepted';
   }
+  let ready = false;
+  for (const event of [...events].reverse()) {
+    if (ready && dpdUkWording(event.description!) === COLLECTED) Object.assign(event, { stage: 'delivered', stage_source: 'carrier_map' });
+    ready ||= event.stage === 'ready_for_pickup';
+  }
   const seen = new Set<string>();
   const retained = events.filter(event => {
     const key = JSON.stringify(event);
@@ -230,7 +246,8 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
   const summaryClassification = latest.stage && summaryWording === dpdUkWording(latest.description!)
     ? { stage: latest.stage as Stage, source: latest.stage_source ?? 'carrier_map' }
     : outbound && summaryWording === BACK_TO_SENDER ? { stage: 'in_transit' as Stage, source: 'carrier_map' } : classifyDpdUkWording(summary);
-  const current = summary ? summaryClassification : classifyDpdUkWording(latest.description!);
+  const current = summary ? summaryClassification
+    : latest.stage ? { stage: latest.stage as Stage, source: latest.stage_source ?? 'carrier_map' } : classifyDpdUkWording(latest.description!);
   return { status: current.source !== 'none' ? languageStageStatus(current.stage) : 'unknown',
     ...(current.source !== 'none' ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: summary || latest.description, last_update: latest.time ?? null,

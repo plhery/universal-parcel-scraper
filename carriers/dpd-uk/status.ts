@@ -1,6 +1,6 @@
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
-import { classifyDpdUkWording } from './parser.js';
-import { isDpdUkNotice } from './wording.js';
+import { classifyDpdUkWording, COLLECTED } from './parser.js';
+import { dpdUkWording, isDpdUkNotice } from './wording.js';
 
 
 /**
@@ -15,5 +15,8 @@ export const statusMap: CarrierStatusMap = {
   },
   gaps: [],
   gapNote: (_code, wording) => (isDpdUkNotice(wording)
-    ? 'A delivery notice, not a movement: the parcel keeps the stage it had.' : undefined),
+    ? 'A delivery notice, not a movement: the parcel keeps the stage it had.'
+    : dpdUkWording(wording) === COLLECTED
+      ? "A partner's collection: the recipient's, a delivery, once its Pickup point had the parcel ready, as the history shows."
+      : undefined),
 };

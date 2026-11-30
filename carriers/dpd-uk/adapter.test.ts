@@ -296,6 +296,25 @@ describe('DPD UK public history projection', () => {
     payload.history.data[0].eventText = 'The parcel is on the vehicle for delivery';
     expect(project(payload)).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
   });
+
+  it("reads a partner's Pickup point abroad, and the recipient's collection there as the delivery", () => {
+    const payload = fixture(); delete payload.detail.data.trackingStatusCurrent;
+    const row = payload.history.data[0];
+    payload.history.data = [
+      'The parcel has been collected',
+      'We have sent an SMS to confirm the parcel is ready to be collected',
+      'The parcel has been received at the local Pickup point',
+      'The parcel is ready to be collected from the local pickup point',
+      'We were unable to deliver the parcel as there was a query with the address',
+    ].map((eventText, index) => ({ ...row, eventText, eventLocation: 'Partner', eventDate: `2026-11-0${5 - index} 12:00:00` }));
+    const result = project(payload);
+    expect(result.events?.map((event) => event.stage))
+      .toEqual(['delivered', 'ready_for_pickup', 'ready_for_pickup', 'ready_for_pickup', 'failed_attempt']);
+    expect(result).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map' });
+    // Before the Pickup point has the parcel ready, the words alone name no one.
+    payload.history.data = [payload.history.data[0], payload.history.data[4]];
+    expect(project(payload).events?.[0]?.stage).toBeUndefined();
+  });
 });
 
 describe('DPD UK recognition', () => {
