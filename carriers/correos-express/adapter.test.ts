@@ -293,7 +293,7 @@ describe('Correos Express direct tracking', () => {
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_update: '2026-01-05T18:27:00+01:00' });
     expect(returned.delivered_at).toBeUndefined();
     // A delivery at a place that does not settle its clock keeps its wall clock and gives no instant.
-    for (const place of ['TENERIFE', 'MONTIJO', '']) {
+    for (const place of ['PONTA DELGADA', 'MONTIJO', '']) {
       const result = terminal('ENTREGADO', place);
       expect(result, place).toMatchObject({ status: 'delivered', last_update: null, last_update_local: '2026-01-05T18:27:00' });
       expect(result.delivered_at).toBeUndefined();
@@ -350,6 +350,9 @@ describe('Correos Express scan clocks', () => {
       ['ALGECIRAS', '05/07/2026 18:27', '2026-07-05T18:27:00+02:00'],
       ['PORTO', '05/01/2026 18:27', '2026-01-05T18:27:00+00:00'],
       ['LISBOA2', '05/07/2026 18:27', '2026-07-05T18:27:00+01:00'],
+      ['LAS PALMAS', '05/01/2026 18:27', '2026-01-05T18:27:00+00:00'],
+      ['ARRECIFE - LAS PALMAS', '05/07/2026 18:27', '2026-07-05T18:27:00+01:00'],
+      ['SANTA CRUZ DE TENERIFE', '05/01/2026 18:27', '2026-01-05T18:27:00+00:00'],
     ] as const) {
       const result = newest(place, clock);
       expect(result.events?.[0], place).toMatchObject({ time, location: place });
@@ -360,8 +363,9 @@ describe('Correos Express scan clocks', () => {
   });
 
   it('keeps the wall clock of a scan whose place does not settle its zone, and then reports no instant', () => {
-    // The Canary Islands and the Azores keep other clocks; Montijo and Vila Real are towns of Spain and of Portugal.
-    for (const place of ['TENERIFE', 'LAS PALMAS', 'LA PALMA', 'ARRECIFE - LAS PALMAS', 'TELDE - MADRID', 'SANTA CRUZ DE TENERIFE', 'PONTA DELGADA',
+    // The Azores keep another clock, a Canary town beside a mainland one settles neither, and Montijo and Vila Real are
+    // towns of Spain and of Portugal.
+    for (const place of ['TELDE - MADRID', 'PONTA DELGADA',
       'MONTIJO', 'VILA REAL', 'LOCALIDAD SINTETICA', 'SANT BOI DE LLOBREGAT', '']) {
       const result = newest(place);
       expect(result.events?.[0], place).toMatchObject({ local_time: '2026-01-05T18:27:00' });
@@ -396,12 +400,13 @@ describe('Correos Express scan clocks', () => {
     expect(later.events?.[5]).toMatchObject({ time: '2026-01-15T07:02:00+01:00', location: 'VALENCIA' });
   });
 
-  it('dates the head office scans only when every depot of the parcel keeps Madrid\'s clock', () => {
+  it('dates the head office scans on Madrid\'s clock only when every depot of the parcel is Spain\'s', () => {
     expect(newest('BARCELONA2').events?.[6]).toMatchObject({ time: '2025-12-30T13:15:00+01:00', location: 'CENTRAL' });
+    expect(newest('TENERIFE').events?.[6]).toMatchObject({ time: '2025-12-30T13:15:00+01:00', location: 'CENTRAL' });
     // An admission names the sender's town and does not decide it.
     const sender = parseCorreosExpress(edit($ => $('tbody tr').eq(5).find('td').eq(1).text('LOCALIDAD SINTETICA')), NUMBER);
     expect(sender.events?.[6]).toMatchObject({ time: '2025-12-30T13:15:00+01:00' });
-    for (const place of ['PORTO', 'TENERIFE', 'LOCALIDAD SINTETICA']) {
+    for (const place of ['PORTO', 'PONTA DELGADA', 'LOCALIDAD SINTETICA']) {
       const result = newest(place);
       expect(result.events?.[6], place).toMatchObject({ local_time: '2025-12-30T13:15:00', location: 'CENTRAL' });
       expect(result.events?.[6]!.time).toBeUndefined();
@@ -411,10 +416,23 @@ describe('Correos Express scan clocks', () => {
   it('dates a delivery from its depot\'s clock and leaves it undated otherwise', () => {
     expect(newest('PORTO', '16/01/2026 17:40', failedRound)).toMatchObject({ status: 'delivered',
       last_update: '2026-01-16T17:40:00+00:00', delivered_at: '2026-01-16T17:40:00+00:00' });
-    const canary = newest('TENERIFE', '16/01/2026 17:40', failedRound);
-    expect(canary).toMatchObject({ status: 'delivered', last_update: null, last_update_local: '2026-01-16T17:40:00' });
-    expect(canary.delivered_at).toBeUndefined();
-    expect(canary.events?.[1]).toMatchObject({ time: '2026-01-15T12:21:00+01:00' });
+    expect(newest('TENERIFE', '16/01/2026 17:40', failedRound)).toMatchObject({ status: 'delivered',
+      last_update: '2026-01-16T17:40:00+00:00', delivered_at: '2026-01-16T17:40:00+00:00' });
+    const azores = newest('PONTA DELGADA', '16/01/2026 17:40', failedRound);
+    expect(azores).toMatchObject({ status: 'delivered', last_update: null, last_update_local: '2026-01-16T17:40:00' });
+    expect(azores.delivered_at).toBeUndefined();
+    expect(azores.events?.[1]).toMatchObject({ time: '2026-01-15T12:21:00+01:00' });
+  });
+
+  it('keeps the head office\'s clock for a pre-advice the form names after an island depot', () => {
+    const island = parseCorreosExpress(edit($ => $('tbody tr').find('td:nth-child(2)').text('LAS PALMAS')), NUMBER);
+    const preAdvice = island.events!.find(event => event.stage === 'registered')!;
+    expect(preAdvice).toMatchObject({ time: '2025-12-30T13:15:00+01:00', location: 'LAS PALMAS' });
+    expect(island.events!.filter(event => event !== preAdvice && event.stage !== 'accepted')
+      .every(event => event.time?.endsWith('+00:00') && !event.local_time)).toBe(true);
+    // Beside a depot of Portugal it keeps the depot's clock.
+    const portugal = parseCorreosExpress(edit($ => $('tbody tr').find('td:nth-child(2)').text('PORTO')), NUMBER);
+    expect(portugal.events!.find(event => event.stage === 'registered')).toMatchObject({ time: '2025-12-30T13:15:00+00:00' });
   });
 });
 

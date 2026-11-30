@@ -58,28 +58,32 @@ admission scan, so admission rows keep their minute. A coded scan in a minute
 the form does not show is added.
 
 Scans retain the carrier's newest-first order, and unresolved labels remain
-provider text. Neither source states a zone or offset, but a depot's clock
-reads the civil time of the place it is named for: only on that clock does
-every scan an archived page shows fall before the page was captured, and every
-later scan after it. A scan whose locality names a depot of mainland Spain,
-the Balearic Islands, Ceuta or Melilla is dated on Madrid's clock, and one of
-mainland Portugal on Lisbon's. The form writes a depot as its town with a
-number or one more word (`BARCELONA2`, `VALENCIA SUR`), and a sender's town
-with its province (`DOS HERMANAS - SEVILLA`). The head office (`CENTRAL`),
-which records the pre-advice, keeps Madrid's clock, so its scans are dated when
-every depot of the parcel keeps it too. An admission row names the sender's
-town rather than the admitting depot, and the scan of its minute can name the
-hub the parcel leaves for, so that minute is dated only when all its places
-keep one clock.
-Scans of the Canary Islands, whose clock no archived page settles, keep their
-wall clock, as do places both countries name, other towns and the localizador's
-scans without a locality. A form row keeps the minute the form shows, as an
-instant or as a wall clock: the localizador's seconds come and go with its
-availability, and a consumer dates a wall clock, so a scan must keep one clock
-from one check to the next. The newest scan's instant is the last update, and
-the delivery's when it is the newest scan.
-Calendar estimates retain date-only precision while the delivery is active;
-estimates older than the latest scan are omitted. A rescheduled round does not establish dispatch.
+provider text. Neither source states a zone or offset, but a depot's clock reads
+the civil time of the place it is named for: only on that clock does every scan
+an archived page shows fall before the page was captured, and every later scan
+after it. A scan whose locality names a depot of mainland Spain, the Balearic
+Islands, Ceuta or Melilla is dated on Madrid's clock, one of the Canary Islands
+on the islands' clock, and one of mainland Portugal on Lisbon's. An island
+depot's scans reach the form minutes after their time on the islands' clock,
+never an hour before it. The form writes a depot as its town with a number or
+one more word (`BARCELONA2`, `VALENCIA SUR`), and a sender's town with its
+province (`DOS HERMANAS - SEVILLA`). The head office (`CENTRAL`), which records
+the pre-advice, keeps Madrid's clock, so its scans are dated when every depot of
+the parcel is Spain's. The form can name the pre-advice after the destination
+depot instead; that row keeps the head office's clock, as a pre-advice for an
+island depot shows before the islands' clock reaches its time. An admission row
+names the sender's town rather than the admitting depot, and the scan of its
+minute can name the hub the parcel leaves for, so that minute is dated only when
+all its places keep one clock. Scans of the Azores, whose clock no archived page
+settles, keep their wall clock, as do a Canary town written beside another
+place, places both countries name, other towns and the localizador's scans
+without a locality. A form row keeps the minute the form shows, as an instant or
+as a wall clock: the localizador's seconds come and go with its availability,
+and a consumer dates a wall clock, so a scan must keep one clock from one check
+to the next. The newest scan's instant is the last update, and the delivery's
+when it is the newest scan. Calendar estimates retain date-only precision while
+the delivery is active; estimates older than the latest scan are omitted. A
+rescheduled round does not establish dispatch.
 
 A scan's description is its recognized label and the fixed sentences the
 carrier explains each situation with. Whatever else the form writes after a

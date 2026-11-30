@@ -25,6 +25,7 @@ const MAX_SCANS = 500;
 const MAX_EVENTS = 100;
 const MADRID = 'Europe/Madrid';
 const LISBON = 'Europe/Lisbon';
+const CANARY = 'Atlantic/Canary';
 // The locality of the head office's scans: the pre-advice, and some pickup-point scans.
 const HEAD_OFFICE = 'CENTRAL';
 /**
@@ -329,13 +330,18 @@ const placeKey = (text: string) => text.normalize('NFD').replace(/\p{Mn}/gu, '')
  * The zone of a place the form names. A depot is written as its town, with a
  * number ("BARCELONA2"), and in Spain as a one-word town and one more word
  * ("VALENCIA SUR", "MADRID GETAFE"); a sender's town followed by its province
- * ("DOS HERMANAS - SEVILLA") is read by the province. A place naming a town or
- * island of the Canary Islands or the Azores, whose clocks differ from their
- * mainland's, and any other place have none.
+ * ("DOS HERMANAS - SEVILLA") is read by the province. A place whose every part
+ * names a town or island of the Canary Islands is on the islands' clock. One
+ * naming the Azores, or the Canary Islands beside another place, and any other
+ * place have none.
  */
 function placeZone(location: string): string | null {
   const parts = location.split(/\s+-\s+/).map(placeKey);
-  if (parts.some((part) => regionHasTown('ES-CN', part) || regionHasTown('PT-20', part))) return null;
+  const towns = parts.map((part) => part.replace(/ ?\d+$/, ''));
+  const island = (code: string) => towns.filter((town, index) => regionHasTown(code, parts[index]!) || regionHasTown(code, town)).length;
+  if (island('PT-20')) return null;
+  const canary = island('ES-CN');
+  if (canary) return canary === parts.length ? CANARY : null;
   const place = parts.at(-1)!;
   const town = place.replace(/ ?\d+$/, '');
   if (PORTUGAL.has(town)) return LISBON;
@@ -353,9 +359,11 @@ const admission = (scan: Scan) => correosExpressSituationKey(scan.label).startsW
 /**
  * The scans whose locality settles their clock, dated. A depot keeps the civil
  * time of the place it is named for: mainland Spain's, the Balearic Islands',
- * Ceuta's and Melilla's on Madrid's clock, mainland Portugal's on Lisbon's. The
- * head office keeps Madrid's clock, which settles its scans when every depot
- * the parcel passed keeps it too. An admission is recorded by the depot that
+ * Ceuta's and Melilla's on Madrid's clock, the Canary Islands' on theirs,
+ * mainland Portugal's on Lisbon's. The head office keeps Madrid's clock, which
+ * settles its scans when every depot the parcel passed is Spain's. It records
+ * the pre-advice, which the form can name after the destination depot: that row
+ * keeps the head office's clock too. An admission is recorded by the depot that
  * admits the parcel, which neither its row, naming the sender's town, nor the
  * scan beside it, which can name the hub the parcel is sent to, need name; the
  * scans of its minute are dated only when all their places keep one clock.
@@ -364,9 +372,12 @@ const admission = (scan: Scan) => correosExpressSituationKey(scan.label).startsW
  */
 function dated(scans: Scan[]): Scan[] {
   const central = (scan: Scan) => placeKey(scan.event.location ?? '') === HEAD_OFFICE;
+  const preAdvice = (scan: Scan) => correosExpressSituationKey(scan.label) === 'INFORMADO';
+  const spain = (zone: string | null) => zone === MADRID || zone === CANARY;
   const headOffice = scans.every((scan) => !scan.event.location || admission(scan) || central(scan)
-    || placeZone(scan.event.location) === MADRID) ? MADRID : null;
-  const zoneOf = (scan: Scan) => (!scan.event.location ? null : central(scan) ? headOffice : placeZone(scan.event.location));
+    || spain(placeZone(scan.event.location))) ? MADRID : null;
+  const zoneOf = (scan: Scan) => (!scan.event.location ? null
+    : central(scan) || (preAdvice(scan) && headOffice) ? headOffice : placeZone(scan.event.location));
   const admitted = new Set(scans.filter(admission).map(minute));
   return scans.map((scan) => {
     const { local_time: wall, ...event } = scan.event;
