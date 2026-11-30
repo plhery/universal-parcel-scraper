@@ -124,6 +124,17 @@ describe('locatePlace', () => {
     expect(at(['TORONTO, CA', 'QZXVILLE, CA'])).toEqual([['CA', 'Toronto'], null]);
   });
 
+  it("reads a Canadian town's name before a code the parcel's other scans write as a US state as that state", () => {
+    const at = (locations: string[], carriers = ['tforce-freight']) => placesForEvents(locations, { carriers })
+      .map((found) => found && [found.country, found.region ?? found.name]);
+    // "VERNON, CA" beside "DENVER, CO" is in California, not Vernon in British Columbia.
+    expect(at(['DENVER, CO', 'VERNON, CA'])).toEqual([['US', 'Denver'], ['US', 'CA']]);
+    expect(at(['SHENZHEN', 'DENVER, CO', 'VERNON, CA'], [])).toEqual([['CN', 'Shenzhen'], ['US', 'Denver'], ['US', 'CA']]);
+    // Not on a parcel another scan places in Canada, nor for a town of 100,000 people.
+    expect(at(['KELOWNA, BC', 'VERNON, CA'])).toEqual([['CA', 'Kelowna'], ['CA', 'Vernon']]);
+    expect(at(['DENVER, CO', 'TORONTO, CA'])).toEqual([['US', 'Denver'], ['CA', 'Toronto']]);
+  });
+
   it('reads a US state alone as the state on a parcel in the US alone', () => {
     expect(place('CA', ['US'])).toMatchObject({ country: 'US', precision: 'country', region: 'CA' });
     expect(place('AZ', ['US'])).toMatchObject({ country: 'US', precision: 'country', region: 'AZ' });

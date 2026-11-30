@@ -1252,6 +1252,27 @@ function writtenState(index: number, locations: readonly (string | null | undefi
 }
 
 /**
+ * A town known in the country a code names, before a code that is also a state of the country
+ * whose states the parcel's other scans write ("Vernon, CA" beside "ATLANTA, GA"): the town of
+ * that name in that state, or the state where it has none. A town of 100,000 people keeps its
+ * country ("TORONTO, CA"), as does a town on a parcel another scan places in that country
+ * ("KELOWNA, BC").
+ */
+function stateNamesake(index: number, locations: readonly (string | null | undefined)[], found: readonly (Located | null)[], base: readonly string[], carriers: readonly string[]): Located | null {
+  const code = commaCode(locations[index]);
+  const own = found[index];
+  const text = locations[index]?.trim();
+  if (!code || !text || own?.place.precision !== 'city' || own.place.country !== code || (own.thousands ?? 0) >= NAMESAKE_THOUSANDS) return null;
+  const others = found.flatMap((other, at) => (other && at !== index && locations[at]?.trim() !== text ? [{ other, at }] : []));
+  const owners = new Set(others.filter(({ other, at }) => writesState(locations[at], other)).map(({ other }) => other.place.country));
+  const [owner] = owners;
+  if (owners.size !== 1 || owner === code || !ADMIN_CODES[owner!]?.[code]) return null;
+  if (others.some(({ other }) => other.place.country === code)) return null;
+  const named = cachedPlace(`${text}, ${owner}`, base, carriers);
+  return named && named.place.country === owner && named.place.region === code ? named : null;
+}
+
+/**
  * The country whose state a code written as a country's names, on a parcel nothing puts in the
  * country of that code: "EXAMPLE TOWN, MG" or "EXAMPLE TOWN - AM" on a parcel to Brazil is in
  * Minas Gerais or Amazonas, not Madagascar or Armenia. A town known in the country of that code
@@ -1622,7 +1643,8 @@ export function placesForEvents(
   // "EXAMPLE TOWN, CA" beside it is in California, though the parcel may be in Canada too.
   const statesWritten = codedPlaces.some((found, index) => writesState(locations[index], found));
   const looked = statesWritten
-    ? codedPlaces.map((found, index) => writtenState(index, locations, codedPlaces, base) ?? found) : codedPlaces;
+    ? codedPlaces.map((found, index) => writtenState(index, locations, codedPlaces, base)
+      ?? stateNamesake(index, locations, codedPlaces, base, carriers) ?? found) : codedPlaces;
   // A carrier can place some scans of an office and not others: they all share it.
   const pointAt = new Map<string, EventPoint>();
   locations.forEach((location, index) => {
@@ -1716,9 +1738,10 @@ export function placesForEvents(
     const way = (place: EventPlace) => reach(before, place) + reach(after, place);
     return way(alone.place) < way(found.place) ? alone : found;
   };
+  // A state the parcel's own scans write settles its town, whatever country the scans around it are in.
   const settled = locations.map((location, index) => {
     if (!location?.trim()) return null;
-    if (airports.has(index)) return first[index]!;
+    if (airports.has(index) || looked[index] !== codedPlaces[index]) return first[index]!;
     const before = nearest(first, index, -1, telling)?.place.country;
     const after = nearest(first, index, 1, telling)?.place.country;
     const neighbours = [...new Set([before, after].filter((code): code is string => Boolean(code)))];

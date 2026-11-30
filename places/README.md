@@ -111,6 +111,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   Colorado, and "EXAMPLE TOWN, MG" or "EXAMPLE TOWN - AM" on a parcel to Brazil is in Minas Gerais
   or Amazonas, not Madagascar or Armenia. "EXAMPLE TOWN, CA" there is in California when the parcel's other scans write their
   towns' states ("DENVER, CO", "OTTAWA, ON") and none places a town in Canada by the country's code.
+  So is a smaller Canadian town's name there ("VERNON, CA" beside "DENVER, CO"), at its namesake
+  in California where the reader knows one, unless another scan places the parcel in Canada.
 - A state or province written alone by its code ("WA", "VIC, AU", "SA AUSTRALIA") is in the
   first country the parcel is likely in that has it, before the country, town or airport its
   letters also name (Saudi Arabia, Vic in Spain, Tashkent). The place is that country's and `region` holds the
