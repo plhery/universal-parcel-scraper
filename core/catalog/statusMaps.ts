@@ -1187,6 +1187,7 @@ import { statusMap as tianzheng } from '../../carriers/tianzheng/status.js';
 import { statusMap as lionQueen } from '../../carriers/lion-queen/status.js';
 import { statusMap as shengtu } from '../../carriers/shengtu/status.js';
 import { statusMap as szst } from '../../carriers/szst/status.js';
+import { statusMap as ybdexpress } from '../../carriers/ybdexpress/status.js';
 import { statusMap as gsmNton } from '../../carriers/gsm-nton/status.js';
 import { statusMap as babyxpress } from '../../carriers/babyxpress/status.js';
 import { statusMap as sendyExpress } from '../../carriers/sendy-express/status.js';
@@ -1453,6 +1454,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'lion-queen': lionQueen,
   shengtu,
   szst,
+  ybdexpress,
   'gsm-nton': gsmNton,
   babyxpress,
   'apm-logistics': apmLogistics, gintracom, 'transglobal-express': transglobalExpress, 'turkon-line': turkonLine, 'hapag-lloyd': hapagLloyd, 'biman-bangladesh': bimanBangladesh, cargolux, cargologic,

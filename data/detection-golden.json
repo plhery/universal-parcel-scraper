@@ -102611,6 +102611,14 @@
     ]
   },
   {
+    "input": "JCZ0716018213DH",
+    "carrier": "jcex",
+    "confidence": "high",
+    "candidates": [
+      "jcex"
+    ]
+  },
+  {
     "input": "JCZ1006008960DH",
     "carrier": "jcex",
     "confidence": "high",

@@ -1,0 +1,24 @@
+{
+  "carrier": "ybdexpress",
+  "records": [
+    {
+      "number": "JCZ0716018213DH",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/ybdexpress/",
+        "date": "2026-11-26",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jcex",
+        "confidence": "high"
+      },
+      "note": "ParcelPanel's Ybd Express page offered it to try. It is a JCEX waybill; the rtb56 tenant Ybd's site linked answers it with the line's scans from Yiwu and Canada Post's, to delivery in Canada."
+    }
+  ]
+}

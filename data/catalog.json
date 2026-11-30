@@ -82801,6 +82801,28 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "ybdexpress": {
+    "displayName": "Ybd Express",
+    "color": "#1d4f91",
+    "aliases": [
+      "YBD",
+      "邮必达",
+      "邮必达供应链",
+      "宁波邮必达供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ybdexpress"
+    },
+    "canaryUrl": "https://t.17track.net/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yc-delivery": {
     "displayName": "YC Delivery",
     "color": "#004092",

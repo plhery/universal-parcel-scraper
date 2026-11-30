@@ -82806,6 +82806,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "ybdexpress": {
+    "displayName": "Ybd Express",
+    "color": "#1d4f91",
+    "aliases": [
+      "YBD",
+      "邮必达",
+      "邮必达供应链",
+      "宁波邮必达供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ybdexpress"
+    },
+    "canaryUrl": "https://t.17track.net/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yc-delivery": {
     "displayName": "YC Delivery",
     "color": "#004092",
@@ -87616,6 +87638,7 @@ export const CARRIER_IDS = [
   "yandex-delivery",
   "yang-ming",
   "yaoqi-logistics",
+  "ybdexpress",
   "yc-delivery",
   "ycex",
   "ycs-logistics",
@@ -90078,6 +90101,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yandex-delivery": [],
   "yang-ming": [],
   "yaoqi-logistics": [],
+  "ybdexpress": [],
   "yc-delivery": [],
   "ycex": [],
   "ycs-logistics": [],

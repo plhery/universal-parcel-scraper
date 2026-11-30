@@ -8021,5 +8021,11 @@
     "pattern": "^(?:[1-36-9][A-Z]|5[N-Z])\\d{11}$",
     "kind": "by_design",
     "reason": "Lion Queen's tracker answers the Colissimo number it hands a parcel to in France, which belongs to La Poste's rules; its own numbers have not been seen. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "ybdexpress",
+    "pattern": "^JCZ\\d{10}DH$",
+    "kind": "by_design",
+    "reason": "Ybd Express's tracker answers a JCEX waybill, ParcelPanel's sample, which belongs to JCEX's rules; its own numbers have not been seen. The adapter answers explicit selection."
   }
 ]

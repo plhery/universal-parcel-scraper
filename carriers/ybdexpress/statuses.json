@@ -1,0 +1,19 @@
+{
+  "carrier": "ybdexpress",
+  "entries": [
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The line's order row (`IR`, 快件电子信息已经收到), before its facility has the parcel."},
+    {"wording": "Shipment arrived at facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`AF` (快件到达作业中心): the facility in Yiwu takes the parcel in, the line's first scan of it."},
+    {"wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`DF` (快件操作完成), leaving the facility in Yiwu."},
+    {"wording": "Shipment dispatched to the next hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`ZY1`, from Yiwu."},
+    {"wording": "Arrive at the airport transfer center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`ZY3`, at the airport's transfer centre before the flight."},
+    {"wording": "Shipment departed from airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`DA` (货物离开起运港): the flight leaves Hong Kong."},
+    {"wording": "Shipment arrived at airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "`AA` (货物到达港口): the flight lands in Canada."},
+    {"wording": "Item was released by Customs and is now with Canada Post for processing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from Canada Post: cleared at import and handed to it in Vancouver."},
+    {"wording": "Item in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from Canada Post."},
+    {"wording": "Item processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from Canada Post, at its plants and at the delivery office."},
+    {"wording": "Item departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from Canada Post."},
+    {"wording": "Item arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from Canada Post."},
+    {"wording": "Item out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from Canada Post: its delivery round."},
+    {"wording": "Delivered to your community mailbox, parcel locker or apt./condo mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from Canada Post under the line's code `CC`; the record's `track_status` reads `CC` (派送妥投)."}
+  ]
+}
