@@ -182,6 +182,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "estes": 20,
   "estes-forwarding": 754,
   "etomars": 99,
+  "ets-express": 678,
   "euroexpress-ba": 816,
   "europochta": 786,
   "evdemo-lojistik": 813,

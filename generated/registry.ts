@@ -430,6 +430,7 @@ import { adapter as estes } from '../carriers/estes/adapter.js';
 import { adapter as estesForwarding } from '../carriers/estes-forwarding/adapter.js';
 import { adapter as ethiopianCargo } from '../carriers/ethiopian-cargo/adapter.js';
 import { adapter as etomars } from '../carriers/etomars/adapter.js';
+import { adapter as etsExpress } from '../carriers/ets-express/adapter.js';
 import { adapter as eudore } from '../carriers/eudore/adapter.js';
 import { adapter as eurodis } from '../carriers/eurodis/adapter.js';
 import { adapter as euroexpressBa } from '../carriers/euroexpress-ba/adapter.js';
@@ -558,6 +559,7 @@ import { adapter as glsUs } from '../carriers/gls-us/adapter.js';
 import { adapter as gmsWorldwide } from '../carriers/gms-worldwide/adapter.js';
 import { adapter as goExpress } from '../carriers/go-express/adapter.js';
 import { adapter as goLogisticsAu } from '../carriers/go-logistics-au/adapter.js';
+import { adapter as goWorldExpress } from '../carriers/go-world-express/adapter.js';
 import { adapter as go4 } from '../carriers/go4/adapter.js';
 import { adapter as gobolt } from '../carriers/gobolt/adapter.js';
 import { adapter as gofast } from '../carriers/gofast/adapter.js';
@@ -733,6 +735,7 @@ import { adapter as jiachi56 } from '../carriers/jiachi56/adapter.js';
 import { adapter as jiahao } from '../carriers/jiahao/adapter.js';
 import { adapter as jiajisong } from '../carriers/jiajisong/adapter.js';
 import { adapter as jiayang } from '../carriers/jiayang/adapter.js';
+import { adapter as jiayingExpress } from '../carriers/jiaying-express/adapter.js';
 import { adapter as jifan } from '../carriers/jifan/adapter.js';
 import { adapter as jifeiLogistics } from '../carriers/jifei-logistics/adapter.js';
 import { adapter as jingguangLogistics } from '../carriers/jingguang-logistics/adapter.js';
@@ -1323,6 +1326,7 @@ import { adapter as tongxi } from '../carriers/tongxi/adapter.js';
 import { adapter as topLogisticsAu } from '../carriers/top-logistics-au/adapter.js';
 import { adapter as topdelivery } from '../carriers/topdelivery/adapter.js';
 import { adapter as topest } from '../carriers/topest/adapter.js';
+import { adapter as topexLogistics } from '../carriers/topex-logistics/adapter.js';
 import { adapter as topparcel } from '../carriers/topparcel/adapter.js';
 import { adapter as toptrans } from '../carriers/toptrans/adapter.js';
 import { adapter as topyou } from '../carriers/topyou/adapter.js';
@@ -1967,6 +1971,7 @@ export const REGISTRY: RegistryDefinition = {
     "estes-forwarding": estesForwarding,
     "ethiopian-cargo": ethiopianCargo,
     "etomars": etomars,
+    "ets-express": etsExpress,
     "eudore": eudore,
     "eurodis": eurodis,
     "euroexpress-ba": euroexpressBa,
@@ -2095,6 +2100,7 @@ export const REGISTRY: RegistryDefinition = {
     "gms-worldwide": gmsWorldwide,
     "go-express": goExpress,
     "go-logistics-au": goLogisticsAu,
+    "go-world-express": goWorldExpress,
     "go4": go4,
     "gobolt": gobolt,
     "gofast": gofast,
@@ -2270,6 +2276,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiahao": jiahao,
     "jiajisong": jiajisong,
     "jiayang": jiayang,
+    "jiaying-express": jiayingExpress,
     "jifan": jifan,
     "jifei-logistics": jifeiLogistics,
     "jingguang-logistics": jingguangLogistics,
@@ -2860,6 +2867,7 @@ export const REGISTRY: RegistryDefinition = {
     "top-logistics-au": topLogisticsAu,
     "topdelivery": topdelivery,
     "topest": topest,
+    "topex-logistics": topexLogistics,
     "topparcel": topparcel,
     "toptrans": toptrans,
     "topyou": topyou,
@@ -3772,7 +3780,7 @@ export const REGISTRY: RegistryDefinition = {
     "ethiopian-post": "universal",
     "etkin-dagitim": "universal",
     "etomars": "etomars",
-    "ets-express": "universal",
+    "ets-express": "ets-express",
     "eu-entrego": "universal",
     "eudore": "eudore",
     "eurodis": "eurodis",
@@ -3971,7 +3979,7 @@ export const REGISTRY: RegistryDefinition = {
     "go-express": "go-express",
     "go-logistics-au": "go-logistics-au",
     "go-rush": "universal",
-    "go-world-express": "universal",
+    "go-world-express": "go-world-express",
     "go4": "go4",
     "gobolt": "gobolt",
     "gofast": "gofast",
@@ -4227,7 +4235,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiahao": "jiahao",
     "jiajisong": "jiajisong",
     "jiayang": "jiayang",
-    "jiaying-express": "universal",
+    "jiaying-express": "jiaying-express",
     "jidi-11000miles": "universal",
     "jiehang": "universal",
     "jifan": "jifan",
@@ -5187,7 +5195,7 @@ export const REGISTRY: RegistryDefinition = {
     "top-logistics-au": "top-logistics-au",
     "topdelivery": "topdelivery",
     "topest": "topest",
-    "topex-logistics": "universal",
+    "topex-logistics": "topex-logistics",
     "topnic": "universal",
     "topparcel": "topparcel",
     "toptrans": "toptrans",

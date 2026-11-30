@@ -28567,7 +28567,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ets-express",
+      "recognitionRank": 678,
+      "localClocks": true
     },
     "canaryUrl": "https://www.ets-express.com/",
     "trackingSearchUrl": "https://www.ets-express.com/inquiry.html",
@@ -35179,12 +35181,24 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "go-world-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.goworldexpress.cn/track.html",
-    "trackingSearchUrl": "https://www.goworldexpress.cn/track.html",
+    "trackingUrlTemplate": "https://oms.goworldexpress.cn/track_query.aspx?track_number={trackingNumber}",
+    "trackingSearchUrl": "https://oms.goworldexpress.cn/track_query.aspx",
     "helpUrl": "https://www.goworldexpress.cn/about/contact",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "oms.goworldexpress.cn"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "go4": {
@@ -43189,12 +43203,23 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jiaying-express",
+      "localClocks": true
     },
-    "canaryUrl": "https://www.jiayingex.com/",
-    "trackingSearchUrl": "https://www.jiayingex.com/track-help/",
+    "trackingUrlTemplate": "http://106.52.157.110:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://106.52.157.110:8082/trackIndex.htm",
     "helpUrl": "https://www.jiayingex.com/contact-us/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "106.52.157.110"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "jidi-11000miles": {
@@ -74099,11 +74124,22 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "topex-logistics",
+      "localClocks": true
     },
-    "canaryUrl": "https://www.topex.group/",
-    "trackingSearchUrl": "https://www.topex.group/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://tms.topex.group/track_query.aspx?track_number={trackingNumber}",
+    "trackingSearchUrl": "http://tms.topex.group/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "tms.topex.group"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "topnic": {

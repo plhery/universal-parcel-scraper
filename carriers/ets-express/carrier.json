@@ -22,10 +22,22 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ets-express",
+    "steps": [
+      "direct"
+    ],
+    "recognition": {
+      "rank": 678
+    },
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "service_name",
+    "destination_country"
+  ],
   "portal": {
     "searchUrl": "https://www.ets-express.com/inquiry.html",
     "helpUrl": "https://www.ets-express.com/contact.html",
@@ -39,7 +51,14 @@
       "destination_country",
       "customer_reference"
     ],
-    "scraped": [],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "service_name",
+      "destination_country"
+    ],
     "discarded": [
       "customer_reference"
     ],
