@@ -66811,6 +66811,35 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "shengtu": {
+    "displayName": "SHENGTU",
+    "color": "#0b5394",
+    "aliases": [
+      "Shengtu",
+      "JYST",
+      "嘉运晟途",
+      "嘉运晟途供应链",
+      "深圳市嘉运晟途跨境供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shengtu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://t.17track.net/",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^ST\\d{10}NB$",
+        "confidence": "low"
+      }
+    ]
+  },
   "shengyu": {
     "displayName": "Shengyu International Logistics",
     "color": "#dd102f",

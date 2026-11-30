@@ -66816,6 +66816,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "shengtu": {
+    "displayName": "SHENGTU",
+    "color": "#0b5394",
+    "aliases": [
+      "Shengtu",
+      "JYST",
+      "嘉运晟途",
+      "嘉运晟途供应链",
+      "深圳市嘉运晟途跨境供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shengtu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://t.17track.net/",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^ST\\d{10}NB$",
+        "confidence": "low"
+      }
+    ]
+  },
   "shengyu": {
     "displayName": "Shengyu International Logistics",
     "color": "#dd102f",
@@ -87080,6 +87109,7 @@ export const CARRIER_IDS = [
   "shengao",
   "shenghang",
   "shengtongscm",
+  "shengtu",
   "shengyu",
   "shennuo",
   "shilianxin",
@@ -89540,6 +89570,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shengao": ["shengao-1"],
   "shenghang": [],
   "shengtongscm": [],
+  "shengtu": ["shengtu-1"],
   "shengyu": [],
   "shennuo": [],
   "shilianxin": [],

@@ -1,0 +1,20 @@
+{
+  "carrier": "shengtu",
+  "entries": [
+    {"wording": "The electronic information of the goods has been received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The platform's order row: the shipment's data received, before SHENGTU has the parcel."},
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from the line's partner, days before the parcel reaches SHENGTU in Shenzhen: the label's data."},
+    {"wording": "Carrier received the shipment", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from the line's partner in the same second as its label row, days before the parcel reaches SHENGTU in Shenzhen: the order booked, not a collection."},
+    {"code": "ARRIVAL", "wording": "Arrived at the delivery point", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "SHENGTU's point in Shenzhen takes the parcel in, its first scan of it."},
+    {"code": "SHIPMENT", "wording": "Goods leave the operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The parcel leaves the operation centre in Shenzhen."},
+    {"wording": "Shipment arrived at a carrier facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from the line's partner in China."},
+    {"wording": "出库 - 包裹已出库", "language": "zh", "english": "The parcel has left the warehouse", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Out of the warehouse (出库): the parcel leaves for export."},
+    {"wording": "Shipment arrived at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from the line's partner, at its facility in Yiwu."},
+    {"wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from the line's partner, leaving its facility in Yiwu."},
+    {"wording": "海关放行 - 海关已放行，包裹已从机场出发", "language": "zh", "english": "Released by customs, the parcel has left the airport", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Export customs released the parcel and it flew; the airport, in brackets in the row, is read as its place."},
+    {"wording": "在途 - 包裹报清关：清关开始", "language": "zh", "english": "Customs clearance started", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Import clearance in the United Kingdom begins."},
+    {"wording": "海关放行 - 包裹报清关：放行", "language": "zh", "english": "Released by customs", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Import customs in the United Kingdom released the parcel."},
+    {"wording": "Shipment in transit. Thanks for your waiting.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from the last-mile carrier in the United Kingdom, at the facility in brackets before it."},
+    {"wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Copied from the last-mile carrier in the United Kingdom: its delivery round."},
+    {"wording": "Your express has been delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The delivery in the United Kingdom; the record's status reads 签收 (`SF`)."}
+  ]
+}

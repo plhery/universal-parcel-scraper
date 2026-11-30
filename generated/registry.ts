@@ -1172,6 +1172,7 @@ import { adapter as shadowfax } from '../carriers/shadowfax/adapter.js';
 import { adapter as sheensync } from '../carriers/sheensync/adapter.js';
 import { adapter as shengao } from '../carriers/shengao/adapter.js';
 import { adapter as shengtongscm } from '../carriers/shengtongscm/adapter.js';
+import { adapter as shengtu } from '../carriers/shengtu/adapter.js';
 import { adapter as shengyu } from '../carriers/shengyu/adapter.js';
 import { adapter as shennuo } from '../carriers/shennuo/adapter.js';
 import { adapter as shilianxin } from '../carriers/shilianxin/adapter.js';
@@ -2718,6 +2719,7 @@ export const REGISTRY: RegistryDefinition = {
     "sheensync": sheensync,
     "shengao": shengao,
     "shengtongscm": shengtongscm,
+    "shengtu": shengtu,
     "shengyu": shengyu,
     "shennuo": shennuo,
     "shilianxin": shilianxin,
@@ -4972,6 +4974,7 @@ export const REGISTRY: RegistryDefinition = {
     "shengao": "shengao",
     "shenghang": "universal",
     "shengtongscm": "shengtongscm",
+    "shengtu": "shengtu",
     "shengyu": "shengyu",
     "shennuo": "shennuo",
     "shilianxin": "shilianxin",

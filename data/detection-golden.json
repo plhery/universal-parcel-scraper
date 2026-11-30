@@ -119504,6 +119504,14 @@
     ]
   },
   {
+    "input": "ST0000294078NB",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "shengtu"
+    ]
+  },
+  {
     "input": "ST1034038254",
     "carrier": "unknown",
     "confidence": "low",

@@ -1,0 +1,27 @@
+{
+  "carrier": "shengtu",
+  "records": [
+    {
+      "number": "ST0000294078NB",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/shengtu/",
+        "date": "2026-11-26",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "shengtu"
+        ]
+      },
+      "note": "ParcelPanel's SHENGTU page offered it to try. SHENGTU's Hualei tracker answers it as a Shenzhen parcel on its line to the United Kingdom, delivered there."
+    }
+  ]
+}
