@@ -36,10 +36,12 @@ export const plainHttpFrontDoors = {
   stonewzealand: 'www.stonewzealand.com serves its site and its GInfo tracker over plain HTTP and refuses HTTPS',
   'tongda-supply-chain': 'its tracker is a Hualei tenant on erp.sztdgyl.com:8082, served over plain HTTP only',
   wanjingda: 'its tracker is a Hualei tenant on www.wjdgj.com:8082, served over plain HTTP only',
+  wanxiangyi: 'its tracker is a Kingtrans tenant on 139.224.82.224:8888, served over plain HTTP only',
   weijie: 'its tracker is a Hualei tenant on www.weijie-56.com:8082, served over plain HTTP only',
   'xingyao-lianchang': 'its tracker is a Hualei tenant on www.xylc88.com:8082, served over plain HTTP only',
   yadex: 'yadex.com.cn serves its waybill page over plain HTTP on port 9000 and refuses HTTPS',
   yifei: 'its tracker is a Hualei tenant on www.yf-exprss.com:8082, served over plain HTTP only',
+  'yw-supply-chain': 'its tracker is a Kingtrans tenant on 120.79.77.94:8888, served over plain HTTP only',
   'zd-express': 'its tracker is a Hualei tenant on 118.24.145.30:8082, served over plain HTTP only',
   'zhongyun-tongda': 'its tracker is a Hualei tenant on www.gdasgyl.com:8082, served over plain HTTP only',
 };

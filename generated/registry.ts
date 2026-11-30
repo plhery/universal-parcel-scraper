@@ -1138,6 +1138,7 @@ import { adapter as shadowfax } from '../carriers/shadowfax/adapter.js';
 import { adapter as sheensync } from '../carriers/sheensync/adapter.js';
 import { adapter as shengao } from '../carriers/shengao/adapter.js';
 import { adapter as shengtongscm } from '../carriers/shengtongscm/adapter.js';
+import { adapter as shennuo } from '../carriers/shennuo/adapter.js';
 import { adapter as shilianxin } from '../carriers/shilianxin/adapter.js';
 import { adapter as shipa } from '../carriers/shipa/adapter.js';
 import { adapter as shipagentIn } from '../carriers/shipagent-in/adapter.js';
@@ -1385,6 +1386,7 @@ import { adapter as wanbexpress } from '../carriers/wanbexpress/adapter.js';
 import { adapter as wangjing3cq } from '../carriers/wangjing-3cq/adapter.js';
 import { adapter as wanjiaLogistics } from '../carriers/wanjia-logistics/adapter.js';
 import { adapter as wanjingda } from '../carriers/wanjingda/adapter.js';
+import { adapter as wanxiangyi } from '../carriers/wanxiangyi/adapter.js';
 import { adapter as wardTrucking } from '../carriers/ward-trucking/adapter.js';
 import { adapter as warp } from '../carriers/warp/adapter.js';
 import { adapter as wcxex } from '../carriers/wcxex/adapter.js';
@@ -1471,6 +1473,7 @@ import { adapter as yunexpress } from '../carriers/yunexpress/adapter.js';
 import { adapter as yurticiKargo } from '../carriers/yurtici-kargo/adapter.js';
 import { adapter as yusuda } from '../carriers/yusuda/adapter.js';
 import { adapter as yuxinLogistics } from '../carriers/yuxin-logistics/adapter.js';
+import { adapter as ywSupplyChain } from '../carriers/yw-supply-chain/adapter.js';
 import { adapter as ywbz } from '../carriers/ywbz/adapter.js';
 import { adapter as ywd } from '../carriers/ywd/adapter.js';
 import { adapter as ywe } from '../carriers/ywe/adapter.js';
@@ -2638,6 +2641,7 @@ export const REGISTRY: RegistryDefinition = {
     "sheensync": sheensync,
     "shengao": shengao,
     "shengtongscm": shengtongscm,
+    "shennuo": shennuo,
     "shilianxin": shilianxin,
     "shipa": shipa,
     "shipagent-in": shipagentIn,
@@ -2885,6 +2889,7 @@ export const REGISTRY: RegistryDefinition = {
     "wangjing-3cq": wangjing3cq,
     "wanjia-logistics": wanjiaLogistics,
     "wanjingda": wanjingda,
+    "wanxiangyi": wanxiangyi,
     "ward-trucking": wardTrucking,
     "warp": warp,
     "wcxex": wcxex,
@@ -2971,6 +2976,7 @@ export const REGISTRY: RegistryDefinition = {
     "yurtici-kargo": yurticiKargo,
     "yusuda": yusuda,
     "yuxin-logistics": yuxinLogistics,
+    "yw-supply-chain": ywSupplyChain,
     "ywbz": ywbz,
     "ywd": ywd,
     "ywe": ywe,
@@ -4879,7 +4885,7 @@ export const REGISTRY: RegistryDefinition = {
     "shenghang": "universal",
     "shengtongscm": "shengtongscm",
     "shengyu": "universal",
-    "shennuo": "universal",
+    "shennuo": "shennuo",
     "shilianxin": "shilianxin",
     "shipa": "shipa",
     "shipagent-in": "shipagent-in",
@@ -5282,6 +5288,7 @@ export const REGISTRY: RegistryDefinition = {
     "wanjia-logistics": "wanjia-logistics",
     "wanjingda": "wanjingda",
     "wanmeng": "universal",
+    "wanxiangyi": "wanxiangyi",
     "ward-trucking": "ward-trucking",
     "warp": "warp",
     "wassel": "universal",
@@ -5412,6 +5419,7 @@ export const REGISTRY: RegistryDefinition = {
     "yurtici-kargo": "yurtici-kargo",
     "yusuda": "yusuda",
     "yuxin-logistics": "yuxin-logistics",
+    "yw-supply-chain": "yw-supply-chain",
     "ywbz": "ywbz",
     "ywd": "ywd",
     "ywe": "ywe",

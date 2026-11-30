@@ -1,25 +1,44 @@
 # Shennuo International
 
-Shennuo International parcels use enabled universal providers. There is no dedicated adapter.
+Shennuo International (沈诺国际) is a Guangzhou forwarder selling express through DHL, UPS, FedEx and TNT,
+China Post small parcels, a CDEK line to Russia, and air and sea freight. Its site, nuo56.com, serves
+plain HTTP only and links its tracker, so the catalog opens the tracker instead.
 
-Shennuo International (沈诺国际) is a Guangzhou forwarder selling express through DHL, UPS, FedEx and TNT, China
-Post small parcels, a CDEK line to Russia, and air and sea freight. Its site, nuo56.com, serves plain HTTP only
-and links its tracker, so the catalog opens the tracker instead.
+## How it works
+
+Its tracker at `nuo.kingtrans.cn` is a tenant of the Kingtrans (金创) forwarder platform, over HTTPS, read by the
+shared client in [kingtrans.ts](../yinghui/kingtrans.ts) with this carrier's host:
+
+1. `direct`: the page's two requests. `POST /WebTrack?action=list` with the number keeps it in the
+   session the page opens; `POST /WebTrack?action=repeat` in that session answers an XML record. No
+   account, key, CAPTCHA or browser is needed.
+2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
+
+A track without the partner's number is the tracker's answer for a waybill it does not know.
+
+## Notes
+
+- Rows keep their wall clocks with no instant, as the platform gives no zone. Rows are staged by the
+  shared wording rules; a row they do not read has no stage.
+- The weekly canary probes the tracker page.
+
+## Limitations
+
+- No Shennuo International parcel has been seen found, and its own wordings have not been seen: the found record
+  is read in the layout the platform's other tenants give. The live check covers the two requests
+  and the not-found answer.
+- The result names no delivery carrier.
 
 ## Numbers
 
-No public page shows a Shennuo number, so there is no rule.
-
-## Why there is no adapter
-
-Its tracker is a tenant of the Kingtrans platform, which answers an open XML lookup without a
-session or CAPTCHA. No public number is known to see a found reply.
+No public page shows one of its numbers, so there is no rule and detection never offers the carrier:
+parcels reach it by an explicit carrier or a universal provider's carrier name.
 
 ## Links
 
-The Kingtrans tracking page opens the number from its `bills` parameter.
+The tracking page reads the numbers from its `bills` parameter and looks them up on load.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `SHENNUO_TRACKING_NUMBER` (and `SHENNUO_UNKNOWN_NUMBER` for the not-found answer) outside the
+repository and run `npm run test:carriers:live -- carriers/shennuo`.

@@ -66430,7 +66430,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "shennuo",
+      "localClocks": true
     },
     "canaryUrl": "https://nuo.kingtrans.cn/WebTrack",
     "trackingUrlTemplate": "https://nuo.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
@@ -79252,6 +79253,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "wanxiangyi": {
+    "displayName": "Wanxiangyi International",
+    "color": "#0475cc",
+    "aliases": [
+      "WXY",
+      "万祥驿",
+      "湖州市万祥驿国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wanxiangyi",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://139.224.82.224:8888/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "http://139.224.82.224:8888/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "139.224.82.224"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ward-trucking": {
     "displayName": "Ward Transport & Logistics",
     "color": "#185640",
@@ -83195,6 +83229,34 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "yw-supply-chain": {
+    "displayName": "YW Supply Chain",
+    "color": "#f67524",
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yw-supply-chain",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://120.79.77.94:8888/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "http://120.79.77.94:8888/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "120.79.77.94"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ywbz": {
     "displayName": "YWBZ Express",
     "color": "#2fa4e7",
@@ -86668,6 +86730,7 @@ export const CARRIER_IDS = [
   "wanjia-logistics",
   "wanjingda",
   "wanmeng",
+  "wanxiangyi",
   "ward-trucking",
   "warp",
   "wassel",
@@ -86793,6 +86856,7 @@ export const CARRIER_IDS = [
   "yurtici-kargo",
   "yusuda",
   "yuxin-logistics",
+  "yw-supply-chain",
   "ywbz",
   "ywd",
   "ywe",
@@ -89122,6 +89186,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "wanjia-logistics": [],
   "wanjingda": [],
   "wanmeng": [],
+  "wanxiangyi": [],
   "ward-trucking": [],
   "warp": [],
   "wassel": [],
@@ -89247,6 +89312,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yurtici-kargo": [],
   "yusuda": ["yusuda-1"],
   "yuxin-logistics": [],
+  "yw-supply-chain": [],
   "ywbz": ["ywbz-1"],
   "ywd": [],
   "ywe": ["ywe-1"],
