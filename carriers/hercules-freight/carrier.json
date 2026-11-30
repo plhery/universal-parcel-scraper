@@ -15,21 +15,60 @@
     "color": "#004da9"
   },
   "selectable": true,
-  "timezone": "America/Los_Angeles",
+  "timezone": "America/Chicago",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "hercules-freight",
+    "steps": [
+      "direct"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "delivered_at",
+    "eta",
+    "offset_timestamps"
+  ],
   "portal": {
     "searchUrl": "https://herculesfreight.com/Forms/TrackShipment",
     "helpUrl": "https://herculesfreight.com/Pages/ContactUs",
     "canaryUrl": "https://herculesfreight.com/Forms/TrackShipment",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "progress_rail",
+      "delivered_at",
+      "eta",
+      "offset_timestamps",
+      "signatory",
+      "customs",
+      "proof_of_delivery",
+      "sender_name",
+      "recipient_name",
+      "location",
+      "driver_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "progress_rail",
+      "delivered_at",
+      "eta",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "signatory",
+      "customs",
+      "proof_of_delivery",
+      "sender_name",
+      "recipient_name",
+      "location",
+      "driver_name"
+    ],
+    "unavailable": [
+      "weight",
+      "parcel_count"
+    ]
   },
   "links": [
     {

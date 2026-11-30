@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Track Shipment | Hercules Forwarding</title></head>
+<body>
+<main>
+<form name="form_track1" id="form_track1" method="post" action="https://herculesfreight.com/Forms/TrackShipment" enctype="multipart/form-data">
+  <select name="TrackerType"><option value="Pro Number">PRO Number</option><option value="Bill of Lading">Bill of Lading</option><option value="Purchase Order">Purchase Order</option><option value="Pickup Number">Pickup Number</option></select>
+  <input type="text" name="TrackerValue" id="TrackerValue" value="87654321"/>
+  <input type="submit" name="btn_submit" id="btn_submit" value="Submit" size="20"/>
+</form>
+<p> <h2><div class='alertNote'></div></h2> </p>
+<div id="virtualloaderNew" style="display:none"> </div>
+<div class="trackshipmentOriginalResult">
+<div id="trackShipmentResultPage">
+    <div class="section quote-section position-relative">
+        <div class="container-fluid text-center">
+            <p style='color:red; border:none;'>Invalid PRO# number - 87654321</p>
+        </div>
+    </div>
+</div>
+<div class="d-none d-md-block"><div class="cms_main_style"><iframe id="trackingFrame" src="https://herculesfreight.com/Forms/CandataIframe?pro=87654321" frameborder="0"></iframe></div></div>
+</div>
+</main>
+</body>
+</html>

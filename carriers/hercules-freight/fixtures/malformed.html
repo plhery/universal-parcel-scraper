@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Track Shipment | Hercules Forwarding</title></head>
+<body>
+<main>
+<form name="form_track1" id="form_track1" method="post" action="https://herculesfreight.com/Forms/TrackShipment" enctype="multipart/form-data">
+  <select name="TrackerType"><option value="Pro Number">PRO Number</option><option value="Bill of Lading">Bill of Lading</option><option value="Purchase Order">Purchase Order</option><option value="Pickup Number">Pickup Number</option></select>
+  <input type="text" name="TrackerValue" id="TrackerValue" value="ABC"/>
+  <input type="submit" name="btn_submit" id="btn_submit" value="Submit" size="20"/>
+</form>
+<p> <h2><div class='alertNote'>PRO Number must be 8 digits (with optional dash).<br></div></h2> </p>
+<div id="virtualloaderNew" style="display:none"> </div>
+<div class="trackshipmentOriginalResult">
+<div id="trackShipmentResultPage"> </div>
+<div class="d-none d-md-block"> </div>
+</div>
+</main>
+</body>
+</html>

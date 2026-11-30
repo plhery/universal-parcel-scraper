@@ -3379,6 +3379,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'la-poste-tunisienne': 'The tracker answers only Tunisian networks; the rendered-link check has no country-specific browser transport.',
   cupost: 'The tracking host answers only Korean networks; the rendered-link check has no country-specific browser transport.',
   'polaris-transport': 'The website does not answer connections from Europe; the rendered-link canary has no scoped North American browser transport.',
+  'ward-trucking': 'The tracker answers only connections from the United States and Canada; the rendered-link canary has no scoped North American browser transport.',
   jcex: 'track.jcex.com\'s CDN refuses connections from Europe, the Americas and most of Asia; the adapter asks the origin server behind it, which no public address reaches.',
   'surat-kargo': 'The public tracker requires Turkish network access; the rendered-link check has no country-specific browser transport.',
   't-cat': 'The tracker answers only Taiwanese networks; the rendered-link check has no country-specific browser transport.',

@@ -36276,10 +36276,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "CA"
     ],
     "selectable": true,
-    "timezone": "America/Los_Angeles",
+    "timezone": "America/Chicago",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hercules-freight"
     },
     "canaryUrl": "https://herculesfreight.com/Forms/TrackShipment",
     "trackingSearchUrl": "https://herculesfreight.com/Forms/TrackShipment",
@@ -76965,7 +76965,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ward-trucking"
     },
     "canaryUrl": "https://www.wardtlc.com/",
     "trackingUrlTemplate": "https://wardtlctools.com/wardtrucking/traceshipment/create?pro={trackingNumber}",

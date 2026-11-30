@@ -3,9 +3,14 @@
   "entries": [
     {"wording": "Shipment unloaded at pickup facility.", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of Ward's tracker."},
     {"wording": "Trailer departed.", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of Ward's tracker."},
+    {"wording": "Arrived at local facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen on Ward's tracker, asked from a United States network for a public PRO, between the trailer's departure from the origin and its arrival at the delivering facility."},
     {"wording": "Arrived at delivering facility.", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of Ward's tracker."},
     {"wording": "Out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of Ward's tracker."},
     {"wording": "Delivered satisfactorily.", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived capture of Ward's tracker."},
-    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "The shipment's summary status. Seen in an archived capture of Ward's tracker."}
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "The shipment's summary status. Seen in an archived capture of Ward's tracker."},
+    {"wording": "Shipment en route or at origin facility", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Seen on Ward's tracker, asked from a United States network for a public PRO. The first movement, at the origin service center on the pickup day."},
+    {"wording": "Delivered.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Seen on Ward's tracker, asked from a United States network for a public PRO."},
+    {"wording": "New delivery appointment - 012225.", "language": "en", "confirmedBy": "live", "note": "Seen on Ward's tracker, asked from a United States network for a public PRO. A delivery appointment and its day says nothing of where the freight is."},
+    {"wording": "Delivery appointment change - tment  to ed.....", "language": "en", "confirmedBy": "live", "note": "Seen on Ward's tracker, asked from a United States network for a public PRO. A changed delivery appointment, worded so by the tracker, says nothing of where the freight is."}
   ]
 }

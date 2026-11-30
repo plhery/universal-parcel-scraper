@@ -559,6 +559,7 @@ import { adapter as hellmann } from '../carriers/hellmann/adapter.js';
 import { adapter as helthjem } from '../carriers/helthjem/adapter.js';
 import { adapter as heppner } from '../carriers/heppner/adapter.js';
 import { adapter as hepsijet } from '../carriers/hepsijet/adapter.js';
+import { adapter as herculesFreight } from '../carriers/hercules-freight/adapter.js';
 import { adapter as hermes } from '../carriers/hermes/adapter.js';
 import { adapter as hermesAt } from '../carriers/hermes-at/adapter.js';
 import { adapter as hermesDe } from '../carriers/hermes-de/adapter.js';
@@ -1311,6 +1312,7 @@ import { adapter as wanHai } from '../carriers/wan-hai/adapter.js';
 import { adapter as wanbexpress } from '../carriers/wanbexpress/adapter.js';
 import { adapter as wangjing3cq } from '../carriers/wangjing-3cq/adapter.js';
 import { adapter as wanjiaLogistics } from '../carriers/wanjia-logistics/adapter.js';
+import { adapter as wardTrucking } from '../carriers/ward-trucking/adapter.js';
 import { adapter as warp } from '../carriers/warp/adapter.js';
 import { adapter as wcxex } from '../carriers/wcxex/adapter.js';
 import { adapter as weLogistics } from '../carriers/we-logistics/adapter.js';
@@ -1974,6 +1976,7 @@ export const REGISTRY: RegistryDefinition = {
     "helthjem": helthjem,
     "heppner": heppner,
     "hepsijet": hepsijet,
+    "hercules-freight": herculesFreight,
     "hermes": hermes,
     "hermes-at": hermesAt,
     "hermes-de": hermesDe,
@@ -2726,6 +2729,7 @@ export const REGISTRY: RegistryDefinition = {
     "wanbexpress": wanbexpress,
     "wangjing-3cq": wangjing3cq,
     "wanjia-logistics": wanjiaLogistics,
+    "ward-trucking": wardTrucking,
     "warp": warp,
     "wcxex": wcxex,
     "we-logistics": weLogistics,
@@ -3761,7 +3765,7 @@ export const REGISTRY: RegistryDefinition = {
     "helthjem": "helthjem",
     "heppner": "heppner",
     "hepsijet": "hepsijet",
-    "hercules-freight": "universal",
+    "hercules-freight": "hercules-freight",
     "hermes": "hermes",
     "hermes-at": "hermes-at",
     "hermes-de": "hermes-de",
@@ -5037,7 +5041,7 @@ export const REGISTRY: RegistryDefinition = {
     "wanbexpress": "wanbexpress",
     "wangjing-3cq": "wangjing-3cq",
     "wanjia-logistics": "wanjia-logistics",
-    "ward-trucking": "universal",
+    "ward-trucking": "ward-trucking",
     "warp": "warp",
     "wassel": "universal",
     "wcxex": "wcxex",

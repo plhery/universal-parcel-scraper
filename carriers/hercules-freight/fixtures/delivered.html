@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Track Shipment | Hercules Forwarding</title></head>
+<body>
+<main>
+<form name="form_track1" id="form_track1" method="post" action="https://herculesfreight.com/Forms/TrackShipment" enctype="multipart/form-data">
+  <select name="TrackerType"><option value="Pro Number">PRO Number</option><option value="Bill of Lading">Bill of Lading</option><option value="Purchase Order">Purchase Order</option><option value="Pickup Number">Pickup Number</option></select>
+  <input type="text" name="TrackerValue" id="TrackerValue" value="12345678"/>
+  <input type="submit" name="btn_submit" id="btn_submit" value="Submit" size="20"/>
+</form>
+<p> <h2><div class='alertNote'></div></h2> </p>
+<div id="virtualloaderNew" style="display:none"> </div>
+<div class="trackshipmentOriginalResult">
+<div id="trackShipmentResultPage">
+    <div class="divTrackShipment">
+    <input type="button" value="Print" size="20" class="btns btn-secondary-blue" onclick="PrintDiv1();"/>
+                <div class="track-shipment-flow w-100">
+                    <ul class="d-flex justify-content-start position-relative w-100">
+                        <li class="text-center complete">
+                            <span class="d-inline-block rounded-circle"></span>
+                            <h6>Picked up</h6>
+                        </li>
+                        <li class="text-center complete">
+                            <span class="d-inline-block rounded-circle"></span>
+                            <h6>In Transit</h6>
+                        </li>
+                        <li class="text-center complete">
+                            <span class="d-inline-block rounded-circle"></span>
+                            <h6>Arrival at Destination Terminal</h6>
+                        </li>
+                        <li class="text-center complete">
+                            <span class="d-inline-block rounded-circle"></span>
+                            <h6>Out for Delivery</h6>
+                        </li>
+                        <li class="text-center complete">
+                            <span class="d-inline-block rounded-circle"></span>
+                            <h6>Delivered</h6>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-----Print Form---------->
+                <div id="divToPrint2" class="hercmaindiv shipTrackDiv" style="display:none;">
+    <div class="divTrackShipmentheader">
+        PRO Number&nbsp;12345678
+    </div>
+    <div class="clear"></div>
+    <table width="100%" border="0" cellspacing="0" cellpadding="3px">
+        <tr>
+            <td> <span class="textBlack">Status</span> Delivered </td>
+            <td> <span class="textBlack"> Delivered: </span> 07/10/2025 11:57 </td>
+            <td><b>Shipment received by</b> SYNTHETIC RECEIVER </td>
+        </tr>
+    </table>
+    <div class="clear"></div>
+    <div class="historyToggle"><span>+</span> Customs History</div>
+    <div class="historyToggleSlide">
+        <table class="float-none">
+            <tr> <th>S.No</th> <th>Entry Date</th> <th>Notes - All times listed are Central Standard Time</th> </tr>
+            <tr> <td colspan='3'>No Records Found</td> </tr>
+        </table>
+    </div>
+    <br>
+    <div class="clear"></div>
+    <div class="shippingHistoryToggle"><span>+</span> Shipping History</div>
+    <div class="shippingHistoryToggleSlide">
+        <table class="float-none">
+            <tr> <th>S.No</th> <th>Entry Date</th> <th>Notes - All times listed are Central Standard Time</th> </tr>
+            <tr>
+                    <td>1</td>
+                    <td style="min-width: 115px;">07-10-2025 16:01:21</td>
+                    <td> Pro Deleted Entered for:10 Jul 2025 16:01:21 </td>
+                    </tr><tr>
+                    <td>2</td>
+                    <td style="min-width: 115px;">07-10-2025 11:58:09</td>
+                    <td> EDI 214 status sent completed unloading at customer location SYNTHETIC CONSIGNEE Entered for:10 Jul 2025 11:58:09 </td>
+                    </tr><tr>
+                    <td>3</td>
+                    <td style="min-width: 115px;">07-10-2025 11:57:47</td>
+                    <td> DRIVER LEFT CUSTOMER SYNTHETIC CONSIGNEE SAMPLE CITY, TX 77000 Entered for:10 Jul 2025 11:57:40 </td>
+                    </tr><tr>
+                    <td>4</td>
+                    <td style="min-width: 115px;">07-10-2025 11:57:47</td>
+                    <td> DRIVER ARRIVED AT CUSTOMER SYNTHETIC CONSIGNEE SAMPLE CITY, TX 77000 Entered for:10 Jul 2025 11:55:40 </td>
+                    </tr><tr>
+                    <td>5</td>
+                    <td style="min-width: 115px;">07-10-2025 11:57:47</td>
+                    <td> Pro Delivered Route = ROUTEA APPT :2025.07.10 Status Change= Dispatched TO Delivered Entered for:10 Jul 2025 11:57:40 </td>
+                    </tr><tr>
+                    <td>6</td>
+                    <td style="min-width: 115px;">07-10-2025 09:26:52</td>
+                    <td> Pro Dispatched for Local Delivery Route = ROUTEA APPT :2025.07.10 Status Change= Closed TO Dispatched Entered for:10 Jul 2025 09:26:00 </td>
+                    </tr><tr>
+                    <td>7</td>
+                    <td style="min-width: 115px;">07-10-2025 09:20:56</td>
+                    <td> Pro Closed for Local Delivery Route = ROUTEA APPT :2025.07.10 Status Change= Inbound TO Closed Entered for:10 Jul 2025 09:20:00 </td>
+                    </tr><tr>
+                    <td>8</td>
+                    <td style="min-width: 115px;">07-10-2025 09:03:37</td>
+                    <td> Route = ROUTEA APPT :2025.07.10 Status Change= Inbound TO Inbound Entered for:09 Jul 2025 10:43:06 </td>
+                    </tr><tr>
+                    <td>9</td>
+                    <td style="min-width: 115px;">07-09-2025 10:43:06</td>
+                    <td> Appt Change: Appt scheduled for Jul 10, 2025 between 10:00AM and 3:00PM Entered for:10 Jul 2025 10:00:00 </td>
+                    </tr><tr>
+                    <td>10</td>
+                    <td style="min-width: 115px;">07-09-2025 10:43:06</td>
+                    <td> APPT :2025.07.10 Status Change= Hold/Appt TO Inbound Entered for:09 Jul 2025 10:43:06 </td>
+                    </tr><tr>
+                    <td>11</td>
+                    <td style="min-width: 115px;">07-09-2025 07:26:51</td>
+                    <td> Manifest #1234 status changed to Arrive, destination HS Entered for:09 Jul 2025 07:26:51 </td>
+                    </tr><tr>
+                    <td>12</td>
+                    <td style="min-width: 115px;">07-09-2025 07:26:51</td>
+                    <td> LH_Manifest Status change 1 to 10 Entered for:09 Jul 2025 07:26:51 </td>
+                    </tr><tr>
+                    <td>13</td>
+                    <td style="min-width: 115px;">07-08-2025 19:37:19</td>
+                    <td> Manifest 1234 created at DA for dispatch at 07/08/25 19:36 Entered for:08 Jul 2025 19:37:19 </td>
+                    </tr><tr>
+                    <td>14</td>
+                    <td style="min-width: 115px;">07-08-2025 19:34:57</td>
+                    <td> Trailer:5678 HRCZ Closed Lane DA to HSComments: Entered for:08 Jul 2025 19:34:57 </td>
+                    </tr><tr>
+                    <td>15</td>
+                    <td style="min-width: 115px;">07-08-2025 19:34:29</td>
+                    <td> Pro loaded on Trailer HRCZ 5678 TrlrLoadId 4321 DA to HS Entered for:08 Jul 2025 19:34:29 </td>
+                    </tr><tr>
+                    <td>16</td>
+                    <td style="min-width: 115px;">07-08-2025 17:39:06</td>
+                    <td> Pro on Hold Status Change= Inbound TO Hold/Appt Entered for:08 Jul 2025 17:39:06 </td>
+                    </tr><tr>
+                    <td>17</td>
+                    <td style="min-width: 115px;">07-08-2025 17:32:12</td>
+                    <td> EDI 214 status sent departed pick-up location SYNTHETIC SHIPPER Entered for:08 Jul 2025 17:32:12 </td>
+                    </tr><tr>
+                    <td>18</td>
+                    <td style="min-width: 115px;">07-08-2025 17:31:54</td>
+                    <td> ADD Pro Record: Status= I Entered for:08 Jul 2025 17:31:54 </td>
+                    </tr><tr>
+                    <td>19</td>
+                    <td style="min-width: 115px;">07-08-2025 16:05:01</td>
+                    <td> DRIVER ARRIVED AT CUSTOMER SYNTHETIC SHIPPER SAMPLE TOWN, TX 75000 Entered for:08 Jul 2025 16:04:34 </td>
+                    </tr><tr>
+                    <td>20</td>
+                    <td style="min-width: 115px;">07-08-2025 16:05:01</td>
+                    <td> PICKUP COMPLETED Entered for:08 Jul 2025 16:05:01 </td>
+                    </tr><tr>
+                    <td>21</td>
+                    <td style="min-width: 115px;">07-08-2025 15:12:43</td>
+                    <td> PICKUP ACCEPTED BY DRIVER 4242 Entered for:08 Jul 2025 15:12:43 </td>
+                    </tr><tr>
+                    <td>22</td>
+                    <td style="min-width: 115px;">07-08-2025 15:12:35</td>
+                    <td> PICKUP ASSIGNED TO DRIVER 4242 Entered for:08 Jul 2025 15:12:35 </td>
+                    </tr><tr>
+                    <td>23</td>
+                    <td style="min-width: 115px;">07-08-2025 15:11:05</td>
+                    <td> ADD BG PROCESS PN ADD Entered for:08 Jul 2025 15:11:05 </td>
+                    </tr>
+        </table>
+    </div>
+    <div class="clear">&nbsp;</div>
+    <table width="100%" border="0" cellspacing="0" cellpadding="3px"> <tr> <td>No images found</td> </tr> </table>
+    <div class="clear"></div>
+                </div>
+                <!-----Print Form End------>
+                <div id="divToPrint1" class="hercmaindiv shipTrackDiv" >
+                    <div class="track-shipment-status-details">
+                        <div class="d-flex flex-wrap align-items-stretch">
+                            <div class="bg-blue d-flex align-items-center justify-content-center text-center">
+                                <div>
+                                    <h6 class="large text-white fw-medium pb-2">PRO Number</h6>
+                                    <h6 class="large text-white fw-bold">&nbsp;12345678 </h6>
+                                </div>
+                            </div>
+                            <div class="bg-blue-light d-flex align-items-center">
+                                <div class="row w-100">
+                                    <div class="col-xl-3 col-lg-3 col-sm-6 col-6">
+                                        <p class="th">Status</p>
+                                        <p class="td text-blue fw-bold"> Delivered </p>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-3 col-sm-6 col-6">
+                                        <p class="th">Delivery Date</p>
+                                        <p class="td text-blue fw-bold"> <span class="text-nowrap">07/10/2025</span> <span class="text-nowrap">11:57</span> </p>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-3 col-sm-6 col-6">
+                                        <p class="th">Shipment received by</p>
+                                        <p class="td text-blue fw-bold">SYNTHETIC RECEIVER </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="track-shipment-history-details">
+                        <ul class="mobile-scrollable-tab mt-4 mb-4" role="tablist">
+                            <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-two" data-bs-toggle="tab" data-bs-target="#tab-two-pane" type="button" role="tab">Customs History</button></li>
+                        </ul>
+                        <div class="tab-content mt-1 pt-2">
+                            <div class="tab-pane fade show active" id="tab-two-pane" role="tabpanel"><div class="track-customs-history bg-blue-light rounded-10"><ul> </ul></div></div>
+                            <div class="tab-pane fade" id="tab-two-shipment-pane" role="tabpanel"><div class="track-customs-history bg-blue-light rounded-10"><ul><li>
+                                <p class="small pb-2">07-10-2025 16:01:21</p>
+                                <p class="small fw-medium"> Pro Deleted Entered for:10 Jul 2025 16:01:21 </p>
+                            </li><li>
+                                <p class="small pb-2">07-10-2025 11:58:09</p>
+                                <p class="small fw-medium"> EDI 214 status sent completed unloading at customer location SYNTHETIC CONSIGNEE Entered for:10 Jul 2025 11:58:09 </p>
+                            </li><li>
+                                <p class="small pb-2">07-10-2025 11:57:47</p>
+                                <p class="small fw-medium"> DRIVER LEFT CUSTOMER SYNTHETIC CONSIGNEE SAMPLE CITY, TX 77000 Entered for:10 Jul 2025 11:57:40 </p>
+                            </li><li>
+                                <p class="small pb-2">07-10-2025 11:57:47</p>
+                                <p class="small fw-medium"> DRIVER ARRIVED AT CUSTOMER SYNTHETIC CONSIGNEE SAMPLE CITY, TX 77000 Entered for:10 Jul 2025 11:55:40 </p>
+                            </li><li>
+                                <p class="small pb-2">07-10-2025 11:57:47</p>
+                                <p class="small fw-medium"> Pro Delivered Route = ROUTEA APPT :2025.07.10 Status Change= Dispatched TO Delivered Entered for:10 Jul 2025 11:57:40 </p>
+                            </li><li>
+                                <p class="small pb-2">07-10-2025 09:26:52</p>
+                                <p class="small fw-medium"> Pro Dispatched for Local Delivery Route = ROUTEA APPT :2025.07.10 Status Change= Closed TO Dispatched Entered for:10 Jul 2025 09:26:00 </p>
+                            </li><li>
+                                <p class="small pb-2">07-10-2025 09:20:56</p>
+                                <p class="small fw-medium"> Pro Closed for Local Delivery Route = ROUTEA APPT :2025.07.10 Status Change= Inbound TO Closed Entered for:10 Jul 2025 09:20:00 </p>
+                            </li><li>
+                                <p class="small pb-2">07-10-2025 09:03:37</p>
+                                <p class="small fw-medium"> Route = ROUTEA APPT :2025.07.10 Status Change= Inbound TO Inbound Entered for:09 Jul 2025 10:43:06 </p>
+                            </li><li>
+                                <p class="small pb-2">07-09-2025 10:43:06</p>
+                                <p class="small fw-medium"> Appt Change: Appt scheduled for Jul 10, 2025 between 10:00AM and 3:00PM Entered for:10 Jul 2025 10:00:00 </p>
+                            </li><li>
+                                <p class="small pb-2">07-09-2025 10:43:06</p>
+                                <p class="small fw-medium"> APPT :2025.07.10 Status Change= Hold/Appt TO Inbound Entered for:09 Jul 2025 10:43:06 </p>
+                            </li><li>
+                                <p class="small pb-2">07-09-2025 07:26:51</p>
+                                <p class="small fw-medium"> Manifest #1234 status changed to Arrive, destination HS Entered for:09 Jul 2025 07:26:51 </p>
+                            </li><li>
+                                <p class="small pb-2">07-09-2025 07:26:51</p>
+                                <p class="small fw-medium"> LH_Manifest Status change 1 to 10 Entered for:09 Jul 2025 07:26:51 </p>
+                            </li><li>
+                                <p class="small pb-2">07-08-2025 19:37:19</p>
+                                <p class="small fw-medium"> Manifest 1234 created at DA for dispatch at 07/08/25 19:36 Entered for:08 Jul 2025 19:37:19 </p>
+                            </li><li>
+                                <p class="small pb-2">07-08-2025 19:34:57</p>
+                                <p class="small fw-medium"> Trailer:5678 HRCZ Closed Lane DA to HSComments: Entered for:08 Jul 2025 19:34:57 </p>
+                            </li><li>
+                                <p class="small pb-2">07-08-2025 19:34:29</p>
+                                <p class="small fw-medium"> Pro loaded on Trailer HRCZ 5678 TrlrLoadId 4321 DA to HS Entered for:08 Jul 2025 19:34:29 </p>
+                            </li><li>
+                                <p class="small pb-2">07-08-2025 17:39:06</p>
+                                <p class="small fw-medium"> Pro on Hold Status Change= Inbound TO Hold/Appt Entered for:08 Jul 2025 17:39:06 </p>
+                            </li><li>
+                                <p class="small pb-2">07-08-2025 17:32:12</p>
+                                <p class="small fw-medium"> EDI 214 status sent departed pick-up location SYNTHETIC SHIPPER Entered for:08 Jul 2025 17:32:12 </p>
+                            </li><li>
+                                <p class="small pb-2">07-08-2025 17:31:54</p>
+                                <p class="small fw-medium"> ADD Pro Record: Status= I Entered for:08 Jul 2025 17:31:54 </p>
+                            </li><li>
+                                <p class="small pb-2">07-08-2025 16:05:01</p>
+                                <p class="small fw-medium"> DRIVER ARRIVED AT CUSTOMER SYNTHETIC SHIPPER SAMPLE TOWN, TX 75000 Entered for:08 Jul 2025 16:04:34 </p>
+                            </li><li>
+                                <p class="small pb-2">07-08-2025 16:05:01</p>
+                                <p class="small fw-medium"> PICKUP COMPLETED Entered for:08 Jul 2025 16:05:01 </p>
+                            </li><li>
+                                <p class="small pb-2">07-08-2025 15:12:43</p>
+                                <p class="small fw-medium"> PICKUP ACCEPTED BY DRIVER 4242 Entered for:08 Jul 2025 15:12:43 </p>
+                            </li><li>
+                                <p class="small pb-2">07-08-2025 15:12:35</p>
+                                <p class="small fw-medium"> PICKUP ASSIGNED TO DRIVER 4242 Entered for:08 Jul 2025 15:12:35 </p>
+                            </li><li>
+                                <p class="small pb-2">07-08-2025 15:11:05</p>
+                                <p class="small fw-medium"> ADD BG PROCESS PN ADD Entered for:08 Jul 2025 15:11:05 </p>
+                            </li></ul></div></div>
+                        </div>
+                    </div>
+                </div>
+    </div>
+</div>
+</div>
+</main>
+</body>
+</html>
