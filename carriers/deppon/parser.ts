@@ -59,24 +59,31 @@ export function parseDeppon(payload: unknown, raw: string): CarrierResult {
   if (!isRecord(shipment)) throw new SchemaError(PROVIDER, 'Deppon returned no shipment');
   if (text(shipment, 'billNo', 64).toUpperCase() !== number) throw new IndeterminateError(PROVIDER, 'Deppon answered for another waybill');
   if (!Array.isArray(shipment.tracks) || shipment.tracks.length > 500) throw new SchemaError(PROVIDER, 'Deppon returned an invalid history');
-  if (!shipment.tracks.length) throw new NoHistoryError(PROVIDER);
-  const events: CarrierEvent[] = shipment.tracks.map((row: unknown) => {
+  let forecast: ReturnType<typeof clock> | undefined;
+  const events: CarrierEvent[] = shipment.tracks.flatMap((row: unknown) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Deppon returned an invalid scan');
     const code = text(row, 'opreateType', 64);
     if (code && !/^[A-Z][A-Z_]{0,63}$/.test(code)) throw new SchemaError(PROVIDER, 'Deppon returned an invalid operation type');
+    // ESTIMATED_SIGNED is the tracker's forecast ("预计…前送达", delivered before a time), listed first on the
+    // forecast's own clock: the parcel's estimate, not a scan.
+    if (code === 'ESTIMATED_SIGNED') { forecast ??= clock(row.operateTime); return []; }
     const description = text(row, 'contentNoLinkLabel').split(/签收人[：:]|收件人[：:]|联系电话[：:]/)[0]!
       .replace(/1[3-9]\d{9}/g, '').trim();
     if (!description) throw new SchemaError(PROVIDER, 'Deppon returned a scan without wording');
     const classified = depponStage(code, description);
-    return { ...clock(row.operateTime), description, ...(code ? { provider_code: code } : {}),
-      ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) };
+    return [{ ...clock(row.operateTime), description, ...(code ? { provider_code: code } : {}),
+      ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) }];
   });
+  // A forecast alone is a waybill Deppon knows without a scan yet.
+  if (!events.length) throw new NoHistoryError(PROVIDER, undefined, forecast ? { reason: 'listed' } : undefined);
   // queryNewTrack lists newest first. Its equal clocks retain the server's order.
   const newest = events[0]!;
   const current = depponStage(String(newest.provider_code ?? ''), newest.description!);
   return { status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: newest.description!, last_update: newest.time ?? null,
-    ...(newest.local_time ? { last_update_local: newest.local_time } : {}), expected_delivery: null,
+    ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
+    expected_delivery: forecast && !['delivered', 'returned'].includes(current?.stage ?? '')
+      ? 'time' in forecast ? forecast.time : forecast.local_time.slice(0, 10) : null,
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

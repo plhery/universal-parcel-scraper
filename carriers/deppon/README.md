@@ -17,6 +17,8 @@ which it remains a challenge; a rate limit stops at once. Each lookup owns its c
 It then posts one whole waybill to `/gwapi/trackService/eco/track/queryNewTrack` with the
 single-use verification. The returned `billNo` must match, and `tracks` supplies the history.
 Operation types stage known scans; unknown types do not inherit the page's generic transit icon.
+`ESTIMATED_SIGNED` is the tracker's forecast, listed first on its own future clock: its day is the
+expected delivery, not a scan.
 Clocks without offsets stay local. Recipient fields and scan contact suffixes are omitted.
 Transport diagnostics retain no verification material.
 

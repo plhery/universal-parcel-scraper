@@ -41,6 +41,18 @@ describe('Deppon history', () => {
     expect(parseDeppon(value, NUMBER).events?.map(event => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'in_transit', 'registered']);
   });
 
+  it("reads the tracker's delivery forecast as the parcel's estimate, not a scan", () => {
+    const estimate = { operateTime: '2026-03-14 18:00:00', opreateType: 'ESTIMATED_SIGNED', contentNoLinkLabel: '预计03月14日18:00前送达' };
+    const value = shipment(); value.result.tracks = [estimate, { operateTime: '2026-03-11 18:00:00', opreateType: 'ARRIVAL', contentNoLinkLabel: '到达转运中心' }];
+    const result = parseDeppon(value, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_update_local: '2026-03-11T18:00:00', expected_delivery: '2026-03-14' });
+    expect(result.events?.map(event => event.provider_code)).toEqual(['ARRIVAL']);
+    const delivered = shipment(); delivered.result.tracks.unshift(estimate);
+    expect(parseDeppon(delivered, NUMBER)).toMatchObject({ current_stage: 'delivered', expected_delivery: null });
+    value.result.tracks = [estimate];
+    expect(() => parseDeppon(value, NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));
+  });
+
   it('does not inherit a transit stage from the website default icon', () => {
     const value = shipment(); value.result.tracks = [{ operateTime: '2026-03-12 15:30:00', opreateType: 'NEW_TYPE', contentNoLinkLabel: '新状态' }];
     const result = parseDeppon(value, NUMBER);
