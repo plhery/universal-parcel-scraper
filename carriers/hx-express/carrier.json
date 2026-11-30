@@ -1,0 +1,43 @@
+{
+  "id": "hx-express",
+  "displayName": "HX Express",
+  "aliases": [
+    "汇翔国际快递",
+    "汇翔跨境物流",
+    "汇翔国际货运",
+    "广州汇翔国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "SG",
+      "MY",
+      "VN",
+      "PH",
+      "ID",
+      "TH"
+    ]
+  },
+  "brand": {
+    "color": "#0064c8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.hx-ep.com/",
+    "searchUrl": "https://www.hx-ep.com/",
+    "canaryUrl": "https://www.hx-ep.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

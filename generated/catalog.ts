@@ -8494,6 +8494,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "aiya": {
+    "displayName": "AIYA International",
+    "color": "#1b6ddb",
+    "aliases": [
+      "AIYA",
+      "艾丫国际",
+      "艾丫国际货运",
+      "浙江艾丫国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://aygj.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://aygj.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://aygj.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "aygj.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ajex": {
     "displayName": "AJEX",
     "color": "#ec171c",
@@ -38464,6 +38498,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "hualihang": {
+    "displayName": "Hualihang Supply Chain",
+    "color": "#f04e1d",
+    "aliases": [
+      "HLH",
+      "Hulihang",
+      "华利航",
+      "深圳市华利航供应链有限公司"
+    ],
+    "countries": [
+      "CN",
+      "HK"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://hlh.itdida.com/itdida-flash/website/landing",
+    "trackingSearchUrl": "https://hlh.itdida.com/itdida-flash/website/landing",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "huaqi-express": {
     "displayName": "Huaqi Express",
     "color": "#e7851a",
@@ -38871,6 +38929,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "hx-express": {
+    "displayName": "HX Express",
+    "color": "#0064c8",
+    "aliases": [
+      "汇翔国际快递",
+      "汇翔跨境物流",
+      "汇翔国际货运",
+      "广州汇翔国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN",
+      "SG",
+      "MY",
+      "VN",
+      "PH",
+      "ID",
+      "TH"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.hx-ep.com/",
+    "trackingUrlTemplate": "https://www.hx-ep.com/",
+    "trackingSearchUrl": "https://www.hx-ep.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "hy-express": {
@@ -44657,6 +44745,42 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://www.ekmtc.com/",
     "trackingSearchUrl": "https://www.ekmtc.com/index.html#/cargo-tracking",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "knl": {
+    "displayName": "KNL",
+    "color": "#df1f29",
+    "aliases": [
+      "KNL-CN",
+      "Chuanri International",
+      "川日国际",
+      "川日物流",
+      "川日国际物流（深圳）有限公司"
+    ],
+    "countries": [
+      "CN",
+      "JP"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://cje56.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://cje56.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://cje56.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "cje56.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "kolay-gelsin": {
@@ -83223,6 +83347,7 @@ export const CARRIER_IDS = [
   "airzeta",
   "ait-home-delivery",
   "ait-worldwide",
+  "aiya",
   "ajex",
   "akasa-air-cargo",
   "akash-ganga",
@@ -84103,6 +84228,7 @@ export const CARRIER_IDS = [
   "hua-express",
   "huahai-express",
   "huahan",
+  "hualihang",
   "huaqi-express",
   "huawei-yinxiang",
   "huaxia-express",
@@ -84116,6 +84242,7 @@ export const CARRIER_IDS = [
   "hunter-express",
   "hurtig-gutta",
   "huuneh",
+  "hx-express",
   "hy-express",
   "hye",
   "hyeship",
@@ -84287,6 +84414,7 @@ export const CARRIER_IDS = [
   "kiwi-express",
   "kleine-spedition",
   "kmtc",
+  "knl",
   "kolay-gelsin",
   "komon-express",
   "konga-kxpress",
@@ -85635,6 +85763,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "airzeta": [],
   "ait-home-delivery": [],
   "ait-worldwide": [],
+  "aiya": [],
   "ajex": ["ajex-1"],
   "akasa-air-cargo": [],
   "akash-ganga": [],
@@ -86515,6 +86644,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hua-express": [],
   "huahai-express": [],
   "huahan": ["huahan-1"],
+  "hualihang": [],
   "huaqi-express": [],
   "huawei-yinxiang": [],
   "huaxia-express": [],
@@ -86528,6 +86658,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hunter-express": [],
   "hurtig-gutta": [],
   "huuneh": [],
+  "hx-express": [],
   "hy-express": [],
   "hye": [],
   "hyeship": [],
@@ -86699,6 +86830,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kiwi-express": [],
   "kleine-spedition": [],
   "kmtc": [],
+  "knl": [],
   "kolay-gelsin": [],
   "komon-express": ["komon-express-1"],
   "konga-kxpress": [],

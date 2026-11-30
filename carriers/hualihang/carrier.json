@@ -1,0 +1,37 @@
+{
+  "id": "hualihang",
+  "displayName": "Hualihang Supply Chain",
+  "aliases": [
+    "HLH",
+    "Hulihang",
+    "华利航",
+    "深圳市华利航供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#f04e1d"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://hlh.itdida.com/itdida-flash/website/landing",
+    "canaryUrl": "https://hlh.itdida.com/itdida-flash/website/landing",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
