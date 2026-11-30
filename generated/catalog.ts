@@ -71958,6 +71958,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "szst": {
+    "displayName": "SZST",
+    "color": "#ff6900",
+    "aliases": [
+      "Sizheng Shuntu",
+      "四正顺途",
+      "四正顺途国际物流",
+      "深圳市四正顺途国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "szst"
+    },
+    "canaryUrl": "https://t.17track.net/",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^SZST\\d{10}CN$",
+        "confidence": "low"
+      }
+    ]
+  },
   "szxpwl": {
     "displayName": "Xingpeng Logistics",
     "color": "#0089e1",
@@ -87255,6 +87282,7 @@ export const CARRIER_IDS = [
   "szctc",
   "szendex",
   "szhst56",
+  "szst",
   "szxpwl",
   "t-cat",
   "t-group",
@@ -89716,6 +89744,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "szctc": [],
   "szendex": [],
   "szhst56": [],
+  "szst": ["szst-1"],
   "szxpwl": [],
   "t-cat": [],
   "t-group": ["t-group-1"],

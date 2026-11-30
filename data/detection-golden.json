@@ -120299,6 +120299,14 @@
     ]
   },
   {
+    "input": "SZST0000058285CN",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "szst"
+    ]
+  },
+  {
     "input": "SZTB622432824YQ",
     "carrier": "unknown",
     "confidence": "none",

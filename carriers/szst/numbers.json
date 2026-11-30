@@ -1,0 +1,27 @@
+{
+  "carrier": "szst",
+  "records": [
+    {
+      "number": "SZST0000058285CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/szst/",
+        "date": "2026-11-26",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "szst"
+        ]
+      },
+      "note": "ParcelPanel's SZST page offered it to try. SZST's Hualei tracker answers it as a Shenzhen parcel on its line to Germany that DHL delivered."
+    }
+  ]
+}
