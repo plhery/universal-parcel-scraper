@@ -1,0 +1,71 @@
+{
+  "id": "brunei-post",
+  "displayName": "Brunei Post",
+  "aliases": [
+    "Posbru",
+    "Posbru Sdn. Bhd.",
+    "Pos Brunei"
+  ],
+  "region": {
+    "countries": [
+      "BN"
+    ]
+  },
+  "brand": {
+    "color": "#d71920"
+  },
+  "selectable": true,
+  "timezone": "Asia/Brunei",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "brunei-post",
+    "steps": [
+      "direct"
+    ],
+    "recognition": {
+      "rank": 51
+    },
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://bn.postglobal.online/vpo/tracking?ic={trackingNumber}",
+    "searchUrl": "https://www.posbru.com.bn/",
+    "canaryUrl": "https://bn.postglobal.online/vpo/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "bn.postglobal.online"
+      ],
+      "pathPattern": "^/vpo/tracking$",
+      "params": [
+        "ic"
+      ]
+    }
+  ],
+  "detection": [
+    {
+      "id": "brunei-post-s10",
+      "pattern": "^[A-Z]{2}\\d{9}BN$",
+      "confidence": "low",
+      "preferred": true,
+      "checksum": "s10"
+    }
+  ]
+}

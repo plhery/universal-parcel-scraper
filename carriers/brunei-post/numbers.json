@@ -1,0 +1,26 @@
+{
+  "carrier": "brunei-post",
+  "records": [
+    {
+      "number": "LF260010425BN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260205224006/https://tracking.pos.com.my/tracking/LF260010425BN",
+        "date": "2026-02-05",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Brunei outbound item to Malaysia",
+        "reportedRole": "UPU S10 item number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "intl-post",
+        "confidence": "high"
+      },
+      "note": "A Pos Malaysia tracking link archived by the Wayback Machine. Posbru's tracker answers the item with its acceptance at a Brunei counter, the exchange offices of both posts and its delivery in Malaysia."
+    }
+  ]
+}

@@ -368,6 +368,15 @@
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps the postal fallback for suffixes no carrier owns; the country-specific high-confidence rule decides."
   },
   {
+    "shape": "AA9{9}BN with a valid S10 check digit",
+    "carriers": [
+      "brunei-post",
+      "chronopost",
+      "intl-post"
+    ],
+    "reason": "The Bruneian issuer suffix suggests Brunei Post but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
+  },
+  {
     "shape": "AA9{9}AW with a valid S10 check digit",
     "carriers": [
       "aruba-post",

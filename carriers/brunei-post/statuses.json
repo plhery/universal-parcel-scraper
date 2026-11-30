@@ -1,0 +1,41 @@
+{
+  "carrier": "brunei-post",
+  "entries": [
+    {
+      "wording": "Accepted from sender",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "accepted"
+    },
+    {
+      "wording": "Arrived at international exchange office (outbound)",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "in_transit"
+    },
+    {
+      "wording": "Packed for international dispatch",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "in_transit"
+    },
+    {
+      "wording": "Arrived at destination country's exchange office",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "in_transit"
+    },
+    {
+      "wording": "Departed facility",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "in_transit"
+    },
+    {
+      "wording": "Delivered",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "delivered"
+    }
+  ]
+}

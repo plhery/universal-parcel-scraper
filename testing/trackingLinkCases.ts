@@ -89,6 +89,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
     route: /^https:\/\/tracking\.postabezhranic\.cz\/detail-9999-ZZ9000001$/,
     marker: /either the package doesn.t exist or You.ve typed invalid package number/,
     forwarding: { notFound: /either the package doesn.t exist or You.ve typed invalid package number/ } },
+  // The client-rendered tracker fills its field in from the address, logs in as every visitor does and looks the item up.
+  { carrier: 'brunei-post', number: 'ZZ123456785BN',
+    route: /^https:\/\/bn\.postglobal\.online\/vpo\/tracking\?ic=ZZ123456785BN$/,
+    marker: /No tracking information available for this item/, renderTimeoutMs: 20_000 },
   // The page renders the reference at its address on the server and names it over its not-found notice.
   { carrier: 'bluecare-express', number: 'BCEZZ9900000001YQ',
     route: /^https:\/\/www\.bluecare\.express\/Tracking\?trackingReference=BCEZZ9900000001YQ$/,

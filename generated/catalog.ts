@@ -14907,6 +14907,48 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "brunei-post": {
+    "displayName": "Brunei Post",
+    "color": "#d71920",
+    "aliases": [
+      "Posbru",
+      "Posbru Sdn. Bhd.",
+      "Pos Brunei"
+    ],
+    "countries": [
+      "BN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Brunei",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "brunei-post",
+      "recognitionRank": 51,
+      "localClocks": true
+    },
+    "canaryUrl": "https://bn.postglobal.online/vpo/tracking",
+    "trackingUrlTemplate": "https://bn.postglobal.online/vpo/tracking?ic={trackingNumber}",
+    "trackingSearchUrl": "https://www.posbru.com.bn/",
+    "linkRules": [
+      {
+        "domains": [
+          "bn.postglobal.online"
+        ],
+        "pathPattern": "^/vpo/tracking$",
+        "params": [
+          "ic"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^[A-Z]{2}\\d{9}BN$",
+        "confidence": "low",
+        "checksum": "s10",
+        "preferred": true
+      }
+    ]
+  },
   "btc-logistic": {
     "displayName": "BTC Logistics",
     "color": "#b7a758",
@@ -81954,6 +81996,7 @@ export const CARRIER_IDS = [
   "bridge-intl",
   "bringer-parcel",
   "brink-transport",
+  "brunei-post",
   "btc-logistic",
   "btd",
   "bts-uz",
@@ -84318,6 +84361,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "bridge-intl": [],
   "bringer-parcel": ["bringer-parcel-1"],
   "brink-transport": [],
+  "brunei-post": ["brunei-post-s10"],
   "btc-logistic": [],
   "btd": [],
   "bts-uz": [],

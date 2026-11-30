@@ -1,0 +1,55 @@
+{
+  "statusCode": 1,
+  "exception": null,
+  "userMessage": null,
+  "result": {
+    "ItemCode": "LF260010425BN",
+    "Sender": "Sender Placeholder",
+    "Recipient": "Recipient Placeholder",
+    "SenderAddress": "Sender Address Placeholder",
+    "RecipientAddress": "Recipient Address Placeholder",
+    "Origin": "Sengkurong",
+    "Destination": "Malaysia",
+    "BookingDate": "31-Jan-2026 08:34:11",
+    "DeliveredTo": "Recipient Placeholder",
+    "DeliveredDate": "09-Feb-2026 13:54:00",
+    "Events": [
+      {
+        "Description": "Accepted from sender",
+        "Date": "2026-01-31 08:34:11",
+        "Location": "Sengkurong"
+      },
+      {
+        "Description": "Arrived at international exchange office (outbound)",
+        "Date": "2026-02-02 10:20:23",
+        "Location": "BNBWNA"
+      },
+      {
+        "Description": "Packed for international dispatch",
+        "Date": "2026-02-03 10:05:44",
+        "Location": "BNBWNA"
+      },
+      {
+        "Description": "Arrived at destination country's exchange office",
+        "Date": "2026-02-05 09:40:00",
+        "Location": "MYKULA"
+      },
+      {
+        "Description": "Departed facility",
+        "Date": "2026-02-05 09:41:00",
+        "Location": "MYKULA"
+      },
+      {
+        "Description": "Departed facility",
+        "Date": "2026-02-05 14:21:00",
+        "Location": "MYKULA"
+      },
+      {
+        "Description": "Delivered",
+        "Date": "2026-02-09 13:54:00",
+        "Location": "MY4000"
+      }
+    ],
+    "images": []
+  }
+}

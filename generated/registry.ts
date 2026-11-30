@@ -155,6 +155,7 @@ import { adapter as bridgeIntl } from '../carriers/bridge-intl/adapter.js';
 import { adapter as bringPosten } from '../carriers/bring-posten/adapter.js';
 import { adapter as bringerParcel } from '../carriers/bringer-parcel/adapter.js';
 import { adapter as brt } from '../carriers/brt/adapter.js';
+import { adapter as bruneiPost } from '../carriers/brunei-post/adapter.js';
 import { adapter as bulgarianPosts } from '../carriers/bulgarian-posts/adapter.js';
 import { adapter as bulongguoji } from '../carriers/bulongguoji/adapter.js';
 import { adapter as burdDelivery } from '../carriers/burd-delivery/adapter.js';
@@ -1569,6 +1570,7 @@ export const REGISTRY: RegistryDefinition = {
     "bring-posten": bringPosten,
     "bringer-parcel": bringerParcel,
     "brt": brt,
+    "brunei-post": bruneiPost,
     "bulgarian-posts": bulgarianPosts,
     "bulongguoji": bulongguoji,
     "burd-delivery": burdDelivery,
@@ -3105,6 +3107,7 @@ export const REGISTRY: RegistryDefinition = {
     "bringer-parcel": "bringer-parcel",
     "brink-transport": "universal",
     "brt": "brt",
+    "brunei-post": "brunei-post",
     "btc-logistic": "universal",
     "btd": "universal",
     "bts-uz": "universal",

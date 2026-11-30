@@ -14902,6 +14902,48 @@
     ],
     "detectionRules": []
   },
+  "brunei-post": {
+    "displayName": "Brunei Post",
+    "color": "#d71920",
+    "aliases": [
+      "Posbru",
+      "Posbru Sdn. Bhd.",
+      "Pos Brunei"
+    ],
+    "countries": [
+      "BN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Brunei",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "brunei-post",
+      "recognitionRank": 51,
+      "localClocks": true
+    },
+    "canaryUrl": "https://bn.postglobal.online/vpo/tracking",
+    "trackingUrlTemplate": "https://bn.postglobal.online/vpo/tracking?ic={trackingNumber}",
+    "trackingSearchUrl": "https://www.posbru.com.bn/",
+    "linkRules": [
+      {
+        "domains": [
+          "bn.postglobal.online"
+        ],
+        "pathPattern": "^/vpo/tracking$",
+        "params": [
+          "ic"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^[A-Z]{2}\\d{9}BN$",
+        "confidence": "low",
+        "checksum": "s10",
+        "preferred": true
+      }
+    ]
+  },
   "btc-logistic": {
     "displayName": "BTC Logistics",
     "color": "#b7a758",
