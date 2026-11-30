@@ -1376,12 +1376,17 @@ describe('classifyWording', () => {
       ['快件已由示例快递员送达菜鸟驿站暂存，取件地址：示例路1号，请及时取件。', 'ready_for_pickup'],
       ['快件已暂存至示例驿站，取件地址：示例路1号', 'ready_for_pickup'], ['快件已暫存至【示例驛站】', 'ready_for_pickup'],
       ['您的快件已签收，签收人凭取件码签收', 'delivered'], ['您的快件已被签收，签收人凭取件码签收。如有疑问请联系示例驿站', 'delivered'],
+      ['快件已从示例驿站取出', 'delivered'], ['您的包裹已从【示例驿站】取出，感谢使用', 'delivered'],
+      ['【示例驿站】您的快件已出库', 'delivered'], ['快件已从示例快递柜取出', 'delivered'], ['包裹已從示例驛站取出', 'delivered'],
       ['派送失敗:由自提點退件', 'returned'], ['派送失败：由自提点退件', 'returned'],
       // Receipt confirmed on the order, as ParcelsApp relays JD's.
       ['已确认收货', 'delivered'], ['您的订单已确认收货，感谢您的购物', 'delivered'], ['系统已自动确认收货', 'delivered'], ['已確認收貨', 'delivered'],
     ] as const) expect(classifyWording(wording, 'pending'), wording).toEqual({ stage, source: 'wording:language' });
     expect(classifyWording('如果包裹已取走', 'pending').stage).not.toBe('delivered');
     expect(classifyWording('取件码已失效', 'pending').stage).not.toBe('ready_for_pickup');
+    // A courier taking the parcel out of a station for a round or a return, and a warehouse sending it out.
+    for (const wording of ['快递员已从示例驿站取出快件，正在派送', '小件员从示例驿站取出', '快件已从示例驿站出库，退回寄件人', '订单已出库，开始国际运输', '快件已出库', '正在派送至菜鸟驿站'])
+      expect(classifyWording(wording, 'pending').stage, wording).not.toBe('delivered');
     // A centre sending the item back, a return under way, a note about after the signature, an abnormal
     // signature, a parcel waiting for a courier, a courier's pickup from the sender and cash on delivery
     // are no final scan.

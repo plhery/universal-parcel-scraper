@@ -378,8 +378,10 @@ const ZH_LEAD = String.raw`^(?:【[^【】]{0,80}】 ?)?(?:[您你]的)?(?:[邮�
 const ZH_END = String.raw` ?(?:$|[，,。;；:：（(【!！])`;
 // Who signs for the recipient at the door.
 const ZH_SIGNER = String.raw`(?:本人|收件人|家人|他人|同事|门卫|門衛|前台|物业|物業|保安|邻居|鄰居|收发室|收發室)`;
-// A locker or a pickup point that keeps the parcel for the recipient.
-const ZH_PICKUP_PLACE = String.raw`(?:快[递遞]柜|快[递遞]櫃|智能柜|智能櫃|快件箱|快[递遞]箱|包裹柜|包裹櫃|自提柜|自提櫃|丰巢|豐巢|[驿驛]站|自提点|自提點|代收点|代收點|服[务務]站)`;
+// A locker or a station the recipient collects the parcel from.
+const ZH_COLLECTION_PLACE = String.raw`(?:快[递遞]柜|快[递遞]櫃|智能柜|智能櫃|快件箱|快[递遞]箱|包裹柜|包裹櫃|自提柜|自提櫃|丰巢|豐巢|[驿驛]站|自提点|自提點|代收点|代收點)`;
+// A place that keeps the parcel for the recipient, a service station too, which can also be a courier's depot.
+const ZH_PICKUP_PLACE = String.raw`(?:${ZH_COLLECTION_PLACE}|服[务務]站)`;
 // An arrival at the place the brackets name, "抵达【…】", unless that place is a pickup point.
 const ZH_ARRIVED_AT = new RegExp(String.raw`^抵[达達] ?【(?![^【】]*${ZH_PICKUP_PLACE})[^【】]{1,80}】$`);
 // Signed for, by the recipient or someone for them: "已签收", "已由本人签收", "已在【…】签收", "他人代收".
@@ -404,6 +406,10 @@ const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   // Held for the recipient by a collection point, as J&T China's and ZTO's maps read a bare "已代收".
   [new RegExp(String.raw`${ZH_LEAD}已[经經]?代收${ZH_END}`), 'ready_for_pickup'],
   [new RegExp(String.raw`${ZH_LEAD}已[经經]?被?取走${ZH_END}`), 'delivered'],
+  // Taken out of the station or locker that kept it ("快件已从…驿站取出", "【…驿站】您的快件已出库"): the recipient
+  // collected it. A courier taking it out for a round or a return is not, nor is a warehouse's "已出库", which
+  // names no station.
+  [new RegExp(String.raw`^(?!.*(?:快[递遞]员|快[递遞]員|小件员|小件員|[业業][务務]员|[业業][务務]員|派送|派件|配送|揽|攬|退回|退件|退[还還]|返[还還]|转运|轉運)).*${ZH_COLLECTION_PLACE}[^，,。；;]{0,40}?(?:取出|出[库庫])`), 'delivered'],
   // Kept in a locker or at a pickup point ("已投递至【…智能快件箱】", "已存放至【…驿站】，请您及时取件",
   // "已由【…驿站】代收", "已送達，請於7日內取件"), or waiting there for the recipient or with a pickup code. A parcel waiting
   // for a courier, sent out of a warehouse ("已出库待取件") or ordered by the sender ("预计取件时间"),
