@@ -238,8 +238,10 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^飞机进港(?:，飞机进港[（(][^()（）]{1,20}[)）])?$/u, 'in_transit'],
   [/^到达(?:寄达地|境外经转局)$/u, 'in_transit'],
   // A transfer on the way, which China Post's own English gives as In transit: on the trunk route, at a transit
-  // station, within the country, or at the destination with where ("目的地转运【…】", as Track123 relays it).
-  [/^(?:干线中转|中转站转运中|邮件在该国内转运中|目的地转运(?:【[^【】]+】)?)$/u, 'in_transit'],
+  // station, within the country, or at the destination with where ("目的地转运【…】", as Track123 relays it), or with
+  // the destination courier's own scan, its centre in 【】 within ("目的地转运【Received， 【… center】Your order has been
+  // received】").
+  [/^(?:干线中转|中转站转运中|邮件在该国内转运中|目的地转运(?:【(?:[^【】]|【[^【】]*】)+】)?)$/u, 'in_transit'],
   [/^(?:承运商接收|抵达)$/u, 'in_transit'],
   // The departure from the office of posting, after the acceptance, as Track123 relays it with the office in brackets.
   [/^离开收寄点(?:【[^【】]+】)?$/u, 'in_transit'],
