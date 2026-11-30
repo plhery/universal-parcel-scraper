@@ -435,6 +435,20 @@ describe('DPD verified guest payload', () => {
     }, TRACKING_NUMBER, true);
     expect(collected.events?.map((event) => [event.provider_code, event.stage])).toEqual([['ENA', 'accepted'], ['PKY', 'accepted']]);
 
+    // A notification DPD sent the recipient after the sender's hand-in at a pickup point moves nothing either.
+    const notified = parseDPDTrackingApi({
+      parcelNumber: TRACKING_NUMBER,
+      parcelHistory: [],
+      parcelEvents: [
+        scan('10:00:00', 'DOPKY', 'Your parcel has been dropped off in the retrieval point'),
+        scan('10:02:00', 'MSO', 'We sent you a notification'),
+      ],
+    }, TRACKING_NUMBER, true);
+    expect(notified).toMatchObject({ current_stage: 'accepted', last_status_text: 'Your parcel has been dropped off in the retrieval point' });
+    expect(notified.events?.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['MSO', 'accepted', 'none'], ['DOPKY', 'accepted', undefined],
+    ]);
+
     // A booked collection DPD confirms is not yet a pickup.
     const booked = parseDPDTrackingApi({
       parcelNumber: TRACKING_NUMBER,
@@ -924,7 +938,7 @@ describe('DPD status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'dpd-de', providerCode: 'CNA', description: 'We received your parcel data' })).toEqual({ kind: 'mapped', stage: 'registered' });
     // ORI and SPL are left to their wording, like their PARCEL_HANDED and
     // IN_TRANSIT twins; notices and estimates are no scan, nor the proofs of delivery.
-    for (const code of ['ORI', 'SPL', 'SPE', 'MSDLO', 'MSDLX', 'MIDLI', 'MIA', 'MII', 'ENA', 'DEYY', 'DODEYY', 'XYZ', '', 'CONSTRUCTOR', '__proto__']) {
+    for (const code of ['ORI', 'SPL', 'SPE', 'MSDLO', 'MSDLX', 'MSO', 'MIDLI', 'MIA', 'MII', 'ENA', 'DEYY', 'DODEYY', 'XYZ', '', 'CONSTRUCTOR', '__proto__']) {
       expect(scanStage(code)).toBeNull();
     }
   });

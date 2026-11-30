@@ -344,6 +344,13 @@
       "note": "The notice DPD emailed for the delivery round, not a scan; it keeps the stage of the scan before it."
     },
     {
+      "code": "MSO",
+      "wording": "We sent you a notification",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "A notification DPD sent the recipient, not a scan: seen right after the sender's hand-in at a pickup point, it keeps the stage of the scan before it."
+    },
+    {
       "code": "MSDLX",
       "wording": "We couldn't send a notification with your delivery details",
       "language": "en",
