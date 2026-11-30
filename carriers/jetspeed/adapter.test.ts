@@ -114,6 +114,11 @@ describe('JETSPEED tracking adapter', () => {
     ]);
   });
 
+  it('reads the order data a line within the United States writes after its place as registered', () => {
+    expect(jetspeedStage(normalizeStatusWording('Example Town,EX,00000,USA,THE ORDER INFORMATION HAS BEEN SENT'))).toBe('registered');
+    expect(jetspeedStage(normalizeStatusWording('Example Town,EX,00000,Processing at Facility'))).toBeUndefined();
+  });
+
   it('reads the last mile\'s round and delivery after their town, area and postcode', () => {
     // Synthetic rows in the shape of a French last mile's: the delivery names its country before the postcode, and the address after.
     const result = parseJetspeedPage(rowsPage([

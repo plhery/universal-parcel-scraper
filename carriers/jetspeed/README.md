@@ -27,6 +27,8 @@ Recognition asks the same lookup.
 - Another line writes shorter rows, with the origin hub or town, or the destination's country, in
   brackets before, among or after the words; the adapter reads the brackets as the row's place. Its first
   scan is at the hub, after the order's data.
+- A line within the United States starts with the order's data after the town, state, postcode and
+  country, then the facilities' scans, and so is registered first.
 - A release that reads a row's place where an earlier one read none gives the stored row that place:
   the app's scan-identity policy lets the row with the place its wording names take over the row
   stored without one, at the same instant, so the scan is not stored twice.

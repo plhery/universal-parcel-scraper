@@ -125,6 +125,13 @@
       "note": "Another line's first row: the order's data, hours before the hub's first scan."
     },
     {
+      "wording": "Example Town,EX,00000,USA,THE ORDER INFORMATION HAS BEEN SENT",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "A line within the United States: the order's data after the town, state, postcode and country, its first row, before the facility's processing scan."
+    },
+    {
       "wording": "[Example Hub] Consignment received at transit point",
       "stage": "accepted",
       "language": "en",

@@ -28,6 +28,8 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   // Another line's rows, shorter, with the origin hub or town, or the destination's country, in brackets before or after
   // the fixed words. Its first scan is at the hub, after the order's data.
   [/^\[[^\]]{1,60}\] the order information has been sent\.?$/, 'registered'],
+  // A line within the United States writes the same order data after the town, state, postcode and country.
+  [/^(?:[^,]{1,60},){1,4}the order information has been sent\.?$/, 'registered'],
   [/^\[[^\]]{1,60}\] consignment received at transit point\.?$/, 'accepted'],
   [/^[a-z][a-z ]{0,40} processing center has received it \[[^\]]{1,60}\]\.?$/, 'in_transit'],
   [/^package has been sorted and is ready to be sent \[[^\]]{1,60}\]\.?$/, 'in_transit'],
