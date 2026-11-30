@@ -445,6 +445,20 @@ describe('UPS structured response', () => {
       .toEqual([['DP', 'in_transit'], ['OR', 'in_transit'], ['AR', 'in_transit'], ['DP', 'in_transit'], ['EP', 'in_transit'], ['MP', 'registered']]);
   });
 
+  it("reads a cross-border feed's milestones: UPS's receipt at the origin, then its departure, clearance and arrival", () => {
+    const feed = parseUPSTrackingResponse(withScans([
+      scan('OR', 'Origin Scan', null),
+      scan('007', 'Confirmed Arrival', null),
+      scan('009', 'Cleared Customs', null),
+      scan('005', 'Departure', null),
+      scan('002', 'Received into UPS possession', null),
+      scan('MP', 'Shipper created a label, UPS has not received the package yet.', null),
+    ]), TRACKING_NUMBER, TODAY);
+    expect(feed.events?.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['OR', 'in_transit', 'carrier_map'], ['007', 'in_transit', 'carrier_map'], ['009', 'in_transit', 'carrier_map'],
+      ['005', 'in_transit', 'carrier_map'], ['002', 'accepted', 'carrier_map'], ['MP', 'registered', 'carrier_map']]);
+  });
+
   it("writes a delivery's place in capitals and codes as the page writes its other scans'", () => {
     const places = (...locations: string[]) => parseUPSTrackingResponse(withScans(locations.map((location, index) =>
       scan(index ? 'AR' : 'KB', index ? 'Arrived at Facility' : 'Delivered', `2026080${6 - index} 15:50:00`, location))), TRACKING_NUMBER, TODAY)

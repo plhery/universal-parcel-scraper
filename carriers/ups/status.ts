@@ -85,6 +85,9 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Facility scans, export and import scans. OC is worded "Arrived at Facility" too.
   ['AR', 'in_transit'], ['OC', 'in_transit'], ['DP', 'in_transit'], ['DS', 'in_transit'], ['YP', 'in_transit'], ['HL', 'in_transit'],
   ['EP', 'in_transit'], ['IP', 'in_transit'],
+  // A cross-border feed's milestones, in three digits on a parcel from abroad: received into UPS possession at the
+  // origin, then its departure, its customs clearance and its confirmed arrival in the destination country.
+  ['002', 'accepted'], ['005', 'in_transit'], ['009', 'in_transit'], ['007', 'in_transit'],
   // A notice that the package is on its way, without a facility, and UPS planning the delivery or forwarding the
   // parcel to its facility in the destination city (I8).
   ['DA', 'in_transit'], ['I8', 'in_transit'],
@@ -195,8 +198,11 @@ export function isUpsRequest(code: string | undefined): boolean {
   return REQUEST_CODES.has((code ?? '').trim().toUpperCase());
 }
 
-/** Facility scans, export and import scans: the parcel at a UPS facility or leaving one. */
-const FACILITY_CODES = new Set(['AR', 'OC', 'DP', 'DS', 'YP', 'HL', 'EP', 'IP']);
+/**
+ * Facility scans, export and import scans: the parcel at a UPS facility or leaving one. So are the cross-border
+ * feed's departure, clearance and arrival.
+ */
+const FACILITY_CODES = new Set(['AR', 'OC', 'DP', 'DS', 'YP', 'HL', 'EP', 'IP', '005', '009', '007']);
 
 /** Whether a scan's `actCode` is a facility, export or import scan. */
 export function isUpsFacilityScan(code: string | undefined): boolean {
