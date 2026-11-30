@@ -127,6 +127,8 @@ describe('BFE Express tracking', () => {
       ['ar, reparto en curso', 'out_for_delivery'],
       ['ar, no entregado', 'failed_attempt'],
       ['ar, local comercial cerrado', 'failed_attempt'],
+      ['ar, fallo en la entrega', 'failed_attempt'],
+      ['ar, fallo en la entrega: destinatario no disponible', 'failed_attempt'],
       ['abc01, entregado', 'delivered'],
       ['tu paquete está en viaje a oficina ejemplo', 'in_transit'],
       ['reparto en curso', 'out_for_delivery'],
@@ -137,6 +139,8 @@ describe('BFE Express tracking', () => {
     // BFE's Spanish rows in Argentina start with the country, which becomes the location.
     expect(bfeWording('AR, En tránsito')).toEqual({ description: 'En tránsito', location: 'AR', original_description: 'AR, En tránsito' });
     expect(bfeWording('AR, Reparto en curso')).toEqual({ description: 'Reparto en curso', location: 'AR', original_description: 'AR, Reparto en curso' });
+    expect(bfeWording('AR, Fallo en la entrega: Destinatario no disponible')).toEqual({ description: 'Fallo en la entrega: Destinatario no disponible',
+      location: 'AR', original_description: 'AR, Fallo en la entrega: Destinatario no disponible' });
     // The delivery names the place of the round before it first, by its code.
     expect(bfeWording('ABC01, Entregado')).toEqual({ description: 'Entregado', location: 'ABC01', original_description: 'ABC01, Entregado' });
   });
@@ -145,6 +149,7 @@ describe('BFE Express tracking', () => {
     const scan = (description: string, location = '') => ({ stage: 'in_transit', description, location, providerCode: '' });
     const { matches } = sameInstantIdentityPolicy;
     expect(matches!(scan('En camino', 'AR'), scan('AR, En camino'))).toBe(true);
+    expect(matches!(scan('Fallo en la entrega', 'AR'), scan('AR, Fallo en la entrega'))).toBe(true);
     expect(matches!(scan('En camino', 'AR'), scan('UY, En camino'))).toBe(false);
     expect(matches!(scan('En tránsito', 'AR'), scan('AR, En camino'))).toBe(false);
     expect(matches!(scan('En camino', 'AR'), scan('AR, En camino', 'AR'))).toBe(false);
