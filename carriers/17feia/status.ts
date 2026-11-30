@@ -49,8 +49,9 @@ const LABELS: ReadonlyMap<string, Stage> = new Map([
   // rules would read "delivered to warehouse" as a delivery.
   [BROKER_LABEL, 'customs'],
   ['清关中', 'customs'],
-  // Customs inspect the shipment and have not released it.
+  // Customs inspect the shipment and have not released it, or have not given the inspection's result yet.
   ['海关查验，暂未放行', 'customs'],
+  ['海关查验中，等待海关通知查验结果', 'customs'],
   [CLEARED_LABEL, 'in_transit'],
   // Handed in at the partner's depot, before the partner's own first scan.
   ['已交仓，等待上网', 'in_transit'],

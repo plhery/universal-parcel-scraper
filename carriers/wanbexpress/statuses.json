@@ -588,6 +588,13 @@
       "note": "The last-mile partner's record of the parcel's data, without a code, at the minute of its depot's receipt: the journey goes on."
     },
     {
+      "wording": "Shipment processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "A shipment processed, without a code: the journey goes on."
+    },
+    {
       "wording": "Shipment Received in Depot",
       "language": "en",
       "stage": "in_transit",

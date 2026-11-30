@@ -45,6 +45,14 @@
       "note": "The shipment route's first row: the shipper's data reached Neighbour Express before it holds the parcel."
     },
     {
+      "code": "360",
+      "wording": "the shipment has arrived at NB hub warehouse and is waiting to be transferred to the local warehouse",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Neighbour Express's hub has the parcel and sends it on to the local warehouse."
+    },
+    {
       "code": "203",
       "stage": "delivered",
       "language": "en",

@@ -89,5 +89,8 @@ describe('SPT Express tracking adapter', () => {
     for (const description of ['departed from export center', 'item is ready for departure.']) {
       expect(statusMapAnswer({ carrier: 'sptexp', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
+    // The landing row, whatever state and airport it names.
+    expect(statusMapAnswer({ carrier: 'sptexp', providerCode: null, description: 'Arrived at US CA Los Angeles International Airport' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 });

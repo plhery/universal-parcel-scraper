@@ -365,6 +365,13 @@
       "note": "Relayed from SwiftX in the United States: its hub sending the parcel on to the delivery warehouse, as SwiftX's own map reads it."
     },
     {
+      "wording": "Arrived At Warehouse",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Relayed from SwiftX in the United States: its delivery warehouse, which the rounds leave from, as Techlink's map reads the same row."
+    },
+    {
       "wording": "Shipment delivered to iMile RDC or Lastmile vendor",
       "stage": "in_transit",
       "language": "en",

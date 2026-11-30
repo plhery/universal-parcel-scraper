@@ -81,9 +81,13 @@ const OBSERVED: ReadonlyArray<readonly [code: string, label: string, stage: Chro
   ['SD', 'Colis mis à disposition au point de retrait', 'ready_for_pickup'],
   ['MD', 'Colis mis à disposition au point de retrait', 'ready_for_pickup'],
   ['D', 'Livraison effectuée', 'delivered'],
+  // The same delivery under another code.
+  ['D1', 'Livraison effectuée', 'delivered'],
   // The recipient collects the parcel at the pickup point it waited at.
   ['RI', 'Colis remis au destinataire au point de retrait', 'delivered'],
   ['P', "Echec de livraison suite à l'absence du destinataire.", 'failed_attempt'],
+  // A failed delivery whose next attempt waits for the recipient's instructions.
+  ['RC', "Echec de livraison, en attente d'instructions pour nouvelle livraison", 'failed_attempt'],
   ['SK', "Colis en attente d'informations complémentaires de votre part", 'exception'],
   // A damaged parcel or one packed too poorly to travel is held until Chronopost deals with it.
   ['S', 'Colis bloqué : colis endommagé ou emballage insuffisant', 'exception'],

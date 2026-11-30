@@ -386,6 +386,14 @@
       "language": "fr"
     },
     {
+      "code": "RC",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "note": "Chronopost trackSkybillV2; code mapping requires matching wording. A failed delivery whose next attempt waits for the recipient's instructions.",
+      "wording": "Echec de livraison, en attente d'instructions pour nouvelle livraison",
+      "language": "fr"
+    },
+    {
       "code": "SK",
       "stage": "exception",
       "confirmedBy": "live",
@@ -515,6 +523,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. After R, the delivery reaches the sender and is staged returned.",
+      "wording": "Livraison effectuée",
+      "language": "fr",
+      "template": "delivered"
+    },
+    {
+      "code": "D1",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The same delivery as D, under another code.",
       "wording": "Livraison effectuée",
       "language": "fr",
       "template": "delivered"

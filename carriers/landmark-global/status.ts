@@ -24,7 +24,7 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
   ...['Customs cleared', 'Item processed at facility', 'Item processed', 'Received in destination country',
     'Crossing border and in transit to carrier hub', 'Scanned at Landmark crossdock facility', 'Processed',
     'Shipment received at originating postal facility', 'Departure to country of destination', 'Shipment has arrived at depot',
-    'Received at international processing center', 'Incoming scan at facility', 'Outgoing scan at facility',
+    'Received at international processing center', 'Incoming scan at facility', 'Outgoing scan at facility', 'Arrival Scan',
     'Shipment has departed from airport',
     'Shipment has departed from depot',
     // A delivery partner's hub after Landmark's export, not the parcel's acceptance.
@@ -44,7 +44,9 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     'Arrival from abroad',
     // Landmark's facility, or a partner's, grouping the parcel after its processing, then the partner's hub and depot
     // before its round.
-    'Grouped at Landmark facility', 'Grouped at partner facility', 'Arrived last mile HUB', 'Arrived at Final Depot'].map(wording => [wording, { status: 'in_transit', stage: 'in_transit' }] as [string, ClassifiedStatus]),
+    'Grouped at Landmark facility', 'Grouped at partner facility', 'Arrived last mile HUB', 'Arrived at Final Depot',
+    // The parcel sent on to the delivery facility nearest the recipient.
+    'Redirected to Local Delivery Facility'].map(wording => [wording, { status: 'in_transit', stage: 'in_transit' }] as [string, ClassifiedStatus]),
 ]);
 
 export function landmarkStatus(wording: string): ClassifiedStatus | undefined { return WORDINGS.get(palletKey(wording)); }

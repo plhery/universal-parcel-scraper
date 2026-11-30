@@ -184,6 +184,13 @@
       "note": "A scan at a carrier's facility, seen after Landmark's processing; read as its other facility scans are."
     },
     {
+      "wording": "Arrival Scan",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "A facility's arrival scan, read as its other facility scans are."
+    },
+    {
       "wording": "Grouped when pallet scanned to crossing (… #…)",
       "language": "en",
       "stage": "in_transit",
@@ -245,6 +252,13 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
       "note": "The delivery partner's depot, before its round."
+    },
+    {
+      "wording": "Redirected to Local Delivery Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The parcel sent on to the delivery facility nearest the recipient, before its round."
     },
     {
       "wording": "Arrival at facilities",

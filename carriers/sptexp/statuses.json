@@ -7,6 +7,10 @@
     {"wording": "Departed from export center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel leaving the export center after its arrival there."},
     {"wording": "Item is ready for departure.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Waiting for its flight, as the lines that write the same row read it."},
     {"wording": "国内清关完成 / Customs export clearance completed", "language": "mul", "stage": "in_transit", "confirmedBy": "live", "note": "Export clearance in China, written in Chinese and English in one row; the destination's customs come later."},
-    {"wording": "Arrived at Origin Port", "language": "en", "stage": "in_transit", "confirmedBy": "live"}
+    {"wording": "Arrived at Origin Port", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Customs released from origin port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Export customs at the origin port releasing the parcel; the destination's customs come later."},
+    {"wording": "The flight has taken off from the origin", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Arrived at US … Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight landed; the state's code and the airport stand as …."},
+    {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's regional hub in the United States, the delivering partner."}
   ]
 }

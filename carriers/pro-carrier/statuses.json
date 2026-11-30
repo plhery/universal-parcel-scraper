@@ -8,6 +8,7 @@
     {"wording": "parcel added to pallet/group", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "parcel is on route to destination country", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Comment: flight departed."},
     {"wording": "received in hub", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
+    {"wording": "sorted", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A sort at a facility on the way."},
     {"wording": "customs cleared", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "arrived at delivery depot", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "in transit", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},

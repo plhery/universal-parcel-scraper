@@ -141,6 +141,13 @@
       "note": "A receipt scan after the parcel left the distribution centre."
     },
     {
+      "wording": "Leaving Scan",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "A facility's departure scan on the way."
+    },
+    {
       "wording": "Barcode scanning",
       "stage": "in_transit",
       "language": "en",
@@ -170,6 +177,13 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
       "note": "China's export declaration done before the flight, between two departures: no customs hold."
+    },
+    {
+      "wording": "Hand over to airline",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The parcel handed to the airline for its flight."
     },
     {"wording": "Arrived at destination airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Custom clearance in process - import", "stage": "customs", "language": "en", "confirmedBy": "live"},

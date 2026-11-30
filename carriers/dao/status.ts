@@ -22,6 +22,7 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['Shop/16', 'in_transit'],
   ['Shop/23', 'in_transit'],
   ['Shop/26', 'in_transit'],
+  ['Shop/28', 'in_transit'],
   // The parcel is on the day's delivery round.
   ['Home/31', 'out_for_delivery'],
   ['Home/61', 'failed_attempt'],

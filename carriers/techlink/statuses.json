@@ -25,6 +25,7 @@
     {"code": "InTransit_Other", "wording": "Parcel received by Transit Facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-04"},
     {"code": "InTransit_Other", "wording": "Parcel departed from Transit Facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-04"},
     {"code": "InTransit_Other", "wording": "In Transit to Next Facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-04"},
+    {"code": "InTransit_Other", "wording": "In Transit to Next Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The same scan without its closing stop."},
     {"code": "InTransit_Other", "wording": "Parcel received by local Facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-04", "note": "YWE's delivery station."},
     {"code": "InTransit_Other", "wording": "The parcel has been successfully picked up and is being prepared for transportation.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-11", "note": "J&T Express Australia's pickup at the destination after Techlink's flight, relayed with J&T's customer service line after it: Techlink's handover, not the parcel's acceptance, which J&T's own history reads it as."},
     {"code": "InTransit_Other", "wording": "The parcel is dispatched from the transit center to the next destination", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-11", "note": "J&T Express Australia's scan; read as J&T's map reads it."},
@@ -45,6 +46,8 @@
     {"code": "InTransit_Other", "wording": "Departed Destination Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "SwiftX sending the parcel on from its hub to the delivery warehouse."},
     {"code": "InTransit_Other", "wording": "Arrived At Warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "SwiftX's delivery warehouse, which the rounds leave from."},
     {"code": "InTransit_Other", "wording": "Arrived at USPS Facility -> Your item arrived at our … origin facility on … The item is currently in transit to the destination.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "USPS's facility arrival with USPS's sentence after an arrow, whatever facility and clock it names; USPS's map reads the scan before the arrow."},
+    {"code": "InTransit_Other", "wording": "Arrived at USPS Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "USPS's facility arrival relayed without USPS's sentence."},
+    {"code": "InTransit_Other", "wording": "Departed USPS Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "USPS's facility sending the parcel on, relayed without USPS's sentence."},
     {"code": "Delivered_Other", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-29", "note": "The delivering partner's delivery, SwiftX's in its words."}
   ]
 }

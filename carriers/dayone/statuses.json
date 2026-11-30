@@ -20,6 +20,7 @@
     {"wording": "International shipment release - Export", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Port of departure - Departure", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Port of destination - Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "International flight has arrived", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The flight landing in the destination country, before import customs."},
     {"wording": "ARRIVED AT DESTINATION AIRPORT", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "CLEARED BY CUSTOMS", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The destination's import clearance is complete."},
     {"wording": "COLLECTED FROM AIRPORT TERMINAL", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

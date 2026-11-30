@@ -71,7 +71,7 @@ describe('J&T Express Mexico HTTP adapter', () => {
 
   it('reads each scan’s time as an instant at Mexico City’s offset, its label and the place its sentence starts with, once, without the people or phones', () => {
     const result = parseJAndTMx(fixture('delivered'), DELIVERED);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregado', last_update: '2026-05-14T16:42:10-06:00', delivered_at: '2026-05-14T16:42:10-06:00', expected_delivery: null });
     expect(result.events!.map((event) => [event.time, event.description, event.location, event.stage])).toEqual([
       ['2026-05-14T16:42:10-06:00', 'Entregado', 'Sample City Branch', 'delivered'],
@@ -82,7 +82,7 @@ describe('J&T Express Mexico HTTP adapter', () => {
       // The collection from the sender, by the map.
       ['2026-05-12T11:30:00-06:00', 'Recolectado', 'Origin Town Branch', 'accepted'],
     ]);
-    expect(result.events!.map((event) => event.stage_source)).toEqual(['wording:language', 'carrier_map', 'carrier_map', 'carrier_map', 'carrier_map']);
+    expect(result.events!.map((event) => event.stage_source)).toEqual(['carrier_map', 'carrier_map', 'carrier_map', 'carrier_map', 'carrier_map']);
     expect(result.events!.every((event) => event.local_time === undefined && event.provider_code === undefined)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/Courier|Recipient|5500000000|Recibió|mensajero|Origin Town"|Sample City"/);
   });
@@ -243,7 +243,8 @@ describe('J&T Express Mexico HTTP adapter', () => {
     expect(statusMapAnswer({ carrier: 'j-and-t-mx', providerCode: null, description: 'recolectado' })).toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'j-and-t-mx', providerCode: null, description: 'en tránsito' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'j-and-t-mx', providerCode: null, description: 'En ruta de entrega' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
-    expect(statusMapAnswer({ carrier: 'j-and-t-mx', providerCode: null, description: 'Entregado' })).toEqual({ kind: 'unknown' });
+    expect(statusMapAnswer({ carrier: 'j-and-t-mx', providerCode: null, description: 'Entregado' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    expect(statusMapAnswer({ carrier: 'j-and-t-mx', providerCode: null, description: 'Example label' })).toEqual({ kind: 'unknown' });
     // An English reply's labels for the same scans: "Delivery" is the round, at the instant of "En ruta de entrega".
     for (const [label, stage] of [['Pick-up', 'accepted'], ['Shipped', 'in_transit'], ['Delivery', 'out_for_delivery']]) {
       expect(statusMapAnswer({ carrier: 'j-and-t-mx', providerCode: null, description: label! }), label).toEqual({ kind: 'mapped', stage });

@@ -41,6 +41,14 @@
       "note": "Sent on to the branch nearest the recipient's address."
     },
     {
+      "code": "Arribo a Nodo",
+      "wording": "Tu pedido llegó a la sucursal más cercana a tu domicilio y está próximo a la entrega final",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "note": "Arrived at the branch nearest the recipient's address, before the courier takes it out."
+    },
+    {
       "code": "Pedido en Distribución",
       "wording": "Tu pedido se encuentra en distribución y hoy te estaremos visitando!",
       "stage": "out_for_delivery",

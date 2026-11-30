@@ -65,6 +65,9 @@ export const CAINIAO_ACTION_STATUS = new Map<string, CarrierStatus>([
   // "Received by logistics company", as Cainiao also words PU_PICKUP_SUCCESS: the first carrier signing the parcel in from
   // the seller, after "Awaiting seller dispatch" and before the sorting center.
   ['PU_SIGN_IN_SUCCESS', 'in_transit'],
+  // "Package picked up. On the way to sorting center.", the town in brackets before it: the first carrier's pickup from
+  // the seller, before the sorting center, as PU_PICKUP_SUCCESS.
+  ['PU_SD_PICKUP_SUCCESS', 'in_transit'],
   ['GWMS_OUTBOUND', 'in_transit'],
   ['SC_INBOUND_SUCCESS', 'in_transit'],
   ['SC_OUTBOUND_SUCCESS', 'in_transit'],
@@ -197,7 +200,7 @@ export function cainiaoActionStage(code: string): Stage | undefined {
   // Export clearance starts at the departure hub and ends before the parcel leaves the country: the export step, in
   // transit. The destination's customs taking the parcel in and its import clearance are customs.
   if (['CC_IM_START', 'CC_HO_IN_SUCCESS'].includes(code)) return 'customs';
-  if (code === 'PU_PICKUP_SUCCESS' || code === 'PU_SIGN_IN_SUCCESS') return 'accepted';
+  if (['PU_PICKUP_SUCCESS', 'PU_SIGN_IN_SUCCESS', 'PU_SD_PICKUP_SUCCESS'].includes(code)) return 'accepted';
   // Cainiao's last-mile gateway words it "Delivery Attempt Failure" in its
   // `delivery_failed` group (seen live through Ecoscooting, another client).
   if (['GTMS_DEL_FAILURE', 'GTMS_RE_DELIVERING', 'LM_DELIVERY_FAILURE', 'PUDO_DELIVERY_FAILURE'].includes(code)) return 'failed_attempt';

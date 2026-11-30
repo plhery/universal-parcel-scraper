@@ -243,6 +243,13 @@
       "note": "Collected from the airport; import clearance is under way."
     },
     {
+      "wording": "The goods have been picked up and are currently undergoing customs clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "The same row in English alone: collected from the airport, import clearance under way."
+    },
+    {
       "wording": "清关完成，卡车发运 Customs clearance completed; truck dispatched.",
       "language": "zh",
       "stage": "in_transit",
@@ -516,6 +523,13 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live"
+    },
+    {
+      "wording": "Customs clearance completed, awaiting shipment",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Released by import customs, waiting to be sent on."
     },
     {
       "wording": "Ready for transit to last mile operator",

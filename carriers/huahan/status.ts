@@ -119,6 +119,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // transfer on.
   ['item processed', 'in_transit'],
   ['item in transit', 'in_transit'],
+  // The destination carrier's round, relayed without a code.
+  ['item out for delivery', 'out_for_delivery'],
 ]);
 // Milestones in Chinese with the English after them, and lines with a day, a flight, a time or a place.
 const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [

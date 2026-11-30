@@ -13,13 +13,17 @@ const ACCENTED = /[\u00C0-\u024F]/g;
 // in GBK, has no accented Greek letters and writes a space in their place ("Δημιουργ α").
 const GREEK_STATION = /^[a-z]{2,8}(?: [a-z]{2,8}){0,3} station (?=\p{Script=Greek})/u;
 const GREEK_ACCENTED = /[\u0386\u0388-\u038F\u0390\u03AA-\u03B0\u03CA-\u03CE]/gu;
+// A US partner's facility named by its code: "Parcel received by ORD01.".
+const FACILITY_CODE = /^(parcel received by )[a-z]{2,6}\d{1,3}\.$/;
 
 /**
  * The key a row's `normalizeStatusWording` wording is mapped under: the flight's landing day becomes an ellipsis,
- * J&T Express Mexico's towns, sites, courier and phone too, the Greek courier's station too, and an accented Latin
- * letter the "?" the page can write in its place, an accented Greek one the space, so either spelling finds the row.
+ * J&T Express Mexico's towns, sites, courier and phone too, the Greek courier's station and a US partner's facility
+ * code too, and an accented Latin letter the "?" the page can write in its place, an accented Greek one the space, so
+ * either spelling finds the row.
  */
 export const huayaScanKey = (wording: string): string => jtMexicoKey(wording).replace(LANDING_DAY, '$1…$2')
+  .replace(FACILITY_CODE, '$1….')
   .replace(GREEK_STATION, '… station ').replace(ACCENTED, '?').replace(GREEK_ACCENTED, ' ');
 
 const WORDINGS = new Map<string, Stage>(ENTRIES.map((entry) => [huayaScanKey(normalizeStatusWording(entry.wording)), entry.stage as Stage]));

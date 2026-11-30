@@ -150,6 +150,14 @@
       "note": "The first carrier signing the parcel in from the seller, worded as PU_PICKUP_SUCCESS is, after \"Awaiting seller dispatch\" and before the sorting center."
     },
     {
+      "code": "PU_SD_PICKUP_SUCCESS",
+      "wording": "Package picked up. On the way to sorting center.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "The first carrier's pickup from the seller, before the sorting center, as PU_PICKUP_SUCCESS. The wording comes after the town and province in brackets."
+    },
+    {
       "code": "GWMS_OUTBOUND",
       "wording": "Package shipped out from warehouse",
       "language": "en",

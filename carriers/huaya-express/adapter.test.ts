@@ -335,6 +335,11 @@ describe('Huaya Express tracking adapter', () => {
       description: 'Your package is being prepared by the sender and will be handed over to us soon' })).toEqual({ kind: 'mapped', stage: 'registered' });
     expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: 'Shipping Order Created.' }))
       .toEqual({ kind: 'mapped', stage: 'registered' });
+    // A US partner's facility, whatever code names it.
+    for (const description of ['Parcel received by ORD01.', 'Parcel received by LAX2.']) {
+      expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: 'Parcel received by ORD.' })).toEqual({ kind: 'unknown' });
     expect(statusMapAnswer({ carrier: 'huaya-express', providerCode: null, description: '合成的记录' })).toEqual({ kind: 'unknown' });
   });
 

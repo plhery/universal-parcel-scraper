@@ -54,6 +54,13 @@
       "note": "On the home leg the same event number is the delivery."
     },
     {
+      "code": "Shop/28",
+      "wording": "Arrived at terminal",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
       "code": "Shop/12",
       "wording": "Sorted at: Erritsø terminal",
       "language": "en",
