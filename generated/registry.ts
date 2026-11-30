@@ -800,6 +800,7 @@ import { adapter as mauritiusPost } from '../carriers/mauritius-post/adapter.js'
 import { adapter as maxPakket } from '../carriers/max-pakket/adapter.js';
 import { adapter as mayiyinfu } from '../carriers/mayiyinfu/adapter.js';
 import { adapter as mbeEs } from '../carriers/mbe-es/adapter.js';
+import { adapter as mbeIt } from '../carriers/mbe-it/adapter.js';
 import { adapter as mdsCollivery } from '../carriers/mds-collivery/adapter.js';
 import { adapter as meest } from '../carriers/meest/adapter.js';
 import { adapter as meihooPegasus } from '../carriers/meihoo-pegasus/adapter.js';
@@ -2212,6 +2213,7 @@ export const REGISTRY: RegistryDefinition = {
     "max-pakket": maxPakket,
     "mayiyinfu": mayiyinfu,
     "mbe-es": mbeEs,
+    "mbe-it": mbeIt,
     "mds-collivery": mdsCollivery,
     "meest": meest,
     "meihoo-pegasus": meihooPegasus,
@@ -4151,7 +4153,7 @@ export const REGISTRY: RegistryDefinition = {
     "maystro-delivery": "universal",
     "mazet": "universal",
     "mbe-es": "mbe-es",
-    "mbe-it": "universal",
+    "mbe-it": "mbe-it",
     "mds-collivery": "mds-collivery",
     "mebel-taxi": "universal",
     "meest": "meest",

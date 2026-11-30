@@ -640,6 +640,7 @@ import { statusMap as mauritiusPost } from '../../carriers/mauritius-post/status
 import { statusMap as maxPakket } from '../../carriers/max-pakket/status.js';
 import { statusMap as mayiyinfu } from '../../carriers/mayiyinfu/status.js';
 import { statusMap as mbeEs } from '../../carriers/mbe-es/status.js';
+import { statusMap as mbeIt } from '../../carriers/mbe-it/status.js';
 import { statusMap as mdsCollivery } from '../../carriers/mds-collivery/status.js';
 import { statusMap as polonez } from '../../carriers/polonez/status.js';
 import { statusMap as pigeonship } from '../../carriers/pigeonship/status.js';
@@ -1522,7 +1523,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'lindao-express': lindaoExpress, 'line-clear': lineClear, lingdong, linhan, liuchen, 'lion-parcel': lionParcel, logen, loggi, logisimple, logistiq, logoix, 'loomis-express': loomisExpress,
   'lotte-global': lotteGlobal, 'lx-pantos': lxPantos, 'm-and-p': mAndP, 'm-one': mOne, 'madhur-courier': madhurCourier, 'magic-trans': magicTrans, 'magyar-posta': magyarPosta, mailamericas, 'mailplus-au': mailplusAu, mainfreight,
   'maersk-ecommerce': maerskEcommerce, 'makati-express': makatiExpress, maltapost, mandae, 'maritime-ontario': maritimeOntario, 'mark-express': markExpress, 'maruti-air': marutiAir, masspack, matkahuolto, 'mauritius-post': mauritiusPost, 'max-pakket': maxPakket, mayiyinfu,
-  'mbe-es': mbeEs, 'mds-collivery': mdsCollivery, meest, 'meihoo-pegasus': meihooPegasus, 'meso-global': mesoGlobal, 'messenger-cz': messengerCz, 'metropolitan-warehouse': metropolitanWarehouse, mhi, 'micro-express': microExpress,
+  'mbe-es': mbeEs, 'mbe-it': mbeIt, 'mds-collivery': mdsCollivery, meest, 'meihoo-pegasus': meihooPegasus, 'meso-global': mesoGlobal, 'messenger-cz': messengerCz, 'metropolitan-warehouse': metropolitanWarehouse, mhi, 'micro-express': microExpress,
   'midland-transport': midlandTransport, 'mng-kargo': mngKargo, 'mondial-relay': mondialRelay, 'mongol-infinity-post': mongolInfinityPost, 'morning-global': morningGlobal, 'mrl-global': mrlGlobal, mrw, mtscn, muser, mylerz, nacex, naqel, nationex,
   'next-level-delivery': nextLevelDelivery, 'nhat-tin': nhatTin, 'nim-express': nimExpress, 'ninja-van': ninjaVan, nipost, 'nippon-express': nipponExpress, 'no-limit': noLimit, noest, 'norsk-global': norskGlobal,
   northline, 'nova-global': novaGlobal, 'nova-poshta': novaPoshta, 'now-couriers': nowCouriers, nox, 'nz-couriers': nzCouriers, 'nz-post': nzPost, 'oak-harbor': oakHarbor, obibox, oca, ocasa, 'ocs-ana': ocsAna, 'odm-express': odmExpress,

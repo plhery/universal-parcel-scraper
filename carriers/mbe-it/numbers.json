@@ -1,5 +1,25 @@
 {
   "carrier": "mbe-it",
-  "gap": "No public page shows a MBE Italy shipment number.",
-  "records": []
+  "records": [
+    {
+      "number": "IT0086-0V-0000002ESY",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/danni-spedizione-bicicletta/69e69dd72df20db080",
+        "date": "2025-12-11",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "MBE tracking code a sender gives, beside the courier's number, in a complaint to the MBE Center in Cremona on Altroconsumo's public complaints board",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "MBE's hub answers it with one package that BRT delivered on 10 December 2025, the day the complaint says the parcel was collected at BRT's Salerno branch."
+    }
+  ]
 }

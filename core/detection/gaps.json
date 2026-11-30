@@ -3080,6 +3080,12 @@
     "reason": "MBE Spain's codes, ES and its MBE Center's four digits then two and ten letters or digits, are known from one public sample and no published format, so no rule claims them yet."
   },
   {
+    "carrier": "mbe-it",
+    "pattern": "^IT\\d{4}[0-9A-Z]{12}(?:\\d{2})?$",
+    "kind": "open",
+    "reason": "MBE Italy's codes, IT and its MBE Center's four digits then two and ten letters or digits, with a package's two digits after them, are known from one public sample and no published format, so no rule claims them yet."
+  },
+  {
     "carrier": "mds-collivery",
     "pattern": "^\\d{7}$",
     "kind": "by_design",

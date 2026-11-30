@@ -1,24 +1,43 @@
 # MBE Italy
 
-MBE Italy shipments use enabled universal providers. There is no dedicated adapter.
-
 Mail Boxes Etc. Italia runs the franchise network's shipping, packing and printing centres in Italy, where the
-network began. Its centres ship with partner couriers under MBE's own tracking code.
+network began. Its centres ship with partner couriers, such as BRT and UPS, under MBE's own tracking code: IT, the
+centre's four digits, then two and ten letters or digits, written with two hyphens. A package of the shipment adds
+its two digits.
 
-## Numbers
+## How it works
 
-No public page shows an MBE Italy tracking code, so there is no rule.
+1. `direct`: one `GET https://api.mbehub.it/tracking?trackingNumber={code}&countryId=IT`, the MBE network hub's
+   tracking service, which MBE Croatia's tracker calls from the browser.
+2. `retry`: one more request when the first fails to reach the hub or hangs.
 
-## Why there is no adapter
+## Notes
 
-The site refuses plain HTTP clients with a 403 and answers a browser. Its tracker is the same application as MBE
-Spain's. With no public number to check the tracker's replies against, there is no adapter.
+- mbe.it's own tracker refuses plain HTTP clients; the hub answers them and gives the courier's own number, which
+  the page does not.
+- The hub finds a code only with its hyphens and in capitals, so the adapter writes them back.
+- The reply lists the shipment's packages. A code for the whole shipment reads its first package; a package's code
+  reads that package.
+- The courier is named, with its number, when that courier's rules claim the number whole at high confidence and the
+  hub calls the courier by that carrier's name. BRT's eighteen-digit label number is no number BRT's rules claim.
+- Some couriers come with their scans, newest first: the courier's wording, its town and the hub's own code, which
+  files every scan between collection and delivery as in transit. Others, BRT among them, come with their current
+  status and its clock only, kept as one scan.
+- The hub writes a scan's clock with a Z, but the hours are the courier's wall clock, as MBE's own pages show them
+  unchanged, so each scan keeps it as `local_time`.
+- The hub answers a code from any MBE country whatever country it is sent with; the adapter takes Italian codes only.
+- A code the hub holds nothing under is answered with HTTP 404 and "Tracking number not found". The signer stays
+  behind.
+- No detection rule claims the code yet; it is an open gap in
+  [`core/detection/gaps.json`](../../core/detection/gaps.json) until more samples show its shape.
 
-## Links
+## Limitations
 
-`mbe.it/it/tracking?c=<code>` opens one shipment, as MBE Spain's address does on its own site.
+- No delivery estimate, weight or recipient.
+- A shipment's other packages are not read under its code.
+- Only the wordings seen so far are mapped; others are staged by the shared wording rules, else by the hub's code.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`npm run test:carriers:live -- carriers/mbe-it`, with `MBE_IT_TRACKING_NUMBER` and optionally
+`MBE_IT_UNKNOWN_NUMBER` set outside the repository to use other codes.

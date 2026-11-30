@@ -1,4 +1,10 @@
 {
   "carrier": "mbe-it",
-  "entries": []
+  "entries": [
+    {"code": "1", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The hub's own code beside a courier's delivery scan."},
+    {"code": "3", "wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The hub's own code beside a courier's scans between collection and delivery, the courier's out-for-delivery scan among them."},
+    {"wording": "CONSEGNATA", "stage": "delivered", "language": "it", "confirmedBy": "live", "note": "BRT's wording for a delivered parcel, which the hub relays as the current status without scans."},
+    {"wording": "Listo para entrega hoy", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live", "note": "UPS's out-for-delivery scan in Spanish, which the hub files under its in-transit code; seen for an MBE Spain package."},
+    {"wording": "El remitente creó una etiqueta; UPS aún no ha recibido el paquete.", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "UPS's label scan in Spanish, before UPS has the parcel, which the hub files under its in-transit code; seen for an MBE Spain package."}
+  ]
 }

@@ -48915,7 +48915,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Rome",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "mbe-it",
+      "localClocks": true
     },
     "canaryUrl": "https://www.mbe.it/it/tracking",
     "trackingUrlTemplate": "https://www.mbe.it/it/tracking?c={trackingNumber}",
