@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="HST0000000001" transbillid="000000000016" refernum="REF-0000" rchannelid="FedEx IP" goodstype=" " trackstatusname="签收" newbillid="HST0000000001" country="美国" intro="Delivered" desti="CHICAGO" countryEn="UNITED STATES" sdate="2026-10-05 10:41:00" path="" goodsnum="1" rweight="6.700" trackstatus="200" trackurl="" chantype="FEDEX">
+      <trackitem index="trackitem_0_0" sdate="2026-10-05 10:41:00" place="CHICAGO, IL" intro="Delivered" />
+      <trackitem index="trackitem_0_1" sdate="2026-10-05 07:15:00" place="CHICAGO, IL" intro="On FedEx vehicle for delivery" />
+      <trackitem index="trackitem_0_2" sdate="2026-10-04 20:50:00" place="CHICAGO, IL" intro="At local FedEx facility" />
+      <trackitem index="trackitem_0_3" sdate="2026-10-03 06:30:00" place="MEMPHIS, TN" intro="Departed FedEx hub" />
+      <trackitem index="trackitem_0_4" sdate="2026-10-02 12:00:00" place="ANCHORAGE, AK" intro="International shipment release - Import" />
+      <trackitem index="trackitem_0_5" sdate="2026-10-01 18:30:00" place="深圳" intro="已交FedEx" />
+      <trackitem index="trackitem_0_6" sdate="2026-10-01 18:30:00" place="深圳" intro="已交FedEx" />
+      <trackitem index="trackitem_0_7" sdate="2026-09-30 21:05:00" place="深圳" intro="已出仓" />
+      <trackitem index="trackitem_0_8" sdate="2026-09-30 13:58:26" place="深圳" intro="已入库" />
+    </track>
+  </xout>
+</xdoc>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="HWYX0000000001" transbillid="0000000000000018" refernum="REF-0000" rchannelid="加拿大专线" goodstype=" " trackstatusname="签收" newbillid="HWYX0000000001" country="加拿大" intro="Delivered to your community mailbox, parcel locker or apartment/condo mailbox" desti="TORONTO" countryEn="CANADA" sdate="2026-04-09 15:12:00" path="" goodsnum="1" rweight="0.850" trackstatus="200" trackurl="" chantype="CANADAPOST">
+      <trackitem index="trackitem_0_0" sdate="2026-04-09 15:12:00" place="TORONTO ON" intro="Delivered to your community mailbox, parcel locker or apartment/condo mailbox" />
+      <trackitem index="trackitem_0_1" sdate="2026-04-09 08:26:00" place="TORONTO ON" intro="Item out for delivery" />
+      <trackitem index="trackitem_0_2" sdate="2026-04-08 22:40:00" place="MISSISSAUGA ON" intro="Item processed" />
+      <trackitem index="trackitem_0_3" sdate="2026-04-07 13:05:00" place="VANCOUVER BC" intro="Received by Canada Post" />
+      <trackitem index="trackitem_0_4" sdate="2026-04-06 18:30:00" place="VANCOUVER" intro="清关完成" />
+      <trackitem index="trackitem_0_5" sdate="2026-04-04 02:15:00" place="广州" intro="航班已起飞" />
+      <trackitem index="trackitem_0_6" sdate="2026-04-03 16:00:00" place="广州" intro="已出仓" />
+      <trackitem index="trackitem_0_7" sdate="2026-04-03 16:00:00" place="广州" intro="已出仓" />
+      <trackitem index="trackitem_0_8" sdate="2026-04-02 10:47:33" place="广州" intro="已入库" />
+    </track>
+  </xout>
+</xdoc>

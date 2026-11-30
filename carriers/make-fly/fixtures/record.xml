@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="MKF0000000001" transbillid="1Z0000000000000014" refernum="REF-0000" rchannelid="UPS红单" goodstype=" " trackstatusname="签收" newbillid="MKF0000000001" country="德国" intro="DELIVERED" desti="HAMBURG" countryEn="GERMANY" sdate="2026-08-03 14:22:00" path="" goodsnum="1" rweight="2.800" trackstatus="200" trackurl="" chantype="UPS">
+      <trackitem index="trackitem_0_0" sdate="2026-08-03 14:22:00" place="HAMBURG, DE" intro="DELIVERED" />
+      <trackitem index="trackitem_0_1" sdate="2026-08-03 08:40:00" place="HAMBURG, DE" intro="Out For Delivery Today" />
+      <trackitem index="trackitem_0_2" sdate="2026-08-02 22:05:00" place="HAMBURG, DE" intro="Arrival Scan" />
+      <trackitem index="trackitem_0_3" sdate="2026-08-01 16:00:00" place="KOELN, DE" intro="Departed from Facility" />
+      <trackitem index="trackitem_0_4" sdate="2026-07-31 09:30:00" place="深圳" intro="已交UPS" />
+      <trackitem index="trackitem_0_5" sdate="2026-07-30 20:18:00" place="深圳" intro="已出仓" />
+      <trackitem index="trackitem_0_6" sdate="2026-07-30 20:18:00" place="深圳" intro="已出仓" />
+      <trackitem index="trackitem_0_7" sdate="2026-07-30 11:06:52" place="深圳" intro="已入库" />
+    </track>
+  </xout>
+</xdoc>

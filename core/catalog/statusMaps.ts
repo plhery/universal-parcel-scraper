@@ -1349,6 +1349,14 @@ import { statusMap as bel } from '../../carriers/bel/status.js';
 import { statusMap as syd } from '../../carriers/syd/status.js';
 import { statusMap as xinsu } from '../../carriers/xinsu/status.js';
 import { statusMap as tusou } from '../../carriers/tusou/status.js';
+import { statusMap as aiya } from '../../carriers/aiya/status.js';
+import { statusMap as knl } from '../../carriers/knl/status.js';
+import { statusMap as yuex } from '../../carriers/yuex/status.js';
+import { statusMap as makeFly } from '../../carriers/make-fly/status.js';
+import { statusMap as gox } from '../../carriers/gox/status.js';
+import { statusMap as hstExpress } from '../../carriers/hst-express/status.js';
+import { statusMap as ausdirect } from '../../carriers/ausdirect/status.js';
+import { statusMap as huaweiYinxiang } from '../../carriers/huawei-yinxiang/status.js';
 import { statusMap as jiahao } from '../../carriers/jiahao/status.js';
 import { statusMap as octopusLogistics } from '../../carriers/octopus-logistics/status.js';
 import { statusMap as ecgExpress } from '../../carriers/ecg-express/status.js';
@@ -1775,6 +1783,14 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   syd,
   xinsu,
   tusou,
+  aiya,
+  knl,
+  yuex,
+  'make-fly': makeFly,
+  gox,
+  'hst-express': hstExpress,
+  ausdirect,
+  'huawei-yinxiang': huaweiYinxiang,
   jiahao,
   'octopus-logistics': octopusLogistics,
   'ecg-express': ecgExpress,

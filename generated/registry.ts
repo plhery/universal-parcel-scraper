@@ -45,6 +45,7 @@ import { adapter as airspeed } from '../carriers/airspeed/adapter.js';
 import { adapter as airwaysCourierIn } from '../carriers/airways-courier-in/adapter.js';
 import { adapter as airwingsIndia } from '../carriers/airwings-india/adapter.js';
 import { adapter as aitWorldwide } from '../carriers/ait-worldwide/adapter.js';
+import { adapter as aiya } from '../carriers/aiya/adapter.js';
 import { adapter as ajex } from '../carriers/ajex/adapter.js';
 import { adapter as akasaAirCargo } from '../carriers/akasa-air-cargo/adapter.js';
 import { adapter as akisExpress } from '../carriers/akis-express/adapter.js';
@@ -103,6 +104,7 @@ import { adapter as atlanticContainerLine } from '../carriers/atlantic-container
 import { adapter as atlanticCourier } from '../carriers/atlantic-courier/adapter.js';
 import { adapter as atsHealthcare } from '../carriers/ats-healthcare/adapter.js';
 import { adapter as auod } from '../carriers/auod/adapter.js';
+import { adapter as ausdirect } from '../carriers/ausdirect/adapter.js';
 import { adapter as australiaPost } from '../carriers/australia-post/adapter.js';
 import { adapter as austrianPost } from '../carriers/austrian-post/adapter.js';
 import { adapter as austway } from '../carriers/austway/adapter.js';
@@ -551,6 +553,7 @@ import { adapter as goldStarLine } from '../carriers/gold-star-line/adapter.js';
 import { adapter as golilla } from '../carriers/golilla/adapter.js';
 import { adapter as gollog } from '../carriers/gollog/adapter.js';
 import { adapter as goodExpressUs } from '../carriers/good-express-us/adapter.js';
+import { adapter as gox } from '../carriers/gox/adapter.js';
 import { adapter as grandSlamExpress } from '../carriers/grand-slam-express/adapter.js';
 import { adapter as greenwayVn } from '../carriers/greenway-vn/adapter.js';
 import { adapter as gruberLogistics } from '../carriers/gruber-logistics/adapter.js';
@@ -620,10 +623,12 @@ import { adapter as hrParcel } from '../carriers/hr-parcel/adapter.js';
 import { adapter as hrvatskaPosta } from '../carriers/hrvatska-posta/adapter.js';
 import { adapter as hrx } from '../carriers/hrx/adapter.js';
 import { adapter as hssTransport } from '../carriers/hss-transport/adapter.js';
+import { adapter as hstExpress } from '../carriers/hst-express/adapter.js';
 import { adapter as huaExpress } from '../carriers/hua-express/adapter.js';
 import { adapter as huahaiExpress } from '../carriers/huahai-express/adapter.js';
 import { adapter as huahan } from '../carriers/huahan/adapter.js';
 import { adapter as huaqiExpress } from '../carriers/huaqi-express/adapter.js';
+import { adapter as huaweiYinxiang } from '../carriers/huawei-yinxiang/adapter.js';
 import { adapter as huaxiaExpress } from '../carriers/huaxia-express/adapter.js';
 import { adapter as huaxintai } from '../carriers/huaxintai/adapter.js';
 import { adapter as huayaExpress } from '../carriers/huaya-express/adapter.js';
@@ -737,6 +742,7 @@ import { adapter as kingKongExpress } from '../carriers/king-kong-express/adapte
 import { adapter as kingSolutions } from '../carriers/king-solutions/adapter.js';
 import { adapter as kitTk } from '../carriers/kit-tk/adapter.js';
 import { adapter as kmtc } from '../carriers/kmtc/adapter.js';
+import { adapter as knl } from '../carriers/knl/adapter.js';
 import { adapter as kolayGelsin } from '../carriers/kolay-gelsin/adapter.js';
 import { adapter as komonExpress } from '../carriers/komon-express/adapter.js';
 import { adapter as kongaKxpress } from '../carriers/konga-kxpress/adapter.js';
@@ -820,6 +826,7 @@ import { adapter as mailamericas } from '../carriers/mailamericas/adapter.js';
 import { adapter as mailplusAu } from '../carriers/mailplus-au/adapter.js';
 import { adapter as mainfreight } from '../carriers/mainfreight/adapter.js';
 import { adapter as makatiExpress } from '../carriers/makati-express/adapter.js';
+import { adapter as makeFly } from '../carriers/make-fly/adapter.js';
 import { adapter as maltapost } from '../carriers/maltapost/adapter.js';
 import { adapter as mandae } from '../carriers/mandae/adapter.js';
 import { adapter as marfret } from '../carriers/marfret/adapter.js';
@@ -1435,6 +1442,7 @@ import { adapter as yuanpeng } from '../carriers/yuanpeng/adapter.js';
 import { adapter as yuansuhy } from '../carriers/yuansuhy/adapter.js';
 import { adapter as yuanzk } from '../carriers/yuanzk/adapter.js';
 import { adapter as yuemaExpress } from '../carriers/yuema-express/adapter.js';
+import { adapter as yuex } from '../carriers/yuex/adapter.js';
 import { adapter as yulongwuliu } from '../carriers/yulongwuliu/adapter.js';
 import { adapter as yunda } from '../carriers/yunda/adapter.js';
 import { adapter as yunexpress } from '../carriers/yunexpress/adapter.js';
@@ -1513,6 +1521,7 @@ export const REGISTRY: RegistryDefinition = {
     "airways-courier-in": airwaysCourierIn,
     "airwings-india": airwingsIndia,
     "ait-worldwide": aitWorldwide,
+    "aiya": aiya,
     "ajex": ajex,
     "akasa-air-cargo": akasaAirCargo,
     "akis-express": akisExpress,
@@ -1571,6 +1580,7 @@ export const REGISTRY: RegistryDefinition = {
     "atlantic-courier": atlanticCourier,
     "ats-healthcare": atsHealthcare,
     "auod": auod,
+    "ausdirect": ausdirect,
     "australia-post": australiaPost,
     "austrian-post": austrianPost,
     "austway": austway,
@@ -2019,6 +2029,7 @@ export const REGISTRY: RegistryDefinition = {
     "golilla": golilla,
     "gollog": gollog,
     "good-express-us": goodExpressUs,
+    "gox": gox,
     "grand-slam-express": grandSlamExpress,
     "greenway-vn": greenwayVn,
     "gruber-logistics": gruberLogistics,
@@ -2088,10 +2099,12 @@ export const REGISTRY: RegistryDefinition = {
     "hrvatska-posta": hrvatskaPosta,
     "hrx": hrx,
     "hss-transport": hssTransport,
+    "hst-express": hstExpress,
     "hua-express": huaExpress,
     "huahai-express": huahaiExpress,
     "huahan": huahan,
     "huaqi-express": huaqiExpress,
+    "huawei-yinxiang": huaweiYinxiang,
     "huaxia-express": huaxiaExpress,
     "huaxintai": huaxintai,
     "huaya-express": huayaExpress,
@@ -2205,6 +2218,7 @@ export const REGISTRY: RegistryDefinition = {
     "king-solutions": kingSolutions,
     "kit-tk": kitTk,
     "kmtc": kmtc,
+    "knl": knl,
     "kolay-gelsin": kolayGelsin,
     "komon-express": komonExpress,
     "konga-kxpress": kongaKxpress,
@@ -2288,6 +2302,7 @@ export const REGISTRY: RegistryDefinition = {
     "mailplus-au": mailplusAu,
     "mainfreight": mainfreight,
     "makati-express": makatiExpress,
+    "make-fly": makeFly,
     "maltapost": maltapost,
     "mandae": mandae,
     "marfret": marfret,
@@ -2903,6 +2918,7 @@ export const REGISTRY: RegistryDefinition = {
     "yuansuhy": yuansuhy,
     "yuanzk": yuanzk,
     "yuema-express": yuemaExpress,
+    "yuex": yuex,
     "yulongwuliu": yulongwuliu,
     "yunda": yunda,
     "yunexpress": yunexpress,
@@ -3017,7 +3033,7 @@ export const REGISTRY: RegistryDefinition = {
     "airzeta": "universal",
     "ait-home-delivery": "universal",
     "ait-worldwide": "ait-worldwide",
-    "aiya": "universal",
+    "aiya": "aiya",
     "ajex": "ajex",
     "akasa-air-cargo": "akasa-air-cargo",
     "akash-ganga": "universal",
@@ -3122,7 +3138,7 @@ export const REGISTRY: RegistryDefinition = {
     "atual-cargas": "universal",
     "auexpress": "universal",
     "auod": "auod",
-    "ausdirect": "universal",
+    "ausdirect": "ausdirect",
     "australia-post": "australia-post",
     "austrian-post": "austrian-post",
     "austway": "austway",
@@ -3847,7 +3863,7 @@ export const REGISTRY: RegistryDefinition = {
     "gopost": "universal",
     "gordom-logistika": "universal",
     "gorto": "universal",
-    "gox": "universal",
+    "gox": "gox",
     "grand-slam-express": "grand-slam-express",
     "greenposta": "universal",
     "greenway-vn": "greenway-vn",
@@ -3942,14 +3958,14 @@ export const REGISTRY: RegistryDefinition = {
     "hrvatska-posta": "hrvatska-posta",
     "hrx": "hrx",
     "hss-transport": "hss-transport",
-    "hst-express": "universal",
+    "hst-express": "hst-express",
     "htt-logistics": "universal",
     "hua-express": "hua-express",
     "huahai-express": "huahai-express",
     "huahan": "huahan",
     "hualihang": "universal",
     "huaqi-express": "huaqi-express",
-    "huawei-yinxiang": "universal",
+    "huawei-yinxiang": "huawei-yinxiang",
     "huaxia-express": "huaxia-express",
     "huaxintai": "huaxintai",
     "huaya-express": "huaya-express",
@@ -4140,7 +4156,7 @@ export const REGISTRY: RegistryDefinition = {
     "kiwi-express": "universal",
     "kleine-spedition": "universal",
     "kmtc": "kmtc",
-    "knl": "universal",
+    "knl": "knl",
     "kolay-gelsin": "kolay-gelsin",
     "komon-express": "komon-express",
     "konga-kxpress": "konga-kxpress",
@@ -4274,7 +4290,7 @@ export const REGISTRY: RegistryDefinition = {
     "mainfreight": "mainfreight",
     "major-express": "universal",
     "makati-express": "makati-express",
-    "make-fly": "universal",
+    "make-fly": "make-fly",
     "makesend": "universal",
     "maldives-post": "universal",
     "maltapost": "maltapost",
@@ -5307,7 +5323,7 @@ export const REGISTRY: RegistryDefinition = {
     "yuansuhy": "yuansuhy",
     "yuanzk": "yuanzk",
     "yuema-express": "yuema-express",
-    "yuex": "universal",
+    "yuex": "yuex",
     "yuexi-logistics": "universal",
     "yulongwuliu": "yulongwuliu",
     "yunant": "universal",

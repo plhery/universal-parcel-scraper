@@ -8546,7 +8546,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "aiya",
+      "localClocks": true
     },
     "canaryUrl": "https://aygj.kingtrans.net/WebTrack",
     "trackingUrlTemplate": "https://aygj.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
@@ -11920,7 +11921,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ausdirect",
+      "localClocks": true
     },
     "canaryUrl": "https://ausdirect.kingtrans.net/WebTrack",
     "trackingUrlTemplate": "https://ausdirect.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
@@ -35655,7 +35657,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "gox",
+      "localClocks": true
     },
     "canaryUrl": "https://gxgj.kingtrans.net/WebTrack",
     "trackingUrlTemplate": "https://gxgj.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
@@ -38417,7 +38420,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hst-express",
+      "localClocks": true
     },
     "canaryUrl": "https://hst56.kingtrans.cn/WebTrack",
     "trackingUrlTemplate": "https://hst56.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
@@ -38607,7 +38611,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "huawei-yinxiang",
+      "localClocks": true
     },
     "canaryUrl": "https://hwyx.kingtrans.net/WebTrack",
     "trackingUrlTemplate": "https://hwyx.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
@@ -44840,7 +44845,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "knl",
+      "localClocks": true
     },
     "canaryUrl": "https://cje56.kingtrans.net/WebTrack",
     "trackingUrlTemplate": "https://cje56.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
@@ -49242,7 +49248,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "make-fly",
+      "localClocks": true
     },
     "canaryUrl": "https://mkf.kingtrans.cn/WebTrack",
     "trackingUrlTemplate": "https://mkf.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
@@ -81956,7 +81963,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "yuex",
+      "localClocks": true
     },
     "canaryUrl": "https://yx.kingtrans.net/WebTrack",
     "trackingUrlTemplate": "https://yx.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",

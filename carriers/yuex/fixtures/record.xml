@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="YX0000000001" transbillid="0000000013" refernum="REF-0000" rchannelid="DHL快递" goodstype=" " trackstatusname="签收" newbillid="YX0000000001" country="英国" intro="Delivered" desti="LONDON" countryEn="UNITED KINGDOM" sdate="2026-07-14 12:31:00" path="" goodsnum="1" rweight="5.500" trackstatus="200" trackurl="" chantype="DHL">
+      <trackitem index="trackitem_0_0" sdate="2026-07-14 12:31:00" place="LONDON - UK" intro="Delivered" />
+      <trackitem index="trackitem_0_1" sdate="2026-07-14 08:02:00" place="LONDON - UK" intro="With delivery courier" />
+      <trackitem index="trackitem_0_2" sdate="2026-07-13 21:40:00" place="LONDON-HEATHROW - UK" intro="Processed at LONDON-HEATHROW - UK" />
+      <trackitem index="trackitem_0_3" sdate="2026-07-13 03:15:00" place="LEIPZIG - GERMANY" intro="Departed from facility" />
+      <trackitem index="trackitem_0_4" sdate="2026-07-11 19:20:00" place="HONG KONG - HONG KONG" intro="Shipment picked up" />
+      <trackitem index="trackitem_0_5" sdate="2026-07-11 10:00:00" place="深圳" intro="已交DHL" />
+      <trackitem index="trackitem_0_6" sdate="2026-07-10 17:30:00" place="深圳" intro="已出仓" />
+      <trackitem index="trackitem_0_7" sdate="2026-07-10 17:30:00" place="深圳" intro="已出仓" />
+      <trackitem index="trackitem_0_8" sdate="2026-07-10 09:12:44" place="深圳" intro="已入库" />
+    </track>
+  </xout>
+</xdoc>
