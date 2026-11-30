@@ -17,6 +17,9 @@ export const GUATEX_MAX_BYTES = 256 * 1024;
 const FOUND = '200';
 const MISSING = '204';
 const MISSING_ANSWER = /^el n[uú]mero de gu[ií]a no existe\.?$/i;
+// Its answer for a number not in its format, such as fourteen digits: "Error, guía ingresada tiene formato erroneo".
+const WRONG_FORMAT = '450';
+const WRONG_FORMAT_ANSWER = /^error,? gu[ií]a ingresada tiene formato err[oó]neo\.?$/i;
 // Up to fifteen letters and digits, as the tracker's own field takes.
 const NUMBER = /^[A-Z0-9]{4,15}$/;
 // Guatex serves Guatemala, which keeps UTC-6 all year.
@@ -123,9 +126,10 @@ function rowsOf(value: unknown, number: string): Row[] {
  * The reply of `POST /Guatex/Login/ObtengoTrackingGuia` with `noguia`, the
  * lookup of the tracker page at servicios.guatex.gt. A guía it knows is code
  * 200 with a summary and its rows, newest first; one it does not know is code
- * 204, "El número de guía no existe". Both name the guía, which must be the
- * one asked. Only the number, the rows' clocks, wordings and codes, and the
- * summary's status and delivery time are read; the reply's other details are not.
+ * 204, "El número de guía no existe", and a number not in its format code 450.
+ * Both name the guía, which must be the one asked. Only the number, the rows'
+ * clocks, wordings and codes, and the summary's status and delivery time are
+ * read; the reply's other details are not.
  */
 export function parseGuatex(payload: unknown, raw: string): CarrierResult {
   const number = normalizeGuatexNumber(raw);
@@ -134,6 +138,9 @@ export function parseGuatex(payload: unknown, raw: string): CarrierResult {
   if (!code) throw new SchemaError(PROVIDER, 'Guatex returned a reply without its code');
   if (!names(payload, number)) throw new IndeterminateError(PROVIDER, 'Guatex answered for another guía');
   if (code === MISSING && MISSING_ANSWER.test(text(payload, 'respuesta', 120))) throw new NotFoundError(PROVIDER);
+  if (code === WRONG_FORMAT && WRONG_FORMAT_ANSWER.test(text(payload, 'respuesta', 120))) {
+    throw new InvalidInputError(PROVIDER, 'Guatex says the guía is not in its format', { reason: 'wrong_number' });
+  }
   // The page reads any other code as a missing guía; only its own answer for one is.
   if (code !== FOUND) throw new IndeterminateError(PROVIDER, 'Guatex did not complete the lookup');
   if (!text(payload, 'noguia', 64)) throw new SchemaError(PROVIDER, 'Guatex returned a guía without its number');

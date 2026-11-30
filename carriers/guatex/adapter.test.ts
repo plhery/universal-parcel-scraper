@@ -155,12 +155,15 @@ describe('Guatex HTTP adapter', () => {
     const notFound = fixture('not-found');
     expect(() => parseGuatex({ ...notFound, codigo: 204 }, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseGuatex({ ...notFound, noguia: undefined }, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    // Its format refusal is invalid input.
+    expect(() => parseGuatex(fixture('wrong-format'), '12345678901234')).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     // Any other code or answer is inconclusive, whatever the page makes of it.
     for (const body of [
       { ...notFound, respuesta: 'Servicio no disponible' },
       { ...notFound, codigo: '500', respuesta: 'Error interno' },
       { ...notFound, codigo: '400', respuesta: 'El número de guía no existe' },
       { ...notFound, codigo: '201', respuesta: 'Consulta exitosa' },
+      { ...notFound, codigo: '450', respuesta: 'Error interno' },
     ]) {
       expect(() => parseGuatex(body, UNKNOWN), String((body as Row).codigo)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     }

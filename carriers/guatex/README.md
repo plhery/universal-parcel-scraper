@@ -13,6 +13,8 @@ tracking page makes for a visitor.
    The first try gets half of the budget.
 
 - An unknown guía is HTTP 200 with code 204, "El número de guía no existe", which is not found.
+  A number not in its format gets code 450, "Error, guía ingresada tiene formato erroneo", which
+  is invalid input.
   The page reads any code other than 200 as a missing guía; the adapter reads any other code or
   answer as inconclusive. A page in place of the reply, even with HTTP 200, is a challenge, and a
   404 or a redirect is a moved route.

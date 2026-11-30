@@ -12,6 +12,8 @@ that failed delivery twice, the second time with a return, and was delivered bac
 sender. Its failed attempts are dated without a clock.
 
 `not-found.json` is the lookup's answer for a guía it does not know, code 204.
+`wrong-format.json` is its answer, code 450, for a number not in its format: an invented run of
+fourteen digits.
 
 The summaries keep only the fields the adapter reads, with the guía's creation day and piece
 count; the reply's other details are left out. The guías, dates, routes, reasons and the
