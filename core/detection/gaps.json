@@ -8037,5 +8037,11 @@
     "pattern": "^JCZ\\d{10}DH$",
     "kind": "by_design",
     "reason": "Ybd Express's tracker answers a JCEX waybill, ParcelPanel's sample, which belongs to JCEX's rules; its own numbers have not been seen. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "haokangwl",
+    "pattern": "^\\d{8}$",
+    "kind": "by_design",
+    "reason": "Haokang's waybills seen are eight bare digits, a counter many carriers' numbers share, so nothing in the number points to Haokang. The adapter answers explicit selection."
   }
 ]

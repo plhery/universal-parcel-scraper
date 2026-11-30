@@ -1,0 +1,26 @@
+{
+  "carrier": "haokangwl",
+  "entries": [
+    {
+      "wording": "…已开单入库",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The waybill opened and the freight taken into the depot the row names first, as 四川成都(四川成都)已开单入库: the first row in the firm's hands."
+    },
+    {
+      "wording": "已分流出库",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Sorted out of the Chengdu depot onto its line, an hour after it came in."
+    },
+    {
+      "wording": "预计…到达站点",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "On its way, with the day it is expected at the destination site; the reader drops the site's phone the row ends with."
+    }
+  ]
+}

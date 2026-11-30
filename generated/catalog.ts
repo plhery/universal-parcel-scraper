@@ -36939,6 +36939,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "haokangwl": {
+    "displayName": "Haokang Logistics",
+    "color": "#1a5fb4",
+    "aliases": [
+      "豪康物流",
+      "成都市豪康物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "haokangwl",
+      "localClocks": true
+    },
+    "canaryUrl": "https://wx.lqfast.com/wx/waybillquery/",
+    "trackingUrlTemplate": "https://wx.lqfast.com/Pub/UnitListDetail?companyid=%2B%2F6oBIYETGC0KFVIdcjA1Q%3D%3D&unit={trackingNumber}",
+    "trackingSearchUrl": "https://wx.lqfast.com/Pub/UnitCheck?CompanyId=%2B%2F6oBIYETGC0KFVIdcjA1Q%3D%3D",
+    "linkRules": [
+      {
+        "domains": [
+          "wx.lqfast.com"
+        ],
+        "pathPattern": "^/Pub/UnitListDetail$",
+        "query": "^(?=(?:.*&)?companyid=[+ ]/6oBIYETGC0KFVIdcjA1Q==(?:&|$))(?:.*&)?unit=([^&]+)(?=&|$)"
+      },
+      {
+        "domains": [
+          "wx.lqfast.com"
+        ],
+        "pathPattern": "^/wx/waybillquery/?$",
+        "fragment": "^/(?:waybillquery/orderDetail)?\\?(?=(?:.*&)?companyid=[+ ]/6oBIYETGC0KFVIdcjA1Q==(?:&|$))(?:.*&)?(?:unit|seek)=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "hapag-lloyd": {
     "displayName": "Hapag-Lloyd",
     "color": "#FF6600",
@@ -87121,6 +87159,7 @@ export const CARRIER_IDS = [
   "hainan-airlines-cargo",
   "hanbang",
   "hanjin",
+  "haokangwl",
   "hapag-lloyd",
   "hapdong",
   "happy-courier-gr",
@@ -89610,6 +89649,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hainan-airlines-cargo": ["hainan-airlines-cargo-1","hainan-airlines-cargo-2"],
   "hanbang": [],
   "hanjin": [],
+  "haokangwl": [],
   "hapag-lloyd": [],
   "hapdong": [],
   "happy-courier-gr": [],

@@ -598,6 +598,7 @@ import { adapter as haibeitong } from '../carriers/haibeitong/adapter.js';
 import { adapter as hainanAirlinesCargo } from '../carriers/hainan-airlines-cargo/adapter.js';
 import { adapter as hanbang } from '../carriers/hanbang/adapter.js';
 import { adapter as hanjin } from '../carriers/hanjin/adapter.js';
+import { adapter as haokangwl } from '../carriers/haokangwl/adapter.js';
 import { adapter as hapagLloyd } from '../carriers/hapag-lloyd/adapter.js';
 import { adapter as happyPost } from '../carriers/happy-post/adapter.js';
 import { adapter as hart2hartExpress } from '../carriers/hart2hart-express/adapter.js';
@@ -2174,6 +2175,7 @@ export const REGISTRY: RegistryDefinition = {
     "hainan-airlines-cargo": hainanAirlinesCargo,
     "hanbang": hanbang,
     "hanjin": hanjin,
+    "haokangwl": haokangwl,
     "hapag-lloyd": hapagLloyd,
     "happy-post": happyPost,
     "hart2hart-express": hart2hartExpress,
@@ -4100,6 +4102,7 @@ export const REGISTRY: RegistryDefinition = {
     "hainan-airlines-cargo": "hainan-airlines-cargo",
     "hanbang": "hanbang",
     "hanjin": "hanjin",
+    "haokangwl": "haokangwl",
     "hapag-lloyd": "hapag-lloyd",
     "hapdong": "universal",
     "happy-courier-gr": "universal",

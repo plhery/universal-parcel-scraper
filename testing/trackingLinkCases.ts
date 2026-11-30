@@ -3658,6 +3658,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'yulongwuliu', number: '1117599999',
     route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=%2B8w8Ub%2FlhA6yLf1TWLD5DA%3D%3D&unit=1117599999$/,
     marker: /未找到运单|校验手机后四位|运单跟踪/ },
+  // The same page under Haokang's company id.
+  { carrier: 'haokangwl', number: '2099999995',
+    route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=%2B%2F6oBIYETGC0KFVIdcjA1Q%3D%3D&unit=2099999995$/,
+    marker: /未找到运单|校验手机后四位|运单跟踪/ },
   // The same page under Zhongbang's company id.
   { carrier: 'zhongbang', number: '2099999991',
     route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=jgxQlnsGL3NtPq0gLRsLWA%3D%3D&unit=2099999991$/,

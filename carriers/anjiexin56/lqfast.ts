@@ -46,8 +46,9 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|a
 const PHONE_BLOCK = /[【（(][^【】（）()]{0,12}(?:电话|手机|热线|联系方式)[^【】（）()]{0,80}[】）)]/gu;
 // The labels of a person, a truck or a phone a row names after them.
 const LABEL = '(?:签收人|收货人|提货人|收件人|经办人|联系人|司机|驾驶员|师傅|车牌号?|(?:联系|查询|咨询)?电话|手机(?:号码?)?)';
-// A label with its value in brackets or after a colon: 签收人【…】, 车牌号【…】, 司机：….
-const LABELLED = new RegExp(`[，,；;。\\s]*${LABEL}\\s*(?:【[^】]{0,40}】|[:：]\\s*[^\\s，,；;。【】]{1,20})`, 'gu');
+// A label with its value in brackets, after a colon or, for a number, right after it: 签收人【…】,
+// 车牌号【…】, 司机：…, 联系电话0551-….
+const LABELLED = new RegExp(`[，,；;。\\s]*${LABEL}\\s*(?:【[^】]{0,40}】|[:：]\\s*[^\\s，,；;。【】]{1,20}|\\d[\\d-]{6,19}(?![\\d-]))`, 'gu');
 // A signer the row names between 由 and 签收, as in 已经由…签收 and 货物已由…提货签收.
 const SIGNED_BY = /由(?:【[^】]{1,40}】|[^\s，,；;。【】]{1,20}?)(提货)?签收/gu;
 // A signer or contact named some other way, or anything that reads as a phone number: the wording stops before it.

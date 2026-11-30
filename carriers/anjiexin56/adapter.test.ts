@@ -105,6 +105,7 @@ describe('ANJIEXIN Logistics on Lanqiao\'s waybill portal', () => {
     expect(lqfastWording('货物已签收，签收人李四')).toEqual({ description: '货物已签收' });
     expect(lqfastWording('货物派送中，请联系 13800000000')).toEqual({ description: '货物派送中，请联系' });
     expect(lqfastWording('货物派送中，电话：0755-00000000')).toEqual({ description: '货物派送中' });
+    expect(lqfastWording('预计2月27号到达站点，联系电话0551-00000000')).toEqual({ description: '预计2月27号到达站点' });
     expect(lqfastWording('收货人已提货')).toEqual({ description: '收货人已提货' });
     const signed = parse(withRows([{ billdate: '2023-05-30 16:38:00', content: '办理提货；签收人【张三】' }]));
     expect(JSON.stringify(signed)).not.toMatch(/张三/);
