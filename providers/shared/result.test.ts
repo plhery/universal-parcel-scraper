@@ -519,6 +519,13 @@ describe('shared provider result', () => {
     }
   });
 
+  it('reads an origin hub taking the parcel in as its acceptance', () => {
+    for (const wording of ['Received at origin processing center', 'Received at the origin processing centre.']) {
+      expect(event('2026-11-30T05:00:00-05:00', wording), wording).toMatchObject({ stage: 'accepted', stage_source: 'wording:provider' });
+      expect(statusMapAnswer({ carrier: 'unknown', description: wording }), wording).toMatchObject({ stage: 'accepted' });
+    }
+  });
+
   it("reads PTT's scans in ParcelsApp's English as PTT's map reads the Turkish", () => {
     for (const [wording, stage] of [['Handed to the delivery person', 'out_for_delivery'],
       ['Delivery not available at address/Closed - Notice left', 'failed_attempt'], ['Example PTT Waiting at the Workplace', 'ready_for_pickup']] as const) {

@@ -783,6 +783,9 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^outbound shipment pickup[.!]?$|^tendered to (?:the )?postal service[.!]?$|^international dispatch ready[.!]?$/i.test(value)) return 'in_transit';
   // A bare "parcel handed" is a hand-over to a carrier, which 17TRACK files as a pickup.
   if (/^parcel handed[.!]?$/i.test(value)) return 'accepted';
+  // An export consolidator's origin hub taking the parcel in before "processed and ready for export", as ParcelsApp
+  // relays it for Evri's parcels from abroad.
+  if (/^received at (?:the )?origin processing cent(?:er|re)[.!]?$/i.test(value)) return 'accepted';
   // A Chinese post's scans as a forwarder's English copies them, the place in brackets: a processing centre
   // taking the parcel in ("已收寄"), the parcel leaving one ("离开处理中心") and an airline receiving it ("航空公司接收").
   const unplaced = value.replace(/ ?(?:\[[^[\]]{1,60}\]|【[^【】]{1,60}】)$/u, '');
