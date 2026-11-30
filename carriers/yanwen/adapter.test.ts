@@ -522,6 +522,20 @@ describe('Yanwen result projection', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
   });
 
+  it("reads DHL eCommerce's intake after Yanwen's batch handover in the United States as transit", () => {
+    for (const wording of ['PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER', 'DEPARTURE ORIGIN DHL ECOMMERCE FACILITY']) {
+      expect(yanwenStatus(wording), wording).toEqual({ status: 'in_transit', stage: 'in_transit' });
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe('in_transit');
+    }
+    const result = history([
+      ['2026-11-08', '01:21:18 [GMT-05]', 'EXAMPLE CITY, NJ, US', 'DEPARTURE ORIGIN DHL ECOMMERCE FACILITY'],
+      ['2026-11-07', '13:51:47 [GMT-05]', 'EXAMPLE CITY, NJ, US', 'PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER'],
+      ['2026-11-07', '09:56:00 [GMT-05]', '', 'Batch delivery to carrier', 'LH40'],
+    ], '运输途中', 'US');
+    expect(result.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit']);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
   it("reads iMile's relayed scans in Germany as iMile's map does", () => {
     for (const [wording, stage] of [
       ['【Example DC】Parcel shipped to【Example DS】.', 'in_transit'],

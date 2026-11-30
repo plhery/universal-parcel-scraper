@@ -33,8 +33,8 @@ port: that is a hand-over in transit too, as is InPost's "Parcel Picked Up"
 before Yanwen's outbound scan, and Yanwen's "Despatched and en route to
 Inpost" after it. YWE's scans in the United States, relayed
 without YWE's codes, read as YWE's map reads them, its hub's receipt of the
-container and of the parcel as that handover, in transit. So is Poste Italiane's
-first scan after the handover. iMile's scans in Germany, relayed without iMile's
+container and of the parcel as that handover, in transit. So are Poste Italiane's
+first scan and DHL eCommerce's distribution centre receipt after the handover. iMile's scans in Germany, relayed without iMile's
 codes, read as iMile's map reads them. DAO's scans in Denmark come in Danish
 without DAO's codes; its terminal sort and the way to a daoSHOP are in transit.
 USPS's "Shipping Label Created, USPS Awaiting Item", relayed while Yanwen still

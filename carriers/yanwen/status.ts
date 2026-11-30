@@ -68,6 +68,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Manifest created', { status: 'in_transit', stage: 'in_transit' }],
   // DHL's own line once Yanwen's facility has sent the parcel on to it.
   ['The shipment is in transit to DHL', { status: 'in_transit', stage: 'in_transit' }],
+  // DHL eCommerce's distribution centre in the United States taking the parcel in after Yanwen's batch handover at
+  // the destination port, a handover rather than the parcel's acceptance, then leaving it.
+  ['PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER', { status: 'in_transit', stage: 'in_transit' }],
+  ['DEPARTURE ORIGIN DHL ECOMMERCE FACILITY', { status: 'in_transit', stage: 'in_transit' }],
   // A destination partner's intake and transfer scans after Yanwen's batch handover at the
   // destination port; its order before the parcel leaves China is a notice.
   ['Shipment under processing at origin hub', { status: 'in_transit', stage: 'in_transit' }],
