@@ -50,8 +50,12 @@ export function parseXylShips(payload: unknown, raw: string): CarrierResult {
   // The tracker lists the newest first; `order` names the order, not a position.
   const events = scans.sort((a, b) => b.at - a.at).map(scan => scan.event);
   const latest = events[0]!, stage = latest.stage as Stage | undefined;
+  // Where the parcel is addressed: the recipient's street, then their town. The sender's address is not read.
+  const address = [record.receiving_address, record.receiving_city].map(value => value == null ? '' : field(value, 300)).filter(Boolean).join('\n');
+  const country = typeof record.destination_country === 'string' && /^[A-Z]{2}$/.test(record.destination_country) ? record.destination_country : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description!, last_update: latest.time!,
+    ...(address ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}),
     expected_delivery: null, events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

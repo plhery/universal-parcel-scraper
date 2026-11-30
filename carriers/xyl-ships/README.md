@@ -14,8 +14,9 @@ budget.
 The reply must name the requested number as its `transfer_no`. Each scan states its time with an
 offset (`+08:00`), so events carry instants. The scans arrive newest first; their `order` field is
 the order's id, not a position. Places and wordings come with quotes and ampersands escaped for
-HTML (`&#039;` for an apostrophe), which the adapter reads back. The sender's and recipient's addresses and the customer reference
-in the same reply are never read.
+HTML (`&#039;` for an apostrophe), which the adapter reads back. The recipient's street and town become
+`receiver_address`, and the reply's country `destination_country`. The sender's address and the
+customer reference are not read.
 
 `code: -1` with "未找到对应的物流订单" (no matching logistics order) is not-found. Any other
 non-zero code is inconclusive.

@@ -9,8 +9,8 @@
     "sending_name": "PRIVATE_SENDER",
     "sending_address": "PRIVATE_SENDER_ADDRESS",
     "receiving_name": "PRIVATE_RECIPIENT",
-    "receiving_address": "PRIVATE_RECIPIENT_ADDRESS",
-    "receiving_postcode": "PRIVATE_POSTCODE",
+    "receiving_address": "1 Sample Street",
+    "receiving_city": "Sample City",
     "created_at": "2026-01-02T09:00:00+08:00",
     "events": [
       { "id": 9010, "content": "Delivered", "event_time": "2026-01-12T03:15:00+08:00", "location": "Los Angeles, CA", "order": 999001 },

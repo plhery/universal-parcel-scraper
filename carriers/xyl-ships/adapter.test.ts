@@ -24,6 +24,23 @@ describe('XYL-Ships tracker', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE/);
   });
 
+  it('gives the recipient\'s street and town and the country the parcel is addressed to', () => {
+    expect(parseXylShips(fixture(), NUMBER)).toMatchObject({ receiver_address: '1 Sample Street\nSample City', destination_country: 'US' });
+    const bare = fixture();
+    bare.data.receiving_address = null;
+    delete bare.data.receiving_city;
+    bare.data.destination_country = 'United States';
+    const result = parseXylShips(bare, NUMBER);
+    expect(result).not.toHaveProperty('receiver_address');
+    expect(result).not.toHaveProperty('destination_country');
+    const town = fixture();
+    town.data.receiving_address = '';
+    expect(parseXylShips(town, NUMBER).receiver_address).toBe('Sample City');
+    const odd = fixture();
+    odd.data.receiving_city = 7;
+    expect(() => parseXylShips(odd, NUMBER)).toThrow('invalid tracking field');
+  });
+
   it('reads the flight, the clearance and the duties customs waits on', () => {
     expect(xylShipsStage(null, 'Package in transit. Flight containing package has departed.')).toBe('in_transit');
     expect(xylShipsStage(null, 'Initiated customs clearance at destination country.')).toBe('customs');
