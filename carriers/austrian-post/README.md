@@ -19,6 +19,12 @@ own as the original one, so either binds the reply; the adapter then reports the
 partner's number as the canonical tracking number. The optional Post account
 flow is unnecessary for public history.
 
+post.at's own page asks another public query, `shipment` on
+`/sendungen/sv/graphql/public` with the header `X-Client-Type: postweb`. It
+gives each scan as a wall clock to the minute ("26.09.2026 15:23 Uhr"), with no
+offset, so the adapter keeps `einzelsendung`, whose timestamps state their
+offset.
+
 ## Notes
 
 Summary codes and scan codes use different vocabularies. A scan marked `IZ` can
