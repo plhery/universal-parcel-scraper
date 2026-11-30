@@ -28,6 +28,10 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   when its own rule claims the number whole.
 - The flight row names the expected landing day, month first ("航班起飞，预计航班落地时间(11.22)");
   the adapter shows it in English with that day.
+- On the line to Britain an air agent's English rows follow the warehouse's. Its pickup from the
+  warehouse is in transit, since the warehouse has already received the parcel, and China's export
+  clearance ("Domestic customs clearance") holds nothing. Its rows naming the booked flight's departure
+  or arrival day ("Flight ETD …") are forecasts and keep the stage before them, as on ZXSY's line.
 
 ## Numbers
 

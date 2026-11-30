@@ -1,6 +1,6 @@
 import { isHualeiUsPartnerRow } from '../gzyl/gofo-rows.js';
 import type { HualeiRow, HualeiTenant } from '../gzyl/hualei.js';
-import { fsqhEnglish, fsqhStage } from './status.js';
+import { fsqhEnglish, fsqhStage, isFsqhNotice } from './status.js';
 
 export const PROVIDER = 'FSQH';
 export const FSQH_ORIGIN = 'http://www.fsqh.hailei2018.com:8082';
@@ -26,4 +26,5 @@ function fsqhClock({ content, location }: HualeiRow): 'platform' | 'wall' {
 export const FSQH: HualeiTenant = {
   carrier: 'fsqh', provider: PROVIDER, origin: FSQH_ORIGIN, stage: fsqhStage, english: fsqhEnglish,
   ownNumber: /^QH\d{12}FS$/, unlabelledPartners: ['gofo', 'royal-mail'], clock: fsqhClock,
+  notice: (_code, wording) => isFsqhNotice(wording),
 };

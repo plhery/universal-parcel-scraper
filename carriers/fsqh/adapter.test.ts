@@ -71,6 +71,36 @@ describe('Foshan Qianhe tracking adapter', () => {
     expect(result.events?.every((event) => event.stage && event.time?.endsWith('+08:00'))).toBe(true);
   });
 
+  it('reads the air agent’s English rows on the line to Britain, its flight days as forecasts', () => {
+    const payload = JSON.parse(own('gb-line.json'));
+    const record = payload[0].data[0];
+    const rows: Array<[string, string]> = [
+      ['2026-05-22 20:10:00', 'Flight ETD May 23.'],
+      ['2026-05-22 11:00:00', 'Awaiting flight assignment.'],
+      ['2026-05-22 09:00:00', 'Handed over to airline.'],
+      ['2026-05-22 06:00:00', 'Domestic customs clearance completed.'],
+      ['2026-05-22 03:00:00', 'Domestic customs clearance in progress.'],
+      ['2026-05-21 21:00:00', 'In transit to airport.'],
+      ['2026-05-21 16:00:00', 'The package has arrived at the collection station'],
+      ['2026-05-21 13:00:00', 'The package has been picked up'],
+      ['2026-05-20 12:30:00', 'Package departed from the warehouse'],
+      ['2026-05-20 12:00:00', 'Package received and scanned at warehouse'],
+    ];
+    const template = record.trackDetails[0];
+    record.trackDetails = rows.map(([date, content], index) => ({ ...template, track_id: String(index + 1),
+      track_date: date, track_createdate: date, track_content: content, track_location: '' }));
+    Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: '' });
+    const result = parseHualeiTrack(payload, GB_NUMBER, FSQH, READ_AT)!;
+    const stages = Object.fromEntries(result.events!.map((event) => [event.description, [event.stage, event.stage_source]]));
+    // The agent's pickup follows the warehouse's receipt, and China's export clearance holds nothing.
+    expect(stages['The package has been picked up']).toEqual(['in_transit', 'carrier_map']);
+    expect(stages['Domestic customs clearance in progress.']).toEqual(['in_transit', 'carrier_map']);
+    expect(stages['Package received and scanned at warehouse']).toEqual(['accepted', 'carrier_map']);
+    // The booked flight's day decides nothing.
+    expect(stages['Flight ETD May 23.']).toEqual(['in_transit', 'none']);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+  });
+
   it('leaves the hand-off open for a number no partner claims', () => {
     const payload = JSON.parse(own('track.json'));
     payload[0].data[0].business_channeltransfercode = 'EM000000000CA';
@@ -93,7 +123,10 @@ describe('Foshan Qianhe tracking adapter', () => {
   });
 
   it('maps every row it has written, and the app reads the map', () => {
-    for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+    for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
+    expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Flight ETA May 24.' })).toMatchObject({ kind: 'intentional_gap' });
+    expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'The flight has departed May 23.' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Arrived at US CA Los Angeles International Airport' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Package received and scanned at warehouse' }))
