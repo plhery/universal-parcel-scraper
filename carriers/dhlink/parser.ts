@@ -12,7 +12,7 @@ import { gofoScanZone } from '../gofo/clock.js';
 import { isRecord } from '../../core/types.js';
 import { countryZones } from '../../places/zones.js';
 import { DHLINK_RECORD_ZONE as RECORD_ZONE, usClockReadings } from './clock.js';
-import { dhlinkEnglish, dhlinkRound, dhlinkStage, FLIGHT_BOOKED, PENDING_DELIVERY } from './status.js';
+import { dhlinkEnglish, dhlinkNotice, dhlinkRound, dhlinkStage, FLIGHT_BOOKED, PENDING_DELIVERY } from './status.js';
 
 export const PROVIDER = 'DHLink';
 // A long history is a few dozen kilobytes.
@@ -473,6 +473,14 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
     if (event.stage === 'accepted' && moved) Object.assign(event, { stage: 'in_transit', stage_source: 'carrier_map' });
     else if (event.stage && MOVED.has(event.stage)) moved = true;
   }
+  // USPS's label notice takes the stage of the scan before it, with no source of its own, and leaves the label's town
+  // out of its place.
+  events.forEach((event, index) => {
+    if (event.stage || !dhlinkNotice(event.description ?? '')) return;
+    delete event.location;
+    const before = events.slice(index + 1).find((older) => older.stage && older.stage_source !== 'none')?.stage ?? 'registered';
+    Object.assign(event, { stage: before, stage_source: 'none' });
+  });
   // A pending delivery after the last-mile partner's own scans is that partner's round.
   events.forEach((event, index) => {
     if (event.provider_code === PENDING_DELIVERY && dhlinkRound(events.slice(index + 1))) {
@@ -481,7 +489,7 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   });
 
   const newest = events[0]!;
-  const current = events.find((event) => event.stage);
+  const current = events.find((event) => event.stage && event.stage_source !== 'none');
   let stage = current?.stage as Stage | undefined;
   let source = current?.stage_source;
   // DHLink counts the parcel delivered even when the last feed's wording says less,

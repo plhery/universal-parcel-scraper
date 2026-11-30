@@ -248,6 +248,14 @@ export function dhlinkEnglish(wording: string): string | undefined {
   return half && normalizeStatusWording(half) === normalizeStatusWording(text.slice(0, split)) ? text.slice(0, split).trim() : undefined;
 }
 
+// USPS's record of the label a US line's order makes, relayed while DHLink's warehouse in China still has the parcel,
+// with the label's town first: "<town>, <state>, USPS Awaiting Item, Shipping Label Created -> A shipping label has been
+// prepared for your item. …". It moves nothing and names no place the parcel has been.
+const USPS_LABEL = /^(?:[^,]{1,60}, [a-z]{2}, )?(?:usps awaiting item, shipping label created|shipping label created, usps awaiting item)(?:$|\s*->|[.,])/;
+
+/** Whether a row is USPS's label notice, which keeps the stage of the scan before it and drops its place. */
+export const dhlinkNotice = (wording: string): boolean => USPS_LABEL.test(normalizeStatusWording(wording));
+
 /** The flight DHLink books the parcel on, written before it: no scan, so the adapter drops the row. */
 export const FLIGHT_BOOKED = /^预计配载航班(?:\d{1,2}月\d{1,2}日|时间[:：])/;
 
@@ -260,6 +268,7 @@ const FLIGHT_DELAY_NOTICE = /^flight delayed\. estimated departure:\s*\S/;
  * nothing reads it.
  */
 export function dhlinkStage(code: string, name: string, wording: string): ClassifiedWording | null {
+  if (!NODE_CODES.has(code) && dhlinkNotice(wording)) return null;
   const mapped = NODE_CODES.get(code) ?? NODE_NAMES.get(normalizeStatusWording(name)) ?? wordingStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   if (FLIGHT_DELAY_NOTICE.test(normalizeStatusWording(wording))) return null;
@@ -303,11 +312,13 @@ const CLOCK_ONLY = /^\(\s*\d{1,2}[:：]\d{2}\s*\)$/;
 
 export const statusMap: CarrierStatusMap = {
   // The adapter stages a pending delivery by the scans before it, which a row does not keep.
-  stage: (code, wording) => (code === PENDING_DELIVERY ? undefined : (code ? NODE_CODES.get(code) : undefined) ?? wordingStage(wording)),
+  stage: (code, wording) => (code === PENDING_DELIVERY ? undefined : (code ? NODE_CODES.get(code) : undefined)
+    ?? (dhlinkNotice(wording) ? undefined : wordingStage(wording))),
   gaps: [{ code: PENDING_DELIVERY, note: 'Pending delivery, worded "Out for delivery": the delivery round after the last-mile partner\'s own scans, in transit straight after its pickup or after DHLink\'s own trucking and warehouse.' }],
   gapNote: (_code, wording) => (FLIGHT_BOOKED.test(wording)
     ? 'The flight the parcel is booked on, any date, not a movement: the adapter drops the row and the parcel keeps the stage it had.'
     : FLIGHT_DELAY_NOTICE.test(normalizeStatusWording(wording)) ? 'A delayed flight with an estimated departure, without a movement scan.'
       : CLOCK_ONLY.test(normalizeStatusWording(wording)) ? 'A clock alone in brackets, no wording: it names no step, so the parcel keeps the stage it had.'
-      : STOCKTAKING.test(normalizeStatusWording(wording)) ? 'A delay while the warehouse counts its stock, not a movement: the parcel keeps the stage it had.' : undefined),
+      : STOCKTAKING.test(normalizeStatusWording(wording)) ? 'A delay while the warehouse counts its stock, not a movement: the parcel keeps the stage it had.'
+      : dhlinkNotice(wording) ? "USPS's record of the label a US line made, relayed while the parcel is still in China: it moves nothing, so the parcel keeps the stage it had, and the label's town is no place the parcel has been." : undefined),
 };

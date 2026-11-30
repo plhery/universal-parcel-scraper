@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { readLateRegistrations } from '../../core/result/registration.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -232,6 +233,28 @@ describe('DHLink HTTP adapter', () => {
       ['2026-01-03T17:58:49+08:00', 'Arrive at the collection warehouse', 'accepted', null],
     ]);
     expect(JSON.stringify(result)).not.toMatch(/9990[12]/);
+  });
+
+  it("keeps the stage before USPS's relayed label and leaves the label's town out of its place", () => {
+    const label = 'SAMPLEVILLE, NY, USPS Awaiting Item, Shipping Label Created -> A shipping label has been prepared for your item. '
+      + 'A delivery date will be provided when USPS receives the package; contact the shipper or shipping partner with any inquiries.';
+    const withLabel = (keep: (rows: Row[]) => Row[], state?: number) => parseDhlink(changed('usps-relayed', (parcel) => {
+      if (state !== undefined) parcel.state = state;
+      const rows = parcel.trackinfoList;
+      const row = { ...rows.at(-1)!, info: label, place: 'SAMPLEVILLE, NY, US', trackTime: '2026-01-04 05:51:00', createDate: '2026-01-04 19:10:00' };
+      parcel.trackinfoList = keep([...rows.slice(0, -2), row, ...rows.slice(-2)]);
+    }), LINE, LATER);
+    const notice = (result: ReturnType<typeof parseDhlink>) => result.events!.find((event) => event.description === label);
+    // After the warehouse took the parcel in, the label moves nothing and names no place the parcel has been.
+    const full = withLabel((rows) => rows);
+    expect(notice(full)).toMatchObject({ stage: 'accepted', stage_source: 'none' });
+    expect(notice(full)).not.toHaveProperty('location');
+    expect(full.current_stage).toBe('delivered');
+    // Newest, it leaves the parcel at the warehouse's receipt, and the shared reading of late registrations leaves it alone.
+    const early = withLabel((rows) => rows.slice(-3), 2);
+    expect(early).toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map' });
+    expect(readLateRegistrations(early).events!.find((event) => event.description === label)).toMatchObject({ stage: 'accepted', stage_source: 'none' });
+    expect(statusMapAnswer({ carrier: 'dhlink', providerCode: null, description: label })).toMatchObject({ kind: 'intentional_gap' });
   });
 
   it('reads the delivery a relayed round promises while it is the current scan on the destination’s clock', () => {

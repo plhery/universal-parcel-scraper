@@ -78,6 +78,10 @@ page makes.
   after DHLink's own trucking and warehouse on a US line it has stood for days with nothing
   after it: transit. The status map leaves it to the adapter, since a row does not keep the
   scans before it.
+- USPS's record of the label a US line makes ("USPS Awaiting Item, Shipping Label Created"),
+  relayed with the label's town first while DHLink's warehouse in China still has the parcel, is a
+  notice: it keeps the stage of the scan before it, with no source of its own, and has no place, so
+  the parcel does not appear in the United States before its flight.
   DHLink's delivered count makes the parcel delivered when the last row says less.
 - A line on the Hualei platform writes an order row (`货物电子信息已经收到`) when the parcel's data
   reaches it, and a partner a label. Before any scan they are registered; written after DHLink
