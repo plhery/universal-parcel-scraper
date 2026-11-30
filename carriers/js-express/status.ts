@@ -127,8 +127,11 @@ const CODE_STAGES: ReadonlyMap<string, Stage> = new Map([
 // on its way, it is a line's agent taking the parcel on a day after its departure from origin; under a code that
 // settles the stage alone, such as a delivery's, the code reads it, as a recipient's collection at a pickup point.
 const BARE_IN_TRANSIT = new Set(['collected', 'received']);
+// USPS's acceptance, after its place, is the last-mile carrier taking over a parcel already on its way under `OIT`.
+const USPS_ACCEPTANCE = /(?:^|, )accepted at usps (?:origin |regional )?facility$/;
 const codeStage = (code: string | null, normalized: string): Stage | undefined => !code ? undefined
-  : CODE_STAGES.get(code) ?? (code === 'OIT' && BARE_IN_TRANSIT.has(normalized) ? 'in_transit' : undefined);
+  : CODE_STAGES.get(code)
+    ?? (code === 'OIT' && (BARE_IN_TRANSIT.has(normalized) || USPS_ACCEPTANCE.test(normalized)) ? 'in_transit' : undefined);
 
 /**
  * A row's stage: the map, else its code, else the shared wording rules, else nothing. A recorded gap has none.

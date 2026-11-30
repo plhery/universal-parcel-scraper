@@ -1089,5 +1089,10 @@ describe('JS Express status vocabulary', () => {
       expect(jsExpressStage(wording, 'DSD'), wording).toEqual({ stage: 'delivered', source: 'carrier_map' });
       expect(jsExpressStage(wording), wording).toBeNull();
     }
+    // USPS's acceptance under OIT is the last mile taking over a parcel on its way; without a code the shared rules read it.
+    const usps = 'Sample IL DISTRIBUTION CENTER, Accepted at USPS Facility';
+    expect(jsExpressStage(usps, 'OIT')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: usps })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(jsExpressStage(usps)?.stage).toBe('accepted');
   });
 });
