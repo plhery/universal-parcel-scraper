@@ -1,6 +1,8 @@
-# GLS Germany
+# GLS
 
-GLS parcels in Germany. Same GROUP recipient service as GLS Switzerland, so the
+GLS parcels in Germany, and in countries without a GLS network of their own in the catalog, such as
+Belgium, through GLS Germany's tracker. Readers there see it, so it is named plain GLS, with GLS
+Germany as an alias. Same GROUP recipient service as GLS Switzerland, so the
 parser, status map and URL builders are imported from `../gls-ch/`; see
 [gls-ch](../gls-ch/README.md) for the endpoints, identity checks and status
 handling. This folder only adds what differs. [GLS Poland](../gls-pl/README.md)

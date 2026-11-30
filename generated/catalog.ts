@@ -2239,9 +2239,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ]
   },
   "gls-de": {
-    "displayName": "GLS Germany",
+    "displayName": "GLS",
     "color": "#ffdd00",
     "aliases": [
+      "GLS Germany",
       "General Logistics Systems",
       "GLS Group"
     ],

@@ -2234,9 +2234,10 @@
     ]
   },
   "gls-de": {
-    "displayName": "GLS Germany",
+    "displayName": "GLS",
     "color": "#ffdd00",
     "aliases": [
+      "GLS Germany",
       "General Logistics Systems",
       "GLS Group"
     ],

@@ -43,7 +43,7 @@ describe('DPD Germany postcode', () => {
 
 describe.each([
   ['mondial-relay', 'Mondial Relay', '12345678'],
-  ['gls-de', 'GLS Germany', '123456789018'],
+  ['gls-de', 'GLS', '123456789018'],
 ] as const)('%s postcode', (carrier, name, number) => {
   it('stays required', () => {
     expect(() => normalizeCarrierInputs(carrier, number, '', '')).toThrow(`${name} requires the delivery postcode`);

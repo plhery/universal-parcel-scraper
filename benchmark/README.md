@@ -134,7 +134,7 @@ source follows any more is marked stale there.
 | [DHL](../carriers/dhl/README.md) | ✓ 67 | ✓ 67 | ✓ 67 | ✓ 67 | N/A | No history | N/A |
 | [Hermes Germany](../carriers/hermes-de/README.md) | ✓ 4, partial | ✓ 4, partial | ✓ 12 | ✓ 4, partial | N/A | ✓ 4, partial | N/A |
 | [DPD Germany](../carriers/dpd-de/README.md) | ✓ 14 | ✓ 12 | ✓ 3, partial | ✓ 5 | N/A | ✓ 5 | N/A |
-| [GLS Germany](../carriers/gls-de/README.md) | Summary only | Refused | ✓ 3 | Refused | N/A | ✓ 4 | N/A |
+| [GLS](../carriers/gls-de/README.md) | Summary only | Refused | ✓ 3 | Refused | N/A | ✓ 4 | N/A |
 | [DHL eCommerce](../carriers/dhl-ecommerce/README.md) | ✓ 11 | No history | ✓ 11 | ✓ 11 | N/A | Blocked | N/A |
 
 ### United Kingdom and Ireland
@@ -314,8 +314,8 @@ source follows any more is marked stale there.
 | Hermes Germany | `02027150020212` | [2026-01-31](https://www.paketda.de/fragen-antworten.php?suche=02027150020212) | 2026-11-21 | No history | No history | No history | No history | N/A | No history | N/A |
 | DPD Germany | `09446323296905` | [2026-10-05](https://www.paketda.de/fragen-antworten.php?suche=09446323296905) | 2026-11-21 | ✓ 14 | No history | Undated | ✓ 5 | N/A | ✓ 5 | N/A |
 | DPD Germany | `01415130681967` | [2026-10-05](https://www.paketda.de/fragen-antworten.php?suche=01415130681967) | 2026-11-21 | ✓ 12 | ✓ 12 | ✓ 3, partial (a third of the rows or fewer) | ✓ 3, partial (a third of the rows or fewer) | N/A | ✓ 5 | N/A |
-| GLS Germany | `37390065090` | [2026-08-24](https://de.reclabox.com/beschwerde/254878-gls-neuenstein-paket-ohne-zustellversuch-im-paketshop-abgekippt) | 2026-11-21 | Summary only | No history | ✓ 3 | No history | N/A | ✓ 4 | N/A |
-| GLS Germany | `AALZJR` | [2026-08-05](https://www.paketda.de/fragen-antworten.php?suche=AALZJR) | 2026-11-21 | Summary only | Refused | Refused | Refused | N/A | Refused | N/A |
+| GLS | `37390065090` | [2026-08-24](https://de.reclabox.com/beschwerde/254878-gls-neuenstein-paket-ohne-zustellversuch-im-paketshop-abgekippt) | 2026-11-21 | Summary only | No history | ✓ 3 | No history | N/A | ✓ 4 | N/A |
+| GLS | `AALZJR` | [2026-08-05](https://www.paketda.de/fragen-antworten.php?suche=AALZJR) | 2026-11-21 | Summary only | Refused | Refused | Refused | N/A | Refused | N/A |
 | DHL eCommerce | `420127019261290376171425385106` | [undated](https://webtrack.dhlglobalmail.com/?trackingnumber=420127019261290376171425385106) | 2026-11-21 | ✓ 11 | No history | ✓ 11 | ✓ 11 | N/A | Blocked | N/A |
 | DHL eCommerce | `9261290316844317469885` | [undated](https://webtrack.dhlglobalmail.com/?trackingnumber=9261290316844317469885) | 2026-11-21 | ✓ 1 | No history | ✓ 1 | No history | N/A | Blocked | N/A |
 | DHL eCommerce | `9261290357482657956985` | [2026-09-27](https://web.archive.org/web/20260927160405/https://webtrack.dhlecs.com/?trackingnumber=9261290357482657956985) | 2026-11-21 | ✓ 9 | No history | ✓ 9 | ✓ 7 | N/A | Blocked | N/A |
