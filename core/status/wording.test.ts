@@ -649,6 +649,9 @@ describe('classifyWording', () => {
       ['Cargado en el vehículo', 'in_transit'],
       ['En camino para entrega', 'out_for_delivery'],
       ['Cargado en el vehículo de reparto', 'out_for_delivery'],
+      // J&T Mexico's courier collecting the parcel and on the round, as ParcelsApp relays them.
+      ['【SAMPLE.pdv】¡Recolección exitosa!. El mensajero de J&T asignado Sample Name recolectó tu envío. Si requieres mayor información, comunícate al: 000', 'accepted'],
+      ['【SAMPLE】El mensajero de J&T Express Sample2.pcp está en camino a tu domicilio. Si requieres mayor información, comunícate al 000', 'out_for_delivery'],
       // CTT's pre-advice as ParcelsApp translates it.
       ['Waiting for entry at CTT. The information about the shipment has been received.', 'registered'],
       ['Waiting for entry at CTT', 'registered'],
@@ -659,6 +662,11 @@ describe('classifyWording', () => {
     for (const wording of ['NUEVO REPARTO', 'Recogida fallida', 'Saída para entrega cancelada']) {
       expect(trackingLanguageStage(wording)).toBeUndefined();
     }
+    // A parcel on its way without a courier, a courier who will be, or a collection that failed.
+    expect(trackingLanguageStage('Tu envío está en camino a tu domicilio')).toBe('in_transit');
+    expect(trackingLanguageStage('El mensajero estará en camino a tu domicilio mañana')).not.toBe('out_for_delivery');
+    expect(trackingLanguageStage('El mensajero no recolectó tu envío')).not.toBe('accepted');
+    expect(trackingLanguageStage('Recolección fallida')).not.toBe('accepted');
   });
 
   it('keeps Spanish and Portuguese negations, handoffs, returns and forecasts apart from delivery', () => {

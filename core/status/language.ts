@@ -28,6 +28,10 @@ function comparable(description: string): string {
 
 // One character of the same sentence: a dot inside a date or "a.m." does not end it.
 const SENTENCE = String.raw`(?:[^.;!?]|\.(?=\S))`;
+// A courier on the way to the recipient's home, in the same sentence.
+const COURIER_ON_THE_WAY_HOME = new RegExp(String.raw`\b(?:mensajero|repartidor|cartero|conductor)\b${SENTENCE}*?\besta en camino (?:a|hacia) (?:tu|su) (?:domicilio|direccion)\b`);
+// A courier who has collected the parcel, or the collection announced as done.
+const COURIER_COLLECTED = new RegExp(String.raw`(?:^|[\])】] ?)¡?recoleccion exitosa\b|\b(?:mensajero|repartidor)\b${SENTENCE}*?(?<!\bno )\brecolecto (?:tu|su|el) (?:envio|paquete|pedido)\b`);
 /**
  * A delivery still to come: a forecast, a notice, an instruction or a
  * condition such as paying duties, from its verb to the end of the sentence.
@@ -730,6 +734,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (CUSTOMS.test(text)) return 'customs';
 
   if (/out for (?:physical )?delivery|\bout with (?:the |a |our |your )?(?:delivery )?(?:courier|driver)s?\b(?! for (?:pick ?up|collection|return))|being delivered|\bin delivery\b(?! (?:terminal|depot|cent(?:er|re)|office|facility|hub|station|base|area|point)s?\b)|(?:loading|loaded).*delivery vehicle|on (?:\w+ )?vehicle for delivery|\bon ?board for delivery\b|(?:courier|driver|delivery champion) has (?:the|your) (?:shipment|parcel|package|item)|\bcourier will deliver (?:the|your) (?:parcel|package|shipment|item) (?:soon|today)\b|^release (?:of (?:the )?(?:shipment|package|parcel) )?for delivery(?: abroad)?$|en cours de livraison|en livraison|de la livraison de (?:son|votre) colis ce jour|charg(?:e|ement).*vehicule de livraison|in zustellung|zustellfahrzeug.*(?:geladen|verladen)|(?:beladen|verladung).*zustellfahrzeug|in consegna|caric(?:at|amento).*veicolo.*consegna/.test(text)) return 'out_for_delivery';
+  // J&T Mexico's courier on the way to the recipient's home, as ParcelsApp relays its round. Its other
+  // relayed rows are on the way only to a facility.
+  if (COURIER_ON_THE_WAY_HOME.test(text)) return 'out_for_delivery';
   // "Reparto" alone is the round, but not the "unidad de reparto" it leaves from;
   // "distribuição" is the round, but not the "centro de distribuição".
   if (/^(?:en )?reparto$|\ben reparto\b|\b(?:siendo|sendo|a ser) (?:entregad[oa]s?|entregues?|repartid[oa]s?|distribuid[oa]s?)\b|\b(?:salida|salio|sale|ha salido) (?:a|para) (?:el )?reparto\b|\bruta de (?:reparto|entrega)\b|\ben camino para (?:la |su )?entrega\b|\ben proceso de entrega\b|\bvehiculo de reparto\b|\b(?:repartidor|mensajero|cartero|conductor) (?:ya )?(?:tiene|lleva) (?:tu|su|el|la) (?:paquete|envio|pedido|encomienda)\b|\bem distribuicao\b|\bsaiu para (?:a )?(?:entrega|distribuicao)\b|\bem (?:rota|processo|curso) de entrega\b|\bem entrega\b|\bveiculo de (?:entrega|distribuicao)\b|\b(?:carteiro|estafeta|motorista|entregador) (?:ja )?(?:tem|leva) (?:a|o) (?:sua |tua )?(?:encomenda|envio|objeto|pacote|volume)\b/.test(text)) return 'out_for_delivery';
@@ -1036,6 +1043,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Admitted by the carrier: Correos's "Admitido", Correos Express's "Admitido en
   // oficina", a post's "Admisión país de origen". Admission still to come is registered above.
   if (/(?<!\b(?:no|nao) )\badmitid[oa]s?\b|\badmision (?:en origen|pais de origen)\b/.test(text)) return 'accepted';
+  // J&T Mexico's courier collecting the parcel, as ParcelsApp relays it: "¡Recolección exitosa! El mensajero … recolectó tu envío".
+  if (COURIER_COLLECTED.test(text)) return 'accepted';
   // Accepted by CTT: its "Aceite" state, and "O envio foi aceite" in its scans. A return request accepted is no parcel.
   if (/^aceite(?:\.|$)|\b(?:envio|objeto|objecto|encomenda|remessa) foi aceite\b/.test(text)) return 'accepted';
   // A cross-dock transfer, a flight taking off, gone or landing, a tally in a bonded
