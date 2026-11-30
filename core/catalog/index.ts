@@ -16,6 +16,7 @@ import { normalizeGogoXpressNumber } from '../../carriers/gogo-xpress/number.js'
 import { inpostUkTrackingUrl } from '../../carriers/inpost/number.js';
 import { MHI_LAYOUT, mhiPrintedNumber } from '../../carriers/mhi/number.js';
 import { NOEST_LAYOUT, noestRequestNumber } from '../../carriers/noest/number.js';
+import { orianSearchKey } from '../../carriers/orian/number.js';
 import { ozonPosting } from '../../carriers/ozon-logistics/number.js';
 import { normalizePackManNumber } from '../../carriers/pack-man/number.js';
 import { PAPERFLY_LAYOUT, paperflyRequestNumber } from '../../carriers/paperfly/number.js';
@@ -61,6 +62,8 @@ export function trackingNumberForLink(carrierId: CarrierId, raw: string): string
   if (carrierId === 'ozon-logistics') return ozonPosting(raw) ?? raw;
   // CDL's page finds an order number only with the hyphen before its last digit.
   if (carrierId === 'cdl' && /^\d{10}$/.test(normalized)) return cdlRequestNumber(normalized);
+  // Orian's page finds a house number only with the hyphen before its last digit.
+  if (carrierId === 'orian' && /^\d{10}$/.test(normalized)) return orianSearchKey(normalized);
   // Pack-Man's page finds a voucher only with the hyphen after its letter.
   if (carrierId === 'pack-man' && /^[A-Z]\d{8}$/.test(normalized)) return normalizePackManNumber(normalized);
   // GoGo Xpress's page finds a number only in its three hyphenated groups of four.

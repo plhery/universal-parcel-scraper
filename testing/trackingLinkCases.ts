@@ -1688,6 +1688,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'cdl', number: 'CDL99999999999',
     route: /^https:\/\/apps\.cdldelivers\.com\/Tracking-Page\/track\?id=CDL99999999999$/,
     marker: /Enter your CDL Tracking ID|Unable To Find Tracking Details/i },
+  // The page fills its search in from the address, with the house number's hyphen, and answers an unknown one.
+  { carrier: 'orian', number: '507318264-1',
+    route: /^https:\/\/tracking-ecom\.orian\.com\/CargoTracking\/public-tracking\/search\?searchKey=507318264-1$/,
+    marker: /We couldn't find the shipment you were looking for/ },
   // The tracking component fills its field in from the address; the reader starts the search.
   { carrier: 'osm-worldwide', number: 'OSM000000ZZ9999ZZ',
     route: /^https:\/\/www\.osmworldwide\.com\/tracking\/\?trackingIds=OSM000000ZZ9999ZZ$/,

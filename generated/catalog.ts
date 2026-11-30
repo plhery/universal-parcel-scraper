@@ -54059,7 +54059,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Jerusalem",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "orian",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking-ecom.orian.com/CargoTracking/public-tracking/search",
     "trackingUrlTemplate": "https://tracking-ecom.orian.com/CargoTracking/public-tracking/search?searchKey={trackingNumber}",

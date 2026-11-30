@@ -1341,6 +1341,7 @@ import { statusMap as cupost } from '../../carriers/cupost/status.js';
 import { statusMap as polarisTransport } from '../../carriers/polaris-transport/status.js';
 import { statusMap as wardTrucking } from '../../carriers/ward-trucking/status.js';
 import { statusMap as herculesFreight } from '../../carriers/hercules-freight/status.js';
+import { statusMap as orian } from '../../carriers/orian/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -1721,6 +1722,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'polaris-transport': polarisTransport,
   'ward-trucking': wardTrucking,
   'hercules-freight': herculesFreight,
+  orian,
 };
 
 /** The carrier the app files the universal providers' scans under. */

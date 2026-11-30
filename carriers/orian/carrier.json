@@ -19,19 +19,64 @@
   "timezone": "Asia/Jerusalem",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "orian",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "eta",
+    "weight",
+    "destination_country"
+  ],
   "portal": {
     "url": "https://tracking-ecom.orian.com/CargoTracking/public-tracking/search?searchKey={trackingNumber}",
     "searchUrl": "https://tracking-ecom.orian.com/CargoTracking/public-tracking/search",
     "helpUrl": "https://www.orian.com/menu/TopMenu/%D7%A6%D7%95%D7%A8-%D7%A7%D7%A9%D7%A8/",
     "canaryUrl": "https://tracking-ecom.orian.com/CargoTracking/public-tracking/search",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "provider_code",
+      "eta",
+      "weight",
+      "destination_country",
+      "origin",
+      "destination",
+      "parcel_count",
+      "customer_reference",
+      "sender_name",
+      "pickup_point"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "eta",
+      "weight",
+      "destination_country"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "customer_reference",
+      "sender_name",
+      "pickup_point"
+    ],
+    "unavailable": [
+      "location",
+      "delivered_at",
+      "offset_timestamps",
+      "recipient_name",
+      "recipient_address",
+      "signatory",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {

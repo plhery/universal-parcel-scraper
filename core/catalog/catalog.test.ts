@@ -80,6 +80,9 @@ describe('the derived CARRIERS record', () => {
     expect(trackingNumberForLink('cdl', '1999999800')).toBe('199999980-0');
     expect(trackingNumberForLink('cdl', '199999980-0')).toBe('199999980-0');
     expect(trackingNumberForLink('cdl', 'CDL00000000001')).toBe('CDL00000000001');
+    // Orian's page finds a house number only with the hyphen before its last digit.
+    expect(trackingNumberForLink('orian', '5073182641')).toBe('507318264-1');
+    expect(trackingNumberForLink('orian', '507318264-1')).toBe('507318264-1');
     // tnt.it finds a waybill without the check digit its label prints after a dash, tnt.com a consignment without GE and WW.
     expect(trackingNumberForLink('tnt-it', 'ZZ99999980-7')).toBe('ZZ99999980');
     expect(trackingNumberForLink('tnt-it', 'ZZ00000001')).toBe('ZZ00000001');
