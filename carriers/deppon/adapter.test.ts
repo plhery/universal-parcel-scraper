@@ -65,12 +65,26 @@ describe('Deppon verification exchange', () => {
     for (const [, request] of fetcher.mock.calls) { expect(request?.signal).toBeInstanceOf(AbortSignal); expect(new Headers(request?.headers).get('User-Agent')).toBe('TestHost/1'); }
   });
 
-  it('stops after a weak solution or refused verification, without asking for history', async () => {
+  it('asks for a fresh puzzle after a weak solution or refused verification, three puzzles at most, without asking for history', async () => {
     for (const offset of [null, 171]) {
-      const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(opened())).mockResolvedValueOnce(Response.json({ code: '0011', message: '验证失败' }));
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => String(url).endsWith('getCaptchaAction')
+        ? Response.json(opened()) : Response.json({ code: '0011', message: '验证失败' }));
       await expect(new DepponTracker({ fetcher, solveCaptcha: async () => offset }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
-      expect(fetcher).toHaveBeenCalledTimes(offset === null ? 1 : 2);
+      expect(fetcher).toHaveBeenCalledTimes(offset === null ? 3 : 6);
+      expect(fetcher.mock.calls.some(([url]) => String(url) === DEPPON_TRACKING_API)).toBe(false);
     }
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(opened())).mockResolvedValueOnce(Response.json(opened()))
+      .mockResolvedValueOnce(Response.json({ code: '0000' })).mockResolvedValueOnce(Response.json(shipment()));
+    const solveCaptcha = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(171);
+    await expect(new DepponTracker({ fetcher, solveCaptcha }).fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });
+    expect(fetcher).toHaveBeenCalledTimes(4);
+  });
+
+  it('stops at a rate limit on the verification without a fresh puzzle', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(opened()))
+      .mockResolvedValueOnce(Response.json({ code: '0011', message: '您的操作过于频繁，请稍后重试' }));
+    await expect(new DepponTracker({ fetcher, solveCaptcha: async () => 171 }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited' });
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it('strips single-use material from rejected transport diagnostics and rejects blocked HTML', async () => {

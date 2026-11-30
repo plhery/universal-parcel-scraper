@@ -15,6 +15,8 @@ export { normalizeDepponNumber, parseDeppon } from './parser.js';
 const ORIGIN = 'https://www.deppon.com';
 const CHALLENGE = '/gwapi/messageService/eco/message/captcha/';
 export const DEPPON_TRACKING_API = `${ORIGIN}/gwapi/trackService/eco/track/queryNewTrack`;
+// A puzzle whose slot the matcher cannot single out, or whose answer Deppon refuses, is replaced by a fresh one.
+const MAX_PUZZLES = 3;
 type Puzzle = { originalImageBase64: string; jigsawImageBase64: string };
 type Solver = (puzzle: Puzzle, signal: AbortSignal) => Promise<number | null>;
 
@@ -66,31 +68,37 @@ export class DepponTracker {
         catch { throw new SchemaError(PROVIDER, 'Deppon returned unreadable tracking JSON'); }
       };
       try {
-        const opened = await post(`${ORIGIN}${CHALLENGE}getCaptchaAction`, { captchaType: 'blockPuzzle' });
-        if (!isRecord(opened)) throw new SchemaError(PROVIDER, 'Deppon returned an invalid puzzle');
-        if (opened.code !== '0000') depponFailure(opened);
-        const puzzle = opened.result;
-        if (!isRecord(puzzle) || typeof puzzle.secretKey !== 'string' || !/^[\x20-\x7e]{16}$/.test(puzzle.secretKey)
-          || typeof puzzle.token !== 'string' || !/^[\w-]{16,128}$/.test(puzzle.token)
-          || typeof puzzle.originalImageBase64 !== 'string' || typeof puzzle.jigsawImageBase64 !== 'string'
-          || ![puzzle.originalImageBase64, puzzle.jigsawImageBase64].every(image => image.length <= 350_000 && /^[A-Za-z0-9+/]+={0,2}$/.test(image))) {
-          throw new SchemaError(PROVIDER, 'Deppon changed its puzzle envelope');
+        for (let puzzles = 1; ; puzzles++) {
+          const opened = await post(`${ORIGIN}${CHALLENGE}getCaptchaAction`, { captchaType: 'blockPuzzle' });
+          if (!isRecord(opened)) throw new SchemaError(PROVIDER, 'Deppon returned an invalid puzzle');
+          if (opened.code !== '0000') depponFailure(opened);
+          const puzzle = opened.result;
+          if (!isRecord(puzzle) || typeof puzzle.secretKey !== 'string' || !/^[\x20-\x7e]{16}$/.test(puzzle.secretKey)
+            || typeof puzzle.token !== 'string' || !/^[\w-]{16,128}$/.test(puzzle.token)
+            || typeof puzzle.originalImageBase64 !== 'string' || typeof puzzle.jigsawImageBase64 !== 'string'
+            || ![puzzle.originalImageBase64, puzzle.jigsawImageBase64].every(image => image.length <= 350_000 && /^[A-Za-z0-9+/]+={0,2}$/.test(image))) {
+            throw new SchemaError(PROVIDER, 'Deppon changed its puzzle envelope');
+          }
+          const offset = await (this.options.solveCaptcha ?? solvePuzzle)({ originalImageBase64: puzzle.originalImageBase64,
+            jigsawImageBase64: puzzle.jigsawImageBase64 }, signal);
+          left();
+          if (offset === null || !Number.isInteger(offset) || offset < 30 || offset > 290) {
+            if (puzzles < MAX_PUZZLES) continue;
+            throw new ChallengeError(PROVIDER, 'Deppon slider could not be located confidently');
+          }
+          const point = JSON.stringify({ x: offset, y: 5 });
+          const verified = await post(`${ORIGIN}${CHALLENGE}checkCaptchaAction`, { captchaType: 'blockPuzzle',
+            pointJson: encrypt(point, puzzle.secretKey), token: puzzle.token });
+          if (!isRecord(verified)) throw new SchemaError(PROVIDER, 'Deppon returned an invalid verification reply');
+          if (verified.code !== '0000') {
+            const message = typeof verified.message === 'string' ? verified.message : '';
+            if (/频繁|限流/.test(message)) depponFailure(verified);
+            if (puzzles < MAX_PUZZLES) continue;
+            throw new ChallengeError(PROVIDER, 'Deppon rejected the slider verification');
+          }
+          const code = encrypt(`${puzzle.token}---${point}`, puzzle.secretKey);
+          return parseDeppon(await post(DEPPON_TRACKING_API, { sysCode: 'ONLINE', waybillNumber: number, slaveType: '', code, value: code, checkBatch: '' }), number);
         }
-        const offset = await (this.options.solveCaptcha ?? solvePuzzle)({ originalImageBase64: puzzle.originalImageBase64,
-          jigsawImageBase64: puzzle.jigsawImageBase64 }, signal);
-        left();
-        if (offset === null || !Number.isInteger(offset) || offset < 30 || offset > 290) throw new ChallengeError(PROVIDER, 'Deppon slider could not be located confidently');
-        const point = JSON.stringify({ x: offset, y: 5 });
-        const verified = await post(`${ORIGIN}${CHALLENGE}checkCaptchaAction`, { captchaType: 'blockPuzzle',
-          pointJson: encrypt(point, puzzle.secretKey), token: puzzle.token });
-        if (!isRecord(verified)) throw new SchemaError(PROVIDER, 'Deppon returned an invalid verification reply');
-        if (verified.code !== '0000') {
-          const message = typeof verified.message === 'string' ? verified.message : '';
-          if (/频繁|限流/.test(message)) depponFailure(verified);
-          throw new ChallengeError(PROVIDER, 'Deppon rejected the slider verification');
-        }
-        const code = encrypt(`${puzzle.token}---${point}`, puzzle.secretKey);
-        return parseDeppon(await post(DEPPON_TRACKING_API, { sysCode: 'ONLINE', waybillNumber: number, slaveType: '', code, value: code, checkBatch: '' }), number);
       } catch (error) {
         // Request diagnostics would contain the single-use verification material and session cookies.
         // Deppon's Huawei cloud firewall answers 418 with its block page to addresses outside Greater China.

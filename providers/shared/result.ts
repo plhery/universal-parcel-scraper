@@ -25,6 +25,7 @@ import { anPostWordingStage } from '../../carriers/an-post/status.js';
 import { CHRONOPOST_NOTIFICATION } from '../../carriers/chronopost/status.js';
 import { chinaPostDestinationStage, chinaPostRelayedStage } from '../../carriers/china-post/status.js';
 import { phlpostRelayedStage } from '../../carriers/phlpost/status.js';
+import { depponRelayedStage } from '../../carriers/deppon/status.js';
 import { postaShqiptareScanStage } from '../../carriers/posta-shqiptare/status.js';
 import { ukrposhtaWordingStage } from '../../carriers/ukrposhta/status.js';
 import { imileSentenceStage } from '../../carriers/imile/status.js';
@@ -839,8 +840,10 @@ function providerWordingStage(description: string): Stage | undefined {
   // ones, as their own maps read them.
   // JETSPEED's English rows as 17TRACK relays them read as JETSPEED's map reads them.
   // The destination post's scans in China Post's Chinese, such as "到达寄达地处理中心", as China Post's map reads them.
+  // Deppon's own sentences, such as "到达…转运场", which its tracker gives with an operation type the providers drop.
   return chinaPostRelayedStage(value) ?? postaShqiptareScanStage(value) ?? ukrposhtaWordingStage(value) ?? imileRelayed(value)
-    ?? jetspeedStage(normalizeStatusWording(value)) ?? chinaPostDestinationStage(value) ?? phlpostRelayedStage(value);
+    ?? jetspeedStage(normalizeStatusWording(value)) ?? chinaPostDestinationStage(value) ?? phlpostRelayedStage(value)
+    ?? depponRelayedStage(value);
 }
 
 /**

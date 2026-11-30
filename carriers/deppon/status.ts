@@ -20,4 +20,26 @@ export function depponStage(code: string, wording: string): ClassifiedWording | 
   return classified.source === 'none' ? null : classified;
 }
 
+/**
+ * Deppon's own sentences as universal providers relay them, without the operation type its tracker
+ * gives: the order, the pickup into a branch, the hubs (转运场) and branches (经营分部) passed with
+ * the next one named, the cities on the way, the round and the signature. Each names Deppon's own
+ * steps, so it says nothing about other carriers' wording.
+ */
+const RELAYED: ReadonlyArray<readonly [RegExp, Stage]> = [
+  [/^下单成功[，,]下单时间[：:]\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?$/u, 'registered'],
+  [/^您的订单已被收件员揽收[，,]/u, 'accepted'],
+  [/^离开[^，,]{1,40}[，,]下一部门[^，,]{1,40}[，,]预计到达下一部门时间/u, 'in_transit'],
+  [/^到达[^，,]{1,40}(?:转运场|经营分部)(?:[，,]|$)/u, 'in_transit'],
+  [/^快件途经[^，,]{1,20}$/u, 'in_transit'],
+  [/^准备派送[，,]快递小哥正在网点理货装车[，,]准备派件/u, 'out_for_delivery'],
+  [/^正常签收[，,]此件已由本人签收/u, 'delivered'],
+];
+
+/** The stage of one of Deppon's sentences as a provider relays it, or undefined. */
+export function depponRelayedStage(wording: string): Stage | undefined {
+  const value = wording.trim();
+  return RELAYED.find(([pattern]) => pattern.test(value))?.[1];
+}
+
 export const statusMap: CarrierStatusMap = { stage: code => code ? CODES.get(code) : undefined, gaps: [] };

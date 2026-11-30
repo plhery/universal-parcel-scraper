@@ -11,7 +11,8 @@ The [official tracker](https://www.deppon.com/orderTrack) gets a `blockPuzzle` f
 `/gwapi/messageService/eco/message/captcha/getCaptchaAction`. The adapter matches the
 transparent tile's texture to its slot, submits the native pixel offset to `checkCaptchaAction`
 in the page's AES envelope and requires the server's accepted verification before tracking.
-Uncertain matches and refused puzzles remain challenges. Each lookup owns its challenge and cookies.
+An uncertain match or a refused answer brings a fresh puzzle, three at most per lookup, after
+which it remains a challenge; a rate limit stops at once. Each lookup owns its challenge and cookies.
 
 It then posts one whole waybill to `/gwapi/trackService/eco/track/queryNewTrack` with the
 single-use verification. The returned `billNo` must match, and `tracks` supplies the history.
@@ -29,7 +30,9 @@ operations use separate routes and are outside this adapter.
 enforcement notice and universal providers attribute to its network. Its other waybills are plain
 digits that this shape cannot tell apart, so the request builder accepts them without establishing
 ownership. There is no cheap recognition, and no account is used. Changed puzzle geometry or weak
-texture can prevent a solve; enabled universal providers remain the fallback.
+texture can prevent a solve; enabled universal providers remain the fallback. They relay Deppon's
+sentences without its operation types, so the shared relay rules read its order, pickup, hubs
+(转运场), branches (经营分部), cities on the way, round and signature as its codes stage them.
 
 Deppon's Huawei cloud firewall answers HTTP 418 with a block page to addresses outside Greater
 China, browsers included, and the adapter reports it as a challenge. Hong Kong and mainland exits

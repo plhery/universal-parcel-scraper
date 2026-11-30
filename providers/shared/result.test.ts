@@ -28,6 +28,19 @@ describe('shared provider result', () => {
     }
   });
 
+  it("reads Deppon's own sentences, relayed without their operation type, as Deppon's codes read those steps", () => {
+    for (const [wording, stage] of [
+      ['下单成功，下单时间：2026-01-05 14:49:54', 'registered'],
+      ['您的订单已被收件员揽收,【示例经营分部】库存中，部门电话：***', 'accepted'],
+      ['离开示例经营分部，下一部门样例转运场，预计到达下一部门时间【01月06日02:00:00】', 'in_transit'],
+      ['到达样例转运场', 'in_transit'], ['快件途经示例市', 'in_transit'],
+      ['到达示例经营分部，部门电话：***，有事呼叫我，随时应答', 'in_transit'],
+      ['准备派送，快递小哥正在网点理货装车，准备派件，派件员：***', 'out_for_delivery'],
+      ['正常签收，此件已由本人签收，如有疑问可优先联系小哥', 'delivered'],
+    ] as const) expect(classifyEvent(wording), wording).toEqual({ stage, stage_source: 'wording:provider' });
+    expect(classifyEvent('下单成功').stage_source).toBe('none');
+  });
+
   it("reads the posts' IPS event names after the office's country as PHLPost's map reads them", () => {
     expect(classifyEvent('China Posting of item')).toEqual({ stage: 'accepted', stage_source: 'wording:provider' });
     for (const wording of ['China Receive item at origin country gateway', 'China Dispatch item to destination country',
