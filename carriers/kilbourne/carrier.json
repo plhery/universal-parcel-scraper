@@ -17,18 +17,34 @@
   "timezone": "Europe/Madrid",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "kilbourne",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://kilbourne.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
     "searchUrl": "https://kilbourne.factapp.es/IRIS/Seguimiento",
     "canaryUrl": "https://kilbourne.factapp.es/IRIS/Seguimiento",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "history",
+      "provider_code"
+    ],
+    "scraped": [
+      "history",
+      "provider_code"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "location",
+      "offset_timestamps",
+      "eta"
+    ]
   },
   "links": [
     {

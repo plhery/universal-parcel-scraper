@@ -17,19 +17,35 @@
   "timezone": "Europe/Madrid",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "altcamp-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://valls.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
     "searchUrl": "https://valls.factapp.es/IRIS/Seguimiento",
     "helpUrl": "https://www.altcampexpress.com/contacto/",
     "canaryUrl": "https://valls.factapp.es/IRIS/Seguimiento",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "history",
+      "provider_code"
+    ],
+    "scraped": [
+      "history",
+      "provider_code"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "location",
+      "offset_timestamps",
+      "eta"
+    ]
   },
   "links": [
     {

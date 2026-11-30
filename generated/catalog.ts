@@ -9430,7 +9430,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "altcamp-express",
+      "localClocks": true
     },
     "canaryUrl": "https://valls.factapp.es/IRIS/Seguimiento",
     "trackingUrlTemplate": "https://valls.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
@@ -31232,7 +31233,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "fiscourier",
+      "localClocks": true
     },
     "canaryUrl": "https://fiscourier.factapp.es/IRIS/Seguimiento",
     "trackingUrlTemplate": "https://fiscourier.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
@@ -45005,7 +45007,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "kilbourne",
+      "localClocks": true
     },
     "canaryUrl": "https://kilbourne.factapp.es/IRIS/Seguimiento",
     "trackingUrlTemplate": "https://kilbourne.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
@@ -48287,7 +48290,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "logistica-alatec",
+      "localClocks": true
     },
     "canaryUrl": "https://logisticaalatec.factapp.es/IRIS/Seguimiento",
     "trackingUrlTemplate": "https://logisticaalatec.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
@@ -49051,7 +49055,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "maam-envios",
+      "localClocks": true
     },
     "canaryUrl": "https://maam.factapp.es/IRIS/Seguimiento",
     "trackingUrlTemplate": "https://maam.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
@@ -52425,7 +52430,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "mundi-express",
+      "localClocks": true
     },
     "canaryUrl": "https://zaragoza.factapp.es/IRIS/Seguimiento",
     "trackingUrlTemplate": "https://zaragoza.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
@@ -56481,7 +56487,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "paqline",
+      "localClocks": true
     },
     "canaryUrl": "https://navarra.factapp.es/IRIS/Seguimiento",
     "trackingUrlTemplate": "https://navarra.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
@@ -63495,7 +63502,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "rojas-express",
+      "localClocks": true
     },
     "canaryUrl": "https://rojasexpress.factapp.es/IRIS/Seguimiento",
     "trackingUrlTemplate": "https://rojasexpress.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
@@ -67538,7 +67546,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "sitra-es",
+      "localClocks": true
     },
     "canaryUrl": "https://alcorcon.factapp.es/IRIS/Seguimiento",
     "trackingUrlTemplate": "https://alcorcon.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
@@ -74506,7 +74515,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "trablisa-expres",
+      "localClocks": true
     },
     "canaryUrl": "https://trablisa.factapp.es/IRIS/Seguimiento",
     "trackingUrlTemplate": "https://trablisa.factapp.es/IRIS/Seguimiento?s={trackingNumber}",

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>
+	Seguimiento  de Env&#237;o - IRIS
+</title>
+    <script src="Scripts/jquery-3.4.1.min.js"></script>
+    <script src="Scripts/sweetalert.min.js"></script>
+    <link href="Content/sweetalert.css" rel="stylesheet" />
+</head>
+<body>
+    <form method="post" action="./Seguimiento" id="frmPago" class="frmPago">
+<div class="aspNetHidden">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="" />
+</div>
+        <div class="container body-content">
+
+    <div class="container-fluid text-left">
+        <br />
+        <!--  <br />
+        <h3>Seguimiento del Envío</h3> -->
+    </div>
+    <center>
+    <div class="jumbotron shadow table-responsive">
+        <div class="col-lg-10 ">
+            <div class="form-group input-group">
+                <span class="input-group-addon">
+                    <i class="fa fa-search"></i>
+                </span>
+                <input name="ctl00$MainContent$txtIdSeguimiento" type="text" value="A0000312195534260112" id="MainContent_txtIdSeguimiento" class="form-control" data-toggle="tooltip" data-placement="top" title="Numero de Seguimiento a Consultar" placeholder="INGRESE EL NUMERO DE ENVIO" />
+            </div>
+        </div>
+        <div class="col-lg-2">
+            <input type="submit" name="ctl00$MainContent$btnConsultar" value="Consultar Envío" id="MainContent_btnConsultar" class="form-control btn btn-primary cargando" placeholder="Introduzca Numero de Servicio" /><div class="spinner"><img src="images/loader2.gif" width="20px"  /></div>
+
+        </div><br />
+        <div>
+
+</div>
+    </div>
+        </center>
+
+
+    <link href="Content/preload.css" rel="stylesheet" />
+    <script src="Scripts/script.js"></script>
+        </div>
+        <div id="aceptarCookies" class="navbar navbar-default navbar-fixed-bottom" style="display: none">
+            <div class="container-fluid text-center text-muted">
+                <div class="row" style="margin-bottom: 15px; margin-top: 15px;">
+                    <div class="col-lg-9">
+                        <strong>
+                            <span id="lblAgencia">TRABLISA DISTRIBUCION Y SERVICIOS</span></strong> &nbsp;utiliza cookies propias y de terceros para optimizar tu navegación en la página. Al permanecer en esta web estas dando tu consentimiento y aceptación de nuestras <a data-toggle="modal" data-target="#myModal1" style="cursor:pointer">Políticas de Cookies.</a>
+                    </div>
+                    <div class="col-lg-2">
+                        <button class="btn btn-success" id="btnAceptarCookies"><i class="fas fa-check"></i>Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <script> swal('Mensaje','Numero de Seguimiento Inexistente','error') </script></form>
+</body>
+</html>

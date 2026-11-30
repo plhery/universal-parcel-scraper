@@ -1356,6 +1356,16 @@ import { statusMap as sinapseria } from '../../carriers/sinapseria/status.js';
 import { statusMap as intelligentLogistik } from '../../carriers/intelligent-logistik/status.js';
 import { statusMap as curiera } from '../../carriers/curiera/status.js';
 import { statusMap as fanCourierMd } from '../../carriers/fan-courier-md/status.js';
+import { statusMap as mundiExpress } from '../../carriers/mundi-express/status.js';
+import { statusMap as maamEnvios } from '../../carriers/maam-envios/status.js';
+import { statusMap as rojasExpress } from '../../carriers/rojas-express/status.js';
+import { statusMap as altcampExpress } from '../../carriers/altcamp-express/status.js';
+import { statusMap as sitraEs } from '../../carriers/sitra-es/status.js';
+import { statusMap as fiscourier } from '../../carriers/fiscourier/status.js';
+import { statusMap as trablisaExpres } from '../../carriers/trablisa-expres/status.js';
+import { statusMap as logisticaAlatec } from '../../carriers/logistica-alatec/status.js';
+import { statusMap as paqline } from '../../carriers/paqline/status.js';
+import { statusMap as kilbourne } from '../../carriers/kilbourne/status.js';
 import { statusMap as aiya } from '../../carriers/aiya/status.js';
 import { statusMap as knl } from '../../carriers/knl/status.js';
 import { statusMap as yuex } from '../../carriers/yuex/status.js';
@@ -1796,6 +1806,16 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'intelligent-logistik': intelligentLogistik,
   curiera,
   'fan-courier-md': fanCourierMd,
+  'mundi-express': mundiExpress,
+  'maam-envios': maamEnvios,
+  'rojas-express': rojasExpress,
+  'altcamp-express': altcampExpress,
+  'sitra-es': sitraEs,
+  fiscourier,
+  'trablisa-expres': trablisaExpres,
+  'logistica-alatec': logisticaAlatec,
+  paqline,
+  kilbourne,
   aiya,
   knl,
   yuex,

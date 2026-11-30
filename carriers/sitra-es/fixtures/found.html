@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>
+	Seguimiento  de Env&#237;o - IRIS
+</title>
+    <script src="Scripts/jquery-3.4.1.min.js"></script>
+    <script src="Scripts/sweetalert.min.js"></script>
+    <link href="Content/sweetalert.css" rel="stylesheet" />
+</head>
+<body>
+    <form method="post" action="./Seguimiento" id="frmPago" class="frmPago">
+<div class="aspNetHidden">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="" />
+</div>
+        <div class="container body-content">
+
+    <div class="container-fluid text-left">
+        <br />
+        <!--  <br />
+        <h3>Seguimiento del Envío</h3> -->
+    </div>
+    <center>
+    <div class="jumbotron shadow table-responsive">
+        <div class="col-lg-10 ">
+            <div class="form-group input-group">
+                <span class="input-group-addon">
+                    <i class="fa fa-search"></i>
+                </span>
+                <input name="ctl00$MainContent$txtIdSeguimiento" type="text" value="A0000990000105260306" id="MainContent_txtIdSeguimiento" class="form-control" data-toggle="tooltip" data-placement="top" title="Numero de Seguimiento a Consultar" placeholder="INGRESE EL NUMERO DE ENVIO" />
+            </div>
+        </div>
+        <div class="col-lg-2">
+            <input type="submit" name="ctl00$MainContent$btnConsultar" value="Consultar Envio" id="MainContent_btnConsultar" class="form-control btn btn-primary cargando" placeholder="Introduzca Numero de Servicio" /><div class="spinner"><img src="images/loader2.gif" width="20px"  /></div>
+
+        </div><br />
+        <div>
+	<table class="gridview" cellspacing="0" rules="all" border="1" id="MainContent_GridView1" style="width:100%;border-collapse:collapse;">
+		<tr>
+			<th scope="col">Fecha/Hora</th><th scope="col">Estado del Env&#237;o</th><th scope="col">  </th><th scope="col">Detalle Estado</th>
+		</tr><tr>
+			<td>06/03/2026 9:10:00</td><td>DOCUMENTADO</td><td></td><td>&nbsp;</td>
+		</tr><tr style="background-color:#EBF8F9;">
+			<td>06/03/2026 16:22:41</td><td>PC_APP_MENSAJERO</td><td></td><td>PC APP MENSAJERO a Alb. n&#186; 0000105 desde App M&#243;vil(xST)</td>
+		</tr><tr>
+			<td>06/03/2026 19:03:09</td><td>PC_OFICINA</td><td></td><td>Lectura de Bulto:1 Usuario:7</td>
+		</tr><tr style="background-color:#EBF8F9;">
+			<td>06/03/2026 19:03:09</td><td>PC_OFICINA</td><td></td><td>Lectura de Bulto:1 Usuario:7</td>
+		</tr><tr>
+			<td>06/03/2026 21:47:30</td><td>EN_TRANSITO</td><td></td><td>EN TRANSITO (Bulto:1 / PLATAFORMA SINTETICA)</td>
+		</tr>
+	</table>
+</div>
+    </div>
+        </center>
+
+    <div id="MainContent_tblEstados" class="container-fluid text-center col-sm-12">
+        <!--<span id="MainContent_lblRespuesta">Consute el Formulario Para obtener un Resultado:</span> -->
+        <center>
+
+        </center>
+    </div>
+    <link href="Content/preload.css" rel="stylesheet" />
+    <script src="Scripts/script.js"></script>
+        </div>
+        <div id="aceptarCookies" class="navbar navbar-default navbar-fixed-bottom" style="display: none">
+            <div class="container-fluid text-center text-muted">
+                <div class="row" style="margin-bottom: 15px; margin-top: 15px;">
+                    <div class="col-lg-9">
+                        <strong>
+                            <span id="lblAgencia">SITRA S.L. ALCORCON</span></strong> &nbsp;utiliza cookies propias y de terceros para optimizar tu navegación en la página. Al permanecer en esta web estas dando tu consentimiento y aceptación de nuestras <a data-toggle="modal" data-target="#myModal1" style="cursor:pointer">Políticas de Cookies.</a>
+                    </div>
+                    <div class="col-lg-2">
+                        <button class="btn btn-success" id="btnAceptarCookies"><i class="fas fa-check"></i>Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+</form>
+</body>
+</html>
