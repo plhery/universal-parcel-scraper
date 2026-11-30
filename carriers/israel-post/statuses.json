@@ -2,6 +2,14 @@
   "carrier": "israel-post",
   "entries": [
     {
+      "code": "1",
+      "wording": "התקבל מידע על חבילה המיועדת להישלח",
+      "stage": "registered",
+      "language": "he",
+      "confirmedBy": "live",
+      "note": "Information received about a parcel to be sent: the sender's data, before the post has the parcel."
+    },
+    {
       "code": "3",
       "wording": "בתהליך מיון",
       "stage": "in_transit",

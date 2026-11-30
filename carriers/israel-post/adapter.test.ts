@@ -75,6 +75,12 @@ describe('Israel Post guest tracking', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(entry.code, entry.wording)).toBe(entry.stage);
   });
 
+  it('reads the information received about a parcel to be sent as registered', () => {
+    const data = payload();
+    data.Maslul[0] = { CategoryCode: 1, StatusDate: '14/03/2026', Status: 'התקבל מידע על חבילה המיועדת להישלח' };
+    expect(parseIsraelPost(data, NUMBER)).toMatchObject({ current_stage: 'registered', current_stage_source: 'carrier_map' });
+  });
+
   it('keeps an intended return nonterminal', () => {
     const data = payload();
     data.Maslul[0] = { CategoryCode: 6, StatusDate: '14/03/2026', Status: 'לא נדרש בידי הנמען ויוחזר לשולח' };
