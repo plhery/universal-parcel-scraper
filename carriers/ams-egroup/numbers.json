@@ -15,10 +15,10 @@
         "assessment": "scope_review"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "australia-post",
+        "confidence": "high"
       },
-      "note": "TrackShip's AMS eGroup page gives it as a tracking number example. It has the layout of an Australia Post eParcel label barcode, a GS1 product number followed by an article ID, so it names the final-mile parcel rather than an etrack ID.",
+      "note": "TrackShip's AMS eGroup page gives it as a tracking number example. It has the layout of an Australia Post eParcel label barcode, a GS1 product number followed by an article ID, so it names the final-mile parcel rather than an etrack ID. It reads as that article ID, which Australia Post knows without a history.",
       "quarantine": true
     }
   ]

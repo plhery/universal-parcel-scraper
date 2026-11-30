@@ -14,6 +14,7 @@ import { canadaProvinceTimeZone, countryCode, countryTimeZone, explicitOffsetTim
   mislabeledLocalTime, mislabeledWallTime, usStateTimeZone } from '../../core/time/index.js';
 import { clean, fetchBounded, TRAWL_TRANSPORT_ALLOWANCE_MS, TrawlClient } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { australiaPostBarcodeArticleId } from '../../core/detection/australiaPost.js';
 import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';
 import { browserContextProxy } from '../../core/transport/browserRouteTrial.js';
 import { envChoice, envPositive } from '../../core/adapter/envChoice.js';
@@ -63,8 +64,10 @@ function worthBrowserLookup(number: string): boolean {
   return !PREPAID_BARCODE.test(normalized) || hasGs1CheckDigit(normalized);
 }
 
+/** The number as Australia Post's tracker knows it: a whole label barcode reads as its article ID. */
 export function normalizeAustraliaPostNumber(raw: string): string {
-  const number = raw.toUpperCase().replace(/[\s.-]/g, '');
+  const typed = raw.toUpperCase().replace(/[\s.-]/g, '');
+  const number = australiaPostBarcodeArticleId(typed) ?? typed;
   if (!/^(?=.*\d)[A-Z0-9]{10,34}$/.test(number)) {
     throw new InvalidInputError(PROVIDER, 'Australia Post requires a 10-to-34-character tracking number');
   }

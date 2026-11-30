@@ -4,6 +4,7 @@ import { postaBezHranicReference } from '../../carriers/posta-bez-hranic/number.
 import { postlogisticsIdentifier } from '../../carriers/postlogistics/number.js';
 import { zmcReference } from '../../carriers/zmc-express/number.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
+import { australiaPostBarcodeArticleId } from './australiaPost.js';
 import { CHECKSUMS } from './checksums.js';
 import { restsOnCheckDigit, ruleFits } from './rules.js';
 import { noLimitShipmentNumber } from './noLimit.js';
@@ -42,6 +43,8 @@ function hasCheckedShape(number: string): boolean {
  * A label can also print a number's last digit in brackets, as PIN AG's FAQ
  * shows its registered letters, "000000000000(0)": the number reads without them.
  * Other bracketed identifiers stay as typed: (420), for one, carries a ZIP.
+ * An Australia Post label's linear barcode, (01), a GTIN, (91) and the article
+ * ID, reads as the article ID, which Australia Post's tracker knows.
  * An S10 serial holds only digits, so a letter O in it ("CIO…NL") is a zero
  * typed as a letter when the check digit then holds. No carrier issues "JDO1"
  * and sixteen digits either: it is a DHL Express piece, JD01, with its zero
@@ -74,6 +77,8 @@ export function normalizeTrackingNumber(raw: string): string {
   const twice = /^([A-Z0-9]{10,40})\1$/.exec(typed)?.[1];
   const value = twice && !/^(.)\1*$/.test(twice) && !hasCheckedShape(typed) ? twice : typed;
   if (/^\(00\)\d{18}$/.test(value)) return `00${value.slice(4)}`;
+  const article = australiaPostBarcodeArticleId(value);
+  if (article) return article;
   const lastDigit = /^(\d{12,})\((\d)\)$/.exec(value);
   if (lastDigit) return `${lastDigit[1]}${lastDigit[2]}`;
   const shipment = value.includes('/') ? noLimitShipmentNumber(value) : undefined;

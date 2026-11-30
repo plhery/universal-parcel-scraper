@@ -332,6 +332,20 @@ describe('normalization', () => {
     expect(parseTrackingInput('(00) 370123456789012347')).toMatchObject({ source: 'number', candidates: detectCarrierMatch('00370123456789012347').candidates });
   });
 
+  it('reads an Australia Post label barcode as the article ID it carries', () => {
+    // The barcode and article ID of Australia Post's label metadata example:
+    // https://developers.auspost.com.au/content/apis/shipping-and-tracking/info/api-resources/generate-label-metadata.html
+    const barcode = '0199312650999998912JD020603601000931508';
+    expect(normalizeTrackingNumber(barcode)).toBe('2JD020603601000931508');
+    expect(normalizeTrackingNumber('01 99312650999998 91 2JD020603601000931508')).toBe('2JD020603601000931508');
+    expect(detectCarrierMatch(barcode)).toEqual(detectCarrierMatch('2JD020603601000931508'));
+    expect(detectCarrierMatch(barcode)).toMatchObject({ carrier: 'australia-post', confidence: 'high' });
+    // A GTIN or an article ID whose check digit fails leaves the barcode as typed.
+    for (const raw of ['0199312650999997912JD020603601000931508', '0199312650999998912JD020603601000931507']) {
+      expect(normalizeTrackingNumber(raw)).toBe(raw);
+    }
+  });
+
   it('reads a number whose label prints its last digit in brackets, as PIN AG’s does', () => {
     expect(normalizeTrackingNumber('100000000000(1)')).toBe('1000000000001');
     expect(normalizeTrackingNumber('0100 1234 5678 901(2)')).toBe('0100123456789012');

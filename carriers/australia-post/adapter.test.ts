@@ -633,6 +633,13 @@ describe('Australia Post browser retrieval', () => {
     expect(normalizeAustraliaPostNumber('7t0000000001000000001')).toBe(NUMBER);
   });
 
+  it('asks for the article ID a whole label barcode carries', () => {
+    // Australia Post's label metadata example: the barcode of article 2JD020603601000931508.
+    expect(normalizeAustraliaPostNumber('01 99312650999998 91 2JD020603601000931508')).toBe('2JD020603601000931508');
+    expect(australiaPostApiUrl('0199312650999998912JD020603601000931508')).toBe(australiaPostApiUrl('2JD020603601000931508'));
+    expect(() => normalizeAustraliaPostNumber('0199312650999997912JD020603601000931508')).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+  });
+
   it('also works through an adapter with the no-op recorder', async () => {
     const { trawl, direct: fetcher } = tracker(service());
     await expect(adapter({ trawl, fetcher, recorder: NOOP_RECORDER, env: {}, browserExecutablePath: null }).track({ number: NUMBER }))

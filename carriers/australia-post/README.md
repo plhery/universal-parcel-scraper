@@ -98,7 +98,10 @@ key alone does not clear a DataDome challenge; browser verification stays in its
   `MA` and nineteen digits is Matkahuolto's own layout, which recognition asks Matkahuolto
   about instead, and `JJD` and eighteen digits a DHL licence plate whose serial is zero-padded. It also selects it for
   the EMS, parcel and tracked-letter S10 items it issues: C, E or L first, AU last and a passing
-  check digit, since its tracker reads them abroad too. It only suggests Australia Post for:
+  check digit, since its tracker reads them abroad too. A label's whole linear barcode, `01`, a
+  GTIN under Australia Post's prefix `99312650`, `91` and the article ID, reads as that article ID
+  when both check digits hold, as the [label metadata](https://developers.auspost.com.au/content/apis/shipping-and-tracking/info/api-resources/generate-label-metadata.html)
+  lays it out: the tracker knows the article ID. It only suggests Australia Post for:
   - A consignment number: an optional two-digit prefix, a location ID with a letter, seven
     digits. Without the prefix, a location ID of two letters and a digit is left out, since other
     carriers' ten-character numbers start that way.
