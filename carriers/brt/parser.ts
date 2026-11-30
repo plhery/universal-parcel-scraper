@@ -5,7 +5,7 @@ import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { brandCarrierIds } from '../../core/catalog/hints.js';
 import { isBrtCustomerParcelId, isBrtTrackingNumber } from '../../core/detection/brt.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, countryCode, countryTimeZone, isoTime, sharedClockZone } from '../../core/time/index.js';
@@ -253,7 +253,10 @@ export function parseBrt(html: string, raw: string, parcelList?: string): Carrie
 }
 
 /** One BRT detail page with the partner that brought the shipment to BRT, if any. */
-export function readBrt(html: string, raw: string, parcelList?: string): { result: CarrierResult; partner: BrtOriginPartner | null } {
+export function readBrt(html: string, raw: string, parcelList?: string): {
+  result: CarrierResult; partner: BrtOriginPartner | null;
+  /** The DPD number of a parcel BRT sent abroad, while no DPD network abroad has it yet. */
+  onward: string | null } {
   const number = normalizeBrtNumber(raw);
   const $ = load(html);
   const metadata = shipmentTables($);
@@ -323,15 +326,15 @@ export function readBrt(html: string, raw: string, parcelList?: string): { resul
   const parcels = [...weightText.matchAll(/\bColli:\s*(\d+)/g)];
   const dpdRow = metadata.find('tr').filter((_, node) => rowLabel($, node) === 'Parcel number dpd').children('td');
   const dpdNumber = dpdRow.length === 2 ? clean(dpdRow.last().text(), 40) : '';
-  const partner = !deliveredHome && !/^DPD\b/.test(origin) && parcels.length === 1 && parcels[0]![1] === '1'
-    && /^\d{14}$/.test(dpdNumber) ? dpdNetwork(scans[0]!.location) : undefined;
+  const exported = !deliveredHome && !/^DPD\b/.test(origin) && parcels.length === 1 && parcels[0]![1] === '1' && /^\d{14}$/.test(dpdNumber);
+  const partner = exported ? dpdNetwork(scans[0]!.location) : undefined;
   return { result: { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(mapped?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(Number.isFinite(weight) && weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
     ...(partner ? { delivery_carrier: partner, delivery_tracking_number: dpdNumber } : {}),
-    events: events.slice(0, 100) }, partner: broughtBy };
+    events: events.slice(0, 100) }, partner: broughtBy, onward: exported && !partner ? dpdNumber : null };
 }
 
 // The fields of a result's current status.
@@ -393,6 +396,31 @@ function originLeg(result: CarrierResult, partner: CarrierResult): CarrierResult
   if (scan || older[0] !== partner.events![0]) return merged;
   for (const field of STATUS_FIELDS) delete merged[field];
   return { ...merged, ...picked(partner, STATUS_FIELDS) };
+}
+
+/**
+ * A parcel BRT sent abroad, with the DPD group's answer for the DPD number its detail gives,
+ * while BRT's newest scan is still its own. DPD's milestones after that scan, each once at its
+ * newest date and without a place, come first and give the current status. The parcel was
+ * BRT's already, so DPD's hand-over and intake are in transit. The DPD estimate stands as a
+ * partner's does.
+ */
+export function withOnwardLeg(result: CarrierResult, dpd: CarrierResult): CarrierResult {
+  const events = result.events ?? [];
+  const since = events[0]?.time ? Date.parse(events[0].time) : NaN;
+  const leg = Number.isFinite(since) ? (dpd.events ?? []).filter((event) => event.time && Date.parse(event.time) > since)
+    .map((event) => (event.stage === 'accepted' || event.stage === 'registered' ? { ...event, stage: 'in_transit' } : event)) : [];
+  if (!leg.length) return withPartnerEstimate(result, dpd);
+  const latest = leg[0]!;
+  const stage = latest.stage as Stage | undefined;
+  const merged: CarrierResult = { ...result, events: [...leg, ...events].slice(0, 100),
+    last_status_text: latest.description ?? result.last_status_text, last_update: latest.time ?? null };
+  delete merged.last_update_local;
+  if (stage) {
+    delete merged.delivered_at;
+    Object.assign(merged, { status: languageStageStatus(stage), current_stage: stage }, stage === 'delivered' ? { delivered_at: latest.time } : {});
+  }
+  return withPartnerEstimate(merged, dpd);
 }
 
 // A place in Italy as the partners write it: Chronopost's "Town - IT (depot 82)", DPD's "Town, IT".

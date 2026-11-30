@@ -6,7 +6,7 @@ import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from '.
 import { BrtTracker, adapter, type BrtOriginLookup } from './adapter.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { isBrtCarrierDepot } from './depot.js';
-import { groupShipment, normalizeBrtNumber, parseBrt, partnerShipment, readBrt, stagedDpdLeg, withOriginLeg } from './parser.js';
+import { groupShipment, normalizeBrtNumber, parseBrt, partnerShipment, readBrt, stagedDpdLeg, withOnwardLeg, withOriginLeg } from './parser.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { classifyBrtStatus, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -737,6 +737,56 @@ describe('BRT origin legs', () => {
     const italian = { ...partner({ ...scan('Sample transit', '2026-01-13T15:58:00+01:00'), location: 'Sample Town, IT' }),
       expected_delivery: '2026-01-15', expected_delivery_from: '2026-01-14' };
     expect(partnerShipment(italian)).toMatchObject({ expected_delivery_from: '2026-01-14', expected_delivery: '2026-01-15' });
+  });
+
+  it("puts DPD's newer milestones first for a parcel BRT sent abroad, under the DPD number its detail gives", async () => {
+    const DPD_NUMBER = `99${'0'.repeat(11)}8`;
+    // No arrival depot in Italy, the parcel's DPD number, and BRT's newest scan its own departure from the depot of origin.
+    const sent = (place = 'TEST DEPOT (990)') => edit($ => {
+      $('.table_dati_spedizione tr').last().remove();
+      $('.table_dati_spedizione').append(`<tr><td class="bold">Parcel number dpd</td><td>${DPD_NUMBER}</td></tr>`);
+      $('.table_stato_dati tr').slice(1).each((_, row) => { $(row).children('td').eq(2).text('TEST DEPOT (990)'); });
+      const first = $('.table_stato_dati tr').eq(1).children('td');
+      first.eq(2).text(place); first.eq(3).text('DEPARTED');
+    });
+    const answer = stagedDpdLeg({ status: 'in_transit', history_truncated: true, events: [
+      { description: 'Your parcel is on its way', provider_code: 'IN_TRANSIT', time: '2026-01-17T03:03:00+01:00' },
+      { description: 'Parcel handed to DPD', provider_code: 'PARCEL_HANDED', time: '2026-01-16T20:49:00+01:00' }] });
+    const dpd = vi.fn<BrtOriginLookup>(async () => answer);
+    const tracker = (body: string) => new BrtTracker({ fetcher: vi.fn<typeof fetch>().mockResolvedValue(response(body)),
+      origins: { dpd, chronopost: vi.fn<BrtOriginLookup>() } });
+    const result = await tracker(sent()).fetch(NUMBER, { budgetMs: 10_000 });
+    expect(dpd).toHaveBeenCalledTimes(1);
+    expect(dpd.mock.calls[0]![0]).toBe(DPD_NUMBER);
+    expect(dpd.mock.calls[0]![1].budgetMs).toBeLessThan(10_000);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Your parcel is on its way',
+      last_update: '2026-01-17T03:03:00+01:00' });
+    // DPD's hand-over came before BRT's departure.
+    expect(descriptions(result).slice(0, 2)).toEqual(['Your parcel is on its way', 'DEPARTED']);
+    expect(result.events!.filter((event) => event.provider_code)).toHaveLength(1);
+    // Once BRT copies a scan of the network that delivers the parcel, that network is followed instead.
+    expect(await tracker(sent('DPD DE SAMPLE (991)')).fetch(NUMBER)).toEqual(parseBrt(sent('DPD DE SAMPLE (991)'), NUMBER));
+    // An outage of DPD's leaves BRT's answer.
+    dpd.mockRejectedValueOnce(new IndeterminateError('DPD', 'Sample outage'));
+    expect(await tracker(sent()).fetch(NUMBER)).toEqual(parseBrt(sent(), NUMBER));
+    expect(dpd).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads DPD's onward milestones after BRT's newest scan, and stages a hand-over then as transit", () => {
+    const departed = brt([scan('DEPARTED', '2026-01-16T21:00:00+01:00', 'in_transit'), scan('COLLECTED', '2026-01-16T12:00:00+01:00', 'accepted')]);
+    const older = partner(scan('Parcel handed to DPD', '2026-01-16T20:49:00+01:00', 'accepted'));
+    expect(withOnwardLeg(departed, older)).toBe(departed);
+    // A newest scan on a wall clock alone cannot be ordered with DPD's.
+    const local = brt([scan('DEPARTED', '2026-01-16T21:00:00', 'in_transit')]);
+    expect(withOnwardLeg(local, partner(scan('Your parcel is on its way', '2026-01-17T03:03:00+01:00', 'in_transit')))).toBe(local);
+    const handed = withOnwardLeg(departed, partner(scan('Parcel handed to DPD', '2026-01-16T22:10:00+01:00', 'accepted')));
+    expect(handed).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Parcel handed to DPD', last_update: '2026-01-16T22:10:00+01:00' });
+    expect(handed.events![0]).toMatchObject({ stage: 'in_transit' });
+    const delivered = withOnwardLeg(departed, partner(scan('Delivered', '2026-01-19T11:00:00+01:00', 'delivered')));
+    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-01-19T11:00:00+01:00' });
+    // A milestone without a stage gives the newest scan, not a stage.
+    expect(withOnwardLeg(departed, partner(scan('Sample notice', '2026-01-17T09:00:00+01:00'))))
+      .toMatchObject({ current_stage: 'in_transit', last_status_text: 'Sample notice', last_update: '2026-01-17T09:00:00+01:00' });
   });
 
   it('asks the partner named by the oldest depot about the same BRTcode within the lookup budget', async () => {

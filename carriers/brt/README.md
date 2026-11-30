@@ -98,7 +98,11 @@ in the catalog, such as `DPD DE …`, that network is the `delivery_carrier` and
 the DPD number the `delivery_tracking_number`. BRT copies that network's scans,
 often with their dates alone; the network dates them. Its FOR DELIVERY at such a
 depot is the hand-over to that network, in transit: the network's own round
-comes later.
+comes later. Before that, while BRT's newest scan is its own, the parcel is
+already on DPD's network, and BRT's page can stay at its departure for days:
+tracking asks DPD's guest service about the DPD number, and DPD's milestones
+after BRT's newest scan come first and give the current status. The parcel was
+BRT's already, so a hand-over or intake among them is in transit.
 
 ## Notes
 
