@@ -7949,6 +7949,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "air-algerie-cargo": {
+    "displayName": "Air Algérie Cargo",
+    "color": "#df0c1a",
+    "aliases": [
+      "Air Algerie Cargo",
+      "Air Algérie Fret",
+      "Air Algérie"
+    ],
+    "countries": [
+      "DZ"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Algiers",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.freight.aero/tracking.asp",
+    "trackingSearchUrl": "https://www.freight.aero/tracking.asp",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "air-arabia-cargo": {
     "displayName": "Air Arabia Cargo",
     "color": "#C20041",
@@ -7972,6 +7994,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingUrlTemplate": "https://cargo.airarabia.com/cargo-tracking/",
     "trackingSearchUrl": "https://cargo.airarabia.com/cargo-tracking/",
     "helpUrl": "https://cargo.airarabia.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "air-astana-cargo": {
+    "displayName": "Air Astana Cargo",
+    "color": "#9a7b4f",
+    "aliases": [
+      "Air Astana"
+    ],
+    "countries": [
+      "KZ"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Almaty",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.freight.aero/tracking.asp",
+    "trackingSearchUrl": "https://www.freight.aero/tracking.asp",
     "linkRules": [],
     "detectionRules": []
   },
@@ -8365,6 +8407,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "airzeta": {
+    "displayName": "AirZeta",
+    "color": "#db7835",
+    "aliases": [
+      "AirZeta Cargo",
+      "Air Incheon",
+      "에어제타",
+      "에어인천"
+    ],
+    "countries": [
+      "KR"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Seoul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://portal.airzetacargo.com/home.do",
+    "trackingSearchUrl": "https://portal.airzetacargo.com/tracking/viewTraceAirWaybill.do",
+    "linkRules": [],
     "detectionRules": []
   },
   "ait-home-delivery": {
@@ -11259,6 +11324,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "asiana-cargo": {
+    "displayName": "Asiana Cargo",
+    "color": "#e30613",
+    "aliases": [
+      "Asiana Airlines Cargo",
+      "아시아나항공 화물"
+    ],
+    "countries": [
+      "KR"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Seoul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.asianacargo.com/home.do",
+    "trackingSearchUrl": "https://www.asianacargo.com/tracking/viewTraceAirWaybill.do",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "asigna": {
     "displayName": "Asigna",
     "color": "#11358b",
@@ -11575,6 +11661,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "atlas-air-cargo": {
+    "displayName": "Atlas Air Cargo",
+    "color": "#101e40",
+    "aliases": [
+      "Atlas Air",
+      "Atlas Air Worldwide"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://jumpseat.atlasair.com/aa/tracktracehtml/TrackTrace.html",
+    "trackingSearchUrl": "https://jumpseat.atlasair.com/aa/tracktracehtml/TrackTrace.html",
+    "linkRules": [],
     "detectionRules": []
   },
   "atlas-shippers": {
@@ -57976,6 +58083,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "polar-air-cargo": {
+    "displayName": "Polar Air Cargo",
+    "color": "#003087",
+    "aliases": [
+      "Polar Air Cargo Worldwide"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.polaraircargo.com/track-and-trace/",
+    "trackingSearchUrl": "https://www.polaraircargo.com/track-and-trace/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "polar-express": {
     "displayName": "Polar Express",
     "color": "#10233D",
@@ -70595,6 +70722,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "tarom-cargo": {
+    "displayName": "TAROM Cargo",
+    "color": "#18609f",
+    "aliases": [
+      "TAROM",
+      "Tarom Cargo"
+    ],
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.freight.aero/tracking.asp",
+    "trackingSearchUrl": "https://www.freight.aero/tracking.asp",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "tas-courier": {
     "displayName": "TAS Courier",
     "color": "#e9272b",
@@ -82824,7 +82972,9 @@ export const CARRIER_IDS = [
   "ahl-courier",
   "aics",
   "aiolos-courier",
+  "air-algerie-cargo",
   "air-arabia-cargo",
+  "air-astana-cargo",
   "air-europa-cargo",
   "air-greenland",
   "air-inuit",
@@ -82838,6 +82988,7 @@ export const CARRIER_IDS = [
   "airtrans",
   "airways-courier-in",
   "airwings-india",
+  "airzeta",
   "ait-home-delivery",
   "ait-worldwide",
   "ajex",
@@ -82920,6 +83071,7 @@ export const CARRIER_IDS = [
   "asap-couriers",
   "ase-express",
   "asiafly",
+  "asiana-cargo",
   "asigna",
   "asl-asia",
   "asl-track",
@@ -82931,6 +83083,7 @@ export const CARRIER_IDS = [
   "ativa-logistica",
   "atlantic-container-line",
   "atlantic-courier",
+  "atlas-air-cargo",
   "atlas-shippers",
   "ats-healthcare",
   "atual-cargas",
@@ -84304,6 +84457,7 @@ export const CARRIER_IDS = [
   "pml-tw",
   "pmm",
   "pointpack",
+  "polar-air-cargo",
   "polar-express",
   "polaris-transport",
   "polonez",
@@ -84677,6 +84831,7 @@ export const CARRIER_IDS = [
   "tapuz-delivery",
   "taqbin-hk",
   "taqbin-sg",
+  "tarom-cargo",
   "tas-courier",
   "tawssil",
   "taxydema",
@@ -85222,7 +85377,9 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ahl-courier": [],
   "aics": [],
   "aiolos-courier": [],
+  "air-algerie-cargo": [],
   "air-arabia-cargo": [],
+  "air-astana-cargo": [],
   "air-europa-cargo": [],
   "air-greenland": [],
   "air-inuit": [],
@@ -85236,6 +85393,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "airtrans": [],
   "airways-courier-in": [],
   "airwings-india": [],
+  "airzeta": [],
   "ait-home-delivery": [],
   "ait-worldwide": [],
   "ajex": ["ajex-1"],
@@ -85318,6 +85476,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "asap-couriers": [],
   "ase-express": [],
   "asiafly": [],
+  "asiana-cargo": [],
   "asigna": [],
   "asl-asia": [],
   "asl-track": ["asl-track-1"],
@@ -85329,6 +85488,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ativa-logistica": [],
   "atlantic-container-line": [],
   "atlantic-courier": [],
+  "atlas-air-cargo": [],
   "atlas-shippers": [],
   "ats-healthcare": [],
   "atual-cargas": [],
@@ -86702,6 +86862,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pml-tw": [],
   "pmm": [],
   "pointpack": [],
+  "polar-air-cargo": [],
   "polar-express": ["polar-express-pe"],
   "polaris-transport": ["polaris-transport-1"],
   "polonez": ["polonez-1"],
@@ -87075,6 +87236,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tapuz-delivery": [],
   "taqbin-hk": [],
   "taqbin-sg": [],
+  "tarom-cargo": [],
   "tas-courier": [],
   "tawssil": [],
   "taxydema": [],

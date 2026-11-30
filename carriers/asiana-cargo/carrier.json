@@ -1,0 +1,34 @@
+{
+  "id": "asiana-cargo",
+  "displayName": "Asiana Cargo",
+  "aliases": [
+    "Asiana Airlines Cargo",
+    "아시아나항공 화물"
+  ],
+  "region": {
+    "countries": [
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#e30613"
+  },
+  "selectable": true,
+  "timezone": "Asia/Seoul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.asianacargo.com/tracking/viewTraceAirWaybill.do",
+    "canaryUrl": "https://www.asianacargo.com/home.do",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

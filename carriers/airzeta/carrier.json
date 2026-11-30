@@ -1,0 +1,36 @@
+{
+  "id": "airzeta",
+  "displayName": "AirZeta",
+  "aliases": [
+    "AirZeta Cargo",
+    "Air Incheon",
+    "에어제타",
+    "에어인천"
+  ],
+  "region": {
+    "countries": [
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#db7835"
+  },
+  "selectable": true,
+  "timezone": "Asia/Seoul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://portal.airzetacargo.com/tracking/viewTraceAirWaybill.do",
+    "canaryUrl": "https://portal.airzetacargo.com/home.do",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

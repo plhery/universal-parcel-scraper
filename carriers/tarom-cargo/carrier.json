@@ -1,0 +1,34 @@
+{
+  "id": "tarom-cargo",
+  "displayName": "TAROM Cargo",
+  "aliases": [
+    "TAROM",
+    "Tarom Cargo"
+  ],
+  "region": {
+    "countries": [
+      "RO"
+    ]
+  },
+  "brand": {
+    "color": "#18609f"
+  },
+  "selectable": true,
+  "timezone": "Europe/Bucharest",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.freight.aero/tracking.asp",
+    "canaryUrl": "https://www.freight.aero/tracking.asp",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

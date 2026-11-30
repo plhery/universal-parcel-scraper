@@ -1,0 +1,33 @@
+{
+  "id": "air-astana-cargo",
+  "displayName": "Air Astana Cargo",
+  "aliases": [
+    "Air Astana"
+  ],
+  "region": {
+    "countries": [
+      "KZ"
+    ]
+  },
+  "brand": {
+    "color": "#9a7b4f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Almaty",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.freight.aero/tracking.asp",
+    "canaryUrl": "https://www.freight.aero/tracking.asp",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

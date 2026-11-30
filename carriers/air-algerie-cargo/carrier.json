@@ -1,0 +1,35 @@
+{
+  "id": "air-algerie-cargo",
+  "displayName": "Air Algérie Cargo",
+  "aliases": [
+    "Air Algerie Cargo",
+    "Air Algérie Fret",
+    "Air Algérie"
+  ],
+  "region": {
+    "countries": [
+      "DZ"
+    ]
+  },
+  "brand": {
+    "color": "#df0c1a"
+  },
+  "selectable": true,
+  "timezone": "Africa/Algiers",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.freight.aero/tracking.asp",
+    "canaryUrl": "https://www.freight.aero/tracking.asp",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

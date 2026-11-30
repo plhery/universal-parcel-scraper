@@ -1,0 +1,33 @@
+{
+  "id": "polar-air-cargo",
+  "displayName": "Polar Air Cargo",
+  "aliases": [
+    "Polar Air Cargo Worldwide"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#003087"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.polaraircargo.com/track-and-trace/",
+    "canaryUrl": "https://www.polaraircargo.com/track-and-trace/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
