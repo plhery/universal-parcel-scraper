@@ -81516,6 +81516,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "yme": {
+    "displayName": "YME",
+    "color": "#fca952",
+    "aliases": [
+      "YM Trans",
+      "运盟",
+      "运盟集团",
+      "运盟（广州）国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN",
+      "RU",
+      "BY",
+      "KZ"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.ym-trans.com/search/index.html",
+    "trackingUrlTemplate": "https://www.ym-trans.com/search/index.html",
+    "trackingSearchUrl": "https://www.ym-trans.com/search/index.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yol-kargo": {
     "displayName": "Yol Kargo",
     "color": "#f66814",
@@ -85522,6 +85549,7 @@ export const CARRIER_IDS = [
   "yji",
   "yjs-china",
   "ylexp",
+  "yme",
   "yol-kargo",
   "yongma-logis",
   "yoseus",
@@ -87938,6 +87966,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yji": [],
   "yjs-china": ["yjs-china-1"],
   "ylexp": [],
+  "yme": [],
   "yol-kargo": [],
   "yongma-logis": [],
   "yoseus": [],

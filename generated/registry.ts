@@ -5234,6 +5234,7 @@ export const REGISTRY: RegistryDefinition = {
     "yji": "yji",
     "yjs-china": "yjs-china",
     "ylexp": "ylexp",
+    "yme": "universal",
     "yol-kargo": "yol-kargo",
     "yongma-logis": "universal",
     "yoseus": "universal",

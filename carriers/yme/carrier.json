@@ -1,0 +1,40 @@
+{
+  "id": "yme",
+  "displayName": "YME",
+  "aliases": [
+    "YM Trans",
+    "运盟",
+    "运盟集团",
+    "运盟（广州）国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "RU",
+      "BY",
+      "KZ"
+    ]
+  },
+  "brand": {
+    "color": "#fca952"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.ym-trans.com/search/index.html",
+    "searchUrl": "https://www.ym-trans.com/search/index.html",
+    "canaryUrl": "https://www.ym-trans.com/search/index.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
