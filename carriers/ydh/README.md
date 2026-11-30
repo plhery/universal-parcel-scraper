@@ -32,7 +32,9 @@ parcel abroad gives it its own number, which the tracker shows beside YDH's.
 - YDH files its milestones and its partner's with a code, whatever the wording: YDH's own in
   Chinese or English, the partner's relayed in its language. A scan is staged by its code,
   else by the wording recorded in [statuses.json](statuses.json), then the shared rules. DD
-  covers a delivery the partner could not make or put off, so its wording decides.
+  covers a delivery the partner could not make or put off, so its wording decides. A German
+  partner's rows name their places in brackets, so its round ("… ist unterwegs zur
+  Zustellung") and its "[Recipient not found]" are read by their pattern.
 - A partner's feed can repeat one of YDH's own scans without its code or English wording, at
   the same clock. That copy is dropped.
 - A label or electronic information recorded after the parcel moved is no step back.

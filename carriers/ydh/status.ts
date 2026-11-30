@@ -17,12 +17,26 @@ const CODES: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => entr
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !entry.code && entry.wording && entry.stage)
   .map((entry) => [normalizeStatusWording(entry.wording!), entry.stage as Stage]));
 
+/**
+ * A German partner's rows as YDH relays them, its depots and towns in brackets: its round, given with the number to call
+ * ("Die Sendung … ist unterwegs zur Zustellung. Bei Fragen …"), and the missed delivery after it, which YDH files
+ * under DDRH ("[Recipient not found]").
+ */
+const PARTNER: ReadonlyArray<readonly [RegExp, Stage]> = [
+  [/\bdie sendung (?:von .{1,80} )?ist unterwegs zur zustellung\b/i, 'out_for_delivery'],
+  [/\[recipient not found\]\.?$/i, 'failed_attempt'],
+];
+
+function partnerStage(wording: string): Stage | undefined {
+  return PARTNER.find(([pattern]) => pattern.test(wording.trim()))?.[1];
+}
+
 /** The codes that name no one milestone: the partner's wording does. */
 const GAPS = ENTRIES.filter((entry) => entry.unmapped && entry.code).map((entry) => ({ code: entry.code!, note: entry.note ?? '' }));
 
 /** A scan's stage: its code, else its wording in the map, else the shared wording rules, else nothing. */
 export function ydhStage(wording: string, code = ''): ClassifiedWording | null {
-  const mapped = code ? CODES.get(code) : WORDINGS.get(normalizeStatusWording(wording));
+  const mapped = (code ? CODES.get(code) : WORDINGS.get(normalizeStatusWording(wording))) ?? partnerStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
@@ -30,6 +44,6 @@ export function ydhStage(wording: string, code = ''): ClassifiedWording | null {
 
 /** What the map says about a scan, by its code, or by its wording when it has none. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? CODES.get(code) : WORDINGS.get(wording)),
+  stage: (code, wording) => (code ? CODES.get(code) : WORDINGS.get(wording)) ?? partnerStage(wording),
   gaps: GAPS,
 };
