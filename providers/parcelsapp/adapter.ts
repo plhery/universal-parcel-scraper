@@ -125,7 +125,9 @@ function parseResponse(payload: unknown, trackingNumber: string, html: string, t
  * (checked 2026-10-16), while the EURODIS copies of the same scans carry the
  * wall clock. So do Straightship's: its page writes every clock in UTC, and
  * its own rows have ParcelsApp's UTC digits to the second; read on its
- * Vancouver clock they came out seven hours late (checked 2026-10-19).
+ * Vancouver clock they came out seven hours late (checked 2026-10-19). So do
+ * PTT's: its own scans come three hours after ParcelsApp's digits, to the
+ * minute, and read on Istanbul's clock each showed twice, three hours apart.
  */
 function stateCarrierName(payload: Record<string, unknown>, state: Record<string, unknown>): unknown {
   const carriers = Array.isArray(payload.carriers) ? payload.carriers : [];
@@ -1523,7 +1525,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // ePost Global's feed, which ParcelsApp files under EasyShip, as ePost Global's own tracker reads it.
   const epost = key === 'easyship' ? epostGlobalCopyZone(status, feedWordings(payload)) : undefined;
   if (epost !== undefined) return epost;
-  if (carrier === 'paack' || carrier === 'vinted-go' || carrier === 'austrian-post' || carrier === 'straightship'
+  if (carrier === 'paack' || carrier === 'vinted-go' || carrier === 'austrian-post' || carrier === 'straightship' || carrier === 'ptt'
     || ownOffset(name, state.date, scanLocation(name, state.location))) return null;
   // FAR's tracker states each scan's offset, the origin's in China and the last-mile carrier's
   // abroad; ParcelsApp keeps the digits alone, so its copies keep their wall clock.

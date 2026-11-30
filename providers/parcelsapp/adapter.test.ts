@@ -1176,6 +1176,17 @@ describe('ParcelsApp result parsing', () => {
     expect(result.events?.map((scan) => scan.time)).toEqual(['2026-10-19T02:51:27.000Z', '2026-10-09T03:26:10.000Z']);
   });
 
+  it('keeps the UTC instants ParcelsApp gives PTT\'s scans', () => {
+    // PTT's own clocks come three hours after ParcelsApp's digits, to the minute: read on
+    // Istanbul's clock, each scan showed twice, three hours apart.
+    const result = parseParcelsAppResponse({ carriers: ['Turkey Post'], states: [
+      { date: '2026-06-10T09:01:00Z', status: 'PTT IN THE WORKPLACE', carrier: 0, location: 'EXAMPLE' },
+      { date: '2026-06-10T07:43:00Z', status: 'UNDELIVERABLE, Address not found / Left a notice', carrier: 0, location: 'EXAMPLE' },
+      { date: '2026-06-05T10:19:00Z', status: 'ACCEPTED', carrier: 0, location: 'EXAMPLE(TR)' },
+    ] }, number, identity(), 'Europe/Istanbul');
+    expect(result.events?.map((scan) => scan.time)).toEqual(['2026-06-10T09:01:00.000Z', '2026-06-10T07:43:00.000Z', '2026-06-05T10:19:00.000Z']);
+  });
+
   it('keeps the UTC instants ParcelsApp gives PostNL\'s scans in Britain', () => {
     // FIC lists the same scans two hours after ParcelsApp's digits, on Dutch summer
     // time; read on PostNL's Amsterdam clock they came out two hours early.
