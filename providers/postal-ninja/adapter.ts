@@ -150,7 +150,7 @@ export function parsePostalNinjaResponse(payload: unknown, trackingNumber: strin
       const classified = classifyEvent(description, serviceStage(service, description));
       const { stage } = classified;
       // A scan's location (loc) is read only for its clock.
-      const scan = { service, description, wall, location: text(raw.loc), delivered: stage === 'delivered' };
+      const scan = { service, description, wall, location: text(raw.loc), delivered: stage === 'delivered', ...(stage ? { stage } : {}) };
       const leg: Leg = originLeg(scan) ? 'origin' : destinationLeg(scan) ? 'destination' : 'other';
       scans.push({ wall, service, leg, location: scan.location, zone: partner ? false : serviceZone(scan, journey),
         event: { description, ...classified, ...reporting } });

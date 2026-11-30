@@ -145,6 +145,17 @@ describe('Postal Ninja result parsing', () => {
     expect(times(parsePostalNinjaResponse(alone, number, 'Europe/Paris'))?.[1]).toBe('2026-11-02T16:10:04.000Z');
   });
 
+  it('reads Anjun\'s delivery in Brazil on São Paulo\'s clock, not the Shanghai zone routing passes for Anjun', () => {
+    const reply = postal(number, undefined, [
+      { ds: 'Anjun', dt: '2026-11-28T08:41:03', dsc: 'Delivery failed' },
+      { ds: 'Anjun', dt: '2026-11-27T17:05:00', dsc: 'Arrived at the sorting center' },
+    ]);
+    const parsed = parsePostalNinjaResponse(reply, number, 'Asia/Shanghai', 'anjun');
+    // The failed delivery is Anjun's wall clock in Brazil; the sorting before it keeps borrowing routing's zone.
+    expect(times(parsed)).toEqual(['2026-11-28T11:41:03.000Z', '2026-11-27T09:05:00.000Z']);
+    expect(parsed.events?.[0]).toMatchObject({ stage: 'failed_attempt', time_zone: 'America/Sao_Paulo', time_zone_basis: 'destination' });
+  });
+
   it('reads the UTC suffix Postal Ninja writes on Russian Post\'s scans as no zone', () => {
     const domestic = '10009999999980';
     const scans = [

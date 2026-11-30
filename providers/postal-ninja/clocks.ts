@@ -335,6 +335,8 @@ export interface Scan {
   wall: string;
   location: string;
   delivered: boolean;
+  /** Its stage, as the adapter reads its wording. */
+  stage?: string;
 }
 
 /** A zone and how it was chosen, as a deduced instant names them (`time_zone`, `time_zone_basis`). */
@@ -363,9 +365,24 @@ const CAINIAO_DESTINATION_LEG = new RegExp(`^(?:${[
   'received by local delivery company', 'arrived at the destination country or region sorting center', 'out for delivery',
 ].join('|')})(?:\\.\\s.*)?$`, 'is');
 
-/** Whether a scan is Cainiao's step in the destination, on the destination's clock and lending it to no other step. */
-export function destinationLeg({ service, description }: Pick<Scan, 'service' | 'description'>): boolean {
-  return service === CAINIAO && CAINIAO_DESTINATION_LEG.test(description.trim());
+/**
+ * Anjun's delivery in Brazil, where it delivers every parcel: the round, a failed or completed
+ * delivery and a pickup point's hold. Anjun's tracker keeps its Brazilian scans on Brasília's
+ * clock, São Paulo's, wherever the site is, and Postal Ninja copies them at that wall clock to
+ * the second: two failed deliveries came eleven hours early on the Shanghai clock routing passes
+ * for Anjun. Its scans in China are on another clock.
+ */
+const ANJUN_LAST_MILE: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_attempt', 'delivered', 'ready_for_pickup']);
+const ANJUN_BRAZIL_ZONE = 'America/Sao_Paulo';
+const anjunLastMile = ({ service, stage }: Pick<Scan, 'service' | 'stage'>): boolean =>
+  carrierIdFromName(service) === 'anjun' && ANJUN_LAST_MILE.has(stage ?? '');
+
+/**
+ * Whether a scan is Cainiao's step in the destination, or Anjun's delivery in Brazil, on the
+ * destination's clock and lending it to no other step.
+ */
+export function destinationLeg(scan: Pick<Scan, 'service' | 'description' | 'stage'>): boolean {
+  return scan.service === CAINIAO ? CAINIAO_DESTINATION_LEG.test(scan.description.trim()) : anjunLastMile(scan);
 }
 
 /**
@@ -400,6 +417,7 @@ export function serviceZone(scan: Scan, journey: Journey): Zoned | null | false 
   if (fixed) return fixed;
   if (MIDNIGHT.test(wall) || (TWELVE_HOUR_CLOCKS.has(service) && wall.slice(11, 13) === '12' && !delivered)) return false;
   if (service === CAINIAO && originLeg(scan)) return at(CAINIAO_CHINA_ZONE, 'carrier');
+  if (anjunLastMile(scan)) return at(ANJUN_BRAZIL_ZONE, 'destination');
   const arrived = destinationLeg(scan) && journey.destination ? at(countryTimeZone(journey.destination), 'destination') : null;
   if (arrived) return arrived;
   if (service === FOUR_PX && locationCountry(locationParts(location)) === 'CN') return at('UTC', 'carrier');
