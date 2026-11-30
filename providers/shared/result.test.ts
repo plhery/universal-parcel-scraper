@@ -609,6 +609,11 @@ describe('shared provider result', () => {
     expect(event('2026-01-07T10:02:00-05:00', 'Dropped off at Veho locker')).toMatchObject({ stage_source: 'none' });
   });
 
+  it("reads a forwarder's export clearance, with its clock and its Chinese after it, as transit", () => {
+    expect(event('2026-01-07T13:39:00+08:00', 'Export Cleared & Released. 2026-01-07 13:39:00, 出口报关放行'))
+      .toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
+  });
+
   it("reads 17TRACK's earlier wording of the airline taking China Post's dispatch as transit, as its later one", () => {
     for (const wording of ['Carrier received shipment', 'Received by carrier', 'Received by carrier [CN]']) {
       expect(event('2026-01-07T12:45:00+08:00', wording)).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
