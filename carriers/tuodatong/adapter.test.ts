@@ -31,7 +31,7 @@ describe('Tuodatong numbers', () => {
 });
 
 describe('Tuodatong tracking adapter', () => {
-  it('asks its own Hualei tracker for the whole number on plain HTTP port 8082', async () => {
+  it('asks its own Hualei tracker for the whole number under its HTTPS base path', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(own('track.json')));
     vi.useFakeTimers({ now: READ_AT, toFake: ['Date'] });
     try {
@@ -42,7 +42,7 @@ describe('Tuodatong tracking adapter', () => {
     }
     const [url, init] = fetcher.mock.calls[0]!;
     expect(String(url)).toBe(`${TUODATONG_ORIGIN}/selectTrack.htm?documentCode=${NUMBER}`);
-    expect(TUODATONG_ORIGIN).toBe('http://www.tuodatong56.com:8082');
+    expect(TUODATONG_ORIGIN).toBe('https://www.tuodatong56.com/tms');
     expect(init).toMatchObject({ method: 'GET', signal: expect.any(AbortSignal) });
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'tuodatong', recordsSteps: true, steps: ['direct', 'retry'] });

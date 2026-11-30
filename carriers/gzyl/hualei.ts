@@ -38,7 +38,10 @@ export interface HualeiTenant {
   readonly carrier: string;
   /** The name errors carry. */
   readonly provider: string;
-  /** The tracker's origin, `http://<address>:8082`, or the HTTPS host of a tenant that has one. */
+  /**
+   * The tracker's address, `http://<address>:8082`, or the HTTPS address of a tenant that has one,
+   * with the base path its install sits under, as `https://www.tuodatong56.com/tms`.
+   */
   readonly origin: string;
   /** The stage the carrier's map gives a row, by its kind code (null without one) and `normalizeStatusWording` wording. */
   readonly stage: (code: string | null, wording: string) => Stage | undefined;
@@ -264,9 +267,12 @@ const identity = (value: string) => value.toUpperCase().replace(/[\s-]+/g, '');
 const numberShape = (value: string) => (identity(value).match(/[A-Z]+|\d+|[^A-Z\d]+/g) ?? [])
   .map((run) => `${/^[A-Z]/.test(run) ? 'A' : /^\d/.test(run) ? 'D' : 'X'}${run.length}`).join('');
 
+/** A path on the tenant's tracker, under its address's base path when it has one. */
+const hualeiUrl = (path: string, origin: string): URL => new URL(path.slice(1), origin.endsWith('/') ? origin : `${origin}/`);
+
 /** The address of the track interface for one number. */
 export function hualeiTrackUrl(tenant: HualeiTenant, raw: string): string {
-  const url = new URL(HUALEI_TRACK_PATH, tenant.origin);
+  const url = hualeiUrl(HUALEI_TRACK_PATH, tenant.origin);
   url.searchParams.set('documentCode', normalizeHualeiNumber(raw, tenant.provider));
   return url.toString();
 }
@@ -964,7 +970,7 @@ export class HualeiTracker {
 
   private async pageHtml(number: string, signal: AbortSignal, timeoutMs: number): Promise<string> {
     const { provider } = this.tenant;
-    const { response, bytes } = await fetchBounded(new URL(HUALEI_PAGE_PATH, this.tenant.origin), { method: 'POST', signal, headers: {
+    const { response, bytes } = await fetchBounded(hualeiUrl(HUALEI_PAGE_PATH, this.tenant.origin), { method: 'POST', signal, headers: {
       Accept: 'text/html,application/xhtml+xml', 'Content-Type': 'application/x-www-form-urlencoded',
       'User-Agent': userAgentOf(this.options.userAgent),
     }, body: new URLSearchParams({ documentCode: number }) }, { provider, timeoutMs, maxBytes: PAGE_MAX_BYTES,

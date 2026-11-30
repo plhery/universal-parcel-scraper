@@ -9,15 +9,15 @@ tuodatong56.com.
 Tuodatong runs its own install of the Hualei (华磊) platform on `www.tuodatong56.com`. The adapter
 is the platform's ([hualei.ts](../gzyl/hualei.ts)) with this carrier's address and number shape:
 
-1. `direct`: one GET to `selectTrack.htm?documentCode=<number>` on plain HTTP port 8082, then,
+1. `direct`: one GET to `/tms/selectTrack.htm?documentCode=<number>` over HTTPS, then,
    when the interface holds no row for the number, one POST of the same `documentCode` to
    `trackIndex.htm`, which settles not-found.
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
 Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is needed.
 
-The HTTPS copy of the tracker sits under a `/tms` base path, which the shared reader's origin
-cannot carry, and port 8082 does not speak TLS, so the number travels in the clear.
+The install also answers on plain HTTP port 8082; the adapter keeps to its HTTPS copy under
+`/tms`, which answers the same.
 
 ## Notes
 

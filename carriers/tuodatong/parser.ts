@@ -3,11 +3,8 @@ import { parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hu
 import { tuodatongStage } from './status.js';
 
 export const PROVIDER = 'Tuodatong';
-/**
- * Tuodatong's install of the Hualei platform on plain HTTP port 8082. Its HTTPS copy sits under a
- * `/tms` base path, which the shared reader's origin cannot carry.
- */
-export const TUODATONG_ORIGIN = 'http://www.tuodatong56.com:8082';
+/** Tuodatong's install of the Hualei platform, under the `/tms` base path of its HTTPS host. */
+export const TUODATONG_ORIGIN = 'https://www.tuodatong56.com/tms';
 
 /**
  * Tuodatong's (拓达通物流) install of the Hualei platform. Its own numbers are TDT, ten digits and
