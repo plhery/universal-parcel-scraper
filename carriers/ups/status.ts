@@ -126,7 +126,7 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // diverted to an access point after a failed attempt.
   ['48', 'failed_attempt'], ['49', 'failed_attempt'], ['G3', 'failed_attempt'], ['5R', 'failed_attempt'],
   // The receiver's or company's name is wrong, or the receiver has moved, which holds the delivery until
-  // UPS has the right name or the new address.
+  // UPS has the right name or the new address (A7's later wording, once it has it, is in transit).
   ['AD', 'exception'], ['A7', 'exception'],
   // UPS's search for a package it cannot find, opened here the day after a delivered scan: the delivery is in doubt.
   ['UP', 'exception'],
@@ -168,11 +168,15 @@ export function isUpsReturnStart(code: string | undefined, description = ''): bo
 // no departure from a UPS facility, so it reads as AG does.
 const TO_UPS = /^order processed: in transit to ups\b/i;
 
+// UPS's later scan under A7 once it has the moved receiver's new address: the delivery goes on there.
+const NEW_ADDRESS = /\bwe will deliver (?:the |this |your )?package to the receiver(?:['’]|&#39;)s new address\b/i;
+
 /** The stage a scan's `actCode` stands for, or undefined when the code is not mapped. */
 export function upsActivityStage(code: string, description = ''): Stage | undefined {
   if (isUpsReturnStart(code, description)) return 'exception';
   const normalized = code.trim().toUpperCase();
   if (normalized === 'DP' && TO_UPS.test(description.trim())) return 'accepted';
+  if (normalized === 'A7' && NEW_ADDRESS.test(description)) return 'in_transit';
   return ACTIVITY_STAGES.get(normalized);
 }
 

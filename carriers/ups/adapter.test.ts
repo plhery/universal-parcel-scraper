@@ -432,6 +432,18 @@ describe('UPS structured response', () => {
     expect(upsActivityStage('DP', 'Departed from Facility')).toBe('in_transit');
   });
 
+  it('holds the delivery while UPS looks for a moved receiver, and goes on once it has the new address', () => {
+    const moved = parseUPSTrackingResponse(withScans([
+      scan('A7', 'The receiver has moved. We will deliver the package to the receiver&#39;s new address.', null),
+      scan('DS', 'Processing at UPS Facility', null),
+      scan('A7', 'The receiver has moved. We&#39;re attempting to obtain a new delivery address for this receiver.', null),
+      scan('OT', 'Out For Delivery Today', null),
+    ]), TRACKING_NUMBER, TODAY);
+    expect(moved.events?.map((event) => [event.provider_code, event.stage]))
+      .toEqual([['A7', 'in_transit'], ['DS', 'in_transit'], ['A7', 'exception'], ['OT', 'out_for_delivery']]);
+    expect(moved.current_stage).toBe('in_transit');
+  });
+
   it('reads the origin scan at a hub the parcel flew to after its export scan as transit', () => {
     const hub = parseUPSTrackingResponse(withScans([
       scan('DP', 'Departed from Facility', null),
