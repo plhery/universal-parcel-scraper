@@ -34,7 +34,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://ywbz.rtb56.com/track_query.aspx",
+    "searchUrl": "http://ywbz.rtb56.com/track_query.aspx",
     "shows": [
       "status",
       "history",
@@ -73,7 +74,17 @@
       "proof_of_delivery"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "ywbz.rtb56.com"
+      ],
+      "pathPattern": "^/track_query\\.aspx$",
+      "params": [
+        "track_number"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "ywbz-1",

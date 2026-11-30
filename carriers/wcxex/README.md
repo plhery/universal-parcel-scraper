@@ -51,9 +51,10 @@ carrier's own site. No detection rule claims the layout.
 
 ## Links
 
-`track.html` on www.wcxex.com, with the number in `c`, and `track_query.aspx` on the tracker's
-host, with the number in `track_number`, read as WCXEX links. Both pages are plain HTTP, so no
-portal link is published, and the canary checks 17TRACK instead.
+`track.html` on www.wcxex.com, with the number in `c`, and `track_query.aspx` on the tracker's host,
+with the number in `track_number`, read as WCXEX links. Both pages are plain HTTP. Portal links open
+the site's page with the number as `c`, and the weekly canary lists the carrier instead of probing
+it.
 
 ## Testing
 

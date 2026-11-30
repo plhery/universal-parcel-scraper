@@ -34,7 +34,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://szhhh.rtb56.com/track_query.aspx",
+    "searchUrl": "http://szhhh.rtb56.com/track_query.aspx",
     "shows": [
       "status",
       "history",

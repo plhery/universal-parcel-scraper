@@ -31,7 +31,8 @@
     "destination_country"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://www.yiwangda.cn/track.html?c={trackingNumber}",
+    "searchUrl": "http://www.yiwangda.cn/track.html",
     "shows": [
       "status",
       "history",
@@ -58,6 +59,16 @@
       "weight"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "www.yiwangda.cn"
+      ],
+      "pathPattern": "^/track\\.html$",
+      "params": [
+        "c"
+      ]
+    }
+  ],
   "detection": []
 }

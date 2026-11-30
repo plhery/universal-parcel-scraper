@@ -36,7 +36,8 @@
     "destination_country"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://www.yypostal.com/track.html?c={trackingNumber}",
+    "searchUrl": "http://www.yypostal.com/track.html",
     "shows": [
       "status",
       "history",
@@ -69,7 +70,17 @@
       "pickup_point"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "www.yypostal.com"
+      ],
+      "pathPattern": "^/track\\.html$",
+      "params": [
+        "c"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "yypost-1",

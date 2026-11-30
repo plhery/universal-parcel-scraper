@@ -39,7 +39,8 @@
     "destination_country"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://kmgj.rtb56.com/track_query.aspx",
+    "searchUrl": "http://kmgj.rtb56.com/track_query.aspx",
     "shows": [
       "status",
       "history",
@@ -74,7 +75,17 @@
       "pickup_point"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "kmgj.rtb56.com"
+      ],
+      "pathPattern": "^/track_query\\.aspx$",
+      "params": [
+        "track_number"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "komon-express-1",

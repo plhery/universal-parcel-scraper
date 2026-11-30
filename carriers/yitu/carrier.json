@@ -34,7 +34,8 @@
     "destination_country"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://ytgyl.rtb56.com/track_query.aspx",
+    "searchUrl": "http://ytgyl.rtb56.com/track_query.aspx",
     "shows": [
       "status",
       "history",
@@ -61,6 +62,16 @@
       "weight"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "ytgyl.rtb56.com"
+      ],
+      "pathPattern": "^/track_query\\.aspx$",
+      "params": [
+        "track_number"
+      ]
+    }
+  ],
   "detection": []
 }

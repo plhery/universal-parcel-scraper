@@ -45,7 +45,8 @@ offers the number: recognition asks the tracker, which files the parcel when it 
 
 ## Links
 
-The site answers plain HTTP only, so no link opens one parcel.
+The site answers plain HTTP only, and the tenant's `track_query.aspx` opens its empty search form
+whatever number the address names, so portal links open that form.
 
 ## Testing
 

@@ -41,8 +41,9 @@ The webservice needs no slider, session, cookie or account, and answers plain HT
 ## Links
 
 `track_query.aspx` on the tracker's host, with the number in `track_number`, reads as a Haihehui
-International link. The page is plain HTTP, so no portal link is published, and the canary checks
-17TRACK instead.
+International link. The page opens its empty search form whatever number the address names, so
+portal links open that form over plain HTTP, and the weekly canary lists the carrier instead of
+probing it.
 
 ## Testing
 

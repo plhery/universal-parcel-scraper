@@ -38,7 +38,8 @@
     "destination_country"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://oms.qhzhigu.com/track_query.aspx",
+    "searchUrl": "http://oms.qhzhigu.com/track_query.aspx",
     "shows": [
       "status",
       "history",
@@ -72,7 +73,17 @@
       "pickup_point"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "oms.qhzhigu.com"
+      ],
+      "pathPattern": "^/track_query\\.aspx$",
+      "params": [
+        "track_number"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "intel-valley-1",

@@ -32,7 +32,8 @@
     "offset_timestamps"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://jthq.rtb56.com/track_query.aspx",
+    "searchUrl": "http://jthq.rtb56.com/track_query.aspx",
     "shows": [
       "status",
       "history",

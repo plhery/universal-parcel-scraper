@@ -44,8 +44,8 @@ No delivery estimate, weight or service name.
 
 `track_query.aspx` on the tracker's host, with the number in `nums` as the site's tracking box
 writes it, or in `track_number`, reads as a CTC Supply Chain link. The page opens its empty search
-form whatever number the address names, and is plain HTTP, so no portal link is published, and the
-canary checks 17TRACK instead.
+form whatever number the address names, so portal links open that form over plain HTTP, and the
+weekly canary lists the carrier instead of probing it.
 
 ## Testing
 

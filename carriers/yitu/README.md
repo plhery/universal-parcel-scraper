@@ -12,13 +12,14 @@ parcels. Tracked through its tenant of the rtb56 tracking platform.
 2. `retry`: one more request when the first fails to reach the site or hangs. The first gets
    half of the budget, so the retry fits in the rest.
 
-- The company's site, ytgyl.com, links the tenant's tracking page. Both answer only plain HTTP,
-  so the catalog links neither.
-- A number with no waybill is HTTP 200 with `"success":0` and "No query to track information",
-  which is not found. Any other message, such as "The service is busy", is inconclusive, and a 404
-  or a redirect is a moved route.
-- Only the entry whose `server_hawbcode` is the whole number asked is read; the merchant's
-  reference never is.
+- The company's site, ytgyl.com, links the tenant's tracking page. Both answer only plain HTTP. The
+  tenant's page opens its empty search form whatever number the address names, so portal links open
+  that form.
+- A number with no waybill is HTTP 200 with `"success":0` and "No query to track information", which
+  is not found. Any other message, such as "The service is busy", is inconclusive, and a 404 or a
+  redirect is a moved route.
+- Only the entry whose `server_hawbcode` is the whole number asked is read; the merchant's reference
+  never is.
 
 ## Notes
 

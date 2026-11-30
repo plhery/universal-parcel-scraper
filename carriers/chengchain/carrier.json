@@ -32,7 +32,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://zjcc.rtb56.com/track_query.aspx",
+    "searchUrl": "http://zjcc.rtb56.com/track_query.aspx",
     "shows": [
       "status",
       "history",

@@ -17665,7 +17665,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "chengchain",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://zjcc.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://zjcc.rtb56.com/track_query.aspx",
     "linkRules": [
       {
         "domains": [
@@ -37549,7 +37550,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "hhh",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://szhhh.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://szhhh.rtb56.com/track_query.aspx",
     "linkRules": [
       {
         "domains": [
@@ -39113,7 +39115,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "huayutong",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://szhyt.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://szhyt.rtb56.com/track_query.aspx",
     "linkRules": [
       {
         "domains": [
@@ -40513,8 +40516,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "recognitionRank": 66,
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://oms.qhzhigu.com/track_query.aspx",
+    "trackingSearchUrl": "http://oms.qhzhigu.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "oms.qhzhigu.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^IV\\d{12}$",
@@ -44057,7 +44071,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "jthq"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://jthq.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://jthq.rtb56.com/track_query.aspx",
     "linkRules": [
       {
         "domains": [
@@ -44889,7 +44904,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "keke-international",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://ywkk.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://ywkk.rtb56.com/track_query.aspx",
     "linkRules": [
       {
         "domains": [
@@ -45507,8 +45523,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "recognitionRank": 76,
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://kmgj.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://kmgj.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "kmgj.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^KOMON\\d{10}YQ$",
@@ -48973,7 +49000,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "lulu-express"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://szcxsd.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://szcxsd.rtb56.com/track_query.aspx",
     "linkRules": [
       {
         "domains": [
@@ -52675,8 +52703,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "recognitionRank": 21,
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://msgyl.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://msgyl.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "msgyl.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^MS\\d{14}YD$",
@@ -71742,7 +71781,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "szctc"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://szctc.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://szctc.rtb56.com/track_query.aspx",
     "linkRules": [
       {
         "domains": [
@@ -79907,7 +79947,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "wcxex",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://www.wcxex.com/track.html?c={trackingNumber}",
+    "trackingSearchUrl": "http://www.wcxex.com/track.html",
     "linkRules": [
       {
         "domains": [
@@ -79947,7 +79988,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "we-logistics",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://shgj.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://shgj.rtb56.com/track_query.aspx",
     "linkRules": [
       {
         "domains": [
@@ -82450,7 +82492,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "xys-logistics",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://szxys.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://szxys.rtb56.com/track_query.aspx",
     "linkRules": [
       {
         "domains": [
@@ -83122,8 +83165,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "yitu",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://ytgyl.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://ytgyl.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ytgyl.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "yji": {
@@ -83822,8 +83876,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "ywbz"
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://ywbz.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://ywbz.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ywbz.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^YWBZ\\d{10}$",
@@ -83848,8 +83913,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "ywd",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.yiwangda.cn/track.html?c={trackingNumber}",
+    "trackingSearchUrl": "http://www.yiwangda.cn/track.html",
+    "linkRules": [
+      {
+        "domains": [
+          "www.yiwangda.cn"
+        ],
+        "pathPattern": "^/track\\.html$",
+        "params": [
+          "c"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "ywe": {
@@ -83915,8 +83991,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "yypost",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.yypostal.com/track.html?c={trackingNumber}",
+    "trackingSearchUrl": "http://www.yypostal.com/track.html",
+    "linkRules": [
+      {
+        "domains": [
+          "www.yypostal.com"
+        ],
+        "pathPattern": "^/track\\.html$",
+        "params": [
+          "c"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^YY\\d{9}CN$",

@@ -57,8 +57,8 @@ post.
 
 ## Links
 
-The tracking page opens a parcel at `http://www.yypostal.com/track.html?c=` and the number.
-It is plain HTTP, so no portal link is published.
+The tracking page opens a parcel at `http://www.yypostal.com/track.html?c=` and the number. It is
+plain HTTP, and portal links open it.
 
 ## Testing
 
