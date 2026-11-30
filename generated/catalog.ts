@@ -39167,7 +39167,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "huiyangda",
+      "localClocks": true
     },
     "canaryUrl": "https://api.szhydo.cn/index/tracknumber/track",
     "trackingUrlTemplate": "https://api.szhydo.cn/index/tracknumber/track?nos={trackingNumber}",
@@ -47257,7 +47258,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "lianhang",
+      "localClocks": true
     },
     "canaryUrl": "https://api.szlxgyl.com/index/tracknumber/track",
     "trackingUrlTemplate": "https://api.szlxgyl.com/index/tracknumber/track?nos={trackingNumber}",
@@ -66396,7 +66398,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "shengyu",
+      "localClocks": true
     },
     "canaryUrl": "https://api.shengyugj.com/index/tracknumber/track",
     "trackingUrlTemplate": "https://api.shengyugj.com/index/tracknumber/track?nos={trackingNumber}",

@@ -642,6 +642,7 @@ import { adapter as huayaExpress } from '../carriers/huaya-express/adapter.js';
 import { adapter as huayutong } from '../carriers/huayutong/adapter.js';
 import { adapter as hubologistics } from '../carriers/hubologistics/adapter.js';
 import { adapter as huicheng } from '../carriers/huicheng/adapter.js';
+import { adapter as huiyangda } from '../carriers/huiyangda/adapter.js';
 import { adapter as huiyu } from '../carriers/huiyu/adapter.js';
 import { adapter as hunterExpress } from '../carriers/hunter-express/adapter.js';
 import { adapter as hurtigGutta } from '../carriers/hurtig-gutta/adapter.js';
@@ -796,6 +797,7 @@ import { adapter as lexMy } from '../carriers/lex-my/adapter.js';
 import { adapter as lexTh } from '../carriers/lex-th/adapter.js';
 import { adapter as lexship } from '../carriers/lexship/adapter.js';
 import { adapter as lhtex } from '../carriers/lhtex/adapter.js';
+import { adapter as lianhang } from '../carriers/lianhang/adapter.js';
 import { adapter as libanpost } from '../carriers/libanpost/adapter.js';
 import { adapter as libertyExpress } from '../carriers/liberty-express/adapter.js';
 import { adapter as liccardi } from '../carriers/liccardi/adapter.js';
@@ -1138,6 +1140,7 @@ import { adapter as shadowfax } from '../carriers/shadowfax/adapter.js';
 import { adapter as sheensync } from '../carriers/sheensync/adapter.js';
 import { adapter as shengao } from '../carriers/shengao/adapter.js';
 import { adapter as shengtongscm } from '../carriers/shengtongscm/adapter.js';
+import { adapter as shengyu } from '../carriers/shengyu/adapter.js';
 import { adapter as shennuo } from '../carriers/shennuo/adapter.js';
 import { adapter as shilianxin } from '../carriers/shilianxin/adapter.js';
 import { adapter as shipa } from '../carriers/shipa/adapter.js';
@@ -2145,6 +2148,7 @@ export const REGISTRY: RegistryDefinition = {
     "huayutong": huayutong,
     "hubologistics": hubologistics,
     "huicheng": huicheng,
+    "huiyangda": huiyangda,
     "huiyu": huiyu,
     "hunter-express": hunterExpress,
     "hurtig-gutta": hurtigGutta,
@@ -2299,6 +2303,7 @@ export const REGISTRY: RegistryDefinition = {
     "lex-th": lexTh,
     "lexship": lexship,
     "lhtex": lhtex,
+    "lianhang": lianhang,
     "libanpost": libanpost,
     "liberty-express": libertyExpress,
     "liccardi": liccardi,
@@ -2641,6 +2646,7 @@ export const REGISTRY: RegistryDefinition = {
     "sheensync": sheensync,
     "shengao": shengao,
     "shengtongscm": shengtongscm,
+    "shengyu": shengyu,
     "shennuo": shennuo,
     "shilianxin": shilianxin,
     "shipa": shipa,
@@ -4036,7 +4042,7 @@ export const REGISTRY: RegistryDefinition = {
     "hub-group-final-mile": "universal",
     "hubologistics": "hubologistics",
     "huicheng": "huicheng",
-    "huiyangda": "universal",
+    "huiyangda": "huiyangda",
     "huiyu": "huiyu",
     "hunter-express": "hunter-express",
     "hurtig-gutta": "hurtig-gutta",
@@ -4287,7 +4293,7 @@ export const REGISTRY: RegistryDefinition = {
     "lexship": "lexship",
     "lezhong": "universal",
     "lhtex": "lhtex",
-    "lianhang": "universal",
+    "lianhang": "lianhang",
     "libang-logistics": "universal",
     "libanpost": "libanpost",
     "liberty-express": "liberty-express",
@@ -4884,7 +4890,7 @@ export const REGISTRY: RegistryDefinition = {
     "shengao": "shengao",
     "shenghang": "universal",
     "shengtongscm": "shengtongscm",
-    "shengyu": "universal",
+    "shengyu": "shengyu",
     "shennuo": "shennuo",
     "shilianxin": "shilianxin",
     "shipa": "shipa",
