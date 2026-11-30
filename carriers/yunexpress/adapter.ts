@@ -28,9 +28,11 @@ const MAX_BYTES = 1_000_000;
 export const YUNEXPRESS_NUMBER = /^(?:YT|JM)\d{16}$/;
 // Aramex New Zealand's MX labels, by which the tracker also answers for the parcels YunExpress hands to Aramex there.
 const ARAMEX_NZ_LABEL = /^MX\d{10}$/;
+// ETdropship's labels: ET and the sixteen digits of the YT waybill it relabels, which its own tracker asks for as YT.
+const ETDROPSHIP_LABEL = /^ET(\d{16})$/;
 
 export function normalizeYunExpressNumber(raw: string): string {
-  const number = raw.toUpperCase().replace(/[\s.-]/g, '');
+  const number = raw.toUpperCase().replace(/[\s.-]/g, '').replace(ETDROPSHIP_LABEL, 'YT$1');
   if (!YUNEXPRESS_NUMBER.test(number) && !ARAMEX_NZ_LABEL.test(number)) {
     throw new InvalidInputError('YunExpress', 'YunExpress requires a YT or JM parcel reference, or the Aramex New Zealand label it hands a parcel over with');
   }

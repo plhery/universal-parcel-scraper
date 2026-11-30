@@ -11,6 +11,10 @@ number. The adapter takes such a label a consumer routes to it, and binds it onl
 that gives it as the last mile's number beside a YT or JM waybill bound for New Zealand.
 Detection keeps the label on Aramex New Zealand.
 
+ETdropship, a dropshipping service, relabels YunExpress's waybills as ET and the same sixteen
+digits: its tracker asks for the YT number in their place. Detection names YunExpress for these
+labels, and the adapter asks the tracker for the YT waybill they stand for.
+
 The adapter loads the official Yuntrack page and captures its tracking API
 response. Plain HTTP is rejected by the site's request protection even with the
 current public browser signature. The browser creates the request signature and

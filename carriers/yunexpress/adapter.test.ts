@@ -5,7 +5,7 @@ import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient, type TrawlScrapeResponse } from '../../core/transport/index.js';
-import { adapter, parse, parseCaptured, YunExpressTracker } from './adapter.js';
+import { adapter, normalizeYunExpressNumber, parse, parseCaptured, YunExpressTracker, yunExpressTrackingUrl } from './adapter.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -854,6 +854,12 @@ describe('YunExpress browser execution', () => {
 
   it('does not fabricate a direct result when browser runtime is unavailable', async () => {
     await expect(new YunExpressTracker().fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+  });
+
+  it("asks for the YT waybill an ETdropship label relabels", () => {
+    expect(normalizeYunExpressNumber('et 1000 0000 0000 0017')).toBe('YT1000000000000017');
+    expect(yunExpressTrackingUrl('ET1000000000000017')).toBe('https://www.yuntrack.com/parcelTracking?id=YT1000000000000017');
+    expect(() => normalizeYunExpressNumber('ET100000000000017')).toThrow(InvalidInputError);
   });
 
   it('rejects unsupported input and pre-abort before contacting Trawl', async () => {

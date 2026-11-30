@@ -79,6 +79,11 @@
       "id": "yunexpress-1",
       "pattern": "^YT\\d{16}$",
       "confidence": "high"
+    },
+    {
+      "id": "yunexpress-etdropship",
+      "pattern": "^ET\\d{16}$",
+      "confidence": "high"
     }
   ]
 }

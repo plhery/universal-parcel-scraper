@@ -332,6 +332,24 @@
         "confidence": "high"
       },
       "note": "A YunExpress tracking link archived by the Wayback Machine. YunExpress's tracker returns its history."
+    },
+    {
+      "number": "ET2619801001834688",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://etdropship.com/",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "yunexpress",
+        "confidence": "high"
+      },
+      "note": "ETdropship's tracking page gives this label as its example and says its labels keep the carrier number's digits behind ET. Its YT waybill had no history when checked."
     }
   ]
 }

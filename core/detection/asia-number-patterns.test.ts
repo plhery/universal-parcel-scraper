@@ -1279,6 +1279,11 @@ describe('KEC eCommerce and TheLorry', () => {
     expect(detectCarrierMatch('YT2532100000000017')).toMatchObject({ carrier: 'yunexpress', confidence: 'high' });
   });
 
+  it("names YunExpress for ETdropship's relabelled waybills", () => {
+    expect(detectCarrierMatch('ET1000000000000017')).toMatchObject({ carrier: 'yunexpress', confidence: 'high' });
+    expect(detectCarrierMatch('ET100000000000017').carrier).not.toBe('yunexpress');
+  });
+
   it('reads their tracker links and names', () => {
     for (const url of [
       'https://kec.kln.com/en/logistics-tracking/?tracking=KECID10000007',
