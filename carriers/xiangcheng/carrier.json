@@ -1,0 +1,46 @@
+{
+  "id": "xiangcheng",
+  "displayName": "Xiangcheng International Logistics",
+  "aliases": [
+    "湘诚国际",
+    "湘诚国际物流",
+    "上海湘诚国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#2d5193"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.xcexp.cn/search_order.aspx?trackNumber={trackingNumber}",
+    "searchUrl": "https://www.xcexp.cn/search_order.aspx",
+    "canaryUrl": "https://www.xcexp.cn/search_order.aspx",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "www.xcexp.cn"
+      ],
+      "pathPattern": "^/search_order\\.aspx$",
+      "params": [
+        "trackNumber"
+      ]
+    }
+  ],
+  "detection": []
+}

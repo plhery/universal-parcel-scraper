@@ -78822,6 +78822,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "wings-express": {
+    "displayName": "Wings Express",
+    "color": "#3f517e",
+    "aliases": [
+      "WEX",
+      "Wings International Logistics",
+      "WEX - Wings Express"
+    ],
+    "countries": [
+      "PK"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Karachi",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://tracking.wex.com.pk/track",
+    "trackingUrlTemplate": "https://tracking.wex.com.pk/track?awb_numbers={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.wex.com.pk/track",
+    "helpUrl": "https://www.wex.com.pk/contact.php",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.wex.com.pk"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "awb_numbers"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "winion-logis": {
     "displayName": "WINION LOGIS",
     "color": "#006ecd",
@@ -79674,6 +79708,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://www.kuaidi100.com/all/xhongda56.shtml",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "xiangcheng": {
+    "displayName": "Xiangcheng International Logistics",
+    "color": "#2d5193",
+    "aliases": [
+      "湘诚国际",
+      "湘诚国际物流",
+      "上海湘诚国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.xcexp.cn/search_order.aspx",
+    "trackingUrlTemplate": "https://www.xcexp.cn/search_order.aspx?trackNumber={trackingNumber}",
+    "trackingSearchUrl": "https://www.xcexp.cn/search_order.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "www.xcexp.cn"
+        ],
+        "pathPattern": "^/search_order\\.aspx$",
+        "params": [
+          "trackNumber"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "xindus": {
@@ -85245,6 +85312,7 @@ export const CARRIER_IDS = [
   "widect",
   "wiio",
   "wing",
+  "wings-express",
   "winion-logis",
   "winit",
   "wise-express",
@@ -85272,6 +85340,7 @@ export const CARRIER_IDS = [
   "xendnow",
   "xgs",
   "xhongda56",
+  "xiangcheng",
   "xindus",
   "xinghe-freight",
   "xingyou",
@@ -87655,6 +87724,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "widect": [],
   "wiio": ["wiio-1"],
   "wing": [],
+  "wings-express": [],
   "winion-logis": [],
   "winit": ["winit-1","winit-2","winit-3"],
   "wise-express": [],
@@ -87682,6 +87752,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xendnow": [],
   "xgs": [],
   "xhongda56": [],
+  "xiangcheng": [],
   "xindus": [],
   "xinghe-freight": ["xinghe-freight-1","xinghe-freight-truncated","xinghe-freight-mistyped"],
   "xingyou": [],

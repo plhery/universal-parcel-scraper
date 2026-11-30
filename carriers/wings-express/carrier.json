@@ -1,0 +1,47 @@
+{
+  "id": "wings-express",
+  "displayName": "Wings Express",
+  "aliases": [
+    "WEX",
+    "Wings International Logistics",
+    "WEX - Wings Express"
+  ],
+  "region": {
+    "countries": [
+      "PK"
+    ]
+  },
+  "brand": {
+    "color": "#3f517e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Karachi",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://tracking.wex.com.pk/track?awb_numbers={trackingNumber}",
+    "searchUrl": "https://tracking.wex.com.pk/track",
+    "helpUrl": "https://www.wex.com.pk/contact.php",
+    "canaryUrl": "https://tracking.wex.com.pk/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "tracking.wex.com.pk"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "awb_numbers"
+      ]
+    }
+  ],
+  "detection": []
+}
