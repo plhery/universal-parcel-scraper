@@ -97,7 +97,9 @@ describe('PTT tracking adapter', () => {
     // Collected after the instruction: the delivery leads.
     const collected = parsePtt(edited('collected', payload => { payload.dongu!.splice(1, 0, instruction); }), COLLECTED);
     expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'ÖRNEKKÖY ŞUBE ÖRNEKİL-MERKEZ' });
-    expect(statusMapAnswer({ carrier: 'ptt', description: 'Talimat Verildi(Bekleme Suresini Değiştirme)' }).kind).not.toBe('mapped');
+    for (const description of ['Talimat Verildi(Bekleme Suresini Değiştirme)', 'Talimat Etiketi Üretildi(Bekleme Suresini Değiştirme)']) {
+      expect(statusMapAnswer({ carrier: 'ptt', description }).kind, description).toBe('intentional_gap');
+    }
   });
 
   it('reads a return and the office holding it as such, not as a delivery or a pickup', () => {

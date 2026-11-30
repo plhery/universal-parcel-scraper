@@ -60,8 +60,9 @@ export function pttStage(wording: string): ClassifiedWording | null {
 }
 
 // "Talimat Verildi (Bekleme Süresini Değiştirme)": an instruction given for the item, such as a
-// new holding period at the office that keeps it. It moves nothing.
-const INSTRUCTION = /^talimat verildi\b/;
+// new holding period at the office that keeps it, then "Talimat Etiketi Üretildi (…)", the label
+// printed for it. They move nothing.
+const INSTRUCTION = /^talimat (?:verildi|etiketi uretildi)\b/;
 const INSTRUCTION_NOTE = 'An instruction given for the item, such as a new holding period at the office that keeps it: the item does not move.';
 
 /** The scans carry wording only. */
