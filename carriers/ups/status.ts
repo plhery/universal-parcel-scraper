@@ -125,9 +125,9 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Receiver absent, absent again at the final attempt, business closed, or
   // diverted to an access point after a failed attempt.
   ['48', 'failed_attempt'], ['49', 'failed_attempt'], ['G3', 'failed_attempt'], ['5R', 'failed_attempt'],
-  // The receiver's or company's name is wrong, which holds the delivery until
-  // UPS has the right one.
-  ['AD', 'exception'],
+  // The receiver's or company's name is wrong, or the receiver has moved, which holds the delivery until
+  // UPS has the right name or the new address.
+  ['AD', 'exception'], ['A7', 'exception'],
   // UPS's search for a package it cannot find, opened here the day after a delivered scan: the delivery is in doubt.
   ['UP', 'exception'],
   // Delivered to an access point, held there, and UPS's reminder to collect a parcel it holds
