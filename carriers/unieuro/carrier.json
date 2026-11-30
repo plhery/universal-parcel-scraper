@@ -1,0 +1,56 @@
+{
+  "id": "unieuro",
+  "displayName": "Unieuro",
+  "aliases": [
+    "Unieuro S.p.A."
+  ],
+  "region": {
+    "countries": [
+      "IT"
+    ]
+  },
+  "brand": {
+    "color": "#f57b00"
+  },
+  "selectable": true,
+  "timezone": "Europe/Rome",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "unieuro",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://tracking.unieuro.it/?t={trackingNumber}",
+    "searchUrl": "https://tracking.unieuro.it/",
+    "canaryUrl": "https://tracking.unieuro.it/",
+    "shows": [
+      "status",
+      "milestones",
+      "history",
+      "goods_and_package_details"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "milestones",
+      "goods_and_package_details"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

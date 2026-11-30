@@ -1264,6 +1264,7 @@ import { adapter as ukpWorldwide } from '../carriers/ukp-worldwide/adapter.js';
 import { adapter as ukrposhta } from '../carriers/ukrposhta/adapter.js';
 import { adapter as umacCargo } from '../carriers/umac-cargo/adapter.js';
 import { adapter as uniconExpressUs } from '../carriers/unicon-express-us/adapter.js';
+import { adapter as unieuro } from '../carriers/unieuro/adapter.js';
 import { adapter as unipostExpress } from '../carriers/unipost-express/adapter.js';
 import { adapter as unitedAfricaFeederLine } from '../carriers/united-africa-feeder-line/adapter.js';
 import { adapter as unitedDeliveryService } from '../carriers/united-delivery-service/adapter.js';
@@ -2677,6 +2678,7 @@ export const REGISTRY: RegistryDefinition = {
     "ukrposhta": ukrposhta,
     "umac-cargo": umacCargo,
     "unicon-express-us": uniconExpressUs,
+    "unieuro": unieuro,
     "unipost-express": unipostExpress,
     "united-africa-feeder-line": unitedAfricaFeederLine,
     "united-delivery-service": unitedDeliveryService,
@@ -4953,6 +4955,7 @@ export const REGISTRY: RegistryDefinition = {
     "ukrposhta": "ukrposhta",
     "umac-cargo": "umac-cargo",
     "unicon-express-us": "unicon-express-us",
+    "unieuro": "unieuro",
     "union-express": "universal",
     "unipost-express": "unipost-express",
     "united-africa-feeder-line": "united-africa-feeder-line",

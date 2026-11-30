@@ -74521,6 +74521,28 @@
     ],
     "detectionRules": []
   },
+  "unieuro": {
+    "displayName": "Unieuro",
+    "color": "#f57b00",
+    "aliases": [
+      "Unieuro S.p.A."
+    ],
+    "countries": [
+      "IT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Rome",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "unieuro",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.unieuro.it/",
+    "trackingUrlTemplate": "https://tracking.unieuro.it/?t={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.unieuro.it/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "union-express": {
     "displayName": "Union Express",
     "color": "#f82626",

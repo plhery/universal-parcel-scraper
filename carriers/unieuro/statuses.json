@@ -1,0 +1,47 @@
+{
+  "carrier": "unieuro",
+  "entries": [
+    {
+      "wording": "In lavorazione",
+      "stage": "registered",
+      "language": "it",
+      "confirmedBy": "live",
+      "note": "The order's first step, when Unieuro starts processing it, a day or more before the parcel is prepared."
+    },
+    {
+      "wording": "In preparazione",
+      "stage": "registered",
+      "language": "it",
+      "confirmedBy": "live",
+      "note": "The parcel is being prepared at the warehouse."
+    },
+    {
+      "wording": "Preso in carico dal corriere",
+      "stage": "registered",
+      "language": "it",
+      "confirmedBy": "live",
+      "note": "Written in the same minute as the preparation: the courier has the booking, not the parcel, which it receives at the next step."
+    },
+    {
+      "wording": "Ricevuto dal corriere",
+      "stage": "accepted",
+      "language": "it",
+      "confirmedBy": "live",
+      "note": "The courier has collected the parcel, hours or a day after the booking."
+    },
+    {
+      "wording": "Consegnato",
+      "stage": "delivered",
+      "language": "it",
+      "confirmedBy": "live",
+      "note": "The line's last step and its status label once the courier delivered it."
+    },
+    {
+      "wording": "In attesa di disposizioni",
+      "stage": "exception",
+      "language": "it",
+      "confirmedBy": "source",
+      "note": "Quoted from the tracker in an Altroconsumo complaint, after two failed deliveries: the parcel is held until someone says what to do with it."
+    }
+  ]
+}

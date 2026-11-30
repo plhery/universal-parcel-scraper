@@ -74526,6 +74526,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "unieuro": {
+    "displayName": "Unieuro",
+    "color": "#f57b00",
+    "aliases": [
+      "Unieuro S.p.A."
+    ],
+    "countries": [
+      "IT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Rome",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "unieuro",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.unieuro.it/",
+    "trackingUrlTemplate": "https://tracking.unieuro.it/?t={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.unieuro.it/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "union-express": {
     "displayName": "Union Express",
     "color": "#f82626",
@@ -83699,6 +83721,7 @@ export const CARRIER_IDS = [
   "ukp-worldwide",
   "umac-cargo",
   "unicon-express-us",
+  "unieuro",
   "union-express",
   "unipost-express",
   "united-africa-feeder-line",
@@ -86062,6 +86085,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ukp-worldwide": ["ukp-worldwide-1"],
   "umac-cargo": [],
   "unicon-express-us": [],
+  "unieuro": [],
   "union-express": [],
   "unipost-express": [],
   "united-africa-feeder-line": [],

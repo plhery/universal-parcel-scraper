@@ -1,0 +1,81 @@
+{
+  "carrier": "unieuro",
+  "records": [
+    {
+      "number": "624658941",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/mancata-consegna-e-falso-tenta/9729ee3110ec540ec3",
+        "date": "2026-07-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "Unieuro order number, with the line's digit, that a customer quotes in a complaint on Altroconsumo's public complaints board",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tnt",
+          "dpd-ie",
+          "tforce-freight",
+          "xpo-ltl"
+        ]
+      },
+      "note": "The tracker answers it with one line, a portable air conditioner, delivered on 17 July 2026 after the steps the complaint describes."
+    },
+    {
+      "number": "45832806",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/mancata-consegna/CPTIT01715610-68",
+        "date": "2023-02-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "Unieuro order number a customer quotes in a complaint on Altroconsumo's public complaints board",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "The tracker answers it with one line delivered on 24 January 2023 at 15:45, the time the complaint says Unieuro's delivery email gave."
+    },
+    {
+      "number": "63706276",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/unieuro-consegna-pacco-confe/dbcbda5711d1e4e2ad",
+        "date": "2026-10-30",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "Unieuro order number a customer quotes in a complaint on Altroconsumo's public complaints board",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "The tracker knows the order, without its not-found notice, but shows no line: the complaint says Poste Italiane delivered it on 29 October 2026 and the customer disputed it."
+    }
+  ]
+}

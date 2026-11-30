@@ -51743,6 +51743,16 @@
     "candidates": []
   },
   {
+    "input": "45832806",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mondial-relay",
+      "colisweb",
+      "heppner"
+    ]
+  },
+  {
     "input": "4586200000000051462",
     "carrier": "unknown",
     "confidence": "low",
@@ -63578,6 +63588,25 @@
     ]
   },
   {
+    "input": "624658941",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "tnt",
+      "dpd-ie",
+      "tforce-freight",
+      "xpo-ltl"
+    ],
+    "preferred": [
+      "tnt"
+    ],
+    "asked": [
+      "tnt",
+      "tforce-freight",
+      "xpo-ltl"
+    ]
+  },
+  {
     "input": "62581495666",
     "carrier": "unknown",
     "confidence": "low",
@@ -64075,6 +64104,16 @@
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []
+  },
+  {
+    "input": "63706276",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mondial-relay",
+      "colisweb",
+      "heppner"
+    ]
   },
   {
     "input": "63725218373092",

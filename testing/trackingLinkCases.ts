@@ -3050,6 +3050,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'mbe-it', number: 'IT9999-0X-000000AAAA',
     route: /^https:\/\/www\.mbe\.it\/it\/tracking\?c=IT9999-0X-000000AAAA$/,
     marker: /La ricerca del codice di spedizione non ha restituito risultati/ },
+  // The server draws the order's page for the number in its address, an unknown one's with its notice.
+  { carrier: 'unieuro', number: '99999990',
+    route: /^https:\/\/tracking\.unieuro\.it\/\?t=99999990$/,
+    marker: /Nessun ordine trovato, controlla il numero d'ordine inserito/ },
   // The results page searches the number in its address; one consignment opens its details page.
   { carrier: 'booths-logistics', number: 'ZZ99000000',
     route: /^https:\/\/www\.booths\.co\.nz\/services\/tracking\/results\/\?reference=ZZ99000000$/,

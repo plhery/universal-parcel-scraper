@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Unieuro.it : Tracking Consegne</title>
+<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<!-- -->
+<link rel="apple-touch-icon-precomposed" sizes="57x57" href="https://www.unieuro.it/assets/icons/favicon/apple-touch-icon-57x57.png">
+<link rel="apple-touch-icon-precomposed" sizes="114x114" href="https://www.unieuro.it/assets/icons/favicon/apple-touch-icon-114x114.png">
+<link rel="apple-touch-icon-precomposed" sizes="72x72" href="https://www.unieuro.it/assets/icons/favicon/apple-touch-icon-72x72.png">
+<link rel="apple-touch-icon-precomposed" sizes="144x144" href="https://www.unieuro.it/assets/icons/favicon/apple-touch-icon-144x144.png">
+<link rel="apple-touch-icon-precomposed" sizes="60x60" href="https://www.unieuro.it/assets/icons/favicon/apple-touch-icon-60x60.png">
+<link rel="apple-touch-icon-precomposed" sizes="120x120" href="https://www.unieuro.it/assets/icons/favicon/apple-touch-icon-120x120.png">
+<link rel="apple-touch-icon-precomposed" sizes="76x76" href="https://www.unieuro.it/assets/icons/favicon/apple-touch-icon-76x76.png">
+<link rel="apple-touch-icon-precomposed" sizes="152x152" href="https://www.unieuro.it/assets/icons/favicon/apple-touch-icon-152x152.png">
+<link rel="icon" type="image/png" href="https://www.unieuro.it/assets/icons/favicon/favicon-196x196.png" sizes="196x196">
+<link rel="icon" type="image/png" href="https://www.unieuro.it/assets/icons/favicon/favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/png" href="https://www.unieuro.it/assets/icons/favicon/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="https://www.unieuro.it/assets/icons/favicon/favicon-16x16.png" sizes="16x16">
+<link rel="icon" type="image/png" href="https://www.unieuro.it/assets/icons/favicon/favicon-128.png" sizes="128x128">
+<meta name="msapplication-TileColor" content="#FFFFFF">
+<meta name="msapplication-TileImage" content="https://www.unieuro.it/assets/icons/favicon/mstile-144x144.png">
+<meta name="msapplication-square70x70logo" content="https://www.unieuro.it/assets/icons/favicon/mstile-70x70.png">
+<meta name="msapplication-square150x150logo" content="https://www.unieuro.it/assets/icons/favicon/mstile-150x150.png">
+<meta name="msapplication-wide310x150logo" content="https://www.unieuro.it/assets/icons/favicon/mstile-310x150.png">
+<meta name="msapplication-square310x310logo" content="https://www.unieuro.it/assets/icons/favicon/mstile-310x310.png">
+<meta name="format-detection" content="telephone=no">
+<link rel="stylesheet" href="core/main.min.css?v=25">
+<link rel="stylesheet" href="core/icons.css?v=2">
+<link rel="stylesheet" href="core/skin.min.css?v=4">
+</head>
+<body>
+
+<header style="background:#F7F7F7;" style="padding:0 5vw;">
+	
+	<nav class="navbar" style="margin:20px 5vw;">
+
+        <div class="logo">
+            <div class="navbar-header" style="margin-top:10px;">
+                <a class="navbar-brand" href="https://tracking.unieuro.it">
+                    <svg height="30" viewBox="0 0 98 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-left: 25px;">
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M32.9818 4.89343C32.4025 4.89343 31.9661 5.334 31.9661 5.91769V12.0321C31.9661 14.0913 30.8423 15.3215 28.961 15.3215C27.0801 15.3215 25.9558 14.0918 25.9558 12.0321V5.91769C25.9558 5.33449 25.5184 4.89343 24.9401 4.89343C24.3738 4.89343 23.947 5.334 23.947 5.91769V12.2263C23.947 15.2349 25.9012 17.26 28.8094 17.26H29.1111C32.0192 17.26 33.9734 15.2349 33.9734 12.2263V5.91769C33.9744 5.33449 33.5476 4.89343 32.9818 4.89343Z" fill="#383D40"/>
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M75.5495 4.89343C74.9735 4.89343 74.5342 5.334 74.5342 5.91769V12.0321C74.5342 14.0913 73.4108 15.3215 71.5295 15.3215C69.6477 15.3215 68.5239 14.0918 68.5239 12.0321V5.91769C68.5239 5.33449 68.0875 4.89343 67.5086 4.89343C66.9409 4.89343 66.5137 5.334 66.5137 5.91769V12.2263C66.5137 15.2349 68.4684 17.26 71.377 17.26H71.6787C74.5859 17.26 76.5391 15.2349 76.5391 12.2263V5.91769C76.542 5.33449 76.1153 4.89343 75.5495 4.89343Z" fill="#383D40"/>
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M41.5696 4.71985H41.2698C38.3612 4.71985 36.407 6.74305 36.407 9.75547V16.0622C36.407 16.6459 36.8337 17.085 37.4024 17.085C37.9793 17.085 38.4177 16.6473 38.4177 16.0622V9.95117C38.4177 7.88999 39.5386 6.65981 41.4219 6.65981C43.3022 6.65981 44.428 7.8895 44.428 9.95117V16.0622C44.428 16.6459 44.8625 17.085 45.4418 17.085C46.0086 17.085 46.4358 16.6473 46.4358 16.0622V9.75547C46.4348 6.74305 44.4811 4.71985 41.5696 4.71985Z" fill="#383D40"/>
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M49.8685 4.89343C49.3129 4.89343 48.875 5.34471 48.875 5.91769V16.062C48.875 16.6461 49.3119 17.0862 49.8912 17.0862C50.457 17.0862 50.8862 16.6466 50.8862 16.062V5.91769C50.8852 5.33449 50.4469 4.89343 49.8685 4.89343Z" fill="#383D40"/>
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M49.8685 0.486816C49.24 0.486816 48.7461 0.984829 48.7461 1.62012V1.98913C48.7461 2.62442 49.24 3.12049 49.8685 3.12049C50.5009 3.12049 51.0131 2.61274 51.0131 1.98913V1.62012C51.0131 0.996999 50.5 0.486816 49.8685 0.486816Z" fill="#383D40"/>
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M58.7387 6.65993C60.187 6.65993 61.7898 7.54691 62.1426 9.98926H55.2406C55.5911 8.03226 57.0008 6.65993 58.7387 6.65993ZM58.7826 4.71997C55.594 4.71997 53.1001 7.46658 53.1001 10.9697V11.014C53.1001 14.5746 55.6196 17.2599 58.9526 17.2599C60.8406 17.2599 62.2213 16.6801 63.5692 15.3194C63.8284 15.0614 63.8811 14.7888 63.8811 14.6101C63.8811 14.0707 63.4355 13.6297 62.8875 13.6297C62.6264 13.6297 62.399 13.729 62.2093 13.9188C61.2529 14.8628 60.2304 15.2975 58.997 15.2975C57.401 15.2975 55.6201 14.2338 55.2329 11.9059H63.2955C63.826 11.9059 64.29 11.4492 64.29 10.9259C64.2895 7.32979 61.9727 4.71997 58.7826 4.71997Z" fill="#383D40"/>
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M91.4738 15.2976C89.2106 15.2976 87.4394 13.4063 87.4394 10.9912V10.9474C87.4394 8.51628 89.1541 6.68244 91.4303 6.68244C93.6964 6.68244 95.4667 8.57421 95.4667 10.9912V11.0341C95.4667 13.4643 93.751 15.2976 91.4738 15.2976ZM91.4738 4.7196C88.0341 4.7196 85.3423 7.47644 85.3423 10.9912V11.0341C85.3423 14.5246 88.0163 17.26 91.4299 17.26C94.8676 17.26 97.5614 14.5065 97.5614 10.9912V10.9474C97.5619 7.45745 94.8874 4.7196 91.4738 4.7196Z" fill="#383D40"/>
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M84.1854 4.89575C84.1024 4.88845 83.8479 4.89331 83.8479 4.89331C80.9398 4.89429 78.9861 6.91701 78.9861 9.92942V16.0618C78.9861 16.646 79.4124 17.0866 79.9806 17.0866C80.5579 17.0866 80.9958 16.646 80.9958 16.0618V10.1251C80.9958 8.01429 82.1052 6.77534 83.9682 6.83327H84.0184C84.5803 6.83327 84.9612 6.53291 85.0413 6.02905C85.0819 5.74378 85.0114 5.45851 84.8434 5.24625C84.6822 5.03936 84.449 4.91619 84.1854 4.89575Z" fill="#383D40"/>
+						<mask id="mask0_11570_276" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20">
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0.69812H19.5322V19.6083H0V0.69812Z" fill="white"/>
+						</mask>
+						<g mask="url(#mask0_11570_276)">
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M9.45295 19.5914C12.8154 19.3578 15.57 17.4037 17.6328 13.7677C18.8943 11.5458 19.3828 9.29236 19.5016 7.43808C19.5928 6.01561 19.462 4.80636 19.3437 4.15402C19.0294 2.43313 17.559 0.69812 14.8806 0.69812C12.4229 0.69812 10.5324 2.4526 10.4132 5.0337C10.2635 8.27784 10.4725 12.8145 7.51275 14.9599C6.6042 15.618 5.36544 16.0713 5.35144 17.4197C5.33309 19.403 8.04571 19.6903 9.45295 19.5914ZM1.10268 11.8764C0.2593 10.2791 -0.209942 6.86315 0.0912996 5.25228C0.365507 3.77723 1.46427 2.53877 3.36489 2.53877C5.26744 2.53877 6.36378 3.77723 6.64089 5.25228C6.94116 6.86315 6.47047 10.2791 5.62758 11.8764C5.01158 13.0442 3.83509 13.1251 3.36537 13.1251C2.89564 13.1251 1.71916 13.0447 1.10268 11.8764Z" fill="#F57B00"/>
+						</g>
+					</svg>
+                </a>
+            </div>
+        </div>
+        <!--  -->
+        <form action="" method="get" style="width:100% !important">
+        <div class="search-bar" style="margin-top:10px;">
+            <input type="number" autocomplete="password" spellcheck="false" autocorrect="off" aria-autocomplete="list" placeholder="Numero Ordine" name="t" id="t" value="99999990" />
+            <button type="submit" style="">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+				<path fill-rule="evenodd" clip-rule="evenodd" d="M14.2734 8.30317C14.2734 9.54696 13.8706 10.6967 13.1882 11.6289L16.5794 15.0201C16.9179 15.3586 16.9179 15.9073 16.5794 16.2458C16.241 16.5843 15.6922 16.5843 15.3537 16.2458L11.9625 12.8546C11.0303 13.537 9.88057 13.9398 8.63678 13.9398C5.52374 13.9398 3.00012 11.4162 3.00012 8.30317C3.00012 5.19012 5.52374 2.6665 8.63678 2.6665C11.7498 2.6665 14.2734 5.19012 14.2734 8.30317ZM8.66679 12.3333C10.8759 12.3333 12.6668 10.5425 12.6668 8.33333C12.6668 6.12419 10.8759 4.33333 8.66679 4.33333C6.45765 4.33333 4.66679 6.12419 4.66679 8.33333C4.66679 10.5425 6.45765 12.3333 8.66679 12.3333Z" fill="#6E6E6E"/>
+				</svg>
+            </button>
+		</div>
+        </form>
+    </nav>
+	
+</header>
+	
+<div id="wrapper" class="wrapper" style="background:#fefefe;border-radius: 30px 30px 0 0; min-height:55vh; padding-top: 50px; padding-bottom: 150px; padding:50px 5vw;">
+
+	
+				<br><br>
+				<div class="container" style='text-align:center;'>
+					<p style='font-size:24px;'>Ops! Nessun ordine trovato, controlla il numero d'ordine inserito</p>
+				</div>	
+				</div>
+
+<!-- leadTime-modal -->
+<div class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" id="leadTime-modal">
+	<div class="modal-dialog modal-lg" role="document">
+	<div class="md-content">
+		<div class="modal-content" style="box-shadow:none;border-radius: 0px;border:none;padding-left:20px;padding-right:20px;padding-top:5px;border-top-left-radius: 10px;border-top-right-radius: 10px;">
+			<article class="panel-modal__container">
+				<button type="button" class="close mobile-hide" data-dismiss="modal" aria-label="Close"><span aria-hidden="true" class="md-close icon-close"</span></button>
+				<div class="panel-modal__content">
+					<div>
+						<span class="panel-modal__content-icon">
+							<i class="icon-icon-domicilio"><i class="path1"></i><i class="path2"></i><i class="path3"></i></i>
+						</span>
+					</div>
+					<div>
+						<span class="panel-modal__title">Data di consegna<a title="chiudi" class="md-close icon-close" data-dismiss="modal" aria-label="Close"></a></span>
+						<div class="panel-modal__sub-title mobile-hide">Stima indicativa</div>
+					</div>
+				</div>
+				<div id="leadTime-modal-content"><div class="panel-modal__text">
+										<span>L'intervallo di date per la consegna &egrave; una stima indicativa calcolata in base alle statistiche delle informazioni di consegna in possesso della societ&agrave;.</span>
+					<div class="panel-modal__info">
+					<div class="description-content">
+					<div class="description">I tempi effettivi di consegna potrebbero variare in caso di: consegne nelle isole, in zone di montagna o in aree logisticamente disagiate, periodi legati alle principali festivit&agrave; e ricorrenze oppure a circostanze straordinarie.</div>
+					<div class="description">Si precisa inoltre che i prodotti acquistati in Preorder saranno spediti a domicilio a partire dalla data di uscita degli stessi, indicata nella pagina del prodotto.</div>
+					</div>
+					<span class="more-info">
+					<span>
+					<i class="icon-icon-details"></i>
+					</span>
+					<span>
+					<span class="show-details details">Per maggiori dettagli sui criteri di calcolo delle tempistiche <a class="js-delivery-info-link" href="https://www.unieuro.it/online/stime-tempi-di-consegna" target="_blank">clicca qui.</a></span>
+					</span>
+					</span>
+					</div>
+									</div>
+			</article>
+		</div>
+		<div class="panel-modal__buttons warning">
+			<button class="btn btn-blue-normal md-close" data-dismiss="modal" aria-label="Close">Ho capito, grazie</button>
+		</div>
+	</div>  
+	</div> 
+</div>
+<!-- leadTime-modal -->
+
+<footer class="footer" style="background:#fefefe;margin-top:0px;">
+	
+		<section class="footer-services" style="padding-top: 100px;">
+	  <div class="services-cards" style="padding:0 7vw;">
+	    <div class="services-cards__title" style="font-weight: 300;">Unieuro al tuo servizio</div>
+	    <div class="services-cards__subtitle">Scopri i nostri servizi per acquisti online facili e veloci.</div>
+	    <div class="services-cards__container drag-element" style="display: flex; justify-content: space-between; gap: 0.1rem;">
+	      <a style="text-decoration: none;flex: 1 1 calc(16.66% - 1rem); min-width: 150px; padding: 1.0rem; height: 120px;" class="services-cards__item" href="https://www.unieuro.it/online/clicca-e-ritira">
+	        <div class="services-cards__img-container">
+	          <i class="icon-negozi services-cards__img"><i class="path1"></i><i class="path2"></i><i class="path3"></i><i class="path4"></i><i class="path5"></i><i class="path6"></i></i>
+	        </div><br>
+	        <span class="services-cards__text"><br>Clicca e ritira</span>
+	      </a>
+	
+	      <a style="text-decoration: none;flex: 1 1 calc(16.66% - 1rem); min-width: 150px; padding: 1.0rem; height: 120px;" class="services-cards__item" href="https://www.unieuro.it/online/consegna-a-domicilio">
+	        <div class="services-cards__img-container">
+	          <i class="icon-consegna services-cards__img"></i>
+	        </div><br>
+	        <span class="services-cards__text">Consegna a<br> domicilio</span>
+	      </a>
+	
+	      <a style="text-decoration: none;flex: 1 1 calc(16.66% - 1rem); min-width: 150px; padding: 1.0rem; height: 120px;" class="services-cards__item" href="https://www.unieuro.it/online/servizi-installazione">
+	        <div class="services-cards__img-container">
+	          <i class="icon-installazione services-cards__img"></i>
+	        </div><br>
+	        <span class="services-cards__text">Installazione e<br> altri servizi</span>
+	      </a>
+	
+	      <a style="text-decoration: none;flex: 1 1 calc(16.66% - 1rem); min-width: 150px; padding: 1.0rem; height: 120px;" class="services-cards__item" href="https://www.unieuro.it/online/finanziamento">
+	        <div class="services-cards__img-container">
+	          <i class="icon-finanziamenti services-cards__img"></i>
+	        </div><br>
+	        <span class="services-cards__text"><br>Finanziamento</span>
+	      </a>
+	
+	      <a style="text-decoration: none;flex: 1 1 calc(16.66% - 1rem); min-width: 150px; padding: 1.0rem; height: 120px;" class="services-cards__item" href="https://www.unieuro.it/online/assistenza-aggiuntiva">
+	        <div class="services-cards__img-container">
+	          <i class="icon-assistenza services-cards__img"></i>
+	        </div><br>
+	        <span class="services-cards__text">Assistenza<br> aggiuntiva</span>
+	      </a>
+	
+	      <a style="text-decoration: none;flex: 1 1 calc(16.66% - 1rem); min-width: 150px; padding: 1.0rem; height: 120px;" class="services-cards__item" href="https://www.unieuro.it/online/reso-diritto-di-recesso">
+	        <div class="services-cards__img-container">
+	          <i class="icon-reso services-cards__img"></i>
+	        </div><br>
+	        <span class="services-cards__text">Reso e diritto di<br> recesso</span>
+	      </a>
+	    </div>
+	  </div>
+	</section>
+	
+	<section class="footer__container-2 footer-bottom" style="padding-bottom: 150px;">
+		<section class="footer-bottom__description" style="text-align:left; padding-left:0px; font-size: 12px; color: #B3B3B3;max-width: 1400px;">
+			Grazie a una capillare rete di distribuzione presente su tutto il territorio nazionale, Unieuro &egrave; la pi&ugrave; grande catena di negozi di elettronica online ed elettrodomestici in Italia.
+		</section>
+		<div class="sub-footer" style="border-top: 1px solid #B3B3B3;">
+			<div class="sub-footer__copy" style="font-size: 12px; color: #B3B3B3; text-align: left;">
+				Unieuro S.P.A. - Palazzo Hercolani - Via Piero Maroncelli, 10 - 47121 Forl&igrave; (FC)<br>
+				C.F. e P.IVA 00876320409 - Registro delle Imprese di Forl&igrave;-Cesena, registrazione REA 177115<br>
+				Capitale sociale Euro 4.169.901,60 i.v. Sottoposta a direzione e coordinamento di Fnac Darty S.A
+			</div>
+		</div>
+	</section>
+</footer>
+<script src="core/jquery.min.js"></script>
+<script src="core/script.min.js"></script>
+</body>
+</html>
