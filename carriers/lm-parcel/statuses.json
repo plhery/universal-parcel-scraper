@@ -58,6 +58,14 @@
       "confirmedBy": "portal"
     },
     {
+      "code": "670",
+      "wording": "Export Customs Cleared",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Export clearance at the origin, before the arrival at the origin airport."
+    },
+    {
       "code": "500",
       "wording": "Arrived at AIRPORT of Origin",
       "stage": "in_transit",

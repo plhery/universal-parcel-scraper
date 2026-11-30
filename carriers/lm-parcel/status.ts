@@ -1,7 +1,8 @@
 import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
-const MOVEMENTS = new Set(['300', '400', '420', '500', '700', '800', '1000', '1150']);
+// Arrivals and departures, export clearance at the origin (670), flights and the hand-over to the local courier.
+const MOVEMENTS = new Set(['300', '400', '420', '500', '670', '700', '800', '1000', '1150']);
 
 export function lmParcelStage(code: string | null, wording: string): Stage | undefined {
   if (code === '100') return 'registered';
