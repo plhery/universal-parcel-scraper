@@ -267,6 +267,8 @@ describe('PTT status vocabulary', () => {
     for (const wording of ['constructor', 'toString', 'PTT İşyerine Girdi', 'PTT İşyerinden Çıktı', 'Yurtdışına Sevk Edildi', 'TESLİMAT']) {
       expect(pttScanStage(wording), wording).toBeUndefined();
     }
+    // Leaving the office stays unread alone; sent on to another office, it is transit.
+    expect(pttScanStage('PTT İŞYERİNDEN ÇIKTI PTT İŞYERİNE SEVK EDİLDİ')).toBe('in_transit');
     expect(pttScanStage('İADE TESLİM EDİLDİ')).toBe('returned');
     expect(statusMap.stage('7', 'teslim edildi')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'ptt', description: 'PTT İŞYERİNDE' })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
