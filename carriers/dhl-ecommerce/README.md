@@ -91,10 +91,10 @@ are DHL's too: its guide to tracking labels gives eCommerce IDs from ten charact
 starting with `GM`. Other carriers' generic rules fit eight to fifteen digits after two letters,
 so detection only suggests DHL eCommerce first for them. A link to DHL's tracking pages on
 `dhl.com` that holds one names DHL eCommerce, the only DHL network with such numbers.
-eBay International Standard Delivery's `ESUS` numbers are a low suggestion shared with
-[Asendia](../asendia/README.md), since eBay names Webtrack for them and Asendia carries some.
-So are eBay International Shipping's `EEUS` numbers, with nine digits, the destination's
-country code and a digit: Webtrack answers some and Asendia's tracker others.
+eBay International Shipping's `EEUS` numbers, with nine digits, the destination's country
+code and a digit, are a low suggestion shared with [Asendia](../asendia/README.md): Webtrack
+answers some and Asendia's tracker others. eBay's `ESUS` numbers are
+[Easyship](../easyship/README.md) shipment ids.
 S10 numbers starting `UU` and ending `DE` are a low suggestion too. The `U` range marks
 letter-post items with goods and no customer tracking, and Deutsche Post's offices abroad,
 such as DHL eCommerce's in Chicago, issue them under `DE`, so the series is not DHL

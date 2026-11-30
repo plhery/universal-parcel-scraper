@@ -876,10 +876,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       },
       {
-        "pattern": "^ESUS\\d{9}$",
-        "confidence": "low"
-      },
-      {
         "pattern": "^EEUS\\d{9}[A-Z]{2}\\d$",
         "confidence": "low"
       },
@@ -2115,10 +2111,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^AHOY[A-Z0-9]{8}$",
         "confidence": "high"
-      },
-      {
-        "pattern": "^ESUS\\d{9}$",
-        "confidence": "low"
       },
       {
         "pattern": "^EEUS\\d{9}[A-Z]{2}\\d$",
@@ -26317,6 +26309,50 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ],
     "detectionRules": []
+  },
+  "easyship": {
+    "displayName": "Easyship",
+    "color": "#1a2a36",
+    "aliases": [
+      "EasyShip",
+      "Easyship Tracking",
+      "trackmyshipment.co"
+    ],
+    "countries": [
+      "US",
+      "HK",
+      "SG",
+      "AU",
+      "CA",
+      "GB"
+    ],
+    "selectable": true,
+    "timezone": "UTC",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "easyship",
+      "localClocks": true,
+      "browser": true
+    },
+    "canaryUrl": "https://www.trackmyshipment.co/",
+    "trackingUrlTemplate": "https://www.trackmyshipment.co/shipment-tracking/{trackingNumber}",
+    "trackingSearchUrl": "https://www.trackmyshipment.co/",
+    "helpUrl": "https://support.easyship.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.trackmyshipment.co",
+          "trackmyshipment.co"
+        ],
+        "path": "^/shipment-tracking/(ES[A-Z]{2}\\d{6,14})/?$"
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^ESUS\\d{9}$",
+        "confidence": "high"
+      }
+    ]
   },
   "ec-courier-network": {
     "displayName": "EC Express Courier Network",
@@ -86000,6 +86036,7 @@ export const CARRIER_IDS = [
   "early-bird",
   "easy-mail",
   "easycourier",
+  "easyship",
   "ec-courier-network",
   "ecg-express",
   "ecgo",
@@ -87774,7 +87811,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "postlogistics": ["postlogistics-dashed-reference","postlogistics-compact-reference"],
   "dachser": [],
   "dhl": ["dhl-1","dhl-14","dhl-16","dhl-15","dhl-other-network-plate","dhl-8","dhl-9","dhl-10","dhl-3","dhl-13","dhl-12","dhl-17","dhl-7"],
-  "dhl-ecommerce": ["dhl-ecommerce-1","dhl-ecommerce-8","dhl-ecommerce-2","dhl-ecommerce-4","dhl-ecommerce-5","dhl-ecommerce-6","dhl-ecommerce-9","dhl-ecommerce-7"],
+  "dhl-ecommerce": ["dhl-ecommerce-1","dhl-ecommerce-8","dhl-ecommerce-2","dhl-ecommerce-4","dhl-ecommerce-5","dhl-ecommerce-9","dhl-ecommerce-7"],
   "ups": ["ups-1","ups-3"],
   "amazon-logistics": ["amazon-logistics-1"],
   "amazon-shipping": [],
@@ -87794,7 +87831,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "heppner": ["heppner-1"],
   "ciblex": ["ciblex-1","ciblex-full-barcode"],
   "paack": ["paack-1","paack-5340","paack-eci","paack-94501369","paack-nike","paack-shein"],
-  "asendia": ["asendia-1","asendia-2","asendia-3","asendia-4","asendia-5","asendia-6"],
+  "asendia": ["asendia-1","asendia-2","asendia-3","asendia-5","asendia-6"],
   "shipup": [],
   "india-post": ["india-post-1"],
   "hermes-de": ["hermes-de-1","hermes-de-022","hermes-de-2","hermes-de-padded","hermes-de-3"],
@@ -88464,6 +88501,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "early-bird": ["early-bird-1"],
   "easy-mail": [],
   "easycourier": [],
+  "easyship": ["easyship-1"],
   "ec-courier-network": [],
   "ecg-express": [],
   "ecgo": [],

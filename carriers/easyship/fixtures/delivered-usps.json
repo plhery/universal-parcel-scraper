@@ -1,0 +1,79 @@
+{
+  "easyship_shipment_id": "ESUS306072059",
+  "tracking_number": "00310202207554790731",
+  "local_tracking_number": null,
+  "courier_name": "USPS",
+  "courier_service": "FirstClassLetter",
+  "courier_tracking_url": "https://tools.usps.com/go/TrackConfirmAction?tRef=fullpage&tLc=2&text28777=&tLabels=00310202207554790731%09%2C&tABt=false",
+  "no_postal_tracking": false,
+  "expected_delivery_date": "2026-01-30",
+  "min_delivery_time": "1",
+  "max_delivery_time": "3",
+  "origin_country": "United States",
+  "last_status_message": {
+    "id": 15,
+    "name": "Delivered",
+    "subtitle": "Great news! Your package has been delivered.",
+    "progress_bar_class": "4-delivered"
+  },
+  "track_dates": {
+    "dispatched": "2026-01-27T14:48:35.000Z",
+    "pending": null,
+    "out_for_delivery": "2026-01-28T11:37:31.000Z",
+    "delivered": "2026-01-29T14:33:09.000Z",
+    "expired": null
+  },
+  "destination_country": {
+    "name": "United States"
+  },
+  "checkpoints": [
+    {
+      "order_number": 104,
+      "message": "Delivered",
+      "location": "ARLINGTON, TN",
+      "city": "ARLINGTON",
+      "state": "TN",
+      "country_name": "United States",
+      "country_iso3": "USA",
+      "checkpoint_time": "2026-01-29T14:33:09.000Z",
+      "display_checkpoint_time": "Jan 29, 2026  2:33 PM",
+      "status_message_id": 15
+    },
+    {
+      "order_number": 103,
+      "message": "Out for Delivery",
+      "location": "MEMPHIS, TN",
+      "city": "MEMPHIS",
+      "state": "TN",
+      "country_name": "United States",
+      "country_iso3": "USA",
+      "checkpoint_time": "2026-01-28T16:56:29.000Z",
+      "display_checkpoint_time": "Jan 28, 2026  4:56 PM",
+      "status_message_id": 13
+    },
+    {
+      "order_number": 102,
+      "message": "Out for Delivery",
+      "location": "MEMPHIS, TN",
+      "city": "MEMPHIS",
+      "state": "TN",
+      "country_name": "United States",
+      "country_iso3": "USA",
+      "checkpoint_time": "2026-01-28T11:37:31.000Z",
+      "display_checkpoint_time": "Jan 28, 2026 11:37 AM",
+      "status_message_id": 13
+    },
+    {
+      "order_number": 101,
+      "message": "Destination processing",
+      "location": "MEMPHIS, TN",
+      "city": "MEMPHIS",
+      "state": "TN",
+      "country_name": "United States",
+      "country_iso3": "USA",
+      "checkpoint_time": "2026-01-27T14:48:35.000Z",
+      "display_checkpoint_time": "Jan 27, 2026  2:48 PM",
+      "status_message_id": 12
+    }
+  ]
+}

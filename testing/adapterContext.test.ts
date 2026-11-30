@@ -101,6 +101,7 @@ const BROWSER_ONLY: Readonly<Record<string, readonly (keyof Browsers)[]>> = {
   'western-bid': ['service'],
   'j-and-t-br': ['service'],
   'costco-logistics': ['service'],
+  easyship: ['service'],
   'toyou': ['service'],
   'kolay-gelsin': ['service'],
   'zoom-ve': ['service'],

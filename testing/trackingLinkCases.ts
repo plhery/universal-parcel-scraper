@@ -3664,6 +3664,7 @@ export const trackingLinkCases: TrackingLinkCase[] = [
  * tracking comes from shared providers, not the page the link opens.
  */
 export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
+  easyship: 'Cloudflare holds a plain browser on its verification page, and the page sends an unknown id back to its search form, so only a real shipment would show the tracker.',
   cargobus: 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   'kurer-as': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   'a3-transport': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',

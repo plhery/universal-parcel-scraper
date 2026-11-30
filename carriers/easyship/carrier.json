@@ -1,0 +1,62 @@
+{
+  "id": "easyship",
+  "displayName": "Easyship",
+  "aliases": [
+    "EasyShip",
+    "Easyship Tracking",
+    "trackmyshipment.co"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "HK",
+      "SG",
+      "AU",
+      "CA",
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#1a2a36"
+  },
+  "selectable": true,
+  "timezone": "UTC",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "easyship",
+    "steps": [
+      "trawl"
+    ],
+    "browser": true,
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://www.trackmyshipment.co/shipment-tracking/{trackingNumber}",
+    "searchUrl": "https://www.trackmyshipment.co/",
+    "helpUrl": "https://support.easyship.com/",
+    "canaryUrl": "https://www.trackmyshipment.co/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "www.trackmyshipment.co",
+        "trackmyshipment.co"
+      ],
+      "path": "^/shipment-tracking/(ES[A-Z]{2}\\d{6,14})/?$"
+    }
+  ],
+  "detection": [
+    {
+      "id": "easyship-1",
+      "pattern": "^ESUS\\d{9}$",
+      "confidence": "high"
+    }
+  ]
+}

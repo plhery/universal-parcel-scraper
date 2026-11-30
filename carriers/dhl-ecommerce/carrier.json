@@ -132,11 +132,6 @@
       "confidence": "low"
     },
     {
-      "id": "dhl-ecommerce-6",
-      "pattern": "^ESUS\\d{9}$",
-      "confidence": "low"
-    },
-    {
       "id": "dhl-ecommerce-9",
       "pattern": "^EEUS\\d{9}[A-Z]{2}\\d$",
       "confidence": "low"

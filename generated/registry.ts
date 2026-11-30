@@ -388,6 +388,7 @@ import { adapter as eFunLogistics } from '../carriers/e-fun-logistics/adapter.js
 import { adapter as e24metroCa } from '../carriers/e24metro-ca/adapter.js';
 import { adapter as earlyBird } from '../carriers/early-bird/adapter.js';
 import { adapter as easyMail } from '../carriers/easy-mail/adapter.js';
+import { adapter as easyship } from '../carriers/easyship/adapter.js';
 import { adapter as ecgExpress } from '../carriers/ecg-express/adapter.js';
 import { adapter as ecgo } from '../carriers/ecgo/adapter.js';
 import { adapter as ecmsExpress } from '../carriers/ecms-express/adapter.js';
@@ -1939,6 +1940,7 @@ export const REGISTRY: RegistryDefinition = {
     "e24metro-ca": e24metroCa,
     "early-bird": earlyBird,
     "easy-mail": easyMail,
+    "easyship": easyship,
     "ecg-express": ecgExpress,
     "ecgo": ecgo,
     "ecms-express": ecmsExpress,
@@ -3732,6 +3734,7 @@ export const REGISTRY: RegistryDefinition = {
     "early-bird": "early-bird",
     "easy-mail": "easy-mail",
     "easycourier": "universal",
+    "easyship": "easyship",
     "ec-courier-network": "universal",
     "ecg-express": "ecg-express",
     "ecgo": "ecgo",

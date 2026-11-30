@@ -5,7 +5,6 @@ import { carrierErrorKind, NotFoundError, SchemaError, InvalidInputError } from 
 import type { CarrierResult } from '../../core/result/index.js';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { REGISTRY } from '../../generated/registry.js';
-import { universalCarrierHints } from '../../providers/shared/hints.js';
 import {
   adapter,
   AsendiaA1Tracker,
@@ -14,6 +13,7 @@ import {
   parseAsendiaA1PublicConfig,
   parseAsendiaA1TrackingResponse,
 } from './adapter.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { classifyAsendiaA1Event } from './status.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
 import { asendiaTrackingApiUrl } from './probe.js';
@@ -592,17 +592,13 @@ describe('Asendia recognition', () => {
     expect(idle.fetcher).not.toHaveBeenCalled();
   });
 
-  it('is asked about eBay ESUS numbers before DHL eCommerce, and first when a provider names Asendia', () => {
+  it('leaves eBay ESUS numbers to Easyship, which issues them', () => {
     for (const number of ['ESUS000000001', 'ESUS123456780']) {
-      expect(recognitionAskedCarriers(number)).toEqual(['asendia', 'dhl-ecommerce']);
-      expect(recognitionAskedCarriers(number, { hint: 'dhl-ecommerce' })).toEqual(['dhl-ecommerce', 'asendia']);
-      expect(universalCarrierHints(['Asendia United States'], number).discovered_carrier).toBe('asendia');
+      expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'easyship', confidence: 'high', candidates: ['easyship'] });
+      expect(recognitionAskedCarriers(number)).not.toContain('asendia');
     }
     // Its own layouts are selected outright, with nothing to recognize.
     expect(recognitionCandidates(NUMBER)).toEqual([]);
-    for (const number of ['ESUS00000001', 'ESUS0000000001', 'ESGB000000001']) {
-      expect(recognitionAskedCarriers(number)).not.toContain('asendia');
-    }
   });
 
   it('is asked about eBay EEUS numbers before DHL eCommerce', () => {
