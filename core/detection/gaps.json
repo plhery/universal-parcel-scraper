@@ -8015,5 +8015,11 @@
     "carrier": "accufrate",
     "kind": "by_design",
     "reason": "accuFRATE tracks its own BOL numbers, short bare counters, and the PRO of the LTL carrier it booked, which belongs to that carrier, so no number points to accuFRATE. The adapter answers explicit selection and accuFRATE's tracking links."
+  },
+  {
+    "carrier": "lion-queen",
+    "pattern": "^(?:[1-36-9][A-Z]|5[N-Z])\\d{11}$",
+    "kind": "by_design",
+    "reason": "Lion Queen's tracker answers the Colissimo number it hands a parcel to in France, which belongs to La Poste's rules; its own numbers have not been seen. The adapter answers explicit selection."
   }
 ]

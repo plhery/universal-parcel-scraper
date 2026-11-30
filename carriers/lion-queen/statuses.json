@@ -1,0 +1,30 @@
+{
+  "carrier": "lion-queen",
+  "entries": [
+    {"wording": "Order Created.", "language": "en", "stage": "registered", "confirmedBy": "portal", "firstSeen": "2026-11-30", "note": "The tracking page's step for an order booked before Lion Queen has the parcel."},
+    {"wording": "订单已创建", "language": "zh", "english": "Order Created.", "stage": "registered", "confirmedBy": "portal", "firstSeen": "2026-11-30", "note": "The Chinese form of the step, which the page translates."},
+    {"wording": "Goods Receipt.", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Lion Queen's warehouse in China takes the parcel in, its first scan of it."},
+    {"wording": "仓库已收货", "language": "zh", "english": "Goods Receipt.", "stage": "accepted", "confirmedBy": "portal", "firstSeen": "2026-11-30"},
+    {"wording": "Warehouse operations completed and scheduled for shipment.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30"},
+    {"wording": "仓库操作完成，已安排出库", "language": "zh", "english": "Warehouse operations completed and scheduled for shipment.", "stage": "in_transit", "confirmedBy": "portal", "firstSeen": "2026-11-30"},
+    {"wording": "Flight Manifested.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The parcel is booked on a flight."},
+    {"wording": "航班已配载", "language": "zh", "english": "Flight Manifested.", "stage": "in_transit", "confirmedBy": "portal", "firstSeen": "2026-11-30"},
+    {"wording": "Delivery of warehouses for customs clearance.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The parcel goes to the export declaration in China (送仓报关): export formalities, not the destination's customs."},
+    {"wording": "送仓报关", "language": "zh", "english": "Delivery of warehouses for customs clearance.", "stage": "in_transit", "confirmedBy": "portal", "firstSeen": "2026-11-30"},
+    {"wording": "Customs clearance has been released.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "China's export declaration is released (报关已放行), before the flight."},
+    {"wording": "报关已放行", "language": "zh", "english": "Customs clearance has been released.", "stage": "in_transit", "confirmedBy": "portal", "firstSeen": "2026-11-30"},
+    {"wording": "Receipt of goods at the cargo terminal.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30"},
+    {"wording": "货站收货", "language": "zh", "english": "Receipt of goods at the cargo terminal.", "stage": "in_transit", "confirmedBy": "portal", "firstSeen": "2026-11-30"},
+    {"wording": "Departed from the airport.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The flight takes off from China."},
+    {"wording": "航班起飞", "language": "zh", "english": "Departed from the airport.", "stage": "in_transit", "confirmedBy": "portal", "firstSeen": "2026-11-30"},
+    {"wording": "Arrived at the airport.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The flight lands in the destination's region."},
+    {"wording": "航班落地", "language": "zh", "english": "Arrived at the airport.", "stage": "in_transit", "confirmedBy": "portal", "firstSeen": "2026-11-30"},
+    {"wording": "Notified customs broker for pickup.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "The customs broker at destination is told to collect the shipment for import clearance (已通知清关行提货)."},
+    {"wording": "已通知清关行提货", "language": "zh", "english": "Notified customs broker for pickup.", "stage": "customs", "confirmedBy": "portal", "firstSeen": "2026-11-30"},
+    {"wording": "Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.", "language": "fr", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Colissimo's record of the label, copied after \"FR\" before Lion Queen's warehouse takes the parcel in: the sender still has it."},
+    {"wording": "Votre colis est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Colissimo's transit in France."},
+    {"wording": "Votre Colissimo est en cours de traitement sur le site de tri local.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Colissimo's sort at the local site, before the delivery site."},
+    {"wording": "Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Colissimo's sort into the delivery round, as La Poste reads its code MD1."},
+    {"wording": "Votre colis est livré à votre gardien ou à laccueil.", "language": "fr", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-30", "note": "Colissimo's delivery to the caretaker or the reception desk. The tracker drops the apostrophe of \"l'accueil\"."}
+  ]
+}

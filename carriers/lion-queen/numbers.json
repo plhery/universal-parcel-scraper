@@ -1,0 +1,24 @@
+{
+  "carrier": "lion-queen",
+  "records": [
+    {
+      "number": "6A07057876114",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/lion-queen/",
+        "date": "2026-11-26",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "la-poste",
+        "confidence": "high"
+      },
+      "note": "ParcelPanel's Lion Queen page offered it to try. It is the Colissimo number Lion Queen handed the parcel to; Lion Queen's tracker answers it with its own flight from China between Colissimo's rows, to delivery in France."
+    }
+  ]
+}

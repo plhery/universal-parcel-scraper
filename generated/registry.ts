@@ -832,6 +832,7 @@ import { adapter as lingdong } from '../carriers/lingdong/adapter.js';
 import { adapter as lingxunLogistics } from '../carriers/lingxun-logistics/adapter.js';
 import { adapter as linhan } from '../carriers/linhan/adapter.js';
 import { adapter as lionParcel } from '../carriers/lion-parcel/adapter.js';
+import { adapter as lionQueen } from '../carriers/lion-queen/adapter.js';
 import { adapter as liuchen } from '../carriers/liuchen/adapter.js';
 import { adapter as ljs } from '../carriers/ljs/adapter.js';
 import { adapter as lmParcel } from '../carriers/lm-parcel/adapter.js';
@@ -2376,6 +2377,7 @@ export const REGISTRY: RegistryDefinition = {
     "lingxun-logistics": lingxunLogistics,
     "linhan": linhan,
     "lion-parcel": lionParcel,
+    "lion-queen": lionQueen,
     "liuchen": liuchen,
     "ljs": ljs,
     "lm-parcel": lmParcel,
@@ -4387,6 +4389,7 @@ export const REGISTRY: RegistryDefinition = {
     "lingxun-logistics": "lingxun-logistics",
     "linhan": "linhan",
     "lion-parcel": "lion-parcel",
+    "lion-queen": "lion-queen",
     "lionwheel": "universal",
     "litexpress": "universal",
     "liuchen": "liuchen",

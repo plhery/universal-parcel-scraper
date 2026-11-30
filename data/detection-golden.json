@@ -67540,6 +67540,14 @@
     ]
   },
   {
+    "input": "6A07057876114",
+    "carrier": "la-poste",
+    "confidence": "high",
+    "candidates": [
+      "la-poste"
+    ]
+  },
+  {
     "input": "6A61031888418",
     "carrier": "la-poste",
     "confidence": "high",

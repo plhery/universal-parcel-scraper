@@ -47943,6 +47943,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "lion-queen": {
+    "displayName": "Lion Queen",
+    "color": "#8143be",
+    "aliases": [
+      "LIONQUEEN",
+      "威狮国际",
+      "威狮国际供应链",
+      "威狮国际跨境物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lion-queen",
+      "localClocks": true
+    },
+    "canaryUrl": "https://t.17track.net/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "lionwheel": {
     "displayName": "LionWheel",
     "color": "#6640ff",
@@ -85984,6 +86007,7 @@ export const CARRIER_IDS = [
   "lingxun-logistics",
   "linhan",
   "lion-parcel",
+  "lion-queen",
   "lionwheel",
   "litexpress",
   "liuchen",
@@ -88443,6 +88467,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lingxun-logistics": ["lingxun-logistics-1"],
   "linhan": ["linhan-1"],
   "lion-parcel": ["lion-parcel-1"],
+  "lion-queen": [],
   "lionwheel": [],
   "litexpress": [],
   "liuchen": ["liuchen-1"],
