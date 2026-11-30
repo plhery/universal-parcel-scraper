@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Universal Parcel Scraper",
-    "version": "0.1501.0"
+    "version": "0.1502.0"
   },
   "paths": {
     "/health": {
