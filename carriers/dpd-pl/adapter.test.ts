@@ -192,6 +192,16 @@ describe('DPD Poland direct tracking', () => {
     }
   });
 
+  it('reads the moves after a return started as the way back, and a parcel sent abroad coming back as the return', () => {
+    const result = parseDpdPl(history(['2026-07-06', '10:00:00', 'Parcel delivered', 'ZZ1'],
+      ['2026-07-05', '10:00:00', 'Return of an export shipment', ''], ['2026-07-04', '10:00:00', 'Redirection to other depot', 'ZZ1'],
+      ['2026-07-04', '09:59:00', 'Return to the sender', 'ZZ1'], ['2026-07-03', '10:00:00', 'Sent outside Poland', 'ZZ1'],
+      ['2026-07-02', '10:00:00', 'Parcel collected by courier', ''], ['2026-07-01', '10:00:00', 'Registered parcel data, parcel not dispatched yet', '']), NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Parcel delivered' });
+    expect(result.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'in_transit', 'accepted', 'registered']);
+    expect(statusMapAnswer({ carrier: 'dpd-pl', providerCode: null, description: 'Return of an export shipment' })).toEqual({ kind: 'mapped', stage: 'exception' });
+  });
+
   it('keeps new wording unstaged and never derives an older delivery or a foreign clock', () => {
     const unknown = parseDpdPl(history(['2026-07-03', '09:00:00', 'Parcel teleported<br>Recipient: PRIVATE_SYNTHETIC_NAME', 'ZZZ'],
       ['2026-07-03', '08:00:00', 'Recipient: PRIVATE_SYNTHETIC_NAME', 'ZZZ'], ['2026-07-02', '09:00:00', 'Parcel delivered', 'ZZZ']), NUMBER);

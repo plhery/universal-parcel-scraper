@@ -6,7 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { dpdPlScanStage, isDpdPlCollection, isDpdPlNotice } from './status.js';
+import { dpdPlScanStage, isDpdPlCollection, isDpdPlNotice, isDpdPlReturnStart } from './status.js';
 
 export const PROVIDER = 'DPD Poland';
 
@@ -52,6 +52,9 @@ function wordingOf(html: string): string {
   const first = html.split(/<br\b[^>]*>/i, 1)[0]!;
   return text(load(first, null, false).root().text()).replace(/\s*:.*$/, '');
 }
+
+/** The stages a scan after the return started shows as the return under way. */
+const RETURN_LEG_STAGES = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery']);
 
 /**
  * The page's parcel reply: the requested package's scans, newest first. A
@@ -125,14 +128,20 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
   }
   // Oldest first: a collection accepts the parcel unless an earlier scan
   // already moved it, and a notice keeps the stage of the scan before it.
+  // Once the return starts, a move or a round is the return under way and a
+  // delivery is the parcel back with its sender.
   let previous: Stage | undefined;
   let moved = false;
+  let returning = false;
   for (const { wording, event } of [...scans].reverse()) {
     if (isDpdPlNotice(wording)) {
       Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
       continue;
     }
-    const stage: Stage | undefined = isDpdPlCollection(wording) ? (moved ? 'in_transit' : 'accepted') : dpdPlScanStage(wording);
+    let stage: Stage | undefined = isDpdPlCollection(wording) ? (moved ? 'in_transit' : 'accepted') : dpdPlScanStage(wording);
+    if (returning && stage === 'delivered') stage = 'returned';
+    else if (returning && RETURN_LEG_STAGES.has(stage ?? '')) stage = 'exception';
+    returning ||= isDpdPlReturnStart(wording);
     if (!stage) continue;
     Object.assign(event, { stage, stage_source: 'carrier_map' });
     previous = stage;

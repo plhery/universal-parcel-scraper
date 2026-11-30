@@ -40,6 +40,8 @@ export const DPD_PL_SCANS: Readonly<Record<string, Stage>> = {
   // original parcel's history ends here.
   // The return starting: on its way back, not yet with the sender.
   'Return to the sender': 'exception',
+  // A parcel sent abroad coming back towards its sender.
+  'Return of an export shipment': 'exception',
   'Parcel return': 'returned',
   'Parcel delivered': 'delivered',
 };
@@ -103,6 +105,13 @@ export function dpdPlScanStage(wording: string): Stage | undefined {
 /** A courier's collection, whose stage depends on the scans before it. */
 export function isDpdPlCollection(wording: string): boolean {
   return COLLECTION_KEYS.has(english(wording));
+}
+
+const RETURN_STARTS = new Set(['Return to the sender', 'Return of an export shipment'].map(normalizeStatusWording));
+
+/** A scan that starts the parcel's way back to its sender, after which its moves are the return. */
+export function isDpdPlReturnStart(wording: string): boolean {
+  return RETURN_STARTS.has(english(wording));
 }
 
 export function isDpdPlNotice(wording: string): boolean {
