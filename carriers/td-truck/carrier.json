@@ -1,0 +1,42 @@
+{
+  "id": "td-truck",
+  "displayName": "TD Truck",
+  "aliases": [
+    "TDT Freight",
+    "TD Truck NZ"
+  ],
+  "region": {
+    "countries": [
+      "NZ"
+    ]
+  },
+  "brand": {
+    "color": "#1f2a44"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Auckland",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://help.tdtruck.co.nz/track/{trackingNumber}",
+    "searchUrl": "https://help.tdtruck.co.nz/",
+    "canaryUrl": "https://help.tdtruck.co.nz/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "help.tdtruck.co.nz"
+      ],
+      "path": "^/track/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

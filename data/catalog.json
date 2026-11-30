@@ -31104,6 +31104,29 @@
     ],
     "detectionRules": []
   },
+  "fits-cargo": {
+    "displayName": "Fits Cargo",
+    "color": "#032a5e",
+    "aliases": [
+      "EightD",
+      "Fits Air Cargo",
+      "FitsAir Cargo",
+      "Fits Air"
+    ],
+    "countries": [
+      "LK"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Colombo",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://eightd.net/track-shipments",
+    "trackingSearchUrl": "https://eightd.net/track-shipments",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "flash-courier": {
     "displayName": "Flash Courier",
     "color": "#1b2470",
@@ -67764,6 +67787,35 @@
     ],
     "detectionRules": []
   },
+  "solitair": {
+    "displayName": "SolitAir",
+    "color": "#0131ff",
+    "aliases": [
+      "SolitAir Express Air Cargo",
+      "SolitAir Express"
+    ],
+    "countries": [
+      "AE"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Dubai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://flighttracker.solitairholding.com/",
+    "trackingUrlTemplate": "https://flighttracker.solitairholding.com/v2/{trackingNumber}",
+    "trackingSearchUrl": "https://flighttracker.solitairholding.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "flighttracker.solitairholding.com"
+        ],
+        "path": "^/v2/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "sorthub": {
     "displayName": "SortHub",
     "color": "#2ca3dc",
@@ -71354,6 +71406,35 @@
     },
     "canaryUrl": "https://www.kuaidi100.com/all/tcxfx.shtml",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "td-truck": {
+    "displayName": "TD Truck",
+    "color": "#1f2a44",
+    "aliases": [
+      "TDT Freight",
+      "TD Truck NZ"
+    ],
+    "countries": [
+      "NZ"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Auckland",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://help.tdtruck.co.nz/",
+    "trackingUrlTemplate": "https://help.tdtruck.co.nz/track/{trackingNumber}",
+    "trackingSearchUrl": "https://help.tdtruck.co.nz/",
+    "linkRules": [
+      {
+        "domains": [
+          "help.tdtruck.co.nz"
+        ],
+        "path": "^/track/([^/?#]+)/?$"
+      }
+    ],
     "detectionRules": []
   },
   "tdn": {

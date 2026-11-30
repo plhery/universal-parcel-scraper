@@ -1,0 +1,42 @@
+{
+  "id": "solitair",
+  "displayName": "SolitAir",
+  "aliases": [
+    "SolitAir Express Air Cargo",
+    "SolitAir Express"
+  ],
+  "region": {
+    "countries": [
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#0131ff"
+  },
+  "selectable": true,
+  "timezone": "Asia/Dubai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://flighttracker.solitairholding.com/v2/{trackingNumber}",
+    "searchUrl": "https://flighttracker.solitairholding.com/",
+    "canaryUrl": "https://flighttracker.solitairholding.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "flighttracker.solitairholding.com"
+      ],
+      "path": "^/v2/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

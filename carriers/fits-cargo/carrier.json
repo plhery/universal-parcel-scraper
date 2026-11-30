@@ -1,0 +1,36 @@
+{
+  "id": "fits-cargo",
+  "displayName": "Fits Cargo",
+  "aliases": [
+    "EightD",
+    "Fits Air Cargo",
+    "FitsAir Cargo",
+    "Fits Air"
+  ],
+  "region": {
+    "countries": [
+      "LK"
+    ]
+  },
+  "brand": {
+    "color": "#032a5e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Colombo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://eightd.net/track-shipments",
+    "canaryUrl": "https://eightd.net/track-shipments",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -31109,6 +31109,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "fits-cargo": {
+    "displayName": "Fits Cargo",
+    "color": "#032a5e",
+    "aliases": [
+      "EightD",
+      "Fits Air Cargo",
+      "FitsAir Cargo",
+      "Fits Air"
+    ],
+    "countries": [
+      "LK"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Colombo",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://eightd.net/track-shipments",
+    "trackingSearchUrl": "https://eightd.net/track-shipments",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "flash-courier": {
     "displayName": "Flash Courier",
     "color": "#1b2470",
@@ -67769,6 +67792,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "solitair": {
+    "displayName": "SolitAir",
+    "color": "#0131ff",
+    "aliases": [
+      "SolitAir Express Air Cargo",
+      "SolitAir Express"
+    ],
+    "countries": [
+      "AE"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Dubai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://flighttracker.solitairholding.com/",
+    "trackingUrlTemplate": "https://flighttracker.solitairholding.com/v2/{trackingNumber}",
+    "trackingSearchUrl": "https://flighttracker.solitairholding.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "flighttracker.solitairholding.com"
+        ],
+        "path": "^/v2/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "sorthub": {
     "displayName": "SortHub",
     "color": "#2ca3dc",
@@ -71359,6 +71411,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://www.kuaidi100.com/all/tcxfx.shtml",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "td-truck": {
+    "displayName": "TD Truck",
+    "color": "#1f2a44",
+    "aliases": [
+      "TDT Freight",
+      "TD Truck NZ"
+    ],
+    "countries": [
+      "NZ"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Auckland",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://help.tdtruck.co.nz/",
+    "trackingUrlTemplate": "https://help.tdtruck.co.nz/track/{trackingNumber}",
+    "trackingSearchUrl": "https://help.tdtruck.co.nz/",
+    "linkRules": [
+      {
+        "domains": [
+          "help.tdtruck.co.nz"
+        ],
+        "path": "^/track/([^/?#]+)/?$"
+      }
+    ],
     "detectionRules": []
   },
   "tdn": {
@@ -84147,6 +84228,7 @@ export const CARRIER_IDS = [
   "first-line",
   "first-logistics",
   "fiscourier",
+  "fits-cargo",
   "flash-courier",
   "flash-express",
   "flash-express-la",
@@ -85246,6 +85328,7 @@ export const CARRIER_IDS = [
   "smurfs-express",
   "sofex-post",
   "sol-express",
+  "solitair",
   "sorthub",
   "south-african-post-office",
   "south-post",
@@ -85351,6 +85434,7 @@ export const CARRIER_IDS = [
   "tci-freight",
   "tcs-pakistan",
   "tcxfx",
+  "td-truck",
   "tdn",
   "tdv-group",
   "tealca",
@@ -86567,6 +86651,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "first-line": ["first-line-1"],
   "first-logistics": [],
   "fiscourier": [],
+  "fits-cargo": [],
   "flash-courier": [],
   "flash-express": ["flash-express-1"],
   "flash-express-la": [],
@@ -87666,6 +87751,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "smurfs-express": ["smurfs-express-1"],
   "sofex-post": [],
   "sol-express": [],
+  "solitair": [],
   "sorthub": [],
   "south-african-post-office": ["south-african-post-office-s10"],
   "south-post": [],
@@ -87771,6 +87857,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tci-freight": [],
   "tcs-pakistan": [],
   "tcxfx": [],
+  "td-truck": [],
   "tdn": [],
   "tdv-group": [],
   "tealca": [],
