@@ -65820,6 +65820,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "shennuo": {
+    "displayName": "Shennuo International",
+    "color": "#609ee9",
+    "aliases": [
+      "NUO",
+      "沈诺国际",
+      "广州沈诺国际货运代理有限公司",
+      "Guangzhou Shennuo International Freight Forwarding"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://nuo.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://nuo.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://nuo.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "nuo.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "shilianxin": {
     "displayName": "Shilianxin",
     "color": "#014e91",
@@ -85409,6 +85443,7 @@ export const CARRIER_IDS = [
   "shenghang",
   "shengtongscm",
   "shengyu",
+  "shennuo",
   "shilianxin",
   "shipa",
   "shipagent-in",
@@ -87837,6 +87872,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shenghang": [],
   "shengtongscm": [],
   "shengyu": [],
+  "shennuo": [],
   "shilianxin": [],
   "shipa": ["shipa-1"],
   "shipagent-in": [],

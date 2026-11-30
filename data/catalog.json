@@ -65815,6 +65815,40 @@
     ],
     "detectionRules": []
   },
+  "shennuo": {
+    "displayName": "Shennuo International",
+    "color": "#609ee9",
+    "aliases": [
+      "NUO",
+      "沈诺国际",
+      "广州沈诺国际货运代理有限公司",
+      "Guangzhou Shennuo International Freight Forwarding"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://nuo.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://nuo.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://nuo.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "nuo.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "shilianxin": {
     "displayName": "Shilianxin",
     "color": "#014e91",

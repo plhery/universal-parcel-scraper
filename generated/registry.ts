@@ -4813,6 +4813,7 @@ export const REGISTRY: RegistryDefinition = {
     "shenghang": "universal",
     "shengtongscm": "shengtongscm",
     "shengyu": "universal",
+    "shennuo": "universal",
     "shilianxin": "shilianxin",
     "shipa": "shipa",
     "shipagent-in": "shipagent-in",
