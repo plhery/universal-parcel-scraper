@@ -10155,6 +10155,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^AJ\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{9}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^KW\\d{13}BR$",
+        "confidence": "low"
       }
     ]
   },
@@ -87988,7 +87992,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ane-logistics": [],
   "anhua-international": [],
   "anjiexin56": [],
-  "anjun": ["anjun-aj"],
+  "anjun": ["anjun-aj","anjun-kw"],
   "annengyuntong": ["annengyuntong-anyt"],
   "annto": [],
   "anousith": [],

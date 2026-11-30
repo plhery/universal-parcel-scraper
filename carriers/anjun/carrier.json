@@ -111,6 +111,11 @@
       "id": "anjun-aj",
       "pattern": "^AJ\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{9}$",
       "confidence": "high"
+    },
+    {
+      "id": "anjun-kw",
+      "pattern": "^KW\\d{13}BR$",
+      "confidence": "low"
     }
   ]
 }

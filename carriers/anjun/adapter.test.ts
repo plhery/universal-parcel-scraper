@@ -258,13 +258,14 @@ describe('Anjun HTTP adapter', () => {
 
   it('rejects numbers Anjun does not issue and pre-aborted lookups without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of [CORREIOS, 'AJ26030100000010', 'AJ2603010000001010', 'AB260301000000101', `AJ${'0'.repeat(70)}`]) {
+    for (const number of [CORREIOS, 'AJ26030100000010', 'AJ2603010000001010', 'AB260301000000101', 'KW999999999990BR', 'KW99999999999901', `AJ${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     await expect(carrier(fetcher).track({ number: IN_TRANSIT }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
     await expect(carrier(fetcher).track({ number: IN_TRANSIT }, { budgetMs: 0 })).rejects.toMatchObject({ kind: 'budget' });
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeAnjunNumber('aj 2603-0100-0000-101')).toBe(DELIVERED);
+    expect(normalizeAnjunNumber('kw 9999999999901 br')).toBe('KW9999999999901BR');
   });
 
   it('tries once more after a failed connection, and ends a hanging read inside the budget', async () => {
@@ -397,6 +398,14 @@ describe('Anjun numbers', () => {
     }
     for (const number of ['AJ261301000000101', 'AJ260132000000101', 'AJ260300000000101', 'AJ2603010000001', 'AK260301000000101']) {
       expect(detectCarrierMatch(number).carrier, number).not.toBe('anjun');
+    }
+  });
+
+  it('suggests Anjun for KW, thirteen digits and BR, which its tracker answers', () => {
+    expect(detectCarrierMatch('KW9999999999901BR')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['anjun'] });
+    expect(recognitionAskedCarriers('KW9999999999901BR')[0]).toBe('anjun');
+    for (const number of ['KW999999999990BR', 'KW99999999999901BRA', 'KW9999999999901US']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('anjun');
     }
   });
 

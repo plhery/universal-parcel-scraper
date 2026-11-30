@@ -14,7 +14,7 @@ export const PROVIDER = 'Anjun';
 // A long history is under thirty kilobytes.
 export const ANJUN_MAX_BYTES = 512 * 1024;
 // Anjun's own numbers: AJ and fifteen digits.
-const NUMBER = /^AJ\d{15}$/;
+const NUMBER = /^(?:AJ\d{15}|KW\d{13}BR)$/;
 const WALL_CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 // Anjun Express's lookup in Brazil writes the day first: `dd-MM-yyyy HH:mm:ss`.
 const DAY_FIRST = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}:\d{2}:\d{2})$/;
@@ -36,7 +36,7 @@ const MAX_EVENTS = 100;
 /** An Anjun number, in capitals as the tracker echoes it; anything else is not one Anjun issues. */
 export function normalizeAnjunNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Anjun numbers are AJ and fifteen digits');
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Anjun numbers are AJ and fifteen digits, or KW, thirteen digits and BR');
   return number;
 }
 
