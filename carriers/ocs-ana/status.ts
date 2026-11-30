@@ -38,6 +38,43 @@ const PARTNER_STATUSES: ReadonlyMap<string, Stage> = new Map([
   ['delivered', 'delivered'],
 ]);
 
+/**
+ * OCS China's checkpoint codes, which stage its scans. Its wording is Chinese,
+ * and one wording can stand for several codes, as "货物已进入下一站转运中" for a
+ * departure (DEP) and for the hand-over in Japan (FTP). Only codes seen in
+ * replies are mapped; another falls to the shared wording rules.
+ */
+const CHECKPOINTS: ReadonlyMap<string, Stage> = new Map([
+  // The shipper's data, entered before OCS has the shipment.
+  ['EBC', 'registered'],
+  ['PKP', 'accepted'],
+  // At an OCS station, processed there, on to the next and arrived at it.
+  ['CKI', 'in_transit'],
+  ['AWB', 'in_transit'],
+  ['DEP', 'in_transit'],
+  ['ARV', 'in_transit'],
+  // The declaration to customs at destination, and customs' release, which Japan's page reads as in transit.
+  ['ICI', 'customs'],
+  ['CTR', 'in_transit'],
+  // In Japan, the shipment passes to the contracted delivery company.
+  ['FTP', 'in_transit'],
+  ['DRV', 'out_for_delivery'],
+  ['POD', 'delivered'],
+]);
+
+/** The stage OCS China's checkpoint code gives a scan, or undefined for a code not seen. */
+export function ocsChinaMappedStage(code: string): Stage | undefined {
+  return CHECKPOINTS.get(code.trim().toUpperCase());
+}
+
+/** An OCS China scan's stage: its checkpoint code, else the shared wording rules, else nothing. */
+export function ocsChinaStage(code: string, wording: string): ClassifiedWording | null {
+  const mapped = code ? ocsChinaMappedStage(code) : undefined;
+  if (mapped) return { stage: mapped, source: 'carrier_map' };
+  const worded = classifyWording(wording, 'in_transit');
+  return worded.source === 'none' ? null : worded;
+}
+
 /** A scan's wording split into its activity and its memo, in `normalizeStatusWording` form. */
 function parts(wording: string): { activity: string; memo: string } {
   const normalized = normalizeStatusWording(wording);
@@ -65,7 +102,8 @@ export function ocsStage(wording: string): ClassifiedWording | null {
   return worded.source === 'none' ? null : worded;
 }
 
+/** OCS Japan's scans carry no code and are staged by their wording; OCS China's by their checkpoint code. */
 export const statusMap: CarrierStatusMap = {
-  stage: (_code, wording) => ocsMappedStage(wording),
+  stage: (code, wording) => (code === null ? ocsMappedStage(wording) : ocsChinaMappedStage(code)),
   gaps: [],
 };

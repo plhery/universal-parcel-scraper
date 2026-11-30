@@ -21,7 +21,7 @@ export const OCS_MAX_BYTES = 1024 * 1024;
 // The history page's own check: eleven or twelve half-width digits.
 const NUMBER = /^\d{11,12}$/;
 // Bot checks a CDN or firewall could put in place of the page.
-const CHALLENGE = /_cf_chl_opt|cf-turnstile|challenge-platform|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected|403 Forbidden)|requested URL was rejected|g-recaptcha|h-captcha|AwsWafIntegration|awswaf\.com|_Incapsula_Resource/i;
+export const CHALLENGE = /_cf_chl_opt|cf-turnstile|challenge-platform|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected|403 Forbidden)|requested URL was rejected|g-recaptcha|h-captcha|AwsWafIntegration|awswaf\.com|_Incapsula_Resource/i;
 const REFRESH = /<meta\s+http-equiv\s*=\s*["']?refresh["']?\s+content\s*=\s*["']\s*\d+\s*;\s*url\s*=\s*([^"']*)["']/i;
 // The page the lookup once put between a waybill and Yamato's tracker, with the
 // partner's tracker in `COUrl` and its number in `VNo`.

@@ -26,6 +26,17 @@
     {"wording": "Status Updated by Delivery Contracted Company: In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Status Updated by Delivery Contracted Company: Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"},
-    {"wording": "Delivered: Delivery Completed, Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The memo runs the delivery company's slip number into its wording; the adapter drops the number."}
+    {"wording": "Delivered: Delivery Completed, Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The memo runs the delivery company's slip number into its wording; the adapter drops the number."},
+    {"code": "EBC", "wording": "客户端电子信息已录入", "english": "The shipper's electronic data entered", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "OCS China's lookup: its scans carry a checkpoint code, which stages them. The shipper's data, entered before the pickup; Japan's page starts at the pickup."},
+    {"code": "PKP", "wording": "货物已从发件人处收取", "english": "Collected from the shipper", "stage": "accepted", "language": "zh", "confirmedBy": "live"},
+    {"code": "CKI", "wording": "快件已进入OCS站点", "english": "Arrived at an OCS station", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The station in China after the pickup, where Japan's page has Arrived at Facility."},
+    {"code": "AWB", "wording": "货物已操作完毕，准备进入下一站转运中", "english": "Processed, ready for the next station", "stage": "in_transit", "language": "zh", "confirmedBy": "live"},
+    {"code": "DEP", "wording": "货物已进入下一站转运中", "english": "On its way to the next station", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "In Japan, when the contracted delivery company has the shipment."},
+    {"code": "ARV", "wording": "转运到达站点", "english": "Arrived at a transit station", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "OCS's warehouse and service center in Japan, and the contracted delivery company's pickup."},
+    {"code": "ICI", "wording": "快件信息已在目的地预申报", "english": "Declared to customs at destination", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "Japan's page has Importation Entry at the same clock."},
+    {"code": "CTR", "wording": "货物已获得通关许可并放行", "english": "Cleared and released by customs", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Read as Japan's Released from Customs."},
+    {"code": "FTP", "wording": "货物已进入下一站转运中", "english": "On its way to the next station", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "In Japan, when Japan's page readies the shipment for the contracted delivery company."},
+    {"code": "DRV", "wording": "货物正在派送中", "english": "Out for delivery", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live"},
+    {"code": "POD", "wording": "货物已完成派送并签收", "english": "Delivered and signed for", "stage": "delivered", "language": "zh", "confirmedBy": "live"}
   ]
 }

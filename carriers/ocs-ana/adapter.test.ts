@@ -5,25 +5,43 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { adapter, ocsHistoryUrl, ocsLookupUrl, OcsTracker } from './adapter.js';
+import { OCS_CHINA_LOOKUP, parseOcsChina } from './china.js';
 import { normalizeOcsNumber, OCS_LOOKUP, ocsRoute, ocsWording, parseOcs } from './parser.js';
-import { ocsStage, statusMap } from './status.js';
+import { ocsChinaStage, ocsStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const DELIVERED = '100000000004';
 const EXPORT = '20000000005';
 const UNKNOWN = '100000000015';
+// The public sample OCS China's reply in the fixtures is about; it is in numbers.json.
+const CHINA = '366256104712';
+// The public sample OCS China's not-found reply in the fixtures is about.
+const CHINA_MISSING = '19302862854';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const changed = (name: string, change: (html: string) => string) => change(fixture(name));
+const reply = (name: string) => readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8');
+// OCS China's answer for a waybill it does not hold, about the waybill asked.
+const chinaMissing = (number: string) => reply('china-not-found').replaceAll(CHINA_MISSING, number);
 // What the lookup answers: a refresh to OCS's history page, or to a delivery company's tracker.
 const toHistory = (number: string) => `<HEAD><META HTTP-EQUIV=refresh CONTENT="0;URL=https://webcsw.ocs.co.jp/csw/ECSWG0201R00003P.do?cwbno=${number}"></HEAD>`;
 const toSagawa = (number: string) => `<HEAD><META HTTP-EQUIV=refresh CONTENT="0;URL=\thttps://k2k.sagawa-exp.co.jp/cgi-bin/mall.mmcgi?oku01=${number}"></HEAD>`;
 const toYamatoIntro = (number: string, partner = number) => '<HEAD><META HTTP-EQUIV=refresh CONTENT="0;URL=intro20171204.php?'
   + `Cwbno=${number}&DCode=127&DName=%83%84%83%7D%83g&VNo=${partner}&Rdo1=ON&COUrl=http%3A%2F%2Ftoi.kuronekoyamato.co.jp%2Fcgi-bin%2Ftneko&LiPTN="></HEAD>`;
 const html = (body: string, init: ResponseInit = {}) => new Response(body, { ...init, headers: { 'Content-Type': 'text/html; charset=UTF-8', ...init.headers } });
-/** A site whose lookup and history page answer with these, anew for each request. */
-const site = (lookup: () => Response, history: () => Response) => vi.fn<typeof fetch>()
-  .mockImplementation(async (url) => (String(url).startsWith(OCS_LOOKUP) ? lookup() : history()));
+const json = (body: string, init: ResponseInit = {}) => new Response(body, { ...init, headers: { 'Content-Type': 'application/json; charset=utf-8', ...init.headers } });
+/** The waybill a request to OCS China asks for. */
+const askedOf = (init?: RequestInit) => new URLSearchParams(String(init?.body ?? '')).get('numbers[]') ?? '';
+/**
+ * A site whose lookup, history page and OCS China answer with these, anew for each request. OCS China holds no
+ * waybill unless told otherwise.
+ */
+const site = (lookup: () => Response, history: () => Response, china: (number: string) => Response = (number) => json(chinaMissing(number))) =>
+  vi.fn<typeof fetch>().mockImplementation(async (url, init) => {
+    if (String(url).startsWith(OCS_CHINA_LOOKUP)) return china(askedOf(init));
+    return String(url).startsWith(OCS_LOOKUP) ? lookup() : history();
+  });
+const asked = (fetcher: ReturnType<typeof site>) => fetcher.mock.calls.map(([url]) => String(url));
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const rows = (result: ReturnType<typeof parseOcs>) => result.events!.map((event) => [event.local_time, event.stage, event.location, event.description]);
 
@@ -243,7 +261,7 @@ describe('OCS HTTP adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(4);
     const answered = site(() => html(toHistory(UNKNOWN)), () => html(fixture('not-found')));
     await expect(carrier(answered).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
-    expect(answered).toHaveBeenCalledTimes(2);
+    expect(asked(answered).sort()).toEqual([OCS_CHINA_LOOKUP, ocsHistoryUrl(UNKNOWN), ocsLookupUrl(UNKNOWN)].sort());
   });
 
   it('recognizes a known waybill, and asks nothing for a number OCS does not issue', async () => {
@@ -253,7 +271,10 @@ describe('OCS HTTP adapter', () => {
     await expect(carrier(missing).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     await expect(carrier(missing).recognize!('1000000000')).resolves.toEqual({ known: false });
     expect(known).toHaveBeenCalledTimes(2);
-    expect(missing).toHaveBeenCalledTimes(2);
+    // A waybill neither Japan's page nor OCS China holds.
+    expect(missing).toHaveBeenCalledTimes(3);
+    const china = site(() => html(toHistory(CHINA)), () => html(fixture('not-found')), () => json(reply('china')));
+    await expect(carrier(china).recognize!(CHINA)).resolves.toMatchObject({ known: true });
   });
 
   it('rejects numbers OCS does not issue, several waybills at once and pre-aborted lookups without a request', async () => {
@@ -267,12 +288,198 @@ describe('OCS HTTP adapter', () => {
   });
 });
 
-describe('OCS status vocabulary', () => {
-  it('records every wording seen with the stage it gives', () => {
-    for (const entry of statuses.entries as { wording: string; stage?: string }[]) {
-      expect(ocsStage(entry.wording)?.stage, entry.wording).toBe(entry.stage);
-      expect(statusMap.stage(null, entry.wording.toLowerCase()), entry.wording).toBe(entry.stage);
+describe('OCS China', () => {
+  const chinaRows = (result: ReturnType<typeof parseOcsChina>) => result.events!.map((event) =>
+    [event.local_time, event.provider_code, event.stage, event.location, event.description]);
+  const check = '<html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>';
+
+  it('reads its scans by their checkpoint codes, with their Chinese wording, wall clocks and stations', () => {
+    const result = parseOcsChina(reply('china'), CHINA);
+    expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      last_status_text: '货物已完成派送并签收', last_update: null, last_update_local: '2026-04-15T11:43:00', expected_delivery: null,
+      destination_country: 'JP', events: expect.any(Array) });
+    expect(chinaRows(result)).toEqual([
+      ['2026-04-15T11:43:00', 'POD', 'delivered', undefined, '货物已完成派送并签收'],
+      ['2026-04-15T07:52:00', 'DRV', 'out_for_delivery', undefined, '货物正在派送中'],
+      ['2026-04-14T18:34:00', 'ARV', 'in_transit', undefined, '转运到达站点'],
+      ['2026-04-14T17:02:00', 'DEP', 'in_transit', undefined, '货物已进入下一站转运中'],
+      ['2026-04-14T11:26:00', 'FTP', 'in_transit', '东京, 日本', '货物已进入下一站转运中'],
+      ['2026-04-14T11:25:00', 'ARV', 'in_transit', '东京, 日本', '转运到达站点'],
+      ['2026-04-14T11:10:00', 'CTR', 'in_transit', '日本', '货物已获得通关许可并放行'],
+      ['2026-04-14T11:10:00', 'ICI', 'customs', '日本', '快件信息已在目的地预申报'],
+      ['2026-04-14T11:10:00', 'ARV', 'in_transit', '东京, 日本', '转运到达站点'],
+      ['2026-04-13T22:44:00', 'AWB', 'in_transit', '深圳, 中国', '货物已操作完毕，准备进入下一站转运中'],
+      ['2026-04-13T19:11:00', 'CKI', 'in_transit', '深圳, 中国', '快件已进入OCS站点'],
+      ['2026-04-13T15:44:00', 'PKP', 'accepted', '深圳, 中国', '货物已从发件人处收取'],
+      ['2026-04-07T18:56:00', 'EBC', 'registered', '深圳, 中国', '客户端电子信息已录入'],
+    ]);
+    expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
+    // Oldest first, the reply reads the same.
+    const payload = JSON.parse(reply('china')) as { data: { totalList: string }[] };
+    payload.data[0]!.totalList = JSON.stringify((JSON.parse(payload.data[0]!.totalList) as unknown[]).reverse());
+    expect(chinaRows(parseOcsChina(JSON.stringify(payload), CHINA))).toEqual(chinaRows(result));
+  });
+
+  it('reads the row it gives a waybill it does not hold as not found, only for the waybill asked', () => {
+    expect(() => parseOcsChina(reply('china-not-found'), CHINA_MISSING)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    expect(() => parseOcsChina(reply('china-not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    // Another message without a scan, or beside the scans, is no answer.
+    expect(() => parseOcsChina(reply('china-not-found').replace('未查询到检查点', '系统繁忙'), CHINA_MISSING))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    const beside = JSON.parse(reply('china')) as { data: { totalList: string }[] };
+    beside.data[0]!.totalList = JSON.stringify([...JSON.parse(beside.data[0]!.totalList) as unknown[], { cwbno: CHINA, comments: '未查询到检查点' }]);
+    expect(() => parseOcsChina(JSON.stringify(beside), CHINA)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
+  it('counts only rows about the whole waybill asked, and not several shipments under it', () => {
+    expect(() => parseOcsChina(reply('china'), DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'OCS China answered for another waybill' }));
+    expect(() => parseOcsChina(reply('china'), CHINA.slice(1))).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    const payload = JSON.parse(reply('china')) as { status: string; data: Record<string, unknown>[] };
+    // An item that names another waybill, whatever its rows say.
+    expect(() => parseOcsChina(JSON.stringify({ ...payload, data: [{ ...payload.data[0], cwb_no: DELIVERED }] }), CHINA))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    // Rows about another waybill beside the asked one's are left out.
+    const mixed = JSON.parse(payload.data[0]!.totalList as string) as Record<string, unknown>[];
+    const other = { ...payload.data[0], cwb_no: null, totalList: JSON.stringify([...mixed, { ...mixed[0], id: 99, cwbno: DELIVERED, cptime: '2026-04-16 09:00' }]) };
+    expect(parseOcsChina(JSON.stringify({ ...payload, data: [other] }), CHINA).events).toHaveLength(13);
+    expect(() => parseOcsChina(JSON.stringify({ ...payload, data: [payload.data[0], payload.data[0]] }), CHINA))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'OCS China listed several shipments for this waybill' }));
+    expect(() => parseOcsChina(JSON.stringify({ ...payload, data: [] }), CHINA)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
+  it('keeps a browser check, a refusal and a changed reply apart from an unknown waybill', () => {
+    expect(() => parseOcsChina(check, CHINA)).toThrow(expect.objectContaining({ kind: 'challenge' }));
+    const payload = JSON.parse(reply('china')) as { status: string; data: Record<string, unknown>[] };
+    const rows = JSON.parse(payload.data[0]!.totalList as string) as Record<string, unknown>[];
+    const withRow = (row: Record<string, unknown>) => JSON.stringify({ ...payload, data: [{ ...payload.data[0], totalList: JSON.stringify([row, ...rows.slice(1)]) }] });
+    expect(() => parseOcsChina(JSON.stringify({ ...payload, status: 'error', message: 'Busy' }), CHINA))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    for (const body of [
+      '<html><body>OCS</body></html>',
+      '',
+      reply('china').slice(0, 200),
+      JSON.stringify({ status: 'ok', message: '' }),
+      JSON.stringify([]),
+      JSON.stringify({ ...payload, data: [{ ...payload.data[0], totalList: '[{' }] }),
+      JSON.stringify({ ...payload, data: [{ ...payload.data[0], totalList: 42 }] }),
+      withRow({ ...rows[0], cptime: '2026-02-30 11:43' }),
+      withRow({ ...rows[0], cptime: '2026-04-15T11:43:00' }),
+      withRow({ ...rows[0], intro: '' }),
+      withRow({ ...rows[0], intro: 42 }),
+      withRow({ ...rows[0], checkPoint: 'P O D' }),
+    ]) {
+      expect(() => parseOcsChina(body, CHINA), body.slice(0, 120)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
+  });
+
+  it('is never asked for a waybill Japan’s page holds or hands over', async () => {
+    const china = vi.fn(() => json(reply('china')));
+    await expect(carrier(site(() => html(toHistory(DELIVERED)), () => html(fixture('delivered')), china)).track({ number: DELIVERED }))
+      .resolves.toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered: Delivery Completed, Delivered' });
+    await expect(carrier(site(() => html(toSagawa(UNKNOWN)), () => html(fixture('not-found')), china)).track({ number: UNKNOWN }))
+      .resolves.toMatchObject({ delivery_carrier: 'sagawa', summary_only: true });
+    // An inconclusive answer, a rate limit or an outage from Japan's page stands.
+    const busy = changed('not-found', (page) => page.replace('No items were found for the search condition.', 'The system is busy. Please try again later.'));
+    await expect(carrier(site(() => html(toHistory(UNKNOWN)), () => html(busy), china)).track({ number: UNKNOWN }))
+      .rejects.toMatchObject({ kind: 'indeterminate' });
+    for (const [status, kind] of [[429, 'rate_limited'], [500, 'indeterminate'], [503, 'maintenance']] as const) {
+      await expect(carrier(site(() => html(toHistory(CHINA)), () => new Response('', { status }), china)).track({ number: CHINA }))
+        .rejects.toMatchObject({ kind });
+    }
+    expect(china).not.toHaveBeenCalled();
+  });
+
+  it('answers with its history a waybill Japan’s page does not hold, through the supplied transport', async () => {
+    const fetcher = site(() => html(toHistory(CHINA)), () => html(fixture('not-found')), () => json(reply('china')));
+    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
+    await expect(new OcsTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(CHINA))
+      .resolves.toEqual(parseOcsChina(reply('china'), CHINA));
+    const [, init] = fetcher.mock.calls.find(([url]) => String(url) === OCS_CHINA_LOOKUP)!;
+    expect(init).toMatchObject({ method: 'POST', redirect: 'manual', signal: expect.any(AbortSignal), body: 'numbers%5B%5D=366256104712',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest',
+        Referer: 'https://www.ocschina.com/Home/CargoTracking', 'User-Agent': 'SyntheticHost/1.0' } });
+    expect(OCS_CHINA_LOOKUP).toBe('https://www.ocschina.com/Home/QueryCwb');
+    // OCS China's request alone trusts the intermediate its server leaves out, through the host's own fetcher.
+    expect(init).toHaveProperty('dispatcher');
+    expect(fetcher.mock.calls.filter(([url]) => String(url) !== OCS_CHINA_LOOKUP).every(([, other]) => !('dispatcher' in other!))).toBe(true);
+    expect(recorder.step.mock.calls.map(([step]) => [step.step, step.outcome, step.fallbackFrom])).toEqual([
+      ['direct', 'not_found', null], ['china', 'ok', 'direct']]);
+    // The facade's answer is the carrier's.
+    const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: CHINA, carrier: 'ocs-ana' }, { budgetMs: 5000 });
+    expect(answer).toMatchObject({ carrier: 'ocs-ana', source: 'ocs-ana', result: { current_stage: 'delivered', last_status_text: '货物已完成派送并签收' } });
+  });
+
+  it('reads a waybill neither holds as not found', async () => {
+    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
+    const fetcher = site(() => html(toHistory(CHINA_MISSING)), () => html(fixture('not-found')), () => json(reply('china-not-found')));
+    await expect(new OcsTracker({ fetcher, recorder }).fetch(CHINA_MISSING)).rejects.toMatchObject({ kind: 'not_found', provider: 'OCS' });
+    expect(recorder.step.mock.calls.map(([step]) => [step.step, step.outcome])).toEqual([['direct', 'not_found'], ['china', 'not_found']]);
+  });
+
+  it('answers a waybill Japan’s page fails to answer for, and keeps that failure when it does not hold it either', async () => {
+    const failures: [() => Response, string][] = [
+      [() => { throw new TypeError('fetch failed'); }, 'transport'],
+      [() => new Response('', { status: 403 }), 'challenge'],
+      [() => html(check), 'challenge'],
+      [() => new Response('', { status: 404 }), 'transport'],
+    ];
+    for (const [failed, kind] of failures) {
+      const holds = site(() => html(toHistory(CHINA)), failed, () => json(reply('china')));
+      await expect(carrier(holds).track({ number: CHINA }), kind).resolves.toMatchObject({ current_stage: 'delivered', last_status_text: '货物已完成派送并签收' });
+      expect(asked(holds).filter((url) => url === OCS_CHINA_LOOKUP)).toHaveLength(1);
+      await expect(carrier(site(() => html(toHistory(CHINA)), failed)).track({ number: CHINA }), kind).rejects.toMatchObject({ kind, provider: 'OCS' });
+    }
+    // A page that failed to reach OCS twice, then OCS China.
+    const unreachable = site(() => html(toHistory(CHINA)), () => { throw new TypeError('fetch failed'); }, () => json(reply('china')));
+    await carrier(unreachable).track({ number: CHINA });
+    expect(asked(unreachable).filter((url) => url.startsWith('https://webcsw.ocs.co.jp/'))).toHaveLength(2);
+  });
+
+  it('keeps Japan’s not-found when OCS China fails to answer', async () => {
+    for (const failed of [
+      () => new Response('', { status: 403 }),
+      () => html(check),
+      () => html('<html><body>OCS</body></html>'),
+      () => new Response('', { status: 302, headers: { Location: 'https://www.ocschina.com/' } }),
+      () => new Response('', { status: 500 }),
+      () => { throw new TypeError('fetch failed'); },
+    ]) {
+      await expect(carrier(site(() => html(toHistory(CHINA)), () => html(fixture('not-found')), failed)).track({ number: CHINA }))
+        .rejects.toMatchObject({ kind: 'not_found', provider: 'OCS' });
+    }
+  });
+
+  it('leaves OCS China what a page that hangs twice leaves of the budget', async () => {
+    const clock = fakeBudgetClock();
+    const asks: Record<string, number[]> = {};
+    const fetcher = vi.fn<typeof fetch>().mockImplementation((url, init) => {
+      const page = String(url).startsWith(OCS_CHINA_LOOKUP) ? 'china' : String(url).startsWith(OCS_LOOKUP) ? 'lookup' : 'history';
+      (asks[page] ??= []).push(performance.now());
+      if (page === 'china') return Promise.resolve(json(reply('china')));
+      return new Promise<Response>((_, reject) => {
+        init!.signal!.addEventListener('abort', () => { reject(init!.signal!.reason as Error); }, { once: true });
+      });
+    });
+    const started = performance.now();
+    await expect(clock.settle(carrier(fetcher).track({ number: CHINA }, { budgetMs: 20_000 }))).resolves.toMatchObject({ current_stage: 'delivered' });
+    // Half of the budget, then half of the rest, and OCS China gets the last quarter.
+    expect(asks.history!.map((at) => at - started)).toEqual([0, 10_000]);
+    expect(asks.china!.map((at) => at - started)).toEqual([15_000]);
+  });
+});
+
+describe('OCS status vocabulary', () => {
+  it('records every wording seen with the stage it gives, and OCS China’s by its checkpoint code', () => {
+    for (const entry of statuses.entries as { code?: string; wording: string; stage?: string }[]) {
+      const staged = entry.code ? ocsChinaStage(entry.code, entry.wording) : ocsStage(entry.wording);
+      expect(staged?.stage, `${entry.code ?? ''} ${entry.wording}`).toBe(entry.stage);
+      expect(statusMap.stage(entry.code ?? null, entry.wording.toLowerCase()), `${entry.code ?? ''} ${entry.wording}`).toBe(entry.stage);
+    }
+    expect(statusMapAnswer({ carrier: 'ocs-ana', providerCode: 'POD', description: '货物已完成派送并签收' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    // A checkpoint code not seen is left to the shared rules, and the map does not read its wording as Japan's.
+    expect(statusMapAnswer({ carrier: 'ocs-ana', providerCode: 'ZZZ', description: 'Delivered' })).toEqual({ kind: 'unknown' });
+    expect(ocsChinaStage('ZZZ', 'Synthetic note')).toBeNull();
+    expect(ocsChinaStage('', 'Synthetic note')).toBeNull();
     expect(statusMapAnswer({ carrier: 'ocs-ana', providerCode: null, description: 'Status Updated by Delivery Contracted Company: Pickup' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'ocs-ana', providerCode: null, description: 'Pickup' })).toEqual({ kind: 'mapped', stage: 'accepted' });

@@ -23,7 +23,8 @@
     "adapter": "ocs-ana",
     "steps": [
       "direct",
-      "retry"
+      "retry",
+      "china"
     ],
     "recognition": {
       "rank": 706

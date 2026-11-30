@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter } from './adapter.js';
+import { adapter, OcsTracker } from './adapter.js';
 
 const direct = () => adapter({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+// A public sample in numbers.json shipped from China, which OCS China holds, unless another number is given.
+const CHINA_NUMBER = process.env.OCS_ANA_CHINA_NUMBER ?? '366256104712';
+const china = (number: string) => new OcsTracker().china(number, AbortSignal.timeout(20_000), 20_000);
 
 describe('OCS live retrieval', () => {
   it.skipIf(!process.env.OCS_ANA_TRACKING_NUMBER)('retrieves the history of the requested waybill with providers disabled', async () => {
@@ -29,5 +32,22 @@ describe('OCS live retrieval', () => {
 
   it.skipIf(!process.env.OCS_ANA_UNKNOWN_NUMBER)('reads an unknown waybill as not found', async () => {
     await expect(direct().track({ number: process.env.OCS_ANA_UNKNOWN_NUMBER! })).rejects.toMatchObject({ kind: 'not_found' });
+  }, 30_000);
+
+  it('reads a waybill shipped from China through OCS China, from the shipper’s data entry', async () => {
+    const result = await china(CHINA_NUMBER);
+    expect(result.events!.length).toBeGreaterThan(0);
+    // Each scan keeps its wall clock, its Chinese wording and its checkpoint code.
+    expect(result.events!.every((event) => event.description && event.provider_code
+      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/.test(String(event.local_time)))).toBe(true);
+    expect(result.events!.some((event) => event.stage)).toBe(true);
+    if (!process.env.OCS_ANA_CHINA_NUMBER) {
+      expect(result).toMatchObject({ current_stage: 'delivered', destination_country: 'JP' });
+      expect(result.events!.at(-1)).toMatchObject({ provider_code: 'EBC', stage: 'registered' });
+    }
+  }, 30_000);
+
+  it.skipIf(!process.env.OCS_ANA_UNKNOWN_NUMBER)('reads a waybill OCS China does not hold as not found', async () => {
+    await expect(china(process.env.OCS_ANA_UNKNOWN_NUMBER!)).rejects.toMatchObject({ kind: 'not_found', provider: 'OCS China' });
   }, 30_000);
 });

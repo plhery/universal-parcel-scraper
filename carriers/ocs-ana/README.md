@@ -2,7 +2,8 @@
 
 OCS (Overseas Courier Service) is the ANA group's international express courier, based in
 Japan. Tracked through its history page, with the lookup its tracking form used to open for the
-delivery company a waybill is handed to.
+delivery company a waybill is handed to, and OCS China's lookup for a waybill that page does not
+hold.
 
 ## How it works
 
@@ -17,7 +18,20 @@ delivery company a waybill is handed to.
      or takes longer names none. OCS took its tracking form off the lookup after a
      vulnerability notice, and its host stopped answering.
 2. `retry`: the history page once more when it fails to reach OCS or hangs, with the lookup
-   beside it. The first try gets half of the budget, so the retry fits in the rest.
+   beside it. The first try gets half of the budget and the retry half of the rest, so OCS
+   China's lookup fits in what is left.
+3. `china`: OCS China's lookup, when the history page does not hold the waybill, or fails to
+   reach OCS, hangs or is refused.
+   - `POST https://www.ocschina.com/Home/QueryCwb` with the form body `numbers[]={number}`,
+     `X-Requested-With: XMLHttpRequest` and OCS China's tracking page as `Referer`, the request
+     the script of [that page](https://www.ocschina.com/Home/CargoTracking) sends. The page's
+     slider check runs in the page alone; the lookup does not ask for it.
+   - It holds a waybill shipped from China from the shipper's data entry, days before Japan's
+     page shows its pickup. Japan's page, in English and with the hand-off, stays the answer
+     whenever it holds the waybill.
+   - OCS China's server sends its certificate without the intermediate, GeoTrust G2 TLS CN
+     RSA4096 SHA256 2022 CA1, which Node does not fetch. The adapter trusts that intermediate
+     for OCS China's requests alone.
 
 - Both pages accept several comma-separated waybills. The adapter sends one whole waybill,
   and the summary and the detail must name it. A refresh for another waybill names no company.
@@ -25,7 +39,15 @@ delivery company a waybill is handed to.
   Japanese wording too), which is not found. Another message, such as a refused format, is
   inconclusive. A 404 or a redirect from the history page is a moved route.
 - A summary with several shipments for one waybill is inconclusive.
-- Recognition makes the same requests. With no detection rule, preflight does not ask OCS.
+- OCS China's reply holds an item per waybill asked, with its scans as a JSON string. Only rows
+  naming the whole waybill count: rows about another waybill only, or several shipments under
+  it, are inconclusive. A waybill it does not hold gets one row, `未查询到检查点`, which is not
+  found. A reply that is not JSON is a browser check or a changed reply.
+- OCS China only adds the waybills it holds. When Japan's page fails and OCS China does not hold
+  the waybill, Japan's failure stands; when Japan's page does not hold it and OCS China fails, it
+  is not found, so an outage in China or a renewed certificate leaves lookups as they were.
+- Recognition makes the same requests over HTTP, OCS China's included. With no detection rule,
+  preflight does not ask OCS.
 
 ## Hand-offs
 
@@ -36,12 +58,12 @@ including the company's scans, but does not name the company. The adapter reads 
 every case and never the partner's tracker. When the refresh names Sagawa Express or Yamato
 Transport with a number of their shape, it reports them as the delivery carrier and its
 number. If OCS's page then does not hold the waybill, the result is that hand-off alone, in
-transit and summary only. Any other destination names no partner.
+transit and summary only, and OCS China is not asked. Any other destination names no partner.
 
 ## Notes
 
-- Each scan's clock is a wall clock to the minute with no zone. An import's history mixes
-  stations abroad and in Japan, so the clocks stay `local_time`.
+- Each scan's clock is a wall clock to the minute with no zone, OCS China's too. An import's
+  history mixes stations abroad and in Japan, so the clocks stay `local_time`.
 - A scan's wording is the activity, then its memo when it adds something, as
   `Arrived at Facility: Arrived at Service Center`. The activity stages the scan.
 - The delivery company's own scans share one activity, `Status Updated by Delivery Contracted
@@ -50,13 +72,20 @@ transit and summary only. Any other destination names no partner.
   and a clause naming who took the shipment are dropped.
 - Shipper and receiver are written `CITY/COUNTRY`. Only the receiver's country is kept. The
   progress rail, piece count, item type and volumetric weight are not kept.
+- OCS China's scans keep their Chinese wording. Each carries a checkpoint code, kept as the
+  scan's code, which stages it, since one wording serves several codes. Its station is written
+  country then city, `中国,深圳`, and read city first. Of its shipper's and receiver's places,
+  only the receiver's country is kept.
 
 ## Limitations
 
 - No estimated delivery or service, and no scan time as an instant.
 - The page drops a shipment some time after delivery, which then reads as not found.
 - The delivery company is named only when the lookup answers, and only while the company holds
-  the waybill. Without the lookup, a waybill OCS's page does not hold reads as not found.
+  the waybill. Without the lookup, a waybill OCS's page does not hold reads as OCS China
+  answers it.
+- OCS China's lookup answers for waybills shipped from China, and names no delivery company
+  and no weight.
 
 ## Numbers
 
@@ -75,4 +104,5 @@ page opens. It shows the history of a waybill a delivery company holds too.
 ## Testing
 
 `npm run test:carriers:live -- carriers/ocs-ana`, with `OCS_ANA_TRACKING_NUMBER` and
-optionally `OCS_ANA_UNKNOWN_NUMBER` set outside the repository.
+optionally `OCS_ANA_UNKNOWN_NUMBER` set outside the repository. OCS China is asked for a public
+sample unless `OCS_ANA_CHINA_NUMBER` names another waybill shipped from China.
