@@ -51945,6 +51945,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "myline": {
+    "displayName": "Myline",
+    "color": "#2a476d",
+    "aliases": [
+      "Myline56"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.myline56.com/",
+    "trackingUrlTemplate": "https://www.myline56.com/",
+    "trackingSearchUrl": "https://www.myline56.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "mzz-briefdienst": {
     "displayName": "MZZ-Briefdienst",
     "color": "#003562",
@@ -84689,6 +84710,7 @@ export const CARRIER_IDS = [
   "mvp-courier",
   "myanmar-post",
   "mylerz",
+  "myline",
   "mzz-briefdienst",
   "nanbei-express",
   "naqel",
@@ -87107,6 +87129,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mvp-courier": [],
   "myanmar-post": [],
   "mylerz": ["mylerz-1"],
+  "myline": [],
   "mzz-briefdienst": [],
   "nanbei-express": [],
   "naqel": [],

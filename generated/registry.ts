@@ -4308,6 +4308,7 @@ export const REGISTRY: RegistryDefinition = {
     "mvp-courier": "universal",
     "myanmar-post": "universal",
     "mylerz": "mylerz",
+    "myline": "universal",
     "mzz-briefdienst": "universal",
     "nacex": "nacex",
     "nanbei-express": "nanbei-express",

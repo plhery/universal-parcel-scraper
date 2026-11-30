@@ -51940,6 +51940,27 @@
       }
     ]
   },
+  "myline": {
+    "displayName": "Myline",
+    "color": "#2a476d",
+    "aliases": [
+      "Myline56"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.myline56.com/",
+    "trackingUrlTemplate": "https://www.myline56.com/",
+    "trackingSearchUrl": "https://www.myline56.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "mzz-briefdienst": {
     "displayName": "MZZ-Briefdienst",
     "color": "#003562",
