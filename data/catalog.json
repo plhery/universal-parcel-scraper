@@ -22532,6 +22532,26 @@
       }
     ]
   },
+  "dekun-logistics": {
+    "displayName": "Dekun Logistics",
+    "color": "#ffb100",
+    "aliases": [
+      "德坤物流",
+      "深圳德坤物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dekun-logistics"
+    },
+    "canaryUrl": "https://www.dekuncn.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "deleo": {
     "displayName": "deleo",
     "color": "#00c1de",

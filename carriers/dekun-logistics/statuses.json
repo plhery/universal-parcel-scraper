@@ -1,0 +1,85 @@
+{
+  "carrier": "dekun-logistics",
+  "entries": [
+    {
+      "code": "受理开单",
+      "wording": "…【…】已开单入库",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The origin branch took the freight in and opened the waybill; the adapter leaves the branch's phone out."
+    },
+    {
+      "code": "短驳出库",
+      "wording": "由【…】短驳，下一站 【…】",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "A short haul left the branch for the next site, here a distribution centre."
+    },
+    {
+      "code": "短驳到货",
+      "wording": "货物到达【…】",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The short haul reached the distribution centre."
+    },
+    {
+      "code": "分单配载",
+      "wording": "由【…】配载，下一站【…】，预计…抵达…",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Loaded onto the line haul, with the expected arrival at the next station, not the delivery."
+    },
+    {
+      "code": "在途",
+      "wording": "车辆驶入【…】",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "A position of the line-haul truck from the ZHONG_JIAO GPS feed, every four hours."
+    },
+    {
+      "code": "在途",
+      "wording": "车辆驶入,车辆当前位置:…",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "A position of the line-haul truck typed in by staff (MANUAL)."
+    },
+    {
+      "code": "到车确认",
+      "wording": "车辆已抵达【…】",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The line-haul truck reached the destination branch; the adapter leaves the branch's phone out."
+    },
+    {
+      "code": "到货确认",
+      "wording": "货物到达【…】",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The destination branch confirmed the freight arrived; the adapter leaves the branch's phone out."
+    },
+    {
+      "code": "终端中转",
+      "wording": "运输中",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The destination branch sent the freight on to the delivering station; the adapter leaves the stations' phones out."
+    },
+    {
+      "code": "签收",
+      "wording": "货物已签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Signed for; the adapter leaves out the signer and the closing notice with the branch's phone."
+    }
+  ]
+}

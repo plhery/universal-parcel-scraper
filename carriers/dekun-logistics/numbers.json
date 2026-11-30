@@ -1,0 +1,37 @@
+{
+  "carrier": "dekun-logistics",
+  "records": [
+    {
+      "number": "1242377812",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/dekuncn.html",
+        "date": "2026-11-30",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "cargus",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "gls-es"
+        ]
+      },
+      "note": "A waybill kuaidi.com's Dekun page lists. Dekun's tracker answers it with freight taken in at Shenzhen, through Dongguan and the Guangzhou hub to Lanzhou, and signed for in Dingxi."
+    }
+  ]
+}

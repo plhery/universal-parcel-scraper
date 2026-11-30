@@ -22537,6 +22537,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "dekun-logistics": {
+    "displayName": "Dekun Logistics",
+    "color": "#ffb100",
+    "aliases": [
+      "德坤物流",
+      "深圳德坤物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dekun-logistics"
+    },
+    "canaryUrl": "https://www.dekuncn.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "deleo": {
     "displayName": "deleo",
     "color": "#00c1de",
@@ -85936,6 +85956,7 @@ export const CARRIER_IDS = [
   "dd-express",
   "ddu-express",
   "dealersend",
+  "dekun-logistics",
   "deleo",
   "delibox",
   "deliverdirect",
@@ -88401,6 +88422,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dd-express": [],
   "ddu-express": [],
   "dealersend": ["dealersend-1"],
+  "dekun-logistics": [],
   "deleo": [],
   "delibox": [],
   "deliverdirect": [],

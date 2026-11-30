@@ -320,6 +320,7 @@ import { adapter as daytonFreight } from '../carriers/dayton-freight/adapter.js'
 import { adapter as daytonaExpress } from '../carriers/daytona-express/adapter.js';
 import { adapter as ddExpress } from '../carriers/dd-express/adapter.js';
 import { adapter as dealersend } from '../carriers/dealersend/adapter.js';
+import { adapter as dekunLogistics } from '../carriers/dekun-logistics/adapter.js';
 import { adapter as delhivery } from '../carriers/delhivery/adapter.js';
 import { adapter as delibox } from '../carriers/delibox/adapter.js';
 import { adapter as deliveryAuto } from '../carriers/delivery-auto/adapter.js';
@@ -1872,6 +1873,7 @@ export const REGISTRY: RegistryDefinition = {
     "daytona-express": daytonaExpress,
     "dd-express": ddExpress,
     "dealersend": dealersend,
+    "dekun-logistics": dekunLogistics,
     "delhivery": delhivery,
     "delibox": delibox,
     "delivery-auto": deliveryAuto,
@@ -3627,6 +3629,7 @@ export const REGISTRY: RegistryDefinition = {
     "dd-express": "dd-express",
     "ddu-express": "universal",
     "dealersend": "dealersend",
+    "dekun-logistics": "dekun-logistics",
     "deleo": "universal",
     "delhivery": "delhivery",
     "delibox": "delibox",

@@ -21,6 +21,7 @@ export const unreachableFrontDoors: Partial<Record<CarrierId, string>> = {
   'cargo-expreso': 'cargoexpreso.com does not answer connections from European and American networks; the Internet Archive reaches it',
   'correos-cuba': 'www.correos.cu answers only Cuban networks',
   cupost: 'www.cupost.co.kr does not answer connections from European and American networks; the Internet Archive reaches it',
+  'dekun-logistics': 'www.dekuncn.com answers networks outside mainland China with its CDN\'s block page (HTTP 403); Chinese networks get its home page',
   'dpd-by': 'mydpd.dpd.by does not answer connections from the United States; European networks get its tracking page',
   'dpd-ru': 'mydpd.dpd.kz does not answer connections from the United States; European networks get its tracking page',
   'fiege-netherlands': 'websped-netherlands.fiege.com answers the United States with a firewall\'s block page (HTTP 500); European networks get its home page',
