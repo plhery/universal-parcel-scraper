@@ -705,6 +705,18 @@ describe('shared provider result', () => {
     expect(classifyEvent('Returns').stage_source).toBe('none');
   });
 
+  it("reads a Chinese parcel kept at a station or locker as waiting for collection, whatever stage a provider declares", () => {
+    for (const wording of ['快件已由示例快递员送达菜鸟驿站暂存，取件地址：示例路1号，请及时取件。', '您的快件已放入【丰巢】快递柜，请凭取件码取件',
+      '快件已暫存至【示例驛站】']) {
+      for (const declared of ['out_for_delivery', 'delivered', undefined] as const) {
+        expect(classifyEvent(wording, declared), wording).toEqual({ stage: 'ready_for_pickup', stage_source: 'wording:provider' });
+      }
+    }
+    // A courier's pickup at a station and the recipient's collection with the code keep the declared stage.
+    expect(classifyEvent('快件已在【示例驿站】揽收', 'accepted')).toEqual({ stage: 'accepted', stage_source: 'carrier_map' });
+    expect(classifyEvent('您的快件已签收，签收人凭取件码签收', 'delivered')).toEqual({ stage: 'delivered', stage_source: 'carrier_map' });
+  });
+
   it('keeps a pickup code in traditional or simplified characters where the privacy check finds it', () => {
     // Synthetic rows: a provider's event keeps the code in its wording, and hosts hide it by this check.
     for (const wording of ['快件已到達驛站，取件碼：12-3-4567', '快件已到达驿站，取件码：12-3-4567']) {

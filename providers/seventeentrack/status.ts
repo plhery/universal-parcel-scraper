@@ -66,6 +66,8 @@ export function subStatusStage(code: string, worded: Stage, description = ''): S
   if (!mapped || (GENERIC_TRANSIT.has(code) && worded !== 'pending')) return undefined;
   if (code === 'InfoReceived' && [SCANNED, PARTNER_SCANNED, FACILITY_SCANNED].some((scan) => scan.test(description.trim()))) return undefined;
   if (mapped === 'out_for_delivery' && worded === 'delivered') return undefined;
+  // A round that ended with the parcel kept at a pickup point, as its wording says ("…送达菜鸟驿站暂存").
+  if (mapped === 'out_for_delivery' && worded === 'ready_for_pickup') return undefined;
   if (mapped === 'out_for_delivery' && (worded === 'customs' || (worded === 'in_transit' && CUSTOMS.test(description)))) return undefined;
   return mapped !== 'delivered' || worded === 'delivered' ? mapped : undefined;
 }

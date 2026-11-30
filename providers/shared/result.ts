@@ -317,6 +317,11 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // Deppon's handing to the courier who delivers it today, with the courier's contact, which 17TRACK files under its
   // generic transit code: out for delivery, as Deppon's own map reads its delivery scan (SENT_SCAN).
   if (/^快件交[给給][^，,。]{1,60}[，,] ?今日将?[为為]您派送(?:[，,。]|$)/.test(description)) return 'out_for_delivery';
+  // A Chinese parcel kept at a station, locker or pickup point for the recipient ("快件已由…快递员…送达菜鸟驿站暂存，取件地址：
+  // …"), which aggregators file under their delivery round's or delivery's code: waiting for collection, as the shared
+  // rules read it for the Chinese carriers' own trackers.
+  if (/\p{Script=Han}/u.test(description) && !/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(description)
+    && trackingLanguageStage(description) === 'ready_for_pickup') return 'ready_for_pickup';
   // DHL eCommerce Poland's sending terminal taking the parcel in, in 17TRACK's words, filed under its generic transit
   // code. DHL's own history reads reaching that terminal as the acceptance.
   if (/^shipment accepted at (?:the )?dhl shipping terminal[.!]?$/i.test(description)) return 'accepted';

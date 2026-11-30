@@ -174,6 +174,20 @@ describe('17TRACK result parsing', () => {
       current_stage: 'out_for_delivery', events: [{ stage: 'out_for_delivery', provider_code: 'InTransit_Other' }] });
   });
 
+  it("reads a Chinese parcel kept at a station or locker, filed under the round's or the delivery's code, as waiting for collection", () => {
+    // Synthetic: J&T China's wording when its courier's round ends at a Cainiao station.
+    const description = '快件已由示例快递员送达菜鸟驿站暂存，取件地址：示例路1号，请及时取件。';
+    for (const [code, stage, status] of [['OutForDelivery_Other', 'OutForDelivery', 'OutForDelivery'], ['Delivered_Other', 'Delivered', 'Delivered']] as const) {
+      expect(parse17TrackResponse(postalHistory([{ ...postalScan(code, description), stage }], status), number)).toMatchObject({
+        events: [{ stage: 'ready_for_pickup', provider_code: code }] });
+    }
+    // The round on its way to the station, and the recipient's collection with the code, keep their codes' stages.
+    expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', '【示例网点】的快递员【示例】正在派送至菜鸟驿站')]), number))
+      .toMatchObject({ events: [{ stage: 'out_for_delivery' }] });
+    expect(parse17TrackResponse(postalHistory([postalScan('Delivered_Other', '您的快件已签收，签收人凭取件码签收')], 'Delivered'), number))
+      .toMatchObject({ events: [{ stage: 'delivered' }] });
+  });
+
   it("reads InPost's UK receipt, filed under generic transit, as the acceptance", () => {
     for (const description of ['We have your parcel. Please check back for updates', 'We have your parcel']) {
       for (const stage of [null, 'InTransit']) {

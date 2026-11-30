@@ -1372,6 +1372,10 @@ describe('classifyWording', () => {
       // As J&T China's, Deppon's and Jumppoint's own maps read them: a collection point holding the parcel, one
       // signing for it as the recipient's signer, and a pickup point sending back a parcel nobody collected.
       ['已代收', 'ready_for_pickup'], ['包裹已代收', 'ready_for_pickup'], ['代收点签收', 'delivered'], ['代收點簽收', 'delivered'],
+      // A courier's round ending with the parcel kept at a station or locker, and the recipient collecting it with the code.
+      ['快件已由示例快递员送达菜鸟驿站暂存，取件地址：示例路1号，请及时取件。', 'ready_for_pickup'],
+      ['快件已暂存至示例驿站，取件地址：示例路1号', 'ready_for_pickup'], ['快件已暫存至【示例驛站】', 'ready_for_pickup'],
+      ['您的快件已签收，签收人凭取件码签收', 'delivered'], ['您的快件已被签收，签收人凭取件码签收。如有疑问请联系示例驿站', 'delivered'],
       ['派送失敗:由自提點退件', 'returned'], ['派送失败：由自提点退件', 'returned'],
       // Receipt confirmed on the order, as ParcelsApp relays JD's.
       ['已确认收货', 'delivered'], ['您的订单已确认收货，感谢您的购物', 'delivered'], ['系统已自动确认收货', 'delivered'], ['已確認收貨', 'delivered'],

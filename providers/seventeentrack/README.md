@@ -103,7 +103,9 @@ carrier.
   `OutForDelivery_Other` yields to a customs step or release in the wording, such as China
   Post's "Import allowed by destination customs" filed under the round, and to a leg between
   offices, such as Poczta Polska's "In transport" and "Arrival at inward office of exchange" on
-  a parcel's way back.
+  a parcel's way back, and to a Chinese parcel kept at a station or locker for collection, such
+  as J&T China's "快件已由…快递员…送达菜鸟驿站暂存", which reads as waiting for pickup under
+  `Delivered_Other` too.
   Shipment-level `Expired` is never a scan and never means lost.
 - Times: `time_utc`, else `time_iso`, and both must carry an offset. When both parse but name
   different instants, `time_iso`, the clock and offset 17TRACK shows, wins: on India Post's legs
