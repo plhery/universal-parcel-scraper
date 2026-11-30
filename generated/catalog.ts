@@ -1737,12 +1737,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       },
       {
-        "pattern": "^(?:[A-Z]{2}\\d{10}|[A-Z]\\d{11}|\\d{12})(?:(?:0[1-9]|[1-8]\\d|9[0-5]|97|98)\\d{3}|[BL][1-9]\\d{3})$",
+        "pattern": "^(?:[A-Z]{2}\\d{10}|[A-Z]\\d{11}|\\d[A-Z]\\d{10}|\\d{12})(?:(?:0[1-9]|[1-8]\\d|9[0-5]|97|98)\\d{3}|[BL][1-9]\\d{3})$",
         "confidence": "low",
         "servedCountriesOnly": true
       },
       {
-        "pattern": "^(?:[A-Z]{2}\\d{10}|[A-Z]\\d{11}|\\d{12})$",
+        "pattern": "^(?:[A-Z]{2}\\d{10}|[A-Z]\\d{11}|\\d[A-Z]\\d{10}|\\d{12})$",
         "confidence": "low",
         "servedCountriesOnly": true
       }

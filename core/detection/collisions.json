@@ -6261,15 +6261,7 @@
       "aramex-au",
       "aramex-nz"
     ],
-    "reason": "Aramex Australia and Aramex New Zealand print the same twelve-character labels on one platform, each with its own database, and Colis Privé's rule takes any twelve letters or digits. All three are low-confidence: the label names neither network, so direct tracking must find it on one of them."
-  },
-  {
-    "shape": "A digit and a letter, followed by ten digits",
-    "carriers": [
-      "aramex-au",
-      "aramex-nz"
-    ],
-    "reason": "Aramex Australia and Aramex New Zealand print the same twelve-character labels on one platform, each with its own database. Both are low-confidence: the label names neither network, so direct tracking must find it on one of them."
+    "reason": "Aramex Australia and Aramex New Zealand print the same twelve-character labels on one platform, each with its own database, and Colis Privé's numbers have both shapes too. All three are low-confidence: the label names no network, so direct tracking must find it on one of them."
   },
   {
     "shape": "GB and ten digits",
@@ -6306,9 +6298,10 @@
     "carriers": [
       "aramex-au",
       "aramex-nz",
-      "fez-delivery"
+      "fez-delivery",
+      "colis-prive"
     ],
-    "reason": "Aramex Australia and Aramex New Zealand print the same twelve-character labels on one platform, each with its own database, and Fez Delivery's rule takes dated order numbers of the same length. All three are low-confidence: the label names neither network, so direct tracking must find it on one of them."
+    "reason": "Aramex Australia and Aramex New Zealand print the same twelve-character labels on one platform, each with its own database, and Fez Delivery's rule takes dated order numbers of the same length. Colis Privé's numbers can be a digit, a letter and ten digits as well. All four are low-confidence: the label names no network, so direct tracking must find it on one of them."
   },
   {
     "shape": "Five digits, A and ten digits",

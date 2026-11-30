@@ -505,6 +505,78 @@
         "confidence": "high"
       },
       "note": "Invented placeholder for colis-prive-3: twelve digits from 51 followed by a Paris postcode. Its serial is all zeros, far from the numbers in use."
+    },
+    {
+      "number": "8P0002045049",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20201101131037/https://www.colisprive.com/moncolis/pages/detailColis.aspx?numColis=8P000204504926000",
+        "date": "2020-11-01",
+        "access": "indexed_excerpt",
+        "dateKind": "capture"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "aramex-au",
+          "aramex-nz"
+        ]
+      },
+      "note": "An archived link to Colis Privé's detail page, whose numColis is this number followed by the delivery postcode. Colis Privé's own page showed the parcel's history with that postcode."
+    },
+    {
+      "number": "5A0000025351",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20210529151310/https://www.colisprive.com/moncolis/pages/detailColis.aspx?numColis=5A000002535169003",
+        "date": "2021-05-29",
+        "access": "indexed_excerpt",
+        "dateKind": "capture"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "aramex-au",
+          "aramex-nz"
+        ]
+      },
+      "note": "An archived link to Colis Privé's detail page, whose numColis is this number followed by the delivery postcode. Colis Privé's own page showed the parcel's history with that postcode."
+    },
+    {
+      "number": "6H0000228258",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20211217163737/https://www.colisprive.com/moncolis/pages/detailColis.aspx?numColis=6H000022825892000",
+        "date": "2021-12-17",
+        "access": "indexed_excerpt",
+        "dateKind": "capture"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "aramex-au",
+          "aramex-nz"
+        ]
+      },
+      "note": "An archived link to Colis Privé's detail page, whose numColis is this number followed by the delivery postcode. Colis Privé's own page showed the parcel's history with that postcode."
     }
   ]
 }

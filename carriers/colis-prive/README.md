@@ -42,8 +42,8 @@ recipient's postcode.
 - The postcode is what opens the page, so treat the whole value as a secret:
   never log it, quote it in an issue or put it in a fixture or `numbers.json`.
   The corpus keeps bare 12-character numbers only.
-- Detection takes the twelve characters only as at most two letters and then digits, the
-  shape of every known number. Three letters or more open other carriers' numbers, such as
+- Detection takes the twelve characters only as at most two letters and then digits, or as a
+  digit, a letter and ten digits, the shapes of every known number. Three letters or more open other carriers' numbers, such as
   Yanwen's `YW` with a hub code, YWE, BYT, GOFO's `GF` or `CI` with a country code, Cainiao's
   `CNG` and DobroPost's `DBRPST`, even when they end in five digits. The adapter still takes
   any twelve letters and digits from a link or a chosen carrier.
