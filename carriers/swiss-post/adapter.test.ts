@@ -200,6 +200,8 @@ describe('Swiss Post event codes', () => {
       scan('902', '2026-08-09T14:30+02:00'), scan('901', '2026-08-07T11:05+02:00'),
     ]);
     expect(customs.events?.map((event) => event.time)).toEqual(['2026-08-09T14:30:00+08:00', '2026-08-07T11:05:00+08:00']);
+    // Both are the destination's customs, as the letters' 901 and 902 are worded alike.
+    expect(customs.events?.map((event) => event.stage)).toEqual(['customs', 'customs']);
   });
 
   it("reads a London office of exchange's events on a parcel from abroad on London's clock", () => {

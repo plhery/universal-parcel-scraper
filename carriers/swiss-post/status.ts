@@ -58,6 +58,7 @@ export const EVENT_STAGE_BY_CODE: Record<string, Stage> = {
   '847': 'in_transit',
   '854': 'registered',
   '859': 'registered',
+  '901': 'customs',
   '902': 'customs',
   '904': 'in_transit',
   '906': 'in_transit',

@@ -234,6 +234,14 @@
       "firstSeen": "2026-10-08"
     },
     {
+      "code": "901",
+      "wording": "Customs clearance process underway",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "The destination post's customs, worded as 902 is; on a letter abroad it comes days before 902."
+    },
+    {
       "code": "902",
       "wording": "Customs clearance process underway",
       "language": "en",
