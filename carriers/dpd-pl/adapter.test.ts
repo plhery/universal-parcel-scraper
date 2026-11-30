@@ -190,6 +190,12 @@ describe('DPD Poland direct tracking', () => {
     for (const wording of ['Parcel return', 'Zwrot przesyłki']) {
       expect(statusMapAnswer({ carrier: 'dpd-pl', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'returned' });
     }
+    // A refusal worded as such stops delivery too, where the shared wording rules would read a missed delivery.
+    const refused = parseDpdPl(history(['2026-07-03', '10:00:00', 'Parcel not delivered - refusal', ''],
+      ['2026-07-02', '10:00:00', 'Parcel collected by courier', '']), NUMBER);
+    expect(refused).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Parcel not delivered - refusal' });
+    expect(statusMapAnswer({ carrier: 'dpd-pl', providerCode: null, description: 'Parcel not delivered - refusal' }))
+      .toEqual({ kind: 'mapped', stage: 'exception' });
   });
 
   it('reads the moves after a return started as the way back, and a parcel sent abroad coming back as the return', () => {

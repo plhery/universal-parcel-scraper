@@ -23,6 +23,7 @@
     {"wording": "Parcel not delivered - wrong address", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09"},
     {"wording": "Not delivered to pickup point - overloaded", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "The pickup point was full; the parcel goes to another one."},
     {"wording": "Parcel not delivered - recipient resigned", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "The recipient refused the parcel."},
+    {"wording": "Parcel not delivered - refusal", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The parcel was refused at delivery; delivery stops, as for a recipient who resigned."},
     {"wording": "Waiting for pickup timeout", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "Nobody collected the parcel from the pickup point in time."},
     {"wording": "Parcel return", "stage": "returned", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "A return to the sender under a new parcel number; the original parcel's history ends here."},
     {"wording": "Parcel delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "The recipient's name after it is not kept.", "template": "delivered"},

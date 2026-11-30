@@ -35,6 +35,7 @@ export const DPD_PL_SCANS: Readonly<Record<string, Stage>> = {
   'Not delivered to pickup point - overloaded': 'failed_attempt',
   // A refusal and a parcel nobody collected in time: delivery stops.
   'Parcel not delivered - recipient resigned': 'exception',
+  'Parcel not delivered - refusal': 'exception',
   'Waiting for pickup timeout': 'exception',
   // The parcel goes back to its sender under a new parcel number, and the
   // original parcel's history ends here.
