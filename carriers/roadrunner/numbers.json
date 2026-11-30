@@ -18,7 +18,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "The PRO in the sample reply of Roadrunner's own tracking API guide, with a 2017 history from Charlotte to Los Angeles."
@@ -40,7 +41,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Roadrunner's own tracking portal shows the shipment and its history."
@@ -62,7 +64,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Roadrunner's own tracking portal shows the shipment and its history."
@@ -84,7 +87,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Roadrunner's own tracking portal shows the shipment and its history."
@@ -106,7 +110,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Roadrunner's own tracking portal shows the shipment and its history."
@@ -128,7 +133,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived link to Roadrunner's PRO results page, captured as a redirect to the current host; the capture was not opened."

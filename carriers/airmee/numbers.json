@@ -87,7 +87,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A Trustpilot review of Airmee names this Vinoteket order as one it could not find. Airmee's tracker answers it with the retailer as Vinoteket and a delivery three days after the review."

@@ -16,7 +16,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "TrackingMore lists it as an example on its R+L Carriers page; it is not described as a live shipment."
@@ -38,6 +39,7 @@
         "candidates": [
           "tnt",
           "dpd-ie",
+          "jadlog",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -62,7 +64,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "ParcelPanel's R+L Carriers page offered it as a sample to try on 11 Oct 2026. R+L's tracer returns its history."
@@ -107,6 +110,7 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
+          "jadlog",
           "rl-carriers"
         ]
       },
@@ -129,7 +133,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on R+L Carriers' own PRO tracer, as an archived address shows. The tracer still returns its history."
@@ -151,7 +156,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on R+L Carriers' own PRO tracer, as an archived address shows. The tracer still returns its history."
@@ -173,7 +179,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on R+L Carriers' own PRO tracer, as an archived address shows. The tracer still returns its history."
@@ -195,7 +202,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on R+L Carriers' own PRO tracer, as an archived address shows; the capture was not opened."
@@ -218,6 +226,7 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
+          "jadlog",
           "rl-carriers"
         ]
       },
@@ -241,6 +250,7 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
+          "jadlog",
           "rl-carriers"
         ]
       },
@@ -265,6 +275,7 @@
         "candidates": [
           "tnt",
           "dpd-ie",
+          "jadlog",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -392,7 +403,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on R+L Carriers' own PRO tracer, as an archived address shows; the capture was not opened."
@@ -415,6 +427,7 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
+          "jadlog",
           "rl-carriers"
         ]
       },
@@ -437,7 +450,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on R+L Carriers' own PRO tracer, as an archived address shows; the capture was not opened."

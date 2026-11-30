@@ -182,7 +182,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on GHTK's own tracker, i.ghtk.vn, carries it as the tracking code; the capture was not opened."

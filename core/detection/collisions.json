@@ -6384,9 +6384,10 @@
       "tforce-freight",
       "tnt",
       "xpo-ltl",
-      "dpd-ie"
+      "dpd-ie",
+      "jadlog"
     ],
-    "reason": "XPO's and TForce Freight's PRO numbers end in the remainder of their first eight digits divided by seven, a check TNT's nine-digit consignment numbers can also carry, and DPD Ireland's consignments are nine digits without a check. All four rules are low-confidence, so the number stays a suggestion, TNT first."
+    "reason": "XPO's and TForce Freight's PRO numbers end in the remainder of their first eight digits divided by seven, a check TNT's nine-digit consignment numbers can also carry, and DPD Ireland's consignments are nine digits without a check. All five rules are low-confidence, so the number stays a suggestion, TNT first. Jadlog's collection codes are nine digits too, and recognition asks Jadlog only for a lookup in Brazil."
   },
   {
     "shape": "Two letters, or a digit and a letter, followed by ten digits",
@@ -7858,33 +7859,45 @@
     "carriers": [
       "cargus",
       "tnt",
-      "dpd-ie"
+      "dpd-ie",
+      "jadlog"
     ],
-    "reason": "Cargus's nine-digit air waybills come from one block starting 85 or 86, inside the nine digits TNT's and DPD Ireland's consignment numbers take. All three rules are low-confidence, and recognition asks Cargus only for a lookup in Romania and DPD Ireland only for one in Ireland; direct tracking must confirm the carrier."
+    "reason": "Cargus's nine-digit air waybills come from one block starting 85 or 86, inside the nine digits TNT's and DPD Ireland's consignment numbers take. Jadlog's collection codes are nine digits too. All four rules are low-confidence, and recognition asks Cargus only for a lookup in Romania, DPD Ireland only for one in Ireland and Jadlog only for one in Brazil; direct tracking must confirm the carrier."
   },
   {
     "shape": "Nine digits starting 85 or 86 that fail TNT's check",
     "carriers": [
       "cargus",
-      "dpd-ie"
+      "dpd-ie",
+      "jadlog"
     ],
-    "reason": "Cargus's air waybill block starting 85 or 86 is inside the nine digits DPD Ireland's consignments take. Both rules are low-confidence, and recognition asks each only for a lookup in its own country; direct tracking must confirm the carrier."
+    "reason": "Cargus's air waybill block starting 85 or 86 is inside the nine digits DPD Ireland's consignments take. So are Jadlog's collection codes. All three rules are low-confidence, and recognition asks each only for a lookup in its own country; direct tracking must confirm the carrier."
+  },
+  {
+    "shape": "Nine digits that fail TNT's and the mod 7 checks",
+    "carriers": [
+      "dpd-ie",
+      "jadlog"
+    ],
+    "reason": "DPD Ireland's consignments and Jadlog's collection codes are both nine digits without a check. Both rules are low-confidence, and recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil."
   },
   {
     "shape": "Nine digits that pass TNT's check",
     "carriers": [
       "tnt",
-      "dpd-ie"
+      "dpd-ie",
+      "jadlog"
     ],
-    "reason": "TNT's consignment numbers are nine digits with a modulus 11 check, and DPD Ireland's consignments are nine digits without one. Both rules are low-confidence, so the number stays a suggestion, TNT first; recognition asks DPD Ireland only for a lookup in Ireland."
+    "reason": "TNT's consignment numbers are nine digits with a modulus 11 check, and DPD Ireland's consignments are nine digits without one. Jadlog's collection codes are nine digits too. All three rules are low-confidence, so the number stays a suggestion, TNT first; recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil."
   },
   {
     "shape": "Eight digits, a hyphen and one digit",
     "carriers": [
       "dpd-ie",
-      "rl-carriers"
+      "rl-carriers",
+      "jadlog"
     ],
-    "reason": "R+L writes its nine-digit PRO with a hyphen before the last digit; without it the number is nine digits, the length of DPD Ireland's consignments. Both rules are low-confidence, and recognition asks DPD Ireland only for a lookup in Ireland."
+    "reason": "R+L writes its nine-digit PRO with a hyphen before the last digit; without it the number is nine digits, the length of DPD Ireland's consignments. So are Jadlog's collection codes. All three rules are low-confidence, and recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil."
   },
   {
     "shape": "Seventeen digits in the Hermes Einrichtungs-Service delivery-note layout",

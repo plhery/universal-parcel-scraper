@@ -48,7 +48,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Bombino's own tracker shows this air waybill as REACHED OFFICE at its JFK office."
@@ -70,7 +71,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Bombino's own tracker shows this air waybill as Delivered with a delivery date and receiver."
@@ -162,6 +164,7 @@
         "candidates": [
           "tnt",
           "dpd-ie",
+          "jadlog",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -185,7 +188,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A shipper's review on Bombino's Trustpilot page gives this as the reference of one of two parcels booked to Amazon in the United States; Bombino's current tracker knows it as an export from India returned to the shipper."
@@ -207,7 +211,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "The other parcel of the same Trustpilot review; Bombino's current tracker knows it as an export from India returned to the shipper."
@@ -229,7 +234,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A customer's review of Bombino on TrackingMore gives this air waybill for a parcel from New York to Delhi; Bombino's current tracker no longer knows it."

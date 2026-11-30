@@ -16,7 +16,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "The first waybill number in the order-tracking example of Domex's own API documentation."

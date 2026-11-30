@@ -18,7 +18,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Airways Courier's indexed public waybill link carries the exact number. The retrieved results page shows an empty waybill section."
@@ -44,6 +45,7 @@
         "candidates": [
           "tnt",
           "dpd-ie",
+          "jadlog",
           "tforce-freight",
           "xpo-ltl"
         ]

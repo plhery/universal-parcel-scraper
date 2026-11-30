@@ -22,6 +22,7 @@
         "candidates": [
           "tnt",
           "dpd-ie",
+          "jadlog",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -47,7 +48,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "The arbitral decision ties this separate application and freight receipt to carriage accepted by Skif-Cargo. Skif-Cargo's tracker knows the shipment, from the collection to its issue to the consignee."

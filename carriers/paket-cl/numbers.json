@@ -18,7 +18,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived ParcelPanel Paket page offered it to try. Paket's tracker answers it with an order a shop booked in the Santiago Metropolitan region, collected by Paket and delivered the same day."

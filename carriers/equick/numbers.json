@@ -20,6 +20,7 @@
         "candidates": [
           "tnt",
           "dpd-ie",
+          "jadlog",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -44,7 +45,8 @@
         "confidence": "low",
         "candidates": [
           "cargus",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Equick's own tracker shows this tracking number with its history from Shanghai to delivery in Canada."

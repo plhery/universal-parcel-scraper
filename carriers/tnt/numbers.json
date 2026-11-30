@@ -50,7 +50,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Open-source project example, not a real shipment. The source attributes it to TNT, which stays one candidate among several."
@@ -68,7 +69,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Open-source project example, not a real shipment. The source attributes it to TNT, which stays one candidate among several."
@@ -135,7 +137,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Official Appendix I checksum example, not a real shipment."
@@ -153,6 +156,7 @@
         "candidates": [
           "tnt",
           "dpd-ie",
+          "jadlog",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -177,7 +181,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A TNT consignment number looked up on tnt.com and listed in the Wayback Machine's capture index. TNT's tracking returned its express delivery from China to Switzerland."
@@ -200,7 +205,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A TNT consignment number looked up on tnt.com and listed in the Wayback Machine's capture index. TNT's tracking returned its delivered history."

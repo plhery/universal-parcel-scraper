@@ -21,7 +21,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "The Lithuanian court cites the shipment code from the shipping declaration and Cargobus records. The cataloged Cargobus tracker returned no history for the 2022 shipment."

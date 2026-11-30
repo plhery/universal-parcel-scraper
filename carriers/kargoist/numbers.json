@@ -138,7 +138,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Şikayetvar complaint about Kargoist giving it as the tracking number of an appliance maker's parcel carried by Kargoist."

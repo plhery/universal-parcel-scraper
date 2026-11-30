@@ -18,6 +18,7 @@
         "candidates": [
           "tnt",
           "dpd-ie",
+          "jadlog",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -41,7 +42,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "ParcelPanel's Nationex page offered it as a sample to try on 11 Oct 2026. Nationex's tracking service knows it."
@@ -63,7 +65,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "ParcelPanel's Nationex page offered it as a sample to try on 11 Oct 2026. Nationex's tracking service knows it."
@@ -85,7 +88,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "ParcelPanel's Nationex page offered it as a sample to try on 11 Oct 2026. Nationex's tracking service knows it."
@@ -107,7 +111,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "ParcelPanel's Nationex page offered it as a sample to try on 11 Oct 2026. Nationex's tracking service knows it."
@@ -129,7 +134,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on Nationex's own tracker, as an archived address shows; the capture was not opened. Nationex's tracking service still knows it."
@@ -151,7 +157,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on Nationex's own tracker, as an archived address shows; the capture was not opened. Nationex's tracking service still knows it."
@@ -204,7 +211,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on Nationex's own tracker, as an archived address shows; the capture was not opened. Nationex's tracking service still knows it."
@@ -226,7 +234,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on Nationex's own tracker, as an archived address shows; the capture was not opened."

@@ -19,7 +19,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "The customer posts the Recíbelo envío number of an online-shop order bought on 5 June. Recíbelo's tracker names the number and lists it created that day, a failed delivery, then out for delivery and completed."
@@ -42,7 +43,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "The customer quotes the shop's shipping details: distributed by Recíbelo, created on 8 June at 18:31. Recíbelo's tracker names the number with that one Creado status at that minute."

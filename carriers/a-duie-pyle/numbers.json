@@ -18,7 +18,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on A. Duie Pyle's own shipment status page; the capture was opened but the page loads its result by script, so it shows no history. A. Duie Pyle's tracker finds the shipment."
@@ -40,7 +41,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on A. Duie Pyle's own shipment status page; the capture was not opened. A. Duie Pyle's tracker finds the shipment."
@@ -62,7 +64,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on A. Duie Pyle's own shipment status page; the capture was not opened. A. Duie Pyle's tracker finds the shipment."

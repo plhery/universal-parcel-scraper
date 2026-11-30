@@ -18,7 +18,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Archived lookup on Daewoo FastEx's own tracker; the opened capture shows only the page shell, so no history was visible."
@@ -40,7 +41,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Archived lookup on Daewoo FastEx's own tracker; the opened capture shows only the page shell, so no history was visible."
@@ -62,7 +64,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "TrackShip's Daewoo FastEx page gives it as a tracking number example. Daewoo's tracker also asks for the sender's web track code, so it has not been looked up.",

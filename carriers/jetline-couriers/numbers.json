@@ -16,7 +16,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Jetline's home page shows it as the example in its AWB tracking field."
@@ -38,7 +39,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A Voxya complaint against Jetline Couriers Private Limited gives it as the AWB number of medicines booked from Ara, Bihar to Punjab."

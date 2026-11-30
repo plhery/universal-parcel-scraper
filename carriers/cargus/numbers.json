@@ -181,7 +181,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on Cargus's own tracker, as an archived address shows; the capture was not opened."
@@ -204,7 +205,8 @@
         "confidence": "low",
         "candidates": [
           "cargus",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on Cargus's own tracker, as an archived address shows; the capture was not opened."
@@ -227,7 +229,8 @@
         "confidence": "low",
         "candidates": [
           "cargus",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on Cargus's own tracker, as an archived address shows; the capture was not opened."

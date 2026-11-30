@@ -42253,6 +42253,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^\\d{14}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^\\d{9}$",
+        "confidence": "low"
       }
     ]
   },
@@ -66506,6 +66510,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "SFC",
       "Sendfromchina",
       "Send From China",
+      "SFC - SendFromChina",
       "SFC Express",
       "三态速递",
       "深圳三态现代物流有限公司",
@@ -89012,7 +89017,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "j-and-t-mx": ["j-and-t-mx-1"],
   "j-and-t-sg": ["j-and-t-sg-1"],
   "j-and-t-uk": ["j-and-t-uk-1"],
-  "jadlog": ["jadlog-1"],
+  "jadlog": ["jadlog-1","jadlog-collection"],
   "jakeluyhtio-suomi": [],
   "jamaica-post": [],
   "jamef": [],

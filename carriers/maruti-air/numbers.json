@@ -18,7 +18,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A complaint about a parcel sent through Maruti Air's Surat office gives this AWB."
@@ -41,7 +42,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A complaint on Maruti Air's page gives this shipment number, which returned no tracking data."
@@ -63,7 +65,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A complaint gives this docket number for a parcel shown as forwarded to Mumbai for two weeks."
@@ -86,7 +89,8 @@
         "confidence": "low",
         "candidates": [
           "cargus",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A complaint gives this as the number of a parcel that reached Bangalore but was not delivered."
@@ -108,7 +112,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A complaint about Maruti Air's Bhubaneswar centre gives this document number."
@@ -154,7 +159,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A complaint on Maruti Air's page asks about the packages under this document number."
@@ -176,7 +182,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A complaint about an undelivered courier gives this number; it was later marked resolved."

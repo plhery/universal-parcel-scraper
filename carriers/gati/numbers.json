@@ -18,7 +18,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on Gati's former tracker at gati.com; the opened capture shows the docket with its destination, pickup date and the status Delivered."
@@ -40,7 +41,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on Gati's former tracker at gati.com; the opened capture shows the docket with its destination and pickup date."
@@ -62,7 +64,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on Gati's former tracker at gati.com, as an archived address shows; the capture was not opened."
@@ -84,7 +87,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on Gati's former tracker at gati.com, as an archived address shows; the capture was not opened."
@@ -106,7 +110,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A Voxya complaint against Gati KWE gives it as the docket of an air cooler sent from Hyderabad to Kerala."
@@ -128,7 +133,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A Voxya complaint against Gati KWE gives it as the docket of a motorbike delivered damaged."
@@ -150,7 +156,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A Voxya complaint against Gati KWE gives it as the docket of a shipment booked from Trivandrum to Delhi."
@@ -172,7 +179,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A Voxya complaint against Gati KWE gives it as the docket of an air conditioner sent from Gurgaon."
@@ -194,7 +202,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A Voxya complaint against Gati KWE gives it as the docket of an undelivered package."
@@ -216,7 +225,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A Voxya complaint against Gati KWE gives it as the docket of a delayed parcel."
@@ -238,7 +248,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A Voxya complaint against Gati KWE gives it as the docket of a delivery from Hyderabad to Vadodara."
@@ -260,7 +271,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A customer review addressed to Gati on TrackingMore's GATI Courier review page gives it as the AWB of an undelivered parcel."
@@ -282,7 +294,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A customer review on TrackingMore's GATI Courier review page asks for delivery of this number."
@@ -305,7 +318,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A customer review on TrackingMore's Gati KWE review page asks where the courier with this number is."
@@ -327,7 +341,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A customer review on TrackingMore's Gati KWE review page gives it as a Gati courier number."
@@ -349,7 +364,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A customer review on TrackingMore's GATI Courier review page gives it as the docket of a shipment that arrived on time."

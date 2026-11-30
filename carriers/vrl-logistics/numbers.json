@@ -110,7 +110,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on VRL's LR tracking page shows this LR with booking details, loading history and its delivery."

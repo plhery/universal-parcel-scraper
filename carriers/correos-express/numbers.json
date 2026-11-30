@@ -101,7 +101,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Explicitly labelled pickup request number, not tracking number. The related return shipment is linked separately.",

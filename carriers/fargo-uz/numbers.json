@@ -58,7 +58,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Archived lookup on Fargo's own tracker at my.fargo.uz with this id; the opened capture shows only the page shell, so the history was not visible."
@@ -80,7 +81,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Archived lookup on Fargo's own tracker at my.fargo.uz, listed among the ids the tracker keeps with the lookup; the opened capture shows only the page shell, so the history was not visible."

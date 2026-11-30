@@ -18,7 +18,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A waybill kuaidi.com's Hongtai page lists. Hongtai's endpoint answers it with freight taken in at Dingluan, through the Zhengzhou hub and signed for in Changzhi."
@@ -40,7 +41,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A waybill kuaidi.com's Hongtai page lists. Hongtai's endpoint answers it with freight through the Zhengzhou hub to Changsha, handed to a partner carrier for Longshan and signed for."

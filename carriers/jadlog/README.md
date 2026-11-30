@@ -25,6 +25,8 @@ reads, with Jadlog's business unit.
 - Geopost's reply must name the requested parcel and list dated milestones. A details 404, or a
   400 typed `PARCEL_NOT_FOUND`, is not found; another 400 or a reply without milestones is
   inconclusive, and malformed milestones are a schema error. HTTP 429 is a rate limit.
+- A collection code goes to the tracker alone, since Geopost does not know it, and the tracker's
+  failure stands.
 - Recognition knows a number the tracker lists. Otherwise it asks Geopost, and knows a number
   only when the parcel's current country is Brazil. Another country is unknown, and a reply
   without one is inconclusive.
@@ -71,6 +73,12 @@ service takes as the parcel number. Fourteen digits are also DPD's parcel layout
 printed by several other carriers, so Jadlog's rule is low and recognition asks Jadlog about
 such a number beside the other carriers only for a lookup in Brazil, and for any other once they
 have all missed the number. The same tracking field takes the sender's CNPJ.
+
+Jadlog's replies to customers ask for that fourteen-digit code or a nine-digit collection code
+([Reclame Aqui](https://www.reclameaqui.com.br/jadlog/compra-aliexpress_jAbVsMulMBC08PIb/)),
+and the tracker's field takes the collection code too, as an archived lookup shows. Nine digits
+are also TNT's and DPD Ireland's consignments and several freight carriers' PRO numbers, so
+recognition asks Jadlog about them in the same way.
 
 ## Links
 

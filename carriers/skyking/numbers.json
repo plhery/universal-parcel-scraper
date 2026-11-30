@@ -16,7 +16,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An Instagram comment blaming SkyKing's hub team for a late parcel gives it as the consignment number. SkyKing's tracking knew it."
@@ -36,7 +37,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "A comment under one of SkyKing's own Instagram posts gives it as a consignment number. SkyKing's tracking knew it."
@@ -58,7 +60,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on SkyKing's own tracker pre-fills this consignment number; the history loads from a separate API that the capture lacks, so it was not visible."
@@ -81,7 +84,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on SkyKing's own tracker pre-fills this consignment number; the history loads from a separate API that the capture lacks, so it was not visible."
@@ -104,7 +108,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on SkyKing's own tracker pre-fills this consignment number; the history loads from a separate API that the capture lacks, so it was not visible."
@@ -152,6 +157,7 @@
         "candidates": [
           "tnt",
           "dpd-ie",
+          "jadlog",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -175,7 +181,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on SkyKing's own tracker carries this consignment number; the capture was not opened."
@@ -197,7 +204,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on SkyKing's own tracker carries this consignment number; the capture was not opened."

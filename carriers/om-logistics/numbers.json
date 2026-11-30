@@ -70,7 +70,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Om Logistics' former tracker shows this express consignment from Delhi to Nelamangala out for delivery."

@@ -15,6 +15,8 @@ import statuses from './statuses.json' with { type: 'json' };
 
 // Synthetic: a 14-digit number of DPD's shape that neither Jadlog's tracker nor Geopost knows.
 const NUMBER = '10089999999991';
+// Synthetic: a nine-digit collection code far beyond the range in use.
+const COLLECTION = '990000001';
 type Reply = Record<string, unknown> & { status: Record<string, unknown>; parcelHistory: Record<string, unknown>[] };
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')) as Reply;
 const CAPABILITIES = (JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')) as { capabilities: string[] }).capabilities;
@@ -144,10 +146,12 @@ describe("Jadlog through Geopost's guest service, when its tracker does not list
     await expect(jadlog(guest(Response.json(payload))).track({ number: NUMBER })).rejects.toMatchObject({ kind });
   });
 
-  it('refuses a number Geopost does not issue before any request', async () => {
+  it('refuses a number neither source takes before any request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    await expect(jadlog(fetcher).track({ number: '1000000000000' })).rejects.toMatchObject({ kind: 'invalid_input',
-      message: expect.stringMatching(/^Jadlog tracking numbers must contain 14 digits/) });
+    for (const number of ['1000000000000', '99000001', '9900000001']) {
+      await expect(jadlog(fetcher).track({ number })).rejects.toMatchObject({ kind: 'invalid_input',
+        message: expect.stringMatching(/^Jadlog tracking numbers must contain 14 digits/) });
+    }
     expect(fetcher).not.toHaveBeenCalled();
   });
 });
@@ -219,6 +223,35 @@ describe("Jadlog's tracker", () => {
     const fetcher = routed(() => html(page('site-transit.html')));
     await expect(jadlog(fetcher).recognize!(NUMBER)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-03-10T09:53:00' });
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads a nine-digit collection code on the tracker alone', async () => {
+    const delivered = routed(() => html(page('site-delivered.html').replace(NUMBER, COLLECTION)));
+    await expect(jadlog(delivered).track({ number: COLLECTION })).resolves.toMatchObject({ status: 'delivered', last_update_local: '2026-03-13T14:21' });
+    expect(String(delivered.mock.calls[0]![1]!.body)).toBe(`cte=${COLLECTION}`);
+    expect(delivered).toHaveBeenCalledTimes(1);
+    // Geopost does not know a collection code: the tracker's answer stands.
+    const missing = routed(unlisted);
+    await expect(jadlog(missing).track({ number: COLLECTION })).rejects.toMatchObject({ kind: 'not_found' });
+    expect(missing).toHaveBeenCalledTimes(1);
+    const unreachable = routed(() => Promise.reject(new TypeError('fetch failed')));
+    await expect(jadlog(unreachable).track({ number: COLLECTION })).rejects.toMatchObject({ kind: 'transport' });
+    expect(unreachable.mock.calls.every(([url]) => String(url) === JADLOG_SITE_URL)).toBe(true);
+  });
+
+  it('recognizes a collection code by the tracker alone, and leaves it unanswered when the tracker fails', async () => {
+    const listed = routed(() => html(page('site-transit.html').replace(NUMBER, COLLECTION)));
+    await expect(jadlog(listed).recognize!(COLLECTION)).resolves.toMatchObject({ known: true, lastActivityLocal: '2026-03-10T09:53:00' });
+    const missing = routed(unlisted);
+    await expect(jadlog(missing).recognize!(COLLECTION)).resolves.toEqual({ known: false });
+    expect(missing).toHaveBeenCalledTimes(1);
+    await expect(jadlog(routed(() => Promise.reject(new TypeError('fetch failed')))).recognize!(COLLECTION)).rejects.toMatchObject({ kind: 'transport' });
+  });
+
+  it('asks Jadlog about nine digits for a lookup in Brazil, and elsewhere only once the others have missed', () => {
+    expect(detectCarrierMatch(COLLECTION)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['jadlog']) });
+    expect(recognitionAskedCarriers(COLLECTION, { countryHint: 'BR' })).toContain('jadlog');
+    for (const countryHint of ['FR', 'US', undefined]) expect(recognitionAskedCarriers(COLLECTION, { countryHint })).not.toContain('jadlog');
   });
 
   it("lets a tracker row and Geopost's copy of it, less than a minute apart with the same stage, share one row", () => {

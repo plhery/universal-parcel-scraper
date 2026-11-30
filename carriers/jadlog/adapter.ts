@@ -18,14 +18,14 @@ export class JadlogTracker {
     this.geopost = new DPDTracker({ country: 'BR', fetcher: options.fetcher, userAgent: options.userAgent });
   }
 
-  /** Jadlog's tracker alone, for a number already reduced to its fourteen digits. */
+  /** Jadlog's tracker alone, for a number already reduced to its fourteen digits or a collection code. */
   private site(number: string, context: { signal: AbortSignal; remainingMs: number }): Promise<CarrierResult> {
     return readJadlogSite(number, { fetcher: this.options.fetcher, userAgent: this.options.userAgent, signal: context.signal,
       timeoutMs: Math.max(1, Math.floor(Math.min(context.remainingMs, SITE_BEFORE_GROUP_MS))) });
   }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
-    const number = parcelNumber(raw);
+    const { number, collection } = parcelNumber(raw);
     return runSteps({ carrier: 'jadlog', budgetMs: context.budgetMs ?? 30_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [{
       id: 'direct',
@@ -34,7 +34,8 @@ export class JadlogTracker {
       id: 'group',
       // The group's guest service when the tracker does not show the parcel. Its answer is a summary,
       // each milestone once and without places.
-      recovers: (error) => !context.signal?.aborted && carrierErrorKind(error) !== null,
+      // Geopost does not know a collection code, so the tracker's answer for one stands.
+      recovers: (error) => !collection && !context.signal?.aborted && carrierErrorKind(error) !== null,
       run: async ({ signal, remainingMs, previousError }) => {
         try {
           // The catalog asks for no postcode, so Geopost answers without verifying the recipient.
@@ -50,28 +51,42 @@ export class JadlogTracker {
 
   /**
    * Jadlog's tracker shows only Jadlog's parcels, so one it lists is known. Otherwise Geopost's guest
-   * service, which answers for the whole group, knows the parcel only in Brazil.
+   * service, which answers for the whole group, knows the parcel only in Brazil. A collection code is
+   * the tracker's alone.
    */
   async recognize(raw: string, context: TrackingContext = {}) {
     const number = dpdParcelNumber(raw);
-    if (!number) return { known: false };
+    const collection = number ? null : collectionCode(raw);
+    if (!number && !collection) return { known: false };
     const started = performance.now();
     const remainingMs = () => Math.max(1, (context.budgetMs ?? 15_000) - (performance.now() - started));
     const signal = context.signal ?? new AbortController().signal;
-    const listed = await recognizeFromLookup(() => this.site(number, { signal, remainingMs: remainingMs() })).catch(() => {
+    const lookup = () => this.site((number ?? collection)!, { signal, remainingMs: remainingMs() });
+    if (collection) return recognizeFromLookup(lookup);
+    const listed = await recognizeFromLookup(lookup).catch(() => {
       context.signal?.throwIfAborted();
       return { known: false };
     });
     if (listed.known) return listed;
-    return { known: await this.geopost.recognizes(number, { signal: context.signal, budgetMs: remainingMs() }) };
+    return { known: await this.geopost.recognizes(number!, { signal: context.signal, budgetMs: remainingMs() }) };
   }
 }
 
-/** Labels print a check character after the fourteen digits; both sources take the digits. */
-function parcelNumber(raw: string): string {
+/** Jadlog's collection code, nine digits, which its tracker's field also takes. */
+function collectionCode(raw: string): string | null {
+  return /^\d{9}$/.test(raw) ? raw : null;
+}
+
+/**
+ * Labels print a check character after the fourteen digits; both sources take the digits. A
+ * collection code goes to Jadlog's tracker alone.
+ */
+function parcelNumber(raw: string): { number: string; collection: boolean } {
   const number = dpdParcelNumber(raw);
-  if (!number) throw new InvalidInputError(JADLOG_PROVIDER, 'Jadlog tracking numbers must contain 14 digits, with or without their check character');
-  return number;
+  if (number) return { number, collection: false };
+  const collection = collectionCode(raw);
+  if (collection) return { number: collection, collection: true };
+  throw new InvalidInputError(JADLOG_PROVIDER, 'Jadlog tracking numbers must contain 14 digits, with or without their check character, or be a nine-digit collection code');
 }
 
 export const adapter: AdapterFactory = (environment) => {

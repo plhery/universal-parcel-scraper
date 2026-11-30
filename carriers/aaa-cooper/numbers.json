@@ -20,6 +20,7 @@
         "candidates": [
           "tnt",
           "dpd-ie",
+          "jadlog",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -91,7 +92,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on AAA Cooper's own PRO tracking page shows the shipment and its history under the first eight digits; the ninth is their Luhn check digit."
@@ -185,7 +187,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived request to the PRO check behind AAA Cooper's tracking box; the capture was not opened. AAA Cooper's PRO tracking page shows the shipment under the first eight digits; the ninth is their Luhn check digit."

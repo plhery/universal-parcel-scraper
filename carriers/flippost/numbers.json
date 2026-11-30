@@ -18,7 +18,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived reply of Flip Post's own tracking API for this waybill shows its history from Ivanovo through Moscow to delivery in Cheboksary; Flip Post's API manual uses the same waybill as its example."

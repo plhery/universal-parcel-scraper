@@ -42248,6 +42248,10 @@
       {
         "pattern": "^\\d{14}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^\\d{9}$",
+        "confidence": "low"
       }
     ]
   },
@@ -66501,6 +66505,7 @@
       "SFC",
       "Sendfromchina",
       "Send From China",
+      "SFC - SendFromChina",
       "SFC Express",
       "三态速递",
       "深圳三态现代物流有限公司",

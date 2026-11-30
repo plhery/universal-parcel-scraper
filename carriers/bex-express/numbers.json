@@ -18,7 +18,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on BEX Express's own tracking service, which its tracking page calls; the archived reply lists the shipment's events."
@@ -41,7 +42,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on BEX Express's own tracking service, which its tracking page calls; the archived reply lists the shipment's events."
@@ -63,7 +65,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "The example request of the history lookup in BEX Express's API documentation; the tracking service knows it."

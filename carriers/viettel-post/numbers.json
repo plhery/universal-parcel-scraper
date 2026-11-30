@@ -18,7 +18,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Viettel Post's own tracking page; the opened capture shows the shipment's history."
@@ -63,7 +64,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Viettel Post's former tracking page passes it as the waybill; the capture was not opened."
@@ -85,7 +87,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Viettel Post's former tracking page passes it as the waybill; the capture was not opened."
@@ -107,7 +110,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Viettel Post's former tracking page passes it as the waybill; the capture was not opened."
@@ -289,7 +293,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Viettel Store's guide to Viettel Post tracking gives it as an example waybill to enter on Viettel Post's tracking page."
@@ -309,7 +314,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Viettel Store's guide to Viettel Post tracking gives it as an example waybill to enter on Viettel Post's tracking page."

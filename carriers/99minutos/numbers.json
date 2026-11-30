@@ -20,6 +20,7 @@
         "candidates": [
           "tnt",
           "dpd-ie",
+          "jadlog",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -45,7 +46,8 @@
         "candidates": [
           "tnt",
           "cargus",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on 99minutos's own tracker, as an archived address shows; the capture was not opened."
@@ -67,7 +69,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on 99minutos's own tracker, as an archived address shows; the capture was not opened."
@@ -89,7 +92,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on 99minutos's own tracker, as an archived address shows; the capture was not opened."

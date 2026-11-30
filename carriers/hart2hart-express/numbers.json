@@ -15,7 +15,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on Hart2Hart Express's old tracker, as an archived page shows; the page loads its result separately, so the capture holds no history. The current tracking search answers it with an empty job list."

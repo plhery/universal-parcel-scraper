@@ -18,7 +18,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "TrackShip's US Cargo page gives it as a tracking number example. US Cargo's tracker asks for the number to be checked.",

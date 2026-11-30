@@ -223,7 +223,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Example of a nine-digit return number, not a real shipment. No rule matches this shape; the adapter reads one when the carrier is named."

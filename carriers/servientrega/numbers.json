@@ -288,7 +288,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Looked up on Servientrega's own tracking page, as an archived address shows. Nine digits. Servientrega's lookup returns its history."

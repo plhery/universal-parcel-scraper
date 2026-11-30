@@ -450,6 +450,29 @@
         ]
       },
       "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture was not opened."
+    },
+    {
+      "number": "515688407",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250823082329/https://www.jadlog.com.br/jadlog/atendimento?cte=515688407&lang=&action=validate_captcha",
+        "date": "2025-08-23",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-ie",
+          "jadlog"
+        ]
+      },
+      "note": "A nine-digit collection code sent as the cte field to Jadlog's tracking form, as an archived address shows. Jadlog's tracker knows it, delivered in August 2025."
     }
   ]
 }

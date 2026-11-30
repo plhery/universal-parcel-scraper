@@ -19,7 +19,8 @@
         "confidence": "low",
         "candidates": [
           "tnt",
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on NuMark's PRO trace; the trace still knows it as a delivered PRO number."
@@ -41,7 +42,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on NuMark's PRO trace; the trace still knows it as a delivered PRO number."

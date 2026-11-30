@@ -208,7 +208,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Mandaê's Rastreaê tracker asked for this code; the capture was not opened, so the history was not visible."
@@ -230,7 +231,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived lookup on Mandaê's former tracking page asked for this code; the capture shows only the page shell, so the history was not visible."

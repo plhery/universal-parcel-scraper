@@ -20,7 +20,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -44,7 +45,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -68,7 +70,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -94,6 +97,7 @@
         "candidates": [
           "tnt",
           "dpd-ie",
+          "jadlog",
           "tforce-freight",
           "xpo-ltl"
         ]
@@ -119,7 +123,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -143,7 +148,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -167,7 +173,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -191,7 +198,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "An archived direct link to Magic Trans' tracker for this act number. The tracker, past its slider check, shows the cargo handed in at one terminal and issued at another."
@@ -211,7 +219,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Magic Trans' tracker page prints it as the example act number; not a known shipment."

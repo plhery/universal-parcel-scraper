@@ -16,7 +16,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "The placeholder of Redpack's own tracking field gives it as an example guide number; not a real shipment."
@@ -36,7 +37,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "The placeholder of Redpack's own tracking field gives it as an example guide number; not a real shipment."
@@ -58,7 +60,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "ParcelPanel's Redpack Mexico page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
@@ -104,7 +107,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "ParcelPanel's Redpack Mexico page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
@@ -198,7 +202,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "ParcelPanel's Redpack Mexico page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
@@ -220,7 +225,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "ParcelPanel's Redpack Mexico page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
@@ -315,7 +321,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "dpd-ie"
+          "dpd-ie",
+          "jadlog"
         ]
       },
       "note": "Redpack's own tracker, archived by the Wayback Machine, shows it delivered on 14 June 2023."
