@@ -325,7 +325,7 @@ describe('carrier names reported by universal providers', () => {
     'La Poste', 'La Poste (Colissimo)', 'Chronopost France', 'FedEx', 'India Post', 'Posti', 'UPS',
     'Chronopost Portugal', 'Correos Chile', 'Royal Mail (UK)', 'DHL', 'DHL Express', 'GLS Italy', 'DPD UK',
     'Finland Post', 'Spain Post', 'Portugal CTT', 'Portugal Post - Portugal CTT', 'Posten Norge - Norway Post', 'Italy Post', 'Deutsche Post - DHL Paket', 'Correos de España', 'Correos Spain',
-    'Austria Post', 'Brazil Post', 'South Africa Post Office', 'Zhongling', 'CTT', 'Cirro',
+    'Austria Post', 'Brazil Post', 'South Africa Post Office', 'Zhongling', 'CTT', 'Cirro', 'SFC - SendFromChina',
   ])('knows %s from the catalog', (name) => {
     expect(isKnownCarrierName(name)).toBe(true);
   });
