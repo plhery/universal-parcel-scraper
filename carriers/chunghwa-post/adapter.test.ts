@@ -80,6 +80,32 @@ describe('Chunghwa Post international tracking', () => {
     expect(result.events!.map((event) => event.stage)).toEqual(['delivered', 'failed_attempt', 'in_transit', 'in_transit']);
   });
 
+  it('reads the scans after a cancelled export as the item on its way back to the sender', () => {
+    // A scan's synthetic clock in January.
+    const on = (day: string, time: string) => `202601${day}${time}`;
+    const payload = fixture();
+    const host = payload[0]!.body.host_rs as { ITEM: unknown[] };
+    host.ITEM = [
+      { EVCODE: '9', STATUS: '投遞成功', DATIME: on('10', '101500'), BRHNAT: '郵局', BRHNO: '000003' },
+      { EVCODE: '7', STATUS: '到達寄達地投遞局', DATIME: on('10', '080000'), BRHNAT: '郵局', BRHNO: '000003' },
+      { EVCODE: '0', STATUS: '出口國際郵件交寄註銷', DATIME: on('06', '120000'), BRHNAT: '郵局', BRHNO: '000003' },
+      { EVCODE: 'L', STATUS: '到達出口互換局', DATIME: on('02', '085353'), BRHNAT: '郵件處理中心', BRHNO: '000002' },
+      { EVCODE: 'A', STATUS: '交寄郵件', DATIME: on('01', '160803'), BRHNAT: '郵局', BRHNO: '000003' },
+    ];
+    const result = parseChunghwaPost(payload, NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', provider_code: '9' });
+    expect(result.events!.map((event) => [event.stage, event.provider_leg])).toEqual([['returned', 'return'],
+      ['exception', 'return'], ['exception', undefined], ['in_transit', undefined], ['accepted', undefined]]);
+    expect(statusMap.stage('0', '出口國際郵件交寄註銷')).toBe('exception');
+    // On the way back, the cancellation leads.
+    host.ITEM.splice(0, 2);
+    expect(parseChunghwaPost(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    // A fresh posting, an export or a scan abroad after it is the item sent on again.
+    host.ITEM.unshift({ EVCODE: '9', STATUS: '投遞成功', DATIME: on('10', '101500'), BRHNAT: '德國', BRHNO: 'DEXXXA', POST_URL: 'https://post.example/' },
+      { EVCODE: 'C', STATUS: '已出口－資料詳如右方', DATIME: on('07', '184319'), BRHNAT: '國際航空郵件科', BRHNO: 'TWXXXB', POST_URL: '' });
+    expect(parseChunghwaPost(payload, NUMBER).events!.slice(0, 2).map((event) => event.stage)).toEqual(['delivered', 'in_transit']);
+  });
+
   it('requires accepted verification and repeated identity, and recognizes only the matching absence message', () => {
     expect(() => parseChunghwaPost(unknown(), NUMBER)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseChunghwaPost(unknown('EA000000005TW'), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

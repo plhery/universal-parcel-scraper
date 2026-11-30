@@ -41,6 +41,13 @@ on that country's local time, so a row abroad, which names the country and links
 keeps its wall clock in `local_time`, as does a row whose branch code is missing or of another
 form.
 
+## Returns
+
+A cancelled export (出口國際郵件交寄註銷) is an exception: the item goes back to its sender, who
+posted it at the office where the tracker then delivers it. The moves and the round at Chunghwa
+Post's branches after it are the return under way, and their delivery is the item returned. A
+fresh posting, an export or a scan abroad after it ends that reading.
+
 ## Numbers
 
 Detection names Chunghwa Post for the EMS, parcel, registered and tracked-letter S10 items it
@@ -68,8 +75,8 @@ formats as invalid input before any request; enabled universal providers follow 
 The tracker retains six months of history, and destination posts can withhold scans. Its
 notes say thirteen posts, the United States', the United Kingdom's and France's among them,
 no longer give online tracking of registered letters.
-A return to the sender shows only in the remark of an unsuccessful delivery, which the adapter
-discards.
+A return to the sender after an unsuccessful delivery abroad shows only in its remark, which the
+adapter discards.
 Scans abroad have no instant, so an item that has left Taiwan has a wall clock as its last update.
 ParcelsApp relays a scan as the office and the status in one label, with the follow-up column
 after them when it is empty. The status is read by this map and the office becomes the place; a

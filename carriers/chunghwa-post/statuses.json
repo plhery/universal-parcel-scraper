@@ -124,7 +124,15 @@
       "stage": "delivered",
       "language": "zh-Hant",
       "confirmedBy": "portal",
-      "note": "Seen in archived replies of the former tracker; customers quote it from the international tracker, whose script gives this scan a signatory."
+      "note": "Seen in archived replies of the former tracker; customers quote it from the international tracker, whose script gives this scan a signatory. After a cancelled export the parser reads it as returned."
+    },
+    {
+      "code": "0",
+      "wording": "出口國際郵件交寄註銷",
+      "stage": "exception",
+      "language": "zh-Hant",
+      "confirmedBy": "live",
+      "note": "The export is cancelled at the posting office after the office of exchange held the item. The parser reads the moves at Chunghwa Post's branches after it as the return under way and their delivery as the item back with its sender."
     }
   ]
 }

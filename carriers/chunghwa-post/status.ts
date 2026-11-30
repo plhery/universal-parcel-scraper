@@ -1,11 +1,15 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
+/** The export is cancelled and the item goes back to its sender; the parser reads the scans after it so. */
+export const EXPORT_CANCELLED = '出口國際郵件交寄註銷';
+export const EXPORTED = '已出口－資料詳如右方';
 const WORDING = new Map<string, Stage>([
   ['交寄郵件', 'accepted'], ['運輸途中', 'in_transit'], ['安排投遞中', 'in_transit'],
-  ['郵件投遞中', 'out_for_delivery'], ['到達出口互換局', 'in_transit'], ['已出口－資料詳如右方', 'in_transit'],
+  ['郵件投遞中', 'out_for_delivery'], ['到達出口互換局', 'in_transit'], [EXPORTED, 'in_transit'],
   ['郵袋接收', 'in_transit'], ['到達寄達國互換局', 'in_transit'], ['海關查驗', 'customs'], ['離開進口局', 'in_transit'],
   ['離開寄達國互換局', 'in_transit'], ['到達寄達國投遞局', 'in_transit'], ['到達寄達地投遞局', 'in_transit'], ['投遞不成功', 'failed_attempt'], ['投遞成功', 'delivered'],
+  [EXPORT_CANCELLED, 'exception'],
 ]);
 export function chunghwaPostStage(wording: string): ClassifiedWording | null {
   const stage = WORDING.get(wording);

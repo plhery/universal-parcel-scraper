@@ -2,11 +2,11 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { chunghwaPostStage } from './status.js';
+import { chunghwaPostStage, EXPORT_CANCELLED, EXPORTED } from './status.js';
 
 export const PROVIDER = 'Chunghwa Post';
 const TAIWAN = 'Asia/Taipei';
@@ -53,6 +53,28 @@ function taiwanInstant(wall: string): string | undefined {
   return placed.isValid ? placed.toUTC().toISO({ suppressMilliseconds: true }) ?? undefined : undefined;
 }
 
+/** The stages a scan in Taiwan after a cancelled export shows as the item on its way back. */
+const RETURN_LEG_STAGES = new Set(['in_transit', 'out_for_delivery']);
+
+/**
+ * Once the export is cancelled (出口國際郵件交寄註銷), the item goes back to the sender: a move or a round
+ * at Chunghwa Post's own branches after it is the return under way, an exception, and a delivery is the
+ * item back with its sender. A fresh posting, an export or a scan abroad ends that leg. Events are newest first.
+ */
+function returnLeg(events: CarrierEvent[], own: boolean[]): void {
+  let returning = false;
+  for (let index = events.length - 1; index >= 0; index--) {
+    const event = events[index]!;
+    if (!own[index] || event.stage === 'accepted' || event.description === EXPORTED) returning = false;
+    else if (returning) {
+      event.provider_leg = 'return';
+      if (event.stage === 'delivered') Object.assign(event, { stage: 'returned', stage_source: 'carrier_map' });
+      else if (RETURN_LEG_STAGES.has(event.stage ?? '')) Object.assign(event, { stage: 'exception', stage_source: 'carrier_map' });
+    }
+    returning ||= event.description === EXPORT_CANCELLED;
+  }
+}
+
 export function parseChunghwaPost(payload: unknown, raw: string): CarrierResult {
   return parseHistory(payload, raw, true);
 }
@@ -97,6 +119,7 @@ function parseHistory(payload: unknown, raw: string, requireCaptcha: boolean): C
   }
   if (!Array.isArray(host.ITEM) || host.ITEM.length > 500) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid history');
   if (!host.ITEM.length) throw new NoHistoryError(PROVIDER);
+  const own: boolean[] = [];
   const events: CarrierEvent[] = host.ITEM.map((row: unknown) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan');
     const description = text(row, 'STATUS');
@@ -106,14 +129,16 @@ function parseHistory(payload: unknown, raw: string, requireCaptcha: boolean): C
     const location = text(row, 'BRHNAT', 100);
     const localTime = clock(row.DATIME);
     // A scan abroad is on that country's local clock, as the tracker's notes say, so it keeps its wall clock.
-    const time = ownBranch(row) ? taiwanInstant(localTime) : undefined;
+    own.push(ownBranch(row));
+    const time = own.at(-1) ? taiwanInstant(localTime) : undefined;
     return { ...(time ? { time } : {}), local_time: localTime, description, provider_code: code, ...(location ? { location } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) };
   });
+  returnLeg(events, own);
   const newest = events[0]!;
-  const classified = chunghwaPostStage(newest.description!);
-  return { status: classified ? languageStageStatus(classified.stage) : 'unknown',
-    ...(classified ? { current_stage: classified.stage, current_stage_source: classified.source } : {}),
+  const stage = newest.stage as Stage | undefined;
+  return { status: stage ? languageStageStatus(stage) : 'unknown',
+    ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source ?? 'carrier_map' } : {}),
     provider_code: newest.provider_code!, last_status_text: newest.description!, last_update: newest.time ?? null,
     last_update_local: newest.local_time!, expected_delivery: null, events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}) };
