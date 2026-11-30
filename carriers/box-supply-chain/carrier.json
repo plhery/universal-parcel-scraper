@@ -1,0 +1,48 @@
+{
+  "id": "box-supply-chain",
+  "displayName": "BOX Supply Chain",
+  "aliases": [
+    "BOX",
+    "博克斯供应链",
+    "深圳市博克斯供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#e97c05"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.boxexpress.com.cn/tracking?q={trackingNumber}",
+    "searchUrl": "https://www.boxexpress.com.cn/tracking",
+    "helpUrl": "https://www.boxexpress.com.cn/contact",
+    "canaryUrl": "https://www.boxexpress.com.cn/tracking",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "www.boxexpress.com.cn",
+        "boxexpress.com.cn"
+      ],
+      "pathPattern": "^/(?:zh-CN/)?tracking/?$",
+      "params": [
+        "q"
+      ]
+    }
+  ],
+  "detection": []
+}

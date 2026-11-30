@@ -1,0 +1,47 @@
+{
+  "id": "yunant",
+  "displayName": "Yunant Logistics",
+  "aliases": [
+    "YUNANT",
+    "云蚁物流"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#002fa7"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.yunant56.com/track?nos={trackingNumber}",
+    "searchUrl": "https://www.yunant56.com/track",
+    "canaryUrl": "https://www.yunant56.com/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "www.yunant56.com",
+        "yunant56.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "nos",
+        "no"
+      ]
+    }
+  ],
+  "detection": []
+}

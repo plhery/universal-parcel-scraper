@@ -1,0 +1,46 @@
+{
+  "id": "hanbang",
+  "displayName": "Hanbang Supply Chain",
+  "aliases": [
+    "HBGYL",
+    "瀚邦供应链",
+    "深圳瀚邦供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#009688"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.hbgyl.site/index/tracknumber/track?nos={trackingNumber}",
+    "searchUrl": "https://www.hbgyl.site/index/tracknumber/track",
+    "canaryUrl": "https://www.hbgyl.site/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "www.hbgyl.site"
+      ],
+      "pathPattern": "^/index/tracknumber/track/?$",
+      "params": [
+        "nos"
+      ]
+    }
+  ],
+  "detection": []
+}

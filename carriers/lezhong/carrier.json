@@ -1,0 +1,47 @@
+{
+  "id": "lezhong",
+  "displayName": "Lezhong Logistics",
+  "aliases": [
+    "LZFBA",
+    "乐众物流",
+    "浙江乐众物流科技有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0735aa"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.lzfba.cn/track.html?c={trackingNumber}",
+    "searchUrl": "https://www.lzfba.cn/track.html",
+    "helpUrl": "https://www.lzfba.cn/aboutus/contact",
+    "canaryUrl": "https://www.lzfba.cn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "www.lzfba.cn"
+      ],
+      "pathPattern": "^/track\\.html$",
+      "params": [
+        "c"
+      ]
+    }
+  ],
+  "detection": []
+}

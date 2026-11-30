@@ -1,0 +1,46 @@
+{
+  "id": "chuanshanjia",
+  "displayName": "Chuanshanjia Logistics",
+  "aliases": [
+    "SZCSJWL",
+    "川山甲物流",
+    "深圳市川山甲物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#116699"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://api.szcsjwl.cn/index/tracknumber/track?nos={trackingNumber}",
+    "searchUrl": "https://api.szcsjwl.cn/index/tracknumber/track",
+    "canaryUrl": "https://api.szcsjwl.cn/index/tracknumber/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "api.szcsjwl.cn"
+      ],
+      "pathPattern": "^/index/tracknumber/track/?$",
+      "params": [
+        "nos"
+      ]
+    }
+  ],
+  "detection": []
+}

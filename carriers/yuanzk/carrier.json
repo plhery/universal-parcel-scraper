@@ -1,0 +1,46 @@
+{
+  "id": "yuanzk",
+  "displayName": "Yuanzk",
+  "aliases": [
+    "YZK",
+    "源之康",
+    "深圳市源之康有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#213780"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.yzk56.com/index/tracknumber/track?nos={trackingNumber}",
+    "searchUrl": "https://www.yzk56.com/index/tracknumber/track",
+    "canaryUrl": "https://www.yzk56.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "www.yzk56.com"
+      ],
+      "pathPattern": "^/index/tracknumber/track/?$",
+      "params": [
+        "nos"
+      ]
+    }
+  ],
+  "detection": []
+}
