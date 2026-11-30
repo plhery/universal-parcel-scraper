@@ -811,6 +811,24 @@ describe('17TRACK result parsing', () => {
       .toBe('2026-11-23T14:42:00.000Z');
   });
 
+  it("reads JS Express's copy of USPS's feed to the second on UTC, whatever offset it states, and USPS's legs in transit", () => {
+    // 17TRACK keeps the destination's offset JS Express states: so read, USPS's arrival came after 17TRACK relayed it.
+    const row = (time: string, description: string, location: string, sub_status = 'OutForDelivery_Other') => ({
+      time_iso: `2026-11-30T${time}-05:00`, time_utc: null, time_raw: { date: '2026-11-30', time, timezone: '-05:00' },
+      description, location, stage: null, sub_status });
+    const reply = (key: number): Payload => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'US' } },
+        tracking: { providers: [{ provider: { key, name: 'JS', country: 'CN' }, events: [
+          row('17:33:15', 'Arrived at USPS Facility', 'Sample City US Distribution Center'),
+          row('16:32:55', 'In Transit to Next Facility', ''),
+          row('15:53:39', 'Departed USPS Facility', 'Example City US Distribution Center', 'InTransit_Other'),
+        ] }] } } }] });
+    expect(parse17TrackResponse(reply(190199), number).events?.map((event) => [event.time, event.stage])).toEqual([
+      ['2026-11-30T17:33:15.000Z', 'in_transit'], ['2026-11-30T16:32:55.000Z', 'in_transit'], ['2026-11-30T15:53:39.000Z', 'in_transit']]);
+    // Another feed keeps the offset.
+    expect(parse17TrackResponse(reply(100999), number).events?.[0]?.time).toBe('2026-11-30T22:33:15.000Z');
+  });
+
   it("reads Juxi Express's copies of a local carrier's scans abroad on their place's clock, and its own rows as labeled", () => {
     // 17TRACK labels the leg's wall clocks +08:00: so read, USPS's departure from Chicago came ten hours before USPS's own acceptance there.
     const row = (date: string, time: string, description: string, location: string) => ({

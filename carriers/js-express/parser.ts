@@ -183,6 +183,24 @@ function gofoSiteZone(description: string, location: string, country: string | n
 /** USPS's feed to the second in a history: on UTC, or on the clocks of the towns it writes "Town,ST". */
 type UspsFeed = 'utc' | 'town' | null;
 
+function uspsFeedOf(scans: readonly { local: string; description: string; location: string }[]): UspsFeed {
+  const seconds = scans.filter((scan) => USPS.test(scan.description) && !scan.local.endsWith(':00'));
+  return seconds.some((scan) => usStateTimeZone(TOWN_STATE.exec(scan.location)?.[1])) ? 'town' : seconds.length ? 'utc' : null;
+}
+
+/**
+ * The zone each of JS Express's rows keeps as its own history reads it (`scanZone`), for a provider that relays the
+ * rows with the offset JS Express states: USPS's feed to the second, labelled with the destination's offset, is on
+ * UTC. Each row is its wall clock, its wording and its place, as the tracker gives them; null where the row's
+ * reading settles no zone.
+ */
+export function jsExpressRowZones(rows: readonly { local: string; status: string; address: string }[]): (string | null)[] {
+  const scans = rows.map(({ local, status, address }) => ({ local, label: clean(address, 120), ...jsExpressScan(status, address) }));
+  const straightship = scans.some((scan) => STRAIGHTSHIP.test(scan.description));
+  const uspsFeed = uspsFeedOf(scans);
+  return scans.map(({ local, description, location, label }) => description ? scanZone(local, description, location, label, straightship, uspsFeed) : null);
+}
+
 /**
  * The destination's clock for a row without a place, or placed at the
  * destination's country code alone, when the destination keeps one clock and
@@ -339,9 +357,7 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
 
   const straightship = scans.some((scan) => STRAIGHTSHIP.test(scan.description));
   // USPS's feed to the second: on its towns' clocks when it writes them "Town,ST", else on UTC.
-  const seconds = scans.filter((scan) => USPS.test(scan.description) && !scan.local.endsWith(':00'));
-  const uspsFeed: UspsFeed = seconds.some((scan) => usStateTimeZone(TOWN_STATE.exec(scan.location)?.[1])) ? 'town'
-    : seconds.length ? 'utc' : null;
+  const uspsFeed = uspsFeedOf(scans);
   const receivers = new Map<CarrierEvent, string>();
   const events = scans.map(({ local, label, description, whole, location, offset, code }): CarrierEvent => {
     // CTT Express's statuses come at the clock Chinese lines relay them on, whatever offset the row states.

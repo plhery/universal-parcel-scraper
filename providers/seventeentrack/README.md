@@ -158,6 +158,11 @@ carrier.
   A step USPS dates by its day alone, such as a label printed at a post office, comes at
   midnight under 17TRACK's offset; it keeps its day as `local_time`, as on USPS's page. A
   USPS scan at exactly midnight is read the same way.
+- JS Express's leg (carrier key 190199) keeps the offset JS Express states. Its copy of USPS's
+  feed to the second is on UTC under the destination's offset, so read, USPS's scans came five
+  hours late, after 17TRACK relayed them. Its rows are read on the clocks the
+  [JS Express adapter](../../carriers/js-express/README.md) reads them on, and USPS's legs
+  between facilities, which 17TRACK files under the delivery round, are in transit.
 - BRT's leg (carrier key 199997) shows its "FOR DELIVERY" round, which BRT's page dates by
   its day alone, at midnight; it keeps its day as `local_time`, as the ParcelsApp copy does.
   FedEx's leg (100003) shows FedEx's pickup, which FedEx sends at midnight with no offset, the
