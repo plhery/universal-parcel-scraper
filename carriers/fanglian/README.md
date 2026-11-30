@@ -1,25 +1,49 @@
 # Fanglian International Logistics
 
-Fanglian International Logistics parcels use enabled universal providers. There is no dedicated adapter.
+Fanglian International Logistics (方联国际物流) is a Chinese forwarder selling express services and lines
+to the Middle East and Canada. Its site, flqq56.com, has no valid HTTPS certificate, so the catalog
+opens its tracker instead.
 
-Fanglian International Logistics (方联国际物流) is a Chinese forwarder selling express services and
-lines to the Middle East and Canada. Its site, flqq56.com, has no valid HTTPS certificate, so the
-catalog opens its tracker instead.
+## How it works
+
+Its tracker at flqq.kingtrans.cn is a tenant of the Kingtrans (金创) forwarder platform, read by the
+shared client in [kingtrans.ts](../yinghui/kingtrans.ts) with Fanglian's host:
+
+1. `direct`: the page's two requests. `POST /WebTrack?action=list` with the number keeps it in the
+   session the page opens; `POST /WebTrack?action=repeat` in that session answers an XML record. No
+   account, key, CAPTCHA or browser is needed.
+2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
+
+A track without the partner's number is the tracker's answer for a waybill it does not know. The
+record request without the session answers an empty record, a schema failure rather than a missing
+parcel. A number the record holds as the changed or partner number is followed to the waybill, which
+the result gives as the canonical number.
+
+## Notes
+
+- The record names the line, kept as the service name, and the destination country. The partner's
+  number, the customer's reference, the weight and the piece count are not kept.
+- Rows keep their wall clocks with no instant, as the platform gives no zone; a consumer dates them
+  by their place. Clauses that name a person or give a phone are dropped.
+- Rows are staged by the shared wording rules. A row they do not read has no stage.
+
+## Limitations
+
+- The found record is read as the platform's layout, which other tenants show: no Fanglian parcel
+  has been seen found, and Fanglian's own wordings have not been seen. The live check covers the two
+  requests and the not-found answer.
+- The result names no delivery carrier and does not hand off to the partner's tracker.
 
 ## Numbers
 
-No public page shows a Fanglian number, so there is no rule.
-
-## Why there is no adapter
-
-Its tracker is a tenant of the Kingtrans platform, which answers an open XML lookup without a
-session or CAPTCHA. No public number is known to see a found reply.
+No public page shows a Fanglian number, so there is no rule and detection never offers the carrier:
+parcels reach it by an explicit carrier or a universal provider's carrier name. The tests use
+made-up numbers.
 
 ## Links
 
-The Kingtrans tracking page opens the number from its `bills` parameter.
+The tracking page reads the numbers from its `bills` parameter and looks them up on load.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`FANGLIAN_TRACKING_NUMBER=… FANGLIAN_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/fanglian`

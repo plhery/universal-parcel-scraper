@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="ECG0000000001" transbillid="1400000000002" refernum="REF-0000" rchannelid="印度快线" goodstype=" " trackstatusname="签收" newbillid="ECG0000000011" country="印度" intro="Shipment delivered" desti="NEW DELHI" countryEn="INDIA" sdate="2026-01-24 17:20:00" path="" goodsnum="1" rweight="0.500" trackstatus="200" trackurl="" chantype="快递">
+      <trackitem index="trackitem_0_0" sdate="2026-01-24 17:20:00" place="NEW DELHI" intro="Shipment delivered" />
+      <trackitem index="trackitem_0_1" sdate="2026-01-24 09:05:00" place="NEW DELHI" intro="Shipment out for delivery" />
+      <trackitem index="trackitem_0_2" sdate="2026-01-23 14:40:00" place="NEW DELHI" intro="Shipment arrived at hub" />
+      <trackitem index="trackitem_0_3" sdate="2026-01-22 11:00:00" place="NEW DELHI" intro="清关完成" />
+      <trackitem index="trackitem_0_4" sdate="2026-01-21 02:10:00" place="深圳" intro="航班已起飞" />
+      <trackitem index="trackitem_0_5" sdate="2026-01-20 18:00:00" place="深圳" intro="已出仓" />
+      <trackitem index="trackitem_0_6" sdate="2026-01-20 09:41:16" place="深圳" intro="已入库" />
+    </track>
+  </xout>
+</xdoc>

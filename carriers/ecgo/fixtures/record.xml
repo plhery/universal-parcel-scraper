@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="ECGO000000001" transbillid="9300000000000000000002" refernum="REF-0000" rchannelid="美国12天快线" goodstype=" " trackstatusname="签收" newbillid="ECGO000000001" country="美国" intro="Delivered, Front Door/Porch" desti="DALLAS" countryEn="UNITED STATES" sdate="2026-07-08 16:12:00" path="" goodsnum="1" rweight="1.050" trackstatus="200" trackurl="" chantype="USPS">
+      <trackitem index="trackitem_0_0" sdate="2026-07-08 16:12:00" place="DALLAS TX" intro="Delivered, Front Door/Porch" />
+      <trackitem index="trackitem_0_1" sdate="2026-07-08 07:55:00" place="DALLAS TX" intro="Out for Delivery" />
+      <trackitem index="trackitem_0_2" sdate="2026-07-07 22:30:00" place="COPPELL TX" intro="Departed USPS Regional Facility" />
+      <trackitem index="trackitem_0_3" sdate="2026-07-06 05:10:00" place="LOS ANGELES CA" intro="USPS in possession of item" />
+      <trackitem index="trackitem_0_4" sdate="2026-07-05 13:00:00" place="LOS ANGELES" intro="清关完成，已转USPS派送，业务员：赵六" />
+      <trackitem index="trackitem_0_5" sdate="2026-07-02 00:45:00" place="深圳" intro="航班已起飞" />
+      <trackitem index="trackitem_0_6" sdate="2026-07-01 17:30:00" place="深圳" intro="已出仓" />
+      <trackitem index="trackitem_0_7" sdate="2026-07-01 09:02:44" place="深圳" intro="已入库" />
+    </track>
+  </xout>
+</xdoc>

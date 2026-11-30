@@ -1,4 +1,12 @@
 {
   "carrier": "hanbang",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Not Found",
+      "language": "en",
+      "confirmedBy": "live",
+      "unmapped": true,
+      "note": "The summary status for a number the tracker does not know, with no scans, given in English even to a lookup asked in Chinese. The adapter reads it as not found."
+    }
+  ]
 }

@@ -25,6 +25,9 @@ cross-border e-commerce parcels from China. Tracked through the lookup its track
   any other reply that is not the expected JSON is a schema failure.
 - Recognition makes the same request.
 - [Jifan's](../jifan/README.md) tracker is the same system, and its adapter shares this parser.
+- [Hanbang's](../hanbang/README.md), [Yuanzk's](../yuanzk/README.md) and [Chuanshanjia's](../chuanshanjia/README.md)
+  trackers are the same system on their own hosts; their adapters run `TrackingByNosTracker` with their
+  lookup and keep rows on wall clocks, since no reply of theirs with scans has been seen.
 
 ## Notes
 

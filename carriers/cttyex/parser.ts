@@ -20,11 +20,16 @@ const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{8,40}$/;
 const CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 const MAX_ROWS = 200;
 
+/** A number for a tracker of this system, in capitals: letters and digits, one digit at least. */
+export function normalizeTrackingByNosNumber(raw: string, provider: string): string {
+  const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
+  if (!NUMBER.test(number)) throw new InvalidInputError(provider, `${provider} numbers are eight or more letters and digits`);
+  return number;
+}
+
 /** A number for CTTYEX's tracker, in capitals; anything else is not one it issues. */
 export function normalizeCttyexNumber(raw: string): string {
-  const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'CTTYEX numbers are eight or more letters and digits');
-  return number;
+  return normalizeTrackingByNosNumber(raw, PROVIDER);
 }
 
 /**
@@ -39,6 +44,8 @@ export type TrackingByNosCarrier = {
   summaryStage: (wording: string) => Stage | undefined;
   statusMap?: CarrierStatusMap;
   notFound: readonly string[];
+  /** Rows keep their wall clocks, for a tracker whose rows' clock no reply has established; else Beijing time. */
+  wallClocks?: true;
 };
 
 /** An optional text field; anything but a string is a changed reply. */
@@ -62,15 +69,18 @@ const COUNTRY_BY_NAME: ReadonlyMap<string, string> = new Map([
 ]);
 
 /**
- * A scan's instant. The tracker, LinHan's system, prints every row's wall
+ * A scan's clock. The tracker, LinHan's system, prints every row's wall
  * clock on Beijing time, the rows abroad too. China keeps one offset all
- * year: every valid wall clock is an instant there.
+ * year: every valid wall clock is an instant there. A carrier with
+ * `wallClocks` keeps the wall clock, checked on UTC, which skips no hour.
  */
-function scanTime(provider: string, value: string): string {
-  const parsed = CLOCK.test(value) ? zonedTime(value, 'yyyy-MM-dd HH:mm:ss', CTTYEX_ZONE) : undefined;
+function scanClock(carrier: TrackingByNosCarrier, value: string): { time: string } | { local_time: string } {
+  const { provider, wallClocks } = carrier;
+  const wall = value.replace(' ', 'T');
+  const parsed = CLOCK.test(value) ? zonedTime(value, 'yyyy-MM-dd HH:mm:ss', wallClocks ? 'UTC' : CTTYEX_ZONE) : undefined;
   // Only a clock that reads back unchanged is kept: Luxon would roll 24:00 over to the next day.
-  if (!parsed || parsed.iso.slice(0, 19) !== value.replace(' ', 'T')) throw new SchemaError(provider, `${provider} returned an invalid scan time`);
-  return parsed.iso;
+  if (!parsed || parsed.iso.slice(0, 19) !== wall) throw new SchemaError(provider, `${provider} returned an invalid scan time`);
+  return wallClocks ? { local_time: wall } : { time: parsed.iso };
 }
 
 function projectRow(carrier: TrackingByNosCarrier, row: Record<string, unknown>): { key: string; wall: string; event: CarrierEvent } {
@@ -82,7 +92,7 @@ function projectRow(carrier: TrackingByNosCarrier, row: Record<string, unknown>)
   const clock = text(provider, row, 'create_time', 32);
   const staged = carrier.stage(description);
   const event: CarrierEvent = {
-    time: scanTime(provider, clock),
+    ...scanClock(carrier, clock),
     ...(location ? { location } : {}),
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
@@ -95,7 +105,8 @@ function projectRow(carrier: TrackingByNosCarrier, row: Record<string, unknown>)
  * array with an item per number asked, holding the summary's status, the
  * origin and destination countries in Chinese and the scans. A number the
  * tracker does not know gets "查询不到" ("Not Found" in English) and no scans.
- * The item must name the number asked.
+ * The item must name the number asked. Rows are read on Beijing time, or kept
+ * on their wall clocks for a carrier with `wallClocks`.
  */
 export function parseTrackingByNos(payload: unknown, raw: string, carrier: TrackingByNosCarrier): CarrierResult {
   const { provider } = carrier;
@@ -144,14 +155,15 @@ export function parseTrackingByNos(payload: unknown, raw: string, carrier: Track
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: newest.description!,
-    last_update: newest.time!,
+    last_update: newest.time ?? null,
+    ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
     events,
   };
 }
 
-const CTTYEX: TrackingByNosCarrier = { provider: PROVIDER, normalize: normalizeCttyexNumber, stage: cttyexStage,
+export const CTTYEX: TrackingByNosCarrier = { provider: PROVIDER, normalize: normalizeCttyexNumber, stage: cttyexStage,
   summaryStage: cttyexMappedStage, notFound: CTTYEX_NOT_FOUND };
 
 /** CTTYEX's reply for one number. */

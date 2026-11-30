@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="FL0000000001" transbillid="40000000002" refernum="REF-0000" rchannelid="中东专线" goodstype=" " trackstatusname="签收" newbillid="FL0000000001" country="阿联酋" intro="Delivered to consignee" desti="DUBAI" countryEn="UNITED ARAB EMIRATES" sdate="2026-08-19 18:25:00" path="" goodsnum="1" rweight="3.750" trackstatus="200" trackurl="" chantype="Aramex">
+      <trackitem index="trackitem_0_0" sdate="2026-08-19 18:25:00" place="DUBAI" intro="Delivered to consignee" />
+      <trackitem index="trackitem_0_1" sdate="2026-08-19 10:40:00" place="DUBAI" intro="With delivery courier" />
+      <trackitem index="trackitem_0_2" sdate="2026-08-18 21:05:00" place="DUBAI" intro="Received at facility" />
+      <trackitem index="trackitem_0_3" sdate="2026-08-17 09:00:00" place="DUBAI" intro="清关完成" />
+      <trackitem index="trackitem_0_4" sdate="2026-08-15 04:30:00" place="广州" intro="航班已起飞" />
+      <trackitem index="trackitem_0_5" sdate="2026-08-14 20:10:00" place="广州" intro="已出仓" />
+      <trackitem index="trackitem_0_6" sdate="2026-08-14 11:47:52" place="广州" intro="已入库" />
+    </track>
+  </xout>
+</xdoc>

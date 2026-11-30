@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="HX0000000001" transbillid="1000000000000002" refernum="REF-0000" rchannelid="加拿大专线" goodstype=" " trackstatusname="签收" newbillid="HX0000000001" country="加拿大" intro="Delivered" desti="TORONTO" countryEn="CANADA" sdate="2026-09-03 15:02:00" path="" goodsnum="1" rweight="1.600" trackstatus="200" trackurl="" chantype="Canada Post">
+      <trackitem index="trackitem_0_0" sdate="2026-09-03 15:02:00" place="TORONTO ON" intro="Delivered" />
+      <trackitem index="trackitem_0_1" sdate="2026-09-03 08:20:00" place="TORONTO ON" intro="Item out for delivery" />
+      <trackitem index="trackitem_0_2" sdate="2026-09-02 19:45:00" place="MISSISSAUGA ON" intro="Item processed" />
+      <trackitem index="trackitem_0_3" sdate="2026-09-01 12:00:00" place="VANCOUVER" intro="已交加拿大邮政派送，派送员：王五" />
+      <trackitem index="trackitem_0_4" sdate="2026-08-31 16:30:00" place="VANCOUVER" intro="清关完成" />
+      <trackitem index="trackitem_0_5" sdate="2026-08-29 01:05:00" place="深圳" intro="航班已起飞" />
+      <trackitem index="trackitem_0_6" sdate="2026-08-28 17:50:00" place="深圳" intro="已出仓" />
+      <trackitem index="trackitem_0_7" sdate="2026-08-28 10:16:05" place="深圳" intro="已入库" />
+    </track>
+  </xout>
+</xdoc>

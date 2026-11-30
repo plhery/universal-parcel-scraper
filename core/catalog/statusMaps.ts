@@ -1348,6 +1348,17 @@ import { statusMap as bel } from '../../carriers/bel/status.js';
 import { statusMap as syd } from '../../carriers/syd/status.js';
 import { statusMap as xinsu } from '../../carriers/xinsu/status.js';
 import { statusMap as tusou } from '../../carriers/tusou/status.js';
+import { statusMap as jiahao } from '../../carriers/jiahao/status.js';
+import { statusMap as octopusLogistics } from '../../carriers/octopus-logistics/status.js';
+import { statusMap as ecgExpress } from '../../carriers/ecg-express/status.js';
+import { statusMap as ecgo } from '../../carriers/ecgo/status.js';
+import { statusMap as emaLogistics } from '../../carriers/ema-logistics/status.js';
+import { statusMap as fanglian } from '../../carriers/fanglian/status.js';
+import { statusMap as hongxingExpress } from '../../carriers/hongxing-express/status.js';
+import { statusMap as eFunLogistics } from '../../carriers/e-fun-logistics/status.js';
+import { statusMap as hanbang } from '../../carriers/hanbang/status.js';
+import { statusMap as yuanzk } from '../../carriers/yuanzk/status.js';
+import { statusMap as chuanshanjia } from '../../carriers/chuanshanjia/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -1735,6 +1746,17 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   syd,
   xinsu,
   tusou,
+  jiahao,
+  'octopus-logistics': octopusLogistics,
+  'ecg-express': ecgExpress,
+  ecgo,
+  'ema-logistics': emaLogistics,
+  fanglian,
+  'hongxing-express': hongxingExpress,
+  'e-fun-logistics': eFunLogistics,
+  hanbang,
+  yuanzk,
+  chuanshanjia,
 };
 
 /** The carrier the app files the universal providers' scans under. */

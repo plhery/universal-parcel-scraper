@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="EMA0000000001" transbillid="1000000002" refernum="REF-0000" rchannelid="俄罗斯陆运专线" goodstype=" " trackstatusname="签收" newbillid="EMA0000000001" country="俄罗斯" intro="Picked up by the recipient" desti="MOSCOW" countryEn="RUSSIA" sdate="2026-10-14 15:40:00" path="" goodsnum="2" rweight="6.400" trackstatus="200" trackurl="" chantype="CDEK">
+      <trackitem index="trackitem_0_0" sdate="2026-10-14 15:40:00" place="MOSCOW" intro="Picked up by the recipient" />
+      <trackitem index="trackitem_0_1" sdate="2026-10-13 11:25:00" place="MOSCOW" intro="Ready for pickup at pickup point" />
+      <trackitem index="trackitem_0_2" sdate="2026-10-12 08:00:00" place="MOSCOW" intro="Arrived at sorting center" />
+      <trackitem index="trackitem_0_3" sdate="2026-10-11 19:30:00" place="MOSCOW" intro="已交CDEK派送" />
+      <trackitem index="trackitem_0_4" sdate="2026-10-10 16:00:00" place="MOSCOW" intro="已到达莫斯科仓库" />
+      <trackitem index="trackitem_0_5" sdate="2026-10-08 10:00:00" place="霍尔果斯" intro="清关完成" />
+      <trackitem index="trackitem_0_6" sdate="2026-10-03 22:00:00" place="广州" intro="车辆已发出" />
+      <trackitem index="trackitem_0_7" sdate="2026-10-03 18:00:00" place="广州" intro="已出仓" />
+      <trackitem index="trackitem_0_8" sdate="2026-10-03 18:00:00" place="广州" intro="已出仓" />
+      <trackitem index="trackitem_0_9" sdate="2026-10-02 14:22:09" place="广州" intro="已入库" />
+    </track>
+  </xout>
+</xdoc>

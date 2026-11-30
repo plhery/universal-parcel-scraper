@@ -1,4 +1,12 @@
 {
   "carrier": "chuanshanjia",
-  "entries": []
+  "entries": [
+    {
+      "wording": "查询不到",
+      "language": "zh",
+      "confirmedBy": "live",
+      "unmapped": true,
+      "note": "\"Cannot be found\": the summary status for a number the tracker does not know, with no scans. The adapter reads it as not found."
+    }
+  ]
 }

@@ -1,0 +1,1 @@
+{"message":"系统异常，当前操作无法完成!<br>如果您的系统正常维护，请联系客服或业务处理；未维护客户，请查看：http://open.kingtrans.net/?thread-index-fid-11-tid-171.htm提交处理。<br>详细信息：<br>org.jdom.IllegalDataException: The data \"null\" is not legal for a JDOM attribute: A null is not a legal XML value.<br>","statusCode":"300"}

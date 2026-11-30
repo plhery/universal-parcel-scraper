@@ -1181,6 +1181,18 @@ export const trackingLinkCases: TrackingLinkCase[] = [
     marker: /Sorry, tracking ID not found!/,
     forwarding: { notFound: /Sorry, tracking ID not found!/ } },
   // The tracking page writes `?nos=` into its query box as it serves the page.
+  { carrier: 'hanbang', number: 'HBGYL0000000001',
+    route: /^https:\/\/www\.hbgyl\.site\/index\/tracknumber\/track\?nos=HBGYL0000000001$/,
+    marker: /快件跟踪|跟踪\(Track\)/ },
+  // The tracking page writes `?nos=` into its query box as it serves the page.
+  { carrier: 'yuanzk', number: 'YZK0000000001',
+    route: /^https:\/\/www\.yzk56\.com\/index\/tracknumber\/track\?nos=YZK0000000001$/,
+    marker: /快件跟踪|跟踪\(Track\)/ },
+  // The tracking page writes `?nos=` into its query box as it serves the page.
+  { carrier: 'chuanshanjia', number: 'CSJ0000000001',
+    route: /^https:\/\/api\.szcsjwl\.cn\/index\/tracknumber\/track\?nos=CSJ0000000001$/,
+    marker: /快件跟踪|跟踪\(Track\)/ },
+  // The tracking page writes `?nos=` into its query box as it serves the page.
   { carrier: 'jifan', number: 'JFGJ000000017CN',
     route: /^https:\/\/www\.szjf56\.cn\/index\/tracknumber\/track\?nos=JFGJ000000017CN$/,
     marker: /Powered By 吉凡物流|查询结果为2个月内的包裹/ },
@@ -3287,6 +3299,14 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   syd: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   xinsu: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   tusou: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  jiahao: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  'octopus-logistics': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  'ecg-express': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  ecgo: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  'ema-logistics': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  fanglian: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  'hongxing-express': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  'e-fun-logistics': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   bel: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, which the adapter tests cover with the public waybill\'s record.',
   gofast: 'The Hualei page draws a record on the server, and no public GoFast waybill is known to check the page against.',
   yingtu: 'The Hualei page draws a record on the server, and no public Yingtu waybill is known to check the page against.',
