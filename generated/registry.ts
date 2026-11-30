@@ -3201,6 +3201,7 @@ export const REGISTRY: RegistryDefinition = {
     "chronodiali": "chronodiali",
     "chronopost": "chronopost",
     "chronopost-ma": "chronopost-ma",
+    "chuangzhan": "universal",
     "chukou1": "chukou1",
     "chunghwa-post": "chunghwa-post",
     "chunil": "chunil",

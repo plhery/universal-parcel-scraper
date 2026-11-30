@@ -1,0 +1,46 @@
+{
+  "id": "chuangzhan",
+  "displayName": "Chuangzhan International",
+  "aliases": [
+    "CZGJ",
+    "创展国际",
+    "广州创展国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#f1ce65"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://czgj.t6soft.com/track?waybillnumber={trackingNumber}",
+    "searchUrl": "https://czgj.t6soft.com/track",
+    "canaryUrl": "https://czgj.t6soft.com/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "czgj.t6soft.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "waybillnumber"
+      ]
+    }
+  ],
+  "detection": []
+}

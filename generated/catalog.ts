@@ -17643,6 +17643,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "chuangzhan": {
+    "displayName": "Chuangzhan International",
+    "color": "#f1ce65",
+    "aliases": [
+      "CZGJ",
+      "创展国际",
+      "广州创展国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://czgj.t6soft.com/track",
+    "trackingUrlTemplate": "https://czgj.t6soft.com/track?waybillnumber={trackingNumber}",
+    "trackingSearchUrl": "https://czgj.t6soft.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "czgj.t6soft.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybillnumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "chukou1": {
     "displayName": "Chukou1",
     "color": "#0b4da2",
@@ -82501,6 +82534,7 @@ export const CARRIER_IDS = [
   "choir-express",
   "chronodiali",
   "chronopost-ma",
+  "chuangzhan",
   "chukou1",
   "chunghwa-post",
   "chunil",
@@ -84881,6 +84915,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "choir-express": [],
   "chronodiali": ["chronodiali-1","chronodiali-2"],
   "chronopost-ma": [],
+  "chuangzhan": [],
   "chukou1": ["chukou1-1"],
   "chunghwa-post": ["chunghwa-post-1","chunghwa-post-2"],
   "chunil": [],
