@@ -1,0 +1,44 @@
+{
+  "id": "s7-cargo",
+  "displayName": "S7 Cargo",
+  "aliases": [
+    "S7 Airlines Cargo",
+    "Siberia Airlines Cargo"
+  ],
+  "region": {
+    "countries": [
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#97ba1e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Novosibirsk",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cargo.s7.ru/cargo-tracking",
+    "canaryUrl": "https://cargo.s7.ru/cargo-tracking",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "cargo.s7.ru"
+      ],
+      "pathPattern": "^/cargo-tracking/?$",
+      "params": [
+        "number"
+      ]
+    }
+  ],
+  "detection": []
+}

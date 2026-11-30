@@ -80,6 +80,7 @@ export const searchFieldReveals: Partial<Record<CarrierId, readonly string[]>> =
   moovin: ['a[href*="pais=CR"]'], // the country choice; Costa Rica and Honduras share the form
   primewell: ['.burger'], // the menu holds the tracker's voucher box; the page shows only a picture
   'ross-express': ['button:has-text("Ross Pro Number")'], // each kind of number is a collapsed section
+  'tap-cargo': ['#onetrust-accept-btn-handler', '[id$="-trigger-e-tracking"]'], // the cookie notice, then the home page's e-Tracking tab
   xgs: ['a.track-shipment-activator:has-text("Track a Shipment")'], // the tracking-number pop-up
   zimpost: ['button:has-text("Track")'], // the home page's tracker overlay
 };

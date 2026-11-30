@@ -63520,6 +63520,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "s7-cargo": {
+    "displayName": "S7 Cargo",
+    "color": "#97ba1e",
+    "aliases": [
+      "S7 Airlines Cargo",
+      "Siberia Airlines Cargo"
+    ],
+    "countries": [
+      "RU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Novosibirsk",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://cargo.s7.ru/cargo-tracking",
+    "trackingSearchUrl": "https://cargo.s7.ru/cargo-tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "cargo.s7.ru"
+        ],
+        "pathPattern": "^/cargo-tracking/?$",
+        "params": [
+          "number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "saco-shipping-line": {
     "displayName": "SACO Shipping Line",
     "color": "#043C70",
@@ -66708,6 +66739,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "params": [
           "tracking"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "silk-way-west": {
+    "displayName": "Silk Way West Airlines",
+    "color": "#051d42",
+    "aliases": [
+      "Silk Way West",
+      "Silk Way Airlines Cargo",
+      "SWW"
+    ],
+    "countries": [
+      "AZ"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Baku",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.silkwaywest.com/e-services/shipment-tracking/",
+    "trackingSearchUrl": "https://www.silkwaywest.com/e-services/shipment-tracking/",
+    "linkRules": [
+      {
+        "domains": [
+          "sww.enxt.solutions"
+        ],
+        "path": "^/enxt/iframe/track-and-trace/([^/?#]+)/?$"
       }
     ],
     "detectionRules": []
@@ -70989,6 +71049,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "tap-cargo": {
+    "displayName": "TAP Air Cargo",
+    "color": "#397213",
+    "aliases": [
+      "TAP Cargo",
+      "TAP Air Portugal Cargo"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.tapcargo.com/pt",
+    "trackingSearchUrl": "https://www.tapcargo.com/pt",
+    "linkRules": [],
     "detectionRules": []
   },
   "tapuz-delivery": {
@@ -76407,6 +76488,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "ural-airlines-cargo": {
+    "displayName": "Ural Airlines Cargo",
+    "color": "#d32f2f",
+    "aliases": [
+      "Ural Airlines",
+      "Уральские авиалинии"
+    ],
+    "countries": [
+      "RU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Yekaterinburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://cargo.uralairlines.ru/services/tracking/",
+    "trackingSearchUrl": "https://cargo.uralairlines.ru/services/tracking/",
+    "linkRules": [],
     "detectionRules": []
   },
   "ural-express": {
@@ -85202,6 +85304,7 @@ export const CARRIER_IDS = [
   "russian-post",
   "rxo",
   "ryder-last-mile",
+  "s7-cargo",
   "saco-shipping-line",
   "saee",
   "saetta-verde",
@@ -85297,6 +85400,7 @@ export const CARRIER_IDS = [
   "shunjie",
   "sicepat",
   "sicilposte",
+  "silk-way-west",
   "silpo-pack",
   "sinapseria",
   "sinokor-merchant-marine",
@@ -85421,6 +85525,7 @@ export const CARRIER_IDS = [
   "tamex",
   "tanto-intim-line",
   "tanzania-posts",
+  "tap-cargo",
   "tapuz-delivery",
   "taqbin-hk",
   "taqbin-sg",
@@ -85586,6 +85691,7 @@ export const CARRIER_IDS = [
   "uparcel",
   "upaya",
   "upela",
+  "ural-airlines-cargo",
   "ural-express",
   "urbano",
   "urbano-ar",
@@ -87625,6 +87731,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "russian-post": ["russian-post-1","russian-post-own","russian-post-s10"],
   "rxo": [],
   "ryder-last-mile": [],
+  "s7-cargo": [],
   "saco-shipping-line": [],
   "saee": ["saee-1"],
   "saetta-verde": [],
@@ -87720,6 +87827,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shunjie": [],
   "sicepat": [],
   "sicilposte": [],
+  "silk-way-west": [],
   "silpo-pack": [],
   "sinapseria": [],
   "sinokor-merchant-marine": [],
@@ -87844,6 +87952,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tamex": [],
   "tanto-intim-line": [],
   "tanzania-posts": [],
+  "tap-cargo": [],
   "tapuz-delivery": [],
   "taqbin-hk": [],
   "taqbin-sg": [],
@@ -88009,6 +88118,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "uparcel": [],
   "upaya": ["upaya-1"],
   "upela": [],
+  "ural-airlines-cargo": [],
   "ural-express": [],
   "urbano": ["urbano-1"],
   "urbano-ar": [],

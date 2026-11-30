@@ -1,0 +1,42 @@
+{
+  "id": "silk-way-west",
+  "displayName": "Silk Way West Airlines",
+  "aliases": [
+    "Silk Way West",
+    "Silk Way Airlines Cargo",
+    "SWW"
+  ],
+  "region": {
+    "countries": [
+      "AZ"
+    ]
+  },
+  "brand": {
+    "color": "#051d42"
+  },
+  "selectable": true,
+  "timezone": "Asia/Baku",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.silkwaywest.com/e-services/shipment-tracking/",
+    "canaryUrl": "https://www.silkwaywest.com/e-services/shipment-tracking/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "sww.enxt.solutions"
+      ],
+      "path": "^/enxt/iframe/track-and-trace/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

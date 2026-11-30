@@ -1,0 +1,34 @@
+{
+  "id": "ural-airlines-cargo",
+  "displayName": "Ural Airlines Cargo",
+  "aliases": [
+    "Ural Airlines",
+    "Уральские авиалинии"
+  ],
+  "region": {
+    "countries": [
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#d32f2f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Yekaterinburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://cargo.uralairlines.ru/services/tracking/",
+    "canaryUrl": "https://cargo.uralairlines.ru/services/tracking/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
