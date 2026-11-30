@@ -105,6 +105,14 @@
       "note": "Reached the delivery office. Quoted from the international tracker by customers."
     },
     {
+      "code": "7",
+      "wording": "到達寄達地投遞局",
+      "stage": "in_transit",
+      "language": "zh-Hant",
+      "confirmedBy": "live",
+      "note": "An item from abroad at its delivery office in Taiwan, before the round."
+    },
+    {
       "wording": "投遞不成功",
       "stage": "failed_attempt",
       "language": "zh-Hant",

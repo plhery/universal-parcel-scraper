@@ -63,6 +63,8 @@ describe('Chunghwa Post international tracking', () => {
     expect(parseChunghwaPost(payload, NUMBER).events!.map((event) => [event.stage, event.stage_source]))
       .toEqual([['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['accepted', 'carrier_map']]);
     expect(statusMap.stage('6', '離開進口局')).toBe('in_transit');
+    // An item from abroad at its delivery office in Taiwan.
+    expect(statusMap.stage('7', '到達寄達地投遞局')).toBe('in_transit');
   });
 
   it('stages delivery, an unsuccessful attempt and the steps before them in the destination country', () => {
