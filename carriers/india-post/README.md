@@ -79,10 +79,17 @@ Outcomes:
   `(Inb)` marks and bare codes without them, so both signals are needed. These rows are read in the
   destination's zone; for a country with several zones or none known they keep the wall time in
   `local_time` with no offset. Flight rows keep their own reading.
+- Without a Destination card, the relayed flights stand in for it: the country the last flight lands
+  in, once a flight has left India, unless that is India (a domestic flight or a way back). A take-off
+  names only its next airport, which can be a hub, so only the last flight counts. With no arrival
+  there relayed, the rows start once that flight has taken off, timed on its airport's clock: scans
+  before the final leg, in India or at a hub, keep India's label. A hub may still be on the way, so
+  the country is not reported and these rows keep their wall time in `local_time`.
 - track91 gives no Destination card, article type or office PIN. Each ground scan uses the country of its preceding flight
   arrival (an airport or a UN/LOCODE such as `AUSYD`), until the next arrival changes it. A take-off names only its next
-  airport, often a hub on the way, so it places no rows; they keep India's label, but for the rows
-  marked `(Inb)`, which keep their wall time in `local_time`. Its replies alternate between
+  airport, often a hub on the way, so it sets no zone. Without an arrival, the rows marked `(Inb)`
+  and those after the last flight's take-off, found as without a Destination card, keep their wall
+  time in `local_time`; that take-off also ends an earlier arrival's country. Its replies alternate between
   codes and prose; a prose take-off reads "Aircraft Departure" and is typed as a take-off, and a
   prose "Bag unloaded at destination Airport" counts as an arrival, as its code does. The
   destination post's delivery reads "Delivered" alone, matched as the whole wording so a failure

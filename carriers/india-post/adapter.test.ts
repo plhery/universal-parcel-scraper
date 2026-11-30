@@ -674,6 +674,82 @@ describe('India Post scans abroad', () => {
       { ...received, event: 'ITEM_RECEIVE', remarks: '' },
     )).toEqual(['2026-07-25T04:30:00Z', '2026-07-22T10:00:00Z', '2026-07-14T14:40:00+02:00']);
   });
+
+  describe('without a Destination card', () => {
+    const row = (trackedAt: string, eventType: string, event: string, office: string, remarks = '', pincode = '999001') =>
+      ({ tracked_at: trackedAt, event, event_type: eventType, office, pincode, remarks });
+    // By way of Abu Dhabi to London, in bare codes. No arrival is relayed.
+    const flown = [
+      row('2026-11-02T05:40:00.000000Z', 'ItemBooked', 'ITEM_BOOK', 'Example GPO', '', '110001'),
+      row('2026-11-04T06:00:00.000000Z', 'ItemTransfered', 'TRANSFER_OOE', 'EXAMPLE FOREIGN POST OFFICE'),
+      // Delhi's 03:10 and Abu Dhabi's 09:20, labelled UTC.
+      row('2026-11-05T03:10:00.000000Z', 'AircraftTakeOff', 'UPLIFT', 'Office - DEL', 'Flight No: ZZ0201 (From DEL To AUH)', ''),
+      row('2026-11-05T09:20:00.000000Z', 'AircraftTakeOff', 'UPLIFT', 'Office - AUH', 'Flight No: ZZ0202 (From AUH To LHR)', ''),
+      // The office of exchange's 16:30 and 21:45, labelled as India's.
+      row('2026-11-05T11:00:00.000000Z', 'ItemReceived', 'ITEM_RECEIVE', 'EXAMPLE EXCHANGE OFFICE'),
+      row('2026-11-05T16:15:00.000000Z', 'ItemDispatched', 'ITEM_DISPATCH', 'EXAMPLE EXCHANGE OFFICE', 'ITEM_DISPATCH'),
+    ];
+    const read = [
+      'local 2026-11-05T21:45:00', 'local 2026-11-05T16:30:00',
+      '2026-11-05T09:20:00+04:00', '2026-11-05T03:10:00+05:30', '2026-11-04T06:00:00Z', '2026-11-02T05:40:00Z',
+    ];
+    // The same rows as track91 relays them.
+    const track91Clocks = (rows: Array<Record<string, unknown>>) => parseIndiaPostTrack91Result({
+      provider_code: 'india-post', tracking_number: SAMPLE_NUMBER, tracked_at: '2026-11-11T00:00:00Z',
+      events: rows.map((item) => ({ event_code: 'in_transit', event: item.event, tracked_at: item.tracked_at,
+        location: { address: item.office }, remarks: item.remarks })),
+    }, SAMPLE_NUMBER).events?.map((event) => event.time ?? `local ${String(event.local_time)}`);
+
+    it("reads the scans after the last flight from India on their wall clock, as a prose reply's", () => {
+      expect(clocks(undefined, flown)).toEqual(read);
+      expect(track91Clocks(flown)).toEqual(read);
+      const prose = flown.map((item) => (
+        item.event === 'ITEM_RECEIVE' ? { ...item, event: 'Item received at office of exchange (Inb)', remarks: 'Item received at office of exchange (Inb)' }
+          : item.event === 'ITEM_DISPATCH' ? { ...item, event: 'Send item to domestic location (Inb)', event_type: 'SendItemToDomestic', remarks: 'Send item to domestic location (Inb)' }
+            : item));
+      expect(clocks(undefined, prose)).toEqual(read);
+      expect(track91Clocks(prose)).toEqual(read);
+      // The flights do not name the destination to the host.
+      expect(parse(undefined, flown)).toMatchObject({ last_update: null, last_update_local: '2026-11-05T21:45:00' });
+      expect(parse(undefined, flown)).not.toHaveProperty('destination_country');
+    });
+
+    it("starts at the final leg's take-off, or at an arrival in its country", () => {
+      // India's scan after the flight to the hub left Delhi, before the final leg's, keeps its label.
+      const late = row('2026-11-05T04:30:00.000000Z', 'BagDispatched', 'BAG_DISPATCH', 'EXAMPLE FOREIGN POST OFFICE');
+      const withLate = [...read.slice(0, 3), '2026-11-05T04:30:00Z', ...read.slice(3)];
+      expect(clocks(undefined, [...flown, late])).toEqual(withLate);
+      expect(track91Clocks([...flown, late])).toEqual(withLate);
+      // An arrival at the hub, before the final leg's take-off, does not place the rows after that there.
+      const hub = row('2026-11-05T01:10:00.000000Z', 'MailArrived', 'MAIL_ARRIVED', 'Office - INDEL', 'Flight No: ZZ0201 (From INDEL To AEAUH)', '');
+      const withHub = [...read.slice(0, 3), '2026-11-05T01:10:00Z', ...read.slice(3)];
+      expect(clocks(undefined, [...flown, hub])).toEqual(withHub);
+      expect(track91Clocks([...flown, hub])).toEqual(withHub);
+      // A bare-code reply whose flight from India leads to an arrival in France: the rows after the arrival.
+      const arrived = [...INBOUND_CODES.tracking_events,
+        row('2026-07-11T23:50:00.000000Z', 'AircraftTakeOff', 'UPLIFT', 'Office - DEL', 'Flight No: ZZ0101 (From DEL To FRA)', '')];
+      expect(clocks(undefined, arrived)).toEqual(['local 2026-07-14T14:40:00', 'local 2026-07-14T07:50:00', 'local 2026-07-13T17:35:00',
+        '2026-07-12T18:40:00Z', '2026-07-11T23:50:00+05:30', '2026-07-10T08:15:00Z', '2026-07-08T05:40:00Z']);
+    });
+
+    it("keeps India's clock after a domestic flight or a flight back to India", () => {
+      const domestic = [
+        row('2026-11-02T05:40:00.000000Z', 'ItemBooked', 'ITEM_BOOK', 'Example GPO', '', '110001'),
+        row('2026-11-03T02:15:00.000000Z', 'AircraftTakeOff', 'UPLIFT', 'Office - BOM', 'Flight No: ZZ0101 (From BOM To DEL)', ''),
+        row('2026-11-03T11:00:00.000000Z', 'ItemReceived', 'ITEM_RECEIVE', 'Example Sorting Office', '', '110002'),
+      ];
+      const domesticRead = ['2026-11-03T11:00:00Z', '2026-11-03T02:15:00+05:30', '2026-11-02T05:40:00Z'];
+      expect(clocks(undefined, domestic)).toEqual(domesticRead);
+      expect(track91Clocks(domestic)).toEqual(domesticRead);
+      // Sent back from London: no row after the take-off from India is read abroad.
+      const back = [...flown,
+        row('2026-11-09T22:30:00.000000Z', 'AircraftTakeOff', 'UPLIFT', 'Office - LHR', 'Flight No: ZZ0203 (From LHR To DEL)', ''),
+        row('2026-11-10T09:00:00.000000Z', 'ItemReceived', 'ITEM_RECEIVE', 'EXAMPLE FOREIGN POST OFFICE')];
+      const backRead = ['2026-11-10T09:00:00Z', '2026-11-09T22:30:00+00:00', '2026-11-05T16:15:00Z', '2026-11-05T11:00:00Z', ...read.slice(2)];
+      expect(clocks(undefined, back)).toEqual(backRead);
+      expect(track91Clocks(back)).toEqual(backRead);
+    });
+  });
 });
 
 describe('India Post Livewire session', () => {
@@ -842,12 +918,16 @@ describe('India Post Livewire session', () => {
     const back = track91Result();
     (back.events as Array<Record<string, unknown>>)[1]!.remarks = 'Flight No: ZZ0102 (From SGSIN To INBOM)';
     expect(parseIndiaPostTrack91Result(back, SAMPLE_NUMBER).events?.[0]?.time).toBe('2026-07-19T08:34:00Z');
-    // A take-off to a hub names no destination: without the arrival, what follows keeps India's label.
+    // Without the arrival, the take-off to a hub is the last flight: what follows is abroad, on its office's
+    // wall clock, in a zone the reply does not name.
     const hub = track91Result();
-    (hub.events as Array<Record<string, unknown>>).splice(1, 1);
+    const hubEvents = hub.events as Array<Record<string, unknown>>;
+    hubEvents.splice(1, 1);
+    expect(parseIndiaPostTrack91Result(hub, SAMPLE_NUMBER).events?.[0]).toMatchObject({ local_time: '2026-07-19T14:04:00' });
+    // Without its route either, India's label, unless the destination's post marks the row inbound.
+    hubEvents[1]!.remarks = null;
     expect(parseIndiaPostTrack91Result(hub, SAMPLE_NUMBER).events?.[0]?.time).toBe('2026-07-19T08:34:00Z');
-    // Unless the destination's post marks it inbound: its office's wall clock, in a zone the reply does not name.
-    (hub.events as Array<Record<string, unknown>>)[0]!.event = 'Item received at office of exchange (Inb)';
+    hubEvents[0]!.event = 'Item received at office of exchange (Inb)';
     expect(parseIndiaPostTrack91Result(hub, SAMPLE_NUMBER).events?.[0]).toMatchObject({ local_time: '2026-07-19T14:04:00' });
     expect(parseIndiaPostTrack91Result(hub, SAMPLE_NUMBER).events?.[0]).not.toHaveProperty('time');
     expect(() => parseIndiaPostTrack91Result(track91Result(WRONG_VALID_NUMBER), SAMPLE_NUMBER)).toThrow(SchemaError);

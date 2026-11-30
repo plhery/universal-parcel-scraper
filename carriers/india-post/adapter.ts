@@ -277,6 +277,8 @@ function officePoint(rawEvent: JsonObject, office: string): EventPoint | null {
 interface Destination {
   code: string | null;
   name: string;
+  /** For a destination only the flights show, with no arrival there relayed: when the take-off bound for it left. */
+  departed?: number;
 }
 
 /**
@@ -332,10 +334,12 @@ function airportCountry(airport: string): string | null {
  * the office's wall clock labelled as India's. They start with an inbound
  * mark or with a flight's arrival in the destination country, whichever is
  * labelled first, so a reply in bare codes picks the same rows as one in
- * prose. Flight rows keep their own reading. An outbound mark, a transfer to
- * the office of exchange or an arrival in another country after that starts
- * a way back, which may be in India again, so it and what follows keep
- * India's clock. Take-offs are not compared: their labels are airport clocks.
+ * prose. For a destination only the flights show, with no arrival there
+ * relayed, they start when the take-off bound for it left (`flownTo`). Flight
+ * rows keep their own reading. An outbound mark, a transfer to the office of
+ * exchange or an arrival in another country after that starts a way back,
+ * which may be in India again, so it and what follows keep India's clock.
+ * Take-offs are not compared by label: their labels are airport clocks.
  */
 function scannedAbroad(events: readonly JsonObject[], destination: Destination | null): Set<number> {
   const abroad = new Set<number>();
@@ -348,7 +352,7 @@ function scannedAbroad(events: readonly JsonObject[], destination: Destination |
     const airport = arrivalAirport(row);
     return airport === null ? null : airportCountry(airport) ?? '';
   });
-  const entered = Math.min(...events.flatMap((row, index) => (
+  const entered = Math.min(destination.departed ?? Infinity, ...events.flatMap((row, index) => (
     marked(row, INBOUND) || (destination.code !== null && landed[index] === destination.code) ? [labelled[index]!] : [])));
   const wayBack = Math.min(...events.flatMap((row, index) => (labelled[index]! > entered && (
     marked(row, OUTBOUND) || code(row) === TRANSFER_CODE || (landed[index] && landed[index] !== destination.code))
@@ -448,29 +452,68 @@ function track91Rows(events: readonly unknown[]): JsonObject[] {
   });
 }
 
-// Where a flight remark sends the mail: an airport or a UN/LOCODE ("AUSYD"),
+// A flight remark's route, from and to an airport or a UN/LOCODE ("AUSYD"),
 // whose first two letters are the country.
-const FLIGHT_TO = /^Flight No:\s*[A-Z0-9]{2}\d{1,4}[A-Z]?\s*\(From [A-Z]{3,5} To ([A-Z]{3}|[A-Z]{5})\)$/;
+const FLIGHT_TO = /^Flight No:\s*[A-Z0-9]{2}\d{1,4}[A-Z]?\s*\(From ([A-Z]{3,5}) To ([A-Z]{3}|[A-Z]{5})\)$/;
+
+/** The country of a flight route's airport or UN/LOCODE. */
+function routeCountry(place: string): string | null {
+  return place.length === 5 ? place.slice(0, 2) : place.length === 3 ? airportCountry(place) : null;
+}
+
+/**
+ * The destination the relayed flights show when MySpeedPost names none: the country
+ * the last flight lands in, once a flight has left India, unless that is India (a
+ * domestic flight, a way back). A take-off is timed on its airport's clock, an
+ * arrival as labelled. A take-off names its next airport, which can be a hub, so
+ * only the last flight says where the item went: with no arrival there relayed,
+ * the destination's rows start when that flight took off, not at an earlier
+ * take-off from India or from a hub. A hub may still be on the way, so the
+ * country is not reported and its zone is not assumed: its rows keep their wall clock.
+ */
+function flownTo(rows: readonly JsonObject[]): Destination | null {
+  const flights = rows.flatMap((row) => {
+    const code = clean(row.event_type, 100);
+    const takeOff = code === TAKE_OFF_CODE;
+    const route = FLIGHT_TO.exec(clean(row.remarks, 500));
+    if (!route || !(takeOff || ARRIVAL_CODES.has(code) || TRACK91_ARRIVALS.has(clean(row.event, 100)))) return [];
+    const trackedAt = clean(row.tracked_at, 100);
+    const zone = takeOff ? airportClockZone(code, clean(row.office, 120), trackedAt) : null;
+    const at = (zone ? mislabeledLocalTime(trackedAt, zone, 100) : isoTime(trackedAt, INDIA_ZONE, 100))?.timestamp ?? Number.NaN;
+    return Number.isFinite(at) ? [{ takeOff, from: routeCountry(route[1]!), to: routeCountry(route[2]!), at }] : [];
+  });
+  const last = flights.reduce<(typeof flights)[number] | null>((latest, flight) => (
+    !latest || flight.at >= latest.at ? flight : latest), null);
+  if (!last?.to || last.to === 'IN' || !flights.some(({ from, to }) => from === 'IN' && to && to !== 'IN')) return null;
+  const arrived = flights.some((flight) => !flight.takeOff && flight.to === last.to);
+  return { code: last.to, name: '', ...(arrived ? {} : { departed: last.at }) };
+}
 
 /**
  * Ground scans follow the most recent strictly earlier arrival, in the clock labels
- * of the feed. A new flight cannot redate scans recorded before it landed.
+ * of the feed. A new flight cannot redate scans recorded before it landed. Without
+ * one, the rows `scannedAbroad` finds, by an inbound mark or after the flights'
+ * destination (`flownTo`), keep their wall clock. Once the take-off bound for that
+ * destination has left, an earlier arrival, at a hub or in India, no longer holds.
  */
 function track91Abroad(rows: readonly JsonObject[]): Map<number, string | null> {
   const scans = rows.map((row, index) => {
     const code = clean(row.event_type, 100);
-    const airport = FLIGHT_TO.exec(clean(row.remarks, 500))?.[1];
+    const airport = FLIGHT_TO.exec(clean(row.remarks, 500))?.[2];
     const arrival = airport && (ARRIVAL_CODES.has(code) || TRACK91_ARRIVALS.has(clean(row.event, 100)));
     return { index, at: isoTime(row.tracked_at, INDIA_ZONE, 100)?.timestamp ?? NaN,
       arrival: arrival ? airport : null, ground: !airport && code !== TAKE_OFF_CODE };
   }).filter(scan => Number.isFinite(scan.at));
-  const inbound = scannedAbroad(rows, { code: null, name: '' });
+  const flown = flownTo(rows);
+  const inbound = scannedAbroad(rows, flown ?? { code: null, name: '' });
+  const departed = flown?.departed ?? Infinity;
   const zones = new Map<number, string | null>();
   let country: string | null = null;
   // At equal clocks an arrival only governs subsequent timestamps.
   scans.sort((a, b) => a.at - b.at || Number(Boolean(a.arrival)) - Number(Boolean(b.arrival)));
   for (const scan of scans) {
-    if (scan.arrival) country = scan.arrival.length === 5 ? scan.arrival.slice(0, 2) : airportCountry(scan.arrival);
+    if (scan.at >= departed) country = null;
+    if (scan.arrival) country = routeCountry(scan.arrival);
     else if (scan.ground && country && country !== 'IN') zones.set(scan.index, countryTimeZone(country));
     else if (scan.ground && !country && inbound.has(scan.index)) zones.set(scan.index, null);
   }
@@ -531,13 +574,14 @@ export function parseIndiaPostTrackingHtml(
   }
   const destination = destinationOf($);
   const rows = events.slice(0, 500);
+  // Without a Destination card, the flights' destination places the rows abroad on their wall clock.
   const zone = destination ? countryTimeZone(destination.code) : null;
   return indiaPostResult(rows, {
     destination,
     service: articleTypeOf($),
     syncedAt: trackingRequest.synced_at,
     inputTruncated: events.length > 500,
-    abroad: new Map([...scannedAbroad(rows, destination)].map(index => [index, zone])),
+    abroad: new Map([...scannedAbroad(rows, destination ?? flownTo(rows))].map(index => [index, zone])),
   });
 }
 
