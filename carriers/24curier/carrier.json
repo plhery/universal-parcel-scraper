@@ -17,19 +17,37 @@
   "timezone": "Europe/Bucharest",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "24curier",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=13&onlyCodes=false&awbno={trackingNumber}",
     "searchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=13",
     "helpUrl": "https://24curier.ro/contact/",
     "canaryUrl": "https://24curier.ro/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "progress_rail"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "progress_rail"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

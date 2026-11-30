@@ -1,0 +1,120 @@
+ <html lang="ENG">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+	<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+	<link rel="stylesheet"  href="assets/css/leaflet1.7.1.css"/>
+  <link rel="stylesheet" href="js/leaflet/L.Icon.Pulse.css">
+  <script nonce="6mNu35eoffxquTsBYE7ly35vj3yqOY" src="assets/js/leaflet1.7.1.js"></script>
+  <script nonce="6mNu35eoffxquTsBYE7ly35vj3yqOY" src="js/leaflet/L.Icon.Pulse.js"></script>
+  <script nonce="6mNu35eoffxquTsBYE7ly35vj3yqOY" src="js/ajaxLib.js"></script>
+
+	<!--- Bootstrap CSS --->
+	<link href="css/bootstrap5.min.css" rel="stylesheet">
+	<link rel="stylesheet" href="css/style_tracking2.css">
+
+	<title>TEAM Courier</title>
+</head>
+<body>
+
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+	<div class="container-fluid">
+		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+			<span class="navbar-toggler-icon"></span>
+		</button>
+				<a class="navbar-brand"  href="https://www.teamcourier.ro"  target="_blank">
+							<img style="height: 40px" src="logos/uc36.png" class="logo">
+					</a>
+		<div class="collapse navbar-collapse" id="navbarSupportedContent">
+			<ul class="navbar-nav container-fluid mr-auto">
+				<li class="nav-item">
+					<a class="nav-link">Track & Trace</a>
+				</li>
+							</ul>
+			<div class="nav-btn container-fluid justify-content-end navbar-nav">
+									<a target="_blank"  href="Main?login=3"  class="btn btn-blue">Login</a>
+											</div>
+		</div>
+	</div>
+</nav>
+
+
+<div class="tracking-div offset-xxl-3 col-xxl-6 offset-xl-2 col-xl-8 offset-lg-1 col-lg-10 offset-md-2 col-md-8 offset-sm-1 col-sm-10">
+	<div class="tracking-div-first-section">
+		<h3 class="mb-4">Urmareste livrarea</h3>
+		<p class="mb-3">Introduceti numarul de AWB pentru a verifica statusul in timp real</p>
+		<div>
+			<h6>Nr. AWB:</h6>
+			<div class="search-submit">
+				<form action="Main?tracking=true&appcont=27&onlyCodes=false" method="post" class="my-0 d-flex">
+					<input class="input-search" type="search" name="awbno" value="TC1435361" required>
+					<button type="submit" class="py-1 px-1">
+						<img src="css/images_tracking/search.svg" alt="">
+					</button>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	
+					<div class="mt-4 mb-xxl-5 mb-xl-5 mb-lg-5 pb-xxl-3 pb-xl-3 pb-lg-3">
+				<h6 class="d-inline">Status curent:</h6>
+				<h6 class="d-inline">neridicat</h6>
+			</div>
+			
+			<!-- Certified: false -->
+			
+			<div class="d-xxl-flex d-xl-flex d-lg-flex justify-content-between tracking-cont pb-xxl-5 pb-xl-5 pb-lg-5">
+				<div class="delivery-status  active ">
+					<img src="css/images_tracking/trolley.svg">
+					<h6>Expeditia asteapta ridicarea</h6>
+				</div>
+				<div class="delivery-status ">
+					<img src="css/images_tracking/delivery-truck.svg">
+					<h6>In tranzit</h6>
+				</div>
+				<div class="delivery-status ">
+					<img src="css/images_tracking/delivery-courier.svg">
+					 <h6>Expeditia urmeaza sa fie livrata</h6>				</div>
+				<div class="delivery-status ">
+					<img src="css/images_tracking/package.svg">
+					<h6>Livrat</h6>
+				</div>
+			</div>
+						<div class="gray-line"></div>
+			<div class="d-xxl-flex d-xl-flex d-lg-flex d-md-flex d-sm-flex justify-content-between pt-2 pb-5">
+				<h6>Istoric expeditie</h6>
+				<div>
+					<h6 class="d-inline">AWB</h6>
+					<h6 class="d-inline awb-number">TC1435361</h6>
+				</div>
+			</div>
+			<div>
+													<div class="mt-3">
+						<h6>
+															Astazi<br>23-04-2024
+													</h6>
+																					<div class="d-flex">
+									<p class="mt-3">13:13</p>
+									<img class="px-3" src="css/images_tracking/checked.svg">
+									<h6 class="mt-3">Expedierea este gata de ridicare</h6>
+								</div>
+																												<div class="d-flex">
+									<p class="mt-3">13:13</p>
+									<img class="px-3" src="css/images_tracking/checked.svg">
+									<h6 class="mt-3">Datele expedierii au intrat in sistem</h6>
+								</div>
+																		</div>
+							</div>
+		 	</div>
+
+
+<br><br><br> <center><a style="font-weight:bold; color:black; text-decoration:none" href="http://www.teamcourier.ro"  target="_blank">www.teamcourier.ro</a></center>
+	<footer class="offset-xxl-3 col-xxl-6 offset-xl-2 col-xl-8 offset-lg-1 col-lg-10 offset-md-2 col-md-8 offset-sm-1 col-sm-10">
+		<p style="white-space:nowrap; text-align:center;">Software provided by <a2 href="https://www.couriermanager.com" target="newtab" style2="font-weight:380; color:grey; text-decoration:none">CourierManager</a><br class="footer-br"></p>
+	</footer>
+
+
+</body>

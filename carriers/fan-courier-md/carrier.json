@@ -16,19 +16,37 @@
   "timezone": "Europe/Chisinau",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "fan-courier-md",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://app.fancourier.md/fan/Main?tracking=true&appcont=3895&onlyCodes=false&awbno={trackingNumber}",
     "searchUrl": "https://app.fancourier.md/fan/Main?tracking=true&appcont=3895",
     "helpUrl": "https://www.fancourier.md/contact/",
     "canaryUrl": "https://www.fancourier.md/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "progress_rail"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "progress_rail"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

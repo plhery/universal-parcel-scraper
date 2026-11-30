@@ -6023,7 +6023,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Bucharest",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "24curier",
+      "localClocks": true
     },
     "canaryUrl": "https://24curier.ro/",
     "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=13&onlyCodes=false&awbno={trackingNumber}",
@@ -12857,7 +12858,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Bucharest",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "best-courier-ro",
+      "localClocks": true
     },
     "canaryUrl": "https://www.bestcourier.ro/",
     "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=12&onlyCodes=false&awbno={trackingNumber}",
@@ -21377,7 +21379,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Bucharest",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "curiera",
+      "localClocks": true
     },
     "canaryUrl": "https://curiera.ro/",
     "trackingUrlTemplate": "https://app.curiera.ro/cscourier/Main?tracking=true&appcont=4416&onlyCodes=false&awbno={trackingNumber}",
@@ -29832,7 +29835,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Chisinau",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "fan-courier-md",
+      "localClocks": true
     },
     "canaryUrl": "https://www.fancourier.md/",
     "trackingUrlTemplate": "https://app.fancourier.md/fan/Main?tracking=true&appcont=3895&onlyCodes=false&awbno={trackingNumber}",
@@ -40460,7 +40464,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Bucharest",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "intelligent-logistik",
+      "localClocks": true
     },
     "canaryUrl": "https://intelligentlogistik.ro/",
     "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=1311&onlyCodes=false&awbno={trackingNumber}",
@@ -67474,7 +67479,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Bucharest",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "sinapseria",
+      "localClocks": true
     },
     "canaryUrl": "https://sinapseria.ro/",
     "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=17&onlyCodes=false&awbno={trackingNumber}",

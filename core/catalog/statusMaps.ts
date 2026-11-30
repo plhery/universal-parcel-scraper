@@ -1350,6 +1350,12 @@ import { statusMap as bel } from '../../carriers/bel/status.js';
 import { statusMap as syd } from '../../carriers/syd/status.js';
 import { statusMap as xinsu } from '../../carriers/xinsu/status.js';
 import { statusMap as tusou } from '../../carriers/tusou/status.js';
+import { statusMap as twentyFourCurier } from '../../carriers/24curier/status.js';
+import { statusMap as bestCourierRo } from '../../carriers/best-courier-ro/status.js';
+import { statusMap as sinapseria } from '../../carriers/sinapseria/status.js';
+import { statusMap as intelligentLogistik } from '../../carriers/intelligent-logistik/status.js';
+import { statusMap as curiera } from '../../carriers/curiera/status.js';
+import { statusMap as fanCourierMd } from '../../carriers/fan-courier-md/status.js';
 import { statusMap as aiya } from '../../carriers/aiya/status.js';
 import { statusMap as knl } from '../../carriers/knl/status.js';
 import { statusMap as yuex } from '../../carriers/yuex/status.js';
@@ -1784,6 +1790,12 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   syd,
   xinsu,
   tusou,
+  '24curier': twentyFourCurier,
+  'best-courier-ro': bestCourierRo,
+  sinapseria,
+  'intelligent-logistik': intelligentLogistik,
+  curiera,
+  'fan-courier-md': fanCourierMd,
   aiya,
   knl,
   yuex,

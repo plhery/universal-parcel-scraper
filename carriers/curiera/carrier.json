@@ -16,19 +16,37 @@
   "timezone": "Europe/Bucharest",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "curiera",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://app.curiera.ro/cscourier/Main?tracking=true&appcont=4416&onlyCodes=false&awbno={trackingNumber}",
     "searchUrl": "https://app.curiera.ro/cscourier/Main?tracking=true&appcont=4416",
     "helpUrl": "https://curiera.ro/contact/",
     "canaryUrl": "https://curiera.ro/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "progress_rail"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "progress_rail"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

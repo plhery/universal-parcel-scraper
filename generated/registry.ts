@@ -3,6 +3,7 @@
 import type { RegistryDefinition } from '../core/adapter/index.js';
 import { adapter as carrier17feia } from '../carriers/17feia/adapter.js';
 import { adapter as carrier21ExpressId } from '../carriers/21-express-id/adapter.js';
+import { adapter as carrier24curier } from '../carriers/24curier/adapter.js';
 import { adapter as carrier2go } from '../carriers/2go/adapter.js';
 import { adapter as carrier360lion } from '../carriers/360lion/adapter.js';
 import { adapter as carrier472 } from '../carriers/4-72/adapter.js';
@@ -123,6 +124,7 @@ import { adapter as benben } from '../carriers/benben/adapter.js';
 import { adapter as benniaoExpress } from '../carriers/benniao-express/adapter.js';
 import { adapter as bergenTransportSentral } from '../carriers/bergen-transport-sentral/adapter.js';
 import { adapter as bermudaContainerLine } from '../carriers/bermuda-container-line/adapter.js';
+import { adapter as bestCourierRo } from '../carriers/best-courier-ro/adapter.js';
 import { adapter as bestExpressTh } from '../carriers/best-express-th/adapter.js';
 import { adapter as bestExpressVn } from '../carriers/best-express-vn/adapter.js';
 import { adapter as bestFreightCn } from '../carriers/best-freight-cn/adapter.js';
@@ -293,6 +295,7 @@ import { adapter as cttExpress } from '../carriers/ctt-express/adapter.js';
 import { adapter as cttyex } from '../carriers/cttyex/adapter.js';
 import { adapter as cuLines } from '../carriers/cu-lines/adapter.js';
 import { adapter as cupost } from '../carriers/cupost/adapter.js';
+import { adapter as curiera } from '../carriers/curiera/adapter.js';
 import { adapter as customCompanies } from '../carriers/custom-companies/adapter.js';
 import { adapter as cvc } from '../carriers/cvc/adapter.js';
 import { adapter as cyprusPost } from '../carriers/cyprus-post/adapter.js';
@@ -446,6 +449,7 @@ import { adapter as express2global } from '../carriers/express2global/adapter.js
 import { adapter as extrans } from '../carriers/extrans/adapter.js';
 import { adapter as fanCourier } from '../carriers/fan-courier/adapter.js';
 import { adapter as fanCourierInternational } from '../carriers/fan-courier-international/adapter.js';
+import { adapter as fanCourierMd } from '../carriers/fan-courier-md/adapter.js';
 import { adapter as fandaguoji } from '../carriers/fandaguoji/adapter.js';
 import { adapter as fanglian } from '../carriers/fanglian/adapter.js';
 import { adapter as farInternational } from '../carriers/far-international/adapter.js';
@@ -675,6 +679,7 @@ import { adapter as instapack } from '../carriers/instapack/adapter.js';
 import { adapter as integralPack } from '../carriers/integral-pack/adapter.js';
 import { adapter as intelValley } from '../carriers/intel-valley/adapter.js';
 import { adapter as intelcom } from '../carriers/intelcom/adapter.js';
+import { adapter as intelligentLogistik } from '../carriers/intelligent-logistik/adapter.js';
 import { adapter as interlogistica } from '../carriers/interlogistica/adapter.js';
 import { adapter as internetExpress } from '../carriers/internet-express/adapter.js';
 import { adapter as interparcelAu } from '../carriers/interparcel-au/adapter.js';
@@ -1163,6 +1168,7 @@ import { adapter as shreeMaruti } from '../carriers/shree-maruti/adapter.js';
 import { adapter as shreeNandan } from '../carriers/shree-nandan/adapter.js';
 import { adapter as shunjie } from '../carriers/shunjie/adapter.js';
 import { adapter as sicepat } from '../carriers/sicepat/adapter.js';
+import { adapter as sinapseria } from '../carriers/sinapseria/adapter.js';
 import { adapter as singaporePost } from '../carriers/singapore-post/adapter.js';
 import { adapter as sinokorMerchantMarine } from '../carriers/sinokor-merchant-marine/adapter.js';
 import { adapter as skifCargo } from '../carriers/skif-cargo/adapter.js';
@@ -1514,6 +1520,7 @@ export const REGISTRY: RegistryDefinition = {
   factories: {
     "17feia": carrier17feia,
     "21-express-id": carrier21ExpressId,
+    "24curier": carrier24curier,
     "2go": carrier2go,
     "360lion": carrier360lion,
     "4-72": carrier472,
@@ -1634,6 +1641,7 @@ export const REGISTRY: RegistryDefinition = {
     "benniao-express": benniaoExpress,
     "bergen-transport-sentral": bergenTransportSentral,
     "bermuda-container-line": bermudaContainerLine,
+    "best-courier-ro": bestCourierRo,
     "best-express-th": bestExpressTh,
     "best-express-vn": bestExpressVn,
     "best-freight-cn": bestFreightCn,
@@ -1804,6 +1812,7 @@ export const REGISTRY: RegistryDefinition = {
     "cttyex": cttyex,
     "cu-lines": cuLines,
     "cupost": cupost,
+    "curiera": curiera,
     "custom-companies": customCompanies,
     "cvc": cvc,
     "cyprus-post": cyprusPost,
@@ -1957,6 +1966,7 @@ export const REGISTRY: RegistryDefinition = {
     "extrans": extrans,
     "fan-courier": fanCourier,
     "fan-courier-international": fanCourierInternational,
+    "fan-courier-md": fanCourierMd,
     "fandaguoji": fandaguoji,
     "fanglian": fanglian,
     "far-international": farInternational,
@@ -2186,6 +2196,7 @@ export const REGISTRY: RegistryDefinition = {
     "integral-pack": integralPack,
     "intel-valley": intelValley,
     "intelcom": intelcom,
+    "intelligent-logistik": intelligentLogistik,
     "interlogistica": interlogistica,
     "internet-express": internetExpress,
     "interparcel-au": interparcelAu,
@@ -2674,6 +2685,7 @@ export const REGISTRY: RegistryDefinition = {
     "shree-nandan": shreeNandan,
     "shunjie": shunjie,
     "sicepat": sicepat,
+    "sinapseria": sinapseria,
     "singapore-post": singaporePost,
     "sinokor-merchant-marine": sinokorMerchantMarine,
     "skif-cargo": skifCargo,
@@ -3026,7 +3038,7 @@ export const REGISTRY: RegistryDefinition = {
     "17feia": "17feia",
     "21-express-id": "21-express-id",
     "247express": "universal",
-    "24curier": "universal",
+    "24curier": "24curier",
     "24plus": "universal",
     "2ebox": "universal",
     "2go": "2go",
@@ -3238,7 +3250,7 @@ export const REGISTRY: RegistryDefinition = {
     "benniao-express": "benniao-express",
     "bergen-transport-sentral": "bergen-transport-sentral",
     "bermuda-container-line": "bermuda-container-line",
-    "best-courier-ro": "universal",
+    "best-courier-ro": "best-courier-ro",
     "best-express-kh": "universal",
     "best-express-my": "universal",
     "best-express-sg": "universal",
@@ -3512,7 +3524,7 @@ export const REGISTRY: RegistryDefinition = {
     "cttyex": "cttyex",
     "cu-lines": "cu-lines",
     "cupost": "cupost",
-    "curiera": "universal",
+    "curiera": "curiera",
     "custom-companies": "custom-companies",
     "cvc": "cvc",
     "cycloon": "universal",
@@ -3758,7 +3770,7 @@ export const REGISTRY: RegistryDefinition = {
     "famiport": "universal",
     "fan-courier": "fan-courier",
     "fan-courier-international": "fan-courier-international",
-    "fan-courier-md": "universal",
+    "fan-courier-md": "fan-courier-md",
     "fandaguoji": "fandaguoji",
     "fanglian": "fanglian",
     "far-international": "far-international",
@@ -4093,7 +4105,7 @@ export const REGISTRY: RegistryDefinition = {
     "integral-pack": "integral-pack",
     "intel-valley": "intel-valley",
     "intelcom": "intelcom",
-    "intelligent-logistik": "universal",
+    "intelligent-logistik": "intelligent-logistik",
     "inter-courier": "universal",
     "inter-express-logistics": "universal",
     "inter-global-kargo": "universal",
@@ -4932,7 +4944,7 @@ export const REGISTRY: RegistryDefinition = {
     "sicilposte": "universal",
     "silk-way-west": "universal",
     "silpo-pack": "universal",
-    "sinapseria": "universal",
+    "sinapseria": "sinapseria",
     "singapore-post": "singapore-post",
     "sinokor-merchant-marine": "sinokor-merchant-marine",
     "sitra-es": "universal",

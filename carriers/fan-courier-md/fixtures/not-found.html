@@ -1,0 +1,77 @@
+ <html lang="ENG">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+	<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+	<script nonce="A5LYBXIFAMDZ6IFDVZ2HFGIYIUF2O6">window.jQuery || document.write("<script nonce='A5LYBXIFAMDZ6IFDVZ2HFGIYIUF2O6' src='assets/js/jquery.js'>"+"<"+"/script>");</script>
+	<link rel="stylesheet"  href="assets/css/leaflet1.7.1.css"/>
+  <link rel="stylesheet" href="js/leaflet/L.Icon.Pulse.css">
+  <script nonce="A5LYBXIFAMDZ6IFDVZ2HFGIYIUF2O6" src="assets/js/leaflet1.7.1.js"></script>
+  <script nonce="A5LYBXIFAMDZ6IFDVZ2HFGIYIUF2O6" src="js/map-tiles.js"></script>
+  <script nonce="A5LYBXIFAMDZ6IFDVZ2HFGIYIUF2O6" src="js/leaflet/L.Icon.Pulse.js"></script>
+  <script nonce="A5LYBXIFAMDZ6IFDVZ2HFGIYIUF2O6" src="js/ajaxLib.js"></script>
+
+	<!--- Bootstrap CSS --->
+	<link href="css/bootstrap5.min.css" rel="stylesheet">
+	<link rel="stylesheet" href="css/style_tracking4.css">
+
+	<title>FAN Courier Moldova</title>
+</head>
+<body>
+
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+	<div class="container-fluid">
+		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+			<span class="navbar-toggler-icon"></span>
+		</button>
+				<a class="navbar-brand d-flex align-items-center"  href="https://www.fancourier.md"  target="_blank">
+							<img style="height: 40px" src="logos/uc3776.png?v=1633953901850" class="logo">
+								</a>
+				<div class="collapse navbar-collapse" id="navbarSupportedContent">
+			<ul class="navbar-nav container-fluid mr-auto">
+				<li class="nav-item">
+					<a class="nav-link">Track & Trace</a>
+				</li>
+							</ul>
+			<div class="nav-btn container-fluid justify-content-end navbar-nav">
+											</div>
+		</div>
+	</div>
+</nav>
+
+
+<div class="tracking-div offset-xxl-3 col-xxl-6 offset-xl-2 col-xl-8 offset-lg-1 col-lg-10 offset-md-2 col-md-8 offset-sm-1 col-sm-10">
+	<div class="tracking-div-first-section">
+						
+		<center><b></b></center><br>
+		
+		<div>
+			<h6>Numărul expedierii:</h6>
+			<div class="search-submit">
+				<form action="Main?tracking=true&appcont=3895&onlyCodes=false" method="post" class="my-0 d-flex">
+					<input class="input-search" type="search" name="awbno" value="FAN1204215" required>
+					<button type="submit" class="py-1 px-1">
+						<img src="css/images_tracking/search.svg" alt="">
+					</button>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	
+		 	</div>
+
+
+<br><br><br> <center><a style="font-weight:bold; color:black; text-decoration:none" href="http://www.fancourier.md"  target="_blank">www.fancourier.md</a></center>
+
+
+</body>
+
+<script nonce="A5LYBXIFAMDZ6IFDVZ2HFGIYIUF2O6">
+function showWidget(id) {
+	$('.action-widget').not('#' + id).hide();
+	$('#' + id).css('display') == 'none' ? $('#' + id).show() : $('#' + id).hide();
+}
+</script>
