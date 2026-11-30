@@ -211,6 +211,7 @@ import { adapter as certipostal } from '../carriers/certipostal/adapter.js';
 import { adapter as cescoLogistics } from '../carriers/cesco-logistics/adapter.js';
 import { adapter as ceskaPosta } from '../carriers/ceska-posta/adapter.js';
 import { adapter as cevaLogistics } from '../carriers/ceva-logistics/adapter.js';
+import { adapter as changjun } from '../carriers/changjun/adapter.js';
 import { adapter as changwooair } from '../carriers/changwooair/adapter.js';
 import { adapter as chazki } from '../carriers/chazki/adapter.js';
 import { adapter as chengchain } from '../carriers/chengchain/adapter.js';
@@ -1441,6 +1442,7 @@ import { adapter as xpressbees } from '../carriers/xpressbees/adapter.js';
 import { adapter as xsExpress } from '../carriers/xs-express/adapter.js';
 import { adapter as xsb56 } from '../carriers/xsb56/adapter.js';
 import { adapter as xunTianInternational } from '../carriers/xun-tian-international/adapter.js';
+import { adapter as xwwt } from '../carriers/xwwt/adapter.js';
 import { adapter as xydwl } from '../carriers/xydwl/adapter.js';
 import { adapter as xylShips } from '../carriers/xyl-ships/adapter.js';
 import { adapter as xysLogistics } from '../carriers/xys-logistics/adapter.js';
@@ -1720,6 +1722,7 @@ export const REGISTRY: RegistryDefinition = {
     "cesco-logistics": cescoLogistics,
     "ceska-posta": ceskaPosta,
     "ceva-logistics": cevaLogistics,
+    "changjun": changjun,
     "changwooair": changwooair,
     "chazki": chazki,
     "chengchain": chengchain,
@@ -2950,6 +2953,7 @@ export const REGISTRY: RegistryDefinition = {
     "xs-express": xsExpress,
     "xsb56": xsb56,
     "xun-tian-international": xunTianInternational,
+    "xwwt": xwwt,
     "xydwl": xydwl,
     "xyl-ships": xylShips,
     "xys-logistics": xysLogistics,
@@ -3376,7 +3380,7 @@ export const REGISTRY: RegistryDefinition = {
     "ceska-posta": "ceska-posta",
     "ceva-logistics": "ceva-logistics",
     "changjiang-express": "universal",
-    "changjun": "universal",
+    "changjun": "changjun",
     "changwooair": "changwooair",
     "chapar": "universal",
     "chark-express": "universal",
@@ -5378,7 +5382,7 @@ export const REGISTRY: RegistryDefinition = {
     "xsb56": "xsb56",
     "xuchuan-logistics": "universal",
     "xun-tian-international": "xun-tian-international",
-    "xwwt": "universal",
+    "xwwt": "xwwt",
     "xxz365": "universal",
     "xydwl": "xydwl",
     "xyl": "universal",

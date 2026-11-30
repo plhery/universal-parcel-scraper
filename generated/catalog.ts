@@ -17419,7 +17419,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "changjun",
+      "localClocks": true
     },
     "canaryUrl": "https://ywcj.rtb56.com/track_query.aspx",
     "trackingUrlTemplate": "https://ywcj.rtb56.com/track_query.aspx?track_number={trackingNumber}",
@@ -81800,7 +81801,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "xwwt",
+      "localClocks": true
     },
     "canaryUrl": "https://hnkh.rtb56.com/track_query.aspx",
     "trackingUrlTemplate": "https://hnkh.rtb56.com/track_query.aspx?track_number={trackingNumber}",
