@@ -105,6 +105,12 @@
       "confidence": "low",
       "checksum": "dpd",
       "preferred": true
+    },
+    {
+      "id": "dpd-pl-4",
+      "pattern": "^\\d{14}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
     }
   ]
 }

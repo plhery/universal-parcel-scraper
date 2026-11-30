@@ -113,6 +113,15 @@ describe('DPD Poland direct tracking', () => {
     expect(detectCarrierMatch(checked('14000000000002')).candidates).not.toContain('dpd-pl');
   });
 
+  it('asks about fourteen digits outside its range for a lookup in Poland, and elsewhere only once the others have missed', () => {
+    const other = '05000000000001';
+    expect(detectCarrierMatch(other)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['dpd-pl']) });
+    expect(detectCarrierMatch(other).preferred).not.toContain('dpd-pl');
+    expect(recognitionAskedCarriers(other, { countryHint: 'PL' })).toContain('dpd-pl');
+    for (const countryHint of ['DE', 'FR']) expect(recognitionAskedCarriers(other, { countryHint })).not.toContain('dpd-pl');
+    expect(recognitionAskedCarriers('13000000000002', { countryHint: 'FR' })[0]).toBe('dpd-pl');
+  });
+
   it('reports a parcel absent only on the scoped no-trace answer naming the number', () => {
     expect(() => parseDpdPl(absent(), NUMBER)).toThrowError(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseDpdPl(absentInPolish, NUMBER)).toThrowError(expect.objectContaining({ kind: 'not_found' }));

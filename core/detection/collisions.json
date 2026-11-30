@@ -2006,9 +2006,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits that pass the Hermes checksum",
@@ -2029,9 +2030,10 @@
       "chronopost",
       "jadlog",
       "gls-nl",
-      "hermes-de"
+      "hermes-de",
+      "dpd-pl"
     ],
-    "reason": "Hermes Germany parcel numbers share this numeric length with the DPD networks, GLS Netherlands and these carriers, so number shape alone cannot identify a carrier."
+    "reason": "Hermes Germany parcel numbers share this numeric length with the DPD networks, GLS Netherlands and these carriers, so number shape alone cannot identify a carrier. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -2052,9 +2054,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, starting 0 or ending 7, 8 or 9",
@@ -2073,9 +2076,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, starting 0 or ending 7, 8 or 9",
@@ -2095,9 +2099,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, starting 10",
@@ -2117,9 +2122,10 @@
       "dpd-pt",
       "dpd-hu",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. Chronopost's rule leaves out the 10 depots, DPD France's."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. Chronopost's rule leaves out the 10 depots, DPD France's. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, starting 10",
@@ -2140,56 +2146,10 @@
       "dpd-hu",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. Chronopost's rule leaves out the 10 depots, DPD France's."
-  },
-  {
-    "shape": "14 digits",
-    "carriers": [
-      "brt",
-      "ciblex",
-      "delhivery",
-      "dpd",
-      "dpd-be",
-      "dpd-nl",
-      "dpd-de",
-      "dpd-fr",
-      "dpd-uk",
-      "seur",
-      "xpressbees",
-      "dhl-ecommerce-uk",
-      "dpd-pt",
-      "dpd-hu",
-      "chronopost",
-      "jadlog",
-      "gls-nl"
-    ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
-  },
-  {
-    "shape": "14 digits",
-    "carriers": [
-      "brt",
-      "ciblex",
-      "delhivery",
-      "dpd",
-      "dpd-be",
-      "dpd-nl",
-      "dpd-de",
-      "dpd-fr",
-      "dpd-uk",
-      "seur",
-      "xpressbees",
-      "dhl-ecommerce-uk",
-      "dpd-pt",
-      "dpd-hu",
-      "chronopost",
-      "mondial-relay",
-      "jadlog",
-      "gls-nl"
-    ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. Chronopost's rule leaves out the 10 depots, DPD France's. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9, starting 10",
@@ -2209,99 +2169,10 @@
       "dpd-hu",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
-    ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. Chronopost's rule leaves out the 10 depots, DPD France's."
-  },
-  {
-    "shape": "14 digits, ending 7, 8 or 9",
-    "carriers": [
-      "brt",
-      "ciblex",
-      "dpd",
-      "dpd-be",
-      "dpd-nl",
-      "dpd-de",
-      "dpd-fr",
-      "dpd-uk",
-      "seur",
-      "xpressbees",
-      "dhl-ecommerce-uk",
-      "dpd-pt",
-      "dpd-hu",
-      "chronopost",
-      "jadlog",
-      "gls-nl"
-    ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
-  },
-  {
-    "shape": "14 digits, ending 7, 8 or 9",
-    "carriers": [
-      "brt",
-      "ciblex",
-      "dpd",
-      "dpd-be",
-      "dpd-nl",
-      "dpd-de",
-      "dpd-fr",
-      "dpd-uk",
-      "seur",
-      "xpressbees",
-      "dhl-ecommerce-uk",
-      "dpd-pt",
-      "dpd-hu",
-      "chronopost",
-      "mondial-relay",
-      "jadlog",
-      "gls-nl"
-    ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
-  },
-  {
-    "shape": "14 digits that pass the Hermes checksum, ending 7, 8 or 9",
-    "carriers": [
-      "brt",
-      "ciblex",
-      "dpd",
-      "dpd-be",
-      "dpd-nl",
-      "dpd-de",
-      "dpd-fr",
-      "dpd-uk",
-      "seur",
-      "xpressbees",
-      "dhl-ecommerce-uk",
-      "dpd-pt",
-      "dpd-hu",
-      "chronopost",
-      "mondial-relay",
-      "jadlog",
       "gls-nl",
-      "hermes-de"
+      "dpd-pl"
     ],
-    "reason": "Hermes Germany parcel numbers share this numeric length with the DPD networks, GLS Netherlands and these carriers, so number shape alone cannot identify a carrier."
-  },
-  {
-    "shape": "14 digits",
-    "carriers": [
-      "brt",
-      "ciblex",
-      "delhivery",
-      "dpd",
-      "dpd-be",
-      "dpd-nl",
-      "dpd-de",
-      "dpd-uk",
-      "seur",
-      "dhl-ecommerce-uk",
-      "dpd-pt",
-      "dpd-hu",
-      "chronopost",
-      "jadlog",
-      "gls-nl"
-    ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. Chronopost's rule leaves out the 10 depots, DPD France's. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -2321,9 +2192,32 @@
       "chronopost",
       "jadlog",
       "gls-nl",
-      "dpd-cn"
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. DPD China's low rule takes those starting 8415, its Shenzhen depot's. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
+  },
+  {
+    "shape": "14 digits",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "delhivery",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-uk",
+      "seur",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "jadlog",
+      "gls-nl",
+      "dpd-cn",
+      "dpd-pl"
+    ],
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. DPD China's low rule takes those starting 8415, its Shenzhen depot's. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -2343,9 +2237,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -2365,9 +2260,10 @@
       "chronopost",
       "rex-indonesia",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. REX Indonesia's low rule takes its fourteen-digit waybills that start 22201. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. REX Indonesia's low rule takes its fourteen-digit waybills that start 22201. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -2387,9 +2283,10 @@
       "best-express-th",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -2410,9 +2307,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9",
@@ -2430,30 +2328,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
-  },
-  {
-    "shape": "14 digits, ending 7, 8 or 9",
-    "carriers": [
-      "brt",
-      "ciblex",
-      "dpd",
-      "dpd-be",
-      "dpd-nl",
-      "dpd-de",
-      "dpd-uk",
-      "seur",
-      "dhl-ecommerce-uk",
-      "dpd-pt",
-      "dpd-hu",
-      "chronopost",
-      "mondial-relay",
-      "jadlog",
-      "gls-nl"
-    ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9",
@@ -2473,9 +2351,32 @@
       "mondial-relay",
       "jadlog",
       "gls-nl",
-      "best-express-my"
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, DHL eCommerce UK, GLS Netherlands and Mondial Relay issue numbers of the same length, as BEST Express Malaysia's waybills have. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
+  },
+  {
+    "shape": "14 digits, ending 7, 8 or 9",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-uk",
+      "seur",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "mondial-relay",
+      "jadlog",
+      "gls-nl",
+      "best-express-my",
+      "dpd-pl"
+    ],
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, DHL eCommerce UK, GLS Netherlands and Mondial Relay issue numbers of the same length, as BEST Express Malaysia's waybills have. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9",
@@ -2494,9 +2395,10 @@
       "best-express-th",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits starting 49",
@@ -2516,9 +2418,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. iMile's low rule takes those starting 49, which its own tracker answered for Italian parcels. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. iMile's low rule takes those starting 49, which its own tracker answered for Italian parcels. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits starting 49",
@@ -2539,9 +2442,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. iMile's low rule takes those starting 49, which its own tracker answered for Italian parcels. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. iMile's low rule takes those starting 49, which its own tracker answered for Italian parcels. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits starting 49, ending 7, 8 or 9",
@@ -2560,9 +2464,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. iMile's low rule takes those starting 49, which its own tracker answered for Italian parcels. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. iMile's low rule takes those starting 49, which its own tracker answered for Italian parcels. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits starting 49, ending 7, 8 or 9",
@@ -2582,9 +2487,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. iMile's low rule takes those starting 49, which its own tracker answered for Italian parcels. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. iMile's low rule takes those starting 49, which its own tracker answered for Italian parcels. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, starting 10",
@@ -2606,84 +2512,13 @@
       "dpd-hu",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too; Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. Chronopost's rule leaves out the 10 depots, DPD France's."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too; Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. Chronopost's rule leaves out the 10 depots, DPD France's. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
-    "shape": "14 digits",
-    "carriers": [
-      "brt",
-      "ciblex",
-      "delhivery",
-      "dpd",
-      "dpd-be",
-      "dpd-nl",
-      "dpd-de",
-      "dpd-fr",
-      "dpd-uk",
-      "hermes-de",
-      "seur",
-      "xpressbees",
-      "dhl-ecommerce-uk",
-      "dpd-pt",
-      "dpd-hu",
-      "chronopost",
-      "jadlog",
-      "gls-nl"
-    ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too; Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
-  },
-  {
-    "shape": "14 digits",
-    "carriers": [
-      "brt",
-      "ciblex",
-      "delhivery",
-      "dpd",
-      "dpd-be",
-      "dpd-nl",
-      "dpd-de",
-      "dpd-fr",
-      "dpd-uk",
-      "hermes-de",
-      "seur",
-      "xpressbees",
-      "dhl-ecommerce-uk",
-      "dpd-pt",
-      "dpd-hu",
-      "chronopost",
-      "mondial-relay",
-      "jadlog",
-      "gls-nl"
-    ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too; Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
-  },
-  {
-    "shape": "14 digits, ending 7, 8 or 9",
-    "carriers": [
-      "brt",
-      "ciblex",
-      "dpd",
-      "dpd-be",
-      "dpd-nl",
-      "dpd-de",
-      "dpd-fr",
-      "dpd-uk",
-      "hermes-de",
-      "seur",
-      "xpressbees",
-      "dhl-ecommerce-uk",
-      "dpd-pt",
-      "dpd-hu",
-      "chronopost",
-      "jadlog",
-      "gls-nl"
-    ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too; Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
-  },
-  {
-    "shape": "14 digits starting 13 that fail the Hermes checksum, ending 7, 8 or 9",
+    "shape": "14 digits that fail the Hermes checksum, ending 7, 8 or 9",
     "carriers": [
       "brt",
       "ciblex",
@@ -2704,10 +2539,10 @@
       "gls-nl",
       "dpd-pl"
     ],
-    "reason": "Most fourteen-digit numbers on DPD Poland's own archived tracking pages start with 13, so DPD Poland is listed first; the length stays shared with the other DPD networks, GLS Netherlands and these carriers, so number shape alone cannot identify the carrier."
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks, GLS Netherlands and these carriers, so number shape alone cannot identify the carrier."
   },
   {
-    "shape": "14 digits starting 13",
+    "shape": "14 digits",
     "carriers": [
       "brt",
       "ciblex",
@@ -2728,10 +2563,10 @@
       "jadlog",
       "gls-nl"
     ],
-    "reason": "Most fourteen-digit numbers on DPD Poland's own archived tracking pages start with 13, so DPD Poland is listed first; the length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier."
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier."
   },
   {
-    "shape": "14 digits starting 13",
+    "shape": "14 digits",
     "carriers": [
       "brt",
       "ciblex",
@@ -2753,10 +2588,10 @@
       "jadlog",
       "gls-nl"
     ],
-    "reason": "Most fourteen-digit numbers on DPD Poland's own archived tracking pages start with 13, so DPD Poland is listed first; the length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier."
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier."
   },
   {
-    "shape": "14 digits starting 13, ending 7, 8 or 9",
+    "shape": "14 digits, ending 7, 8 or 9",
     "carriers": [
       "brt",
       "ciblex",
@@ -2776,10 +2611,10 @@
       "jadlog",
       "gls-nl"
     ],
-    "reason": "Most fourteen-digit numbers on DPD Poland's own archived tracking pages start with 13, so DPD Poland is listed first; the length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier."
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier."
   },
   {
-    "shape": "14 digits starting 13, ending 7, 8 or 9",
+    "shape": "14 digits, ending 7, 8 or 9",
     "carriers": [
       "brt",
       "ciblex",
@@ -2800,10 +2635,10 @@
       "jadlog",
       "gls-nl"
     ],
-    "reason": "Most fourteen-digit numbers on DPD Poland's own archived tracking pages start with 13, so DPD Poland is listed first; the length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier."
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier."
   },
   {
-    "shape": "14 digits starting 13 that pass the Hermes checksum, ending 7, 8 or 9",
+    "shape": "14 digits that pass the Hermes checksum, ending 7, 8 or 9",
     "carriers": [
       "brt",
       "ciblex",
@@ -2825,10 +2660,10 @@
       "gls-nl",
       "hermes-de"
     ],
-    "reason": "Most fourteen-digit numbers on DPD Poland's own archived tracking pages start with 13, so DPD Poland is listed first; the length stays shared with the other DPD networks, Hermes Germany, GLS Netherlands and these carriers, so number shape alone cannot identify the carrier."
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks, Hermes Germany, GLS Netherlands and these carriers, so number shape alone cannot identify the carrier."
   },
   {
-    "shape": "14 digits starting 13",
+    "shape": "14 digits",
     "carriers": [
       "brt",
       "ciblex",
@@ -2850,10 +2685,10 @@
       "jadlog",
       "gls-nl"
     ],
-    "reason": "Most fourteen-digit numbers on DPD Poland's own archived tracking pages start with 13, so DPD Poland is listed first; the length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier."
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier."
   },
   {
-    "shape": "14 digits starting 13",
+    "shape": "14 digits",
     "carriers": [
       "brt",
       "ciblex",
@@ -2876,7 +2711,7 @@
       "jadlog",
       "gls-nl"
     ],
-    "reason": "Most fourteen-digit numbers on DPD Poland's own archived tracking pages start with 13, so DPD Poland is listed first; the length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier."
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier."
   },
   {
     "shape": "14 digits",
@@ -2896,9 +2731,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits starting 80 that pass the GS1 check",
@@ -2919,9 +2755,10 @@
       "chronopost",
       "jadlog",
       "gls-nl",
-      "russian-post"
+      "russian-post",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits starting with 80 whose GS1 check digit passes fit Russian Post's preferred low rule, as well as DPD's low rules and those of BRT, SEUR, Ciblex, Delhivery, DHL eCommerce UK, Hermes Germany and GLS Netherlands. Russian Post comes first, but the number stays a low-confidence suggestion; HTTP recognition must confirm which carrier knows it."
+    "reason": "Fourteen digits starting with 80 whose GS1 check digit passes fit Russian Post's preferred low rule, as well as DPD's low rules and those of BRT, SEUR, Ciblex, Delhivery, DHL eCommerce UK, Hermes Germany and GLS Netherlands. Russian Post comes first, but the number stays a low-confidence suggestion; HTTP recognition must confirm which carrier knows it. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -2942,9 +2779,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -2965,9 +2803,10 @@
       "chronopost",
       "rex-indonesia",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too, and REX Indonesia's takes its waybills that start 22201. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too, and REX Indonesia's takes its waybills that start 22201. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -2989,9 +2828,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits starting with 80 whose GS1 check digit passes fit Russian Post's preferred low rule, as well as DPD's low rules and those of BRT, SEUR, Ciblex, Delhivery, DHL eCommerce UK and Hermes Germany. Russian Post comes first, but the number stays a low-confidence suggestion; HTTP recognition must confirm which carrier knows it."
+    "reason": "Fourteen digits starting with 80 whose GS1 check digit passes fit Russian Post's preferred low rule, as well as DPD's low rules and those of BRT, SEUR, Ciblex, Delhivery, DHL eCommerce UK and Hermes Germany. Russian Post comes first, but the number stays a low-confidence suggestion; HTTP recognition must confirm which carrier knows it. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9",
@@ -3010,9 +2850,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9",
@@ -3032,9 +2873,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "7 followed by thirteen digits, ending 7, 8 or 9",
@@ -3055,9 +2897,10 @@
       "mondial-relay",
       "jadlog",
       "gls-nl",
-      "zto"
+      "zto",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. GLS Netherlands' low rule takes fourteen digits too. ZTO's low rule takes those starting 7. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. GLS Netherlands' low rule takes fourteen digits too. ZTO's low rule takes those starting 7. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9",
@@ -3078,9 +2921,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too; La Poste's low rule takes those starting 865, 866, 875, 880 or 885. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too; La Poste's low rule takes those starting 865, 866, 875, 880 or 885. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -3100,9 +2944,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. La Poste's low rule takes those starting 865, 866, 875, 880 or 885. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. La Poste's low rule takes those starting 865, 866, 875, 880 or 885. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -3123,9 +2968,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. La Poste's low rule takes those starting 865, 866, 875, 880 or 885. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. La Poste's low rule takes those starting 865, 866, 875, 880 or 885. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9",
@@ -3144,9 +2990,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. La Poste's low rule takes those starting 865, 866, 875, 880 or 885. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. La Poste's low rule takes those starting 865, 866, 875, 880 or 885. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9",
@@ -3166,9 +3013,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. La Poste's low rule takes those starting 865, 866, 875, 880 or 885. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. La Poste's low rule takes those starting 865, 866, 875, 880 or 885. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -3188,9 +3036,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Nova Poshta's low rule takes its domestic prefixes, such as 204, 590 or 51. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Nova Poshta's low rule takes its domestic prefixes, such as 204, 590 or 51. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -3211,9 +3060,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Nova Poshta's low rule takes its domestic prefixes, such as 204, 590 or 51. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Nova Poshta's low rule takes its domestic prefixes, such as 204, 590 or 51. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9",
@@ -3232,9 +3082,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Nova Poshta's low rule takes its domestic prefixes, such as 204, 590 or 51. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Nova Poshta's low rule takes its domestic prefixes, such as 204, 590 or 51. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9",
@@ -3254,9 +3105,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Nova Poshta's low rule takes its domestic prefixes, such as 204, 590 or 51. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Nova Poshta's low rule takes its domestic prefixes, such as 204, 590 or 51. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -3276,9 +3128,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits starting 9, ending 7, 8 or 9",
@@ -3297,9 +3150,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. Joom Logistics relays 5Post parcels under such numbers."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. Joom Logistics relays 5Post parcels under such numbers. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -3320,9 +3174,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9",
@@ -3342,9 +3197,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14-digit Nova Poshta family passing the Hermes checksum",
@@ -3365,9 +3221,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Nova Poshta waybills overlap other numeric families; a valid Hermes checksum cannot establish carrier ownership."
+    "reason": "Nova Poshta waybills overlap other numeric families; a valid Hermes checksum cannot establish carrier ownership. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14-digit Nova Poshta family passing the Hermes checksum",
@@ -3389,9 +3246,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Nova Poshta waybills overlap other numeric families; a valid Hermes checksum cannot establish carrier ownership."
+    "reason": "Nova Poshta waybills overlap other numeric families; a valid Hermes checksum cannot establish carrier ownership. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14-digit Nova Poshta family passing the Hermes checksum, ending 7, 8 or 9",
@@ -3412,9 +3270,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Nova Poshta waybills overlap other numeric families; a valid Hermes checksum cannot establish carrier ownership."
+    "reason": "Nova Poshta waybills overlap other numeric families; a valid Hermes checksum cannot establish carrier ownership. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "RLAI and eight digits",
@@ -5833,9 +5692,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Hermes Germany parcel numbers share this numeric length with the DPD networks and these carriers, so number shape alone cannot identify a carrier."
+    "reason": "Hermes Germany parcel numbers share this numeric length with the DPD networks and these carriers, so number shape alone cannot identify a carrier. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -5857,9 +5717,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Hermes Germany parcel numbers share this numeric length with the DPD networks and these carriers, so number shape alone cannot identify a carrier."
+    "reason": "Hermes Germany parcel numbers share this numeric length with the DPD networks and these carriers, so number shape alone cannot identify a carrier. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9",
@@ -5880,9 +5741,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Hermes Germany parcel numbers share this numeric length with the DPD networks and these carriers, so number shape alone cannot identify a carrier."
+    "reason": "Hermes Germany parcel numbers share this numeric length with the DPD networks and these carriers, so number shape alone cannot identify a carrier. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "Fifteen digits starting with 20",
@@ -6254,9 +6116,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "SPS parcel numbers start with 703, Slovakia's country code, so SPS is offered next to the other carriers that print fourteen digits; number shape alone cannot identify the carrier. The same whole identifiers are also domestic ZTO candidates."
+    "reason": "SPS parcel numbers start with 703, Slovakia's country code, so SPS is offered next to the other carriers that print fourteen digits; number shape alone cannot identify the carrier. The same whole identifiers are also domestic ZTO candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits starting 703 that pass the Hermes checksum",
@@ -6279,9 +6142,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "SPS parcel numbers start with 703, Slovakia's country code, and some also pass the Hermes check, so SPS is offered next to Hermes and the other fourteen-digit carriers; number shape alone cannot identify the carrier. The same whole identifiers are also domestic ZTO candidates."
+    "reason": "SPS parcel numbers start with 703, Slovakia's country code, and some also pass the Hermes check, so SPS is offered next to Hermes and the other fourteen-digit carriers; number shape alone cannot identify the carrier. The same whole identifiers are also domestic ZTO candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits starting 703 that pass the Hermes checksum, ending 7, 8 or 9",
@@ -6303,9 +6167,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "SPS parcel numbers start with 703, Slovakia's country code, and some also pass the Hermes check, so SPS is offered next to Hermes and the other fourteen-digit carriers; number shape alone cannot identify the carrier. The same whole identifiers are also domestic ZTO candidates."
+    "reason": "SPS parcel numbers start with 703, Slovakia's country code, and some also pass the Hermes check, so SPS is offered next to Hermes and the other fourteen-digit carriers; number shape alone cannot identify the carrier. The same whole identifiers are also domestic ZTO candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "Nine digits, a hyphen and one digit",
@@ -6700,9 +6565,10 @@
       "dpd-pt",
       "dpd-hu",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Anteraja ranges overlap other carriers. Its low-confidence suggestion requires the guest API to confirm the whole waybill. Chronopost's rule leaves out the 10 depots, DPD France's."
+    "reason": "Anteraja ranges overlap other carriers. Its low-confidence suggestion requires the guest API to confirm the whole waybill. Chronopost's rule leaves out the 10 depots, DPD France's. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "Fourteen digits in Anteraja ranges, starting 10",
@@ -6724,9 +6590,10 @@
       "dpd-hu",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Anteraja ranges overlap other carriers. Its low-confidence suggestion requires the guest API to confirm the whole waybill. Chronopost's rule leaves out the 10 depots, DPD France's."
+    "reason": "Anteraja ranges overlap other carriers. Its low-confidence suggestion requires the guest API to confirm the whole waybill. Chronopost's rule leaves out the 10 depots, DPD France's. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "Fourteen digits in Anteraja ranges",
@@ -6749,9 +6616,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Anteraja ranges overlap other carriers. Its low-confidence suggestion requires the guest API to confirm the whole waybill."
+    "reason": "Anteraja ranges overlap other carriers. Its low-confidence suggestion requires the guest API to confirm the whole waybill. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "Fourteen digits in Anteraja ranges that also satisfy Hermes detection",
@@ -6774,9 +6642,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Anteraja ranges overlap other carriers. Its low-confidence suggestion requires the guest API to confirm the whole waybill."
+    "reason": "Anteraja ranges overlap other carriers. Its low-confidence suggestion requires the guest API to confirm the whole waybill. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "7 followed by thirteen digits",
@@ -6796,9 +6665,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Domestic ZTO candidates overlap numeric parcel formats. A shape or checksum does not establish network ownership."
+    "reason": "Domestic ZTO candidates overlap numeric parcel formats. A shape or checksum does not establish network ownership. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "7 followed by thirteen digits",
@@ -6819,9 +6689,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Domestic ZTO candidates overlap numeric parcel formats. A shape or checksum does not establish network ownership."
+    "reason": "Domestic ZTO candidates overlap numeric parcel formats. A shape or checksum does not establish network ownership. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "7 followed by thirteen digits, ending 7, 8 or 9",
@@ -6841,9 +6712,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Domestic ZTO candidates overlap numeric parcel formats. A shape or checksum does not establish network ownership."
+    "reason": "Domestic ZTO candidates overlap numeric parcel formats. A shape or checksum does not establish network ownership. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "7 followed by thirteen digits",
@@ -6864,9 +6736,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Domestic ZTO candidates overlap numeric parcel formats. A shape or checksum does not establish network ownership."
+    "reason": "Domestic ZTO candidates overlap numeric parcel formats. A shape or checksum does not establish network ownership. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "7 followed by thirteen digits",
@@ -6888,9 +6761,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Domestic ZTO candidates overlap numeric parcel formats. A shape or checksum does not establish network ownership."
+    "reason": "Domestic ZTO candidates overlap numeric parcel formats. A shape or checksum does not establish network ownership. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "771 followed by eleven digits",
@@ -6911,9 +6785,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "ZTO's own configuration gives its international waybills 771 and eleven digits, so ZTO International's preferred low rule lists it first. Domestic ZTO and the other fourteen-digit formats stay candidates: a shape does not establish the network, and recognition asks ZTO International first."
+    "reason": "ZTO's own configuration gives its international waybills 771 and eleven digits, so ZTO International's preferred low rule lists it first. Domestic ZTO and the other fourteen-digit formats stay candidates: a shape does not establish the network, and recognition asks ZTO International first. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "771 followed by eleven digits",
@@ -6935,9 +6810,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "ZTO's own configuration gives its international waybills 771 and eleven digits, so ZTO International's preferred low rule lists it first. Domestic ZTO and the other fourteen-digit formats stay candidates: a shape does not establish the network, and recognition asks ZTO International first."
+    "reason": "ZTO's own configuration gives its international waybills 771 and eleven digits, so ZTO International's preferred low rule lists it first. Domestic ZTO and the other fourteen-digit formats stay candidates: a shape does not establish the network, and recognition asks ZTO International first. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "771 followed by eleven digits, ending 7, 8 or 9",
@@ -6957,9 +6833,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "ZTO's own configuration gives its international waybills 771 and eleven digits, so ZTO International's preferred low rule lists it first. Domestic ZTO and the other fourteen-digit formats stay candidates: a shape does not establish the network, and recognition asks ZTO International first."
+    "reason": "ZTO's own configuration gives its international waybills 771 and eleven digits, so ZTO International's preferred low rule lists it first. Domestic ZTO and the other fourteen-digit formats stay candidates: a shape does not establish the network, and recognition asks ZTO International first. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "771 followed by eleven digits, ending 7, 8 or 9",
@@ -6980,9 +6857,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "ZTO's own configuration gives its international waybills 771 and eleven digits, so ZTO International's preferred low rule lists it first. Domestic ZTO and the other fourteen-digit formats stay candidates: a shape does not establish the network, and recognition asks ZTO International first."
+    "reason": "ZTO's own configuration gives its international waybills 771 and eleven digits, so ZTO International's preferred low rule lists it first. Domestic ZTO and the other fourteen-digit formats stay candidates: a shape does not establish the network, and recognition asks ZTO International first. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "JT and thirteen digits",
@@ -7202,9 +7080,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "City Express shipment numbers start with one of its centre codes; the same fourteen digits fit other carriers' low-confidence rules, so recognition asks each of them."
+    "reason": "City Express shipment numbers start with one of its centre codes; the same fourteen digits fit other carriers' low-confidence rules, so recognition asks each of them. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits starting 63",
@@ -7224,9 +7103,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Mylerz barcodes are fourteen digits starting 63, which fit the other carriers' fourteen-digit rules. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Mylerz barcodes are fourteen digits starting 63, which fit the other carriers' fourteen-digit rules. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits starting 63",
@@ -7247,9 +7127,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Mylerz barcodes are fourteen digits starting 63, which fit the other carriers' fourteen-digit rules. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Mylerz barcodes are fourteen digits starting 63, which fit the other carriers' fourteen-digit rules. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits starting 63, ending 7, 8 or 9",
@@ -7269,9 +7150,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Mylerz barcodes are fourteen digits starting 63, which fit the other carriers' fourteen-digit rules. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Mylerz barcodes are fourteen digits starting 63, which fit the other carriers' fourteen-digit rules. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits starting 63 that pass the Hermes checksum, ending 7, 8 or 9",
@@ -7291,9 +7173,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Mylerz barcodes are fourteen digits starting 63, which fit the other carriers' fourteen-digit rules; some also pass the Hermes checksum. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Mylerz barcodes are fourteen digits starting 63, which fit the other carriers' fourteen-digit rules; some also pass the Hermes checksum. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "16 digits starting 688001, 688002 or 688005",
@@ -7749,9 +7632,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "A DPD parcel number opens with the issuing depot, and DPD Austria's depot list gives these codes to its depots, so DPD Austria is listed first; the fourteen digits stay shared with the other DPD networks and these carriers. DPD Austria cannot be asked, so, as for DPD France, recognition leaves out the DPD networks, whose guest API would file the parcel under DPD Switzerland, and asks the others."
+    "reason": "A DPD parcel number opens with the issuing depot, and DPD Austria's depot list gives these codes to its depots, so DPD Austria is listed first; the fourteen digits stay shared with the other DPD networks and these carriers. DPD Austria cannot be asked, so, as for DPD France, recognition leaves out the DPD networks, whose guest API would file the parcel under DPD Switzerland, and asks the others. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits starting with a DPD Austria depot code (0620 to 0630, 0632 to 0635, 0643 to 0645 or 0649)",
@@ -7772,9 +7656,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "A DPD parcel number opens with the issuing depot, and DPD Austria's depot list gives these codes to its depots, so DPD Austria is listed first; the fourteen digits stay shared with the other DPD networks and these carriers. DPD Austria cannot be asked, so, as for DPD France, recognition leaves out the DPD networks, whose guest API would file the parcel under DPD Switzerland, and asks the others."
+    "reason": "A DPD parcel number opens with the issuing depot, and DPD Austria's depot list gives these codes to its depots, so DPD Austria is listed first; the fourteen digits stay shared with the other DPD networks and these carriers. DPD Austria cannot be asked, so, as for DPD France, recognition leaves out the DPD networks, whose guest API would file the parcel under DPD Switzerland, and asks the others. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "EN, two digits, a dash, six digits, a dash and a digit",
@@ -7944,9 +7829,10 @@
       "dpd-hu",
       "chronopost",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. DPD Portugal is listed first for its own depots (0955 to 0988). Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. DPD Portugal is listed first for its own depots (0955 to 0988). Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "14 digits",
@@ -7967,9 +7853,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. DPD Portugal is listed first for its own depots (0955 to 0988). Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. DPD Portugal is listed first for its own depots (0955 to 0988). Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "UU, nine digits and DE with a valid S10 check digit",
@@ -8400,9 +8287,10 @@
       "chronopost",
       "mondial-relay",
       "jadlog",
-      "gls-nl"
+      "gls-nl",
+      "dpd-pl"
     ],
-    "reason": "best-express-my numbers of this shape fall in each of these carriers' rules; recognition asks them in turn."
+    "reason": "best-express-my numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. DPD Poland takes any fourteen digits too: recognition asks it for a lookup in Poland, and elsewhere only once the others have missed."
   },
   {
     "shape": "^\\d{12}$",

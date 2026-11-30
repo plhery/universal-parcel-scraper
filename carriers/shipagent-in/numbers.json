@@ -18,7 +18,9 @@
       "expect": {
         "carrier": "unknown",
         "confidence": "low",
-        "candidates": ["speedaf"]
+        "candidates": [
+          "speedaf"
+        ]
       },
       "note": "One of the two live shipments ShipAgent's tracking page offers under its search box, marked International. Its tracker answers it with a delivered parcel from India to the United States, carried under a ShipGlobal India AWB."
     },
@@ -38,7 +40,25 @@
       "expect": {
         "carrier": "unknown",
         "confidence": "low",
-        "candidates": ["dpd", "mondial-relay", "chronopost", "ciblex", "seur", "brt", "delhivery", "dhl-ecommerce-uk", "dpd-be", "dpd-de", "dpd-hu", "dpd-nl", "dpd-pt", "dpd-uk", "gls-nl", "jadlog"]
+        "candidates": [
+          "dpd",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-be",
+          "dpd-de",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog"
+        ]
       },
       "note": "The other live shipment ShipAgent's tracking page offers, marked Delivered. Its tracker names Delhivery as the courier and gives only the delivered status."
     }

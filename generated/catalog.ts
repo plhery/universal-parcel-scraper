@@ -25003,6 +25003,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low",
         "checksum": "dpd",
         "preferred": true
+      },
+      {
+        "pattern": "^\\d{14}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
       }
     ]
   },
@@ -88515,7 +88520,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dpd-hu": ["dpd-hu-1"],
   "dpd-ie": ["dpd-ie-1"],
   "dpd-nl": ["dpd-nl-1"],
-  "dpd-pl": ["dpd-pl-1","dpd-pl-2","dpd-pl-3"],
+  "dpd-pl": ["dpd-pl-1","dpd-pl-2","dpd-pl-3","dpd-pl-4"],
   "dpd-pt": ["dpd-pt-1","dpd-pt-2","dpd-pt-3","dpd-pt-4"],
   "dpd-ro": ["dpd-ro-1"],
   "dpd-ru": [],
