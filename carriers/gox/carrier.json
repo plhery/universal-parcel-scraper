@@ -1,0 +1,46 @@
+{
+  "id": "gox",
+  "displayName": "GOX",
+  "aliases": [
+    "高迅国际",
+    "深圳高迅国际物流有限公司",
+    "Gaoxun International Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1a3263"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://gxgj.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "searchUrl": "https://gxgj.kingtrans.net/WebTrack",
+    "canaryUrl": "https://gxgj.kingtrans.net/WebTrack",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "gxgj.kingtrans.net"
+      ],
+      "pathPattern": "^/WebTrack$",
+      "params": [
+        "bills"
+      ]
+    }
+  ],
+  "detection": []
+}

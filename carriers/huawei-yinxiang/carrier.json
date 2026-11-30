@@ -1,0 +1,46 @@
+{
+  "id": "huawei-yinxiang",
+  "displayName": "Huawei Yinxiang",
+  "aliases": [
+    "华威印象",
+    "华威国际物流",
+    "广州华威印象网络有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#007bff"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://hwyx.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "searchUrl": "https://hwyx.kingtrans.net/WebTrack",
+    "canaryUrl": "https://hwyx.kingtrans.net/WebTrack",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "hwyx.kingtrans.net"
+      ],
+      "pathPattern": "^/WebTrack$",
+      "params": [
+        "bills"
+      ]
+    }
+  ],
+  "detection": []
+}

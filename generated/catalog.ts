@@ -11728,6 +11728,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "ausdirect": {
+    "displayName": "Ausdirect",
+    "color": "#e38310",
+    "aliases": [
+      "AUS Direct Freight"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://ausdirect.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://ausdirect.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://ausdirect.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "ausdirect.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "austway": {
     "displayName": "Austway",
     "color": "#C8102E",
@@ -35340,6 +35371,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "gox": {
+    "displayName": "GOX",
+    "color": "#1a3263",
+    "aliases": [
+      "高迅国际",
+      "深圳高迅国际物流有限公司",
+      "Gaoxun International Logistics"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://gxgj.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://gxgj.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://gxgj.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "gxgj.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "grand-slam-express": {
     "displayName": "Grand Slam Express",
     "color": "#f1592a",
@@ -38068,6 +38132,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "hst-express": {
+    "displayName": "HST Express",
+    "color": "#5f99d7",
+    "aliases": [
+      "宏世通",
+      "深圳市宏世通国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://hst56.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://hst56.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://hst56.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "hst56.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "htt-logistics": {
     "displayName": "HTT Logistics",
     "color": "#006dba",
@@ -38199,6 +38295,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://www.huaqiex.com/",
     "trackingSearchUrl": "https://www.huaqiex.com/tracking",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "huawei-yinxiang": {
+    "displayName": "Huawei Yinxiang",
+    "color": "#007bff",
+    "aliases": [
+      "华威印象",
+      "华威国际物流",
+      "广州华威印象网络有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://hwyx.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://hwyx.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://hwyx.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "hwyx.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "huaxia-express": {
@@ -42569,6 +42698,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.jiufanglogistics.cn/shipmentQueryList",
     "helpUrl": "https://www.jiufanglogistics.cn/contact",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "jkj-express": {
+    "displayName": "JKJ Express",
+    "color": "#212971",
+    "aliases": [
+      "JKJ"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://jkjexpress.pperfect.com/",
+    "trackingUrlTemplate": "https://jkjexpress.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://jkjexpress.pperfect.com/",
+    "helpUrl": "https://jkjexpress.co.za/contact/",
+    "linkRules": [
+      {
+        "domains": [
+          "jkjexpress.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "jlog": {
@@ -48640,6 +48801,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "make-fly": {
+    "displayName": "Make Fly",
+    "color": "#689ac3",
+    "aliases": [
+      "MKF",
+      "迈客丰",
+      "深圳迈客丰国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://mkf.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://mkf.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://mkf.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "mkf.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "makesend": {
     "displayName": "MAKESEND",
@@ -82616,6 +82810,7 @@ export const CARRIER_IDS = [
   "atual-cargas",
   "auexpress",
   "auod",
+  "ausdirect",
   "austway",
   "averitt",
   "avis-logistics",
@@ -83298,6 +83493,7 @@ export const CARRIER_IDS = [
   "gopost",
   "gordom-logistika",
   "gorto",
+  "gox",
   "grand-slam-express",
   "greenposta",
   "greenway-vn",
@@ -83388,11 +83584,13 @@ export const CARRIER_IDS = [
   "hrvatska-posta",
   "hrx",
   "hss-transport",
+  "hst-express",
   "htt-logistics",
   "hua-express",
   "huahai-express",
   "huahan",
   "huaqi-express",
+  "huawei-yinxiang",
   "huaxia-express",
   "huaxintai",
   "huaya-express",
@@ -83522,6 +83720,7 @@ export const CARRIER_IDS = [
   "jingguang-logistics",
   "jitsu",
   "jiufang",
+  "jkj-express",
   "jlog",
   "jne",
   "johnny-air-cargo",
@@ -83703,6 +83902,7 @@ export const CARRIER_IDS = [
   "mainfreight",
   "major-express",
   "makati-express",
+  "make-fly",
   "makesend",
   "maldives-post",
   "maltapost",
@@ -85004,6 +85204,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "atual-cargas": [],
   "auexpress": [],
   "auod": [],
+  "ausdirect": [],
   "austway": [],
   "averitt": [],
   "avis-logistics": [],
@@ -85686,6 +85887,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gopost": [],
   "gordom-logistika": [],
   "gorto": [],
+  "gox": [],
   "grand-slam-express": [],
   "greenposta": [],
   "greenway-vn": [],
@@ -85776,11 +85978,13 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hrvatska-posta": ["hrvatska-posta-own","hrvatska-posta-s10"],
   "hrx": [],
   "hss-transport": [],
+  "hst-express": [],
   "htt-logistics": [],
   "hua-express": [],
   "huahai-express": [],
   "huahan": ["huahan-1"],
   "huaqi-express": [],
+  "huawei-yinxiang": [],
   "huaxia-express": [],
   "huaxintai": [],
   "huaya-express": ["huaya-express-1"],
@@ -85910,6 +86114,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jingguang-logistics": [],
   "jitsu": [],
   "jiufang": [],
+  "jkj-express": [],
   "jlog": [],
   "jne": ["jne-1"],
   "johnny-air-cargo": [],
@@ -86091,6 +86296,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mainfreight": ["mainfreight-1"],
   "major-express": [],
   "makati-express": ["makati-express-1"],
+  "make-fly": [],
   "makesend": [],
   "maldives-post": [],
   "maltapost": ["maltapost-s10","maltapost-sengi"],

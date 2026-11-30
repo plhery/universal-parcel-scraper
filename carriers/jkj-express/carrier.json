@@ -1,0 +1,45 @@
+{
+  "id": "jkj-express",
+  "displayName": "JKJ Express",
+  "aliases": [
+    "JKJ"
+  ],
+  "region": {
+    "countries": [
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#212971"
+  },
+  "selectable": true,
+  "timezone": "Africa/Johannesburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://jkjexpress.pperfect.com/?w={trackingNumber}",
+    "searchUrl": "https://jkjexpress.pperfect.com/",
+    "helpUrl": "https://jkjexpress.co.za/contact/",
+    "canaryUrl": "https://jkjexpress.pperfect.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "jkjexpress.pperfect.com"
+      ],
+      "pathPattern": "^/?$",
+      "params": [
+        "w"
+      ]
+    }
+  ],
+  "detection": []
+}
