@@ -86139,6 +86139,17 @@
     ]
   },
   {
+    "input": "AENM9999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "aliexpress"
+    ],
+    "asked": [
+      "aliexpress"
+    ]
+  },
+  {
     "input": "AF037866-6",
     "carrier": "unknown",
     "confidence": "low",
@@ -108462,15 +108473,9 @@
   },
   {
     "input": "MLPE9999998R",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "mailamericas",
+    "confidence": "high",
     "candidates": [
-      "mailamericas"
-    ],
-    "preferred": [
-      "mailamericas"
-    ],
-    "asked": [
       "mailamericas"
     ]
   },

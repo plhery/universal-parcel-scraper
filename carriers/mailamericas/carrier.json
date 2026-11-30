@@ -117,8 +117,7 @@
     {
       "id": "mailamericas-ml-7",
       "pattern": "^ML[A-Z]{2}\\d{7}R$",
-      "confidence": "low",
-      "preferred": true
+      "confidence": "high"
     },
     {
       "id": "mailamericas-mmxqp",

@@ -36,6 +36,8 @@ digits and N as well: Cainiao's tracker followed such a number from its warehous
 tracker followed such numbers to Israel and South Africa, and Israel Post did not know one yet.
 So is `SH`, twelve digits and `PE`: Cainiao's tracker followed such a number from its warehouse
 in China to Peru.
+So is `AENM` and ten digits: Cainiao's tracker followed such a number through export customs in
+China.
 Sixteen digits opening with `694788` are suggested too: Cainiao's tracker followed such numbers
 from its warehouse in China to Pakistan and the United States. So are Ecoscooting's 18-digit
 labels for Las Palmas, from `35`: Ecoscooting lists them without scans while Cainiao's tracker

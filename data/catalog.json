@@ -333,6 +333,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^AENM\\d{10}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^ECSC00AARO\\d{8}$",
         "confidence": "low"
       },
@@ -49746,8 +49750,7 @@
       },
       {
         "pattern": "^ML[A-Z]{2}\\d{7}R$",
-        "confidence": "low",
-        "preferred": true
+        "confidence": "high"
       },
       {
         "pattern": "^MMXQP\\d{9}[ENR]$",
