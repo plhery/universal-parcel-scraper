@@ -1,0 +1,360 @@
+{
+  "SearchResults": [
+    {
+      "OFF_Id": 1,
+      "UniqueId": "00000000-0000-4000-8000-000000000001",
+      "Latest_Status": "Kohale toimetatud",
+      "DEL_SenderInstruction": "",
+      "CustomInfoMessage": "",
+      "OrderDeliveredText": "Saadetis on kohale toimetatud",
+      "DEL_FreightBill": "990417263",
+      "From_Name": "Näidis Saatja OÜ",
+      "From_Street": "Näidise tänav 1",
+      "From_ZipAndCity": "10001 Näidislinn",
+      "To_Name": "Mari Proovija",
+      "To_Street": "Proovi tänav 2",
+      "To_ZipAndCity": "50001 Proovilinn",
+      "To_Longitude": 0,
+      "To_Latitude": 0,
+      "ToId": 0,
+      "CUS_InternetUrl": "",
+      "PAC_Count": 2,
+      "DEL_Packages": 2,
+      "DEL_CalculatedPackages": 2,
+      "DEL_CalculatedVolume": "0,05",
+      "DEL_CalculatedWeight": "12,5",
+      "DEA_AttachmentData": null,
+      "POD_Signature": null,
+      "SignatureHeader": "",
+      "SignPodText": "",
+      "ChangeDateText": "",
+      "ChangeDeadlineDateTime": null,
+      "ValidDates": [],
+      "ValidTimeWindows": {},
+      "AllowDeliveryNotHome": false,
+      "DEL_Rating": 0,
+      "DEL_RatingComment": "",
+      "EntreCode": "",
+      "EstimatedTimeOfArrival": "",
+      "DeliveryProgress": 2,
+      "DateSelectionDone": false,
+      "AllowChangeDate": false,
+      "AllowChangeEntryCode": false,
+      "AllowPodSign": false,
+      "RatingAllowed": false,
+      "HSE_AllowDeliveryNotHome": false,
+      "HSE_CanChangeSenderInstruction": false,
+      "HSE_ActivateRating": false,
+      "HSE_AcceptDate": false,
+      "HSE_ActivateRatingComment": false,
+      "IOS_TTAllowSignPod": false,
+      "IOS_TTShowTime": true,
+      "IOS_TTShowAddresses": true,
+      "IOS_TTShowAddressesAfterDelivered": false,
+      "IOS_TTHideReceiver": false,
+      "IOS_TTShowScanningPosition": false,
+      "IOS_TTShowWeight": true,
+      "IOS_TTShowPackages": true,
+      "IOS_TTShowVolume": false,
+      "IOS_TTShowLogoInsteadOfSender": false,
+      "IOS_TTShowResource": true,
+      "IOS_TTShowPodSignature": true,
+      "IOS_TTEnableCollapseMode": false,
+      "IOS_TTShowNumberOfStops": false,
+      "IOS_TTShowLatestStatus": true,
+      "IOS_TTShowFreightBill": true,
+      "IOS_TTShowMap": false,
+      "IOS_TTShowTrackingLog": true,
+      "IOS_TTShowDamages": false,
+      "HasCustomerBackgroundImage": false,
+      "HasCustomerImage": false,
+      "HasPodImage": false,
+      "PackageStatuses": [],
+      "OrderStatuses": [
+        {
+          "Status": "Tellimus tehtud",
+          "DateAndTime": "02.03.2026 09:14",
+          "Resource": null,
+          "CreateStatus": true,
+          "Packages": [
+            {
+              "PAC_PackageId": "9904172630012",
+              "Statuses": []
+            },
+            {
+              "PAC_PackageId": "9904172630029",
+              "Statuses": []
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Korje",
+          "DateAndTime": "02.03.2026 15:40",
+          "Resource": "117",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "9904172630012",
+              "Statuses": [
+                {
+                  "DateAndTime": "02.03.2026 15:40",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            },
+            {
+              "PAC_PackageId": "9904172630029",
+              "Statuses": [
+                {
+                  "DateAndTime": "02.03.2026 15:40",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Saabus terminali",
+          "DateAndTime": "02.03.2026 21:05",
+          "Resource": "T1",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "9904172630012",
+              "Statuses": [
+                {
+                  "DateAndTime": "02.03.2026 21:05",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            },
+            {
+              "PAC_PackageId": "9904172630029",
+              "Statuses": [
+                {
+                  "DateAndTime": "02.03.2026 21:05",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Laetud liiniveole",
+          "DateAndTime": "02.03.2026 22:30",
+          "Resource": "L4",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "9904172630012",
+              "Statuses": [
+                {
+                  "DateAndTime": "02.03.2026 22:30",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            },
+            {
+              "PAC_PackageId": "9904172630029",
+              "Statuses": [
+                {
+                  "DateAndTime": "02.03.2026 22:30",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Saabus terminali",
+          "DateAndTime": "03.03.2026 06:12",
+          "Resource": "T2",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "9904172630012",
+              "Statuses": [
+                {
+                  "DateAndTime": "03.03.2026 06:12",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            },
+            {
+              "PAC_PackageId": "9904172630029",
+              "Statuses": [
+                {
+                  "DateAndTime": "03.03.2026 06:12",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Laetud jaotusautole",
+          "DateAndTime": "03.03.2026 08:01",
+          "Resource": "205",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "9904172630012",
+              "Statuses": [
+                {
+                  "DateAndTime": "03.03.2026 08:01",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            },
+            {
+              "PAC_PackageId": "9904172630029",
+              "Statuses": [
+                {
+                  "DateAndTime": "03.03.2026 08:01",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Kohale toimetatud",
+          "DateAndTime": "03.03.2026 13:27",
+          "Resource": "205",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "9904172630012",
+              "Statuses": [
+                {
+                  "DateAndTime": "03.03.2026 13:27",
+                  "HasSignature": true,
+                  "PodSignatureImage": "iVBORw0KGgoSYNTHETIC",
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            },
+            {
+              "PAC_PackageId": "9904172630029",
+              "Statuses": [
+                {
+                  "DateAndTime": "03.03.2026 13:27",
+                  "HasSignature": true,
+                  "PodSignatureImage": "iVBORw0KGgoSYNTHETIC",
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "M PROOVIJA",
+          "POD_Comment": "Jäeti fuajeesse",
+          "POD_Descr": "Kast oli märg",
+          "HasPosition": true,
+          "Longitude": 26.7001,
+          "Latitude": 58.3001,
+          "HasSignature": true,
+          "PodSignatureImage": "iVBORw0KGgoSYNTHETIC",
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        }
+      ],
+      "Attachments": [],
+      "Damages": []
+    }
+  ],
+  "UnknownSearchResult": null,
+  "ChangeTerminology": false,
+  "DTT_Id": 0
+}

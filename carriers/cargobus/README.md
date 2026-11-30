@@ -1,24 +1,52 @@
 # Cargobus
 
-Cargobus parcels use enabled universal providers. There is no dedicated adapter.
-
 Cargobus (T Grupp OÜ) is an Estonian parcel and pallet carrier that moves parcels on intercity
 buses and by courier, with terminal links to Latvia and Lithuania. Its site is cargobus.ee.
 
+## How it works
+
+Its tracker at cargobusee.opter.cloud is a tenant of the Opter transport system's Track & Trace
+page, read by the shared reader in [opter.ts](opter.ts):
+
+1. `direct`: the page's own request, `GET /tt/api/internal/<number>`, which answers JSON without a
+   session, key, CAPTCHA or browser. When the reply asks the page to search again in another
+   terminology (`ChangeTerminology` with a `DTT_Id`), the reader asks once more at
+   `/tt/api/internal/<number>/<DTT_Id>`, as the page does.
+2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
+
+An empty `SearchResults` without an `UnknownSearchResult` is the page's answer for a number it does
+not know. A page, a browser check, a redirect or a refused request keeps its failure kind.
+
+## Notes
+
+- An order is bound to the whole number by its freight bill or one of the packages its log lists.
+  An order the page found by its own number or a reference the reply does not repeat is
+  indeterminate, as is a reply with several orders.
+- `UnknownSearchResult` is a package or freight bill the system scanned without an order; the page
+  lists its scans, and so does the result.
+- Rows are staged by the statuses Opter's documentation lists, in English and the five Nordic and
+  Baltic languages its pages use, then by the shared wording rules. The page's delivery progress
+  marks an order delivered whatever its office named the proof of delivery.
+- Rows keep their wall clocks with no instant, as the reply gives no zone. Times are read in Opter's
+  documented year-first layout and the day-first layout Cargobus's page declares; any other layout
+  is a schema failure.
+- The name on the delivery's proof of delivery is kept as the signatory. Names, addresses, weight,
+  volume, the driver or vehicle, the proof of delivery's signature, photo and notes, scan positions
+  and the office's estimate are not kept; a filled estimate is named in `unread_estimates`.
+- The page's requests to change a delivery date or entry code, sign or rate a delivery are never
+  made.
+
+## Limitations
+
+- The found layout is read from Opter's client code; no found reply has been seen. The live check
+  covers the request and the not-found answer.
+- Cargobus's own proof-of-delivery names are not known beyond the documentation's examples.
+
 ## Numbers
 
-Its waybill numbers have no published layout, and no public one has been found, so there is no
-rule.
-
-## Why there is no adapter
-
-Its tracker is an Opter track-and-trace site. The page's script reads a shipment with
-`GET /tt/api/internal/<number>` on the tracker's host, which answers JSON without a session; for
-a number it does not know, `SearchResults` is empty. A found reply carries the courier's own
-status names, which the script holds no list of, a delivery progress of five values (editable,
-in progress, delivered, missed, unknown), and the sender's and recipient's names and addresses,
-which an adapter would have to leave out. No public number has been found to check a found reply
-with, so the status names and the layout of the clocks are not known.
+Its waybill numbers have no published layout, so there is no rule and detection never offers the
+carrier. The one public number, from a court record, is in [numbers.json](numbers.json); the
+tracker does not find it. The tests use made-up numbers.
 
 ## Links
 
@@ -26,5 +54,4 @@ The tracker opens a number from its `keyword` parameter.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`CARGOBUS_TRACKING_NUMBER=… CARGOBUS_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/cargobus`

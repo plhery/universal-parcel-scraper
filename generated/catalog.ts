@@ -6745,7 +6745,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "a3-transport",
+      "localClocks": true
     },
     "canaryUrl": "https://a3transportno.opter.cloud/tt",
     "trackingUrlTemplate": "https://a3transportno.opter.cloud/tt?keyword={trackingNumber}",
@@ -8961,7 +8962,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Stockholm",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "alfta-frakt",
+      "localClocks": true
     },
     "canaryUrl": "https://alftafraktse.opter.cloud/tt",
     "trackingUrlTemplate": "https://alftafraktse.opter.cloud/tt?keyword={trackingNumber}",
@@ -10596,7 +10598,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "apollo-budbiler",
+      "localClocks": true
     },
     "canaryUrl": "https://apollono.opter.cloud/TT",
     "trackingUrlTemplate": "https://apollono.opter.cloud/TT?keyword={trackingNumber}",
@@ -12721,7 +12724,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "bergen-transport-sentral",
+      "localClocks": true
     },
     "canaryUrl": "https://bergentsno.opter.cloud/tt",
     "trackingUrlTemplate": "https://bergentsno.opter.cloud/tt?keyword={trackingNumber}",
@@ -13669,7 +13673,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "bla-kurer",
+      "localClocks": true
     },
     "canaryUrl": "https://blakurerno.opter.cloud/tt",
     "trackingUrlTemplate": "https://blakurerno.opter.cloud/tt?keyword={trackingNumber}",
@@ -15096,7 +15101,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Copenhagen",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "brink-transport",
+      "localClocks": true
     },
     "canaryUrl": "https://brinkdk.opter.cloud/tt",
     "trackingUrlTemplate": "https://brinkdk.opter.cloud/tt?keyword={trackingNumber}",
@@ -16211,7 +16217,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Tallinn",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cargobus",
+      "localClocks": true
     },
     "canaryUrl": "https://cargobusee.opter.cloud/tt",
     "trackingUrlTemplate": "https://cargobusee.opter.cloud/TT?keyword={trackingNumber}",
@@ -26599,7 +26606,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "eek-logistikk",
+      "localClocks": true
     },
     "canaryUrl": "https://eek.driftcentral.net/opter/tt",
     "trackingUrlTemplate": "https://eek.driftcentral.net/opter/tt?keyword={trackingNumber}",
@@ -27074,7 +27082,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "em-distribusjon",
+      "localClocks": true
     },
     "canaryUrl": "https://emdno.opter.cloud/tt",
     "trackingUrlTemplate": "https://emdno.opter.cloud/tt?keyword={trackingNumber}",
@@ -36200,7 +36209,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hadeland-bud",
+      "localClocks": true
     },
     "canaryUrl": "https://hadelandbudno.opter.cloud/tt",
     "trackingUrlTemplate": "https://hadelandbudno.opter.cloud/tt?keyword={trackingNumber}",
@@ -38337,7 +38347,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hss-transport",
+      "localClocks": true
     },
     "canaryUrl": "https://hssno.opter.cloud/TT",
     "trackingUrlTemplate": "https://hssno.opter.cloud/TT?keyword={trackingNumber}",
@@ -38881,7 +38892,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hurtig-gutta",
+      "localClocks": true
     },
     "canaryUrl": "https://hurtigguttano.opter.cloud/tt",
     "trackingUrlTemplate": "https://hurtigguttano.opter.cloud/tt?keyword={trackingNumber}",
@@ -41067,7 +41079,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "itide",
+      "localClocks": true
     },
     "canaryUrl": "https://itideno.opter.cloud/tt",
     "trackingUrlTemplate": "https://itideno.opter.cloud/tt?keyword={trackingNumber}",
@@ -42322,7 +42335,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Tallinn",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jet-express-ee",
+      "localClocks": true
     },
     "canaryUrl": "https://portal.kuller.ee/opter/TT",
     "trackingUrlTemplate": "https://portal.kuller.ee/opter/TT?keyword={trackingNumber}",
@@ -45402,7 +45416,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "kurer-as",
+      "localClocks": true
     },
     "canaryUrl": "https://opter.kurer.no/opter/tt",
     "trackingUrlTemplate": "https://opter.kurer.no/opter/tt?keyword={trackingNumber}",
@@ -47088,7 +47103,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Stockholm",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "lillebil",
+      "localClocks": true
     },
     "canaryUrl": "https://kundportal.lillebil.se/opter/TT",
     "trackingUrlTemplate": "https://kundportal.lillebil.se/opter/TT?keyword={trackingNumber}",
@@ -47581,7 +47597,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "loadmaster-no",
+      "localClocks": true
     },
     "canaryUrl": "https://loadmasterno.opter.cloud/tt",
     "trackingUrlTemplate": "https://loadmasterno.opter.cloud/tt?keyword={trackingNumber}",
@@ -50596,7 +50613,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "meyership",
+      "localClocks": true
     },
     "canaryUrl": "https://kundeportal.meyership.no/ms/opter/TT",
     "trackingUrlTemplate": "https://kundeportal.meyership.no/ms/opter/TT?keyword={trackingNumber}",
@@ -61171,7 +61189,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "quick-transport",
+      "localClocks": true
     },
     "canaryUrl": "https://quickno.opter.cloud/TT",
     "trackingUrlTemplate": "https://quickno.opter.cloud/TT?keyword={trackingNumber}",
@@ -64060,7 +64079,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Stockholm",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "sandahls",
+      "localClocks": true
     },
     "canaryUrl": "https://portal.sandahlsbolagen.se/opter/TT",
     "trackingUrlTemplate": "https://portal.sandahlsbolagen.se/opter/TT?keyword={trackingNumber}",
@@ -67528,7 +67548,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Stockholm",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "smafrakt",
+      "localClocks": true
     },
     "canaryUrl": "https://smafraktse.opter.cloud/TT",
     "trackingUrlTemplate": "https://smafraktse.opter.cloud/TT?keyword={trackingNumber}",
@@ -68069,7 +68090,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "sped-trans",
+      "localClocks": true
     },
     "canaryUrl": "https://amp.andmork.com/opter/tt",
     "trackingUrlTemplate": "https://amp.andmork.com/opter/tt?keyword={trackingNumber}",
@@ -70130,7 +70152,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "svenns-transport",
+      "localClocks": true
     },
     "canaryUrl": "https://svennsno.opter.cloud/TT",
     "trackingUrlTemplate": "https://svennsno.opter.cloud/TT?keyword={trackingNumber}",
@@ -74624,7 +74647,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "trobud",
+      "localClocks": true
     },
     "canaryUrl": "https://trobudno.opter.cloud/TT",
     "trackingUrlTemplate": "https://trobudno.opter.cloud/TT?keyword={trackingNumber}",
@@ -74655,7 +74679,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tromso-budbil-sentral",
+      "localClocks": true
     },
     "canaryUrl": "https://tbsno.opter.cloud/tt",
     "trackingUrlTemplate": "https://tbsno.opter.cloud/tt?keyword={trackingNumber}",
@@ -76821,7 +76846,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Stockholm",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "varubud",
+      "localClocks": true
     },
     "canaryUrl": "https://varubudse.opter.cloud/tt",
     "trackingUrlTemplate": "https://varubudse.opter.cloud/tt?keyword={trackingNumber}",

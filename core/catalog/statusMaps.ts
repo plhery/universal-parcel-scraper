@@ -1359,6 +1359,32 @@ import { statusMap as eFunLogistics } from '../../carriers/e-fun-logistics/statu
 import { statusMap as hanbang } from '../../carriers/hanbang/status.js';
 import { statusMap as yuanzk } from '../../carriers/yuanzk/status.js';
 import { statusMap as chuanshanjia } from '../../carriers/chuanshanjia/status.js';
+import { statusMap as cargobus } from '../../carriers/cargobus/status.js';
+import { statusMap as kurerAs } from '../../carriers/kurer-as/status.js';
+import { statusMap as a3Transport } from '../../carriers/a3-transport/status.js';
+import { statusMap as alftaFrakt } from '../../carriers/alfta-frakt/status.js';
+import { statusMap as apolloBudbiler } from '../../carriers/apollo-budbiler/status.js';
+import { statusMap as bergenTransportSentral } from '../../carriers/bergen-transport-sentral/status.js';
+import { statusMap as blaKurer } from '../../carriers/bla-kurer/status.js';
+import { statusMap as brinkTransport } from '../../carriers/brink-transport/status.js';
+import { statusMap as emDistribusjon } from '../../carriers/em-distribusjon/status.js';
+import { statusMap as hadelandBud } from '../../carriers/hadeland-bud/status.js';
+import { statusMap as hurtigGutta } from '../../carriers/hurtig-gutta/status.js';
+import { statusMap as hssTransport } from '../../carriers/hss-transport/status.js';
+import { statusMap as itide } from '../../carriers/itide/status.js';
+import { statusMap as loadmasterNo } from '../../carriers/loadmaster-no/status.js';
+import { statusMap as quickTransport } from '../../carriers/quick-transport/status.js';
+import { statusMap as smafrakt } from '../../carriers/smafrakt/status.js';
+import { statusMap as svennsTransport } from '../../carriers/svenns-transport/status.js';
+import { statusMap as tromsoBudbilSentral } from '../../carriers/tromso-budbil-sentral/status.js';
+import { statusMap as trobud } from '../../carriers/trobud/status.js';
+import { statusMap as varubud } from '../../carriers/varubud/status.js';
+import { statusMap as eekLogistikk } from '../../carriers/eek-logistikk/status.js';
+import { statusMap as jetExpressEe } from '../../carriers/jet-express-ee/status.js';
+import { statusMap as lillebil } from '../../carriers/lillebil/status.js';
+import { statusMap as meyership } from '../../carriers/meyership/status.js';
+import { statusMap as sandahls } from '../../carriers/sandahls/status.js';
+import { statusMap as spedTrans } from '../../carriers/sped-trans/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -1757,6 +1783,32 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   hanbang,
   yuanzk,
   chuanshanjia,
+  cargobus,
+  'kurer-as': kurerAs,
+  'a3-transport': a3Transport,
+  'alfta-frakt': alftaFrakt,
+  'apollo-budbiler': apolloBudbiler,
+  'bergen-transport-sentral': bergenTransportSentral,
+  'bla-kurer': blaKurer,
+  'brink-transport': brinkTransport,
+  'em-distribusjon': emDistribusjon,
+  'hadeland-bud': hadelandBud,
+  'hurtig-gutta': hurtigGutta,
+  'hss-transport': hssTransport,
+  itide,
+  'loadmaster-no': loadmasterNo,
+  'quick-transport': quickTransport,
+  smafrakt,
+  'svenns-transport': svennsTransport,
+  'tromso-budbil-sentral': tromsoBudbilSentral,
+  trobud,
+  varubud,
+  'eek-logistikk': eekLogistikk,
+  'jet-express-ee': jetExpressEe,
+  lillebil,
+  meyership,
+  sandahls,
+  'sped-trans': spedTrans,
 };
 
 /** The carrier the app files the universal providers' scans under. */

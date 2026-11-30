@@ -16,19 +16,66 @@
   "timezone": "Europe/Oslo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "loadmaster-no",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "signed_by"
+  ],
   "portal": {
     "url": "https://loadmasterno.opter.cloud/tt?keyword={trackingNumber}",
     "searchUrl": "https://loadmasterno.opter.cloud/tt",
     "helpUrl": "https://www.loadmaster.no/kontakt-oss",
     "canaryUrl": "https://loadmasterno.opter.cloud/tt",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "eta",
+      "signatory",
+      "signature_image",
+      "delivery_photo",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "weight",
+      "volume",
+      "parcel_count",
+      "driver_name",
+      "remarks",
+      "coordinates",
+      "delivery_options"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "signatory"
+    ],
+    "discarded": [
+      "eta",
+      "signature_image",
+      "delivery_photo",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "weight",
+      "volume",
+      "parcel_count",
+      "driver_name",
+      "remarks",
+      "coordinates",
+      "delivery_options"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

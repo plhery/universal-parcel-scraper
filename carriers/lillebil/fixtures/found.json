@@ -1,0 +1,284 @@
+{
+  "SearchResults": [
+    {
+      "OFF_Id": 1,
+      "UniqueId": "00000000-0000-4000-8000-000000000015",
+      "Latest_Status": "Levererad",
+      "DEL_SenderInstruction": "",
+      "CustomInfoMessage": "",
+      "OrderDeliveredText": "Sändningen är levererad",
+      "DEL_FreightBill": "750847231",
+      "From_Name": "Provföretaget AB",
+      "From_Street": "Provgränd 2",
+      "From_ZipAndCity": "120 01 Provholm",
+      "To_Name": "Erik Testsson",
+      "To_Street": "Testgatan 12",
+      "To_ZipAndCity": "120 02 Testvik",
+      "To_Longitude": 0,
+      "To_Latitude": 0,
+      "ToId": 0,
+      "CUS_InternetUrl": "",
+      "PAC_Count": 1,
+      "DEL_Packages": 1,
+      "DEL_CalculatedPackages": 1,
+      "DEL_CalculatedVolume": "0,05",
+      "DEL_CalculatedWeight": "9,8",
+      "DEA_AttachmentData": null,
+      "POD_Signature": null,
+      "SignatureHeader": "",
+      "SignPodText": "",
+      "ChangeDateText": "",
+      "ChangeDeadlineDateTime": null,
+      "ValidDates": [],
+      "ValidTimeWindows": {},
+      "AllowDeliveryNotHome": false,
+      "DEL_Rating": 0,
+      "DEL_RatingComment": "",
+      "EntreCode": "",
+      "EstimatedTimeOfArrival": "",
+      "DeliveryProgress": 2,
+      "DateSelectionDone": false,
+      "AllowChangeDate": false,
+      "AllowChangeEntryCode": false,
+      "AllowPodSign": false,
+      "RatingAllowed": false,
+      "HSE_AllowDeliveryNotHome": false,
+      "HSE_CanChangeSenderInstruction": false,
+      "HSE_ActivateRating": false,
+      "HSE_AcceptDate": false,
+      "HSE_ActivateRatingComment": false,
+      "IOS_TTAllowSignPod": false,
+      "IOS_TTShowTime": true,
+      "IOS_TTShowAddresses": true,
+      "IOS_TTShowAddressesAfterDelivered": false,
+      "IOS_TTHideReceiver": false,
+      "IOS_TTShowScanningPosition": false,
+      "IOS_TTShowWeight": true,
+      "IOS_TTShowPackages": true,
+      "IOS_TTShowVolume": false,
+      "IOS_TTShowLogoInsteadOfSender": false,
+      "IOS_TTShowResource": true,
+      "IOS_TTShowPodSignature": true,
+      "IOS_TTEnableCollapseMode": false,
+      "IOS_TTShowNumberOfStops": false,
+      "IOS_TTShowLatestStatus": true,
+      "IOS_TTShowFreightBill": true,
+      "IOS_TTShowMap": false,
+      "IOS_TTShowTrackingLog": true,
+      "IOS_TTShowDamages": false,
+      "HasCustomerBackgroundImage": false,
+      "HasCustomerImage": false,
+      "HasPodImage": false,
+      "PackageStatuses": [],
+      "OrderStatuses": [
+        {
+          "Status": "Levererad",
+          "DateAndTime": "2026-08-20 10:58",
+          "Resource": "S56",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "7508472310056",
+              "Statuses": [
+                {
+                  "DateAndTime": "2026-08-20 10:58",
+                  "HasSignature": true,
+                  "PodSignatureImage": "iVBORw0KGgoSYNTHETIC",
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "E TESTSSON",
+          "POD_Comment": "Ställd i trapphuset",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": true,
+          "PodSignatureImage": "iVBORw0KGgoSYNTHETIC",
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Lastad på distributionsbil",
+          "DateAndTime": "2026-08-20 07:26",
+          "Resource": "S56",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "7508472310056",
+              "Statuses": [
+                {
+                  "DateAndTime": "2026-08-20 07:26",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Ingen hemma",
+          "DateAndTime": "2026-08-19 15:11",
+          "Resource": "S48",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "7508472310056",
+              "Statuses": [
+                {
+                  "DateAndTime": "2026-08-19 15:11",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Lastad på distributionsbil",
+          "DateAndTime": "2026-08-19 08:39",
+          "Resource": "S48",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "7508472310056",
+              "Statuses": [
+                {
+                  "DateAndTime": "2026-08-19 08:39",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Levererat till terminal",
+          "DateAndTime": "2026-08-19 05:42",
+          "Resource": "SKRP",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "7508472310056",
+              "Statuses": [
+                {
+                  "DateAndTime": "2026-08-19 05:42",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Upphämtningsregistrering",
+          "DateAndTime": "2026-08-18 16:07",
+          "Resource": "S33",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "7508472310056",
+              "Statuses": [
+                {
+                  "DateAndTime": "2026-08-18 16:07",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Order skapad",
+          "DateAndTime": "2026-08-18 13:33",
+          "Resource": null,
+          "CreateStatus": true,
+          "Packages": [
+            {
+              "PAC_PackageId": "7508472310056",
+              "Statuses": []
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        }
+      ],
+      "Attachments": [],
+      "Damages": []
+    }
+  ],
+  "UnknownSearchResult": null,
+  "ChangeTerminology": false,
+  "DTT_Id": 0
+}

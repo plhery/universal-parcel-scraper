@@ -1,0 +1,31 @@
+{
+  "SearchResults": [],
+  "UnknownSearchResult": {
+    "PAC_PackageId": "9904172630036",
+    "DEL_FreightBill": "",
+    "PackageStatuses": [
+      {
+        "PAC_PackageId": "9904172630036",
+        "Statuses": [
+          {
+            "Status": "Saabus terminali",
+            "DateAndTime": "04.03.2026 05:48",
+            "Resource": "T2",
+            "HasSignature": false,
+            "PodSignatureImage": null
+          },
+          {
+            "Status": "Põranda kontrolli skaneerimine",
+            "DateAndTime": "04.03.2026 18:20",
+            "Resource": "T2",
+            "HasSignature": false,
+            "PodSignatureImage": null
+          }
+        ]
+      }
+    ],
+    "OrderStatuses": []
+  },
+  "ChangeTerminology": false,
+  "DTT_Id": 0
+}
