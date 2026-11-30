@@ -1296,6 +1296,7 @@ import { adapter as teamWorldwide } from '../carriers/team-worldwide/adapter.js'
 import { adapter as techlink } from '../carriers/techlink/adapter.js';
 import { adapter as tejCouriers } from '../carriers/tej-couriers/adapter.js';
 import { adapter as teleship } from '../carriers/teleship/adapter.js';
+import { adapter as tengyun } from '../carriers/tengyun/adapter.js';
 import { adapter as tfmExpress } from '../carriers/tfm-express/adapter.js';
 import { adapter as tfmxpress } from '../carriers/tfmxpress/adapter.js';
 import { adapter as tforceFreight } from '../carriers/tforce-freight/adapter.js';
@@ -2838,6 +2839,7 @@ export const REGISTRY: RegistryDefinition = {
     "techlink": techlink,
     "tej-couriers": tejCouriers,
     "teleship": teleship,
+    "tengyun": tengyun,
     "tfm-express": tfmExpress,
     "tfmxpress": tfmxpress,
     "tforce-freight": tforceFreight,
@@ -5152,6 +5154,7 @@ export const REGISTRY: RegistryDefinition = {
     "tej-couriers": "tej-couriers",
     "teleport": "universal",
     "teleship": "teleship",
+    "tengyun": "tengyun",
     "tfm-express": "tfm-express",
     "tfmxpress": "tfmxpress",
     "tforce-freight": "tforce-freight",

@@ -72707,6 +72707,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "tengyun": {
+    "displayName": "Tengyun International",
+    "color": "#1f5fa6",
+    "aliases": [
+      "Tengyun",
+      "Xuchang Tengyun",
+      "XCTY",
+      "许昌腾云",
+      "许昌腾云供应链",
+      "腾云供应链",
+      "许昌腾云供应链服务有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tengyun",
+      "localClocks": true
+    },
+    "canaryUrl": "https://t.17track.net/",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^XCTY\\d{10}$",
+        "confidence": "low"
+      }
+    ]
+  },
   "tfm-express": {
     "displayName": "TFM Express",
     "color": "#0001ef",
@@ -86649,6 +86680,7 @@ export const CARRIER_IDS = [
   "tej-couriers",
   "teleport",
   "teleship",
+  "tengyun",
   "tfm-express",
   "tfmxpress",
   "tforce-freight",
@@ -89106,6 +89138,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tej-couriers": [],
   "teleport": [],
   "teleship": ["teleship-ts"],
+  "tengyun": ["tengyun-1"],
   "tfm-express": [],
   "tfmxpress": [],
   "tforce-freight": ["tforce-freight-1","tforce-freight-2","tforce-freight-3"],

@@ -1,0 +1,27 @@
+{
+  "carrier": "tengyun",
+  "records": [
+    {
+      "number": "XCTY0000041427",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/tengyun-international/",
+        "date": "2026-11-26",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tengyun"
+        ]
+      },
+      "note": "ParcelPanel's Tengyun International page offered it to try. Tengyun's Hualei tracker answers it as a Xuchang parcel for the United States that FedEx delivered."
+    }
+  ]
+}

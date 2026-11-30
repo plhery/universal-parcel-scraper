@@ -72702,6 +72702,37 @@
       }
     ]
   },
+  "tengyun": {
+    "displayName": "Tengyun International",
+    "color": "#1f5fa6",
+    "aliases": [
+      "Tengyun",
+      "Xuchang Tengyun",
+      "XCTY",
+      "许昌腾云",
+      "许昌腾云供应链",
+      "腾云供应链",
+      "许昌腾云供应链服务有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tengyun",
+      "localClocks": true
+    },
+    "canaryUrl": "https://t.17track.net/",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^XCTY\\d{10}$",
+        "confidence": "low"
+      }
+    ]
+  },
   "tfm-express": {
     "displayName": "TFM Express",
     "color": "#0001ef",
