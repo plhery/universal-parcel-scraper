@@ -132,15 +132,18 @@ export function colisPriveTrackingUrl(rawCredential: string, rawPostcode = ''): 
 
 // A line that opens with a French, Belgian or Luxembourg postcode, as an address's town line does.
 const TOWN_LINE = /^(?:\d{5}|[BL]?-?\d{4})\s/i;
+// A line that opens with a house number, as a street line does: "12 RUE", "12B RUE", "12 BIS RUE".
+const STREET_LINE = /^\d{1,4}(?:\s*(?:bis|ter|quater|[A-Z]))?[\s,]/i;
 
 /**
- * The recipient block's lines: the name, then the street and the postcode and town. A block of
- * one line is the name, or the town line alone; the address keeps its street lines on one.
+ * The recipient block's lines: the name, then the street and the postcode and town. The page
+ * can leave the name out, so a block that opens with a house number or a town line has none.
+ * The address keeps its street lines on one.
  */
 function recipientOf(block: string): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
   const lines = block.split('\n').map((line) => clean(line, 200)).filter(Boolean).slice(0, 6);
   if (!lines.length) return {};
-  const named = lines.length > 1 || !TOWN_LINE.test(lines[0]!);
+  const named = !TOWN_LINE.test(lines[0]!) && !STREET_LINE.test(lines[0]!);
   const address = named ? lines.slice(1) : lines;
   const town = address.length > 1 && TOWN_LINE.test(address.at(-1)!) ? address.pop()! : '';
   const written = [address.join(', '), town].filter(Boolean).join('\n');
