@@ -56,6 +56,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-29",
       "note": "Out with the courier, who visits the recipient that day."
+    },
+    {
+      "code": "No Entregado",
+      "wording": "No pudimos entregar tu pedido - Visitamos tu domicilio el día de hoy pero no te encontramos",
+      "stage": "failed_attempt",
+      "language": "es",
+      "confirmedBy": "live",
+      "note": "The courier visited the recipient's home that day and found nobody in."
     }
   ]
 }

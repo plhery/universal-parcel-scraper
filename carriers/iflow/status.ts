@@ -17,6 +17,8 @@ const STATES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['arribo a nodo', 'in_transit'],
   // Out with the courier, who visits the recipient that day.
   ['pedido en distribución', 'out_for_delivery'],
+  // The courier visited and found nobody in.
+  ['no entregado', 'failed_attempt'],
 ]);
 
 const folded = (code: string): string => code.toLocaleLowerCase('es').trim().split(/\s+/).join(' ');
