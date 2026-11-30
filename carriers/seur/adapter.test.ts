@@ -172,7 +172,11 @@ describe('SEUR simplified anonymous tracking', () => {
       { ...fixture, clave_envio: '' }, { ...fixture, clave_envio: null }, { ...fixture, situaciones: {} }, {}, null, [fixture]]) {
       expect(() => parseSeur(bad, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     }
-    for (const pieces of [undefined, null, 0, 2, '1']) expect(() => parseSeur({ ...fixture, num_bultos: pieces }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
+    for (const pieces of [undefined, null, 0, 1.5, '1', '2']) {
+      expect(() => parseSeur({ ...fixture, num_bultos: pieces }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: undefined }));
+    }
+    // Several pieces share one history, which is not read, but SEUR lists the number.
+    for (const pieces of [2, 5]) expect(() => parseSeur({ ...fixture, num_bultos: pieces }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
     for (const pieces of [{}, [null], [{ peso: 1 }, { peso: 2 }]]) expect(() => parseSeur({ ...fixture, bultos: pieces }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     for (const pieces of [null, [], [{ peso: 1.2 }]]) expect(parseSeur({ ...fixture, bultos: pieces }, NUMBER).status).toBe('delivered');
     expect(() => parseSeur({ ...fixture, situaciones: [] }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
@@ -186,6 +190,19 @@ describe('SEUR simplified anonymous tracking', () => {
     expect(await adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(response(body)))).recognize!(reference))
       .toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-01-23T13:13:05', finished: true });
     expect(() => parseSeur({ ...body, identificador_busqueda: body.clave_envio }, reference)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it('knows a pickup reference whose collection is booked for several pieces, without reading their history', async () => {
+    // Synthetic: a pickup booked for two pieces that the sender did not have ready.
+    const number = 'REC990000000001';
+    const body = { ...copy(), identificador_busqueda: number, clave_envio: '99000000000002', num_bultos: 2, bultos: null,
+      situaciones: [
+        { fecha: '2026-11-30T12:58:44Z', cod_situacion: 'GI642', grupo_situacion: 'EN INCIDENCIA', descripcion_situacion: 'NO TIENEN MERCANCÍA.' },
+        { fecha: '2026-11-27T14:19:33Z', cod_situacion: 'GO003', grupo_situacion: 'SOLICITUD REGISTRADA', descripcion_situacion: 'LA RECOGIDA HA SIDO REGISTRADA.' },
+      ] };
+    expect(await adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(response(body)))).recognize!(number)).toEqual({ known: true, lastActivityAt: null });
+    await expect(adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(response(body)))).track({ number }))
+      .rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
   it('confirms twelve digits a provider names SEUR for, which recognition never asks it about', async () => {

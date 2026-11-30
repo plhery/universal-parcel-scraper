@@ -9,6 +9,9 @@ names SEUR for. Other references and multi-piece shipments use universal provide
 One JSON request uses the same simplified lookup as the consumer portal's
 tracking links. It needs neither an anonymous session nor recipient details.
 The returned search identifier must exactly match and have nonempty history.
+A shipment of several pieces shares one history there, which need not be every piece's, so it
+is not read. The answer still names the number asked, so it carries `listed`: SEUR knows the
+number, and recognition confirms SEUR for it.
 
 ## Notes
 

@@ -63,6 +63,11 @@ export function parseSeur(value: unknown, raw: string): CarrierResult {
   if (!Array.isArray(value.situaciones)) throw new SchemaError('SEUR', 'SEUR tracking scans changed');
   if (!value.situaciones.length) throw new IndeterminateError('SEUR', 'SEUR returned empty shipment history');
   if (value.situaciones.length > 500) throw new SchemaError('SEUR', 'SEUR returned too many tracking scans');
+  // A shipment of several pieces shares one history, which need not be every piece's, so it is not
+  // read. The answer still names the number asked: SEUR lists it, and recognition knows it.
+  if (Number.isInteger(value.num_bultos) && Number(value.num_bultos) > 1) {
+    throw new IndeterminateError('SEUR', 'SEUR lists a shipment of several pieces', { reason: 'listed' });
+  }
   if (value.num_bultos !== 1) throw new IndeterminateError('SEUR', 'SEUR single-piece shipment history is required');
   if (value.bultos != null && (!Array.isArray(value.bultos) || value.bultos.length > 1
     || value.bultos.some(piece => !isRecord(piece)))) {
