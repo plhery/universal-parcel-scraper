@@ -24,7 +24,7 @@ import { isRecord } from '../../core/types.js';
 import { opterStage, statusMap } from './status.js';
 
 /** The date layouts a tenant's page declares in its `date-format-holder`. */
-export type OpterDateLayout = 'YYYY-MM-DD' | 'DD.MM.YYYY';
+export type OpterDateLayout = 'YYYY-MM-DD' | 'DD.MM.YYYY' | 'D.M.YYYY';
 
 export interface OpterTenant {
   readonly carrier: string;
@@ -47,6 +47,8 @@ const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{4,40}$/;
 const DATES: Readonly<Record<OpterDateLayout, RegExp>> = {
   'YYYY-MM-DD': /^(?<year>\d{4})-(?<month>\d{1,2})-(?<day>\d{1,2})$/,
   'DD.MM.YYYY': /^(?<day>\d{1,2})\.(?<month>\d{1,2})\.(?<year>\d{4})$/,
+  // Day and month without leading zeros, as `3.3.2026`; the page's date library also reads them with one.
+  'D.M.YYYY': /^(?<day>\d{1,2})\.(?<month>\d{1,2})\.(?<year>\d{4})$/,
 };
 const TIME = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/;
 // The page's delivery progress: 0 editable, 1 in progress, 2 delivered, 3 missed, 4 unknown.

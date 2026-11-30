@@ -185,6 +185,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   meyership: ['760129584'],
   sandahls: ['770654812'],
   'sped-trans': ['780295163'],
+  'a2b-fi': ['815230476'],
+  enset: ['826341587'],
   blackhaul: ['ZZZ0000001'],
   'primetime-express': ['ZZ00000001'],
   'skynet-in': ['SKY000000001'],

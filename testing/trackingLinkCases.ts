@@ -3326,6 +3326,8 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   meyership: 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   sandahls: 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   'sped-trans': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
+  'a2b-fi': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
+  enset: 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   yinghui: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   syd: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   xinsu: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',

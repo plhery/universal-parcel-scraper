@@ -1,0 +1,284 @@
+{
+  "SearchResults": [
+    {
+      "OFF_Id": 1,
+      "UniqueId": "00000000-0000-4000-8000-000082634158",
+      "Latest_Status": "Toimitettu",
+      "DEL_SenderInstruction": "",
+      "CustomInfoMessage": "",
+      "OrderDeliveredText": "Lähetys on toimitettu",
+      "DEL_FreightBill": "826341587",
+      "From_Name": "Kuvitteellinen Tukku Oy",
+      "From_Street": "Testitie 4",
+      "From_ZipAndCity": "00003 Testikylä",
+      "To_Name": "Matti Esimerkki",
+      "To_Street": "Keksitty katu 7",
+      "To_ZipAndCity": "00004 Keksitty",
+      "To_Longitude": 0,
+      "To_Latitude": 0,
+      "ToId": 0,
+      "CUS_InternetUrl": "",
+      "PAC_Count": 1,
+      "DEL_Packages": 1,
+      "DEL_CalculatedPackages": 1,
+      "DEL_CalculatedVolume": "0,08",
+      "DEL_CalculatedWeight": "12,4",
+      "DEA_AttachmentData": null,
+      "POD_Signature": null,
+      "SignatureHeader": "",
+      "SignPodText": "",
+      "ChangeDateText": "",
+      "ChangeDeadlineDateTime": null,
+      "ValidDates": [],
+      "ValidTimeWindows": {},
+      "AllowDeliveryNotHome": false,
+      "DEL_Rating": 0,
+      "DEL_RatingComment": "",
+      "EntreCode": "",
+      "EstimatedTimeOfArrival": "",
+      "DeliveryProgress": 2,
+      "DateSelectionDone": false,
+      "AllowChangeDate": false,
+      "AllowChangeEntryCode": false,
+      "AllowPodSign": false,
+      "RatingAllowed": false,
+      "HSE_AllowDeliveryNotHome": false,
+      "HSE_CanChangeSenderInstruction": false,
+      "HSE_ActivateRating": false,
+      "HSE_AcceptDate": false,
+      "HSE_ActivateRatingComment": false,
+      "IOS_TTAllowSignPod": false,
+      "IOS_TTShowTime": true,
+      "IOS_TTShowAddresses": true,
+      "IOS_TTShowAddressesAfterDelivered": false,
+      "IOS_TTHideReceiver": false,
+      "IOS_TTShowScanningPosition": false,
+      "IOS_TTShowWeight": true,
+      "IOS_TTShowPackages": true,
+      "IOS_TTShowVolume": false,
+      "IOS_TTShowLogoInsteadOfSender": false,
+      "IOS_TTShowResource": true,
+      "IOS_TTShowPodSignature": true,
+      "IOS_TTEnableCollapseMode": false,
+      "IOS_TTShowNumberOfStops": false,
+      "IOS_TTShowLatestStatus": true,
+      "IOS_TTShowFreightBill": true,
+      "IOS_TTShowMap": false,
+      "IOS_TTShowTrackingLog": true,
+      "IOS_TTShowDamages": false,
+      "HasCustomerBackgroundImage": false,
+      "HasCustomerImage": false,
+      "HasPodImage": false,
+      "PackageStatuses": [],
+      "OrderStatuses": [
+        {
+          "Status": "Tilaus on luotu",
+          "DateAndTime": "8.9.2026 9:18",
+          "Resource": null,
+          "CreateStatus": true,
+          "Packages": [
+            {
+              "PAC_PackageId": "8263415870028",
+              "Statuses": []
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Noudettu",
+          "DateAndTime": "8.9.2026 15:47",
+          "Resource": "R08",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "8263415870028",
+              "Statuses": [
+                {
+                  "DateAndTime": "8.9.2026 15:47",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Noutorekisteröinti",
+          "DateAndTime": "8.9.2026 16:05",
+          "Resource": "TRM",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "8263415870028",
+              "Statuses": [
+                {
+                  "DateAndTime": "8.9.2026 16:05",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Lastattu runkokuljetukseen",
+          "DateAndTime": "8.9.2026 21:30",
+          "Resource": "R21",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "8263415870028",
+              "Statuses": [
+                {
+                  "DateAndTime": "8.9.2026 21:30",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Saapumisrekisteröinti",
+          "DateAndTime": "9.9.2026 5:52",
+          "Resource": "TRM",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "8263415870028",
+              "Statuses": [
+                {
+                  "DateAndTime": "9.9.2026 5:52",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Lastattu toimitusautoon",
+          "DateAndTime": "9.9.2026 7:36",
+          "Resource": "R14",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "8263415870028",
+              "Statuses": [
+                {
+                  "DateAndTime": "9.9.2026 7:36",
+                  "HasSignature": false,
+                  "PodSignatureImage": null,
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "",
+          "POD_Comment": "",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": false,
+          "PodSignatureImage": null,
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        },
+        {
+          "Status": "Toimitettu",
+          "DateAndTime": "9.9.2026 11:09",
+          "Resource": "R14",
+          "CreateStatus": false,
+          "Packages": [
+            {
+              "PAC_PackageId": "8263415870028",
+              "Statuses": [
+                {
+                  "DateAndTime": "9.9.2026 11:09",
+                  "HasSignature": true,
+                  "PodSignatureImage": "iVBORw0KGgoSYNTHETIC",
+                  "HasPodAttachment": false,
+                  "DEA_AttachmentData": null
+                }
+              ]
+            }
+          ],
+          "POD_Name": "M ESIMERKKI",
+          "POD_Comment": "Toimitettu vastaanottoon",
+          "POD_Descr": "",
+          "HasPosition": false,
+          "Longitude": 0,
+          "Latitude": 0,
+          "HasSignature": true,
+          "PodSignatureImage": "iVBORw0KGgoSYNTHETIC",
+          "HasPodAttachment": false,
+          "DEA_AttachmentDataList": []
+        }
+      ],
+      "Attachments": [],
+      "Damages": []
+    }
+  ],
+  "UnknownSearchResult": null,
+  "ChangeTerminology": false,
+  "DTT_Id": 0
+}

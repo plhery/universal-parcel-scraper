@@ -100,6 +100,9 @@ describe('Cargobus tracking lookup', () => {
     expect(opterWallClock('03.03.2026 13:27', CARGOBUS)).toBe('2026-03-03T13:27:00');
     expect(opterWallClock('3.3.2026 7:05:09', CARGOBUS)).toBe('2026-03-03T07:05:09');
     expect(opterWallClock('2026-03-03 13:27', CARGOBUS)).toBe('2026-03-03T13:27:00');
+    const singleDigits = { ...CARGOBUS, dateLayout: 'D.M.YYYY' as const };
+    expect(opterWallClock('3.3.2026 7:05', singleDigits)).toBe('2026-03-03T07:05:00');
+    expect(opterWallClock('14.11.2026 16:40', singleDigits)).toBe('2026-11-14T16:40:00');
     for (const value of ['31.02.2026 10:00', '03/03/2026 13:27', '2026-03-03T13:27:00', '2026-03-03T13:27:00Z', '03.03.2026', '03.03.2026 24:00', '03.03.2026 1:27 PM', null]) {
       expect(() => opterWallClock(value, CARGOBUS), String(value)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }

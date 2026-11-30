@@ -6713,7 +6713,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Helsinki",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "a2b-fi",
+      "localClocks": true
     },
     "canaryUrl": "https://a2bfi.opter.cloud/TT",
     "trackingUrlTemplate": "https://a2bfi.opter.cloud/TT?keyword={trackingNumber}",
@@ -27692,7 +27693,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Helsinki",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "enset",
+      "localClocks": true
     },
     "canaryUrl": "https://ensetfi.opter.cloud/TT",
     "trackingUrlTemplate": "https://ensetfi.opter.cloud/TT?keyword={trackingNumber}",

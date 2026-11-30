@@ -14,6 +14,7 @@ import { adapter as aDuiePyle } from '../carriers/a-duie-pyle/adapter.js';
 import { adapter as aHartrodt } from '../carriers/a-hartrodt/adapter.js';
 import { adapter as aTuHoraExpress } from '../carriers/a-tu-hora-express/adapter.js';
 import { adapter as a1Post } from '../carriers/a1-post/adapter.js';
+import { adapter as a2bFi } from '../carriers/a2b-fi/adapter.js';
 import { adapter as a3Transport } from '../carriers/a3-transport/adapter.js';
 import { adapter as aaaCooper } from '../carriers/aaa-cooper/adapter.js';
 import { adapter as aae } from '../carriers/aae/adapter.js';
@@ -401,6 +402,7 @@ import { adapter as emoTrans } from '../carriers/emo-trans/adapter.js';
 import { adapter as ems } from '../carriers/ems/adapter.js';
 import { adapter as emsVietnam } from '../carriers/ems-vietnam/adapter.js';
 import { adapter as energiaTk } from '../carriers/energia-tk/adapter.js';
+import { adapter as enset } from '../carriers/enset/adapter.js';
 import { adapter as enviaColombia } from '../carriers/envia-colombia/adapter.js';
 import { adapter as envialia } from '../carriers/envialia/adapter.js';
 import { adapter as enviamosComunicaciones } from '../carriers/enviamos-comunicaciones/adapter.js';
@@ -1480,6 +1482,7 @@ export const REGISTRY: RegistryDefinition = {
     "a-hartrodt": aHartrodt,
     "a-tu-hora-express": aTuHoraExpress,
     "a1-post": a1Post,
+    "a2b-fi": a2bFi,
     "a3-transport": a3Transport,
     "aaa-cooper": aaaCooper,
     "aae": aae,
@@ -1867,6 +1870,7 @@ export const REGISTRY: RegistryDefinition = {
     "ems": ems,
     "ems-vietnam": emsVietnam,
     "energia-tk": energiaTk,
+    "enset": enset,
     "envia-colombia": enviaColombia,
     "envialia": envialia,
     "enviamos-comunicaciones": enviamosComunicaciones,
@@ -2955,7 +2959,7 @@ export const REGISTRY: RegistryDefinition = {
     "a-tu-hora-express": "a-tu-hora-express",
     "a1-post": "a1-post",
     "a2b-express": "universal",
-    "a2b-fi": "universal",
+    "a2b-fi": "a2b-fi",
     "a3-transport": "a3-transport",
     "aaa-cooper": "aaa-cooper",
     "aae": "aae",
@@ -3603,7 +3607,7 @@ export const REGISTRY: RegistryDefinition = {
     "endeavour-delivery": "universal",
     "energia-tk": "energia-tk",
     "energo": "universal",
-    "enset": "universal",
+    "enset": "enset",
     "envia-colombia": "envia-colombia",
     "envialia": "envialia",
     "enviamos-comunicaciones": "enviamos-comunicaciones",
