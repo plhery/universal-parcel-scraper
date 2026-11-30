@@ -3315,6 +3315,10 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'homecourier', number: 'HC0000000017',
     route: /^https:\/\/homecourier\.ca\/tracking\/\?tnum=HC0000000017$/,
     marker: /此单号不存在/ },
+  // The Kingtrans page puts the numbers of its `bills` parameter in its form and looks them up as it opens.
+  { carrier: 'tianzheng', number: 'TZTEU0000000000YQ',
+    route: /^https:\/\/zstz\.kingtrans\.cn\/WebTrack\?action=list&language=en&istrack=false&bills=TZTEU0000000000YQ$/,
+    marker: /Please enter the number \(up to 10\) alone/ },
 ];
 
 /**
