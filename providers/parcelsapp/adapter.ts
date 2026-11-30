@@ -1507,8 +1507,14 @@ function postnlUtcStampDates(payload: Record<string, unknown>): Set<string> {
       && (POSTNL_CUSTOMS_STAMP.test(status) || POSTNL_ACCEPTANCE_STAMP.test(status)) ? [raw.date.slice(0, 19)] : [];
   }));
 }
-/** Whether a state is Cainiao's copy of one of PostNL's UTC stamps in the reply (`postnlUtcStampDates`): its date is the instant. */
-function postnlStampCopy(payload: Record<string, unknown>, name: unknown, date: unknown): boolean {
+/**
+ * Whether a state is one of PostNL's UTC stamps, whose date is the instant: its customs stamps under any name or none,
+ * and Cainiao's copy of one of the reply's UTC stamps (`postnlUtcStampDates`). A Chinese line that relays PostNL's
+ * pre-declaration gives its UTC digits to the minute: read on the line's own Chinese clock, it came eight hours before
+ * PostNL's own stamp of it.
+ */
+function postnlStampCopy(payload: Record<string, unknown>, name: unknown, date: unknown, status: string): boolean {
+  if (POSTNL_CUSTOMS_STAMP.test(status.trim())) return true;
   return typeof name === 'string' && /^cainiao\b/i.test(name.trim()) && typeof date === 'string'
     && /T\d{2}:\d{2}:(?!00)\d{2}/.test(date) && postnlUtcStampDates(payload).has(date.slice(0, 19));
 }
@@ -1519,7 +1525,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   const key = nameKey(name);
   const carrier = typeof name === 'string' ? carrierIdFromName(name) : undefined;
   if (carrier === 'tnt' && /^\d{9}$/.test(number)) return null;
-  if (postnlStampCopy(payload, name, state.date)) return null;
+  // PostNL's customs stamps, whose own feed states a real UTC instant to the fraction of a second (carriers/spring-gds):
+  // read on Dutch time, the clearance came an hour before Cainiao's copy of it, stated +01:00.
+  if (postnlStampCopy(payload, name, state.date, status)) return null;
   if (typeof name === 'string' && ASENDIA_USA.test(name.trim())) return null;
   if (uspsLabelRow(name, status)) return null;
   // ePost Global's feed, which ParcelsApp files under EasyShip, as ePost Global's own tracker reads it.
@@ -1533,13 +1541,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // Shouwu's dates are the epoch it stores (`traceTime`), in UTC and without a place: its own
   // tracker dates its rows in China and Hong Kong at the same instants to the second.
   if (carrier === 'shouwu') return null;
-  // PostNL's scans in Britain have their UTC instants: FIC shows the same scans on Dutch time. Its scans
-  // in another country are that country's wall clock, as in PostNL's own feed. In countries with several
-  // clocks the city or region dates the scan.
-  // So do its customs stamps, whose own feed states a real UTC instant to the fraction of a second (carriers/spring-gds):
-  // read on Dutch time, the clearance came an hour before Cainiao's copy of it, stated +01:00.
-  if (carrier === 'spring-gds' && POSTNL_CUSTOMS_STAMP.test(status.trim())) return null;
-  // And so do its acceptance and bagging stamps that keep their seconds: read on Dutch time, they came an hour
+  // PostNL's scans in Britain have their UTC instants, as its customs stamps do (`postnlStampCopy`): FIC shows the same
+  // scans on Dutch time. Its scans in another country are that country's wall clock, as in PostNL's own feed. In
+  // countries with several clocks the city or region dates the scan.
+  // Its acceptance and bagging stamps that keep their seconds have their UTC instants too: read on Dutch time, they came an hour
   // before PostNL's own UTC stamps of them. Those dated to the minute are on the local clock.
   if (carrier === 'spring-gds' && POSTNL_ACCEPTANCE_STAMP.test(status.trim())
     && /T\d{2}:\d{2}:(?!00)\d{2}/.test(typeof state.date === 'string' ? state.date : '')) return null;
@@ -1841,7 +1846,9 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const name = stateCarrierName(payload, raw);
   const location = scanLocation(name, raw.location);
   const offset = ownOffset(name, raw.date, location);
-  const wallClock = WALL_CLOCKS.has(nameKey(name)) && !offset && !uspsLabelRow(name, status) && !postnlStampCopy(payload, name, raw.date);
+  // PostNL's UTC stamp is its instant whoever relays it, or nobody does (`postnlStampCopy`).
+  const stamp = postnlStampCopy(payload, name, raw.date, status);
+  const wallClock = WALL_CLOCKS.has(nameKey(name)) && !offset && !uspsLabelRow(name, status) && !stamp;
   const partner = royalMailPartnerRelay(payload, name, raw.date, raw.location);
   const relay = polandPostRelay(name, raw.date, location, number, destination) ?? laPosteLetterRelay(name, raw.date, location, number)
     ?? correosDeMexicoRelay(name, raw.date, location, origin, destination) ?? partner;
@@ -1882,8 +1889,8 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
     fallback: wallClock || office ? fitsPlace(fallback, location) : null, known: known?.zone ?? null, arrival: known?.country ?? null,
     // With no zone, a scan whose label nothing vouches for keeps its wall clock, as does one on a clock its place cannot
     // tell (`siteZone`) or at a port of entry no row names (`knownClock`).
-    wallOnly: unplacedWall || sited === null || destinationCode || unknownNetwork(name) || localClockBrand(name) || militaryPostOffice(location)
-      || known?.port === true };
+    wallOnly: !stamp && (unplacedWall || sited === null || destinationCode || unknownNetwork(name) || localClockBrand(name) || militaryPostOffice(location)
+      || known?.port === true) };
 }
 
 type ZoneStep = 'carrier' | 'place' | 'copy' | 'borrowed' | 'routing' | 'known' | 'labeled';

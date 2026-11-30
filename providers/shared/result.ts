@@ -387,6 +387,11 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // Apple Express's "Parcel Received, Out for Delivery Soon".
   if (/out for delivery/i.test(description)
     && !/(?:once|when|as soon as) (?:the |your )?(?:shipment|parcel|package|item) is out for delivery|\bout for delivery soon\b/i.test(description)) return 'out_for_delivery';
+  // PostNL's customs stamps, as providers relay them, read as the carriers that carry PostNL's feed read them (Spring
+  // GDS, SpeedPAK, Correos): the pre-declaration is the item's data filed with customs before PostNL has it, and the
+  // duties confirmed come with its clearance.
+  if (/^pre-declaration of the item has been received by customs[.!]?$/i.test(description)) return 'registered';
+  if (/^duties and taxes confirmed by customs[.!]?$/i.test(description)) return 'in_transit';
   // Customs wording outranks a provider's own stage. The shared rules tell a
   // release or a completed clearance, and a refusal, from customs still at work.
   if (/customs|clearance/i.test(description)) {

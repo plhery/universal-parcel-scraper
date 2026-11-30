@@ -511,6 +511,14 @@ describe('shared provider result', () => {
     expect(statusMapAnswer({ carrier: 'unknown', description: 'The pick-up task has been cancelled.' })).toMatchObject({ kind: 'intentional_gap' });
   });
 
+  it("reads PostNL's customs stamps as the carriers that carry its feed read them", () => {
+    for (const [wording, stage] of [['Pre-declaration of the item has been received by customs', 'registered'],
+      ['Duties and taxes confirmed by customs', 'in_transit'], ['Item is cleared by customs', 'in_transit']] as const) {
+      expect(event('2026-11-26T18:43:00Z', wording), wording).toMatchObject({ stage, stage_source: 'wording:provider' });
+      expect(statusMapAnswer({ carrier: 'unknown', description: wording }), wording).toMatchObject({ stage });
+    }
+  });
+
   it("reads PTT's scans in ParcelsApp's English as PTT's map reads the Turkish", () => {
     for (const [wording, stage] of [['Handed to the delivery person', 'out_for_delivery'],
       ['Delivery not available at address/Closed - Notice left', 'failed_attempt'], ['Example PTT Waiting at the Workplace', 'ready_for_pickup']] as const) {

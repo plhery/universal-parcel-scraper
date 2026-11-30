@@ -1208,6 +1208,20 @@ describe('ParcelsApp result parsing', () => {
     expect(result.events?.map((scan) => scan.time)).toEqual(['2026-03-05T10:15:42.000Z', '2026-03-05T09:10:00.000Z', '2026-03-03T09:31:18.000Z']);
   });
 
+  it('keeps the UTC instants of PostNL\'s customs stamps that another carrier relays, or none', () => {
+    // A Chinese line relayed PostNL's pre-declaration at its UTC digits, to the minute: read on the line's Chinese clock
+    // it came eight hours before PostNL's own stamp, and Cainiao's copy, read on routing's Dutch clock, an hour before.
+    // The pre-declaration is the item's data, as Spring GDS's own map reads it.
+    for (const name of ['Wanb Express', 'Cainiao', undefined]) {
+      const result = parseParcelsAppResponse({ carriers: name ? ['PostNL', name] : ['PostNL'], states: [
+        { date: '2026-11-26T19:02:00Z', status: 'Duties and taxes confirmed by customs', ...(name ? { carrier: 1 } : {}) },
+        { date: '2026-11-26T18:43:00Z', status: 'Pre-declaration of the item has been received by customs', ...(name ? { carrier: 1 } : {}) },
+      ] }, number, identity(), 'Europe/Amsterdam');
+      expect(result.events?.map((scan) => [scan.time, scan.time_zone, scan.stage]), name).toEqual([
+        ['2026-11-26T19:02:00.000Z', undefined, 'in_transit'], ['2026-11-26T18:43:00.000Z', undefined, 'registered']]);
+    }
+  });
+
   it('keeps the UTC instants of PostNL\'s acceptance and bagging stamps that keep their seconds', () => {
     // PostNL's own feed dates these stamps in UTC to the fraction of a second, and ParcelsApp keeps the seconds;
     // read on Dutch time they came an hour early. The sorting scan, dated to the minute, stays Dutch.
