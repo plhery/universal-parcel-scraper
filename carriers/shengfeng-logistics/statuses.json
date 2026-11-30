@@ -1,0 +1,29 @@
+{
+  "carrier": "shengfeng-logistics",
+  "entries": [
+    {
+      "code": "提货",
+      "wording": "【…】已录单，目的地【…】",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The freight was collected and its waybill entered; the adapter leaves the inquiry phone out."
+    },
+    {
+      "code": "在途",
+      "wording": "【…】已发车，起运地【…】，下一站【…】",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The truck left the origin for the next station."
+    },
+    {
+      "code": "签收",
+      "wording": "【…】已签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Signed for; the adapter leaves the signer out."
+    }
+  ]
+}

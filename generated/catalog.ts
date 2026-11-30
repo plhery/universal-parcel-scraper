@@ -66819,6 +66819,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "shengfeng-logistics": {
+    "displayName": "Shengfeng Logistics",
+    "color": "#4e0e13",
+    "aliases": [
+      "盛丰物流",
+      "盛丰物流集团有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shengfeng-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.sfwl.com.cn/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "shenghang": {
     "displayName": "Shenghang International Logistics",
     "color": "#212184",
@@ -87259,6 +87280,7 @@ export const CARRIER_IDS = [
   "sharf",
   "sheensync",
   "shengao",
+  "shengfeng-logistics",
   "shenghang",
   "shengtongscm",
   "shengtu",
@@ -89725,6 +89747,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sharf": [],
   "sheensync": [],
   "shengao": ["shengao-1"],
+  "shengfeng-logistics": [],
   "shenghang": [],
   "shengtongscm": [],
   "shengtu": ["shengtu-1"],
