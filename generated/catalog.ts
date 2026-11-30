@@ -54031,6 +54031,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "nox NachtExpress",
       "NOX Nachtexpress",
       "nox Germany",
+      "NOX Night Time Express",
       "Innight Express",
       "TNT Innight",
       "nox Belgium N.V."
