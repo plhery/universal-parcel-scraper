@@ -1,21 +1,50 @@
 # Class Package
 
-Class Package shipments use enabled universal providers. There is no dedicated adapter.
-
 Class Package is a transport and distribution courier in Paio Pires, Portugal, on the postal
-register of ANACOM, Portugal's communications regulator. Its site is a tracking portal with a client login.
+register of ANACOM, Portugal's communications regulator. Its site is a tracking portal with a
+client login. Select it explicitly to track a shipment by its twelve-digit code, including leading
+zeroes.
+
+## How it works
+
+Its tracking page runs on the customer portal software that [Logisimple](../logisimple/README.md)
+and [Transportes Rapex](../transportes-rapex/README.md) also run on, read by the shared reader in
+[portal.ts](../logisimple/portal.ts) with Class Package's host:
+
+1. `direct`: one `GET https://classpackage.pt/pt/tracking?tracking={number}`, as the page's search
+   form submits it. No cookie, token, CAPTCHA or browser is needed. The server renders a card
+   headed `TRK#{number}` with the expected delivery and a table of scans, newest first.
+2. `retry`: the request once more when it fails to reach the portal or hangs. The first try gets
+   half of the budget, so the retry fits in the rest.
+
+An unknown number gets "Não encontrámos correspondências para o código de envio" with the number,
+read as not found only when it names the whole number asked; a notice or a card for another number
+leaves the answer open. The page answers HTTP 200 either way, so a redirect or a 404 is a moved
+route, and a firewall page or a 403 is a challenge.
+
+## Notes
+
+- Scans keep the page's wall clocks to the minute, with no zone. A warehouse is named by its town,
+  which is kept; its code and contact details are not.
+- The delivered scan's remarks open a proof of delivery that names who received the parcel. It is
+  removed before anything is read, and remarks are never read. The sender's reference and the
+  progress bar are not kept.
+- The estimate's day is kept until the delivery; the time it gives is not.
+- Scans are staged by the shared wording rules, for the state's name and then for the sentence that
+  explains it. A scan they do not read has no stage.
+
+## Limitations
+
+- The found card is read as the portal's layout, which other tenants show: no Class Package
+  shipment has been seen found, and Class Package's own state names have not been seen. The live
+  check covers the request and the not-found answer.
+- No provider codes, offsets, weight, service or proof of delivery.
 
 ## Numbers
 
 No public page shows one of its shipment numbers. The form's placeholder examples are the portal
-software's, shared with its other carriers, so there is no rule.
-
-## Why there is no adapter
-
-Its tracking page is a GET form on the customer portal software that
-[Intercourier](../inter-courier/README.md), [Transportes Rapex](../transportes-rapex/README.md) and
-[Logisimple](../logisimple/README.md) also run on. Logisimple's reader takes a host, but each
-carrier names its own states, and no found Class Package page has been seen to map them.
+software's, shared with its other carriers, so there is no rule and detection never offers the
+carrier. The tests use made-up numbers.
 
 ## Links
 
@@ -24,5 +53,4 @@ answers 404, so only the bare host is read.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`CLASS_PACKAGE_TRACKING_NUMBER=… CLASS_PACKAGE_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/class-package`

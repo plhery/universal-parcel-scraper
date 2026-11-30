@@ -244,6 +244,7 @@ import { adapter as citymailPk } from '../carriers/citymail-pk/adapter.js';
 import { adapter as cjLogistics } from '../carriers/cj-logistics/adapter.js';
 import { adapter as cjPacket } from '../carriers/cj-packet/adapter.js';
 import { adapter as ckLine } from '../carriers/ck-line/adapter.js';
+import { adapter as classPackage } from '../carriers/class-package/adapter.js';
 import { adapter as closerLogistics } from '../carriers/closer-logistics/adapter.js';
 import { adapter as cloudlogistics365 } from '../carriers/cloudlogistics365/adapter.js';
 import { adapter as cmtExpress } from '../carriers/cmt-express/adapter.js';
@@ -440,6 +441,7 @@ import { adapter as evriUk } from '../carriers/evri-uk/adapter.js';
 import { adapter as evropat } from '../carriers/evropat/adapter.js';
 import { adapter as ewe } from '../carriers/ewe/adapter.js';
 import { adapter as exelot } from '../carriers/exelot/adapter.js';
+import { adapter as exigentExpress } from '../carriers/exigent-express/adapter.js';
 import { adapter as exlineKz } from '../carriers/exline-kz/adapter.js';
 import { adapter as exmate } from '../carriers/exmate/adapter.js';
 import { adapter as expedico } from '../carriers/expedico/adapter.js';
@@ -497,6 +499,7 @@ import { adapter as forwardAir } from '../carriers/forward-air/adapter.js';
 import { adapter as forzaDelivery } from '../carriers/forza-delivery/adapter.js';
 import { adapter as fourPx } from '../carriers/four-px/adapter.js';
 import { adapter as foxpost } from '../carriers/foxpost/adapter.js';
+import { adapter as fozPost } from '../carriers/foz-post/adapter.js';
 import { adapter as franchExpress } from '../carriers/franch-express/adapter.js';
 import { adapter as freightClub } from '../carriers/freight-club/adapter.js';
 import { adapter as freightwaysGlobal } from '../carriers/freightways-global/adapter.js';
@@ -682,6 +685,7 @@ import { adapter as integralPack } from '../carriers/integral-pack/adapter.js';
 import { adapter as intelValley } from '../carriers/intel-valley/adapter.js';
 import { adapter as intelcom } from '../carriers/intelcom/adapter.js';
 import { adapter as intelligentLogistik } from '../carriers/intelligent-logistik/adapter.js';
+import { adapter as interCourier } from '../carriers/inter-courier/adapter.js';
 import { adapter as interlogistica } from '../carriers/interlogistica/adapter.js';
 import { adapter as internetExpress } from '../carriers/internet-express/adapter.js';
 import { adapter as interparcelAu } from '../carriers/interparcel-au/adapter.js';
@@ -1076,6 +1080,7 @@ import { adapter as qwintry } from '../carriers/qwintry/adapter.js';
 import { adapter as qyun } from '../carriers/qyun/adapter.js';
 import { adapter as raben } from '../carriers/raben/adapter.js';
 import { adapter as ramHandToHand } from '../carriers/ram-hand-to-hand/adapter.js';
+import { adapter as ranExpress } from '../carriers/ran-express/adapter.js';
 import { adapter as rayspeed } from '../carriers/rayspeed/adapter.js';
 import { adapter as recibelo } from '../carriers/recibelo/adapter.js';
 import { adapter as redecarga } from '../carriers/redecarga/adapter.js';
@@ -1771,6 +1776,7 @@ export const REGISTRY: RegistryDefinition = {
     "cj-logistics": cjLogistics,
     "cj-packet": cjPacket,
     "ck-line": ckLine,
+    "class-package": classPackage,
     "closer-logistics": closerLogistics,
     "cloudlogistics365": cloudlogistics365,
     "cmt-express": cmtExpress,
@@ -1967,6 +1973,7 @@ export const REGISTRY: RegistryDefinition = {
     "evropat": evropat,
     "ewe": ewe,
     "exelot": exelot,
+    "exigent-express": exigentExpress,
     "exline-kz": exlineKz,
     "exmate": exmate,
     "expedico": expedico,
@@ -2024,6 +2031,7 @@ export const REGISTRY: RegistryDefinition = {
     "forza-delivery": forzaDelivery,
     "four-px": fourPx,
     "foxpost": foxpost,
+    "foz-post": fozPost,
     "franch-express": franchExpress,
     "freight-club": freightClub,
     "freightways-global": freightwaysGlobal,
@@ -2209,6 +2217,7 @@ export const REGISTRY: RegistryDefinition = {
     "intel-valley": intelValley,
     "intelcom": intelcom,
     "intelligent-logistik": intelligentLogistik,
+    "inter-courier": interCourier,
     "interlogistica": interlogistica,
     "internet-express": internetExpress,
     "interparcel-au": interparcelAu,
@@ -2603,6 +2612,7 @@ export const REGISTRY: RegistryDefinition = {
     "qyun": qyun,
     "raben": raben,
     "ram-hand-to-hand": ramHandToHand,
+    "ran-express": ranExpress,
     "rayspeed": rayspeed,
     "recibelo": recibelo,
     "redecarga": redecarga,
@@ -3460,7 +3470,7 @@ export const REGISTRY: RegistryDefinition = {
     "cj-packet": "cj-packet",
     "ck-line": "ck-line",
     "ckeex": "universal",
-    "class-package": "universal",
+    "class-package": "class-package",
     "closer-logistics": "closer-logistics",
     "cloudlogistics365": "cloudlogistics365",
     "cmt-express": "cmt-express",
@@ -3770,7 +3780,7 @@ export const REGISTRY: RegistryDefinition = {
     "evropat": "evropat",
     "ewe": "ewe",
     "exelot": "exelot",
-    "exigent-express": "universal",
+    "exigent-express": "exigent-express",
     "exline-kz": "exline-kz",
     "exmate": "exmate",
     "expedico": "expedico",
@@ -3864,7 +3874,7 @@ export const REGISTRY: RegistryDefinition = {
     "forza-delivery": "forza-delivery",
     "four-px": "four-px",
     "foxpost": "foxpost",
-    "foz-post": "universal",
+    "foz-post": "foz-post",
     "fracht": "universal",
     "fragilepak": "universal",
     "franch-express": "franch-express",
@@ -4126,7 +4136,7 @@ export const REGISTRY: RegistryDefinition = {
     "intel-valley": "intel-valley",
     "intelcom": "intelcom",
     "intelligent-logistik": "intelligent-logistik",
-    "inter-courier": "universal",
+    "inter-courier": "inter-courier",
     "inter-express-logistics": "universal",
     "inter-global-kargo": "universal",
     "intereuropa": "universal",
@@ -4798,7 +4808,7 @@ export const REGISTRY: RegistryDefinition = {
     "rail-continent": "universal",
     "ram-hand-to-hand": "ram-hand-to-hand",
     "ramberg": "universal",
-    "ran-express": "universal",
+    "ran-express": "ran-express",
     "rangel": "universal",
     "rapiboy": "universal",
     "rapid-courier-gr": "universal",

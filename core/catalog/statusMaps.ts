@@ -1366,6 +1366,11 @@ import { statusMap as trablisaExpres } from '../../carriers/trablisa-expres/stat
 import { statusMap as logisticaAlatec } from '../../carriers/logistica-alatec/status.js';
 import { statusMap as paqline } from '../../carriers/paqline/status.js';
 import { statusMap as kilbourne } from '../../carriers/kilbourne/status.js';
+import { statusMap as fozPost } from '../../carriers/foz-post/status.js';
+import { statusMap as interCourier } from '../../carriers/inter-courier/status.js';
+import { statusMap as ranExpress } from '../../carriers/ran-express/status.js';
+import { statusMap as exigentExpress } from '../../carriers/exigent-express/status.js';
+import { statusMap as classPackage } from '../../carriers/class-package/status.js';
 import { statusMap as aiya } from '../../carriers/aiya/status.js';
 import { statusMap as knl } from '../../carriers/knl/status.js';
 import { statusMap as yuex } from '../../carriers/yuex/status.js';
@@ -1816,6 +1821,11 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'logistica-alatec': logisticaAlatec,
   paqline,
   kilbourne,
+  'foz-post': fozPost,
+  'inter-courier': interCourier,
+  'ran-express': ranExpress,
+  'exigent-express': exigentExpress,
+  'class-package': classPackage,
   aiya,
   knl,
   yuex,

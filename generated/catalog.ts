@@ -18947,7 +18947,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Lisbon",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "class-package",
+      "localClocks": true
     },
     "canaryUrl": "https://classpackage.pt/pt/tracking",
     "trackingUrlTemplate": "https://classpackage.pt/pt/tracking?tracking={trackingNumber}",
@@ -29153,7 +29154,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Lisbon",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "exigent-express",
+      "localClocks": true
     },
     "canaryUrl": "https://exigentexpress.pt/pt/tracking",
     "trackingUrlTemplate": "https://exigentexpress.pt/pt/tracking?tracking={trackingNumber}",
@@ -32251,7 +32253,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Lisbon",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "foz-post",
+      "localClocks": true
     },
     "canaryUrl": "https://fozpost.com/pt/tracking",
     "trackingUrlTemplate": "https://fozpost.com/pt/tracking?tracking={trackingNumber}",
@@ -40499,7 +40502,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Lisbon",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "inter-courier",
+      "localClocks": true
     },
     "canaryUrl": "https://intercourier.pt/pt/tracking",
     "trackingUrlTemplate": "https://intercourier.pt/pt/tracking?tracking={trackingNumber}",
@@ -62221,7 +62225,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Lisbon",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ran-express",
+      "localClocks": true
     },
     "canaryUrl": "https://ranexpress.pt/pt/tracking",
     "trackingUrlTemplate": "https://ranexpress.pt/pt/tracking?tracking={trackingNumber}",
