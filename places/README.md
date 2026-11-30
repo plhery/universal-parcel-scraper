@@ -73,6 +73,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
 - A smaller town in the same region that ends the part of the text a city begins, within
   30 km of the city, is the carrier's site there: "TORINO MONCALIERI (999)" is in Moncalieri.
   So is one the city follows alone in brackets, within 100 km: "Kerpen (Köln)" is in Kerpen.
+  Towns a slash joins are neighbours: a town on either side with one of its country within 30 km
+  on the other is confirmed by it, however small, so "Halle / Landsberg" is the hub at
+  Landsberg near Halle (Saale), not Halle in Belgium.
 - A town named whole with what follows it in brackets is that town, in a country the text
   names, however small: "Frankfurt (Oder)", and "Neustadt (Holstein)" for Neustadt in
   Holstein, with a linking word between the two ("in", "an der", "am", "bei"). Neither part

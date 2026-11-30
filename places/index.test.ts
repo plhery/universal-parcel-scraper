@@ -763,6 +763,17 @@ describe('locatePlace', () => {
     expect(place('Biel/Bienne')).toMatchObject({ country: 'CH', name: 'Biel/Bienne' });
   });
 
+  it('reads towns a slash joins as neighbours that confirm each other', () => {
+    // "Halle / Landsberg" is a hub between Halle (Saale) and Landsberg nearby, not in Halle, Belgium,
+    // nor in Halle (Westfalen) on a parcel in Germany.
+    for (const [location, countries] of [['Halle / Landsberg', []], ['HALLE/LANDSBERG', ['DK']], ['Halle / Landsberg', ['DE']]] as const) {
+      const found = place(location, [...countries]);
+      expect(found, location).toMatchObject({ country: 'DE', name: 'Landsberg' });
+      expect(found!.latitude, location).toBeCloseTo(51.5, 0);
+      expect(found!.longitude, location).toBeCloseTo(12.2, 0);
+    }
+  });
+
   it('reads no town from a three-letter alternate name, a code more often than a name', () => {
     // GeoNames gives Lognes "Lon" and Jizhou "Chi": a British office of exchange is no French town.
     for (const location of ['LON E ET BEA', 'CHI', 'BIN']) expect(place(location), location).toBeNull();

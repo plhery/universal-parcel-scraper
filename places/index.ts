@@ -941,6 +941,24 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   // The carrier's words for each town by its own name: "Asuncion del Paraguay" is Asunción, by any of its names.
   const ownWords = new Map<string, string>();
   const townId = (place: Candidate) => `${place.country}|${place.latitude}|${place.longitude}|${place.name}`;
+  // Towns a slash joins ("HALLE / LANDSBERG") name a site between neighbours: a town on either side
+  // with one on the other in its country, within 30 km, is confirmed by it, however small.
+  const paired = new Set<string>();
+  fields.forEach((field, index) => {
+    const slash = field.indexOf('/');
+    if (slash < 0) return;
+    const side = (before: boolean) => fieldPhrases[index]!.filter((phrase) => (before ? phrase.end <= slash : phrase.start > slash))
+      .flatMap((phrase) => candidates(data, phrase.key, carriers).filter((place) => !place.hub));
+    const right = side(false);
+    for (const one of side(true)) {
+      for (const other of right) {
+        if (one.country !== other.country || townId(one) === townId(other)
+          || distanceKm(one.latitude, one.longitude, other.latitude, other.longitude) > SUBURB_MAX_KM) continue;
+        paired.add(townId(one));
+        paired.add(townId(other));
+      }
+    }
+  });
   for (const [fieldIndex, list] of fieldPhrases.entries()) {
     for (const phrase of list) {
       const own = data.regions.get(phrase.key) ?? [];
@@ -1011,7 +1029,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
         // United States is no China in Maine. A state written after it keeps the town: "China, ME".
         if (fieldIndex === 0 && fields.length > 1 && phrase.whole && !inCountry && !adminMatch && !postcodeMatch
           && place.thousands < NAMESAKE_THOUSANDS && leadingCountry !== null) continue;
-        const confirmed = inCountry || hint >= 0 || adminMatch || postcodeMatch;
+        const pairMatch = paired.has(townId(place));
+        const confirmed = inCountry || hint >= 0 || adminMatch || postcodeMatch || pairMatch;
         if (!confirmed && (place.thousands < UNCONFIRMED_MIN_THOUSANDS || (countryCoded && !place.hub))) continue;
         // A town's other names include old ones (Trenton was Mill Hill): nothing confirming it, only a city's are known enough.
         if (!confirmed && place.alternate && place.thousands < NAMESAKE_THOUSANDS) continue;
@@ -1031,11 +1050,11 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
         const score = Math.log10(Math.max(place.thousands, .3) * 1000)
           + (place.alternate ? 0 : 1.8)
           + (inCountry ? 4 : hint >= 0 ? 2.5 - Math.min(hint, 3) * .4 : 0)
-          + (adminMatch ? 3 : 0) + (postcodeMatch ? 3 : 0) + (place.own ? 3 : 0)
+          + (adminMatch ? 3 : 0) + (postcodeMatch ? 3 : 0) + (pairMatch ? 3 : 0) + (place.own ? 3 : 0)
           - phrase.rank * .3 - fieldIndex * .5;
         scored.push({ place, score, key: phrase.key, text: phrase.text, field: fieldIndex, start: phrase.start, end: phrase.end });
         if (!best || score > best.score) {
-          best = { place, score, text: phrase.text, key: phrase.key, field: fieldIndex, start: phrase.start, end: phrase.end, backed: inCountry || adminMatch || postcodeMatch, shared: towns.length > 1 };
+          best = { place, score, text: phrase.text, key: phrase.key, field: fieldIndex, start: phrase.start, end: phrase.end, backed: inCountry || adminMatch || postcodeMatch || pairMatch, shared: towns.length > 1 && !pairMatch };
         }
       }
     }
