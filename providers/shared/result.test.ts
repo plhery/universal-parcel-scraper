@@ -614,6 +614,11 @@ describe('shared provider result', () => {
       .toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
   });
 
+  it("reads Aramex New Zealand's courier scanning the parcel on board, as ParcelsApp relays it, as out for delivery", () => {
+    expect(event('2026-01-07T08:12:00+13:00', 'On Board. Scanned in area Sample Town by Courier 12. Your home branch is Sample Town'))
+      .toMatchObject({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
+  });
+
   it("reads 17TRACK's earlier wording of the airline taking China Post's dispatch as transit, as its later one", () => {
     for (const wording of ['Carrier received shipment', 'Received by carrier', 'Received by carrier [CN]']) {
       expect(event('2026-01-07T12:45:00+08:00', wording)).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
