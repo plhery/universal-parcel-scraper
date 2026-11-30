@@ -118,6 +118,12 @@ describe('JD Logistics international projection', () => {
       expect(parse(scan('2026-09-03 10:00:00', 'UTC+8', '2026-09-03T10:00:00+08:00', saudi)).events?.[0]).toMatchObject({ local_time: '2026-09-03T10:00:00' });
     });
 
+    it('dates a scan of JD\'s warehouse abroad whose country field is an ISO code, which its location keeps', () => {
+      const warehouse = { routeCityName: 'Example City', routeProvinceName: 'Example State', routeCountry: 'DE' };
+      expect(parse(scan('2026-11-03 15:06:42', 'UTC+1', '2026-11-03T15:06:42+01:00', warehouse)).events?.[0])
+        .toMatchObject({ time: '2026-11-03T15:06:42+01:00', location: 'Example City, DE' });
+    });
+
     it('dates an Egyptian summer scan at +3, not at its winter +2', () => {
       const egypt = { routeCityName: 'Example Governorate', routeProvinceName: 'Egypt' };
       expect(parse(scan('2026-07-15 10:00:00', 'UTC+3', '2026-07-15T10:00:00+03:00', egypt)).events?.[0]?.time).toBe('2026-07-15T10:00:00+03:00');
@@ -155,6 +161,9 @@ describe('JD Logistics international projection', () => {
       ['a country spanning several zones, named in English', scan('2026-09-03 10:00:00', 'UTC-4', '2026-09-03T10:00:00-04:00', { routeProvinceName: 'United States' })],
       ['a country with several clocks', scan('2026-09-03 10:00:00', 'UTC+3', '2026-09-03T10:00:00+03:00', { routeProvinceName: 'Russia' })],
       ['a country field read neither way', scan('2026-09-03 10:00:00', 'UTC+8', '2026-09-03T10:00:00+08:00', { routeCountry: '示例国' })],
+      ['a declared offset the country its ISO code names does not keep', scan('2026-11-03 15:06:42', 'UTC+8', '2026-11-03T15:06:42+08:00', { routeCountry: 'DE' })],
+      ['an ISO code of a country spanning several zones', scan('2026-09-03 10:00:00', 'UTC-4', '2026-09-03T10:00:00-04:00', { routeCountry: 'US' })],
+      ['a code that names no country', scan('2026-09-03 10:00:00', 'UTC+1', '2026-09-03T10:00:00+01:00', { routeCountry: 'ZZ' })],
       ['a country written in a form not read here', scan('2026-09-03 10:00:00', 'UTC+8', '2026-09-03T10:00:00+08:00', { routeCityName: 'Riyadh', routeProvinceName: 'KSA' })],
       ['a country abbreviation beside a city', scan('2026-09-03 10:00:00', 'UTC+8', '2026-09-03T10:00:00+08:00', { routeCityName: 'Los Angeles', routeProvinceName: 'USA' })],
       ['a city-state its declared offset does not suit', scan('2026-09-03 10:00:00', 'UTC+3', '2026-09-03T10:00:00+03:00', { routeCityName: '新加坡' })],

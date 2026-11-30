@@ -77,7 +77,9 @@ The newest scan decides the status. The courier's name and phone are dropped fro
 A scan's location is its city and its country in English. JD names the country in Chinese in
 `routeCountry` on some scans, by its full name or a usual short form, and in English in
 `routeProvinceName` on its international lanes, so either gives the same name. A country read
-neither way stays as written; a province adds nothing. A city that is the country itself, such
+neither way stays as written; a province adds nothing. JD's warehouses abroad give the country's
+ISO code in `routeCountry` ("DE"): it dates the scan as a name would, and the location keeps it as
+written, as rows stored before it was read show it. A city that is the country itself, such
 as Hong Kong, Macau or Singapore, stands alone.
 
 Each scan's wall clock is local to the scan, whatever zone the request names. A scan also

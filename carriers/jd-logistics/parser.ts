@@ -42,26 +42,32 @@ const countryZone = (code: string) => (Object.hasOwn(LANE_ZONES, code) ? LANE_ZO
 const namedCountry = (value: string) => COUNTRY_BY_CHINESE_NAME.get(value)
   ?? (value.length > 2 ? countryCode(value) ?? REGION_BY_SHORT_NAME.get(value.toUpperCase()) ?? null : null);
 
+/** A country's ISO code, as JD's warehouses abroad write `routeCountry` ("DE"). */
+const codedCountry = (value: string) => (/^[A-Z]{2}$/.test(value) && countryCode(value) === value && !NOT_COUNTRIES.has(value) ? value : null);
+
 /**
  * The countries a scan's place fields name, and the fields as JD wrote them.
- * JD writes the country in Chinese in `routeCountry`, on some scans only, and
- * on international lanes in English in `routeProvinceName`, which elsewhere
- * holds a province. A city field can name a city-state.
+ * JD writes the country in Chinese in `routeCountry`, on some scans only, or
+ * there as its ISO code, and on international lanes in English in
+ * `routeProvinceName`, which elsewhere holds a province. A city field can name
+ * a city-state. `named` is the country a name gives, which the location shows.
  */
 function placeCountries(node: Record<string, unknown>) {
   const [written, provinceText, cityText] = [clean(node.routeCountry, 100), clean(node.routeProvinceName, 100), clean(node.routeCityName, 200)];
-  return { written, provinceText, cityText, country: namedCountry(written), province: namedCountry(provinceText), city: namedCountry(cityText) };
+  const named = namedCountry(written);
+  return { written, provinceText, cityText, named, country: named ?? codedCountry(written), province: namedCountry(provinceText), city: namedCountry(cityText) };
 }
 
 /**
  * The scan's city and its country in English, whichever field names it, so
  * every scan of a place reads the same. A country field read neither way
- * stays as written. A city that is the country itself stands alone.
+ * stays as written, and so does an ISO code, as rows stored before it was read
+ * show it. A city that is the country itself stands alone.
  */
 function scanLocation(node: Record<string, unknown>): string {
   const city = clean(node.routeCityName, 200);
-  const { written, country, province } = placeCountries(node);
-  const code = country ?? province;
+  const { written, named, province } = placeCountries(node);
+  const code = named ?? province;
   const name = code ? ENGLISH_REGIONS.of(code) ?? written : written;
   const same = (value: string | undefined) => value?.toLocaleLowerCase('en-US') === city.toLocaleLowerCase('en-US');
   const cityIsCountry = same(name) || (code !== null && (same(SHORT_ENGLISH_REGIONS.of(code)) || namedCountry(city) === code));
