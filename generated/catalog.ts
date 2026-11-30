@@ -53911,7 +53911,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "OCS",
       "Overseas Courier Service",
       "OCS Worldwide",
-      "OCS Japan"
+      "OCS Japan",
+      "OCS Middle East"
     ],
     "countries": [
       "JP"
