@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { chunghwaPostStage, EXPORT_CANCELLED, EXPORTED } from './status.js';
+import { chunghwaPostReturnStage, chunghwaPostStage, EXPORT_CANCELLED, EXPORTED } from './status.js';
 
 export const PROVIDER = 'Chunghwa Post';
 const TAIWAN = 'Asia/Taipei';
@@ -53,13 +53,10 @@ function taiwanInstant(wall: string): string | undefined {
   return placed.isValid ? placed.toUTC().toISO({ suppressMilliseconds: true }) ?? undefined : undefined;
 }
 
-/** The stages a scan in Taiwan after a cancelled export shows as the item on its way back. */
-const RETURN_LEG_STAGES = new Set(['in_transit', 'out_for_delivery']);
-
 /**
- * Once the export is cancelled (出口國際郵件交寄註銷), the item goes back to the sender: a move or a round
- * at Chunghwa Post's own branches after it is the return under way, an exception, and a delivery is the
- * item back with its sender. A fresh posting, an export or a scan abroad ends that leg. Events are newest first.
+ * Once the export is cancelled (出口國際郵件交寄註銷), the item goes back to the sender, and the scans at
+ * Chunghwa Post's own branches after it take their stage on the trip back (`chunghwaPostReturnStage`). A
+ * fresh posting, an export or a scan abroad ends that leg. Events are newest first.
  */
 function returnLeg(events: CarrierEvent[], own: boolean[]): void {
   let returning = false;
@@ -68,8 +65,8 @@ function returnLeg(events: CarrierEvent[], own: boolean[]): void {
     if (!own[index] || event.stage === 'accepted' || event.description === EXPORTED) returning = false;
     else if (returning) {
       event.provider_leg = 'return';
-      if (event.stage === 'delivered') Object.assign(event, { stage: 'returned', stage_source: 'carrier_map' });
-      else if (RETURN_LEG_STAGES.has(event.stage ?? '')) Object.assign(event, { stage: 'exception', stage_source: 'carrier_map' });
+      const stage = chunghwaPostReturnStage(event.stage);
+      if (stage) Object.assign(event, { stage, stage_source: 'carrier_map' });
     }
     returning ||= event.description === EXPORT_CANCELLED;
   }

@@ -29,6 +29,10 @@ export interface CarrierScan {
   // The place the label names beside the scan, which the stored wording leaves out.
   location?: string;
   returnLeg?: true;
+  // A scan that sends the item out again once a return began, as a fresh posting: the trip back ends there.
+  returnEnds?: true;
+  // The stage the carrier's own answer gives the scan on the trip back, which then keeps its wording.
+  returnStage?: Stage;
   // A receipt that, once the item moved on, is a facility further on receiving it.
   receipt?: true;
   // A notice the carrier writes at the instant of a step of this stage, which it is part of.
@@ -76,13 +80,21 @@ export function dropStepNotices<T extends { name: unknown; date: unknown; scan: 
   for (let index = entries.length - 1; index >= 0; index--) if (notices.has(entries[index]!)) entries.splice(index, 1);
 }
 
-/** Rewrites the delivery-side scans that follow a vocabulary scan starting a return. */
+/** Rewrites the delivery-side scans that follow a vocabulary scan starting a return, until a scan ends it. */
 export function markReturnLeg(scans: ReadonlyArray<{ event: CarrierEvent; scan: CarrierScan }>): void {
-  const started = scans.filter(({ scan }) => scan.returnLeg)
-    .map(({ event }) => event.time ?? '').filter(Boolean).sort()[0];
-  if (!started) return;
+  const times = (flag: 'returnLeg' | 'returnEnds') => scans.filter(({ scan }) => scan[flag])
+    .map(({ event }) => event.time ?? '').filter(Boolean);
+  const starts = times('returnLeg');
+  if (!starts.length) return;
+  const ends = times('returnEnds');
+  const latest = (list: string[], time: string) => list.filter((at) => at <= time).sort().at(-1) ?? '';
   for (const { event, scan } of scans) {
-    if ((event.time ?? '') < started) continue;
+    const started = latest(starts, event.time ?? '');
+    if (!started || latest(ends, event.time ?? '') > started) continue;
+    if (scan.returnStage) {
+      Object.assign(event, { provider_leg: 'return', stage: scan.returnStage, stage_source: 'carrier_map' });
+      continue;
+    }
     const wording = RETURN_LEG[scan.stage];
     Object.assign(event, { provider_leg: 'return' }, wording ? { description: wording,
       stage: scan.stage === 'delivered' ? 'returned' : scan.stage } : {});

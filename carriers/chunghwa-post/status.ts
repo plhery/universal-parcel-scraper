@@ -11,6 +11,15 @@ const WORDING = new Map<string, Stage>([
   ['離開寄達國互換局', 'in_transit'], ['到達寄達國投遞局', 'in_transit'], ['到達寄達地投遞局', 'in_transit'], ['投遞不成功', 'failed_attempt'], ['投遞成功', 'delivered'],
   [EXPORT_CANCELLED, 'exception'],
 ]);
+/**
+ * The stage a scan at Chunghwa Post's own branches takes once the export is cancelled and the item goes back:
+ * a move or a round is the return under way, an exception, and a delivery is the item back with its sender.
+ */
+export function chunghwaPostReturnStage(stage: string | undefined): Stage | undefined {
+  if (stage === 'delivered') return 'returned';
+  return stage === 'in_transit' || stage === 'out_for_delivery' ? 'exception' : undefined;
+}
+
 export function chunghwaPostStage(wording: string): ClassifiedWording | null {
   const stage = WORDING.get(wording);
   if (stage) return { stage, source: 'carrier_map' };
@@ -22,13 +31,24 @@ export function chunghwaPostStage(wording: string): ClassifiedWording | null {
 // words in it is not read: it can send the item somewhere else.
 const RELAYED = /^([^,，]{1,60}), ([^,，]{1,60})(?:, 後續處理方式[:：])?$/u;
 
-/** A label an aggregator relays from the tracker, staged by the map, with the office it names as its place. */
-export function chunghwaPostScan(label: string): { stage: Stage; wording: string; location?: string } | undefined {
+interface ChunghwaPostScan {
+  stage: Stage; wording: string; location?: string; returnLeg?: true; returnEnds?: true; returnStage?: Stage;
+}
+
+/**
+ * A label an aggregator relays from the tracker, staged by the map, with the office it names as its place. A
+ * cancelled export starts the trip back to the sender, read as the tracker's own answer reads it, and a fresh
+ * posting or an export after it ends that trip.
+ */
+export function chunghwaPostScan(label: string): ChunghwaPostScan | undefined {
   const text = label.trim();
-  const whole = WORDING.get(text);
-  if (whole) return { stage: whole, wording: text };
-  const [, office, status] = RELAYED.exec(text) ?? [];
-  const stage = status ? WORDING.get(status.trim()) : undefined;
-  return stage ? { stage, wording: status!.trim(), location: office!.trim() } : undefined;
+  const [, office, status] = WORDING.has(text) ? [] : RELAYED.exec(text) ?? [];
+  const wording = status?.trim() ?? text;
+  const stage = WORDING.get(wording);
+  if (!stage) return undefined;
+  const returnStage = chunghwaPostReturnStage(stage);
+  return { stage, wording, ...(office ? { location: office.trim() } : {}), ...(returnStage ? { returnStage } : {}),
+    ...(wording === EXPORT_CANCELLED ? { returnLeg: true as const } : {}),
+    ...(stage === 'accepted' || wording === EXPORTED ? { returnEnds: true as const } : {}) };
 }
 export const statusMap: CarrierStatusMap = { stage: (_code, wording) => WORDING.get(wording), gaps: [] };

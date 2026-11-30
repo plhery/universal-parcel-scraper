@@ -291,6 +291,31 @@ describe('ParcelsApp YTO scans', () => {
     ] }, number, identity()).events?.[0]).toMatchObject({ description: '範例中心國際快捷股, 到達出口互換局, 後續處理方式:退回', stage: 'pending' });
   });
 
+  it("reads Chunghwa Post's relayed delivery after a cancelled export as the item returned", () => {
+    const states = (...rows: Array<[string, string]>) => rows.map(([date, status]) => ({ date, status, carrier: 0, location: '' }));
+    const cancelled = parseParcelsAppResponse({ carriers: ['Chunghwa Post'], states: states(
+      ['2026-11-06T08:25:14Z', '範例郵局, 投遞成功'],
+      ['2026-11-06T07:12:52Z', '範例郵局, 到達寄達地投遞局'],
+      ['2026-11-06T05:26:31Z', '範例中心國際快捷股, 出口國際郵件交寄註銷'],
+      ['2026-11-03T09:09:52Z', '範例中心國際快捷股, 到達出口互換局'],
+      ['2026-11-02T15:26:30Z', '範例郵局, 交寄郵件'],
+    ) }, number, identity());
+    // As the tracker's own answer reads them: the move after the cancellation is the return under way.
+    expect(cancelled).toMatchObject({ current_stage: 'returned' });
+    expect(cancelled.events?.map((event) => [event.stage, event.provider_leg, event.stage_source])).toEqual([
+      ['returned', 'return', 'carrier_map'], ['exception', 'return', 'carrier_map'], ['exception', 'return', 'carrier_map'],
+      ['in_transit', undefined, 'carrier_map'], ['accepted', undefined, 'carrier_map'],
+    ]);
+    expect(cancelled.events?.[0]?.description).toBe('投遞成功');
+    // An export after the cancellation sends the item out again, so its delivery abroad is a delivery.
+    expect(parseParcelsAppResponse({ carriers: ['Chunghwa Post'], states: states(
+      ['2026-11-12T08:25:14Z', '範例郵局, 投遞成功'],
+      ['2026-11-08T20:12:44Z', '範例航空郵件科, 已出口－資料詳如右方'],
+      ['2026-11-06T05:26:31Z', '範例中心國際快捷股, 出口國際郵件交寄註銷'],
+      ['2026-11-02T15:26:30Z', '範例郵局, 交寄郵件'],
+    ) }, number, identity())).toMatchObject({ current_stage: 'delivered' });
+  });
+
   it("keeps the stage before Cainiao's last-mile notice, which is no scan", () => {
     const parsed = parseParcelsAppResponse({ carriers: ['Cainiao'], states: [
       { date: '2026-10-26T09:27:01Z', status: 'Arrived at departure transport hub', carrier: 0 },
