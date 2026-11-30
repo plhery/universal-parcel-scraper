@@ -1,0 +1,27 @@
+{
+  "carrier": "rongding",
+  "records": [
+    {
+      "number": "RD1025243519HM",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/rongding-supply-chain/",
+        "date": "2026-11-26",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "rongding"
+        ]
+      },
+      "note": "ParcelPanel's Rongding Supply Chain page offered it to try. The tracker Rongding's site links to answers it as a Shenzhen parcel for the United States that SwiftX delivered."
+    }
+  ]
+}

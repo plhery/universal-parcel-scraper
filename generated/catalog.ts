@@ -63588,6 +63588,34 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "rongding": {
+    "displayName": "Rongding Supply Chain",
+    "color": "#0f6e8c",
+    "aliases": [
+      "Rongding",
+      "容鼎供应链",
+      "容鼎",
+      "杭州容鼎供应链管理有限公司",
+      "Hangzhou Rongding Supply Chain"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rongding"
+    },
+    "canaryUrl": "https://t.17track.net/",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^RD\\d{10}HM$",
+        "confidence": "low"
+      }
+    ]
+  },
   "rosalia-express": {
     "displayName": "Rosalia Express",
     "color": "#e32b2b",
@@ -86353,6 +86381,7 @@ export const CARRIER_IDS = [
   "rohlig-suus",
   "rojas-express",
   "romocean",
+  "rongding",
   "rosalia-express",
   "ross-express",
   "route1-fulfilment",
@@ -88809,6 +88838,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "rohlig-suus": [],
   "rojas-express": [],
   "romocean": [],
+  "rongding": ["rongding-1"],
   "rosalia-express": [],
   "ross-express": [],
   "route1-fulfilment": [],

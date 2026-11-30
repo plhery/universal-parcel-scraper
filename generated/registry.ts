@@ -1115,6 +1115,7 @@ import { adapter as roh56 } from '../carriers/roh56/adapter.js';
 import { adapter as rohligSuus } from '../carriers/rohlig-suus/adapter.js';
 import { adapter as rojasExpress } from '../carriers/rojas-express/adapter.js';
 import { adapter as romocean } from '../carriers/romocean/adapter.js';
+import { adapter as rongding } from '../carriers/rongding/adapter.js';
 import { adapter as rosaliaExpress } from '../carriers/rosalia-express/adapter.js';
 import { adapter as rossExpress } from '../carriers/ross-express/adapter.js';
 import { adapter as royalExpressMm } from '../carriers/royal-express-mm/adapter.js';
@@ -2656,6 +2657,7 @@ export const REGISTRY: RegistryDefinition = {
     "rohlig-suus": rohligSuus,
     "rojas-express": rojasExpress,
     "romocean": romocean,
+    "rongding": rongding,
     "rosalia-express": rosaliaExpress,
     "ross-express": rossExpress,
     "royal-express-mm": royalExpressMm,
@@ -4870,6 +4872,7 @@ export const REGISTRY: RegistryDefinition = {
     "rohlig-suus": "rohlig-suus",
     "rojas-express": "rojas-express",
     "romocean": "romocean",
+    "rongding": "rongding",
     "rosalia-express": "rosalia-express",
     "ross-express": "ross-express",
     "route1-fulfilment": "universal",
