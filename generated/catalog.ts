@@ -62218,6 +62218,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "reliable-logistics": {
+    "displayName": "Reliable Logistics",
+    "color": "#ef4f24",
+    "aliases": [
+      "Reliable ShipEzee",
+      "ShipEzee",
+      "Reliable Logistics, Inc."
+    ],
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://shipezee.com/tracking",
+    "trackingUrlTemplate": "https://shipezee.com/tracking?tracknbr={trackingNumber}",
+    "trackingSearchUrl": "https://shipezee.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "shipezee.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "tracknbr"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "rensu56": {
     "displayName": "Rensu Logistics",
     "color": "#005298",
@@ -85333,6 +85366,7 @@ export const CARRIER_IDS = [
   "redx",
   "relay-express",
   "relaytech",
+  "reliable-logistics",
   "rensu56",
   "renyuanwuliu",
   "reunidas-cargas",
@@ -87762,6 +87796,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "redx": ["redx-1"],
   "relay-express": [],
   "relaytech": ["relaytech-1"],
+  "reliable-logistics": [],
   "rensu56": [],
   "renyuanwuliu": [],
   "reunidas-cargas": [],

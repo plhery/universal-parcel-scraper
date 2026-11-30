@@ -4700,6 +4700,7 @@ export const REGISTRY: RegistryDefinition = {
     "relais-colis": "relais-colis",
     "relay-express": "relay-express",
     "relaytech": "relaytech",
+    "reliable-logistics": "universal",
     "rensu56": "rensu56",
     "renyuanwuliu": "renyuanwuliu",
     "reunidas-cargas": "universal",

@@ -1,0 +1,46 @@
+{
+  "id": "reliable-logistics",
+  "displayName": "Reliable Logistics",
+  "aliases": [
+    "Reliable ShipEzee",
+    "ShipEzee",
+    "Reliable Logistics, Inc."
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#ef4f24"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://shipezee.com/tracking?tracknbr={trackingNumber}",
+    "searchUrl": "https://shipezee.com/tracking",
+    "canaryUrl": "https://shipezee.com/tracking",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "shipezee.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "tracknbr"
+      ]
+    }
+  ],
+  "detection": []
+}
