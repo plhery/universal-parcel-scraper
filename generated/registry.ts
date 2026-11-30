@@ -647,6 +647,7 @@ import { adapter as hstExpress } from '../carriers/hst-express/adapter.js';
 import { adapter as huaExpress } from '../carriers/hua-express/adapter.js';
 import { adapter as huahaiExpress } from '../carriers/huahai-express/adapter.js';
 import { adapter as huahan } from '../carriers/huahan/adapter.js';
+import { adapter as hualihang } from '../carriers/hualihang/adapter.js';
 import { adapter as huaqiExpress } from '../carriers/huaqi-express/adapter.js';
 import { adapter as huaweiYinxiang } from '../carriers/huawei-yinxiang/adapter.js';
 import { adapter as huaxiaExpress } from '../carriers/huaxia-express/adapter.js';
@@ -1449,6 +1450,7 @@ import { adapter as xdp } from '../carriers/xdp/adapter.js';
 import { adapter as xendnow } from '../carriers/xendnow/adapter.js';
 import { adapter as xgs } from '../carriers/xgs/adapter.js';
 import { adapter as xhongda56 } from '../carriers/xhongda56/adapter.js';
+import { adapter as xiangcheng } from '../carriers/xiangcheng/adapter.js';
 import { adapter as xindus } from '../carriers/xindus/adapter.js';
 import { adapter as xingheFreight } from '../carriers/xinghe-freight/adapter.js';
 import { adapter as xingyaoLianchang } from '../carriers/xingyao-lianchang/adapter.js';
@@ -2182,6 +2184,7 @@ export const REGISTRY: RegistryDefinition = {
     "hua-express": huaExpress,
     "huahai-express": huahaiExpress,
     "huahan": huahan,
+    "hualihang": hualihang,
     "huaqi-express": huaqiExpress,
     "huawei-yinxiang": huaweiYinxiang,
     "huaxia-express": huaxiaExpress,
@@ -2984,6 +2987,7 @@ export const REGISTRY: RegistryDefinition = {
     "xendnow": xendnow,
     "xgs": xgs,
     "xhongda56": xhongda56,
+    "xiangcheng": xiangcheng,
     "xindus": xindus,
     "xinghe-freight": xingheFreight,
     "xingyao-lianchang": xingyaoLianchang,
@@ -4089,7 +4093,7 @@ export const REGISTRY: RegistryDefinition = {
     "hua-express": "hua-express",
     "huahai-express": "huahai-express",
     "huahan": "huahan",
-    "hualihang": "universal",
+    "hualihang": "hualihang",
     "huaqi-express": "huaqi-express",
     "huawei-yinxiang": "huawei-yinxiang",
     "huaxia-express": "huaxia-express",
@@ -5404,7 +5408,7 @@ export const REGISTRY: RegistryDefinition = {
     "xendnow": "xendnow",
     "xgs": "xgs",
     "xhongda56": "xhongda56",
-    "xiangcheng": "universal",
+    "xiangcheng": "xiangcheng",
     "xindus": "xindus",
     "xinghe-freight": "xinghe-freight",
     "xingyao-lianchang": "xingyao-lianchang",

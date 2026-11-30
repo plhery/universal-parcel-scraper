@@ -38841,7 +38841,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hualihang",
+      "localClocks": true
     },
     "canaryUrl": "https://hlh.itdida.com/itdida-flash/website/landing",
     "trackingSearchUrl": "https://hlh.itdida.com/itdida-flash/website/landing",
@@ -81001,7 +81002,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "xiangcheng",
+      "localClocks": true
     },
     "canaryUrl": "https://www.xcexp.cn/search_order.aspx",
     "trackingUrlTemplate": "https://www.xcexp.cn/search_order.aspx?trackNumber={trackingNumber}",

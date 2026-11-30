@@ -1345,6 +1345,7 @@ import { statusMap as wardTrucking } from '../../carriers/ward-trucking/status.j
 import { statusMap as herculesFreight } from '../../carriers/hercules-freight/status.js';
 import { statusMap as orian } from '../../carriers/orian/status.js';
 import { statusMap as uvan } from '../../carriers/uvan/status.js';
+import { statusMap as hualihang } from '../../carriers/hualihang/status.js';
 import { statusMap as westweg } from '../../carriers/westweg/status.js';
 import { statusMap as bel } from '../../carriers/bel/status.js';
 import { statusMap as syd } from '../../carriers/syd/status.js';
@@ -1803,6 +1804,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'hercules-freight': herculesFreight,
   orian,
   uvan,
+  hualihang,
   westweg,
   bel,
   syd,

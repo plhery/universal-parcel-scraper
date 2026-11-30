@@ -181,6 +181,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   changjun: ['YWCJ9900000025'],
   xwwt: ['XWWT9900000025'],
   uvan: ['UV0000000001'],
+  hualihang: ['HL0000000001'],
+  xiangcheng: ['XCEX9900000025'],
   westweg: ['WW0000000001'],
   syd: ['SYD0000000001'],
   xinsu: ['XS0000000001'],
