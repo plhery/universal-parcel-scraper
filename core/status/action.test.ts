@@ -15,6 +15,8 @@ describe('recipient actions', () => {
     expect(recipientAction('Duties or taxes are due on this package.')).toBe('duties');
     expect(recipientAction('Your package is being held until duties and taxes are paid. Awaiting customer action.')).toBe('duties');
     expect(recipientAction('Waiting for customs payment')).toBe('duties');
+    expect(recipientAction("Les formalités d’importation de votre envoi sont terminées et il sera livré contre paiement de droits et taxes de douane."))
+      .toBe('duties');
     expect(recipientAction('Waiting for shipment documents from the customer')).toBe('documents');
   });
 

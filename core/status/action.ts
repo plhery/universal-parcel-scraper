@@ -26,6 +26,9 @@ const WORDINGS: readonly (readonly [RegExp, RecipientAction])[] = [
   [/^importer's consumer or business identification number is required for clearance\. awaiting information from the customer$/, 'tax_id'],
   [/^duties or taxes are due on this package$/, 'duties'],
   [/^your package is being held until duties and taxes are paid(?:\. awaiting customer action)?$/, 'duties'],
+  // La Poste's customs release that leaves the duties and taxes to the recipient, paid online or at
+  // the door (`DO2` under `AARTAXDOU`).
+  [/^les formalites d'importation de votre envoi sont terminees et il sera livre contre paiement de droits et taxes de douane$/, 'duties'],
   // Omniva's payment requests for a customs declaration.
   [/^a notification of additional payment for customs declaration has been sent$/, 'duties'],
   [/^reminder of additional payment for a customs declaration$/, 'duties'],

@@ -94,7 +94,9 @@ input, so recognition reads them as unknown rather than as a transport failure.
   "une erreur s'est produite dans l'acheminement", a parcel sent the wrong way. Both are an
   exception; the next scan on the platforms is in transit again.
 - `AG1` means ready for pickup whatever its group or sentence. `DO1` is customs
-  entry, `DO2` the release and `RE1` the decision to return the item. Duties paid
+  entry, `DO2` the release and `RE1` the decision to return the item. A release
+  under `AARTAXDOU` leaves the duties and taxes to the recipient, so it sets
+  `recipient_action` to `duties`. Duties paid
   at the door (`DESPAY`) follow the delivery scan and keep it delivered. Duties paid online (`AARPAY`)
   follow the release that asked for them, so they are in transit, not a return to customs. Pickup and customs are set as `current_stage` because the status
   vocabulary has no value for them.
