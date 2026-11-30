@@ -75116,6 +75116,46 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "tongyhang": {
+    "displayName": "Tongyhang",
+    "color": "#ef4136",
+    "aliases": [
+      "TYH",
+      "Tongy Hang",
+      "通云航",
+      "通云航国际供应链",
+      "深圳市通云航国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tongyhang",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://101.33.226.222:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://101.33.226.222:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "101.33.226.222"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^TYHZX\\d{10}$",
+        "confidence": "high"
+      }
+    ]
+  },
   "too-express": {
     "displayName": "Too Express",
     "color": "#e4564d",
@@ -88294,6 +88334,7 @@ export const CARRIER_IDS = [
   "tonda-global",
   "tongda-supply-chain",
   "tongxi",
+  "tongyhang",
   "too-express",
   "top-logistics-au",
   "topdelivery",
@@ -90784,6 +90825,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tonda-global": [],
   "tongda-supply-chain": [],
   "tongxi": ["tongxi-1"],
+  "tongyhang": ["tongyhang-1"],
   "too-express": [],
   "top-logistics-au": [],
   "topdelivery": [],

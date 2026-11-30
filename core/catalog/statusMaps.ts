@@ -1434,6 +1434,7 @@ import { statusMap as spedTrans } from '../../carriers/sped-trans/status.js';
 import { statusMap as a2bFi } from '../../carriers/a2b-fi/status.js';
 import { statusMap as enset } from '../../carriers/enset/status.js';
 import { statusMap as haokangwl } from '../../carriers/haokangwl/status.js';
+import { statusMap as tongyhang } from '../../carriers/tongyhang/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -1901,6 +1902,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'a2b-fi': a2bFi,
   enset,
   haokangwl,
+  tongyhang,
 };
 
 /** The carrier the app files the universal providers' scans under. */

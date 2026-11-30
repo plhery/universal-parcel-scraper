@@ -319,6 +319,7 @@ describe('Hualei track interface', () => {
     expect(hualeiScanText('Where is it? Arrived')).toBe('Where is it? Arrived');
     // A French letter GBK has no room for, in the words the destination post's rows use, comes back.
     expect(hualeiScanText('Votre Colissimo va bient?t nous être confié !')).toBe('Votre Colissimo va bientôt nous être confié !');
+    expect(hualeiScanText('Il sera mis en livraison au plus t?t.')).toBe('Il sera mis en livraison au plus tôt.');
     expect(hualeiScanText('Votre colis a été re?u au dép?t, puis à l\'entrep?t, avant la Bo?te aux lettres'))
       .toBe('Votre colis a été reçu au dépôt, puis à l\'entrepôt, avant la Boîte aux lettres');
     expect(hualeiScanText('Bientot?arrive')).toBe('Bientot arrive');

@@ -18,9 +18,10 @@ const SIGNATORY = /(?:签收人|signed (?:for )?by|signatory)[\s\S]*$/i;
 // month and its day ("November?4"), arrives as `?`.
 const LOST_SPACE = /(?<=[\p{L}\p{N}])\?(?=[\p{L}\p{N}])/gu;
 // GBK has no ô, ç or î either, so a French row the tracker copies from the destination's post loses them to `?` too,
-// as Colissimo's "Votre Colissimo va bient?t nous être confié !". In the words those rows use the letter comes back.
+// as Colissimo's "Votre Colissimo va bient?t nous être confié !" and "Il sera mis en livraison au plus t?t.". In the
+// words those rows use the letter comes back.
 const LOST_LETTERS: readonly (readonly [RegExp, string])[] = [
-  [/(?<=\bbient)\?(?=t\b)/gi, 'ô'], [/(?<=\b(?:entre|dé|de)p)\?(?=ts?\b)/gi, 'ô'],
+  [/(?<=\b(?:bien)?t)\?(?=t\b)/gi, 'ô'], [/(?<=\b(?:entre|dé|de)p)\?(?=ts?\b)/gi, 'ô'],
   [/(?<=\bre)\?(?=u(?:e|s|es)?\b)/gi, 'ç'], [/(?<=\bbo)\?(?=tes?\b)/gi, 'î'],
 ];
 const restoreLetters = (value: string): string => LOST_LETTERS.reduce((text, [lost, letter]) => text.replace(lost, letter), value);

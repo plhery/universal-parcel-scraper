@@ -1348,6 +1348,7 @@ import { adapter as todayKr } from '../carriers/today-kr/adapter.js';
 import { adapter as tonami } from '../carriers/tonami/adapter.js';
 import { adapter as tongdaSupplyChain } from '../carriers/tongda-supply-chain/adapter.js';
 import { adapter as tongxi } from '../carriers/tongxi/adapter.js';
+import { adapter as tongyhang } from '../carriers/tongyhang/adapter.js';
 import { adapter as topLogisticsAu } from '../carriers/top-logistics-au/adapter.js';
 import { adapter as topdelivery } from '../carriers/topdelivery/adapter.js';
 import { adapter as topest } from '../carriers/topest/adapter.js';
@@ -2925,6 +2926,7 @@ export const REGISTRY: RegistryDefinition = {
     "tonami": tonami,
     "tongda-supply-chain": tongdaSupplyChain,
     "tongxi": tongxi,
+    "tongyhang": tongyhang,
     "top-logistics-au": topLogisticsAu,
     "topdelivery": topdelivery,
     "topest": topest,
@@ -5286,6 +5288,7 @@ export const REGISTRY: RegistryDefinition = {
     "tonda-global": "universal",
     "tongda-supply-chain": "tongda-supply-chain",
     "tongxi": "tongxi",
+    "tongyhang": "tongyhang",
     "too-express": "universal",
     "top-logistics-au": "top-logistics-au",
     "topdelivery": "topdelivery",
