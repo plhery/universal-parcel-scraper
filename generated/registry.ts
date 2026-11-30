@@ -737,6 +737,7 @@ import { adapter as jiahao } from '../carriers/jiahao/adapter.js';
 import { adapter as jiajisong } from '../carriers/jiajisong/adapter.js';
 import { adapter as jiayang } from '../carriers/jiayang/adapter.js';
 import { adapter as jiayingExpress } from '../carriers/jiaying-express/adapter.js';
+import { adapter as jiehang } from '../carriers/jiehang/adapter.js';
 import { adapter as jifan } from '../carriers/jifan/adapter.js';
 import { adapter as jifeiLogistics } from '../carriers/jifei-logistics/adapter.js';
 import { adapter as jingguangLogistics } from '../carriers/jingguang-logistics/adapter.js';
@@ -2287,6 +2288,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiajisong": jiajisong,
     "jiayang": jiayang,
     "jiaying-express": jiayingExpress,
+    "jiehang": jiehang,
     "jifan": jifan,
     "jifei-logistics": jifeiLogistics,
     "jingguang-logistics": jingguangLogistics,
@@ -4255,7 +4257,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiayang": "jiayang",
     "jiaying-express": "jiaying-express",
     "jidi-11000miles": "universal",
-    "jiehang": "universal",
+    "jiehang": "jiehang",
     "jifan": "jifan",
     "jifei-logistics": "jifei-logistics",
     "jikuaida": "universal",

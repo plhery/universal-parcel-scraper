@@ -43435,7 +43435,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jiehang",
+      "localClocks": true
     },
     "canaryUrl": "https://www.jiehang.net/",
     "trackingSearchUrl": "https://xt.jiehang.net/WebTrack",
