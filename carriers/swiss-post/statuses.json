@@ -797,6 +797,13 @@
       "note": "A delay notice, not a movement: left without a stage so the shipment summary decides."
     },
     {
+      "code": "1700",
+      "wording": "Fehlleitung",
+      "language": "de",
+      "confirmedBy": "live",
+      "note": "A misrouting notice, not a movement: the item is sent on, so it is left without a stage and the shipment summary decides."
+    },
+    {
       "code": "9224",
       "wording": "Order triggered by recipient: Forward",
       "language": "en",
