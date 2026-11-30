@@ -4,9 +4,11 @@ import { DateTime } from 'luxon';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
+import { airportTimeZone } from '../../places/index.js';
 import { chinaClock } from '../china-post/parser.js';
 import { takesendStage, takesendStatusStage } from './status.js';
 
@@ -59,23 +61,30 @@ function handoff(track: Cheerio<Element>, number: string): Pick<CarrierResult, '
  * A scan's clock. Take Send's scans in China are on Beijing's wall clock. Its scans placed at
  * another country's code, from the flight's last stop to the destination's customs, carry that
  * place's wall clock: read on Beijing's, a parcel landed in the United States four hours after
- * its last stop in Hong Kong. A country with one clock dates them; another keeps the wall clock
- * alone, for the facade to date by its place.
+ * its last stop in Hong Kong. So do the airline's scans it places at an airport's code ("AMS"),
+ * which the airport's zone dates. A country with one clock dates them; another keeps the wall
+ * clock alone, for the facade to date by its place.
  */
 function scanClock(local: string, place: string): Pick<CarrierEvent, 'local_time' | 'time' | 'time_zone' | 'time_zone_basis'> {
-  const country = countryCode(place);
-  if (!country || country === 'CN') return chinaClock(local);
-  const zone = countryTimeZone(country);
+  const airport = /^[A-Z]{3}$/.test(place) ? airportTimeZone(place) : null;
+  const country = airport ? null : countryCode(place);
+  if (!airport && (!country || country === 'CN')) return chinaClock(local);
+  const zone = airport ?? countryTimeZone(country!);
   const time = zone ? isoTime(local, zone) : null;
   return time ? { local_time: local, time: time.iso, time_zone: zone!, time_zone_basis: 'place' } : { local_time: local };
 }
+
+/** The earliest instant a scan's clock can mean: its time, or its wall clock in the zone furthest ahead. */
+const earliest = (event: CarrierEvent): number => Date.parse(event.time ?? `${event.local_time}+14:00`);
 
 /**
  * The reply of the Kingtrans K5 tracker's `WebTrack?action=repeat` for one number: one `track`
  * under `xdoc/xout`, bound to the number by `searchBillid`. A record carries `transbillid` and its
  * scans as `trackitem`, newest first; a number the tracker does not know comes back echoed alone.
+ * A row dated after the read, such as an airline's arrival listed before it lands, is no scan: it
+ * is kept as a planned step and its clock named in `written_ahead`.
  */
-export function parseTakesend(xml: string, raw: string): CarrierResult {
+export function parseTakesend(xml: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeTakesendNumber(raw);
   const $ = load(xml, { xml: true });
   const tracks = $('xdoc > xout > track');
@@ -93,7 +102,7 @@ export function parseTakesend(xml: string, raw: string): CarrierResult {
   const partner = handoff(track, number);
   if (!items.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed',
     deliveryCarrier: partner.delivery_carrier ?? undefined, deliveryTrackingNumber: partner.delivery_tracking_number ?? undefined });
-  const events: CarrierEvent[] = items.toArray().map((element) => {
+  const rows: CarrierEvent[] = items.toArray().map((element) => {
     const item = $(element);
     const description = attribute(item, 'intro') || attribute(item, 'statusnameus') || attribute(item, 'statusname');
     if (!description) throw new SchemaError(PROVIDER, 'Take Send returned an empty scan');
@@ -103,6 +112,13 @@ export function parseTakesend(xml: string, raw: string): CarrierResult {
       ...(place && !OWN_NAME.test(place) ? { location: place } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
   });
+  const ahead = rows.filter((event) => earliest(event) > readAt);
+  const writtenAhead = [...new Set(ahead.map((event) => event.time ?? event.local_time!))];
+  const planned = plannedEvents(ahead.map(plannedEvent));
+  const events = rows.filter((event) => !ahead.includes(event));
+  if (!events.length) throw new NoHistoryError(PROVIDER, 'Take Send lists only rows dated after the read', { reason: 'written_ahead',
+    writtenAhead, plannedEvents: planned, deliveryCarrier: partner.delivery_carrier ?? undefined,
+    deliveryTrackingNumber: partner.delivery_tracking_number ?? undefined });
   const newest = events[0]!;
   const latest = takesendStage(newest.description!);
   const summary = takesendStatusStage(attribute(track, 'trackstatus', 8));
@@ -113,5 +129,6 @@ export function parseTakesend(xml: string, raw: string): CarrierResult {
     last_status_text: newest.description!, last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }), expected_delivery: null,
     ...(country ? { destination_country: country } : {}), ...partner,
-    events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
+    events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}),
+    ...(writtenAhead.length ? { written_ahead: writtenAhead } : {}), ...(planned.length ? { planned_events: planned } : {}) };
 }

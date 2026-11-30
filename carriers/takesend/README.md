@@ -23,8 +23,13 @@ comes back echoed alone, without `transbillid` or scans; that echo is not found.
 Take Send's scans in China keep Beijing's wall clock. Its scans placed at another country's code,
 from the flight's last stop to the destination's import clearance, keep that place's: read on
 Beijing's, a parcel landed in the United States four hours after its last stop in Hong Kong, and
-customs worked through the night. A country with one clock dates them; the United States' wall
-clock is left to the shared clock stage, which dates it on the destination's. Take Send writes its
+customs worked through the night. So do the airline's scans it places at an airport's code
+("AMS"), which the airport's zone dates. A country with one clock dates them; the United States' wall
+clock is left to the shared clock stage, which dates it on the destination's. The airline's
+"Shipment Ready for Pick-up" is its cargo ready for the line's agent at the destination airport,
+before customs: the parcel is still in transit. The tracker can list a flight's arrival before the
+flight lands. A row dated after the read is no scan: it is kept as a planned step and its clock
+named in `written_ahead`, so a universal provider's copy of it is set aside too. Take Send writes its
 own name in the place column of its distribution-centre scans, which is no place, so those scans
 have no location. Scans are staged by their wording; a scan the map does not know takes the wording
 classifier, and a record without one takes its `trackstatus` code, whose labels come from the

@@ -85,9 +85,35 @@ describe('Take Send HTTP adapter', () => {
     ['Custom clearance in process - import', 'customs'],
     ['Customs clearance completed', 'in_transit'],
     ['Next stop destination airport', 'in_transit'],
+    ['Shipment Received（航司收货）', 'in_transit'],
+    ['Flight Departed（航班飞离）', 'in_transit'],
+    ['Flight Arrived（航班抵达）', 'in_transit'],
+    ['Shipment Ready for Pick-up（准备提货）', 'in_transit'],
   ] as const)('reads %s as %s in the shipment history', (description, stage) => {
     const payload = fixture('in-transit').replace('intro="Packaged" statusname="" ', `intro="${description}" statusname="" `);
     expect(parseTakesend(payload, NUMBER).events![0]).toMatchObject({ description, stage, stage_source: 'carrier_map' });
+  });
+
+  it('dates the airline’s rows at an airport’s code on its zone, and holds back a row dated after the read', () => {
+    const row = (index: string, sdate: string, place: string, intro: string) =>
+      `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="${place}" intro="${intro}" statusname="" statusnameus="" />`;
+    const flown = fixture('in-transit').replace(/<trackitem index="trackitem_0_0"[^>]*\/>/, row('0', '2026-09-09 19:44:00', 'AMS', 'Flight Arrived（航班抵达）')
+      + row('a', '2026-09-09 01:38:00', 'AMS', 'Shipment Ready for Pick-up（准备提货）') + row('b', '2026-09-08 09:54:00', 'SIN', 'Flight Departed（航班飞离）')
+      + row('c', '2026-09-07 19:57:00', 'HKG', 'Flight Departed（航班飞离）'));
+    const result = parseTakesend(flown, NUMBER, Date.parse('2026-09-09T09:36:00Z'));
+    expect(result.events!.slice(0, 4)).toEqual([
+      expect.objectContaining({ time: '2026-09-09T01:38:00+02:00', time_zone: 'Europe/Amsterdam', time_zone_basis: 'place', location: 'AMS', stage: 'in_transit' }),
+      expect.objectContaining({ time: '2026-09-08T09:54:00+08:00', time_zone: 'Asia/Singapore', time_zone_basis: 'place', location: 'SIN' }),
+      expect.objectContaining({ time: '2026-09-07T19:57:00+08:00', time_zone: 'Asia/Hong_Kong', time_zone_basis: 'place', location: 'HKG' }),
+      expect.objectContaining({ time: '2026-09-06T15:56:50+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier' }),
+    ]);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Shipment Ready for Pick-up（准备提货）',
+      last_update: '2026-09-09T01:38:00+02:00', written_ahead: ['2026-09-09T19:44:00+02:00'],
+      planned_events: [{ time: '2026-09-09T19:44:00+02:00', description: 'Flight Arrived（航班抵达）', location: 'AMS', stage: 'in_transit' }] });
+    // A record listing only rows dated after the read has no scans yet.
+    expect(() => parseTakesend(flown, NUMBER, Date.parse('2026-09-01T00:00:00Z'))).toThrow(expect.objectContaining({
+      reason: 'written_ahead', writtenAhead: expect.arrayContaining(['2026-09-09T19:44:00+02:00']) }));
+    expect(parseTakesend(flown, NUMBER, Date.parse('2026-09-10T00:00:00Z'))).not.toHaveProperty('written_ahead');
   });
 
   it('falls back to the record’s status code, and names no partner for its own number', () => {

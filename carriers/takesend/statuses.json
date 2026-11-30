@@ -188,6 +188,34 @@
     {"wording": "Arrived at destination airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Custom clearance in process - import", "stage": "customs", "language": "en", "confirmedBy": "live"},
     {"wording": "Customs clearance completed", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"wording": "Next stop destination airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"}
+    {"wording": "Next stop destination airport", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {
+      "wording": "Shipment Received（航司收货）",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The airline taking the parcel in for its flight (航司收货), at the departure airport's code."
+    },
+    {
+      "wording": "Flight Departed（航班飞离）",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The airline's flight leaving the airport its code names."
+    },
+    {
+      "wording": "Flight Arrived（航班抵达）",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The airline's flight landing at the airport its code names; the tracker can list it before the flight lands."
+    },
+    {
+      "wording": "Shipment Ready for Pick-up（准备提货）",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The airline's cargo ready for the line's agent to collect at the destination airport (准备提货), before customs: not the recipient's pickup."
+    }
   ]
 }
