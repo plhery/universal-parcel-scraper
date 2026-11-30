@@ -17,25 +17,58 @@
   "timezone": "America/Port_of_Spain",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "cristao-shipping",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "location",
+    "destination_country"
+  ],
   "portal": {
     "url": "https://tracking.frontierforce.com/go/plm-tracking?cn={trackingNumber}&stid=cristao",
     "searchUrl": "https://tracking.frontierforce.com/go/plm-tracking_search?stid=cristao",
     "canaryUrl": "https://tracking.frontierforce.com/go/plm-tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "provider_code",
+      "location",
+      "destination_country",
+      "service_type",
+      "customer_reference"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [
+      "service_type",
+      "customer_reference"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "delivered_at",
+      "offset_timestamps",
+      "delivery_tracking_number"
+    ]
   },
   "links": [
     {
       "domains": [
         "tracking.frontierforce.com"
       ],
-      "pathPattern": "^/go/plm-tracking/?$",
+      "pathPattern": "^/(?:tracking(?:_search)?\\.aspx|go/plm-tracking(?:_search)?)/?$",
       "query": "^(?=(?:[^&]*&)*stid=cristao(?:&|$))(?:[^&]*&)*?cn=([^&]+)"
     }
   ],

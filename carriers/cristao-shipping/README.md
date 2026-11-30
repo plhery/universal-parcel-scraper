@@ -1,22 +1,46 @@
 # Cristao Shipping & Marine Logistics
 
-Cristao Shipping & Marine Logistics shipments use enabled universal providers. There is no
-dedicated adapter.
-
 Cristao Shipping & Marine Logistics is a freight forwarder in Trinidad and Tobago. It moves air and
 ocean freight into and out of Trinidad, from parcels to full and part container loads, and
-consolidates cargo at warehouses abroad. Its site is cristaoshipping.com.
+consolidates cargo at warehouses abroad. Its site is cristaoshipping.com. Its tracker is a
+GETOnline page that Frontier Force hosts for it under the member id `stid=cristao`. Tracked
+through that page.
+
+## How it works
+
+1. `direct`: one `GET https://tracking.frontierforce.com/go/plm-tracking?stid=cristao&cn={number}`.
+   It needs no cookie, token, key or browser. The server writes the history into the page's
+   script: for each scan the number, the event's wording and number, its location and its clock.
+2. `retry`: one more attempt after a network failure.
+
+- The page and its parser are the ones SkyNet Worldwide Express, SkyQuick and RR Express use,
+  shared in [`getonline.ts`](../skynet-worldwide/getonline.ts).
+- An unknown number gets the page's "No tracking found" notice. A 404 or a redirect is a moved
+  route, an empty page is inconclusive and a firewall page is a challenge.
+- Every scan must name the number asked.
+- Recognition makes the same request.
+
+## Notes
+
+- `stid` picks Cristao's records: another member's number gets the notice for an unknown one.
+- No public number shows a history under Cristao's id. The event numbers are the GETOnline
+  network's, the same for SkyNet, DPEX, SkyQuick and RR Express wherever they meet, so the scans
+  are staged by SkyNet's map; an event number it does not know falls to the wording rules.
+- The tracker answers more than whole numbers, so the adapter sends only eight to twenty letters
+  and digits.
+- Each scan's clock is the station's wall clock to the minute, with no zone. A scan in a country
+  with one clock is dated on it; a scan in a country with several zones stays `local_time`.
+- The service type and the sender's reference are not kept.
+
+## Limitations
+
+- No ETA, weight, service name or delivery time as an instant.
+- The parser has not seen a Cristao history.
 
 ## Numbers
 
 Its tracker takes shipment numbers, up to twenty-five at once. No public page shows one, so there
 is no rule.
-
-## Why there is no adapter
-
-Its tracker is GETOnline's, on the Frontier Force host that serves other couriers under their own
-`stid`, as for [SkyNet Worldwide Express](../skynet-worldwide/README.md). No public number is known
-to check its replies against.
 
 ## Links
 
@@ -25,5 +49,6 @@ The tracker opens one shipment at `tracking.frontierforce.com/go/plm-tracking` w
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`npm run test:carriers:live -- carriers/cristao-shipping`, with
+`CRISTAO_SHIPPING_TRACKING_NUMBER` and optionally `CRISTAO_SHIPPING_UNKNOWN_NUMBER` set outside
+the repository.

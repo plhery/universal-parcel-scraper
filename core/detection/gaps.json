@@ -4091,6 +4091,12 @@
     "reason": "Ten digits are printed by many carriers and nothing in the number points to RR Express."
   },
   {
+    "carrier": "rr-express-sg",
+    "pattern": "^\\d{12}$",
+    "kind": "by_design",
+    "reason": "Twelve bare digits are printed by many carriers, SkyNet's network among them, and RR Express delivers for other members of it."
+  },
+  {
     "carrier": "runner-express",
     "pattern": "^ZYIL\\d{13}$",
     "kind": "open",

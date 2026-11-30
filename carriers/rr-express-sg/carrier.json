@@ -18,20 +18,61 @@
   "timezone": "Asia/Singapore",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "rr-express-sg",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "location",
+    "destination_country"
+  ],
   "portal": {
     "url": "https://tracking.frontierforce.com/tracking.aspx?cn={trackingNumber}&stid=rr",
     "searchUrl": "https://www.rrexpress.com.sg/tracking.aspx",
     "helpUrl": "https://www.rrexpress.com.sg/contacts.aspx",
     "canaryUrl": "https://www.rrexpress.com.sg/tracking.aspx",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "provider_code",
+      "location",
+      "destination_country",
+      "service_type",
+      "customer_reference"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [
+      "service_type",
+      "customer_reference"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "delivered_at",
+      "offset_timestamps",
+      "delivery_tracking_number"
+    ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "tracking.frontierforce.com"
+      ],
+      "pathPattern": "^/(?:tracking(?:_search)?\\.aspx|go/plm-tracking(?:_search)?)/?$",
+      "query": "^(?=(?:[^&]*&)*stid=rr(?:&|$))(?:[^&]*&)*?cn=([^&]+)"
+    }
+  ],
   "detection": []
 }

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta http-equiv="content-type" content="text/html;charset=UTF-8" />
+    <meta charset="utf-8" />
+    <title>GETOnline</title>
+  </head>
+  <body class="fixed-header menu-pin  ">
+<div class=" container-fluid container-fixed-lg  no-trackingstatus" style="display:none;">
+    <div class="row">
+        <div class="col-md-12 text-center">
+            <div class="card-block" style="justify-content: center;display: grid;">
+                <h5 class="last-status mb-2">No tracking found for this number.</h5>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class=" container-fluid container-fixed-lg p-0 m-t-10" id="mainbar" style="display: ;">
+    <div class="row" id="trackingmenubar" style="display: none;">
+        <div class="col-md-12 text-center">
+
+            <ul class="nav nav-tabs nav-tabs-line m-0" role="tablist" data-init-reponsive-tabs="dropdownfx">
+                <li class="nav-item">
+                    <a data-toggle="tab" role="tab" data-target="#tabTrackingDetail" href="#" id="trackingdetail" class="langlbl active" langtag="trackingstatus_tab">Tracking Status</a>
+                    <input type="hidden" id="hddnConnoteDeliveryScheduleReady" />
+                    <input type="hidden" id="hddnAutoPopulateContactDetails" />
+                </li>
+                
+            </ul>
+
+        </div>
+    </div>
+</div>
+    
+<div class="tab-content" id="pills-tabContent">
+    <!-- Tracking Details Tab -->
+<div id="tabTrackingDetail" class="tab-pane fade show active tracking-tab">
+    <div class=" container-fluid container-fixed-lg bg-primary-light trackingstatus" style="display:none;">
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <h3 class="last-status"></h3>
+                <h5 class="last-notes"></h5>
+                <p class="last-location"></p>
+            </div>
+        </div>
+    </div>
+<div class=" container-fluid container-fixed-lg bg-primary-light trackingstatus-connote" style="display:none;">
+    <div class="row ">
+        <div class="col-md-6 text-left hidden-xs">
+            <div class="card-block">
+                <h3 class="cn1 m-t-0">&nbsp;</h3>
+                <span class="last-notes text14 bold">&nbsp;</span>
+                <br />
+                <span class="langlbl text12 lblsenderref" style="display:none" langtag="trackingstatus_SenderRef">Sender Ref</span>
+                <br />
+                <span class="senderref text14"></span>
+                <!--<p class="last-location"></p>-->
+            </div>
+        </div>
+        <div class="col-md-6 text-right">
+            <!-- START card -->
+            <div class="card-block ">
+                <!--<form id="form-project" role="form" autocomplete="off" novalidate="novalidate" class="">-->
+                <h3 class="last-status m-t-0"></h3>
+
+                <!--<span class="langlbl text-12" langtag="trackingstatus_Destination">Destination</span>
+                <br />-->
+                <span class="destination bold"></span>
+                <br />
+                <span class="langlbl text12" langtag="trackingstatus_Servicetype" id="lblservicetype">Service Type</span>
+                <br />
+                <span class="servicetype" id="servicetype"></span>
+                <div class="visible-xs"> 
+                    <span class="senderref text14"></span>
+                </div>
+                <div class="lblaltref" style="display: none;" id="lblaltref">
+                    <span id="labelaltref" class="text12">Alternate Ref</span>
+                    <!--<input type="text" class="form-control" name="lastName" value="NA" id="altref" readonly="readonly">-->
+                    <br />
+                    <a href="#" id="altref" class="disabled altref" target="_blank">NA</a>
+                </div>
+                <div class="lblsenderref2" style="display: none;">
+                    <span class="text12">Sender Ref 2</span>
+                    <br />
+                    <span class="senderref2"></span>
+                    <!--<input type="text" class="form-control senderref2" name="" value="NA" id="" readonly="readonly">-->
+                </div>
+                <div class="" style="display: none;">
+                    <span class="text12">Job #</span>
+                    <br />
+                    <span class="jobnumber" id="jobnumber">asdasdasd</span>
+                    <!--<input type="text" class="form-control jobnumber" name="lastName" value="NA" id="jobnumber" readonly="readonly">-->
+                </div>
+               
+                <!--</form>-->
+            </div>
+            <!-- END card -->
+        </div>
+    </div>
+    <div class="row" id="recipient_details" style="display:none">
+        <div class="col-md-6 text-left">
+            <div class="card-block">
+                <div>
+                    <strong>Recipient Name:</strong> <span id="recipient_name"></span>
+                    <br />
+                    <strong>Recipient Address:</strong> <span id="recipient_address"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class=" container-fluid container-fixed-lg box-blue trackingstatus-connote" style="display:none;">
+    <div class="row visible-xs" style="display:none;">
+        <div class="col-md-6" style="margin-bottom:0px;margin-top:2em;">
+                <div class="card-block ">
+
+                    <span class="destination bold"></span>
+                    <br />
+                    <span class="langlbl text12" langtag="trackingstatus_Servicetype" id="lblservicetype">Service Type</span>
+                    <br />
+                    <span class="servicetype" id="servicetype"></span>
+                    <br />
+                    <span class="senderref text14"></span>
+
+                    <!--<form id="form-project" role="form" autocomplete="off" novalidate="novalidate" class="visible-xs">-->
+                    <div class="form-group-attached visible-xs">
+                        <!--<div class="form-group form-group-default ">
+            <label class="langlbl" langtag="trackingstatus_Destination">Destination</label>
+            <input type="text" class="form-control destination" name="projectName" value="NA" id="destination" readonly="readonly">
+        </div>-->
+                        <!--<div class="row clearfix">-->
+                            <!--<div class="col-sm-3 tracking_servicetype_div">
+                <div class="form-group form-group-default">
+                    <label class="langlbl" langtag="trackingstatus_Servicetype">Service Type</label>
+                    <input type="text" class="form-control servicetype" name="firstName" value="NA" id="servicetype" readonly="readonly">
+                </div>
+            </div>-->
+                            <!--<div class="col-sm-12">
+                                <div class="form-group form-group-default">
+                                    <label class="langlbl" langtag="trackingstatus_SenderRef">Sender Ref</label>
+                                    <div class="senderref" style="color: #000; font-family: Arial, sans-serif;"></div>-->
+                                    <!--                                            <input type="text" class="form-control senderref" name="firstName" value="NA" id="senderref" readonly="readonly">-->
+                                <!--</div>
+                            </div>-->
+
+                        <!--</div>-->
+                        <div class="row clearfix">
+                            <div class="col-md-6 lblaltref" style="display:none;" id="lblaltref">
+                                <div class="form-group form-group-default">
+                                    <label>Alternate Ref</label>
+                                    <!--<input type="text" class="form-control" name="lastName" value="NA" id="altref" readonly="readonly">-->
+                                    <a href="#" id="altref" class="disabled altref" target="_blank">NA</a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 lblsenderref2" style="display:none;">
+                                <div class="form-group form-group-default">
+                                    <label>Sender Ref 2</label>
+                                    <span class="senderref2 text14"></span>
+                                    <!--<input type="text" class="form-control senderref2" name="" value="NA" id="" readonly="readonly">-->
+                                </div>
+                            </div>
+                            <div class="col-md-6" style="display:none;">
+                                <div class="form-group form-group-default">
+                                    <label>Job #</label>
+                                    <span class="jobnumber text14"></span>
+                                    <!--<input type="text" class="form-control jobnumber" name="lastName" value="NA" id="jobnumber" readonly="readonly">-->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!--</form>-->
+                </div>
+        </div>
+    </div>
+</div>
+    <div class=" container-fluid container-fixed-lg p-0">
+        <!-- BEGIN PlACE PAGE CONTENT HERE -->
+        <div class="card-group horizontal tracking-events" role="tablist" aria-multiselectable="true">
+            <!--content loop here-->
+        </div>
+        <!-- END PLACE PAGE CONTENT HERE -->
+    </div>
+</div>
+</div>
+
+<!-- Authentication Modal -->
+<div class="modal fade slide-up disable-scroll" id="modalSlideUp" tabindex="-1" role="dialog" aria-hidden="false">
+    <div class="modal-dialog ">
+        <div class="modal-content-wrapper">
+            <div class="modal-content">
+                <div class="modal-header clearfix text-left">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">
+                        <i class="pg-close fs-14"></i>
+                    </button>
+                    
+                    <h6 class="langlbl" langtag="authentication_notes">Please enter your phone number and email address.</h6>
+                     
+                </div>                
+                <div class="modal-body">
+                    <form id="form-verify-delivery" role="form" autocomplete="off">
+                        
+                        <div class="row clearfix">
+                            <div class="col-md-12">
+                                <div class="alert alert-danger tabDelivery_verify tabDelivery_VerifyError langlbl" langtag="authentication_errnotes" style="display: none;">
+                                    The phone number and email entered does not match with this parcel. Please try again.
+                                </div>
+                                <div class="form-group form-group-default required" style="overflow: visible">
+                                    <label class="cn-search-label langlbl" langtag="authentication_phonenumber" style="margin-bottom: 10px">Phone Number</label>
+                                    <input type="text" class="form-control input-lg" name="txtVerifyPhoneNumber" id="txtVerifyPhoneNumber" value="" required>
+                                </div>
+                                <div class="form-group form-group-default required" style="overflow: visible">
+                                    <label class="cn-search-label langlbl" langtag="authentication_email" style="margin-bottom: 10px">Email Address</label>
+                                    <input type="text" class="form-control input-lg" name="txtVerifyEmail" id="txtVerifyEmail" value="" required>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-block m-t-10 langlbl" langtag="authentication_verify" id="btnVerifyDelivery" onclick="verifyPermissionByContact(); return false;">Verify</button>
+                         
+                        
+                        
+                    </form>
+
+                </div>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+</div>
+
+<div class="modal fade slide-up disable-scroll" id="modalDisclosePODDetails" tabindex="-1" role="dialog" aria-hidden="false">
+    <div class="modal-dialog modal-customized">
+        <div class="modal-content-wrapper">
+            <div class="modal-content">
+                <div class="modal-header clearfix text-left p-b-10">
+                    <span style="font-size:18px;font-weight:600;line-height:20px;" class="langlbl m-b-5" langtag="authentication_notes">Validation Required</span>
+                    <p class="m-b-0" style="width:90%;font-size:12px;color: #000;opacity:0.7;line-height:18px">For security purposes, validation is required to access detailed shipment information.</p>
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">
+                        <span><i class="pg-close fs-14"></i></span>                        
+                    </button>
+                </div>                
+                <div class="modal-body p-t-5">
+                    
+                    <form id="form-verify" role="form" autocomplete="off">
+                        <div class="row clearfix">
+                            <div class="col-md-12">
+                                <div class="alert alert-danger tabDelivery_verify tabDelivery_VerifyError langlbl" langtag="authentication_errnotes" style="display: none;">
+                                    The phone number entered does not match with this parcel. Please try again.
+                                </div>
+                                <div class="form-group form-group-default" style="overflow: visible">
+                                    <label class="langlbl" langtag="authentication_type" style="margin-bottom: 10px">Select a validation option: </label>
+                                    <select class="full-width" id="txtVerifyType" name="txtVerifyType" data-init-plugin="select2" onchange="verifyTypeChange();" data-minimum-results-for-search="Infinity" data-dropdown-parent="#modalDisclosePODDetails">
+                                        <option value="postcode">Postal/Zip code</option>
+                                        <option value="phone">Telephone Number</option>
+                                        <option value="email">Email Address</option>
+                                    </select>
+                                </div>                                
+                                <div class="form-group form-group-default" style="overflow: visible">
+                                    
+                                    <input type="text" class="form-control input-lg" name="txtVerifyInput" id="txtVerifyInput" value="" required>
+                                </div>                                
+                                <div class="g-recaptcha" data-sitekey="" ></div>
+                            </div>
+                        </div>                          
+                        <button class="btn btn-primary btn-block m-t-10 langlbl" langtag="authentication_verify" id="btnVerify" onclick="verifyPermissionForPODDetails(); return false;">Verify</button>
+                    </form>                  
+                </div>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+</div>
+
+
+
+</div>
+
+<!--html end here-->
+
+    <!-- BEGIN PAGE LEVEL JS --> <!--js here-->
+    <script>
+        function js_getTrack() {
+            var cn = getUrlParameter("cn");
+            var stid = getUrlParameter("stid");
+            var a = getUrlParameter("action");
+            var status = getUrlParameter("status");
+            if (stid == "") { location.href = errorsite; return false; }
+            if (cn == "") { location.href = location.origin + "/tracking_search.aspx?stid=" + stid; return false; }
+
+           
+            $(".cn").html(cn);
+            $(".cn1").html(cn);
+
+            $(".trackingstatus").show();
+            $(".last-notes, .trackingstatus-connote").hide();
+
+        //var obj = $.parseJSON(data);
+        
+            $(".tracking-events").html("");
+       
+            var sno = 0;
+        
+            $(".no-trackingstatus").show();
+            $(".trackingstatus, .trackingstatus-connote, .tracking-events").hide();
+                             
+            return false;
+           
+
+            $(".hdntoggle").click(function () {
+                if ($(this).attr("aria-expanded") == "true") {
+                    $(this).html("Show all events");
+                } else {
+                    $(this).html("Hide events");
+                }
+            });
+
+            if ($(".nav-item").find("a:visible").length == 1) {
+                $("#trackingmenubar").hide();
+                $(".tracking-top-header").hide();
+            } else {
+                $(".trackingstatus-connote .cn").html("&nbsp;");
+                $(".trackingstatus-connote .cn1").html("&nbsp;");
+            }
+            
+        }
+
+        function VerifyNow(stg) {
+        }
+    </script>
+  </body>
+</html>

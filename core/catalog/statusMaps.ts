@@ -1369,6 +1369,9 @@ import { statusMap as kilbourne } from '../../carriers/kilbourne/status.js';
 import { statusMap as fozPost } from '../../carriers/foz-post/status.js';
 import { statusMap as interCourier } from '../../carriers/inter-courier/status.js';
 import { statusMap as ranExpress } from '../../carriers/ran-express/status.js';
+import { statusMap as rrExpressSg } from '../../carriers/rr-express-sg/status.js';
+import { statusMap as cristaoShipping } from '../../carriers/cristao-shipping/status.js';
+import { statusMap as rafPh } from '../../carriers/raf-ph/status.js';
 import { statusMap as exigentExpress } from '../../carriers/exigent-express/status.js';
 import { statusMap as classPackage } from '../../carriers/class-package/status.js';
 import { statusMap as aiya } from '../../carriers/aiya/status.js';
@@ -1823,7 +1826,8 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   kilbourne,
   'foz-post': fozPost,
   'inter-courier': interCourier,
-  'ran-express': ranExpress,
+  'ran-express': ranExpress, 'rr-express-sg': rrExpressSg,
+  'cristao-shipping': cristaoShipping, 'raf-ph': rafPh,
   'exigent-express': exigentExpress,
   'class-package': classPackage,
   aiya,

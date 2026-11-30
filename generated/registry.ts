@@ -288,6 +288,7 @@ import { adapter as courierCenter } from '../carriers/courier-center/adapter.js'
 import { adapter as courierIt } from '../carriers/courier-it/adapter.js';
 import { adapter as courieritNz } from '../carriers/courierit-nz/adapter.js';
 import { adapter as couriersplease } from '../carriers/couriersplease/adapter.js';
+import { adapter as cristaoShipping } from '../carriers/cristao-shipping/adapter.js';
 import { adapter as cruzDelSur } from '../carriers/cruz-del-sur/adapter.js';
 import { adapter as cseRussia } from '../carriers/cse-russia/adapter.js';
 import { adapter as ctlGroupPl } from '../carriers/ctl-group-pl/adapter.js';
@@ -1079,6 +1080,7 @@ import { adapter as quiqup } from '../carriers/quiqup/adapter.js';
 import { adapter as qwintry } from '../carriers/qwintry/adapter.js';
 import { adapter as qyun } from '../carriers/qyun/adapter.js';
 import { adapter as raben } from '../carriers/raben/adapter.js';
+import { adapter as rafPh } from '../carriers/raf-ph/adapter.js';
 import { adapter as ramHandToHand } from '../carriers/ram-hand-to-hand/adapter.js';
 import { adapter as ranExpress } from '../carriers/ran-express/adapter.js';
 import { adapter as rayspeed } from '../carriers/rayspeed/adapter.js';
@@ -1116,6 +1118,7 @@ import { adapter as royalMail } from '../carriers/royal-mail/adapter.js';
 import { adapter as royaleInternational } from '../carriers/royale-international/adapter.js';
 import { adapter as rozetkaDelivery } from '../carriers/rozetka-delivery/adapter.js';
 import { adapter as rpxIndonesia } from '../carriers/rpx-indonesia/adapter.js';
+import { adapter as rrExpressSg } from '../carriers/rr-express-sg/adapter.js';
 import { adapter as runbail } from '../carriers/runbail/adapter.js';
 import { adapter as runforint } from '../carriers/runforint/adapter.js';
 import { adapter as runnerExpress } from '../carriers/runner-express/adapter.js';
@@ -1820,6 +1823,7 @@ export const REGISTRY: RegistryDefinition = {
     "courier-it": courierIt,
     "courierit-nz": courieritNz,
     "couriersplease": couriersplease,
+    "cristao-shipping": cristaoShipping,
     "cruz-del-sur": cruzDelSur,
     "cse-russia": cseRussia,
     "ctl-group-pl": ctlGroupPl,
@@ -2611,6 +2615,7 @@ export const REGISTRY: RegistryDefinition = {
     "qwintry": qwintry,
     "qyun": qyun,
     "raben": raben,
+    "raf-ph": rafPh,
     "ram-hand-to-hand": ramHandToHand,
     "ran-express": ranExpress,
     "rayspeed": rayspeed,
@@ -2648,6 +2653,7 @@ export const REGISTRY: RegistryDefinition = {
     "royale-international": royaleInternational,
     "rozetka-delivery": rozetkaDelivery,
     "rpx-indonesia": rpxIndonesia,
+    "rr-express-sg": rrExpressSg,
     "runbail": runbail,
     "runforint": runforint,
     "runner-express": runnerExpress,
@@ -3534,7 +3540,7 @@ export const REGISTRY: RegistryDefinition = {
     "crane-worldwide": "universal",
     "crc-post": "universal",
     "credifin": "universal",
-    "cristao-shipping": "universal",
+    "cristao-shipping": "cristao-shipping",
     "crossflight": "universal",
     "crosswin": "universal",
     "crowley": "universal",
@@ -4804,7 +4810,7 @@ export const REGISTRY: RegistryDefinition = {
     "qwqer": "universal",
     "qyun": "qyun",
     "raben": "raben",
-    "raf-ph": "universal",
+    "raf-ph": "raf-ph",
     "rail-continent": "universal",
     "ram-hand-to-hand": "ram-hand-to-hand",
     "ramberg": "universal",
@@ -4861,7 +4867,7 @@ export const REGISTRY: RegistryDefinition = {
     "rozetka-delivery": "rozetka-delivery",
     "rpx-hk": "universal",
     "rpx-indonesia": "rpx-indonesia",
-    "rr-express-sg": "universal",
+    "rr-express-sg": "rr-express-sg",
     "rrs-logistics": "universal",
     "rtt": "universal",
     "ruiqi": "universal",

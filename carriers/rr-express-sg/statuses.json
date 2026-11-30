@@ -1,4 +1,10 @@
 {
   "carrier": "rr-express-sg",
-  "entries": []
+  "entries": [
+    {"code": "4", "wording": "Arrived Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "3", "wording": "In Transit to Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "15", "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live"},
+    {"code": "18", "wording": "Delivery Attempted - No One Available/Home", "language": "en", "stage": "failed_attempt", "confirmedBy": "live"},
+    {"code": "45", "wording": "Shipment Returned to Sending Station", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "Seen after a failed attempt as RR’s last scan of a parcel another GETOnline courier then delivered: it went back to that courier. The wording also fits a return to the sender."}
+  ]
 }

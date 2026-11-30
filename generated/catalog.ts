@@ -20828,7 +20828,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Port_of_Spain",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cristao-shipping",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.frontierforce.com/go/plm-tracking",
     "trackingUrlTemplate": "https://tracking.frontierforce.com/go/plm-tracking?cn={trackingNumber}&stid=cristao",
@@ -20838,7 +20839,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "domains": [
           "tracking.frontierforce.com"
         ],
-        "pathPattern": "^/go/plm-tracking/?$",
+        "pathPattern": "^/(?:tracking(?:_search)?\\.aspx|go/plm-tracking(?:_search)?)/?$",
         "query": "^(?=(?:[^&]*&)*stid=cristao(?:&|$))(?:[^&]*&)*?cn=([^&]+)"
       }
     ],
@@ -62123,7 +62124,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Manila",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "raf-ph",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.frontierforce.com/go/plm-tracking",
     "trackingUrlTemplate": "https://tracking.frontierforce.com/go/plm-tracking?cn={trackingNumber}&stid=raf",
@@ -62133,7 +62135,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "domains": [
           "tracking.frontierforce.com"
         ],
-        "pathPattern": "^/go/plm-tracking/?$",
+        "pathPattern": "^/(?:tracking(?:_search)?\\.aspx|go/plm-tracking(?:_search)?)/?$",
         "query": "^(?=(?:[^&]*&)*stid=raf(?:&|$))(?:[^&]*&)*?cn=([^&]+)"
       }
     ],
@@ -63850,13 +63852,22 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Singapore",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "rr-express-sg",
+      "localClocks": true
     },
     "canaryUrl": "https://www.rrexpress.com.sg/tracking.aspx",
     "trackingUrlTemplate": "https://tracking.frontierforce.com/tracking.aspx?cn={trackingNumber}&stid=rr",
     "trackingSearchUrl": "https://www.rrexpress.com.sg/tracking.aspx",
     "helpUrl": "https://www.rrexpress.com.sg/contacts.aspx",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.frontierforce.com"
+        ],
+        "pathPattern": "^/(?:tracking(?:_search)?\\.aspx|go/plm-tracking(?:_search)?)/?$",
+        "query": "^(?=(?:[^&]*&)*stid=rr(?:&|$))(?:[^&]*&)*?cn=([^&]+)"
+      }
+    ],
     "detectionRules": []
   },
   "rrs-logistics": {
