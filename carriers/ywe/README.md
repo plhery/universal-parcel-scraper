@@ -24,6 +24,9 @@ for numbers of YWE and fourteen digits.
   station's receipt under Alert. The scan code becomes `provider_code`.
 - A delivery line keeps the name of whoever signed for or received the parcel, and that name
   becomes `signed_by`.
+- YWE's record of a second tracking number ("Secondary Tracking Number:", a USPS label's barcode in
+  the one seen) moves nothing and has no stage. The result does not name that number's carrier: YWE's
+  hubs went on moving the parcel after it.
 - A hub's receipt of the container and of the parcel is in transit, not an acceptance: every YWE
   parcel is flown in from China, already on its way, and the receipt is its handover from the line
   that flew it in. Yanwen and Techlink relay these scans with the same stage.

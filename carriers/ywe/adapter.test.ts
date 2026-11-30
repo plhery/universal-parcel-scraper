@@ -235,13 +235,17 @@ describe('YWE HTTP adapter', () => {
 
 describe('YWE status vocabulary', () => {
   it('maps every wording it recorded to the stage recorded for it', () => {
-    for (const entry of statuses.entries) {
+    for (const entry of statuses.entries.filter((recorded) => 'stage' in recorded)) {
       expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
       expect(statusMapAnswer({ carrier: 'ywe', providerCode: null, description: entry.wording }), entry.wording)
         .toEqual({ kind: 'mapped', stage: entry.stage });
       expect(yweStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
     }
     expect(statusMapAnswer({ carrier: 'ywe', providerCode: null, description: 'Sample Status Note' })).toEqual({ kind: 'unknown' });
+    // A second tracking number moves nothing: a known gap, and the scan has no stage.
+    const secondary = `Secondary Tracking Number:${'4209'.padEnd(34, '0')}`;
+    expect(statusMapAnswer({ carrier: 'ywe', providerCode: '75', description: secondary })).toMatchObject({ kind: 'intentional_gap' });
+    expect(yweStage(secondary)).toBeNull();
     for (const wording of ['constructor', 'toString', 'Sample Status Note']) expect(yweStage(wording), wording).toBeNull();
   });
 });

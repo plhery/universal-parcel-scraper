@@ -35,8 +35,14 @@ export function yweStage(wording: string): ClassifiedWording | null {
   return worded.source === 'none' ? null : worded;
 }
 
+// YWE's record of a second tracking number for the parcel, such as a USPS label's barcode ("Secondary Tracking
+// Number:…"): a note that moves nothing, so the parcel keeps the stage of the scan before it.
+const SECONDARY_NUMBER = /^secondary tracking number: ?[a-z0-9]{8,40}$/;
+
 /** Scan codes repeat across wordings, so the map reads the wording alone. */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => WORDINGS.get(key(wording)),
   gaps: [],
+  gapNote: (_code, wording) => (SECONDARY_NUMBER.test(wording)
+    ? "YWE's record of a second tracking number for the parcel, such as a USPS label's: it moves nothing, so the parcel keeps the stage it had." : undefined),
 };
