@@ -10,12 +10,15 @@ import type { Stage } from '../../generated/catalog.js';
 const PROVIDER = 'Roadie';
 type Milestone = { description: string; stage: Stage };
 const MILESTONES: Readonly<Record<string, Milestone>> = {
+  // The sender staged the item for its driver; Roadie records it before a driver sets off to collect it.
+  pickup_staged: { description: 'Pickup staged', stage: 'registered' },
   roadie_on_way_to_pickup: { description: 'Driver on the way to pickup', stage: 'registered' },
   driver_approaching_pickup: { description: 'Driver approaching pickup', stage: 'registered' },
   roadie_at_pickup: { description: 'Driver at pickup', stage: 'registered' },
   pickup_verified: { description: 'Pickup verified', stage: 'registered' },
   pickup_confirmed: { description: 'Pickup Confirmed', stage: 'accepted' },
   pickup_handoff_confirmed: { description: 'Pickup handoff confirmed', stage: 'accepted' },
+  roadie_on_way_to_delivery: { description: 'Driver on the way to delivery', stage: 'out_for_delivery' },
   driver_approaching_delivery: { description: 'Driver approaching delivery', stage: 'out_for_delivery' },
   roadie_at_delivery: { description: 'Driver at delivery', stage: 'out_for_delivery' },
   delivery_confirmed: { description: 'Delivered', stage: 'delivered' },

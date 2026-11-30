@@ -33,6 +33,17 @@ describe('Roadie guest tracking', () => {
     expect(value.events?.map(event => event.provider_code)).toEqual(['delivery_confirmed', 'pickup_confirmed', 'created']);
   });
 
+  it('reads a staged pickup as registered and a driver heading to the recipient as out for delivery', () => {
+    const steps = (codes: string[]) => ({ ...record(), state: 'in_progress',
+      events: codes.map((event_type, index) => ({ event_type, created_at: `2026-01-01T${String(8 + index).padStart(2, '0')}:30:00-05:00` })).reverse() });
+    expect(parseRoadie([steps(['pickup_staged'])], number)).toMatchObject({ status: 'pending', current_stage: 'registered',
+      last_status_text: 'Pickup staged' });
+    const value = parseRoadie([steps(['pickup_staged', 'roadie_on_way_to_pickup', 'pickup_confirmed', 'roadie_on_way_to_delivery'])], number);
+    expect(value).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery',
+      last_status_text: 'Driver on the way to delivery' });
+    expect(value.events?.every(event => event.stage_source === 'carrier_map')).toBe(true);
+  });
+
   it('keeps an identified expired record as a known exception and a transfer as an ongoing delivery', () => {
     const expired = { ...record(), state: 'expired', events: [] };
     expect(parseRoadie([expired], number)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Expired' });
