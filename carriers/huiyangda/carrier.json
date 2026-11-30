@@ -1,0 +1,48 @@
+{
+  "id": "huiyangda",
+  "displayName": "Huiyangda International Logistics",
+  "aliases": [
+    "HYD",
+    "HYD Logistics",
+    "汇洋达物流",
+    "汇洋达国际物流",
+    "深圳市汇洋达国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#6b78a9"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://api.szhydo.cn/index/tracknumber/track?nos={trackingNumber}",
+    "searchUrl": "https://api.szhydo.cn/index/tracknumber/track",
+    "canaryUrl": "https://api.szhydo.cn/index/tracknumber/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "api.szhydo.cn"
+      ],
+      "pathPattern": "^/index/tracknumber/track/?$",
+      "params": [
+        "nos"
+      ]
+    }
+  ],
+  "detection": []
+}

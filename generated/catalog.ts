@@ -38883,6 +38883,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "huiyangda": {
+    "displayName": "Huiyangda International Logistics",
+    "color": "#6b78a9",
+    "aliases": [
+      "HYD",
+      "HYD Logistics",
+      "汇洋达物流",
+      "汇洋达国际物流",
+      "深圳市汇洋达国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://api.szhydo.cn/index/tracknumber/track",
+    "trackingUrlTemplate": "https://api.szhydo.cn/index/tracknumber/track?nos={trackingNumber}",
+    "trackingSearchUrl": "https://api.szhydo.cn/index/tracknumber/track",
+    "linkRules": [
+      {
+        "domains": [
+          "api.szhydo.cn"
+        ],
+        "pathPattern": "^/index/tracknumber/track/?$",
+        "params": [
+          "nos"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "huiyu": {
     "displayName": "Huiyu International",
     "color": "#213071",
@@ -84567,6 +84602,7 @@ export const CARRIER_IDS = [
   "hub-delivery",
   "hub-group-final-mile",
   "hubologistics",
+  "huiyangda",
   "huiyu",
   "hunter-express",
   "hurtig-gutta",
@@ -86994,6 +87030,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hub-delivery": [],
   "hub-group-final-mile": [],
   "hubologistics": [],
+  "huiyangda": [],
   "huiyu": ["huiyu-1"],
   "hunter-express": [],
   "hurtig-gutta": [],

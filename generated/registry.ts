@@ -3974,6 +3974,7 @@ export const REGISTRY: RegistryDefinition = {
     "hub-delivery": "universal",
     "hub-group-final-mile": "universal",
     "hubologistics": "hubologistics",
+    "huiyangda": "universal",
     "huiyu": "huiyu",
     "hunter-express": "hunter-express",
     "hurtig-gutta": "hurtig-gutta",
