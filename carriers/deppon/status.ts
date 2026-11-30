@@ -3,12 +3,16 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 // The public tracking client's operation types. Its progress-bar default is
 // DEPARTURE for unknown types, which is not enough evidence to stage a scan.
+// SHOUTCAR is the order for a pickup ("下单成功"), LOAD_SCAN the sort at a hub or branch before the
+// next one, TRANSPORT a city passed on the way ("快件途经…") and ADVANCE_DELIVERY the branch loading
+// the round ("准备派送").
 const CODES = new Map<string, Stage>([
-  ['ORDER', 'registered'], ['HAS_BILLING', 'registered'], ['GOT', 'accepted'], ['PU_PICKUP_SUCCESS', 'accepted'],
+  ['ORDER', 'registered'], ['HAS_BILLING', 'registered'], ['SHOUTCAR', 'registered'], ['GOT', 'accepted'], ['PU_PICKUP_SUCCESS', 'accepted'],
   ['LH_DEPART', 'in_transit'], ['LH_ARRIVE', 'in_transit'], ['ZH_ARRIVAL', 'in_transit'], ['ZH_DEPARTURE', 'in_transit'],
-  ['DEPARTURE', 'in_transit'], ['ARRIVAL', 'in_transit'], ['COMPLETEEXPORTCLEAR', 'in_transit'], ['CC_IM_SUCCESS', 'in_transit'],
+  ['DEPARTURE', 'in_transit'], ['ARRIVAL', 'in_transit'], ['LOAD_SCAN', 'in_transit'], ['TRANSPORT', 'in_transit'],
+  ['COMPLETEEXPORTCLEAR', 'in_transit'], ['CC_IM_SUCCESS', 'in_transit'],
   ['IMPORT_CLEARANCE', 'customs'], ['EXPORT_CLEARANCE', 'customs'], ['CUSTOMS_INSPECTION', 'customs'], ['ARRIVAL_CLEARANCE', 'customs'],
-  ['SENT_SCAN', 'out_for_delivery'], ['DRAWOUT', 'out_for_delivery'], ['DELIVER_STORE', 'out_for_delivery'],
+  ['SENT_SCAN', 'out_for_delivery'], ['ADVANCE_DELIVERY', 'out_for_delivery'], ['DRAWOUT', 'out_for_delivery'], ['DELIVER_STORE', 'out_for_delivery'],
   ['SIGN', 'delivered'], ['SIGNED', 'delivered'], ['STA_SIGN', 'delivered'], ['ALREADY_SIGN', 'delivered'], ['CONFIRM_SIGNED', 'delivered'],
   ['ALREADY_CANCELLED', 'exception'],
 ]);

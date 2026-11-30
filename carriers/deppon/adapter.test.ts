@@ -31,6 +31,16 @@ describe('Deppon history', () => {
     expect(() => parseDeppon(wrong, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('stages the order, the sort before the next site, a city passed and the round by their operation types', () => {
+    const value = shipment(); value.result.tracks = [
+      { operateTime: '2026-03-12 08:10:00', opreateType: 'ADVANCE_DELIVERY', contentNoLinkLabel: '准备派送，快递小哥正在网点理货装车，准备派件' },
+      { operateTime: '2026-03-11 22:00:00', opreateType: 'TRANSPORT', contentNoLinkLabel: '快件途经示例市' },
+      { operateTime: '2026-03-11 18:00:00', opreateType: 'LOAD_SCAN', contentNoLinkLabel: '快件在示例转运场完成分拣，准备发往下一部门' },
+      { operateTime: '2026-03-11 09:00:00', opreateType: 'SHOUTCAR', contentNoLinkLabel: '下单成功，下单时间：2026-03-11 09:00:00' },
+    ];
+    expect(parseDeppon(value, NUMBER).events?.map(event => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'in_transit', 'registered']);
+  });
+
   it('does not inherit a transit stage from the website default icon', () => {
     const value = shipment(); value.result.tracks = [{ operateTime: '2026-03-12 15:30:00', opreateType: 'NEW_TYPE', contentNoLinkLabel: '新状态' }];
     const result = parseDeppon(value, NUMBER);
