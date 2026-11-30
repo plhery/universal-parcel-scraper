@@ -30,7 +30,8 @@
     "destination_country"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://www.wokexp.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://www.wokexp.cn:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",

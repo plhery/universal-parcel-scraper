@@ -829,12 +829,12 @@ describe('JRT tracking adapter', () => {
     ]) expect(answer(description), description).toEqual({ kind: 'unknown' });
   });
 
-  it('maps the platform’s own row in Chinese and in the English shown for it, and links no plain-HTTP page', () => {
+  it('maps the platform’s own row in Chinese and in the English shown for it, and links its plain-HTTP tracker', () => {
     for (const description of ['货物电子信息已经收到', 'The electronic cargo information has been received']) {
       expect(statusMapAnswer({ carrier: 'jrt', providerCode: null, description })).toEqual({ kind: 'mapped', stage: 'registered' });
     }
     expect(adapter(environment(vi.fn<typeof fetch>()))).toMatchObject({ id: 'jrt', recordsSteps: true, steps: ['direct', 'retry'] });
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.portal).not.toHaveProperty('searchUrl');
+    expect(carrier.portal.url).toBe('http://106.53.64.22:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
 });

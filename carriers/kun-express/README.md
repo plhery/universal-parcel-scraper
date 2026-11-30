@@ -60,7 +60,8 @@ with numeric invoices, is unrelated.
 ## Links
 
 The forwarder's tracking page is `1.117.249.36:8082/trackIndex.htm`. Since it is plain HTTP on a
-bare address, no portal link is published, and the canary checks 17TRACK instead.
+bare address, portal links use plain HTTP, and the weekly canary lists the carrier instead of
+probing it.
 
 ## Testing
 

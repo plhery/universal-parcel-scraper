@@ -36,7 +36,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://www.ahgjgyl.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://www.ahgjgyl.com:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",

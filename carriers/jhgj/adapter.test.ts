@@ -147,8 +147,8 @@ describe('Jiuhao International tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'jhgj', providerCode: null, description: 'Customs clearanceisin progress' })).toEqual({ kind: 'mapped', stage: 'customs' });
     expect(statusMapAnswer({ carrier: 'jhgj', providerCode: null, description: '出口海关/放行' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'jhgj', providerCode: null, description: '合成的记录' })).toEqual({ kind: 'unknown' });
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.portal).not.toHaveProperty('searchUrl');
+    expect(carrier.portal.url).toBe('http://119.29.157.172:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
 
   it('is the carrier 17TRACK names JHGJ, and its numbers only suggest it, for the tracker to confirm', () => {

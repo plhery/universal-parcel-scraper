@@ -95,8 +95,9 @@ describe('Huiyu International tracking adapter', () => {
     expect(huiyuEnglish(null, normalizeStatusWording('货物电子信息已经收到'))).toBe('The electronic cargo information has been received');
   });
 
-  it('links no plain-HTTP page', () => {
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.links).toEqual([]);
+  it('links its plain-HTTP tracker', () => {
+    expect(carrier.portal.url).toBe('http://81.71.24.16:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['81.71.24.16'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });

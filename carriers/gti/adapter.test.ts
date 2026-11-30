@@ -87,7 +87,8 @@ describe('GTI tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'gti', providerCode: 'ARRIVAL', description: '到达收货点' })).toEqual({ kind: 'mapped', stage: 'accepted' });
     // USPS's own wordings are left to the shared rules.
     expect(statusMapAnswer({ carrier: 'gti', providerCode: null, description: 'Arrived Shipping Partner Facility' })).toEqual({ kind: 'unknown' });
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.links).toEqual([]);
+    expect(carrier.portal.url).toBe('http://gti568.com:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['gti568.com'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });

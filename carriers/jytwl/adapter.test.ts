@@ -150,7 +150,8 @@ describe('JYTWL tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'jytwl', providerCode: null, description: 'Synthetic wording' })).toEqual({ kind: 'unknown' });
   });
 
-  it('links no plain-HTTP page', () => {
-    expect(carrier.portal).not.toHaveProperty('searchUrl');
+  it('links its plain-HTTP tracker', () => {
+    expect(carrier.portal.searchUrl).toBe('http://118.195.157.162:8082/trackIndex.htm');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
 });

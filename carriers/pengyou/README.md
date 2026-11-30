@@ -13,9 +13,8 @@ README describes the platform; this carrier keeps its host and status map.
    settles not-found ([hualei.ts](../gzyl/hualei.ts)).
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
-The tracker answers plain HTTP only, on a bare address. No account, key, cookie, CAPTCHA or
-browser is needed, and no portal link is published. The site itself sends visitors to 17TRACK,
-which files these parcels under Pengyou.
+The tracker answers plain HTTP only, on a bare address. No account, key, cookie, CAPTCHA or browser
+is needed. The site itself sends visitors to 17TRACK, which files these parcels under Pengyou.
 
 ## Notes
 
@@ -62,7 +61,8 @@ serial checked, and recognition asks the tracker.
 
 ## Links
 
-The tracker's page takes a form post, so no link opens one parcel.
+Tracking links open the tracker's `trackIndex.htm` with the number as `documentCode`, over plain
+HTTP.
 
 ## Testing
 

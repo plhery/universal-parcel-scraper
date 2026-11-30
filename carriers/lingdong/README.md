@@ -58,9 +58,8 @@ confidence. No public number has been found, so the corpus holds a synthetic one
 
 ## Links
 
-`tms.lingdong56.com:8082/trackIndex.htm?documentCode={number}` opens one parcel on the
-forwarder's tracker, which its site links to. Since it is plain HTTP, no portal link is
-published.
+`tms.lingdong56.com:8082/trackIndex.htm?documentCode={number}` opens one parcel on the forwarder's
+tracker, which its site links to. Since it is plain HTTP, portal links use plain HTTP.
 
 ## Testing
 

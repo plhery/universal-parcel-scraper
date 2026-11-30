@@ -130,8 +130,9 @@ describe('Qilin International tracking adapter', () => {
     expect(qlgjEnglish(null, normalizeStatusWording('航班已抵达'))).toBe('Flight arrived');
   });
 
-  it('links no plain-HTTP page', () => {
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.links).toEqual([]);
+  it('links its plain-HTTP tracker', () => {
+    expect(carrier.portal.url).toBe('http://www.qlgj168.com:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['www.qlgj168.com'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });

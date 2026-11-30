@@ -40,7 +40,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://www.jch-exp.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://www.jch-exp.com:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",
@@ -93,7 +94,17 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "www.jch-exp.com"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "jch-1",

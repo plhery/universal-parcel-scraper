@@ -33,7 +33,8 @@
     "canonical_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://yanjin-gj.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://yanjin-gj.com:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",
@@ -82,6 +83,16 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "yanjin-gj.com"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
   "detection": []
 }

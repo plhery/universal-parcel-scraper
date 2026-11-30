@@ -117,8 +117,9 @@ describe('Sunson tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'sunson', providerCode: null, description: 'Synthetic wording' })).toEqual({ kind: 'unknown' });
   });
 
-  it('links no plain-HTTP page', () => {
-    expect(carrier.portal).not.toHaveProperty('searchUrl');
-    expect(carrier.links).toEqual([]);
+  it('links its plain-HTTP tracker', () => {
+    expect(carrier.portal.searchUrl).toBe('http://111.230.206.59:8082/trackIndex.htm');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['111.230.206.59'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });

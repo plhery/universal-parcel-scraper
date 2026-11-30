@@ -144,9 +144,9 @@ describe('Runbai tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'runbail', providerCode: null, description: 'Synthetic wording' })).toEqual({ kind: 'unknown' });
   });
 
-  it('links no plain-HTTP page', () => {
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.portal).not.toHaveProperty('searchUrl');
-    expect(carrier.links).toEqual([]);
+  it('links its plain-HTTP tracker', () => {
+    expect(carrier.portal.url).toBe('http://rb.hlsz56.com:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['rb.hlsz56.com'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });

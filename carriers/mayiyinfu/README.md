@@ -73,8 +73,8 @@ claims. No public number has been found, so the corpus holds synthetic ones.
 
 ## Links
 
-`www.mayiyinfu.com.cn:8082/trackIndex.htm?documentCode={number}` opens one parcel on the
-carrier's tracker. Since it is plain HTTP, no portal link is published.
+`www.mayiyinfu.com.cn:8082/trackIndex.htm?documentCode={number}` opens one parcel on the carrier's
+tracker. Since it is plain HTTP, portal links use plain HTTP.
 
 ## Testing
 

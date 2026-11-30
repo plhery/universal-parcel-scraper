@@ -13,9 +13,9 @@ its host and status map, and reads the places inside its rows itself.
    tracking page `trackIndex.htm`, which settles not-found ([hualei.ts](../gzyl/hualei.ts)).
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
-The tracker answers plain HTTP only, on a bare address. No account, key, cookie, CAPTCHA or
-browser is needed, and no portal link is published. The company site at `jiuhaowuliu.com`
-answers only from China, and the adapter never visits it.
+The tracker answers plain HTTP only, on a bare address. No account, key, cookie, CAPTCHA or browser
+is needed. The company site at `jiuhaowuliu.com` answers only from China, and the adapter never
+visits it.
 
 ## Notes
 

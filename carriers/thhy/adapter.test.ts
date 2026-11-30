@@ -90,6 +90,7 @@ describe('Tianhui Hengyuan tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'thhy', providerCode: 'CO_C_CR', description: 'Packages ready for delivery on the next working day' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'thhy', providerCode: 'CO_C_CR', description: '合成的记录' })).toEqual({ kind: 'unknown' });
-    expect(carrier.portal).not.toHaveProperty('url');
+    expect(carrier.portal.url).toBe('http://134.175.221.174:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
 });

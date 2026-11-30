@@ -295,9 +295,10 @@ describe('SXW Express tracking adapter', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
-  it('links no plain-HTTP page', () => {
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.links).toEqual([]);
+  it('links its plain-HTTP tracker', () => {
+    expect(carrier.portal.url).toBe('http://www.sxwexpress.cn:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['www.sxwexpress.cn'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });
 

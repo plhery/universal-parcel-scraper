@@ -39,7 +39,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://www.mayiyinfu.com.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://www.mayiyinfu.com.cn:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",

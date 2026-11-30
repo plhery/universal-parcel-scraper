@@ -36,7 +36,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://www.yxhlexpress.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://www.yxhlexpress.com:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",
@@ -89,7 +90,17 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "www.yxhlexpress.com"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "yilong-logistics-1",

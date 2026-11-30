@@ -36,7 +36,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://www.byhd56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://www.byhd56.com:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",
@@ -88,7 +89,17 @@
       "delivery_partner"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "www.byhd56.com"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "byhd-1",

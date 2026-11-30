@@ -101,6 +101,7 @@ describe('BYHD tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'byhd', providerCode: null, description: 'The electronic cargo information has been received' }))
       .toEqual({ kind: 'mapped', stage: 'registered' });
     expect(statusMapAnswer({ carrier: 'byhd', providerCode: null, description: '合成的记录' })).toEqual({ kind: 'unknown' });
-    expect(carrier.portal).not.toHaveProperty('url');
+    expect(carrier.portal.url).toBe('http://www.byhd56.com:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
 });

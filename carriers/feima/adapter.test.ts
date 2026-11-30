@@ -123,6 +123,7 @@ describe('Feima tracking adapter', () => {
   it('maps every wording it lists, and the app reads the map', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
     expect(statusMapAnswer({ carrier: 'feima', description: 'Shipping by courier' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
-    expect(carrier.portal).not.toHaveProperty('url');
+    expect(carrier.portal.url).toBe('http://47.111.22.87:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
 });

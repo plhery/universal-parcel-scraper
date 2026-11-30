@@ -32,9 +32,8 @@ status maps.
    first attempt gets half of the budget.
 
 No account, key, cookie, CAPTCHA or browser is needed. The trackers answer plain HTTP only, on a
-bare address; the shared transport allows it. No portal link is published, since a plain-HTTP
-link would leave the number in the clear, and the canary, which takes HTTPS only, checks 17TRACK
-instead.
+bare address; the shared transport allows it. Portal links use plain HTTP, and the weekly canary,
+which takes HTTPS only, lists the carrier instead of probing it.
 
 ## Notes
 

@@ -13,11 +13,10 @@ status map, and reads the places inside its rows itself.
    page `trackIndex.htm`, which settles not-found ([hualei.ts](../gzyl/hualei.ts)).
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
-The tracker answers plain HTTP only, on a bare address, and its login page carries 美特顺物流's
-name. No account, key, cookie, CAPTCHA or browser is needed, and no portal link is published.
-The company site at `mtswl.com.cn` sits behind a JavaScript redirect and a cookie check, and the
-adapter never visits it. The older site at `mtswl.cn` linked to another tracker, which no longer
-answers.
+The tracker answers plain HTTP only, on a bare address, and its login page carries 美特顺物流's name. No
+account, key, cookie, CAPTCHA or browser is needed. The company site at `mtswl.com.cn` sits behind a
+JavaScript redirect and a cookie check, and the adapter never visits it. The older site at
+`mtswl.cn` linked to another tracker, which no longer answers.
 
 ## Notes
 

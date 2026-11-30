@@ -41,8 +41,8 @@ layout yet.
 
 ## Links
 
-The tracker's `trackIndex.htm?documentCode=` opens one number. Since the tracker is plain HTTP, no
-portal link is published, and the canary checks 17TRACK instead.
+The tracker's `trackIndex.htm?documentCode=` opens one number. The tracker is plain HTTP, so portal
+links use it, and the weekly canary lists the carrier instead of probing it.
 
 ## Testing
 

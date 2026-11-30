@@ -107,8 +107,9 @@ describe('Foshan Qianhe tracking adapter', () => {
     expect(fsqhEnglish(null, normalizeStatusWording('已交仓'))).toBe('Handed to the warehouse');
   });
 
-  it('links no plain-HTTP page', () => {
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.links).toEqual([]);
+  it('links its plain-HTTP tracker', () => {
+    expect(carrier.portal.url).toBe('http://www.fsqh.hailei2018.com:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['www.fsqh.hailei2018.com'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });

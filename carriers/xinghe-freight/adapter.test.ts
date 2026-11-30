@@ -70,8 +70,9 @@ describe('Xinghe Freight tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'xinghe-freight', providerCode: null, description: 'Synthetic wording' })).toEqual({ kind: 'unknown' });
   });
 
-  it('links no plain-HTTP page', () => {
-    expect(carrier.portal).not.toHaveProperty('url');
+  it('links its plain-HTTP tracker', () => {
+    expect(carrier.portal.url).toBe('http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
     expect(carrier.links).toEqual([]);
   });
 });

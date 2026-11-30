@@ -37,7 +37,8 @@
     "canonical_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://1.117.249.36:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://1.117.249.36:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",
@@ -86,7 +87,17 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "1.117.249.36"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "kun-express-1",

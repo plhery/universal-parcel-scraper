@@ -68,8 +68,9 @@ describe('Yusuda tracking adapter', () => {
     expect(copied.events?.map(event => event.description)).toEqual(['Order information received']);
   });
 
-  it('links no plain-HTTP page and names its SYD waybills', () => {
-    expect(carrier.portal).not.toHaveProperty('url');
+  it('links its plain-HTTP tracker and names its SYD waybills', () => {
+    expect(carrier.portal.url).toBe('http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
     expect(carrier.links).toEqual([]);
     expect(detectCarrierMatch('SYD9900000017YQ')).toMatchObject({ carrier: 'yusuda', confidence: 'high' });
     for (const near of ['SYD990000001YQ', 'SYD99000000170YQ', 'SYD9900000017Y']) expect(detectCarrierMatch(near).carrier, near).not.toBe('yusuda');

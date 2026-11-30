@@ -35,7 +35,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://43.136.110.132:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://43.136.110.132:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",

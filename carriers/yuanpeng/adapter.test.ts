@@ -86,7 +86,8 @@ describe('Yuanpeng tracking adapter', () => {
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     // USPS's own wordings are left to the shared rules.
     expect(statusMapAnswer({ carrier: 'yuanpeng', providerCode: null, description: 'Arrived at USPS Facility' })).toEqual({ kind: 'unknown' });
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.links).toEqual([]);
+    expect(carrier.portal.url).toBe('http://www.yuanpeng56.com:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['www.yuanpeng56.com'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });

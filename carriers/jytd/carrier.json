@@ -35,7 +35,8 @@
     "canonical_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://123.207.50.250:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://123.207.50.250:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",

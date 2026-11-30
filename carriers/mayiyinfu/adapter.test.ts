@@ -202,8 +202,8 @@ describe('Mayi Yinfu tracking adapter', () => {
     const forecast = '预计合成航班时间：12-04；estimated loading flight time:12-04';
     expect(statusMap.stage(null, normalizeStatusWording(forecast))).toBeUndefined();
     expect(answer(forecast)).toMatchObject({ kind: 'intentional_gap' });
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.portal).not.toHaveProperty('searchUrl');
+    expect(carrier.portal.url).toBe('http://www.mayiyinfu.com.cn:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
     expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'mayiyinfu', confidence: 'high' });
   });
 });

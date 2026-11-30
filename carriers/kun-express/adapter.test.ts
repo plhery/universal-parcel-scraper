@@ -146,7 +146,8 @@ describe('Kun Express tracking adapter', () => {
     for (const description of ['Accepted at USPS Facility', 'Arrived at USPS Facility', 'On the Way, Departed USPS Facility']) {
       expect(statusMapAnswer({ carrier: 'kun-express', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.links).toEqual([]);
+    expect(carrier.portal.url).toBe('http://1.117.249.36:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['1.117.249.36'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });

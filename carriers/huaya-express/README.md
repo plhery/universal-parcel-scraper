@@ -76,8 +76,8 @@ forwarder.
 ## Links
 
 A link to the tracker's page with the number in its `documentCode` parameter names Huaya Express.
-Since the tracker is plain HTTP on a bare address, no portal link is published, and the canary
-checks 17TRACK instead.
+The tracker is plain HTTP on a bare address, so portal links use plain HTTP, and the weekly canary
+lists the carrier instead of probing it.
 
 ## Testing
 

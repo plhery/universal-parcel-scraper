@@ -46,9 +46,9 @@ universal provider's carrier name, or from a link to its tracker.
 
 ## Links
 
-The tracker's `trackIndex.htm?documentCode=` (also under `/en/`) opens one number, so a pasted
-link to it names SHENGAO. Since the tracker is plain HTTP, no portal link is published, and the
-canary checks 17TRACK, which the site links beside its tracking box.
+The tracker's `trackIndex.htm?documentCode=` (also under `/en/`) opens one number, so a pasted link
+to it names SHENGAO. The tracker is plain HTTP, so portal links use it, and the weekly canary lists
+the carrier instead of probing it.
 
 ## Testing
 

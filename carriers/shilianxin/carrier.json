@@ -30,7 +30,8 @@
     "destination_country"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://47.108.154.213:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://47.108.154.213:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",

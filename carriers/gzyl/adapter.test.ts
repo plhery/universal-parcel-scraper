@@ -140,9 +140,8 @@ describe('GZYL tracking adapter', () => {
     expect(result.last_status_text).toBe('Package is on the way');
   });
 
-  it('links no plain-HTTP page', () => {
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.portal).not.toHaveProperty('searchUrl');
-    expect(carrier.portal.canaryUrl).toMatch(/^https:\/\//);
+  it('links its plain-HTTP tracker', () => {
+    expect(carrier.portal.url).toBe('http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
 });

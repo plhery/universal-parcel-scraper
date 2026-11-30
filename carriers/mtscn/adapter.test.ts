@@ -156,8 +156,8 @@ describe('Meiteshun Logistics tracking adapter', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
     expect(statusMapAnswer({ carrier: 'mtscn', providerCode: null, description: 'Customs clearanceisin progress' })).toEqual({ kind: 'mapped', stage: 'customs' });
     expect(statusMapAnswer({ carrier: 'mtscn', providerCode: null, description: '合成的记录' })).toEqual({ kind: 'unknown' });
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.portal).not.toHaveProperty('searchUrl');
+    expect(carrier.portal.url).toBe('http://182.254.194.208:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
 
   it('is the carrier 17TRACK names MTSCN, and its numbers name it', () => {

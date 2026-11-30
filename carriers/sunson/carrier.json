@@ -37,7 +37,8 @@
     "destination_country"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://111.230.206.59:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://111.230.206.59:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",
@@ -82,7 +83,17 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "111.230.206.59"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "sunson-1",

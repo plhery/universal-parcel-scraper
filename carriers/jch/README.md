@@ -43,8 +43,8 @@ the line to the United States, stays JCH's.
 
 ## Links
 
-The tracker is plain HTTP only, so the catalog links no page of it. The canary takes HTTPS only,
-so it checks 17TRACK, which the site links to.
+Tracking links open the tracker's `trackIndex.htm` with the number as `documentCode`, over plain
+HTTP. The weekly canary takes HTTPS only, so it lists the carrier instead of probing it.
 
 ## Testing
 

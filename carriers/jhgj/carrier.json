@@ -37,7 +37,8 @@
     "canonical_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://119.29.157.172:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://119.29.157.172:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",
@@ -84,7 +85,17 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "119.29.157.172"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "jhgj-1",

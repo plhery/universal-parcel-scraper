@@ -43,8 +43,8 @@ so the rule claims the prefix shape and nothing more.
 
 ## Links
 
-The tracker is plain HTTP only, so the catalog links no page of it, and the canary checks 17TRACK.
-A pasted link to the tracker's `trackIndex.htm` is read for its number.
+The tracker is plain HTTP only, so its links use plain HTTP, and the weekly canary lists the carrier
+instead of probing it. A pasted link to the tracker's `trackIndex.htm` is read for its number.
 
 ## Testing
 

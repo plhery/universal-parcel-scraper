@@ -42,8 +42,8 @@ explicit selection. The sample and its source are in [`numbers.json`](numbers.js
 
 ## Links
 
-The tracking page is plain HTTP on a bare address, so no portal link is published, and the
-canary checks 17TRACK.
+The tracking page is plain HTTP on a bare address, so its links use plain HTTP, and the weekly
+canary lists the carrier instead of probing it.
 
 ## Testing
 

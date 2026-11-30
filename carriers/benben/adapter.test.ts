@@ -71,7 +71,8 @@ describe('Benben tracking adapter', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
     expect(statusMapAnswer({ carrier: 'benben', providerCode: 'ARRIVAL', description: 'Arrive at the delivery point' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.links).toEqual([]);
+    expect(carrier.portal.url).toBe('http://119.29.253.160:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['119.29.253.160'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });

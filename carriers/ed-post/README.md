@@ -48,8 +48,8 @@ ED POST's layout yet.
 ## Links
 
 The tracker's `trackIndex.htm?documentCode=` opens one number, on port 8082 or through the site's
-`/sz56t` proxy. Since the tracker is plain HTTP, no portal link is published, and the canary checks
-17TRACK instead.
+`/sz56t` proxy. The tracker is plain HTTP, so portal links use it, and the weekly canary lists the
+carrier instead of probing it.
 
 ## Testing
 

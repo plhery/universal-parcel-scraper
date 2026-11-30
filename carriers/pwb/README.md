@@ -12,9 +12,9 @@ whose README describes the platform; this carrier keeps its host and status map.
    ([hualei.ts](../gzyl/hualei.ts)).
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
-The tracker answers plain HTTP only, and PWB's site links to it. No account, key, cookie, CAPTCHA
-or browser is needed, and no portal link is published, since a plain-HTTP link would leave the
-number in the clear. The canary takes HTTPS only, so it checks 17TRACK, not the tracker.
+The tracker answers plain HTTP only, and PWB's site links to it. No account, key, cookie, CAPTCHA or
+browser is needed. The weekly canary takes HTTPS only, so it lists the carrier instead of probing
+it.
 
 ## Notes
 

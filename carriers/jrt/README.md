@@ -12,8 +12,8 @@ whose README describes the platform; this carrier keeps its host and status map.
    ([hualei.ts](../gzyl/hualei.ts)).
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
-The tracker answers plain HTTP only, on a bare address. No account, key, cookie, CAPTCHA or
-browser is needed, and no portal link is published.
+The tracker answers plain HTTP only, on a bare address. No account, key, cookie, CAPTCHA or browser
+is needed.
 
 ## Notes
 

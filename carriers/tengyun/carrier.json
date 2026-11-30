@@ -38,7 +38,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://152.136.18.179:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://152.136.18.179:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",
@@ -71,7 +72,17 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "152.136.18.179"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "tengyun-1",

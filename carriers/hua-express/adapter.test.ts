@@ -74,7 +74,8 @@ describe('HUA Express tracking adapter', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
     expect(statusMapAnswer({ carrier: 'hua-express', providerCode: 'ARRIVAL', description: 'Arrived at the receiving point' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.links).toEqual([]);
+    expect(carrier.portal.url).toBe('http://159.75.210.47:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['159.75.210.47'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });

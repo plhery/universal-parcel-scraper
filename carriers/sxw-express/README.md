@@ -65,9 +65,9 @@ the corpus holds a made-up number in that shape. `SXW` is the company's own code
 
 ## Links
 
-The tracker is plain HTTP and takes numbers through its form, so no link opens one shipment.
-The site answers plain HTTP only, and the canary takes HTTPS only, so it checks 17TRACK, which the
-site links to beside its tracking box.
+Tracking links open the tracker's `trackIndex.htm` with the number as `documentCode`, over plain
+HTTP. The site answers plain HTTP only, so portal links use it, and the weekly canary lists the
+carrier instead of probing it.
 
 ## Testing
 

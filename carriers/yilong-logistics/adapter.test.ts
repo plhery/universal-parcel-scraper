@@ -95,6 +95,7 @@ describe('Yilong Logistics tracking adapter', () => {
       description: 'Delivery failed Note: We were unable to access the delivery location. We will arrange another delivery attempt soon.' }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(statusMap.stage(null, normalizeStatusWording('Delivery failedness'))).toBeUndefined();
-    expect(carrier.portal).not.toHaveProperty('url');
+    expect(carrier.portal.url).toBe('http://www.yxhlexpress.com:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
 });

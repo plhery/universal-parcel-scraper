@@ -35,7 +35,9 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "https://tms.byt56.com.cn/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "https://tms.byt56.com.cn/trackIndex.htm",
+    "canaryUrl": "https://tms.byt56.com.cn/trackIndex.htm",
     "shows": [
       "status",
       "history",
@@ -88,7 +90,17 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "tms.byt56.com.cn"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "byt-1",

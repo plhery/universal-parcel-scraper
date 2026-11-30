@@ -10036,7 +10036,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "anhua-international"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://www.ahgjgyl.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.ahgjgyl.com:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -12757,8 +12758,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "benben",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://119.29.253.160:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://119.29.253.160:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "119.29.253.160"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "benniao-express": {
@@ -15578,7 +15590,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "bulongguoji"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://106.52.54.99:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://106.52.54.99:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -15770,8 +15783,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "byhd"
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.byhd56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.byhd56.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.byhd56.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^BYHD\\d{9}$",
@@ -15825,8 +15849,20 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "byt"
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "canaryUrl": "https://tms.byt56.com.cn/trackIndex.htm",
+    "trackingUrlTemplate": "https://tms.byt56.com.cn/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "https://tms.byt56.com.cn/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tms.byt56.com.cn"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^BYT\\d{14}$",
@@ -25874,7 +25910,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "dyj-express",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://43.138.180.250:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://43.138.180.250:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -26725,7 +26762,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "ed-post"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://www.666post.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.666post.com:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -30811,7 +30849,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "recognitionRank": 23,
       "recognitionPattern": "^FM\\d{9}CN$"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://47.111.22.87:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://47.111.22.87:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -32579,8 +32618,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "fsqh",
       "recognitionRank": 31
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.fsqh.hailei2018.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.fsqh.hailei2018.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.fsqh.hailei2018.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^QH\\d{12}FS$",
@@ -36268,8 +36318,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "gti",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://gti568.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://gti568.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "gti568.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "gtl-goto": {
@@ -36476,7 +36537,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "gzyl",
       "recognitionRank": 988
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://134.175.243.207:8082/trackIndex.htm",
     "linkRules": [],
     "detectionRules": [
       {
@@ -36889,7 +36951,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "hcrd"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://www.xchcrd.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.xchcrd.com:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -36973,7 +37036,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "hdgj"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://134.175.244.145:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://134.175.244.145:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -37763,7 +37827,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "hjyt"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://120.78.64.88:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://120.78.64.88:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -38772,8 +38837,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "hua-express",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://159.75.210.47:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://159.75.210.47:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "159.75.210.47"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "huahai-express": {
@@ -38998,7 +39074,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "huaya-express"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://193.112.176.17:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://193.112.176.17:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -39243,8 +39320,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "huiyu",
       "recognitionRank": 24
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://81.71.24.16:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://81.71.24.16:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "81.71.24.16"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^HY\\d{13}YQ$",
@@ -39479,7 +39567,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "hytd"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://159.75.218.197:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://159.75.218.197:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -42469,8 +42558,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "jch",
       "recognitionRank": 19
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.jch-exp.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.jch-exp.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.jch-exp.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^JCHSG\\d{13}$",
@@ -42972,7 +43072,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "jgex"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://www.jgex.net:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.jgex.net:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -43007,8 +43108,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "recognitionRank": 907,
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://119.29.157.172:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://119.29.157.172:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "119.29.157.172"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^JH\\d{10}CN$",
@@ -43868,7 +43980,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "recognitionRank": 984,
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://106.53.64.22:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://106.53.64.22:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -44282,7 +44395,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "jytd",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://123.207.50.250:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://123.207.50.250:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -44318,7 +44432,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "jytwl",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://118.195.157.162:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://118.195.157.162:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -45847,8 +45962,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "kun-express",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://1.117.249.36:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://1.117.249.36:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "1.117.249.36"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^KUN\\d{10}$",
@@ -47821,7 +47947,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "lingdong",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://tms.lingdong56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://tms.lingdong56.com:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -50505,7 +50632,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "mayiyinfu",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://www.mayiyinfu.com.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.mayiyinfu.com.cn:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -50943,7 +51071,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "meitongda",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://119.91.196.60:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://119.91.196.60:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -51103,13 +51232,23 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "meso-global"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://www.mesoglobal.cc:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.mesoglobal.cc:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
           "mesoglobal.cc"
         ],
         "pathPattern": "^/(?:en/)?trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      },
+      {
+        "domains": [
+          "www.mesoglobal.cc"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
         "params": [
           "documentCode"
         ]
@@ -52412,7 +52551,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "mtscn",
       "recognitionRank": 42
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://182.254.194.208:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://182.254.194.208:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -57894,8 +58034,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "pengyou",
       "recognitionRank": 67
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://120.77.149.241:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://120.77.149.241:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "120.77.149.241"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^(?!ZXA)[A-Z]{3}\\d{9}PY$",
@@ -61259,8 +61410,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "pwb"
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.pwbpost.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.pwbpost.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.pwbpost.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^PWB\\d{9}CN$",
@@ -61502,8 +61664,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "qlgj",
       "recognitionRank": 32
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.qlgj168.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.qlgj168.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.qlgj168.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^QL\\d{13}YQ$",
@@ -61558,7 +61731,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "qqwy"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://www.qqwy56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.qqwy56.com:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -62091,7 +62265,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "qyun"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://106.52.192.65:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://106.52.192.65:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -63311,8 +63486,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "rm-logistics",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://129.211.2.64:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://129.211.2.64:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "129.211.2.64"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "roadie": {
@@ -64061,8 +64247,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "runbail",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://rb.hlsz56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://rb.hlsz56.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "rb.hlsz56.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "runforint": {
@@ -65403,7 +65600,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "sdh-express"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://182.254.152.160:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://182.254.152.160:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -65433,7 +65631,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "sdk-express"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://8.129.105.101:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://8.129.105.101:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -66432,13 +66631,23 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "shengao"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://www.shengaoguojiwuliu.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.shengaoguojiwuliu.com:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
           "shengaoguojiwuliu.com"
         ],
         "pathPattern": "^/(?:en/)?trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      },
+      {
+        "domains": [
+          "www.shengaoguojiwuliu.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
         "params": [
           "documentCode"
         ]
@@ -66599,7 +66808,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "shilianxin"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://47.108.154.213:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://47.108.154.213:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -69583,8 +69793,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "sptexp",
       "recognitionRank": 154
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://106.52.159.115:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://106.52.159.115:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "106.52.159.115"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^SPT\\d{12}YQ$",
@@ -70759,8 +70980,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "sunson",
       "recognitionRank": 47
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://111.230.206.59:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://111.230.206.59:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "111.230.206.59"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^SUN\\d{12}$",
@@ -70809,7 +71041,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "suocang"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://42.193.237.14:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://42.193.237.14:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -71415,8 +71648,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "sxw-express"
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.sxwexpress.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.sxwexpress.cn:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.sxwexpress.cn"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^SXW\\d{12}$",
@@ -72761,8 +73005,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "tengyun",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://152.136.18.179:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://152.136.18.179:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "152.136.18.179"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^XCTY\\d{10}$",
@@ -73180,8 +73435,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "thhy",
       "recognitionRank": 987
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://134.175.221.174:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://134.175.221.174:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "134.175.221.174"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^AT\\d{10}TH$",
@@ -74102,7 +74368,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "recognitionRank": 46,
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://1.14.133.93:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://1.14.133.93:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -76272,8 +76539,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "tuomeida",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://114.132.187.44:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://114.132.187.44:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "114.132.187.44"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "tupaq": {
@@ -79114,7 +79392,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "vyang"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://43.136.110.132:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://43.136.110.132:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -80565,7 +80844,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "wokexp"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://www.wokexp.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.wokexp.cn:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -81241,7 +81521,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "xinghe-freight"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://134.175.243.207:8082/trackIndex.htm",
     "linkRules": [],
     "detectionRules": [
       {
@@ -81913,7 +82194,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "xs-express"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://tms.xs-exp.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://tms.xs-exp.com:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -82407,7 +82689,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "ycex"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://159.75.78.252:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://159.75.78.252:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -82654,8 +82937,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "yilong-logistics"
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.yxhlexpress.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.yxhlexpress.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.yxhlexpress.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^YIL\\d{9}WL$",
@@ -82849,8 +83143,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "yji",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://yanjin-gj.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://yanjin-gj.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "yanjin-gj.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "yjs-china": {
@@ -83040,7 +83345,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "youbang-express",
       "recognitionRank": 39
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://119.29.254.121:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://119.29.254.121:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [
@@ -83134,8 +83440,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "yuanpeng",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.yuanpeng56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.yuanpeng56.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.yuanpeng56.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "yuansuhy": {
@@ -83426,7 +83743,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "yusuda"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://134.175.243.207:8082/trackIndex.htm",
     "linkRules": [],
     "detectionRules": [
       {
@@ -84126,8 +84444,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "zhongzhou-logistics",
       "localClocks": true
     },
-    "canaryUrl": "https://t.17track.net/",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://zhongzhouwuliu.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://zhongzhouwuliu.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "zhongzhouwuliu.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "ziegler": {
@@ -84652,7 +84981,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "zxsy"
     },
-    "canaryUrl": "https://t.17track.net/",
+    "trackingUrlTemplate": "http://www.zxsywl.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.zxsywl.cn:8082/trackIndex.htm",
     "linkRules": [
       {
         "domains": [

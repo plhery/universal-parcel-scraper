@@ -80,7 +80,8 @@ describe('RM Logistics tracking adapter', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
     expect(statusMapAnswer({ carrier: 'rm-logistics', providerCode: 'ARRIVAL', description: '到达收货点' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.links).toEqual([]);
+    expect(carrier.portal.url).toBe('http://129.211.2.64:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['129.211.2.64'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });

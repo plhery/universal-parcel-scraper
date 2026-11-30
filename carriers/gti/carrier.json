@@ -34,7 +34,8 @@
     "canonical_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://gti568.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://gti568.com:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",
@@ -83,6 +84,16 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "gti568.com"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
   "detection": []
 }

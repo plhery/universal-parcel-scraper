@@ -162,7 +162,8 @@ describe('DYJ Express tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'dyj-express', providerCode: null, description: 'Synthetic wording' })).toEqual({ kind: 'unknown' });
   });
 
-  it('links no plain-HTTP page', () => {
-    expect(carrier.portal).not.toHaveProperty('searchUrl');
+  it('links its plain-HTTP tracker', () => {
+    expect(carrier.portal.searchUrl).toBe('http://43.138.180.250:8082/trackIndex.htm');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
 });

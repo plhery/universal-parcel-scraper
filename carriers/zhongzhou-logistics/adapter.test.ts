@@ -141,8 +141,9 @@ describe('Zhongzhou Logistics tracking adapter', () => {
     expect(zhongzhouEnglish(null, normalizeStatusWording('法国海关查验'), '法国海关查验')).toBe('French Customs inspection');
   });
 
-  it('links no plain-HTTP page', () => {
-    expect(carrier.links).toEqual([]);
-    expect(carrier.portal).not.toHaveProperty('url');
+  it('links its plain-HTTP tracker', () => {
+    expect(carrier.links).toEqual([{ domains: ['zhongzhouwuliu.com'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
+    expect(carrier.portal.url).toBe('http://zhongzhouwuliu.com:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
   });
 });

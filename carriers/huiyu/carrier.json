@@ -40,7 +40,8 @@
     "delivery_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://81.71.24.16:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://81.71.24.16:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",
@@ -93,7 +94,17 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "81.71.24.16"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "huiyu-1",

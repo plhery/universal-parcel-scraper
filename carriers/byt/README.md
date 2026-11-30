@@ -15,8 +15,8 @@ status map and row cleaning.
 
 The tracker's HTTPS host gives the same answers as the plain-HTTP port 8082 the site links to,
 so the number never travels in the clear. No account, key, cookie, CAPTCHA or browser is needed. The
-search box on the site's home page opens a page of placeholder rows, whatever the number, so no
-portal link is published.
+search box on the site's home page opens a page of placeholder rows, whatever the number, so portal
+links open the tracker's own `trackIndex.htm` with the number as `documentCode`.
 
 ## Notes
 

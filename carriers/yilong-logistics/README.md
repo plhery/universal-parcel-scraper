@@ -13,9 +13,9 @@ platform; this carrier keeps its host and status map.
    ([hualei.ts](../gzyl/hualei.ts)).
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
-The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser is needed, and
-no portal link is published: the site's own search form posts to an ASP.NET page that needs its
-view state, so the adapter reads the Hualei interface behind it instead.
+The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser is needed. The
+site's own search form posts to an ASP.NET page that needs its view state, so the adapter reads the
+Hualei interface behind it instead, and portal links open the Hualei tracker's page.
 
 ## Notes
 

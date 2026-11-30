@@ -34,7 +34,8 @@
     "canonical_tracking_number"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://114.132.187.44:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://114.132.187.44:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",
@@ -83,6 +84,16 @@
       "offset_timestamps"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "114.132.187.44"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
   "detection": []
 }

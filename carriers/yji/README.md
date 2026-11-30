@@ -44,7 +44,8 @@ source are in [`numbers.json`](numbers.json).
 
 ## Links
 
-The tracking page is plain HTTP, so no portal link is published, and the canary checks 17TRACK.
+The tracking page is plain HTTP, so its links use it, and the weekly canary lists the carrier
+instead of probing it.
 
 ## Testing
 

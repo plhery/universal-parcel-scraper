@@ -46,8 +46,8 @@ digit short or long, so the refusal reaches the reader.
 
 ## Links
 
-No portal link is published, since a plain-HTTP link would leave the number in the clear. The
-canary takes HTTPS only, so it checks 17TRACK, not the tracker.
+Tracking links open the shared tracker's `trackIndex.htm` with the number as `documentCode`, over
+plain HTTP. The weekly canary takes HTTPS only, so it lists the carrier instead of probing it.
 
 ## Testing
 

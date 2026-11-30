@@ -36,7 +36,8 @@
     "delivery_partner"
   ],
   "portal": {
-    "canaryUrl": "https://t.17track.net/",
+    "url": "http://zhongzhouwuliu.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://zhongzhouwuliu.com:8082/trackIndex.htm",
     "shows": [
       "status",
       "history",
@@ -87,6 +88,16 @@
       "delivery_tracking_number"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "zhongzhouwuliu.com"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    }
+  ],
   "detection": []
 }

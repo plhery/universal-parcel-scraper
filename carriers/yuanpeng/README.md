@@ -43,7 +43,8 @@ answers explicit selection. The sample and its source are in [`numbers.json`](nu
 
 ## Links
 
-The tracking page is plain HTTP, so no portal link is published, and the canary checks 17TRACK.
+The tracking page is plain HTTP, so its links use it, and the weekly canary lists the carrier
+instead of probing it.
 
 ## Testing
 

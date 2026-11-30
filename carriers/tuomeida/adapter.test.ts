@@ -89,7 +89,8 @@ describe('Tuomeida tracking adapter', () => {
     for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
     expect(statusMapAnswer({ carrier: 'tuomeida', providerCode: 'ARRIVAL', description: 'Arrival at the collection center' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.links).toEqual([]);
+    expect(carrier.portal.url).toBe('http://114.132.187.44:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['114.132.187.44'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });

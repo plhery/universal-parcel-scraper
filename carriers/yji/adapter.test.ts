@@ -88,7 +88,8 @@ describe('YJI tracking adapter', () => {
     expect(statusMap.stage(null, normalizeStatusWording('CHINA, YIWU, ARRIVAL AT OUTWARD OFFICE OF EXCHANGE'))).toBe('accepted');
     expect(statusMap.stage(null, normalizeStatusWording('已送达,放在后门处。'))).toBe('delivered');
     expect(statusMapAnswer({ carrier: 'yji', providerCode: 'SHIPMENT', description: '货物离开操作中心' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
-    expect(carrier.portal).not.toHaveProperty('url');
-    expect(carrier.links).toEqual([]);
+    expect(carrier.portal.url).toBe('http://yanjin-gj.com:8082/trackIndex.htm?documentCode={trackingNumber}');
+    expect(carrier.portal).not.toHaveProperty('canaryUrl');
+    expect(carrier.links).toEqual([{ domains: ['yanjin-gj.com'], pathPattern: '^/trackIndex\\.htm$', params: ['documentCode'] }]);
   });
 });
