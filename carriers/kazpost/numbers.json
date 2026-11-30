@@ -15,7 +15,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "Looked up on Kazpost's own tracker at post.kz, as an archived address shows; the capture was not opened. Kazpost's tracker no longer knows the item."
@@ -34,7 +34,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "Looked up on Kazpost's own tracker at post.kz, as an archived address shows; the capture was not opened. Kazpost's tracker no longer knows the item."
@@ -53,7 +53,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "Looked up on Kazpost's own tracker at post.kz, as an archived address shows; the capture was not opened. Kazpost's tracker no longer knows the item."
@@ -72,7 +72,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "Looked up on Kazpost's own tracker at post.kz, as an archived address shows. Kazpost's tracker knows the item and reports it handed over."
@@ -91,7 +91,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "Looked up on Kazpost's own tracker at post.kz, as an archived address shows. Kazpost's tracker knows the item and reports it handed over."
@@ -110,7 +110,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "Looked up on Kazpost's own tracker at post.kz, as an archived address shows. Kazpost's tracker knows the item and reports it handed over."
@@ -129,7 +129,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "Looked up on Kazpost's own tracker at post.kz, as an archived address shows. Kazpost's tracker knows the item and reports it handed over."
@@ -148,7 +148,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "Looked up on Kazpost's own tracker at post.kz, as an archived address shows. Kazpost's tracker knows the item and reports it handed over."
@@ -167,7 +167,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "Looked up on Kazpost's own tracker at post.kz, as an archived address shows. Kazpost's tracker knows the item and reports it handed over."
@@ -186,7 +186,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "Looked up on Kazpost's own tracker at post.kz, as an archived address shows. Kazpost's tracker knows the item and reports it handed over."
@@ -205,7 +205,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "Looked up on Kazpost's own tracker at post.kz, as an archived address shows. Kazpost's tracker knows the item and reports it handed over."
@@ -224,7 +224,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "Looked up on Kazpost's own tracker at post.kz, as an archived address shows. Kazpost's tracker knows the item and reports it handed over."
@@ -243,10 +243,34 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "A customer asks where this item is in a review on TrackingMore's Kazpost page. Kazpost's tracker knows the item as registered, with no scan it shows."
+    },
+    {
+      "number": "CP999999995KZ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-11-30",
+      "expect": {
+        "carrier": "kazpost",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a Kazakh parcel the app tracked: CP, nine digits and KZ, which Kazpost's tracker answered with its journey abroad. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "UU999999995KZ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-11-30",
+      "expect": {
+        "carrier": "kazpost",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a Kazakh letter the app tracked: UU, nine digits and KZ, which Kazpost's tracker answered with its scans. Its serial sits far beyond the range in use."
     }
   ]
 }

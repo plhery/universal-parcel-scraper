@@ -102,6 +102,12 @@
   ],
   "detection": [
     {
+      "id": "kazpost-own",
+      "pattern": "^[CEGLRU][A-Z]\\d{9}KZ$",
+      "confidence": "high",
+      "checksum": "s10"
+    },
+    {
       "id": "kazpost-s10",
       "pattern": "^[A-Z]{2}\\d{9}KZ$",
       "confidence": "low",

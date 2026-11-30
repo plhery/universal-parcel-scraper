@@ -92765,6 +92765,14 @@
     ]
   },
   {
+    "input": "CP999999995KZ",
+    "carrier": "kazpost",
+    "confidence": "high",
+    "candidates": [
+      "kazpost"
+    ]
+  },
+  {
     "input": "CPA8UDS0007611",
     "carrier": "couriersplease",
     "confidence": "high",
@@ -96460,110 +96468,74 @@
   },
   {
     "input": "EL020005713KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
     "input": "EL020406583KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
     "input": "EL020414430KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
     "input": "EL020418051KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
     "input": "EL180563646KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
     "input": "EL180811365KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
     "input": "EL180848484KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
     "input": "EL189064170KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
     "input": "EL189065475KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
@@ -99624,38 +99596,26 @@
   },
   {
     "input": "GH227838717KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
     "input": "GH228306913KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
     "input": "GH229171761KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
@@ -116236,14 +116196,10 @@
   },
   {
     "input": "RR055993425KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
@@ -117183,14 +117139,10 @@
   },
   {
     "input": "RW056328980KZ",
-    "carrier": "intl-post",
+    "carrier": "kazpost",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "kazpost",
-      "chronopost"
+      "kazpost"
     ]
   },
   {
@@ -122918,6 +122870,14 @@
     "asked": [
       "chronopost",
       "dhl-ecommerce"
+    ]
+  },
+  {
+    "input": "UU999999995KZ",
+    "carrier": "kazpost",
+    "confidence": "high",
+    "candidates": [
+      "kazpost"
     ]
   },
   {

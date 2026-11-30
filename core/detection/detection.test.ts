@@ -269,6 +269,21 @@ describe('Russian S10 items', () => {
   });
 });
 
+describe('Kazakh S10 items', () => {
+  it.each(['CP999999995KZ', 'EL999999995KZ', 'GH999999995KZ', 'LA999999995KZ', 'RR999999995KZ', 'UU999999995KZ'])('names Kazpost, which tracks %s abroad', (number) => {
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'kazpost', confidence: 'high', candidates: ['kazpost'] });
+    expect(recognitionAskedCarriers(number)).toEqual([]);
+  });
+
+  it('leaves its other items to international mail', () => {
+    expect(detectCarrierMatch('VV999999995KZ')).toMatchObject({ carrier: 'intl-post', confidence: 'high', candidates: ['intl-post'] });
+  });
+
+  it('names nobody for a failed check digit', () => {
+    expect(detectCarrierMatch('UU999999994KZ').candidates ?? []).not.toContain('kazpost');
+  });
+});
+
 describe('Italian S10 items', () => {
   it.each(['CE999999987IT', 'CP123456785IT', 'EE999999987IT', 'LC999999987IT', 'RN999999987IT'])('names Poste Italiane, which tracks %s', (number) => {
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'poste-italiane', confidence: 'high', candidates: ['poste-italiane'] });

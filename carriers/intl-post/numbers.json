@@ -555,7 +555,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "kazpost",
         "confidence": "high"
       },
       "note": "Archived ParcelsApp lookup. Kazakh item. No universal provider was checked."
