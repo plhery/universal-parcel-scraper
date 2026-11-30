@@ -30,6 +30,9 @@ undone, so it no longer sets the stage.
 Each scan states its place's offset in hours, "-3" in Argentina and "+8" at Pudong. The page
 shows the wall clock alone; the adapter reads the wall clock with that offset, and rejects a
 scan without one.
+A country code is read as the scan's place only when that country's clocks show the stated
+offset: the reply can give a scan in China the destination's code, as on a domestic courier's
+pickup at "+8" coded MX.
 
 The reply lists the parcel by its number, and must list the requested one.
 

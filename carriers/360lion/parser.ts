@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { ChallengeError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
@@ -6,6 +7,7 @@ import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { countryName } from '../../places/trackingLocation.js';
+import { countryZones } from '../../places/zones.js';
 import { lionGroup, lionRail, lionScan, statusMap } from './status.js';
 
 export const PROVIDER = '360Lion';
@@ -64,11 +66,27 @@ function clockOf(date: unknown, zone: unknown): { iso: string; timestamp: number
   return explicitOffsetTime(`${wall[1]}T${wall[2]}${sign}${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`);
 }
 
-/** A scan's place: a country by its name, an airport by its code; anything else is not read. */
-function placeOf(value: unknown): string {
+/** Whether a country's clocks ever show an offset, in winter or summer; true for a country of unknown zones. */
+function countryShows(code: string, time: string): boolean {
+  const offset = /([+-])(\d{2}):(\d{2})$/.exec(time);
+  const zones = countryZones(code);
+  if (!offset || !zones.length) return true;
+  const minutes = (offset[1] === '-' ? -1 : 1) * (Number(offset[2]) * 60 + Number(offset[3]));
+  const { year } = DateTime.utc();
+  return zones.some(zone => [0, 6].some(month => DateTime.fromMillis(Date.UTC(year, month, 1), { zone }).offset === minutes));
+}
+
+/**
+ * A scan's place: a country by its name, an airport by its code; anything else is not read. A
+ * country whose clocks never show the scan's offset is not read either: the reply can put the
+ * destination's code on a scan in China, as on a domestic courier's pickup stated at "+8".
+ */
+function placeOf(value: unknown, time: string): string {
   const code = clean(value, 8).toUpperCase();
   // ISO keeps AA, QM to QZ, XA to XZ and ZZ for private use: no country.
-  if (/^[A-Z]{2}$/.test(code)) return countryCode(code) && !/^(?:AA|Q[M-Z]|X[A-Z]|ZZ)$/.test(code) ? countryName(code, 'en') : '';
+  if (/^[A-Z]{2}$/.test(code)) {
+    return countryCode(code) && !/^(?:AA|Q[M-Z]|X[A-Z]|ZZ)$/.test(code) && countryShows(code, time) ? countryName(code, 'en') : '';
+  }
   return /^[A-Z]{3}$/.test(code) ? code : '';
 }
 
@@ -98,7 +116,7 @@ export function parseLion(data: unknown, rawNumber: string): CarrierResult {
     const description = clean(item.oriDescription, 300) || clean(item.description, 300);
     if (!description) throw new SchemaError(PROVIDER, '360Lion returned a scan without a wording');
     const stage = lionScan(code)?.stage ?? (typeof item.icon === 'string' ? lionRail(item.icon) : undefined);
-    const location = placeOf(item.location);
+    const location = placeOf(item.location, at.iso);
     // The list runs newest first, so an earlier row of the same instant is the later scan.
     return { at: at.timestamp, index: listed.length - index, event: {
       time: at.iso, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),

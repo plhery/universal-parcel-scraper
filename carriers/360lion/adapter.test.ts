@@ -113,6 +113,13 @@ describe('360Lion guest adapter', () => {
     expect(plain.current_stage).toBe('in_transit');
     expect(newest({ icon: 'SYNTHETIC', trackCode: 'bad code' }).events![0]).toEqual({ time: '2026-03-13T10:00:00-03:00', description: 'Synthetic wording', location: 'Argentina' });
     for (const location of ['ZZ', 'XX', 'QO', 'Buenos Aires', 'EZEIZA', '', 7]) expect(newest({ location }).events![0]!.location).toBeUndefined();
+    // A country whose clocks never show the stated offset is not the scan's place: the destination's
+    // code on a domestic courier's pickup in China. Mexico keeps several zones, one of which reads.
+    expect(newest({ timeZone: '+8', location: 'MX' }).events![0]!.location).toBeUndefined();
+    expect(newest({ timeZone: '+8', location: 'AR' }).events![0]!.location).toBeUndefined();
+    expect(newest({ timeZone: '-8', location: 'MX' }).events![0]!.location).toBe('Mexico');
+    expect(newest({ timeZone: '+8', location: 'CN' }).events![0]!.location).toBe('China');
+    expect(newest({ timeZone: '+8', location: 'PVG' }).events![0]!.location).toBe('PVG');
     expect(() => newest({ oriDescription: '', description: ' ' })).toThrowError(expect.objectContaining({ kind: 'schema' }));
   });
 
