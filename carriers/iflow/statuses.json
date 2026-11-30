@@ -64,6 +64,14 @@
       "language": "es",
       "confirmedBy": "live",
       "note": "The courier visited the recipient's home that day and found nobody in."
+    },
+    {
+      "code": "Entregado",
+      "wording": "¡Entregamos tu pedido! ¡Que lo disfrutes!",
+      "stage": "delivered",
+      "language": "es",
+      "confirmedBy": "live",
+      "note": "Under the step Entregado: iFLOW delivered the order."
     }
   ]
 }

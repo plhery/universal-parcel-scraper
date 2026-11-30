@@ -4,7 +4,8 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 /**
  * The tracker's internal states (`ifowState`) with the stage each one means: the seller prepares
  * the order, iFLOW collects it, unloads it at its distribution centre, receives it into the
- * delivery circuit, sends it on to the branch nearest the recipient, receives it there and sends it out for delivery.
+ * delivery circuit, sends it on to the branch nearest the recipient, receives it there, sends it
+ * out for delivery and delivers it.
  * A state the map does not know stays unstaged, and its customer wording goes to the shared rules.
  */
 const STATES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
@@ -19,6 +20,8 @@ const STATES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['pedido en distribución', 'out_for_delivery'],
   // The courier visited and found nobody in.
   ['no entregado', 'failed_attempt'],
+  // Its wording ("¡Entregamos tu pedido! ¡Que lo disfrutes!") names no delivery the shared rules know.
+  ['entregado', 'delivered'],
 ]);
 
 const folded = (code: string): string => code.toLocaleLowerCase('es').trim().split(/\s+/).join(' ');

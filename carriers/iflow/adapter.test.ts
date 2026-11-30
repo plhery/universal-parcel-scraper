@@ -190,14 +190,22 @@ describe('iFLOW replies', () => {
     expect(() => parseIflowOrder(neither, NUMBER, ID)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('reads a state the map does not know by its wording, with the reason the tracker shows', () => {
+  it('reads Entregado as delivered, whose wording names no delivery', () => {
     const delivered = changed((order) => {
-      order.shippings[0].steps[2].states.push(state('Entregado', '2026-11-19T17:05:00.000Z', '19/11/2026 14:05', 'Tu pedido fue entregado'));
+      order.shippings[0].steps[2].states.push(state('Entregado', '2026-11-19T17:05:00.000Z', '19/11/2026 14:05', '¡Entregamos tu pedido! ¡Que lo disfrutes!'));
     });
     const result = parseIflowOrder(delivered, NUMBER, ID);
-    expect(result).toMatchObject({ current_stage: 'delivered', current_stage_source: 'wording:language', provider_code: 'Entregado',
-      expected_delivery: null });
+    expect(result).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'Entregado',
+      last_status_text: '¡Entregamos tu pedido! ¡Que lo disfrutes!', expected_delivery: null });
     expect(result.expected_delivery_from).toBeUndefined();
+    expect(result.events![0]).toMatchObject({ stage: 'delivered', stage_source: 'carrier_map' });
+  });
+
+  it('reads a state the map does not know by its wording, with the reason the tracker shows', () => {
+    const delivered = changed((order) => {
+      order.shippings[0].steps[2].states.push(state('Sintético', '2026-11-19T17:05:00.000Z', '19/11/2026 14:05', 'Tu pedido fue entregado'));
+    });
+    expect(parseIflowOrder(delivered, NUMBER, ID)).toMatchObject({ current_stage: 'delivered', current_stage_source: 'wording:language', provider_code: 'Sintético' });
     const failed = changed((order) => {
       order.shippings[0].steps[2].states.push(state('Visita', '2026-11-19T17:05:00.000Z', '19/11/2026 14:05', 'No pudimos entregar tu pedido', 'Destinatario ausente'));
     });
