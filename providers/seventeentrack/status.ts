@@ -31,8 +31,9 @@ const FACILITY_SCANNED = /^shipment arrived at facility\.?$/i;
 // customs" a minute after the round started.
 const CUSTOMS = /\bcustoms\b|海关/i;
 // A leg between offices, which 17TRACK can file under the delivery round, as Poczta Polska's "In transport" and its
-// "Arrival at inward office of exchange" on a parcel's way back to the sender.
-const LINE_HAUL = /^in transport\.?$|\boffice of exchange\b/i;
+// "Arrival at inward office of exchange" on a parcel's way back to the sender, or a forwarder's "Send it to the next
+// stop", which 17TRACK files under transit at the other legs of the same parcel.
+const LINE_HAUL = /^in transport\.?$|\boffice of exchange\b|^send it to the next stop\.?$/i;
 
 /** Whether a scan filed under the delivery round's code is worded as a leg between offices. */
 export function roundCodeOnLineHaul(code: string, description = ''): boolean {

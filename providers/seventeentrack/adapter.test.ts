@@ -137,8 +137,8 @@ describe('17TRACK result parsing', () => {
       .toMatchObject({ stage: 'out_for_delivery' });
   });
 
-  it("reads Poczta Polska's legs between offices filed under the delivery round's code by their wording", () => {
-    for (const description of ['In transport', 'Arrival at inward office of exchange (Poland)']) {
+  it("reads legs between offices filed under the delivery round's code by their wording", () => {
+    for (const description of ['In transport', 'Arrival at inward office of exchange (Poland)', 'Send it to the next stop']) {
       expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', description)]), number).events?.[0], description)
         .toMatchObject({ description, stage: 'in_transit' });
     }
