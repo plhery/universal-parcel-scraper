@@ -102,7 +102,8 @@ rendered status, after that wait.
   parcel. The scans after either are the return leg: its movements and rounds are the return under
   way, an exception, and its delivery is the parcel back with the sender. `UA` marks it made. An acceptance
   code after the delivery leg, such as the "Pickup Scan" when UPS collects a parcel from the
-  access point it waited at, is transit.
+  access point it waited at, is transit. So is one after a facility scan: the origin scan (`OR`)
+  at a hub the parcel flew to after its export scan and departure.
 - Duties or taxes due (`7F`) and the hold until they are paid (`OQ`) set `recipient_action`
   to `duties` by their code, whatever words UPS adds beside it, and clearance awaiting the
   importer's identification number (`B5`) sets `tax_id`. Import charges collected at the

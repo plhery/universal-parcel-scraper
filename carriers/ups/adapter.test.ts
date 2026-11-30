@@ -432,6 +432,19 @@ describe('UPS structured response', () => {
     expect(upsActivityStage('DP', 'Departed from Facility')).toBe('in_transit');
   });
 
+  it('reads the origin scan at a hub the parcel flew to after its export scan as transit', () => {
+    const hub = parseUPSTrackingResponse(withScans([
+      scan('DP', 'Departed from Facility', null),
+      scan('OR', 'Arrived at Facility', null),
+      scan('AR', 'Arrived at Facility', null),
+      scan('DP', 'Departed from Facility', null),
+      scan('EP', 'Export Scan', null),
+      scan('MP', 'Shipper created a label, UPS has not received the package yet.', null),
+    ]), TRACKING_NUMBER, TODAY);
+    expect(hub.events?.map((event) => [event.provider_code, event.stage]))
+      .toEqual([['DP', 'in_transit'], ['OR', 'in_transit'], ['AR', 'in_transit'], ['DP', 'in_transit'], ['EP', 'in_transit'], ['MP', 'registered']]);
+  });
+
   it("writes a delivery's place in capitals and codes as the page writes its other scans'", () => {
     const places = (...locations: string[]) => parseUPSTrackingResponse(withScans(locations.map((location, index) =>
       scan(index ? 'AR' : 'KB', index ? 'Arrived at Facility' : 'Delivered', `2026080${6 - index} 15:50:00`, location))), TRACKING_NUMBER, TODAY)

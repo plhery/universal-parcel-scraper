@@ -17,7 +17,7 @@ import { otherRegionZones, regionZone } from '../../places/zones.js';
 import { clean, cleanScalar, decodeText, fetchBounded, parseJsonBytes, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { UPSApiClient, upsApiCredentials, upsApiNotFound, upsApiNotices, type UPSApiCredentials } from './api.js';
-import { isUpsNotice, isUpsRequest, isUpsReturnStart, UPS_PROGRESS_STATUS, UPS_STATUS_TYPE, upsActivityStage, upsBannerStage, upsRecipientAction, upsStatus, upsUncodedScanStage } from './status.js';
+import { isUpsFacilityScan, isUpsNotice, isUpsRequest, isUpsReturnStart, UPS_PROGRESS_STATUS, UPS_STATUS_TYPE, upsActivityStage, upsBannerStage, upsRecipientAction, upsStatus, upsUncodedScanStage } from './status.js';
 import { decodeEntities } from './text.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
@@ -395,13 +395,16 @@ const DELIVERY_LEG: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_a
 /**
  * UPS scans a parcel it collects again after its delivery leg, from an access point to deliver it
  * where the receiver asked or to send it back, with its acceptance codes ("Pickup Scan"): that
- * collection is transit, not a second acceptance. Events are newest first.
+ * collection is transit, not a second acceptance. So is an acceptance code after a facility scan
+ * moved the parcel, as the origin scan (`OR`) at a hub the parcel flew to after its export scan.
+ * Events are newest first.
  */
 function laterPickupsInTransit(events: CarrierEvent[]): void {
-  let delivering = false;
+  let moved = false;
   for (const event of [...events].reverse()) {
-    if (event.stage === 'accepted' && delivering) event.stage = 'in_transit';
-    else if (event.stage && DELIVERY_LEG.has(event.stage)) delivering = true;
+    if (event.stage === 'accepted' && moved) event.stage = 'in_transit';
+    else if (event.stage && DELIVERY_LEG.has(event.stage)) moved = true;
+    else if (event.stage === 'in_transit' && isUpsFacilityScan(event.provider_code)) moved = true;
   }
 }
 

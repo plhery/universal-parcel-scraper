@@ -80,7 +80,7 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Drop-off at an access point, the access point readying it for UPS, a
   // pickup scan, the RFID-confirmed collection from the access point, the
   // parcel on its way to its first UPS facility, and the origin scan there.
-  // The adapter reads these as transit after the parcel's delivery leg.
+  // The adapter reads these as transit after a facility scan or the parcel's delivery leg.
   ['XD', 'accepted'], ['ZO', 'accepted'], ['PU', 'accepted'], ['PC', 'accepted'], ['AG', 'accepted'], ['OR', 'accepted'],
   // Facility scans, export and import scans. OC is worded "Arrived at Facility" too.
   ['AR', 'in_transit'], ['OC', 'in_transit'], ['DP', 'in_transit'], ['DS', 'in_transit'], ['YP', 'in_transit'], ['HL', 'in_transit'],
@@ -193,6 +193,14 @@ const REQUEST_CODES = new Set(['AL', 'A8', 'H6', 'TB', 'VM', 'ZA', 'ZB', 'ZC', '
 /** Whether a scan's `actCode` is a request rather than a movement. */
 export function isUpsRequest(code: string | undefined): boolean {
   return REQUEST_CODES.has((code ?? '').trim().toUpperCase());
+}
+
+/** Facility scans, export and import scans: the parcel at a UPS facility or leaving one. */
+const FACILITY_CODES = new Set(['AR', 'OC', 'DP', 'DS', 'YP', 'HL', 'EP', 'IP']);
+
+/** Whether a scan's `actCode` is a facility, export or import scan. */
+export function isUpsFacilityScan(code: string | undefined): boolean {
+  return FACILITY_CODES.has((code ?? '').trim().toUpperCase());
 }
 
 /** Whether a scan's `actCode` is a notice the stage is not read from. */
