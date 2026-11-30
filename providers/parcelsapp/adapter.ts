@@ -27,7 +27,7 @@ import {
   canadaProvinceTimeZone, countryCode, countryTimeZone, mislabeledLocalTime, mislabeledWallTime, regionHasTown, sharedClockZone,
   timeZoneCountry, usStateTimeZone, usZipState,
 } from '../../core/time/index.js';
-import type { TrawlClient } from '../../core/transport/index.js';
+import type { Egress, TrawlClient } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { carrierHomeZone } from '../../places/clocks.js';
 import { airportTimeZone, locatePlace, placeTimeZone, splitRegionTownZone } from '../../places/index.js';
@@ -2953,13 +2953,15 @@ export interface ParcelsAppOptions {
   timeoutMs?: number;
   /** Null runs only the existing browser capture tier. */
   httpClient?: ParcelsAppHttpClient | null;
+  /** A host's cheaper egresses for the tracking page (`ParcelsAppHttpClient`). */
+  pageEgresses?: readonly Egress[];
 }
 
 export class ParcelsAppTracker {
   private readonly http: ParcelsAppHttpClient | null;
 
   constructor(readonly options: ParcelsAppOptions = {}) {
-    this.http = options.httpClient === undefined ? new ParcelsAppHttpClient(options.fetcher) : options.httpClient;
+    this.http = options.httpClient === undefined ? new ParcelsAppHttpClient(options.fetcher, options.pageEgresses) : options.httpClient;
   }
 
   async fetch(trackingNumber: string, budgetMs = this.options.timeoutMs ?? PARCELSAPP_BUDGET_MS, postcode?: string | null, timezone: string | null = null,
@@ -3042,6 +3044,7 @@ export class ParcelsAppTracker {
 export const adapter: AdapterFactory = (environment) => {
   const tracker = new ParcelsAppTracker({
     trawl: environment.trawl, fetcher: environment.fetcher, recorder: environment.recorder,
+    pageEgresses: environment.egressPools?.datacenter,
   });
   return {
     id: SOURCE,

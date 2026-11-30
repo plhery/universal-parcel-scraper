@@ -237,6 +237,7 @@ export class UniversalTracker {
       userAgent: partial.userAgent,
       trawl: this.trawl(fetcher, partial),
       trawlRoutes: partial.trawlRoutes,
+      egressPools: partial.egressPools,
       browserExecutablePath: partial.browserExecutablePath ?? this.options.executablePath ?? null,
       recorder: partial.recorder ?? NOOP_RECORDER,
       env: partial.env ?? {},

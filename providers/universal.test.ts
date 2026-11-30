@@ -460,6 +460,15 @@ describe('universal discovery chain', () => {
     await expect(lookup(delivered(['SEUR']))).resolves.toMatchObject({ discovered_carrier: 'seur', current_stage: 'delivered' });
   });
 
+  it("hands the host's egress pools to the providers, as ParcelsApp's page reads them", async () => {
+    const own = vi.fn<typeof fetch>().mockImplementation(async () => reply({ carriers: ['SEUR'],
+      states: [{ date: '2026-01-02T12:00:00Z', status: 'Delivered', carrier: 0, location: 'Paris, France' }] }));
+    const datacenter = vi.fn<typeof fetch>().mockImplementation(async () => new Response('<html>Tracking</html>'));
+    await new UniversalTracker({ providers: ['ParcelsApp'], environment: { fetcher: own, egressPools: { datacenter: [{ id: 'dc-1', fetcher: datacenter }] } } })
+      .fetchSource('ParcelsApp', 'SE7391046ES', 20_000);
+    expect(datacenter).toHaveBeenCalledTimes(1);
+  });
+
   it('reads BUFFALO\'s round and "RETURNS" as ParcelsApp relays them, and no one else\'s', async () => {
     const states = [
       { date: '2026-03-03T17:10:00Z', status: 'RETURNS', carrier: 0 },

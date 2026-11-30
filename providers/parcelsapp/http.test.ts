@@ -78,6 +78,49 @@ describe('ParcelsApp public request protocol', () => {
     expect(headers.has('cookie')).toBe(false);
   });
 
+  it("fetches the page through the host's egresses in turn and asks the API on the lookup's own route", async () => {
+    const ticket = 'MS4xNzAwMDAwMDAwLmFiY2QuMTAuMC4wLjA.egress';
+    const page = (body = `<script>window.parcelsTicket = "${ticket}";</script>`) => new Response(body, { headers: { 'Content-Type': 'text/html' } });
+    const own = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ states: [] }));
+    const first = vi.fn<typeof fetch>().mockImplementation(async () => page());
+    const second = vi.fn<typeof fetch>().mockImplementation(async () => page());
+    const http = new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: first }, { id: 'dc-2', fetcher: second }]);
+    await http.fetch('ZZ1234567XX', 1000);
+    await http.fetch('ZZ1234567XX', 1000);
+    expect([first.mock.calls.length, second.mock.calls.length]).toEqual([1, 1]);
+    expect(own.mock.calls.map(([url]) => String(url))).toEqual([PARCELSAPP_API, PARCELSAPP_API]);
+    expect(new URLSearchParams(String(own.mock.calls[0]![1]!.body)).get('pt')).toBe(ticket);
+  });
+
+  it("leaves the page to the lookup's own route when an egress fails it, brings no ticket, or the API refuses its ticket", async () => {
+    const ticket = 'MS4xNzAwMDAwMDAwLmFiY2QuMTAuMC4wLjA.ownroute';
+    const page = (body = `<script>window.parcelsTicket = "${ticket}";</script>`) => new Response(body, { headers: { 'Content-Type': 'text/html' } });
+    const urls = (fetcher: ReturnType<typeof vi.fn<typeof fetch>>) => fetcher.mock.calls.map(([url]) => String(url));
+    for (const egressAnswer of [() => Promise.reject(new TypeError('fetch failed')), async () => new Response('', { status: 403 }),
+      async () => page('<html>Tracking</html>')]) {
+      const own = vi.fn<typeof fetch>().mockResolvedValueOnce(page()).mockResolvedValueOnce(Response.json({ states: [] }));
+      await new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: vi.fn<typeof fetch>().mockImplementation(egressAnswer) }]).fetch('ZZ1234567XX', 1000);
+      expect(urls(own)).toEqual([parcelsAppPage('ZZ1234567XX'), PARCELSAPP_API]);
+      expect(new URLSearchParams(String(own.mock.calls[1]![1]!.body)).get('pt')).toBe(ticket);
+    }
+    const own = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ error: 'NO_DATA' })).mockResolvedValueOnce(page())
+      .mockResolvedValueOnce(Response.json({ states: [] }));
+    const egress = vi.fn<typeof fetch>().mockResolvedValueOnce(page('<script>window.parcelsTicket = "MS4xNzAwMDAwMDAwLmFiY2QuMTAuMC4wLjA.refused";</script>'));
+    await expect(new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: egress }]).fetch('ZZ1234567XX', 1000)).resolves.toEqual({ states: [] });
+    expect(urls(own)).toEqual([PARCELSAPP_API, parcelsAppPage('ZZ1234567XX'), PARCELSAPP_API]);
+    // A number ParcelsApp has no data for is an answer, whichever network fetched the ticket.
+    const answered = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ error: 'NO_DATA', carriers: ['Example Post'] }));
+    await expect(new ParcelsAppHttpClient(answered, [{ id: 'dc-1', fetcher: vi.fn<typeof fetch>().mockResolvedValueOnce(page()) }])
+      .fetch('ZZ1234567XX', 1000)).resolves.toMatchObject({ error: 'NO_DATA' });
+    expect(answered).toHaveBeenCalledTimes(1);
+    // A caller's abort is not left to the own route.
+    const controller = new AbortController();
+    const aborting = vi.fn<typeof fetch>().mockImplementation(async () => { controller.abort(); throw new DOMException('aborted', 'AbortError'); });
+    const untouched = vi.fn<typeof fetch>();
+    await expect(new ParcelsAppHttpClient(untouched, [{ id: 'dc-1', fetcher: aborting }]).fetch('ZZ1234567XX', 1000, null, controller.signal)).rejects.toThrow();
+    expect(untouched).not.toHaveBeenCalled();
+  });
+
   it('rejects invalid input before reaching the network', async () => {
     const fetcher = vi.fn<typeof fetch>();
     const http = new ParcelsAppHttpClient(fetcher);

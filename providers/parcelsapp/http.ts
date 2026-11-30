@@ -1,5 +1,6 @@
 
-import { decodeText, fetchBounded, parseJsonBytes } from '../../core/transport/index.js';
+import { decodeText, fetchBounded, parseJsonBytes, type Egress } from '../../core/transport/index.js';
+import { isRecord } from '../../core/types.js';
 import { numberOf } from '../shared/result.js';
 
 export const PARCELSAPP_API = 'https://parcelsapp.com/api/v2/parcels';
@@ -75,22 +76,53 @@ export function parcelsAppRequest(trackingNumber: string, postcode?: string | nu
   return params;
 }
 
+// The API's refusal of a ticket another network fetched: the ticket refused outright, or a bare NO_DATA.
+const ticketRefused = (payload: unknown): boolean => isRecord(payload) && (payload.error === 'TICKET'
+  || payload.error === 'RELOAD' || (payload.error === 'NO_DATA' && Object.keys(payload).length === 1));
+
 export class ParcelsAppHttpClient {
-  constructor(readonly fetcher?: typeof fetch) {}
+  private turn = 0;
+
+  /**
+   * `pageEgresses` are a host's cheaper egresses, such as datacenter proxies. The tracking page carries most of
+   * a lookup's bytes and no shipment, so they take turns fetching it; the API keeps the lookup's own route.
+   */
+  constructor(readonly fetcher?: typeof fetch, readonly pageEgresses: readonly Egress[] = []) {}
 
   /**
    * Opens the number's tracking page for its ticket, as the website does, then asks the API
    * with it. A page without a ticket leaves the API to answer, with its refusal if it needs one.
+   * A page an egress fails to bring or brings without a ticket, and a ticket the API refuses from
+   * it, leave the lookup to its own route for both, as without the egress.
    */
   async fetch(trackingNumber: string, timeoutMs: number, postcode?: string | null, signal?: AbortSignal): Promise<unknown> {
     const number = numberOf(trackingNumber);
     if (!Number.isFinite(timeoutMs) || timeoutMs < 1) throw new TypeError('ParcelsApp HTTP timeout must be positive');
     const deadline = performance.now() + timeoutMs;
     const userAgent = parcelsAppUserAgent();
+    const egress = this.pageEgresses.length ? this.pageEgresses[this.turn++ % this.pageEgresses.length] : undefined;
+    if (egress) {
+      const ticket = await this.ticket(number, userAgent, egress.fetcher, Math.min(PAGE_TIMEOUT_MS, timeoutMs / 2), signal)
+        .catch((error: unknown) => { if (signal?.aborted) throw error; return undefined; });
+      if (ticket) {
+        const payload = await this.ask(number, postcode, ticket, userAgent, deadline, signal);
+        if (!ticketRefused(payload)) return payload;
+      }
+    }
+    const ticket = await this.ticket(number, userAgent, this.fetcher, Math.min(PAGE_TIMEOUT_MS, deadline - performance.now()), signal);
+    return this.ask(number, postcode, ticket, userAgent, deadline, signal);
+  }
+
+  private async ticket(number: string, userAgent: string, fetcher: typeof fetch | undefined, timeoutMs: number,
+    signal?: AbortSignal): Promise<string | undefined> {
     const page = await fetchBounded(parcelsAppPage(number), {
       signal, headers: { 'User-Agent': userAgent, 'Accept-Language': 'en-US,en;q=0.9', Accept: 'text/html,application/xhtml+xml' },
-    }, { provider: 'ParcelsApp', fetcher: this.fetcher, timeoutMs: Math.max(1, Math.floor(Math.min(timeoutMs, PAGE_TIMEOUT_MS))), maxBytes: 1_000_000 });
-    const ticket = parcelsAppTicket(decodeText(page.bytes));
+    }, { provider: 'ParcelsApp', fetcher, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: 1_000_000 });
+    return parcelsAppTicket(decodeText(page.bytes));
+  }
+
+  private async ask(number: string, postcode: string | null | undefined, ticket: string | undefined, userAgent: string,
+    deadline: number, signal?: AbortSignal): Promise<unknown> {
     const { bytes } = await fetchBounded(PARCELSAPP_API, {
       method: 'POST', signal,
       headers: {

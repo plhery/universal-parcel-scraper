@@ -179,7 +179,8 @@ A carrier that limits how often one address reads it paces its reads per egress 
 host may offer named egress pools in `AdapterEnvironment.egressPools`, built in Node with
 `proxyEgressPool(urls, 'datacenter')`; an adapter then sends what its own address has no turn
 for through the pool. Pools help only where the limit is per address. Poste Italiane uses
-the `datacenter` pool.
+the `datacenter` pool. ParcelsApp fetches its tracking page through it, a cheaper route for
+the lookup's largest reply, and keeps its own route for the API and whenever the pool fails.
 
 `createTracker()` validates the input, its optional fields before recognition asks any
 carrier. A number is four to forty letters and digits and normally holds a digit. Without
