@@ -6027,6 +6027,29 @@
     ],
     "detectionRules": []
   },
+  "1j1log": {
+    "displayName": "Yijiayi Logistics",
+    "color": "#08a888",
+    "aliases": [
+      "壹家壹",
+      "壹家壹物流",
+      "上海壹家壹物流科技有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "1j1log",
+      "localClocks": true
+    },
+    "canaryUrl": "https://1j1log.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://1j1log.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "21-express-id": {
     "displayName": "21 Express",
     "color": "#DC4B57",
@@ -10667,6 +10690,28 @@
       }
     ]
   },
+  "anyangda": {
+    "displayName": "Anyangda International Freight",
+    "color": "#f8b818",
+    "aliases": [
+      "安洋达",
+      "深圳安洋达国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "anyangda",
+      "localClocks": true
+    },
+    "canaryUrl": "https://aydexp.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://aydexp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "anyida-international": {
     "displayName": "Anyida International",
     "color": "#0277bd",
@@ -12729,6 +12774,28 @@
     ],
     "detectionRules": []
   },
+  "baijing-logistics": {
+    "displayName": "Baijing Logistics",
+    "color": "#3888c8",
+    "aliases": [
+      "白鲸物流",
+      "白鲸物流系统"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "baijing-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jpexpr.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://jpexpr.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "baikal-service": {
     "displayName": "Baikal Service",
     "color": "#00a0de",
@@ -12782,6 +12849,50 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "baishun": {
+    "displayName": "Baishun Logistics",
+    "color": "#f8b828",
+    "aliases": [
+      "柏顺物流",
+      "深圳市柏顺物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "baishun",
+      "localClocks": true
+    },
+    "canaryUrl": "https://szbswl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://szbswl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "baisiyu": {
+    "displayName": "Baisiyu International Freight",
+    "color": "#e86838",
+    "aliases": [
+      "柏思域",
+      "深圳市柏思域国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "baisiyu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bsygyl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://bsygyl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "baiyanda": {
@@ -18065,6 +18176,28 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "changfu-freight": {
+    "displayName": "Changfu Freight",
+    "color": "#182888",
+    "aliases": [
+      "长富货运",
+      "深圳长富货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "changfu-freight",
+      "localClocks": true
+    },
+    "canaryUrl": "https://szcfhy.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://szcfhy.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "changjiang-express": {
@@ -31048,6 +31181,28 @@
     ],
     "detectionRules": []
   },
+  "fanou-lianyun": {
+    "displayName": "Fanou Lianyun Supply Chain",
+    "color": "#082898",
+    "aliases": [
+      "泛欧联运",
+      "深圳市泛欧联运供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fanou-lianyun",
+      "localClocks": true
+    },
+    "canaryUrl": "https://fanoly.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://fanoly.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "far-international": {
     "displayName": "FAR International",
     "color": "#003b75",
@@ -31958,6 +32113,28 @@
         "confidence": "low"
       }
     ]
+  },
+  "feitu": {
+    "displayName": "Feitu International Freight",
+    "color": "#084898",
+    "aliases": [
+      "飞兔国际",
+      "深圳市飞兔国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "feitu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://feitex.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://feitex.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
   },
   "fengcai": {
     "displayName": "Fengcai Supply Chain",
@@ -35071,6 +35248,29 @@
     "canaryUrl": "https://www.gpost.ge/",
     "trackingSearchUrl": "https://www.gpost.ge/",
     "helpUrl": "https://www.gpost.ge/info/contact-us",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "ges-dongfang-huanqiu": {
+    "displayName": "GES Dongfang Huanqiu",
+    "color": "#333333",
+    "aliases": [
+      "东方环球",
+      "GES东方环球",
+      "GES东方环球FBA物流系统"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ges-dongfang-huanqiu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://xmdfhq.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://xmdfhq.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -38341,6 +38541,28 @@
     ],
     "detectionRules": []
   },
+  "haohui-logistics": {
+    "displayName": "Haohui International Logistics",
+    "color": "#282888",
+    "aliases": [
+      "皓辉国际物流",
+      "广东皓辉国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "haohui-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://gdhhgj.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://gdhhgj.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "haokangwl": {
     "displayName": "Haokang Logistics",
     "color": "#1a5fb4",
@@ -38862,6 +39084,28 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "heiliu": {
+    "displayName": "Heiliu Supply Chain",
+    "color": "#085898",
+    "aliases": [
+      "黑六供应链",
+      "黑六(厦门)供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "heiliu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://heiliu.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://heiliu.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "hellmann": {
     "displayName": "Hellmann Worldwide Logistics",
     "color": "#004c99",
@@ -39163,6 +39407,27 @@
     "trackingSearchUrl": "https://ebiz.heungaline.com/Tracking",
     "trackingSiteName": "Heung-A e-Service Tracking",
     "helpUrl": "https://www.heungaline.com/en/contact_01.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "hexing-international": {
+    "displayName": "Hexing International",
+    "color": "#e82828",
+    "aliases": [
+      "和星国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hexing-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hexgyl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://hexgyl.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -39932,6 +40197,27 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "hongchen-lianyun": {
+    "displayName": "Hongchen Lianyun",
+    "color": "#184898",
+    "aliases": [
+      "鸿宸联运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hongchen-lianyun",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hclygj.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://hclygj.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "hongshu-express": {
@@ -40744,6 +41030,28 @@
     },
     "canaryUrl": "https://hlh.itdida.com/itdida-flash/website/landing",
     "trackingSearchUrl": "https://hlh.itdida.com/itdida-flash/website/landing",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "huanqiudi": {
+    "displayName": "Huanqiudi Supply Chain",
+    "color": "#083888",
+    "aliases": [
+      "环球递",
+      "环球递（厦门）供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "huanqiudi",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hqdgyl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://hqdgyl.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -45627,6 +45935,28 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "jiede-scm": {
+    "displayName": "Jiede Supply Chain",
+    "color": "#089848",
+    "aliases": [
+      "捷德供应链",
+      "深圳市捷德供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jiede-scm",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jiedep.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://jiedep.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "jiehang": {
     "displayName": "Jiehang International Logistics",
     "color": "#3593f0",
@@ -45757,6 +46087,50 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "jimi-cross-border": {
+    "displayName": "Jimi Cross-Border Supply Chain",
+    "color": "#0848a8",
+    "aliases": [
+      "积米跨境",
+      "广州积米跨境供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jimi-cross-border",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jimiex.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://jimiex.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "jingchenen": {
+    "displayName": "Jingchenen International Logistics",
+    "color": "#184888",
+    "aliases": [
+      "靖晨恩",
+      "深圳靖晨恩国际物流供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jingchenen",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jchexp.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://jchexp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "jingguang-logistics": {
@@ -45932,6 +46306,28 @@
     "canaryUrl": "https://www.jiufanglogistics.cn/shipmentQueryList",
     "trackingSearchUrl": "https://www.jiufanglogistics.cn/shipmentQueryList",
     "helpUrl": "https://www.jiufanglogistics.cn/contact",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "jiyuan-scm": {
+    "displayName": "Jiyuan Import and Export Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "吉源供应链",
+      "深圳市吉源进出口供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jiyuan-scm",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jiygyl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://jiygyl.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -48688,6 +49084,28 @@
     ],
     "detectionRules": []
   },
+  "kunyuan": {
+    "displayName": "Kunyuan International Logistics",
+    "color": "#d87838",
+    "aliases": [
+      "坤元国际物流",
+      "深圳市坤元国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kunyuan",
+      "localClocks": true
+    },
+    "canaryUrl": "https://szkyxp.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://szkyxp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "kunzendorf": {
     "displayName": "Kunzendorf Spedition",
     "color": "#f36a10",
@@ -49882,6 +50300,28 @@
     "trackingUrlTemplate": "https://visible.leschaco.com/?forwarderRef={trackingNumber}",
     "trackingSearchUrl": "https://visible.leschaco.com/",
     "helpUrl": "https://www.leschaco.com/en/service/contact.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "letong-cross-border": {
+    "displayName": "Letong Cross-Border Supply Chain",
+    "color": "#f89808",
+    "aliases": [
+      "乐通跨境",
+      "深圳市乐通跨境供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "letong-cross-border",
+      "localClocks": true
+    },
+    "canaryUrl": "https://letong.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://letong.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -54313,6 +54753,28 @@
     ],
     "detectionRules": []
   },
+  "meijia-cross-border": {
+    "displayName": "Meijia Cross-Border Supply Chain",
+    "color": "#4888b8",
+    "aliases": [
+      "美伽跨境",
+      "美伽跨境供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "meijia-cross-border",
+      "localClocks": true
+    },
+    "canaryUrl": "https://meijia.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://meijia.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "meijie": {
     "displayName": "Meijie Supply Chain",
     "color": "#00cc66",
@@ -58653,6 +59115,28 @@
       }
     ]
   },
+  "onewhale": {
+    "displayName": "One Whale Supply Chain",
+    "color": "#3898d8",
+    "aliases": [
+      "一头鲸",
+      "一头鲸（深圳）供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "onewhale",
+      "localClocks": true
+    },
+    "canaryUrl": "https://onewhale.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://onewhale.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "onex": {
     "displayName": "Onex",
     "color": "#5dba2f",
@@ -59249,6 +59733,70 @@
     "canaryUrl": "https://www.otschile.cl/tracking",
     "trackingSearchUrl": "https://www.otschile.cl/tracking",
     "helpUrl": "https://www.otschile.cl/preguntas-frecuentes",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "ouchi-scm": {
+    "displayName": "Ouchi Supply Chain",
+    "color": "#08a8d8",
+    "aliases": [
+      "欧驰供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ouchi-scm",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ouchix.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://ouchix.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "ougu": {
+    "displayName": "Ougu International Logistics",
+    "color": "#e85828",
+    "aliases": [
+      "欧裹国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ougu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://zxjexp.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://zxjexp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "ouke-cross-border": {
+    "displayName": "Ouke Cross-Border Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "欧科跨境",
+      "深圳市欧科跨境供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ouke-cross-border",
+      "localClocks": true
+    },
+    "canaryUrl": "https://szokkj.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://szokkj.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -65258,6 +65806,28 @@
     ],
     "detectionRules": []
   },
+  "qianhai-gongxiang": {
+    "displayName": "Qianhai Gongxiang International Supply Chain",
+    "color": "#0848a8",
+    "aliases": [
+      "前海共享",
+      "深圳市前海共享国际供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qianhai-gongxiang",
+      "localClocks": true
+    },
+    "canaryUrl": "https://qhgxgj.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://qhgxgj.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "qianliniao": {
     "displayName": "Qianliniao",
     "color": "#1b8fd2",
@@ -68674,6 +69244,28 @@
       }
     ]
   },
+  "saijing": {
+    "displayName": "Saijing International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "赛鲸国际物流",
+      "深圳市赛鲸国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "saijing",
+      "localClocks": true
+    },
+    "canaryUrl": "https://sqgjwl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://sqgjwl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "sailpost": {
     "displayName": "Sailpost",
     "color": "#e5c043",
@@ -70485,6 +71077,28 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "shandianmao": {
+    "displayName": "Shandianmao Logistics",
+    "color": "#f8b888",
+    "aliases": [
+      "闪电猫",
+      "闪电猫智慧物流系统"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shandianmao",
+      "localClocks": true
+    },
+    "canaryUrl": "https://sdmexp.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://sdmexp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "shanggeng": {
     "displayName": "Shanggeng Supply Chain",
     "color": "#e00010",
@@ -70721,6 +71335,28 @@
         "confidence": "high"
       }
     ]
+  },
+  "shengda-cross-border": {
+    "displayName": "Shengda Cross-Border Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "晟达跨境",
+      "深圳市晟达跨境供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shengda-cross-border",
+      "localClocks": true
+    },
+    "canaryUrl": "https://szsdxp.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://szsdxp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
   },
   "shengfeng-logistics": {
     "displayName": "Shengfeng Logistics",
@@ -71910,6 +72546,27 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "shunsu": {
+    "displayName": "Shunsu International Logistics",
+    "color": "#188838",
+    "aliases": [
+      "顺速国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shunsu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://shunsu.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://shunsu.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "shuojia": {
@@ -77477,6 +78134,28 @@
         "confidence": "low"
       }
     ]
+  },
+  "tenghui": {
+    "displayName": "Tenghui International Freight",
+    "color": "#0808e8",
+    "aliases": [
+      "腾汇国际",
+      "广州腾汇国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tenghui",
+      "localClocks": true
+    },
+    "canaryUrl": "https://thgjhd.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://thgjhd.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
   },
   "tengyun": {
     "displayName": "Tengyun International",
@@ -86251,6 +86930,28 @@
     ],
     "detectionRules": []
   },
+  "xiangtai": {
+    "displayName": "Xiangtai International Freight",
+    "color": "#280868",
+    "aliases": [
+      "翔泰国际",
+      "广州市翔泰国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xiangtai",
+      "localClocks": true
+    },
+    "canaryUrl": "https://gzxtgs.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://gzxtgs.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "xiaojing": {
     "displayName": "XJ Express",
     "color": "#007870",
@@ -86353,6 +87054,27 @@
       }
     ]
   },
+  "xinghuo-scm": {
+    "displayName": "Xinghuo International Supply Chain",
+    "color": "#7898c8",
+    "aliases": [
+      "星火国际供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xinghuo-scm",
+      "localClocks": true
+    },
+    "canaryUrl": "https://xhgylz.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://xhgylz.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "xingqian": {
     "displayName": "Xingqian Logistics",
     "color": "#ff6600",
@@ -86384,6 +87106,28 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "xinguofeng": {
+    "displayName": "Xinguofeng Freight",
+    "color": "#f81818",
+    "aliases": [
+      "新国丰",
+      "广州新国丰货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xinguofeng",
+      "localClocks": true
+    },
+    "canaryUrl": "https://xinguo.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://xinguo.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "xingyao-lianchang": {
@@ -87117,6 +87861,27 @@
         "path": "^/Tracking_([A-Za-z0-9]{5,30})\\.shtml$"
       }
     ],
+    "detectionRules": []
+  },
+  "xuanfeng": {
+    "displayName": "Xuanfeng International Logistics",
+    "color": "#088888",
+    "aliases": [
+      "旋风国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xuanfeng",
+      "localClocks": true
+    },
+    "canaryUrl": "https://szxfgj.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://szxfgj.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "xuchuan-logistics": {
@@ -88114,6 +88879,28 @@
     ],
     "detectionRules": []
   },
+  "yingtai-cross-border": {
+    "displayName": "Yingtai Cross-Border Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "赢泰跨境",
+      "深圳市赢泰跨境供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yingtai-cross-border",
+      "localClocks": true
+    },
+    "canaryUrl": "https://wintex.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://wintex.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yingtu": {
     "displayName": "Yingtu Supply Chain",
     "color": "#122a88",
@@ -88149,6 +88936,28 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "yinuoda": {
+    "displayName": "Yinuoda Import and Export",
+    "color": "#333333",
+    "aliases": [
+      "依诺达",
+      "深圳依诺达进出口有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yinuoda",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ynuoda.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://ynuoda.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "yitai-supply-chain": {
@@ -88217,6 +89026,28 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "yiwu-jieda": {
+    "displayName": "Yiwu Jieda Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "杰达供应链",
+      "义乌市杰达供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yiwu-jieda",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yiwujd.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://yiwujd.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "yiwu-pengyuan": {
@@ -88473,6 +89304,28 @@
     ],
     "detectionRules": []
   },
+  "yongshengda": {
+    "displayName": "Yongshengda Logistics",
+    "color": "#b80808",
+    "aliases": [
+      "永盛达物流",
+      "深圳市永盛达物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yongshengda",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ysdaex.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://ysdaex.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yoseus": {
     "displayName": "Yousheng International Express",
     "color": "#00af8c",
@@ -88535,6 +89388,28 @@
         "confidence": "low"
       }
     ]
+  },
+  "youlaiyouwang": {
+    "displayName": "Youlaiyouwang Supply Chain",
+    "color": "#38c8f8",
+    "aliases": [
+      "有来有往",
+      "有来有往供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "youlaiyouwang",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hkgjwl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://hkgjwl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
   },
   "yqs": {
     "displayName": "YQS Logistics",
@@ -88681,6 +89556,28 @@
       "localClocks": true
     },
     "canaryUrl": "https://www.kuaidi100.com/all/yuansuhy.shtml",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "yuanteng-yuntong": {
+    "displayName": "Yuanteng Yuntong International Logistics",
+    "color": "#1808c8",
+    "aliases": [
+      "远腾运通",
+      "远腾运通国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yuanteng-yuntong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ytytwl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://ytytwl.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -88928,6 +89825,50 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "yuntuo": {
+    "displayName": "Yuntuo International Supply Chain",
+    "color": "#085898",
+    "aliases": [
+      "云拓国际",
+      "广州云拓国际供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yuntuo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yuntuo.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://yuntuo.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "yunyi-scm": {
+    "displayName": "Yunyi International Supply Chain",
+    "color": "#888888",
+    "aliases": [
+      "云易国际",
+      "深圳市云易国际供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yunyi-scm",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yunyig.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://yunyig.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "yurtici-kargo": {
@@ -89850,6 +90791,50 @@
     ],
     "detectionRules": []
   },
+  "zhixuan-yuncang": {
+    "displayName": "Zhixuan Yuncang Supply Chain",
+    "color": "#0868a8",
+    "aliases": [
+      "智选云仓",
+      "智选云仓供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhixuan-yuncang",
+      "localClocks": true
+    },
+    "canaryUrl": "https://zxycex.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://zxycex.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "zhiye-scm": {
+    "displayName": "Zhiye International Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "志业国际",
+      "广州志业国际供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhiye-scm",
+      "localClocks": true
+    },
+    "canaryUrl": "https://zhiyex.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://zhiyex.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "zhong-yuan-express": {
     "displayName": "Zhong Yuan International Express",
     "color": "#ff6600",
@@ -89922,6 +90907,27 @@
         "fragment": "^/(?:waybillquery/orderDetail)?\\?(?=(?:.*&)?companyid=jgxQlnsGL3NtPq0gLRsLWA==(?:&|$))(?:.*&)?(?:unit|seek)=([^&]+)(?=&|$)"
       }
     ],
+    "detectionRules": []
+  },
+  "zhongnan-tongda": {
+    "displayName": "Zhongnan Tongda",
+    "color": "#3868a8",
+    "aliases": [
+      "中南通达"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhongnan-tongda",
+      "localClocks": true
+    },
+    "canaryUrl": "https://zntdex.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://zntdex.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "zhongsheng-international": {

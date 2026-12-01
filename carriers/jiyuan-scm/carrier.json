@@ -1,0 +1,63 @@
+{
+  "id": "jiyuan-scm",
+  "displayName": "Jiyuan Import and Export Supply Chain",
+  "aliases": [
+    "吉源供应链",
+    "深圳市吉源进出口供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "jiyuan-scm",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "canonical_tracking_number"
+  ],
+  "portal": {
+    "searchUrl": "https://jiygyl.nextsls.com/tracking/app#/tracking",
+    "canaryUrl": "https://jiygyl.nextsls.com/tracking/app",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "customer_reference",
+      "delivery_tracking_number",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "customer_reference",
+      "delivery_tracking_number",
+      "destination_country"
+    ],
+    "unavailable": [
+      "eta",
+      "delivered_at",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

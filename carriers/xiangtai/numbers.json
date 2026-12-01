@@ -1,0 +1,29 @@
+{
+  "carrier": "xiangtai",
+  "records": [
+    {
+      "number": "XTSE2601-552",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260403190709/https://gzxtgs.nextsls.com/tracking/app?inajax=1&tracking_number=XTSE2601-552",
+        "date": "2026-04-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "client reference",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "post-haste",
+          "team-global-express"
+        ]
+      },
+      "note": "The Wayback Machine kept Xiangtai's tracker reply for this client reference: shipment XT10009908, shipped by sea from Shenzhen to Rotterdam. The tracker still answers it, delivered."
+    }
+  ]
+}

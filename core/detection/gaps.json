@@ -5315,6 +5315,11 @@
     "reason": "One hexadecimal reference reported for an XDP delivery; its role is not established."
   },
   {
+    "carrier": "xiangtai",
+    "kind": "by_design",
+    "reason": "Xiangtai International Freight's one public number is a client's reference, which the client writes and its tracker matches whole. Its shape is the client's, not the forwarder's, so no rule claims it."
+  },
+  {
     "carrier": "xingyunyi",
     "pattern": "^XYY[A-Z]{2}\\d{10}[A-Z]{2}$",
     "kind": "open",
