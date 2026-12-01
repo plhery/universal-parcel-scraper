@@ -136,6 +136,7 @@ import { adapter as azulCargo } from '../carriers/azul-cargo/adapter.js';
 import { adapter as babyxpress } from '../carriers/babyxpress/adapter.js';
 import { adapter as bafangDingsheng } from '../carriers/bafang-dingsheng/adapter.js';
 import { adapter as bahaoInternational } from '../carriers/bahao-international/adapter.js';
+import { adapter as baichengBangyun } from '../carriers/baicheng-bangyun/adapter.js';
 import { adapter as baihangInternational } from '../carriers/baihang-international/adapter.js';
 import { adapter as baijiade } from '../carriers/baijiade/adapter.js';
 import { adapter as baijingLogistics } from '../carriers/baijing-logistics/adapter.js';
@@ -526,6 +527,7 @@ import { adapter as fanCourierInternational } from '../carriers/fan-courier-inte
 import { adapter as fanCourierMd } from '../carriers/fan-courier-md/adapter.js';
 import { adapter as fandaguoji } from '../carriers/fandaguoji/adapter.js';
 import { adapter as fanglian } from '../carriers/fanglian/adapter.js';
+import { adapter as fangyuanTongda } from '../carriers/fangyuan-tongda/adapter.js';
 import { adapter as fanouLianyun } from '../carriers/fanou-lianyun/adapter.js';
 import { adapter as farInternational } from '../carriers/far-international/adapter.js';
 import { adapter as fargoCourier } from '../carriers/fargo-courier/adapter.js';
@@ -1035,6 +1037,7 @@ import { adapter as lingyunSupplyChain } from '../carriers/lingyun-supply-chain/
 import { adapter as linhan } from '../carriers/linhan/adapter.js';
 import { adapter as lionParcel } from '../carriers/lion-parcel/adapter.js';
 import { adapter as lionQueen } from '../carriers/lion-queen/adapter.js';
+import { adapter as lishunda } from '../carriers/lishunda/adapter.js';
 import { adapter as litianFreight } from '../carriers/litian-freight/adapter.js';
 import { adapter as liuchen } from '../carriers/liuchen/adapter.js';
 import { adapter as ljs } from '../carriers/ljs/adapter.js';
@@ -1217,6 +1220,7 @@ import { adapter as packlink } from '../carriers/packlink/adapter.js';
 import { adapter as packs } from '../carriers/packs/adapter.js';
 import { adapter as pactic } from '../carriers/pactic/adapter.js';
 import { adapter as padtf } from '../carriers/padtf/adapter.js';
+import { adapter as paijiaInternational } from '../carriers/paijia-international/adapter.js';
 import { adapter as paitongda } from '../carriers/paitongda/adapter.js';
 import { adapter as paketCl } from '../carriers/paket-cl/adapter.js';
 import { adapter as pakistanPost } from '../carriers/pakistan-post/adapter.js';
@@ -1819,6 +1823,7 @@ import { adapter as yahua } from '../carriers/yahua/adapter.js';
 import { adapter as yalidine } from '../carriers/yalidine/adapter.js';
 import { adapter as yamato } from '../carriers/yamato/adapter.js';
 import { adapter as yamaxun } from '../carriers/yamaxun/adapter.js';
+import { adapter as yameiInternational } from '../carriers/yamei-international/adapter.js';
 import { adapter as yandexDelivery } from '../carriers/yandex-delivery/adapter.js';
 import { adapter as yangMing } from '../carriers/yang-ming/adapter.js';
 import { adapter as yanwen } from '../carriers/yanwen/adapter.js';
@@ -2074,6 +2079,7 @@ export const REGISTRY: RegistryDefinition = {
     "babyxpress": babyxpress,
     "bafang-dingsheng": bafangDingsheng,
     "bahao-international": bahaoInternational,
+    "baicheng-bangyun": baichengBangyun,
     "baihang-international": baihangInternational,
     "baijiade": baijiade,
     "baijing-logistics": baijingLogistics,
@@ -2464,6 +2470,7 @@ export const REGISTRY: RegistryDefinition = {
     "fan-courier-md": fanCourierMd,
     "fandaguoji": fandaguoji,
     "fanglian": fanglian,
+    "fangyuan-tongda": fangyuanTongda,
     "fanou-lianyun": fanouLianyun,
     "far-international": farInternational,
     "fargo-courier": fargoCourier,
@@ -2973,6 +2980,7 @@ export const REGISTRY: RegistryDefinition = {
     "linhan": linhan,
     "lion-parcel": lionParcel,
     "lion-queen": lionQueen,
+    "lishunda": lishunda,
     "litian-freight": litianFreight,
     "liuchen": liuchen,
     "ljs": ljs,
@@ -3155,6 +3163,7 @@ export const REGISTRY: RegistryDefinition = {
     "packs": packs,
     "pactic": pactic,
     "padtf": padtf,
+    "paijia-international": paijiaInternational,
     "paitongda": paitongda,
     "paket-cl": paketCl,
     "pakistan-post": pakistanPost,
@@ -3757,6 +3766,7 @@ export const REGISTRY: RegistryDefinition = {
     "yalidine": yalidine,
     "yamato": yamato,
     "yamaxun": yamaxun,
+    "yamei-international": yameiInternational,
     "yandex-delivery": yandexDelivery,
     "yang-ming": yangMing,
     "yanwen": yanwen,
@@ -4098,6 +4108,7 @@ export const REGISTRY: RegistryDefinition = {
     "babyxpress": "babyxpress",
     "bafang-dingsheng": "bafang-dingsheng",
     "bahao-international": "bahao-international",
+    "baicheng-bangyun": "baicheng-bangyun",
     "baihang-international": "baihang-international",
     "baijiade": "baijiade",
     "baijing-logistics": "baijing-logistics",
@@ -4685,6 +4696,7 @@ export const REGISTRY: RegistryDefinition = {
     "fan-courier-md": "fan-courier-md",
     "fandaguoji": "fandaguoji",
     "fanglian": "fanglian",
+    "fangyuan-tongda": "fangyuan-tongda",
     "fanou-lianyun": "fanou-lianyun",
     "far-international": "far-international",
     "fardar-express-lk": "universal",
@@ -5380,6 +5392,7 @@ export const REGISTRY: RegistryDefinition = {
     "lion-parcel": "lion-parcel",
     "lion-queen": "lion-queen",
     "lionwheel": "universal",
+    "lishunda": "lishunda",
     "litexpress": "universal",
     "litian-freight": "litian-freight",
     "liuchen": "liuchen",
@@ -5677,6 +5690,7 @@ export const REGISTRY: RegistryDefinition = {
     "pactic": "pactic",
     "padtf": "padtf",
     "pago": "universal",
+    "paijia-international": "paijia-international",
     "paisley-freight": "universal",
     "paitongda": "paitongda",
     "paket-cl": "paket-cl",
@@ -6593,6 +6607,7 @@ export const REGISTRY: RegistryDefinition = {
     "yamato": "yamato",
     "yamato-america": "universal",
     "yamaxun": "yamaxun",
+    "yamei-international": "yamei-international",
     "yandex-delivery": "yandex-delivery",
     "yang-ming": "yang-ming",
     "yanwen": "yanwen",

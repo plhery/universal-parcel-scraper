@@ -13041,6 +13041,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "baicheng-bangyun": {
+    "displayName": "Baicheng Bangyun",
+    "color": "#1d6fa5",
+    "aliases": [
+      "佰诚邦运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "baicheng-bangyun",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bcby.rtb56.com/track_query.aspx",
+    "trackingUrlTemplate": "https://bcby.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "https://bcby.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "bcby.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "baihang-international": {
     "displayName": "Baihang International Logistics",
     "color": "#333333",
@@ -32147,6 +32179,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/WebTrack$",
         "params": [
           "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "fangyuan-tongda": {
+    "displayName": "Fangyuan Tongda",
+    "color": "#a8551d",
+    "aliases": [
+      "方圆通达",
+      "深圳市方圆通达"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fangyuan-tongda",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://fytd.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://fytd.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "fytd.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
         ]
       }
     ],
@@ -54304,6 +54368,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "lishunda": {
+    "displayName": "Lishunda",
+    "color": "#7a3e9d",
+    "aliases": [
+      "立顺达",
+      "厦门立顺达"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lishunda",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://xmlsd.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://xmlsd.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "xmlsd.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "litexpress": {
     "displayName": "LiteXpress",
     "color": "#72166c",
@@ -63743,6 +63839,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/(?:en/)?$",
         "params": [
           "number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "paijia-international": {
+    "displayName": "Paijia International",
+    "color": "#2f7d32",
+    "aliases": [
+      "派佳国际",
+      "深圳派佳"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "paijia-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szpj.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://szpj.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "szpj.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
         ]
       }
     ],
@@ -92946,6 +93074,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yamei-international": {
+    "displayName": "Yamei International",
+    "color": "#c0392b",
+    "aliases": [
+      "亚美国际",
+      "亚美国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yamei-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yamei.rtb56.com/track_query.aspx",
+    "trackingUrlTemplate": "https://yamei.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "https://yamei.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "yamei.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yandex-delivery": {
     "displayName": "Yandex Delivery",
     "color": "#fc4714",
@@ -97426,6 +97587,7 @@ export const CARRIER_IDS = [
   "babyxpress",
   "bafang-dingsheng",
   "bahao-international",
+  "baicheng-bangyun",
   "baihang-international",
   "baijiade",
   "baijing-logistics",
@@ -97983,6 +98145,7 @@ export const CARRIER_IDS = [
   "fan-courier-md",
   "fandaguoji",
   "fanglian",
+  "fangyuan-tongda",
   "fanou-lianyun",
   "far-international",
   "fardar-express-lk",
@@ -98658,6 +98821,7 @@ export const CARRIER_IDS = [
   "lion-parcel",
   "lion-queen",
   "lionwheel",
+  "lishunda",
   "litexpress",
   "litian-freight",
   "liuchen",
@@ -98946,6 +99110,7 @@ export const CARRIER_IDS = [
   "pactic",
   "padtf",
   "pago",
+  "paijia-international",
   "paisley-freight",
   "paitongda",
   "paket-cl",
@@ -99829,6 +99994,7 @@ export const CARRIER_IDS = [
   "yalidine",
   "yamato-america",
   "yamaxun",
+  "yamei-international",
   "yandex-delivery",
   "yang-ming",
   "yaoqi-logistics",
@@ -100286,6 +100452,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "babyxpress": [],
   "bafang-dingsheng": [],
   "bahao-international": [],
+  "baicheng-bangyun": [],
   "baihang-international": [],
   "baijiade": [],
   "baijing-logistics": [],
@@ -100843,6 +101010,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fan-courier-md": [],
   "fandaguoji": [],
   "fanglian": [],
+  "fangyuan-tongda": [],
   "fanou-lianyun": [],
   "far-international": ["far-international-1"],
   "fardar-express-lk": [],
@@ -101518,6 +101686,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lion-parcel": ["lion-parcel-1"],
   "lion-queen": [],
   "lionwheel": [],
+  "lishunda": [],
   "litexpress": [],
   "litian-freight": [],
   "liuchen": ["liuchen-1"],
@@ -101806,6 +101975,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pactic": ["pactic-1"],
   "padtf": [],
   "pago": [],
+  "paijia-international": [],
   "paisley-freight": [],
   "paitongda": [],
   "paket-cl": [],
@@ -102689,6 +102859,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yalidine": ["yalidine-1"],
   "yamato-america": [],
   "yamaxun": [],
+  "yamei-international": [],
   "yandex-delivery": [],
   "yang-ming": [],
   "yaoqi-logistics": [],
