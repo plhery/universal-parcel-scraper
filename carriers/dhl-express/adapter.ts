@@ -34,7 +34,7 @@ export function normalizeNumber(raw: string): string {
 /** An Express piece identifier as DHL lists it. */
 export function normalizePieceId(raw: string): string {
   const piece = dhlExpressPieceId(normalizeTrackingNumber(raw));
-  if (!piece) throw new InvalidInputError(PROVIDER, 'DHL Express piece identifiers are JD01 and 16 digits');
+  if (!piece) throw new InvalidInputError(PROVIDER, 'DHL Express piece identifiers are JD01 and 16 digits or JD00 and 18 digits');
   return piece;
 }
 

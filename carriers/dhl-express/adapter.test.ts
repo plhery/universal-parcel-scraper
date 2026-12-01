@@ -719,6 +719,16 @@ describe('DHL Express piece identifiers', () => {
       expect(() => normalizePieceId(other)).toThrow(InvalidInputError);
     }
   });
+  it('reads a piece of JD00 and eighteen digits, which DHL lists as an Express piece too', () => {
+    const plate = `JD00${'0'.repeat(4)}${'12345'.repeat(2)}${'6789'}`;
+    for (const typed of [plate, `J${plate}`, `${plate}J`]) expect(normalizePieceId(typed)).toBe(plate);
+    for (const other of [plate.slice(0, -1), `${plate}1`, plate.replace(/^JD00/, 'JD02')]) expect(() => normalizePieceId(other)).toThrow(InvalidInputError);
+    const data = unifiedPayload(); data.shipments[0]!.details.pieceIds = [plate];
+    expect(parseUnifiedPiece(data, plate)).toMatchObject({ status: 'delivered', canonical_tracking_number: number });
+    // The same shape is a parcel plate of DHL's other networks: their record is not Express.
+    data.shipments[0]!.service = 'parcel-de';
+    expect(() => parseUnifiedPiece(data, plate)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
   it('tracks the shipment that lists the piece and reports its waybill as the canonical number', () => {
     const result = parseUnifiedPiece(piecePayload(), piece);
     expect(result).toMatchObject({ status: 'delivered', canonical_tracking_number: number, destination_country: 'CA',
