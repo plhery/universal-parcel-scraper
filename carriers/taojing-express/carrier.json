@@ -1,0 +1,76 @@
+{
+  "id": "taojing-express",
+  "displayName": "Taojing Express",
+  "aliases": [
+    "淘晶货运",
+    "淘晶国际快递",
+    "上海淘晶国际快递",
+    "上海淘晶国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#175ba9"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "taojing-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "weight"
+  ],
+  "portal": {
+    "url": "http://www.shtjkd.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "searchUrl": "http://www.shtjkd.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "parcel_count",
+      "order_reference"
+    ],
+    "scraped": [
+      "history",
+      "location",
+      "destination_country",
+      "weight"
+    ],
+    "discarded": [
+      "status",
+      "parcel_count",
+      "order_reference",
+      "sender_address"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "delivery_tracking_number"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.shtjkd.com"
+      ],
+      "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+      "params": [
+        "cno"
+      ]
+    }
+  ],
+  "detection": []
+}

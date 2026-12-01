@@ -1,0 +1,75 @@
+{
+  "id": "lingke-like",
+  "displayName": "Lingke Like International",
+  "aliases": [
+    "灵克",
+    "灵克立克国际货运",
+    "苏州灵克立克国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0089e1"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "lingke-like",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "weight"
+  ],
+  "portal": {
+    "url": "http://www.lk-exp.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "searchUrl": "http://www.lk-exp.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "parcel_count",
+      "order_reference"
+    ],
+    "scraped": [
+      "history",
+      "location",
+      "destination_country",
+      "weight"
+    ],
+    "discarded": [
+      "status",
+      "parcel_count",
+      "order_reference",
+      "sender_address"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "delivery_tracking_number"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.lk-exp.com"
+      ],
+      "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+      "params": [
+        "cno"
+      ]
+    }
+  ],
+  "detection": []
+}

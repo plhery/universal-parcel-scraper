@@ -13,9 +13,11 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 
 describe('Qiangyan International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Qiangyan International', '强焱国际', '上海强焱国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('qiangyan');
+    for (const name of ['Qiangyan International', 'QEP Express', '强焱国际', '强焱国际物流', '上海强焱国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('qiangyan');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('qiangyan');
     expect(parseTrackingInput(`http://www.shqyexp.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno=${UNKNOWN}`))
+      .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'qiangyan' });
+    expect(parseTrackingInput(`http://www.qepexp.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'qiangyan' });
   });
 

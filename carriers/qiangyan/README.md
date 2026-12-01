@@ -1,6 +1,6 @@
 # Qiangyan International
 
-Qiangyan International (强焱国际, 上海强焱国际物流有限公司) is a Shanghai international express forwarder serving Jiangsu, Zhejiang and Anhui. Its site is shqyexp.com.
+Qiangyan International (QEP Express, 强焱国际, 上海强焱国际物流有限公司) is a Shanghai international express forwarder serving Jiangsu, Zhejiang and Anhui. Its sites are shqyexp.com and qepexp.com, both on the one server.
 
 ## How it works
 
@@ -39,7 +39,7 @@ provider's carrier name.
 
 ## Links
 
-The server's `EmmisTrack` page with the number in `cno` opens one waybill.
+The server's `EmmisTrack` page with the number in `cno` opens one waybill, on `www.shqyexp.com` or on `www.qepexp.com`.
 
 ## Testing
 

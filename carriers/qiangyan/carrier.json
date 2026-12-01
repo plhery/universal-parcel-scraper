@@ -2,7 +2,9 @@
   "id": "qiangyan",
   "displayName": "Qiangyan International",
   "aliases": [
+    "QEP Express",
     "强焱国际",
+    "强焱国际物流",
     "上海强焱国际物流有限公司"
   ],
   "region": {
@@ -62,7 +64,8 @@
   "links": [
     {
       "domains": [
-        "www.shqyexp.com"
+        "www.shqyexp.com",
+        "www.qepexp.com"
       ],
       "pathPattern": "^/cgi-bin/GInfo\\.dll$",
       "params": [

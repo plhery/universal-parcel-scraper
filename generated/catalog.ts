@@ -14907,6 +14907,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "beiran-supply-chain": {
+    "displayName": "Beiran Supply Chain",
+    "color": "#0072bb",
+    "aliases": [
+      "贝然",
+      "义乌市贝然供应链管理",
+      "义乌市贝然供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "beiran-supply-chain",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.tengfeikd.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.tengfeikd.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.tengfeikd.com",
+          "wwww.tengfeikd.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "beiyi": {
     "displayName": "Beiyi Logistics",
     "color": "#0850a0",
@@ -16399,6 +16433,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/bluemarble/home/[Ww]izard_[Tt]racking\\.asp$",
         "params": [
           "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "blueair-logistics": {
+    "displayName": "Blueair Logistics",
+    "color": "#4e342e",
+    "aliases": [
+      "蓝航中日物流",
+      "杭州蓝航国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "blueair-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://blueairex.ebaidi.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.blueairex.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "blueairex.ebaidi.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
         ]
       }
     ],
@@ -28598,6 +28664,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/scripts/cgiip\\.exe/WService=wsbroker1/facts\\.htm$",
         "params": [
           "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "diwuzhou-international": {
+    "displayName": "Diwuzhou International",
+    "color": "#02499b",
+    "aliases": [
+      "DWZ Express",
+      "递五洲",
+      "递五洲国际物流",
+      "深圳市递五洲国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "diwuzhou-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.dwz56.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.dwz56.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.dwz56.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
         ]
       }
     ],
@@ -47179,6 +47279,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "hongyang-international": {
+    "displayName": "Hongyang International",
+    "color": "#d34600",
+    "aliases": [
+      "宏扬国际",
+      "宏扬国际物流",
+      "深圳市宏扬国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hongyang-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.hy-exp.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.hy-exp.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.hy-exp.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "honour-lane-shipping": {
     "displayName": "Honour Lane Shipping",
     "color": "#17417c",
@@ -53664,6 +53797,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.11000miles.com/",
     "helpUrl": "https://www.11000miles.com/detail.html?&backend_env=narongliebiao&backend_section=guanyuwomen&content_id=14",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "jiedan-logistics": {
+    "displayName": "Jiedan Logistics",
+    "color": "#f08519",
+    "aliases": [
+      "捷丹集运",
+      "上海捷丹国际贸易有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jiedan-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.jdexp.cn/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.jdexp.cn/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.jdexp.cn"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "jiede-scm": {
@@ -60276,6 +60441,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "lingke-like": {
+    "displayName": "Lingke Like International",
+    "color": "#0089e1",
+    "aliases": [
+      "灵克",
+      "灵克立克国际货运",
+      "苏州灵克立克国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lingke-like",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.lk-exp.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.lk-exp.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.lk-exp.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "lingqihang": {
     "displayName": "Lingqihang Freight",
@@ -77162,7 +77360,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "displayName": "Qiangyan International",
     "color": "#1e69e8",
     "aliases": [
+      "QEP Express",
       "强焱国际",
+      "强焱国际物流",
       "上海强焱国际物流有限公司"
     ],
     "countries": [
@@ -77180,7 +77380,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [
       {
         "domains": [
-          "www.shqyexp.com"
+          "www.shqyexp.com",
+          "www.qepexp.com"
         ],
         "pathPattern": "^/cgi-bin/GInfo\\.dll$",
         "params": [
@@ -85581,6 +85782,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "shunfeida-international": {
+    "displayName": "Shunfeida International",
+    "color": "#1772b7",
+    "aliases": [
+      "顺飞达国际",
+      "莆田飞顺达国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shunfeida-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://sfdkd.ebaidi.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.sfdkd.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "sfdkd.ebaidi.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "shunheng-supply-chain": {
     "displayName": "Shunheng Supply Chain",
     "color": "#333333",
@@ -91268,6 +91501,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/index\\.php/Tracking/dashboard_tracking_information/?$",
         "params": [
           "id"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "taojing-express": {
+    "displayName": "Taojing Express",
+    "color": "#175ba9",
+    "aliases": [
+      "淘晶货运",
+      "淘晶国际快递",
+      "上海淘晶国际快递",
+      "上海淘晶国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "taojing-express",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.shtjkd.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.shtjkd.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.shtjkd.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
         ]
       }
     ],
@@ -100126,6 +100393,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "waikai-international": {
+    "displayName": "Waikai International",
+    "color": "#2e7d32",
+    "aliases": [
+      "外凯国际物流",
+      "外凯国际货运",
+      "上海外凯国际货运代理有限公司",
+      "外凯（上海）国际货物运输代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "waikai-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.shwaikai88.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.shwaikai88.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.shwaikai88.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "wakilni": {
     "displayName": "Wakilni",
     "color": "#00426b",
@@ -102159,6 +102460,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "x-express.rs"
         ],
         "path": "^/korisnicki-panel/pracenje-posiljke/(\\d{2}-\\d{10})/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "x-parcel": {
+    "displayName": "X-Parcel",
+    "color": "#00838f",
+    "aliases": [
+      "中邦美线",
+      "中邦美线供应链（深圳）有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "x-parcel",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.x-parcel.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.x-parcel.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.x-parcel.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
       }
     ],
     "detectionRules": []
@@ -109702,6 +110035,7 @@ export const CARRIER_IDS = [
   "beexprss",
   "begad",
   "beijie-international",
+  "beiran-supply-chain",
   "beiyi",
   "bejot",
   "bel",
@@ -109745,6 +110079,7 @@ export const CARRIER_IDS = [
   "blitznow",
   "blue-express",
   "blue-marble-global-services",
+  "blueair-logistics",
   "bluecare-express",
   "blueex",
   "bluegrace-logistics",
@@ -110112,6 +110447,7 @@ export const CARRIER_IDS = [
   "disu-logistics",
   "ditongda",
   "diversified-transfer-storage",
+  "diwuzhou-international",
   "dixin-international",
   "dk-express-gr",
   "dk-logistics-ee",
@@ -110662,6 +110998,7 @@ export const CARRIER_IDS = [
   "hongtai-logistics",
   "hongxin-international",
   "hongxing-express",
+  "hongyang-international",
   "honour-lane-shipping",
   "honza-logistics",
   "hop-envios",
@@ -110856,6 +111193,7 @@ export const CARRIER_IDS = [
   "jiaying-express",
   "jiazhi",
   "jidi-11000miles",
+  "jiedan-logistics",
   "jiede-scm",
   "jiegao-yuntong",
   "jiehang",
@@ -111061,6 +111399,7 @@ export const CARRIER_IDS = [
   "line-clear",
   "linear-logistics",
   "lingdong",
+  "lingke-like",
   "lingqihang",
   "lingxun-logistics",
   "lingyun-supply-chain",
@@ -111827,6 +112166,7 @@ export const CARRIER_IDS = [
   "shree-nandan",
   "shuangzimen",
   "shunbang-express",
+  "shunfeida-international",
   "shunheng-supply-chain",
   "shunjie",
   "shunjin-supply-chain",
@@ -111995,6 +112335,7 @@ export const CARRIER_IDS = [
   "tanto-intim-line",
   "tanyou-international",
   "tanzania-posts",
+  "taojing-express",
   "tap-cargo",
   "tapuz-delivery",
   "taqbin-hk",
@@ -112265,6 +112606,7 @@ export const CARRIER_IDS = [
   "vyang",
   "w-express-ph",
   "wahana",
+  "waikai-international",
   "wakilni",
   "walker-logistics",
   "walkers-transport",
@@ -112330,6 +112672,7 @@ export const CARRIER_IDS = [
   "wynn-express",
   "x-express-ba",
   "x-express-rs",
+  "x-parcel",
   "x-trac",
   "xalq-global",
   "xcargo",
@@ -112942,6 +113285,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "beexprss": [],
   "begad": [],
   "beijie-international": [],
+  "beiran-supply-chain": [],
   "beiyi": [],
   "bejot": [],
   "bel": [],
@@ -112985,6 +113329,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "blitznow": [],
   "blue-express": [],
   "blue-marble-global-services": [],
+  "blueair-logistics": [],
   "bluecare-express": ["bluecare-express-1"],
   "blueex": [],
   "bluegrace-logistics": [],
@@ -113352,6 +113697,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "disu-logistics": [],
   "ditongda": [],
   "diversified-transfer-storage": [],
+  "diwuzhou-international": [],
   "dixin-international": [],
   "dk-express-gr": [],
   "dk-logistics-ee": [],
@@ -113902,6 +114248,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hongtai-logistics": [],
   "hongxin-international": [],
   "hongxing-express": [],
+  "hongyang-international": [],
   "honour-lane-shipping": [],
   "honza-logistics": [],
   "hop-envios": [],
@@ -114096,6 +114443,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jiaying-express": [],
   "jiazhi": [],
   "jidi-11000miles": [],
+  "jiedan-logistics": [],
   "jiede-scm": [],
   "jiegao-yuntong": [],
   "jiehang": [],
@@ -114301,6 +114649,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "line-clear": [],
   "linear-logistics": [],
   "lingdong": ["lingdong-1"],
+  "lingke-like": [],
   "lingqihang": [],
   "lingxun-logistics": ["lingxun-logistics-1"],
   "lingyun-supply-chain": [],
@@ -115067,6 +115416,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shree-nandan": [],
   "shuangzimen": [],
   "shunbang-express": [],
+  "shunfeida-international": [],
   "shunheng-supply-chain": [],
   "shunjie": [],
   "shunjin-supply-chain": [],
@@ -115235,6 +115585,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tanto-intim-line": [],
   "tanyou-international": [],
   "tanzania-posts": [],
+  "taojing-express": [],
   "tap-cargo": [],
   "tapuz-delivery": [],
   "taqbin-hk": [],
@@ -115505,6 +115856,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "vyang": [],
   "w-express-ph": [],
   "wahana": [],
+  "waikai-international": [],
   "wakilni": [],
   "walker-logistics": [],
   "walkers-transport": [],
@@ -115570,6 +115922,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "wynn-express": [],
   "x-express-ba": [],
   "x-express-rs": [],
+  "x-parcel": [],
   "x-trac": ["x-trac-1"],
   "xalq-global": [],
   "xcargo": [],
