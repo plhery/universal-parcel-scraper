@@ -41,6 +41,9 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['你的包裹转运中 your parcel is in transit', 'in_transit'],
   // That line's parcel reaching the port it flies from, days after it was on its way, in Chinese and English.
   ['到达始发口岸 arrived origin hub', 'in_transit'],
+  // A line's parcel reaching its port and leaving it, in Chinese alone, with the port's city beside the row.
+  ['到达口岸', 'in_transit'],
+  ['离开口岸', 'in_transit'],
   // That line handing the parcel back an hour after taking it in, while TSJY's order still reads in transit
   // (运输途中): TSJY has it back and may book it on another line, so the journey is held up, not over.
   ['包裹已退件', 'exception'],

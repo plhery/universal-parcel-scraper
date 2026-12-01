@@ -545,6 +545,13 @@ describe('DPD France status vocabulary', () => {
       .toEqual({ status: 'in_transit', stage: 'in_transit' });
   });
 
+  it('keeps a parcel in the network when the recipient\'s instructions are acknowledged without naming any', () => {
+    expect(classifyStatus('Les instructions de livraison ont bien été prises en compte.'))
+      .toEqual({ status: 'in_transit', stage: 'in_transit' });
+    expect(classifyStatus('Les instructions de livraison ont bien été prises en compte. Le destinataire a demandé autre chose'))
+      .toEqual({ status: 'unknown', stage: 'in_transit' });
+  });
+
   it('keeps the same-day delivery notices on the delivery round and gives acceptance notices no stage', () => {
     for (const channel of ['SMS', 'e-mail']) {
       expect(classifyStatus(`Le destinataire est informé par ${channel} de la livraison de son colis ce jour`))

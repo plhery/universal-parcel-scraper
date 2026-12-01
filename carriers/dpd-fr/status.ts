@@ -202,6 +202,10 @@ export function classifyStatus(description: string): ClassifiedStatus {
     // modifiée": the address was put right, and the parcel waits in the network for its next round.
     'adresse de livraison a ete completee ou modifiee',
   ])) return { status: 'in_transit', stage: 'in_transit' };
+  // The same acknowledgement alone, naming no day, place or address: the recipient's instructions were taken in
+  // between the acceptance and the round, and the parcel waits in the network. Only the whole sentence, so a
+  // longer notice is read by its own words.
+  if (value === 'les instructions de livraison ont bien ete prises en compte') return { status: 'in_transit', stage: 'in_transit' };
 
   // Wording this map does not recognize keeps the row visible without claiming
   // a milestone: the result status stays `unknown` so the lookup falls back to

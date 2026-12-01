@@ -36,7 +36,7 @@ describe('Baicheng Bangyun numbers', () => {
 });
 
 describe('Baicheng Bangyun tracking lookup', () => {
-  it('asks the tenant’s lookup for the whole number over plain HTTP, without a session or a referring page', async () => {
+  it('asks the tenant’s lookup for the whole number over HTTPS, without a session or a referring page', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(raw('delivered')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     const result = await new BaichengBangyunTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' bcby-9900 000017 ', { budgetMs: 5000 });

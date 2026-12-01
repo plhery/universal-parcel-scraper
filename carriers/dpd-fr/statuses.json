@@ -496,6 +496,14 @@
       "firstSeen": "2026-11-24",
       "note": "\"Les instructions de livraison ont bien été prises en compte. L'adresse de livraison a été complétée ou modifiée\": the address was put right, and the parcel waits in the network for its next round."
     },
+    {
+      "wording": "Les instructions de livraison ont bien été prises en compte.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The acknowledgement alone, naming no day, place or address: the recipient's instructions taken in between the acceptance and the round, while the parcel waits in the network."
+    },
     {"wording": "Votre colis est disponible au retrait dans votre agence DPD", "language": "fr", "stage": "ready_for_pickup", "confirmedBy": "live"},
     {
       "wording": "etait absent lors du passage",

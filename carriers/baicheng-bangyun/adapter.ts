@@ -10,7 +10,7 @@ import { CARRIER, BAICHENG_BANGYUN_MAX_BYTES, normalizeBaichengBangyunNumber, pa
 
 /**
  * Baicheng Bangyun's tenant of the rtb56 platform: the tracking page's JSONP lookup, which answers over
- * plain HTTP only, without a session, an account or the slider the page can ask for.
+ * HTTPS without a session, an account or the slider the page can ask for.
  */
 export const BAICHENG_BANGYUN_API = 'https://bcby.rtb56.com/webservice/Service.ashx';
 /** The JSONP callback the adapter names. */
