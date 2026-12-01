@@ -12,4 +12,5 @@ export class PostHasteTracker extends FreightwaysTracker {
   constructor(options: ConstructorParameters<typeof FreightwaysTracker>[1] = {}) { super(POST_HASTE, options); }
 }
 
-export const adapter = freightwaysAdapter(POST_HASTE);
+// A found consignment counts as Post Haste's only when Post Haste's network picked it up.
+export const adapter = freightwaysAdapter(POST_HASTE, { recognizes: true });

@@ -76650,7 +76650,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "placeholder": "https://receiver.posthaste.co.nz/?consignmentid=CU..…",
           "help": "The link in the shipping email names the sender's account, which some parcels need to be found."
         }
-      ]
+      ],
+      "recognitionRank": 692,
+      "recognitionPattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$"
     },
     "canaryUrl": "https://posthaste.co.nz/tools/track/",
     "trackingUrlTemplate": "https://posthaste.co.nz/track?query={trackingNumber}",

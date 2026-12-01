@@ -163,8 +163,35 @@ describe('Post Haste HTTP adapter', () => {
       expect(fetcher).toHaveBeenCalledTimes(1);
     });
 
-  it('declares no recognition', () => {
-    expect(carrier(vi.fn<typeof fetch>()).recognize).toBeUndefined();
+  it('recognizes a number only when Post Haste’s network made its first scan', async () => {
+    // Four letters and seven digits are asked as a ticket first, then whole.
+    const number = 'ZZZZ1234566';
+    const found = (change: (scans: Row[]) => void = () => {}) => reply(changed('delivered', (body, scans) => {
+      body.shortConsignmentId = 'ZZZZ 1234566';
+      change(scans);
+    }));
+    const ours = vi.fn<typeof fetch>().mockResolvedValue(found());
+    await expect(carrier(ours).recognize!(number)).resolves.toMatchObject({ known: true, lastActivityAt: expect.any(String) });
+    expect(ours.mock.calls.map(([url]) => String(url).slice(POST_HASTE_API.length)))
+      .toEqual(['?searchType=TK&ticketProductCode=ZZZZ&query=1234566']);
+    // New Zealand Couriers delivering a parcel Post Haste picked up leaves it Post Haste's.
+    const handedOn = vi.fn<typeof fetch>().mockResolvedValue(found((scans) => { scans.at(-1)!.carrierName = 'NZCouriers'; }));
+    await expect(carrier(handedOn).recognize!(number)).resolves.toMatchObject({ known: true });
+    // Another network's pickup is another network's number.
+    const theirs = vi.fn<typeof fetch>().mockResolvedValue(found((scans) => {
+      for (const scan of scans) scan.carrierName = 'NZCouriers';
+    }));
+    await expect(carrier(theirs).recognize!(number)).resolves.toEqual({ known: false });
+    const unknown = vi.fn<typeof fetch>().mockImplementation(async () => empty());
+    await expect(carrier(unknown).recognize!(number)).resolves.toEqual({ known: false });
+    expect(unknown).toHaveBeenCalledTimes(2);
+    // A number Post Haste does not print is unknown without a request.
+    const none = vi.fn<typeof fetch>();
+    await expect(carrier(none).recognize!('ZZZZZZZ')).resolves.toEqual({ known: false });
+    expect(none).not.toHaveBeenCalled();
+    // A broken reply or an outage is no answer.
+    const down = vi.fn<typeof fetch>().mockResolvedValue(new Response('', { status: 503 }));
+    await expect(carrier(down).recognize!(number)).rejects.toMatchObject({ provider: 'Post Haste' });
   });
 
   it('rejects numbers Post Haste does not print and pre-aborted lookups without a request', async () => {

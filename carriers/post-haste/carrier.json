@@ -22,6 +22,10 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 692,
+      "pattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$"
+    },
     "requirements": [
       {
         "field": "trackingUrl",

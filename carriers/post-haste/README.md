@@ -18,9 +18,10 @@ parser ([freightways.ts](../nz-couriers/freightways.ts)).
   number is asked as a ticket first, then whole when the ticket gets a 204, in one step.
 - The reply's `shortConsignmentId` must be the number asked: the ticket's product code and
   number, the label alone, or a consignment number after the sender's account number.
-- Recognition is off. The lookup answers for every Freightways network, and New Zealand
-  Couriers prints the same tickets and labels, so a known answer would not show that a number is
-  Post Haste's.
+- Recognition asks Post Haste about four letters and seven digits, a New Zealand sender's
+  consignment number. The lookup answers for every Freightways network, and New Zealand Couriers
+  prints the same tickets and labels, so a found consignment counts as Post Haste's only when
+  Post Haste's network made its first scan, the pickup.
 
 ## Notes
 
@@ -62,7 +63,7 @@ shared by many carriers, so no rule claims either. A consignment number is the s
 Four letters and seven digits, the layout of parcels app readers tracked that the lookup
 answered, make Post Haste a low-confidence candidate in New Zealand, beside
 [Team Global Express](../team-global-express/README.md), whose New Zealand consignments share it.
-Without recognition, Post Haste is only suggested. A container number's layout, with `U`, `J` or `Z` as its fourth letter, is left
+Recognition asks Post Haste about them, as above. A container number's layout, with `U`, `J` or `Z` as its fourth letter, is left
 out.
 
 ## Links

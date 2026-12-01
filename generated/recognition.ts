@@ -402,6 +402,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "planzer": 255,
   "poczta-polska": 750,
   "pos-indonesia": 964,
+  "post-haste": 692,
   "post-luxembourg": 80,
   "post-one": 9,
   "posta-faroe": 814,

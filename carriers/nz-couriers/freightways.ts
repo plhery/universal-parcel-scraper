@@ -6,7 +6,7 @@
  * group's.
  */
 import { DateTime } from 'luxon';
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { readFreightwaysTrackingUrl } from '../../core/catalog/urls.js';
 import { isValidSscc, normalizeTrackingNumber } from '../../core/detection/index.js';
@@ -250,6 +250,22 @@ export function parseFreightways(network: FreightwaysNetwork, payload: unknown, 
   };
 }
 
+/**
+ * The network that made the consignment's first scan, the pickup, from a reply
+ * `parseFreightways` read: a label created without a network is passed over.
+ */
+function firstNetwork(payload: Record<string, unknown>): string | undefined {
+  let first: { at: number; network: string } | undefined;
+  for (const item of payload.consignmentItems as Array<{ trackingEvents: unknown[] }>) {
+    for (const row of item.trackingEvents) {
+      if (!isRecord(row) || typeof row.carrierName !== 'string' || !row.carrierName.trim()) continue;
+      const at = explicitOffsetTime(row.createdOn)?.timestamp;
+      if (at !== undefined && (!first || at < first.at)) first = { at, network: row.carrierName.trim() };
+    }
+  }
+  return first?.network;
+}
+
 /** The group's tracking lookup for one of its networks. */
 export function freightwaysApi(network: FreightwaysNetwork): string {
   return `https://public-website.ep-prod.freightways.co.nz/public-website/v1/carriers/${network.path}/tracking-events`;
@@ -302,7 +318,27 @@ export class FreightwaysTracker {
   constructor(private readonly network: FreightwaysNetwork,
     private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
-  async fetch(raw: string, context: TrackingContext = {}, trackingUrl?: string | null): Promise<CarrierResult> {
+  fetch(raw: string, context: TrackingContext = {}, trackingUrl?: string | null): Promise<CarrierResult> {
+    return this.read(raw, context, trackingUrl);
+  }
+
+  /**
+   * Whether the network issued the number. The lookup answers for the other
+   * networks' tickets too, so a consignment counts only when this network made
+   * its first scan, the pickup; another network's reads as unknown.
+   */
+  recognize(raw: string, context: TrackingContext = {}): Promise<Recognition> {
+    const { network } = this;
+    let issuer: string | undefined;
+    return recognizeFromLookup(async () => {
+      const result = await this.read(raw, context, undefined, (payload) => { issuer = firstNetwork(payload); });
+      if (issuer !== network.path) throw new NotFoundError(network.provider);
+      return result;
+    }, () => accepted(() => freightwaysQueries(network, raw)));
+  }
+
+  private async read(raw: string, context: TrackingContext, trackingUrl?: string | null,
+    seen?: (payload: Record<string, unknown>) => void): Promise<CarrierResult> {
     const { network } = this;
     const { provider } = network;
     const account = trackingUrl ? accountOf(network, raw, trackingUrl) : undefined;
@@ -322,9 +358,12 @@ export class FreightwaysTracker {
         throw new TransportError(provider, `${provider} rejected the tracking lookup`, { status: 400 });
       }
       if (response.status === 204) return null;
-      return parseFreightways(network, json(provider, decodeText(bytes)), asked.number, account);
+      const payload = json(provider, decodeText(bytes));
+      const result = parseFreightways(network, payload, asked.number, account);
+      seen?.(payload as Record<string, unknown>);
+      return result;
     };
-    const read = async (signal: AbortSignal, remainingMs: number): Promise<CarrierResult> => {
+    const lookups = async (signal: AbortSignal, remainingMs: number): Promise<CarrierResult> => {
       const deadline = Date.now() + remainingMs;
       for (const asked of queries) {
         const result = await lookup(asked, signal, deadline - Date.now());
@@ -334,18 +373,22 @@ export class FreightwaysTracker {
     };
     return runSteps({ carrier: network.carrier, budgetMs: context.budgetMs ?? 20_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, remainingMs) },
+      { id: 'direct', run: ({ signal, remainingMs }) => lookups(signal, remainingMs) },
     ]);
   }
 }
 
-/** A network's adapter: one direct step, without recognition, with the tracking link when there is one. */
-export function freightwaysAdapter(network: FreightwaysNetwork): AdapterFactory {
+/**
+ * A network's adapter: one direct step, with the tracking link when there is
+ * one, and recognition of the numbers it issues when its carrier.json declares it.
+ */
+export function freightwaysAdapter(network: FreightwaysNetwork, options: { recognizes?: boolean } = {}): AdapterFactory {
   return (environment) => {
     const tracker = new FreightwaysTracker(network, { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
     return {
       id: network.carrier, recordsSteps: true, steps: ['direct'],
       track: (input, context) => tracker.fetch(input.number, context, input.trackingUrl),
+      ...(options.recognizes ? { recognize: (number: string, context?: TrackingContext) => tracker.recognize(number, context) } : {}),
     };
   };
 }
