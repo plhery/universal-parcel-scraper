@@ -23,7 +23,7 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   links to, on port 8082, as every other tenant does, so the shared client needs no path prefix.
 - The record's tracking number is the delivery carrier's, without a channel name: GOFO's on the
   line to the Netherlands, DHL's on the line to Germany. It is named only when that carrier's own
-  rule claims the number whole. ED POST's own numbers start `YD` and end `YQ`.
+  rule claims the number whole. ED POST's own numbers start `YDP` and end `YQ`.
 - The forwarder's rows are on the platform's Beijing clock. The rows it copies from the delivery
   carrier keep that carrier's wall clock: GOFO's label row reads exactly seven hours before the
   order's registration. DHL's rows are dated on DHL's clock in Germany
@@ -42,8 +42,9 @@ weight.
 
 ## Numbers
 
-The samples come from a tracking directory's Yide International page. No detection rule claims
-ED POST's layout yet.
+The samples come from a tracking directory's Yide International page. ED POST numbers its orders
+`YDP`, two letters, ten digits and `YQ`, and its tracker answers a reader's number of that layout,
+so a high rule claims it.
 
 ## Links
 

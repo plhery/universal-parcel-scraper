@@ -81,5 +81,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "ed-post-1",
+      "pattern": "^YDP[A-Z]{2}\\d{10}YQ$",
+      "confidence": "high"
+    }
+  ]
 }

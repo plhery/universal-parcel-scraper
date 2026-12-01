@@ -31020,7 +31020,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^YDP[A-Z]{2}\\d{10}YQ$",
+        "confidence": "high"
+      }
+    ]
   },
   "edi-express": {
     "displayName": "EDI Express",
@@ -106264,7 +106269,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ecourier": ["ecourier-1"],
   "ecourier-uk": [],
   "ecparcel": ["ecparcel-1"],
-  "ed-post": [],
+  "ed-post": ["ed-post-1"],
   "edi-express": [],
   "eek-logistikk": [],
   "ees-logistics": [],

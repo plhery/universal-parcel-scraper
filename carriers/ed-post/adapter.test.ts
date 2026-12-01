@@ -24,8 +24,12 @@ const html = (body: string, status = 200) => new Response(body, { status, header
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('ED POST numbers', () => {
-  it('claims no number by its shape and reads the number out of a link to its tracker', () => {
-    expect(detectCarrierMatch(GOFO_LINE)).toMatchObject({ carrier: 'unknown', confidence: 'none' });
+  it('claims YDP, two letters, ten digits and YQ, and reads the number out of a link to its tracker', () => {
+    expect(detectCarrierMatch(GOFO_LINE)).toMatchObject({ carrier: 'ed-post', confidence: 'high' });
+    for (const other of [`YDH${GOFO_LINE.slice(3)}`, `${GOFO_LINE.slice(0, 4)}${GOFO_LINE.slice(5)}`, GOFO_LINE.replace(/YQ$/, 'YT'), GOFO_LINE.replace(/\d(?=YQ$)/, '')]) {
+      expect(detectCarrierMatch(other).carrier, other).not.toBe('ed-post');
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('ed-post');
+    }
     for (const link of [`http://www.666post.com:8082/trackIndex.htm?documentCode=${GOFO_LINE}`,
       `http://www.666post.com/sz56t/trackIndex.htm?documentCode=${GOFO_LINE}`]) {
       expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: GOFO_LINE, carrier: 'ed-post' });
