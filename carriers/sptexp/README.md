@@ -22,7 +22,11 @@ is needed.
 
 - A record counts only when one of its numbers is the whole number asked.
 - Rows carry wall clocks without an offset on the platform's Beijing clock and are read on it:
-  a universal provider's copies of SPT's rows show the same instants read that way.
+  a universal provider's copies of SPT's rows show the same instants read that way. So are its own
+  rows at the destination's airport and customs, one written an hour and a half after its clock read
+  that way. Its copies of GOFO's scans, in GOFO's words at a station GOFO names, keep GOFO's wall
+  clock and are read on the station's zone ([clock.ts](../gofo/clock.ts)): on Beijing time, the
+  arrival at GOFO's regional hub came fourteen hours before GOFO's own row of it.
 - A row the track interface says was written more than twelve hours before its own clock is a
   forecast, not a scan, and is held back and named in `written_ahead`, as on every tenant of the
   platform; so is a row dated after the lookup. Some rows are written days after their clocks, in

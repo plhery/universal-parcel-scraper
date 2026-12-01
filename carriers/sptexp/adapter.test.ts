@@ -50,6 +50,22 @@ describe('SPT Express tracking adapter', () => {
     expect(parseSptexpTrack(reply, NUMBER, READ_AT)).toMatchObject({ delivery_carrier: 'gofo', delivery_tracking_number: gofo });
   });
 
+  it('reads its copies of GOFO\'s scans on the zone of GOFO\'s station, and its own rows abroad on Beijing\'s clock', () => {
+    const reply = fixture('track') as [{ data: [{ trackDetails: Record<string, string>[] }] }];
+    const [first] = reply[0].data[0].trackDetails;
+    const row = (date: string, content: string, location: string) => ({ ...first, track_date: date, track_createdate: date, track_content: content,
+      track_location: location, track_kind: '' });
+    reply[0].data[0].trackDetails.unshift(
+      row('2026-03-06 08:12:30', 'Arrived at GOFO Regional Hub', 'Lewisville'),
+      row('2026-03-06 07:40:00', 'Arrived at the destination airport', 'Los Angeles'),
+    );
+    const events = parseSptexpTrack(reply, NUMBER, Date.parse('2026-03-07T04:00:00Z'))!.events!;
+    expect(events.slice(0, 2).map((event) => [event.description, event.time, event.time_zone])).toEqual([
+      ['Arrived at GOFO Regional Hub', '2026-03-06T08:12:30-06:00', 'America/Chicago'],
+      ['Arrived at the destination airport', '2026-03-06T07:40:00+08:00', undefined],
+    ]);
+  });
+
   it('reads the rows on Beijing’s clock, rows written after their clocks included, without the parties', () => {
     const result = parseSptexpTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
