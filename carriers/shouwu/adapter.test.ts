@@ -81,16 +81,15 @@ it.each([
 
 // Synthetic Chinese labels after La Poste's sentences, as Shouwu relays them.
 it.each([
-  ['FR, Votre envoi est en cours de traitement sur le site de tri local.,运输中', 'in_transit'],
-  ['FR, Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.,派送中', 'out_for_delivery'],
-  ['FR, Votre envoi a été distribué dans la boîte à lettres.,已签收', 'delivered'],
-  ['FR, Votre envoi a été distribué dans la boîte à lettres.', 'delivered'],
-  ['FR, Votre envoi a été distribué.,已签收', 'delivered'],
-] as const)('reads the French sentence Shouwu relays in %s', (wording, stage) => {
+  ['FR, Votre envoi est en cours de traitement sur le site de tri local.,运输中', 'Votre envoi est en cours de traitement sur le site de tri local.', 'in_transit'],
+  ['FR, Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.,派送中',
+    'Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.', 'out_for_delivery'],
+  ['FR, Votre envoi a été distribué dans la boîte à lettres.,已签收', 'Votre envoi a été distribué dans la boîte à lettres.', 'delivered'],
+  ['FR, Votre envoi a été distribué dans la boîte à lettres.', 'FR, Votre envoi a été distribué dans la boîte à lettres.', 'delivered'],
+  ['FR, Votre envoi a été distribué.,已签收', 'Votre envoi a été distribué.', 'delivered'],
+] as const)('reads the French sentence Shouwu relays in %s', (wording, description, stage) => {
   const payload = changed((rows) => rows.splice(0, rows.length, trace(1775990469, wording)));
-  expect(parseShouwu(payload, DELIVERED).events?.[0]).toMatchObject({
-    description: wording, stage, stage_source: 'carrier_map',
-  });
+  expect(parseShouwu(payload, DELIVERED).events?.[0]).toMatchObject({ description, stage, stage_source: 'carrier_map' });
 });
 
 it('reads a pickup point arrival whatever carrier note follows it', () => {
@@ -136,6 +135,26 @@ it("reads DPD's Predict notice without the recipient's e-mail address, as a noti
   // Wording without an address stays as written.
   expect(parseShouwu(changed((rows) => rows.splice(0, rows.length, trace(at, 'Notified to the recipient'))), DELIVERED)
     .events?.[0]?.description).toBe('Notified to the recipient');
+});
+
+it('shows a relayed sentence without the country before it and Shouwu’s label after it, and lets the row stored with them keep its identity', () => {
+  for (const [relayed, sentence, stage] of [
+    ['FR, Votre envoi est en transit sur nos plateformes logistiques.,运输途中', 'Votre envoi est en transit sur nos plateformes logistiques.', 'in_transit'],
+    ['FR, Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.,null',
+      'Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.', 'out_for_delivery'],
+    ['FR, Votre envoi a été distribué dans la boîte à lettres.,签收成功', 'Votre envoi a été distribué dans la boîte à lettres.', 'delivered'],
+  ] as const) {
+    const payload = changed((rows) => rows.splice(0, rows.length, trace(1775990469, relayed, 'FR')));
+    expect(parseShouwu(payload, DELIVERED).events?.[0]).toMatchObject({ description: sentence, location: 'FR', stage, stage_source: 'carrier_map' });
+    const policy = sameInstantIdentityPolicy('shouwu', { supportsScanMatching: true });
+    const scan = { stage, description: sentence, location: 'FR', providerCode: '' };
+    expect(policy?.matches?.(scan, { ...scan, description: relayed })).toBe(true);
+  }
+  // A sentence with no label after it, or a label in Latin letters, stays as written.
+  for (const wording of ['FR, Votre envoi a été distribué.', 'US, Delivered,Front Door']) {
+    const payload = changed((rows) => rows.splice(0, rows.length, trace(1775990469, wording)));
+    expect(parseShouwu(payload, DELIVERED).events?.[0]?.description).toBe(wording);
+  }
 });
 
 it('leaves a relayed sentence the map has not seen to the shared wording rules', () => {

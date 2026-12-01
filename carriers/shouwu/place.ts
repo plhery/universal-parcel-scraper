@@ -15,6 +15,15 @@ export function withoutRelayedPlace(description: string): string {
   return description.replace(RELAYED_PLACE, '');
 }
 
+// A last mile's sentence as Shouwu relays it, between the country's code and its own Chinese label, or
+// "null" where it has none: "FR, Votre envoi a été distribué.,签收成功". The code is the scan's place.
+const RELAYED_LABEL = /^[A-Z]{2}, (.+?\S),(?:null|[^,]*\p{Script=Han}[^,]*)$/u;
+
+/** A relayed last mile's sentence without the country's code before it and Shouwu's label after it. */
+export function withoutRelayedLabel(description: string): string {
+  return RELAYED_LABEL.exec(description.trim())?.[1] ?? description;
+}
+
 // The last mile's note after a scan, which can repeat it: "Delivery failed, Carrier note: Delivery failed".
 const REPEATING_NOTE = /^(.+), Carrier note: (.+)$/;
 

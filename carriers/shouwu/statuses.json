@@ -613,12 +613,12 @@
       "note": "iMile closing the delivery order without a delivery, as on its own return rows."
     },
     {
-      "wording": "FR, Votre envoi est en transit sur nos plateformes logistiques.,运输途中",
+      "wording": "Votre envoi est en transit sur nos plateformes logistiques.",
       "stage": "in_transit",
       "language": "fr",
       "confirmedBy": "live",
       "firstSeen": "2026-11-04",
-      "note": "The French delivering partner's transit row, after the sort in the Netherlands, with the country before it and Shouwu's Chinese for in transit after it."
+      "note": "The French delivering partner's transit row, after the sort in the Netherlands, which Shouwu gives after the country's code and before its Chinese for in transit."
     },
     {
       "wording": "Germany, Die Sendung wurde im Briefzentrum bearbeitet.,运输途中",

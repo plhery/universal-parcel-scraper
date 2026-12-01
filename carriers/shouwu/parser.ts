@@ -10,7 +10,7 @@ import { isRecord } from '../../core/types.js';
 import { countryZones } from '../../places/zones.js';
 import { isShouwuFlightBooked, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage } from './status.js';
 import { withoutEmail } from '../../core/result/email.js';
-import { withoutCountryCode, withoutRelayedPlace, withoutRepeat } from './place.js';
+import { withoutCountryCode, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat } from './place.js';
 
 export const PROVIDER = 'Shouwu International';
 // One parcel's reply is a few kilobytes.
@@ -184,7 +184,7 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     const clock = scanClock(row);
     // FedEx's rows open with their town, state, country and postcode, a delivery's the recipient's: the place is the
     // scan's own field, without the postcode. A wording said twice is kept once, and without the recipient's e-mail address.
-    const description = withoutEmail(withoutRepeat(withoutRelayedPlace(text(row, 'traceDesc'))));
+    const description = withoutEmail(withoutRepeat(withoutRelayedLabel(withoutRelayedPlace(text(row, 'traceDesc')))));
     const location = place(row);
     // A row without wording or a time places nothing.
     if (!clock || !description) continue;

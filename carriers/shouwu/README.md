@@ -33,6 +33,9 @@ numbers `shouwu-1` offers.
   country, so the newest staged scan refines a status within what it covers. A status without
   scans is a summary. Scans have no code; the status map stages the wording seen on them, such as
   the warehouse's intake and processing as accepted, and the shared rules stage the rest.
+  A last mile's sentence that Shouwu relays between the country's code and its own Chinese label,
+  or "null", as "FR, Votre envoi a été distribué.,签收成功", is shown and staged as the sentence
+  alone; the code is the scan's place.
   Colis Privé's relayed notices that its partner has the parcel, or carries it there, come beside
   that intake, before the parcel leaves the warehouse, and are accepted too. On
   some lines Shouwu writes its own rows in Chinese, through the flight and the clearance abroad;
