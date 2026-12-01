@@ -121,6 +121,7 @@ import { adapter as aymakan } from '../carriers/aymakan/adapter.js';
 import { adapter as azerpost } from '../carriers/azerpost/adapter.js';
 import { adapter as azulCargo } from '../carriers/azul-cargo/adapter.js';
 import { adapter as babyxpress } from '../carriers/babyxpress/adapter.js';
+import { adapter as bainianYuntong } from '../carriers/bainian-yuntong/adapter.js';
 import { adapter as baiyanda } from '../carriers/baiyanda/adapter.js';
 import { adapter as bangladeshPost } from '../carriers/bangladesh-post/adapter.js';
 import { adapter as baridAlMaghrib } from '../carriers/barid-al-maghrib/adapter.js';
@@ -838,6 +839,7 @@ import { adapter as kuashisu } from '../carriers/kuashisu/adapter.js';
 import { adapter as kuayuanExpress } from '../carriers/kuayuan-express/adapter.js';
 import { adapter as kuehneNagel } from '../carriers/kuehne-nagel/adapter.js';
 import { adapter as kunExpress } from '../carriers/kun-express/adapter.js';
+import { adapter as kunshanDpe } from '../carriers/kunshan-dpe/adapter.js';
 import { adapter as kunyoung } from '../carriers/kunyoung/adapter.js';
 import { adapter as kurerAs } from '../carriers/kurer-as/adapter.js';
 import { adapter as kuwaitPost } from '../carriers/kuwait-post/adapter.js';
@@ -907,6 +909,7 @@ import { adapter as ltexp } from '../carriers/ltexp/adapter.js';
 import { adapter as lucksoon } from '../carriers/lucksoon/adapter.js';
 import { adapter as lufthansaCargo } from '../carriers/lufthansa-cargo/adapter.js';
 import { adapter as luluExpress } from '../carriers/lulu-express/adapter.js';
+import { adapter as lvseInternational } from '../carriers/lvse-international/adapter.js';
 import { adapter as lxPantos } from '../carriers/lx-pantos/adapter.js';
 import { adapter as mAndP } from '../carriers/m-and-p/adapter.js';
 import { adapter as mOne } from '../carriers/m-one/adapter.js';
@@ -940,6 +943,7 @@ import { adapter as maxway } from '../carriers/maxway/adapter.js';
 import { adapter as mayiyinfu } from '../carriers/mayiyinfu/adapter.js';
 import { adapter as mbeEs } from '../carriers/mbe-es/adapter.js';
 import { adapter as mbeIt } from '../carriers/mbe-it/adapter.js';
+import { adapter as mcExpress } from '../carriers/mc-express/adapter.js';
 import { adapter as mdsCollivery } from '../carriers/mds-collivery/adapter.js';
 import { adapter as meest } from '../carriers/meest/adapter.js';
 import { adapter as meihooPegasus } from '../carriers/meihoo-pegasus/adapter.js';
@@ -1214,6 +1218,7 @@ import { adapter as sapxExpress } from '../carriers/sapx-express/adapter.js';
 import { adapter as sarjakContainerLines } from '../carriers/sarjak-container-lines/adapter.js';
 import { adapter as satUkraine } from '../carriers/sat-ukraine/adapter.js';
 import { adapter as saudiPost } from '../carriers/saudi-post/adapter.js';
+import { adapter as scic } from '../carriers/scic/adapter.js';
 import { adapter as sdhExpress } from '../carriers/sdh-express/adapter.js';
 import { adapter as sdkExpress } from '../carriers/sdk-express/adapter.js';
 import { adapter as seaLegendLine } from '../carriers/sea-legend-line/adapter.js';
@@ -1499,6 +1504,7 @@ import { adapter as vitranExpress } from '../carriers/vitran-express/adapter.js'
 import { adapter as vnpost } from '../carriers/vnpost/adapter.js';
 import { adapter as volarisCargo } from '../carriers/volaris-cargo/adapter.js';
 import { adapter as vozovoz } from '../carriers/vozovoz/adapter.js';
+import { adapter as vpsLogistics } from '../carriers/vps-logistics/adapter.js';
 import { adapter as vrlLogistics } from '../carriers/vrl-logistics/adapter.js';
 import { adapter as vtFreightExpress } from '../carriers/vt-freight-express/adapter.js';
 import { adapter as vyang } from '../carriers/vyang/adapter.js';
@@ -1595,6 +1601,7 @@ import { adapter as yingtu } from '../carriers/yingtu/adapter.js';
 import { adapter as yitaiSupplyChain } from '../carriers/yitai-supply-chain/adapter.js';
 import { adapter as yitu } from '../carriers/yitu/adapter.js';
 import { adapter as yiwuPengyuan } from '../carriers/yiwu-pengyuan/adapter.js';
+import { adapter as yixiangInternational } from '../carriers/yixiang-international/adapter.js';
 import { adapter as yji } from '../carriers/yji/adapter.js';
 import { adapter as yjsChina } from '../carriers/yjs-china/adapter.js';
 import { adapter as ylexp } from '../carriers/ylexp/adapter.js';
@@ -1774,6 +1781,7 @@ export const REGISTRY: RegistryDefinition = {
     "azerpost": azerpost,
     "azul-cargo": azulCargo,
     "babyxpress": babyxpress,
+    "bainian-yuntong": bainianYuntong,
     "baiyanda": baiyanda,
     "bangladesh-post": bangladeshPost,
     "barid-al-maghrib": baridAlMaghrib,
@@ -2491,6 +2499,7 @@ export const REGISTRY: RegistryDefinition = {
     "kuayuan-express": kuayuanExpress,
     "kuehne-nagel": kuehneNagel,
     "kun-express": kunExpress,
+    "kunshan-dpe": kunshanDpe,
     "kunyoung": kunyoung,
     "kurer-as": kurerAs,
     "kuwait-post": kuwaitPost,
@@ -2560,6 +2569,7 @@ export const REGISTRY: RegistryDefinition = {
     "lucksoon": lucksoon,
     "lufthansa-cargo": lufthansaCargo,
     "lulu-express": luluExpress,
+    "lvse-international": lvseInternational,
     "lx-pantos": lxPantos,
     "m-and-p": mAndP,
     "m-one": mOne,
@@ -2593,6 +2603,7 @@ export const REGISTRY: RegistryDefinition = {
     "mayiyinfu": mayiyinfu,
     "mbe-es": mbeEs,
     "mbe-it": mbeIt,
+    "mc-express": mcExpress,
     "mds-collivery": mdsCollivery,
     "meest": meest,
     "meihoo-pegasus": meihooPegasus,
@@ -2867,6 +2878,7 @@ export const REGISTRY: RegistryDefinition = {
     "sarjak-container-lines": sarjakContainerLines,
     "sat-ukraine": satUkraine,
     "saudi-post": saudiPost,
+    "scic": scic,
     "sdh-express": sdhExpress,
     "sdk-express": sdkExpress,
     "sea-legend-line": seaLegendLine,
@@ -3152,6 +3164,7 @@ export const REGISTRY: RegistryDefinition = {
     "vnpost": vnpost,
     "volaris-cargo": volarisCargo,
     "vozovoz": vozovoz,
+    "vps-logistics": vpsLogistics,
     "vrl-logistics": vrlLogistics,
     "vt-freight-express": vtFreightExpress,
     "vyang": vyang,
@@ -3248,6 +3261,7 @@ export const REGISTRY: RegistryDefinition = {
     "yitai-supply-chain": yitaiSupplyChain,
     "yitu": yitu,
     "yiwu-pengyuan": yiwuPengyuan,
+    "yixiang-international": yixiangInternational,
     "yji": yji,
     "yjs-china": yjsChina,
     "ylexp": ylexp,
@@ -3511,6 +3525,7 @@ export const REGISTRY: RegistryDefinition = {
     "azul-cargo": "azul-cargo",
     "babyxpress": "babyxpress",
     "baikal-service": "universal",
+    "bainian-yuntong": "bainian-yuntong",
     "baiyanda": "baiyanda",
     "bangladesh-post": "bangladesh-post",
     "banling": "universal",
@@ -4595,6 +4610,7 @@ export const REGISTRY: RegistryDefinition = {
     "kuayue-express": "universal",
     "kuehne-nagel": "kuehne-nagel",
     "kun-express": "kun-express",
+    "kunshan-dpe": "kunshan-dpe",
     "kunyoung": "kunyoung",
     "kunzendorf": "universal",
     "kuqi": "universal",
@@ -4694,6 +4710,7 @@ export const REGISTRY: RegistryDefinition = {
     "lucky-fast-express": "universal",
     "lufthansa-cargo": "lufthansa-cargo",
     "lulu-express": "lulu-express",
+    "lvse-international": "lvse-international",
     "lvz-post": "universal",
     "lx-pantos": "lx-pantos",
     "lynden": "universal",
@@ -4753,6 +4770,7 @@ export const REGISTRY: RegistryDefinition = {
     "mazet": "universal",
     "mbe-es": "mbe-es",
     "mbe-it": "mbe-it",
+    "mc-express": "mc-express",
     "mds-collivery": "mds-collivery",
     "mebel-taxi": "universal",
     "meest": "meest",
@@ -5225,6 +5243,7 @@ export const REGISTRY: RegistryDefinition = {
     "schaeflein": "universal",
     "schneider": "universal",
     "schoeni": "universal",
+    "scic": "scic",
     "sdh-express": "sdh-express",
     "sdk-express": "sdk-express",
     "sea-legend-line": "sea-legend-line",
@@ -5674,6 +5693,7 @@ export const REGISTRY: RegistryDefinition = {
     "vnpost": "vnpost",
     "volaris-cargo": "volaris-cargo",
     "vozovoz": "vozovoz",
+    "vps-logistics": "vps-logistics",
     "vrl-logistics": "vrl-logistics",
     "vt-freight-express": "vt-freight-express",
     "vtl": "universal",
@@ -5810,6 +5830,7 @@ export const REGISTRY: RegistryDefinition = {
     "yitai-supply-chain": "yitai-supply-chain",
     "yitu": "yitu",
     "yiwu-pengyuan": "yiwu-pengyuan",
+    "yixiang-international": "yixiang-international",
     "yji": "yji",
     "yjs-china": "yjs-china",
     "ylexp": "ylexp",

@@ -12498,6 +12498,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "bainian-yuntong": {
+    "displayName": "Bainian Yuntong",
+    "color": "#0d4c92",
+    "aliases": [
+      "百年运通",
+      "百年运通国际物流",
+      "深圳市百年运通国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bainian-yuntong",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.bnyto.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.bnyto.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.bnyto.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "baiyanda": {
     "displayName": "Baiyanda",
     "color": "#7a3e9d",
@@ -47805,6 +47838,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "kunshan-dpe": {
+    "displayName": "Kunshan DPE",
+    "color": "#d71920",
+    "aliases": [
+      "迪比翼",
+      "迪比翼国际快递",
+      "昆山迪比翼",
+      "外服迪比翼",
+      "昆山外服迪比翼国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kunshan-dpe",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.wfdpe.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.wfdpe.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.wfdpe.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "kunyoung": {
     "displayName": "Kunyoung Express",
     "color": "#04378c",
@@ -51037,6 +51105,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "lvse-international": {
+    "displayName": "Lvse International",
+    "color": "#2e8b3a",
+    "aliases": [
+      "绿色国际",
+      "绿色国际速递",
+      "绿色国际速递集团有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lvse-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.ntlsgj.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.ntlsgj.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.ntlsgj.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "lvz-post": {
     "displayName": "LVZ Post",
     "color": "#004b95",
@@ -52950,6 +53051,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/it/tracking$",
         "params": [
           "c"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "mc-express": {
+    "displayName": "MC Express",
+    "color": "#1b3f8b",
+    "aliases": [
+      "木春快递",
+      "木春货运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mc-express",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.mcchina-express.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.mcchina-express.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.mcchina-express.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
         ]
       }
     ],
@@ -68106,6 +68239,43 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "scic": {
+    "displayName": "Sino-Canada International Courier",
+    "color": "#c8102e",
+    "aliases": [
+      "SCIC",
+      "中加快递",
+      "中加国际快递",
+      "加拿大中加快递",
+      "中加国际快递（北美）集团有限公司",
+      "Sino-Canada International Courier Ltd."
+    ],
+    "countries": [
+      "CA",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "scic",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://scicglobal.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://scicglobal.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "scicglobal.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "sdh-express": {
     "displayName": "Lightning Monkey",
     "color": "#e50015",
@@ -82473,6 +82643,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "vps-logistics": {
+    "displayName": "VPS Logistics",
+    "color": "#00589c",
+    "aliases": [
+      "维普恩物流",
+      "维普恩物流（上海）有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "vps-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.vps-logistics.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.vps-logistics.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.vps-logistics.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "vrl-logistics": {
     "displayName": "VRL Logistics",
     "color": "#ffcb00",
@@ -86778,6 +86980,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yixiang-international": {
+    "displayName": "Yixiang International",
+    "color": "#e65c00",
+    "aliases": [
+      "易翔国际",
+      "易翔国际物流",
+      "深圳易翔国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yixiang-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.szdhl.cn/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.szdhl.cn/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.szdhl.cn"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yji": {
     "displayName": "YJI",
     "color": "#ef5c00",
@@ -89372,6 +89607,7 @@ export const CARRIER_IDS = [
   "azul-cargo",
   "babyxpress",
   "baikal-service",
+  "bainian-yuntong",
   "baiyanda",
   "bangladesh-post",
   "banling",
@@ -90408,6 +90644,7 @@ export const CARRIER_IDS = [
   "kuayue-express",
   "kuehne-nagel",
   "kun-express",
+  "kunshan-dpe",
   "kunyoung",
   "kunzendorf",
   "kuqi",
@@ -90505,6 +90742,7 @@ export const CARRIER_IDS = [
   "lucky-fast-express",
   "lufthansa-cargo",
   "lulu-express",
+  "lvse-international",
   "lvz-post",
   "lx-pantos",
   "lynden",
@@ -90564,6 +90802,7 @@ export const CARRIER_IDS = [
   "mazet",
   "mbe-es",
   "mbe-it",
+  "mc-express",
   "mds-collivery",
   "mebel-taxi",
   "meest",
@@ -91015,6 +91254,7 @@ export const CARRIER_IDS = [
   "schaeflein",
   "schneider",
   "schoeni",
+  "scic",
   "sdh-express",
   "sdk-express",
   "sea-legend-line",
@@ -91444,6 +91684,7 @@ export const CARRIER_IDS = [
   "vnpost",
   "volaris-cargo",
   "vozovoz",
+  "vps-logistics",
   "vrl-logistics",
   "vt-freight-express",
   "vtl",
@@ -91578,6 +91819,7 @@ export const CARRIER_IDS = [
   "yitai-supply-chain",
   "yitu",
   "yiwu-pengyuan",
+  "yixiang-international",
   "yji",
   "yjs-china",
   "ylexp",
@@ -91954,6 +92196,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "azul-cargo": [],
   "babyxpress": [],
   "baikal-service": [],
+  "bainian-yuntong": [],
   "baiyanda": [],
   "bangladesh-post": ["bangladesh-post-s10"],
   "banling": [],
@@ -92990,6 +93233,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kuayue-express": ["kuayue-express-1"],
   "kuehne-nagel": ["kuehne-nagel-1","kuehne-nagel-2","kuehne-nagel-3","kuehne-nagel-4"],
   "kun-express": ["kun-express-1"],
+  "kunshan-dpe": [],
   "kunyoung": [],
   "kunzendorf": [],
   "kuqi": [],
@@ -93087,6 +93331,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lucky-fast-express": [],
   "lufthansa-cargo": [],
   "lulu-express": [],
+  "lvse-international": [],
   "lvz-post": [],
   "lx-pantos": [],
   "lynden": [],
@@ -93146,6 +93391,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mazet": [],
   "mbe-es": [],
   "mbe-it": [],
+  "mc-express": [],
   "mds-collivery": [],
   "mebel-taxi": [],
   "meest": ["meest-1","meest-2","meest-3","meest-4"],
@@ -93597,6 +93843,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "schaeflein": [],
   "schneider": [],
   "schoeni": [],
+  "scic": [],
   "sdh-express": [],
   "sdk-express": [],
   "sea-legend-line": [],
@@ -94026,6 +94273,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "vnpost": [],
   "volaris-cargo": [],
   "vozovoz": [],
+  "vps-logistics": [],
   "vrl-logistics": [],
   "vt-freight-express": [],
   "vtl": [],
@@ -94160,6 +94408,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yitai-supply-chain": [],
   "yitu": [],
   "yiwu-pengyuan": [],
+  "yixiang-international": [],
   "yji": [],
   "yjs-china": ["yjs-china-1"],
   "ylexp": [],
