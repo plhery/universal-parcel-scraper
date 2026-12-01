@@ -8,7 +8,6 @@
  * ("抱歉！操作失败，请重新操作。"), which is also its answer when the lookup fails. That failure is
  * inconclusive, never a missing parcel.
  */
-import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
@@ -16,6 +15,7 @@ import { languageStageStatus, type ClassifiedWording, type Stage } from '../../c
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
+import { NEXTSLS_NUMBER } from './number.js';
 
 export interface NextSlsTenant {
   readonly carrier: string;
@@ -34,9 +34,6 @@ export interface NextSlsOptions { fetcher?: typeof fetch; userAgent?: string }
 // A shipment's reply is a few kilobytes.
 const MAX_BYTES = 256 * 1024;
 const MAX_ROWS = 300;
-// Shipment ids ("XT10009908") and clients' references ("XTSE2601-552"): the tracking form takes 3 to 40
-// letters, digits, hyphens and underscores.
-const NUMBER = /^(?=[A-Z_-]*\d)[A-Z0-9_-]{3,40}$/;
 // "2026-02-07 11:25:33": a wall clock. The forwarder's staff date a row they type by its day alone, at 00:00:00.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
 // "已签收 Delivered , FR": the row's words, then its place after a spaced comma.
@@ -58,10 +55,15 @@ export function nextSlsPlatformStage(description: string): Stage | undefined {
   return PLATFORM_ROWS.find(([pattern]) => pattern.test(description))?.[1];
 }
 
-/** A shipment id or reference on a NextSLS tracker, without spaces. */
+/** A number as the tracker holds it: upper case, without spaces, keeping its hyphens and underscores. */
+function squeeze(value: string): string {
+  return value.toUpperCase().replace(/\s+/gu, '');
+}
+
+/** A shipment id or reference on a NextSLS tracker, without spaces. A client's reference keeps its hyphens: the tracker does not know it without them. */
 export function normalizeNextSlsNumber(raw: string, provider: string): string {
-  const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(provider, `${provider} shipment numbers are 3 to 40 letters, digits, hyphens and underscores`);
+  const number = typeof raw === 'string' && raw.length <= 64 ? squeeze(raw) : '';
+  if (!NEXTSLS_NUMBER.test(number)) throw new InvalidInputError(provider, `${provider} shipment numbers are 3 to 40 letters, digits, hyphens and underscores`);
   return number;
 }
 
@@ -122,7 +124,7 @@ export function parseNextSlsReply(body: string, raw: string, tenant: NextSlsTena
   const outer = text(shipment.outer_carrier_tracking_number, 80);
   const delivery = code && outer.toUpperCase().startsWith(`${code} `) ? outer.slice(code.length + 1) : outer;
   const numbers = [text(shipment.shipment_id, 64), text(shipment.client_reference, 64), text(shipment.ext_number, 64), delivery]
-    .map((value) => normalizeTrackingNumber(value));
+    .map(squeeze);
   if (!numbers.includes(number)) throw new IndeterminateError(provider, `${provider} answered for another number`);
   if (shipment.traces.length > MAX_ROWS) throw new SchemaError(provider, `${provider} returned an invalid history`);
 
@@ -156,7 +158,7 @@ export function parseNextSlsReply(body: string, raw: string, tenant: NextSlsTena
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
-    ...(id && id !== number && NUMBER.test(id) ? { canonical_tracking_number: id } : {}),
+    ...(id && id !== number && NEXTSLS_NUMBER.test(id) ? { canonical_tracking_number: id } : {}),
     events,
   };
 }

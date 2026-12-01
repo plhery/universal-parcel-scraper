@@ -22,6 +22,8 @@ as a lookup that fails, so that answer is inconclusive, never a missing parcel.
   goods in or sending them on, the shipment leaving) are staged by their wording; the rows the
   forwarder's staff type are staged by the shared wording rules, and a row they do not read has no
   stage.
+- The tracker matches a client's reference whole, so the number reaches every NextSLS tenant with its
+  hyphens ([number.ts](number.ts)): without them the same characters name no shipment.
 - The weekly canary probes the tracker page.
 
 ## Limitations

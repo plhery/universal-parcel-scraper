@@ -1,7 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { carrierTrackingNumber } from '../../core/detection/index.js';
 import { classifyWording } from '../../core/status/index.js';
 import { normalizeNextSlsNumber, parseNextSlsReply, readNextSls, type NextSlsTenant } from './nextsls.js';
+import { NEXTSLS_CARRIERS } from './number.js';
 
 // The reply a NextSLS tenant gave for a client's reference, archived at
 // https://web.archive.org/web/20260403190709/https://gzxtgs.nextsls.com/tracking/app?inajax=1&tracking_number=XTSE2601-552
@@ -89,6 +91,9 @@ describe('NextSLS tracker', () => {
 
   it('asks the tenant\'s guest lookup once, and refuses numbers it cannot be asked for', async () => {
     expect(normalizeNextSlsNumber(' xt_100 ', 'Example Tenant')).toBe('XT_100');
+    // The tracker knows a client's reference by its hyphens.
+    expect(normalizeNextSlsNumber('xtse2601-552', 'Example Tenant')).toBe('XTSE2601-552');
+    expect(() => parseNextSlsReply(found, 'XTSE2601552', tenant)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(found, { headers: { 'content-type': 'text/html; charset=utf-8' } }));
     await expect(readNextSls('XTSE2601-552', tenant, { fetcher }, new AbortController().signal, 5000)).resolves.toMatchObject({ status: 'in_transit' });
     expect(fetcher.mock.calls.map(([url, init]) => [String(url), init?.method]))
@@ -98,5 +103,17 @@ describe('NextSLS tracker', () => {
     for (const number of ['', 'AB', 'ABCDEF', 'XT10009908,XT10009909', 'x'.repeat(41)]) {
       expect(() => normalizeNextSlsNumber(number, 'Example Tenant'), number).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
+  });
+
+  it('reaches every tenant\'s adapter with a client\'s reference whole, and no other carrier\'s', () => {
+    expect(carrierTrackingNumber(' xtse2601-552 ', 'xiangtai')).toBe('XTSE2601-552');
+    expect(carrierTrackingNumber('XT10009908', 'xiangtai')).toBe('XT10009908');
+    expect(carrierTrackingNumber('xtse2601-552', 'ups')).toBe('XTSE2601552');
+    const root = new URL('../', import.meta.url);
+    const tenants = readdirSync(root).filter((id) => {
+      const adapter = new URL(`${id}/adapter.ts`, root);
+      return existsSync(adapter) && /from '(?:\.\.\/hosto)?\.?\/nextsls\.js'/.test(readFileSync(adapter, 'utf8'));
+    });
+    expect([...NEXTSLS_CARRIERS].sort()).toEqual(tenants.sort());
   });
 });

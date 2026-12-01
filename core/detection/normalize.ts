@@ -1,3 +1,4 @@
+import { nextSlsReference, NEXTSLS_CARRIERS } from '../../carriers/hosto/number.js';
 import { iqfulfillmentReference } from '../../carriers/iqfulfillment/number.js';
 import { jrsReference } from '../../carriers/jrs-express/number.js';
 import { postaBezHranicReference } from '../../carriers/posta-bez-hranic/number.js';
@@ -112,14 +113,15 @@ export function normalizeTrackingNumber(raw: string): string {
 /**
  * The number as its carrier knows it, to store and look up: the normalized number, except a Tiui
  * folio, a JRS Express reference, an airbill and its branch code, an IQ Fulfillment order
- * reference with a suffix, a ZMC Express reference and a Pošta bez hranic package number, which
- * keep their hyphens since the digits alone do not give them back. The exception is the carrier's
+ * reference with a suffix, a ZMC Express reference, a Pošta bez hranic package number and a client's
+ * reference on a NextSLS forwarder's tracker, which keep their hyphens since the digits alone do not
+ * give them back. The exception is the carrier's
  * alone: another carrier's number of the same shape, Seino's or Flip Post's, normalizes.
  */
 export function carrierTrackingNumber(raw: string, carrier: string | undefined): string {
   const kept = raw.length > 64 ? undefined : carrier === 'tiui' ? tiuiFolio(raw) : carrier === 'jrs-express' ? jrsReference(raw)
     : carrier === 'iqfulfillment' ? iqfulfillmentReference(raw) : carrier === 'zmc-express' ? zmcReference(raw)
-    : carrier === 'posta-bez-hranic' ? postaBezHranicReference(raw) : undefined;
+    : carrier === 'posta-bez-hranic' ? postaBezHranicReference(raw) : carrier && NEXTSLS_CARRIERS.has(carrier) ? nextSlsReference(raw) : undefined;
   return kept ?? normalizeTrackingNumber(raw);
 }
 
