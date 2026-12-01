@@ -176,14 +176,14 @@ export const PROOF_OF_DELIVERY_SCAN = 'DEYY';
 /**
  * Notices that would move the parcel: MSDLX, DPD failing to send the delivery
  * details, reads as a failed round, and the others as in transit to an app
- * that takes such a scan as news that the parcel moves. ENA is a data exchange
- * inside DPD's systems; SPE a delivery estimate or a changed delivery day; MSDLO
+ * that takes such a scan as news that the parcel moves. ENA and ENV are a data
+ * exchange inside DPD's systems, worded alike; SPE a delivery estimate or a changed delivery day; MSDLO
  * the notice DPD emailed for the delivery round; MSO a notification DPD sent the
  * recipient; MIDLI and MII the recipient's delivery instruction and MIA its
  * receipt, which can come while DPD has only the label; OTHER the guest API's
  * catch-all. Each keeps the stage of the scan before it.
  */
-export const NOTICE_SCANS: ReadonlySet<string> = new Set(['MSDLX', 'ENA', 'SPE', 'MSDLO', 'MSO', 'MIDLI', 'MII', 'MIA', 'OTHER']);
+export const NOTICE_SCANS: ReadonlySet<string> = new Set(['MSDLX', 'ENA', 'ENV', 'SPE', 'MSDLO', 'MSO', 'MIDLI', 'MII', 'MIA', 'OTHER']);
 
 const MOVES_WITHOUT_MILESTONE = "DPD's map leaves it unmapped on purpose: it moves the parcel in transit without a milestone of its own.";
 
@@ -216,6 +216,7 @@ export const statusMap: CarrierStatusMap = {
     { wording: 'your parcel will be delivered to a safe place according to your instructions', note: "The label of MII and MIDLI, the recipient's delivery instruction: the parcel keeps the stage it had." },
     { wording: 'we received your delivery instructions', note: "The label of MIA, the receipt of the recipient's delivery instruction: the parcel keeps the stage it had." },
     { code: 'ENA', note: "A data exchange inside DPD's systems before the parcel reaches the origin depot, not a scan: the parcel keeps the stage it had." },
+    { code: 'ENV', note: "ENA's data exchange inside DPD's systems under another code, worded alike, not a scan: the parcel keeps the stage it had." },
     { code: 'DEYY', note: 'The proof of delivery, paperwork after the delivery scan: dropped beside it, delivered alone only when the enumeration says so.' },
     { code: 'DODEYY', note: 'The proof of delivery after a collection from a pickup point, read like DEYY.' },
   ],
