@@ -643,6 +643,18 @@ describe('PostNL ambiguity and clock safety', () => {
     ]);
   });
 
+  it('reads PostNL\'s acceptance of an item flown in and collected at the airport as transit', () => {
+    const result = parsePostNLTrackingResponse(payload([
+      { category: 'Transit', country_code: 'NL', status: 173, datetime_local: '2026-12-01T14:32:00Z', status_description: 'Consignment received at the PostNL Acceptance Centre' },
+      { category: 'Transit', country_code: 'NL', status: 2122, datetime_local: '2026-11-29T16:15:00Z', status_description: 'The handling agent collected the shipment at the airport' },
+      { category: 'Preparing', country_code: null, status: 1239, datetime_local: '2026-11-27T22:37:00Z', status_description: 'The item is ready for shipment' },
+      { category: 'Preparing', country_code: null, status: 3179, datetime_local: '2026-11-25T17:16:43.313Z', status_description: 'Item is being processed' },
+      { category: 'Pre-advised', country_code: null, status: 1233, datetime_local: '2026-11-22T20:45:00Z', status_description: 'The item is pre-advised to PostNL' },
+    ]), number, new Date('2026-12-01T16:00:00Z'));
+    expect(result.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'registered', 'in_transit', 'registered']);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
   it.each([
     ['one of its dated neighbours', '2026-03-05T12:30:00Z', new Date('2026-03-12T00:00:00Z')],
     ['the lookup, beyond an hour of clock skew', '2026-03-05T12:01:00Z', new Date('2026-03-05T09:59:00Z')],

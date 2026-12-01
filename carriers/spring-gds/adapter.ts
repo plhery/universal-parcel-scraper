@@ -40,7 +40,7 @@ import { unreadEstimates } from '../../core/result/unread.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { runSteps } from '../../core/runner/index.js';
 import { paused } from '../../core/runner/pause.js';
-import { classifyWording, languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
+import { classifyWording, languageStageStatus, type ClassifiedStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { countryTimeZone, explicitOffsetTime, firstOccurrence, mislabeledWallTime, settleGuessedClocks, type FeedClock, type ParsedTime } from '../../core/time/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
@@ -49,6 +49,8 @@ import { isRecord, type JsonObject } from '../../core/types.js';
 import { postNLCode, postNLDomesticStage, postNLStatus } from './status.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
+/** Stages that show the parcel has moved. */
+const MOVED = new Set<Stage>(['in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered', 'returned']);
 const PROVIDER = 'PostNL';
 const RECOGNIZED = new RegExp(CARRIER_DEFINITIONS['spring-gds']?.tracking.recognitionPattern ?? '(?!)');
 const TOKEN_URL = 'https://postnl.post/api/v1/auth/token';
@@ -221,9 +223,19 @@ export function parsePostNLTrackingResponse(value: unknown, trackingNumber: stri
   if (rawEvents.length === 0) throw new NoHistoryError(PROVIDER, 'PostNL lists the item without scans', { reason: 'listed' });
   const clocks = rawEvents.slice(0, 100).map(scanClock);
   const times = settleGuessedClocks(clocks, readAt.getTime());
+  const read = rawEvents.slice(0, 100).map((event) => postNLStatus(event.category, event.status_description, eventCode(event.status)));
+  // An acceptance after a scan that moved the parcel, such as PostNL's acceptance centre taking in a parcel flown in
+  // from abroad and collected at the airport, hands it on to the last mile: in transit, not a step back.
+  const staged = read.map((classified, index): ClassifiedStatus | undefined => {
+    const at = times[index]?.timestamp;
+    if (classified?.stage !== 'accepted' || at === undefined) return classified;
+    const moved = read.some((other, otherIndex) => other !== undefined && MOVED.has(other.stage)
+      && (times[otherIndex]?.timestamp ?? Number.POSITIVE_INFINITY) < at);
+    return moved ? { status: 'in_transit', stage: 'in_transit' } : classified;
+  });
   const events = rawEvents.slice(0, 100).map((event, index): CarrierEvent => {
     const code = eventCode(event.status);
-    const classified = postNLStatus(event.category, event.status_description, code);
+    const classified = staged[index];
     const { local_time, provider_time_text } = clocks[index]!;
     return {
       ...(times[index] ? { time: times[index].iso } : local_time ? { local_time } : provider_time_text ? { provider_time_text } : {}),
@@ -235,7 +247,7 @@ export function parsePostNLTrackingResponse(value: unknown, trackingNumber: stri
   });
   const latest = rawEvents[0] ?? {};
   const category = text(latest.category);
-  const classified = postNLStatus(category, latest.status_description, eventCode(latest.status));
+  const classified = staged[0];
   const deliveredAt = classified?.status === 'delivered' ? events[0]?.time : null;
   const destination = text(item.destination_code).trim().toUpperCase();
   return {
