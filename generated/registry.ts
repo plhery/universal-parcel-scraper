@@ -236,6 +236,7 @@ import { adapter as chaojiBaoguo } from '../carriers/chaoji-baoguo/adapter.js';
 import { adapter as chazki } from '../carriers/chazki/adapter.js';
 import { adapter as chengchain } from '../carriers/chengchain/adapter.js';
 import { adapter as chengdaInternational } from '../carriers/chengda-international/adapter.js';
+import { adapter as chengxian } from '../carriers/chengxian/adapter.js';
 import { adapter as chengyangex } from '../carriers/chengyangex/adapter.js';
 import { adapter as chengzhiSupplyChain } from '../carriers/chengzhi-supply-chain/adapter.js';
 import { adapter as chenxiInternational } from '../carriers/chenxi-international/adapter.js';
@@ -1916,6 +1917,7 @@ export const REGISTRY: RegistryDefinition = {
     "chazki": chazki,
     "chengchain": chengchain,
     "chengda-international": chengdaInternational,
+    "chengxian": chengxian,
     "chengyangex": chengyangex,
     "chengzhi-supply-chain": chengzhiSupplyChain,
     "chenxi-international": chenxiInternational,
@@ -3745,6 +3747,7 @@ export const REGISTRY: RegistryDefinition = {
     "chengchain": "chengchain",
     "chengda-international": "chengda-international",
     "chengtian": "universal",
+    "chengxian": "chengxian",
     "chengyangex": "chengyangex",
     "chengzhi-supply-chain": "chengzhi-supply-chain",
     "chenxi-international": "chenxi-international",

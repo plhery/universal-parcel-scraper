@@ -175,6 +175,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   wanxiangyi: ['TEST0000000001'],
   'huasheng-int': ['TEST0000000001'],
   '17exp': ['TEST0000000001'],
+  chengxian: ['TEST0000000001'],
   glex: ['TEST0000000001'],
   zhenhang: ['ZHENHA99000025'],
   jianzhan: ['JIANZH99000025'],

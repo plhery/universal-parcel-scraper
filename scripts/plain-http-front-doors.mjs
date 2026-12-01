@@ -27,6 +27,7 @@ export const plainHttpFrontDoors = {
   'chaoji-baoguo': 'its tracker is a Hualei tenant on www.cjbg-ex.com:8082, served over plain HTTP only',
   chengchain: 'its tracker is an rtb56 tenant on zjcc.rtb56.com, served over plain HTTP only',
   'chengda-international': 'its tracker is a Hualei tenant on www.chengdaguoji.com.cn:8082, served over plain HTTP only',
+  chengxian: 'its tracker is a Kingtrans tenant on chengxian.kingtrans.net, served over plain HTTP only',
   'chenxi-international': 'its tracker is an rtb56 tenant on zjcx.rtb56.com, served over plain HTTP only',
   chunhong: 'its tracker is a Hualei tenant on www.chunhonggyl.com:8082, served over plain HTTP only',
   'dage-zhihui': 'its tracker is a Hualei tenant on 159.75.219.78:8082, served over plain HTTP only',
