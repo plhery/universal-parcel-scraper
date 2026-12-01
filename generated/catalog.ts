@@ -5332,6 +5332,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pattern": "^ZA\\d{11}$",
         "confidence": "high",
         "checksum": "s10-serial"
+      },
+      {
+        "pattern": "^98\\d{11}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
       }
     ]
   },
@@ -94491,7 +94496,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hongkong-post": ["hongkong-post-1"],
   "pos-malaysia": ["pos-malaysia-1","pos-malaysia-2","pos-malaysia-4"],
   "ninja-van": ["ninja-van-1","ninja-van-2","ninja-van-3"],
-  "china-post": ["china-post-1","china-post-zs","china-post-zc","china-post-za"],
+  "china-post": ["china-post-1","china-post-zs","china-post-zc","china-post-za","china-post-domestic"],
   "packeta": ["packeta-1","packeta-packet-id"],
   "poczta-polska": ["poczta-polska-1","poczta-polska-barcode","poczta-polska-sscc","poczta-polska-2","poczta-polska-own","poczta-polska-s10"],
   "bring-posten": ["bring-posten-1","bring-posten-2","bring-posten-3","bring-posten-4"],

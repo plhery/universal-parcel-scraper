@@ -350,6 +350,27 @@
         ]
       },
       "note": "Made-up ZS number whose first nine digits fail the S10 check digit."
+    },
+    {
+      "number": "9899999999980",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-01",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "china-post",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "Made-up number in the shape of a domestic parcel waybill the app tracked, thirteen digits starting 98, which China Post's app service holds behind a contact phone's last four digits and 17TRACK files under China Post. Its serial sits far beyond the range in use."
     }
   ]
 }

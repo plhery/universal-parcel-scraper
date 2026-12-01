@@ -4,8 +4,11 @@ Tracks China Post's international postal items (S10 numbers ending in `CN`)
 through the guest trace API of China Post's EMS app. EMS items issued in China
 (`E…CN`) are detected as China Post and read here too; the
 [EMS adapter](../ems/README.md) reads the EMS Cooperative's tracker when EMS is
-chosen. Domestic 13-digit waybills are out of scope and rejected before any
-request. `YY…CN` numbers are [YYpost's](../yypost/README.md), not China Post's. `ZS`, `ZC` and `ZA` numbers with eleven digits are China Post's too,
+chosen. Domestic parcel waybills of thirteen digits starting `98` are read here too: the
+app's service holds them behind a contact phone's last four digits, as it does other items it
+knows, and 17TRACK files them under China Post. Thirteen digits are shared with several
+carriers, so rule `china-post-domestic` only suggests China Post among them, and recognition
+asks it. Other domestic 13-digit waybills are rejected before any request. `YY…CN` numbers are [YYpost's](../yypost/README.md), not China Post's. `ZS`, `ZC` and `ZA` numbers with eleven digits are China Post's too,
 and the adapter takes them. Their first nine digits are an S10 serial, eight digits and their
 check digit, which detection asks for. The app asks for a contact phone's last four digits;
 the optional TRAWL browser instead reads the anonymous web preview after

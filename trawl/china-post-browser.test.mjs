@@ -167,6 +167,8 @@ test('scopes the helper to the exact China Post page, number and endpoints', () 
   assert.equal(chinaPostBrowserNumber(url.replace(number, 'ZC00000000001'), capture), 'ZC00000000001');
   assert.equal(chinaPostBrowserNumber(url.replace(number, 'ZA00000000001'), capture), 'ZA00000000001');
   assert.equal(chinaPostBrowserNumber(url.replace(number, 'ZT00000000001'), capture), null);
+  assert.equal(chinaPostBrowserNumber(url.replace(number, '9899999999980'), capture), '9899999999980');
+  assert.equal(chinaPostBrowserNumber(url.replace(number, '9799999999980'), capture), null);
 });
 test('projects only matching scan identity, clocks and state labels', () => {
   const value = projectChinaPostWebReply(found, number);

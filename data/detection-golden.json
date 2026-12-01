@@ -84622,6 +84622,23 @@
     ]
   },
   {
+    "input": "9899999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "correos-chile",
+      "delhivery",
+      "yunda",
+      "china-post",
+      "econt",
+      "ozon-logistics",
+      "paquetexpress"
+    ],
+    "asked": [
+      "china-post"
+    ]
+  },
+  {
     "input": "99-0087856",
     "carrier": "unknown",
     "confidence": "low",

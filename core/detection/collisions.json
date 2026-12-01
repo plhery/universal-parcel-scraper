@@ -3939,6 +3939,19 @@
     "reason": "Without Ukrposhta's check digit, 13-digit numbers are shared by four carriers; the number stays a low-confidence suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
   },
   {
+    "shape": "9{13} starting with 8 or 9 that fails the Ukrposhta check",
+    "carriers": [
+      "correos-chile",
+      "delhivery",
+      "yunda",
+      "econt",
+      "paquetexpress",
+      "ozon-logistics",
+      "china-post"
+    ],
+    "reason": "Without Ukrposhta's check digit, 13-digit numbers are shared by four carriers, unseparated Ozon postings and, when they start 98, China Post's domestic parcel waybills; the number stays a low-confidence suggestion that needs direct confirmation."
+  },
+  {
     "shape": "9{13} starting with 8 or 9 that fails the Ukrposhta check, ending 7, 8 or 9",
     "carriers": [
       "correos-chile",

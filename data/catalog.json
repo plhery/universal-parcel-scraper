@@ -5327,6 +5327,11 @@
         "pattern": "^ZA\\d{11}$",
         "confidence": "high",
         "checksum": "s10-serial"
+      },
+      {
+        "pattern": "^98\\d{11}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
       }
     ]
   },

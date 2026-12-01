@@ -169,6 +169,17 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
+  it('suggests China Post for domestic parcel waybills of thirteen digits starting 98', () => {
+    // Thirteen digits are shared with several carriers, so China Post is only a candidate that recognition asks.
+    const match = detectCarrierMatch('9899999999980');
+    expect(match).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(match.candidates).toContain('china-post');
+    expect(recognitionCandidates('9899999999980', { countryHint: 'CN' })[0]?.carrier).toBe('china-post');
+    for (const number of ['9799999999980', '989999999998', '98999999999801', '1099999999980']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('china-post');
+    }
+  });
+
   it('names China Post for its own numbers in an ems.com.cn link', () => {
     for (const url of [
       'https://www.ems.com.cn/mailtracking/e_you_jian_cha_xun.html?mailNum=ZS00000000500',
