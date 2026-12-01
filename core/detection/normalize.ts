@@ -69,7 +69,9 @@ function hasCheckedShape(number: string): boolean {
  * is a zero typed as a letter. SPX Brazil's BR numbers hold twelve digits
  * before their last character, so a letter O among them is a zero typed as a
  * letter: no carrier issues such a number, and SPX's tracker knows it with the
- * zero. A NO
+ * zero. Juxi Express's JXC waybills name their line in two letters before ten
+ * digits and YQ, so a 1 or a 0 in the line's second place is the letter I or O
+ * typed as a digit: no carrier issues JXC, a letter and eleven digits. A NO
  * LIMIT shipment number, P/1234/LABC/2026, reads the same without its slashes,
  * which are dropped. MRW's receipts print a slash after the office's five
  * digits, 01234/A567890, and its tracker knows the twelve characters without it.
@@ -107,6 +109,8 @@ export function normalizeTrackingNumber(raw: string): string {
   if (wanb?.[2]!.includes('O')) return `${wanb[1]}${wanb[2]!.replace(/O/g, '0')}YQ`;
   const spxBrazil = /^BR([\dO]{12})([0-9A-Z])$/.exec(value);
   if (spxBrazil?.[1]!.includes('O')) return `BR${spxBrazil[1]!.replace(/O/g, '0')}${spxBrazil[2]}`;
+  const juxi = /^JXC([A-Z])([01])(\d{10})YQ$/.exec(value);
+  if (juxi) return `JXC${juxi[1]}${juxi[2] === '1' ? 'I' : 'O'}${juxi[3]}YQ`;
   const letterTypedAsZero = /^([A-Z])0(\d{9})([A-Z]{2})$/.exec(value);
   if (letterTypedAsZero && hasS10CheckDigit(letterTypedAsZero[2]!)) return `${letterTypedAsZero[1]}O${letterTypedAsZero[2]}${letterTypedAsZero[3]}`;
   const serial = /^([A-Z]{2})([\dO]{9})([A-Z]{2})$/.exec(value);

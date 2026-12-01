@@ -378,6 +378,17 @@ describe('normalization', () => {
     expect(normalizeTrackingNumber('CIO00000001NL')).toBe('CIO00000001NL');
   });
 
+  it('reads a 1 or a 0 typed for a Juxi Express line’s second letter as the letter I or O', () => {
+    expect(normalizeTrackingNumber('jxcy1 0000000001 yq')).toBe('JXCYI0000000001YQ');
+    expect(normalizeTrackingNumber('JXCZ00000000001YQ')).toBe('JXCZO0000000001YQ');
+    expect(detectCarrierMatch('JXCY10000000001YQ')).toEqual(detectCarrierMatch('JXCYI0000000001YQ'));
+    expect(detectCarrierMatch('JXCY10000000001YQ').candidates).toContain('juxi-express');
+    // Another digit, another length or another code stays as typed.
+    for (const typed of ['JXCY20000000001YQ', 'JXCY1000000001YQ', 'JXDY10000000001YQ', 'JXCY10000000001YT']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a zero typed for an S10 number’s second letter as the letter O its check digit asks for', () => {
     expect(normalizeTrackingNumber('r0 000 000 005 at')).toBe('RO000000005AT');
     expect(detectCarrierMatch('R0000000005AT')).toEqual(detectCarrierMatch('RO000000005AT'));
