@@ -75,15 +75,17 @@ export function parseAllegroTrackingHistory(payload: unknown, provider: string, 
   // uncollected parcel taken back, not the sender's drop-off accepted: a
   // return under way when it goes back to the sender, in transit when it goes
   // to a point or the door again. "Returned to the sender" sends it back: a
-  // return under way while later scans still move it. Every later movement is
-  // the way back, under way until its delivery reaches the sender.
+  // return under way while later scans still move it. Every movement after
+  // either is the way back, under way until its delivery reaches the sender.
   const chronological = scans.map((scan) => scan.event).reverse();
   let waited = false;
   let expired = false;
   let returning = false;
   chronological.forEach((event, index) => {
     if (waited && event.stage === 'accepted') {
-      event.stage = takenBackToSender(chronological.slice(index + 1), expired) ? 'exception' : 'in_transit';
+      const back = takenBackToSender(chronological.slice(index + 1), expired);
+      event.stage = back ? 'exception' : 'in_transit';
+      returning ||= back;
     }
     if (event.stage === 'returned') {
       if (chronological.slice(index + 1).some(({ stage }) => stage !== undefined && MOVING.has(stage))) event.stage = 'exception';

@@ -212,6 +212,23 @@ describe('Allegro One HTTP adapter', () => {
     const back = structuredClone(payload);
     back.status.unshift({ eventTimestamp: '2026-10-09T08:12:40Z', description: 'Parcel has been returned to the sender' });
     expect(parseAllegroOne(back, READY).events!.slice(0, 3).map((event) => event.stage)).toEqual(['returned', 'exception', 'exception']);
+    // The branch taking in the parcel on its way back is the return under way too, in English and Polish.
+    for (const [branch, sender] of [
+      ['Parcel has been accepted at the branch', 'Parcel has been returned to the sender'],
+      ['Przesyłka została przyjęta w oddziale', 'Przesyłka została zwrócona do nadawcy'],
+    ] as const) {
+      const branched = structuredClone(payload);
+      branched.status.unshift(
+        { eventTimestamp: '2026-10-09T08:12:40Z', description: sender },
+        { eventTimestamp: '2026-10-08T19:31:02Z', description: branch },
+      );
+      expect(parseAllegroOne(branched, READY).events!.slice(0, 4).map((event) => [event.description, event.stage])).toEqual([
+        [sender, 'returned'],
+        [branch, 'exception'],
+        ['Parcel has been picked up from point by courier', 'exception'],
+        ['Time for parcel pick-up has expired', 'exception'],
+      ]);
+    }
     payload.status.unshift(
       { eventTimestamp: '2026-10-09T09:40:18Z', description: 'Parcel is awaiting pick-up' },
       { eventTimestamp: '2026-10-09T04:22:15Z', description: 'Parcel has been accepted at the branch' },
