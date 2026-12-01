@@ -190,7 +190,7 @@ describe('La Poste du Sénégal tracking adapter', () => {
 
   it('takes S10 codes with a valid check digit, from any post, and nothing else, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['', 'EE000000004SN', 'EE00000005SN', 'EE000000005SNX', 'E0000000005SN', 'JT0000000000000', '0000000000000',
+    for (const number of ['', 'EE000000004SN', 'EE00000005SN', 'EE000000005SNX', 'E7000000005SN', 'JT0000000000000', '0000000000000',
       'SAMPLETRACKING', `EE${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }

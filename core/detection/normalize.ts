@@ -49,8 +49,10 @@ function hasCheckedShape(number: string): boolean {
  * An S10 serial holds only digits, so a letter O in it ("CIO…NL") is a zero
  * typed as a letter when the check digit then holds. The other way round, a zero
  * typed for the second letter ("R0…AT") leaves a letter, ten digits and two
- * letters, a shape no carrier issues: it is the letter O when the nine digits
- * after it hold the check digit. No carrier issues "JDO1"
+ * letters, a shape no carrier issues after any letter but P: it is the letter O
+ * when the nine digits after it hold the check digit. Flash Express Philippines
+ * numbers a parcel P, four digits, six or seven letters or digits and a letter,
+ * so P0 stays as typed. No carrier issues "JDO1"
  * and sixteen digits either: it is a DHL Express piece, JD01, with its zero
  * typed as a letter. Nor does any carrier issue "JRTO", ten digits and MM: it
  * is a JRT number with a letter O typed after its prefix, and JRT's tracker
@@ -111,7 +113,7 @@ export function normalizeTrackingNumber(raw: string): string {
   if (spxBrazil?.[1]!.includes('O')) return `BR${spxBrazil[1]!.replace(/O/g, '0')}${spxBrazil[2]}`;
   const juxi = /^JXC([A-Z])([01])(\d{10})YQ$/.exec(value);
   if (juxi) return `JXC${juxi[1]}${juxi[2] === '1' ? 'I' : 'O'}${juxi[3]}YQ`;
-  const letterTypedAsZero = /^([A-Z])0(\d{9})([A-Z]{2})$/.exec(value);
+  const letterTypedAsZero = /^([A-OQ-Z])0(\d{9})([A-Z]{2})$/.exec(value);
   if (letterTypedAsZero && hasS10CheckDigit(letterTypedAsZero[2]!)) return `${letterTypedAsZero[1]}O${letterTypedAsZero[2]}${letterTypedAsZero[3]}`;
   const serial = /^([A-Z]{2})([\dO]{9})([A-Z]{2})$/.exec(value);
   if (!serial?.[2]!.includes('O')) return value;

@@ -193,7 +193,7 @@ describe('Kazpost tracking adapter', () => {
 
   it('takes S10 codes with a valid check digit, from any post, and nothing else, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['ZZ000000015KZ', 'ZZ00000001KZ', 'ZZ000000014KZX', 'Z0000000014KZ', '+77000000000', '87000000000', 'SAMPLETRACKING', `ZZ${'0'.repeat(70)}`]) {
+    for (const number of ['ZZ000000015KZ', 'ZZ00000001KZ', 'ZZ000000014KZX', 'Z7000000014KZ', '+77000000000', '87000000000', 'SAMPLETRACKING', `ZZ${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });
     }

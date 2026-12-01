@@ -172,7 +172,7 @@ describe('South African Post Office tracking adapter', () => {
 
   it('takes S10 codes with a valid check digit, from any post, and nothing else, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['ZZ000000015ZA', 'ZZ00000001ZA', 'ZZ000000014ZAX', 'Z0000000014ZA', '12345678', 'T000002355', 'SAMPLETRACKING', `ZZ${'0'.repeat(70)}`]) {
+    for (const number of ['ZZ000000015ZA', 'ZZ00000001ZA', 'ZZ000000014ZAX', 'Z7000000014ZA', '12345678', 'T000002355', 'SAMPLETRACKING', `ZZ${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });
     }

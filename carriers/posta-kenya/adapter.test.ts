@@ -217,7 +217,7 @@ describe('Posta Kenya tracking adapter', () => {
 
   it('takes S10 codes with a valid check digit, from any post, and nothing else, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['', 'EE000000004KE', 'EE00000005KE', 'EE000000005KEX', 'E0000000005KE', '0000000000000', 'SAMPLETRACKING',
+    for (const number of ['', 'EE000000004KE', 'EE00000005KE', 'EE000000005KEX', 'E7000000005KE', '0000000000000', 'SAMPLETRACKING',
       `EE${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }

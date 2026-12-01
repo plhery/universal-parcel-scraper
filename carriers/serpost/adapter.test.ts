@@ -179,7 +179,7 @@ describe('Serpost tracking adapter', () => {
   it('binds the reply to the whole code: it takes S10 codes with a valid check digit, from any post, and nothing else, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
     // The tracker answers for any code that starts with what it is sent, so a part of a code is never sent.
-    for (const number of ['', 'ZZ000000015PE', 'ZZ00000001PE', 'ZZ000000014', 'ZZ000000014PEX', 'Z0000000014PE', '6100000000000',
+    for (const number of ['', 'ZZ000000015PE', 'ZZ00000001PE', 'ZZ000000014', 'ZZ000000014PEX', 'Z7000000014PE', '6100000000000',
       'ABC', `ZZ${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });

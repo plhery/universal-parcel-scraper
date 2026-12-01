@@ -34,7 +34,7 @@ const rows = (result: ReturnType<typeof parseThailandPostReply>) => result.event
 describe('Thailand Post request', () => {
   it('takes only a checked S10 number issued by Thailand Post', () => {
     expect(normalizeThailandPostNumber(' wb 000 000 045 th ')).toBe(DOMESTIC);
-    for (const number of ['WB000000046TH', 'WB000000045FR', 'W0000000045TH', 'WB00000045TH', '', `${DOMESTIC}0`]) {
+    for (const number of ['WB000000046TH', 'WB000000045FR', 'W7000000045TH', 'WB00000045TH', '', `${DOMESTIC}0`]) {
       expect(() => normalizeThailandPostNumber(number)).toThrowError(expect.objectContaining({ kind: 'invalid_input' }));
     }
   });

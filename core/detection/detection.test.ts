@@ -394,7 +394,8 @@ describe('normalization', () => {
     expect(detectCarrierMatch('R0000000005AT')).toEqual(detectCarrierMatch('RO000000005AT'));
     expect(detectCarrierMatch('R0000000005AT')).toMatchObject({ carrier: 'austrian-post', confidence: 'high' });
     // Nine digits whose check digit fails, or another zero, stay as typed.
-    for (const typed of ['R0000000001AT', 'R1000000005AT', '00000000005AT']) expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    for (const typed of ['R0000000001AT', 'R1000000005AT', '00000000005AT', 'P0101000000DA']) expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    expect(detectCarrierMatch('P0101000000DA').candidates).toContain('flash-express-ph');
   });
 
   it('reads a letter O typed after JD as the zero of a DHL Express piece', () => {

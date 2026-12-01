@@ -154,7 +154,7 @@ describe('4-72 tracking adapter', () => {
 
   it('takes S10 codes with a valid check digit, from any post, and nothing else, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['', 'RN000000004CO', 'RN00000005CO', 'RN000000005COX', 'R0000000005CO', '0000000000000', 'SAMPLETRACKING',
+    for (const number of ['', 'RN000000004CO', 'RN00000005CO', 'RN000000005COX', 'R7000000005CO', '0000000000000', 'SAMPLETRACKING',
       `RN${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }

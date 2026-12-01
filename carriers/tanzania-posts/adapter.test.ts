@@ -185,7 +185,7 @@ describe('Tanzania Posts Corporation tracking adapter', () => {
 
   it('takes S10 codes with a valid check digit, from any post, and nothing else, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['', 'EE000000004TZ', 'EE00000005TZ', 'EE000000005TZX', 'E0000000005TZ', '0000000000000', 'SAMPLETRACKING',
+    for (const number of ['', 'EE000000004TZ', 'EE00000005TZ', 'EE000000005TZX', 'E7000000005TZ', '0000000000000', 'SAMPLETRACKING',
       `EE${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }

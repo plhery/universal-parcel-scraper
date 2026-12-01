@@ -190,7 +190,7 @@ describe('PHLPost tracking adapter', () => {
 
   it('takes S10 codes with a valid check digit, from any post, and nothing else, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['', 'ZZ000000015PH', 'ZZ00000001PH', 'ZZ000000014PHX', 'Z0000000014PH', '1234567890123', 'SAMPLETRACKING',
+    for (const number of ['', 'ZZ000000015PH', 'ZZ00000001PH', 'ZZ000000014PHX', 'Z7000000014PH', '1234567890123', 'SAMPLETRACKING',
       `ZZ${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });
