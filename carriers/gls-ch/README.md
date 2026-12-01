@@ -54,6 +54,8 @@ upstream error.
   `DELIVEREDPS` is `ready_for_pickup`. `retourFlag` forces a return. The bar has
   no hand-over step: an `INTRANSIT` heading over a newest scan that is the
   acceptance keeps `accepted`, so the result is never a step ahead of every scan.
+  When an older scan, the sender's ParcelShop drop-off, already accepted the
+  parcel, GLS collecting it from the shop is its first move and the heading stands.
 - Codes beat wording: codes are stable across languages. Rows without a code use
   wording rules ordered negatives first, then `core/status`'s multilingual
   classifier. A row keeps its event number as `provider_code`, not its status

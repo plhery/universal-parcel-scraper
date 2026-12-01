@@ -299,6 +299,11 @@ describe('GLS Switzerland response normalization', () => {
     expect(read('INDELIVERY').current_stage).toBe('out_for_delivery');
     expect(read('INTRANSIT', [{ date: '2026-06-20', time: '13:14:20', evtDscr: 'The parcel has left the parcel center.' }, ...history]).current_stage)
       .toBe('in_transit');
+    // After the sender's ParcelShop drop-off, GLS collecting the parcel from the shop moves it on, as the heading says.
+    const [handedOver, entered] = history;
+    const dropped = [handedOver!, { date: '2026-06-19', time: '09:40:00', evtDscr: 'The parcel has reached the Parcelshop.' }, entered!];
+    expect(read('INTRANSIT', dropped)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'The parcel was handed over to GLS.' });
+    expect(read('INTRANSIT', dropped).events?.map((event) => event.stage)).toEqual(['accepted', 'accepted', 'registered']);
   });
 
   it('reads a parcel the parcel centre keeps for its address details as that hold, through its daily rows', () => {

@@ -458,8 +458,10 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
     : currentMetadata?.status ?? latestKnownEvent?.status ?? 'unknown';
   // GLS's progress bar has no step for the hand-over: once GLS has the parcel its heading reads in transit, while the
   // newest scan, the acceptance, says where the parcel is more precisely. Reading the heading would put the result a
-  // step ahead of every scan.
-  const headingStage = currentMetadata?.stage === 'in_transit' && events[0]?.stage === 'accepted' ? 'accepted' : currentMetadata?.stage;
+  // step ahead of every scan. A parcel already accepted by an older scan, the sender's ParcelShop drop-off, has moved
+  // on when GLS collects it from the shop: the heading then stands.
+  const firstAcceptance = events[0]?.stage === 'accepted' && !events.slice(1).some((event) => event.stage === 'accepted');
+  const headingStage = currentMetadata?.stage === 'in_transit' && firstAcceptance ? 'accepted' : currentMetadata?.stage;
   const stage = isReturnParcel(parcel)
     ? 'returned'
     : headingStage ?? latestKnownEvent?.event.stage ?? 'in_transit';
