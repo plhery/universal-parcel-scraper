@@ -21,7 +21,8 @@ shows a thirteen-character one, so both are only low-confidence suggestions. Old
 references and internal package ids are not supported. No cheap HTTP
 recognition is available; browser recognition makes the same lookup. GLS's TrackIDs take the
 eight characters too, so outside Brazil that rule offers Loggi only once the others have missed
-the code. Cloudflare can still refuse the browser; enabled universal providers
+the code. Loggi's codes mix letters and digits throughout; a run of five digits or more, as in a
+shop's order number of a letter prefix and digits, is not offered. Cloudflare can still refuse the browser; enabled universal providers
 remain the fallback. A reused code can require the recipient's postcode on the public form;
 the adapter does not submit recipient verification.
 

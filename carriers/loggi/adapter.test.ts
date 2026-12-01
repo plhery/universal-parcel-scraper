@@ -119,6 +119,9 @@ describe('Loggi routing and transport', () => {
     expect(validTrackingNumber('TESTCODE')).toBe(true);
     expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['loggi']) });
     expect(loggiTrackingUrl(NUMBER)).toBe(`https://app.loggi.com/rastreador/${NUMBER}`);
+    // A run of five digits or more reads as a shop's order number, not a Loggi code.
+    for (const number of ['TE123456', 'T1234567', '12345TES']) expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('loggi');
+    expect(detectCarrierMatch('TE12S345').candidates).toContain('loggi');
     for (const number of ['TEST123', 'TEST12345', 'TEST/123', 'TEST1234'.repeat(20), 'TEST9EXAMPL99', 'TES99EXAMPLE9', 'TEST9EXAMPLE']) {
       expect(() => normalizeLoggiNumber(number)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }

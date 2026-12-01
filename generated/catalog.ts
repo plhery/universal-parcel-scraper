@@ -51845,7 +51845,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": [
       {
-        "pattern": "^(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8}$",
+        "pattern": "^(?=[A-Z0-9]*[A-Z])(?![A-Z0-9]*\\d{5})[A-Z0-9]{8}$",
         "confidence": "low",
         "servedCountriesOnly": true
       },
