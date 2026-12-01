@@ -81,9 +81,12 @@ input, so recognition reads them as unknown rather than as a transport failure.
   the arrival at the delivery site being step 3. The delivery, a failed attempt or the pickup
   point's scan follows the same day, or `MD1` again the next day when the round left the parcel
   behind; La Poste sends no other round scan.
-- A parcel handed over at a platform has no taking in charge (`PC1`): its first scan there
-  right after the sender's announcement, `ET1` ("en transit sur nos plateformes logistiques"),
-  is the acceptance.
+- A parcel first scanned on La Poste's platforms right after the sender's announcement, by
+  `ET1` ("en transit sur nos plateformes logistiques"), has no scan taking it in charge (`PC1`).
+  La Poste's progress bar can date its first step, "pris en charge", between the two: that step
+  is then the acceptance, and the platform's scan a step on the way, as the bar shows it.
+  Without such a date the parcel was handed over at the platform, and that scan is the
+  acceptance.
 - La Poste can list a scan twice at one instant and place under one code, worded for a parcel
   and for a Colissimo ("Votre colis est…", "Votre Colissimo est…"): the first listed is the scan.
 - `PB1` is a delivery that could not happen that day. Parcels word it as a

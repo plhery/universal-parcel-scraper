@@ -550,6 +550,35 @@ describe('La Poste response normalization', () => {
     expect(parse([{ ...platform, order: 3 }, taken, announced]).events?.map((event) => event.stage)).toEqual(['in_transit', 'accepted', 'registered']);
   });
 
+  it('reads the taking in charge La Poste\'s progress bar dates before the first platform scan as the acceptance', () => {
+    const parse = (date: string, label = 'Votre Colissimo est pris en charge') => {
+      const fixture = deliveredFixture();
+      Object.assign(fixture[0]!.shipment, { isFinal: false, event: [
+        { group: 'ACHNAT', code: 'ET1', label: 'Votre colis est en transit sur nos plateformes logistiques.', date: '2026-01-09T17:02:23+01:00', country: 'FR', order: 100 },
+        { group: 'EXPANN', code: 'DR1', label: 'Votre Colissimo va bientôt nous être confié !', date: '2026-01-08T15:34:18+01:00', country: 'FR', order: 99 },
+      ], timeline: [
+        { id: 1, status: true, code: '', shortLabel: label, date, country: '' },
+        { id: 2, status: true, code: 'ACHNAT', shortLabel: 'Il est en traitement dans notre réseau.' },
+        { id: 3, status: true, code: 'AARNAT', shortLabel: 'Il est en cours de transport vers votre site de livraison.' },
+        { id: 4, status: false, code: '', shortLabel: '' },
+      ] });
+      return parseLaPosteTrackingResponse(fixture, TRACKING_NUMBER);
+    };
+    const result = parse('2026-01-09T16:50:04+01:00');
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-01-09T17:02:23+01:00' });
+    expect(result.events?.map((event) => [event.stage, event.time, event.provider_code])).toEqual([
+      ['in_transit', '2026-01-09T17:02:23+01:00', 'ACHNAT/ET1'],
+      ['accepted', '2026-01-09T16:50:04+01:00', undefined],
+      ['registered', '2026-01-08T15:34:18+01:00', 'EXPANN/DR1'],
+    ]);
+    expect(result.events?.[1]).toEqual({ time: '2026-01-09T16:50:04+01:00', description: 'Votre Colissimo est pris en charge', stage: 'accepted' });
+    // Dated at or after the platform scan, before the announcement, without an offset or worded otherwise, the step adds nothing.
+    for (const [date, label] of [['2026-01-09T17:02:23+01:00'], ['2026-01-08T12:00:00+01:00'], ['2026-01-09T16:50:04'],
+      ['2026-01-09T16:50:04+01:00', 'Information reçue, colis préparé']] as [string, string?][]) {
+      expect(parse(date, label).events?.map((event) => event.stage), `${date} ${label}`).toEqual(['accepted', 'registered']);
+    }
+  });
+
   it('uses timeline data when an announced parcel has no event history', () => {
     const fixture = deliveredFixture();
     fixture[0]!.shipment.isFinal = false;

@@ -8,7 +8,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps, type StepSpec } from '../../core/runner/index.js';
 import { firstAttemptMs, isNetworkFailure } from '../../core/runner/networkRetry.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
-import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
+import { explicitOffsetTime, firstOccurrence, isoTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { EXPORTED_LETTER, partnerClock } from './clock.js';
@@ -105,6 +105,24 @@ function announcedDay(group: string, code: string, time: string): string | null 
   if (group !== 'EXPANN' || code !== 'DR1' || !explicitOffsetTime(time)) return null;
   const paris = DateTime.fromISO(time, { setZone: true }).setZone(TIMEZONE);
   return paris.isValid && paris.toFormat('HH:mm:ss.SSS') === '00:00:00.000' ? paris.toISODate() : null;
+}
+
+/**
+ * The first step of La Poste's progress bar, the taking in charge, as a scan: dated with its offset, worded "pris en
+ * charge", after the sender's announcement and before the parcel's first scan on La Poste's platforms. Null otherwise.
+ */
+function takenInCharge(timeline: unknown, announced: CarrierEvent, platform: CarrierEvent): CarrierEvent | null {
+  const step = records(timeline).find((candidate) => number(candidate.id) === 1 && candidate.status === true);
+  const time = safeDate(step?.date);
+  const description = clean(step?.shortLabel);
+  if (!step || !explicitOffsetTime(time) || !/\bpris en charge\b/i.test(description) || !platform.time) return null;
+  const at = DateTime.fromISO(time, { setZone: true });
+  const before = DateTime.fromISO(platform.time, { setZone: true });
+  const after = announced.time ? DateTime.fromISO(announced.time, { setZone: true })
+    : firstOccurrence(DateTime.fromISO(announced.local_time ?? '', { zone: TIMEZONE }));
+  if (!at.isValid || !before.isValid || !after.isValid || at >= before || at <= after) return null;
+  const location = clean(step.country, 80);
+  return { time, ...(location ? { location } : {}), description, stage: 'accepted' };
 }
 
 function expectedDate(value: unknown): string | null {
@@ -275,11 +293,22 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   });
 
   // A parcel La Poste first scans on its platforms after the sender's announcement, with nothing between them that
-  // moved the parcel, was handed over there without a separate taking in charge (PC1): that scan is the acceptance.
+  // moved the parcel, has no scan taking it in charge (PC1). La Poste's progress bar can date that step, "pris en
+  // charge", between the two: the step is then the acceptance and the platform's scan a step on the way. Without
+  // such a date the parcel was handed over at the platform, and that scan is the acceptance.
   const oldestFirst = rawEvents.length === kept.length ? [...events].reverse() : [];
   const moved = oldestFirst.findIndex((event) => event.stage && event.stage !== 'registered');
   const firstMove = moved > 0 && oldestFirst.slice(0, moved).some((event) => event.stage === 'registered') ? oldestFirst[moved] : undefined;
-  if (firstMove?.stage === 'in_transit' && /(?:^|\/)ET1$/.test(firstMove.provider_code ?? '')) firstMove.stage = 'accepted';
+  if (firstMove?.stage === 'in_transit' && /(?:^|\/)ET1$/.test(firstMove.provider_code ?? '')) {
+    const announced = oldestFirst.slice(0, moved).filter((event) => event.stage === 'registered').at(-1)!;
+    const taken = takenInCharge(shipment.timeline, announced, firstMove);
+    if (taken) {
+      const index = events.indexOf(firstMove) + 1;
+      events.splice(index, 0, taken);
+      kept.splice(index, 0, {});
+      rawEvents.splice(index, 0, {});
+    } else firstMove.stage = 'accepted';
+  }
 
   const timeline = records(shipment.timeline)
     .filter((step) => step.status === true)
