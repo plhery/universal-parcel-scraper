@@ -1,0 +1,80 @@
+{
+  "id": "haoxiang-international",
+  "displayName": "Haoxiang International Logistics",
+  "aliases": [
+    "深圳市昊翔国际物流有限公司",
+    "昊翔国际物流",
+    "Hoxin"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "haoxiang-international",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "canonical_tracking_number",
+    "delivery_carrier",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "http://hoxin56.jiyunamei.com:5903/track/ViewTrack?NOS={trackingNumber}",
+    "searchUrl": "http://hoxin56.jiyunamei.com:5903/track/ViewTrack",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "customer_reference",
+      "destination_country",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "customer_reference",
+      "destination_country",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "hoxin56.jiyunamei.com"
+      ],
+      "pathPattern": "^/track/ViewTrack/?$",
+      "params": [
+        "NOS"
+      ]
+    }
+  ],
+  "detection": []
+}

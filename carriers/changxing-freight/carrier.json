@@ -1,0 +1,80 @@
+{
+  "id": "changxing-freight",
+  "displayName": "Changxing Freight Forwarding",
+  "aliases": [
+    "畅行货运代理(深圳)有限公司",
+    "畅行货运代理",
+    "Changxing Freight"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "changxing-freight",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "canonical_tracking_number",
+    "delivery_carrier",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "http://cxexp.jiyunamei.com:5903/track/ViewTrack?NOS={trackingNumber}",
+    "searchUrl": "http://cxexp.jiyunamei.com:5903/track/ViewTrack",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "customer_reference",
+      "destination_country",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "customer_reference",
+      "destination_country",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "cxexp.jiyunamei.com"
+      ],
+      "pathPattern": "^/track/ViewTrack/?$",
+      "params": [
+        "NOS"
+      ]
+    }
+  ],
+  "detection": []
+}
