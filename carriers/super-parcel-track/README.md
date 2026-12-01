@@ -8,7 +8,8 @@ and reads the same tracker.
 
 ## Numbers
 
-No public page shows a Super Parcel Track number, so there is no rule.
+Detection claims `SP` and sixteen digits, the shape of parcels its tracker holds. No public page
+shows a Super Parcel Track number, so the sample is made up.
 
 ## Why there is no adapter
 

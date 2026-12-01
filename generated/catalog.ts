@@ -4111,10 +4111,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^SP\\d{18}$",
         "confidence": "high"
-      },
-      {
-        "pattern": "^SP\\d{16}$",
-        "confidence": "high"
       }
     ]
   },
@@ -72234,7 +72230,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "path": "^/tracking/detail/([^/?#]+)/?$"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^SP\\d{16}$",
+        "confidence": "high"
+      }
+    ]
   },
   "superb-express": {
     "displayName": "Superb Express",
@@ -89330,7 +89331,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "uniuni": ["uniuni-1","uniuni-2","uniuni-3","uniuni-4","uniuni-9","uniuni-5","uniuni-7","uniuni-6","uniuni-8"],
   "landmark-global": ["landmark-global-1"],
   "old-dominion": ["old-dominion-1","old-dominion-2","old-dominion-3"],
-  "spee-dee": ["spee-dee-1","spee-dee-2"],
+  "spee-dee": ["spee-dee-1"],
   "gofo": ["gofo-1","gofo-2","gofo-3","gofo-4","gofo-fc"],
   "estafeta": ["estafeta-1","estafeta-full-guide","estafeta-lettered-guide"],
   "correios-br": ["correios-br-1"],
@@ -91318,7 +91319,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sunson": ["sunson-1"],
   "sunspeedy": [],
   "suocang": [],
-  "super-parcel-track": [],
+  "super-parcel-track": ["super-parcel-track-1"],
   "superb-express": [],
   "supership": [],
   "surat-kargo": [],

@@ -62,5 +62,11 @@
       "path": "^/tracking/detail/([^/?#]+)/?$"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "super-parcel-track-1",
+      "pattern": "^SP\\d{16}$",
+      "confidence": "high"
+    }
+  ]
 }

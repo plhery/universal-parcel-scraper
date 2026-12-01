@@ -1,6 +1,6 @@
 # Spee-Dee
 
-Tracks Spee-Dee Delivery Service barcodes (`SP` and 16 or 18 digits) through the package
+Tracks Spee-Dee Delivery Service barcodes (`SP` and 18 digits) through the package
 progress page behind the detail view of the
 [official tracking page](https://speedeedelivery.com/track-a-shipment/).
 
@@ -24,6 +24,9 @@ each have a 10-second cap.
 
 ## Notes
 
+- Detection leaves `SP` and 16 digits to Super Parcel Track, whose tracker holds parcels in
+  that shape; no public Spee-Dee barcode has it. The adapter still accepts it when Spee-Dee is
+  chosen.
 - Every HTML comment is removed before parsing: the page has carried debug dumps there with
   the recipient's address, the signer and device data, one dump per scan. The read cap
   leaves room for them.

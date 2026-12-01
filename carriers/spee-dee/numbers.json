@@ -2,17 +2,6 @@
   "carrier": "spee-dee",
   "records": [
     {
-      "number": "SP9999999999999980",
-      "role": "shipment",
-      "evidence": "synthetic",
-      "derivedFrom": "official_shape",
-      "expect": {
-        "carrier": "spee-dee",
-        "confidence": "high"
-      },
-      "note": "Synthetic barcode in the 16-digit form, which Spee-Dee reuses. Its serial sits far beyond the range in use."
-    },
-    {
       "number": "SP029692450001607639",
       "role": "shipment",
       "evidence": "open_source_example",

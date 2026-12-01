@@ -4106,10 +4106,6 @@
       {
         "pattern": "^SP\\d{18}$",
         "confidence": "high"
-      },
-      {
-        "pattern": "^SP\\d{16}$",
-        "confidence": "high"
       }
     ]
   },
@@ -72229,7 +72225,12 @@
         "path": "^/tracking/detail/([^/?#]+)/?$"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^SP\\d{16}$",
+        "confidence": "high"
+      }
+    ]
   },
   "superb-express": {
     "displayName": "Superb Express",
