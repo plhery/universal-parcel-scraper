@@ -725,11 +725,17 @@ describe('YunExpress captured response projection', () => {
     expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'REMINDER EMAIL SENT FAILED' });
     expect(waiting.events?.[0]!.stage).toBeUndefined();
     expect(waiting.events?.[1]!.stage).toBe('ready_for_pickup');
-    // A delivery before the notice is no delivery at the notice's time.
-    previous.ProcessContent = 'POD available----Example facility';
-    const delivered = parse(payload, NUMBER);
-    expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
-    expect(delivered.delivered_at).toBeUndefined();
+    // DPD's proof of the scan before it follows its delivery, under YunExpress's delivered code, and a failed attempt
+    // too: it is no delivery of its own.
+    newest.ProcessContent = 'POD available----Example facility';
+    item.TrackInfo.LastTrackEvent.ProcessContent = 'POD available';
+    previous.ProcessContent = 'Unfortunately we have not been able to deliver your parcel. New delivery date agreed upon.----Example facility';
+    const missed = parse(payload, NUMBER);
+    expect(missed.events?.[0]!.stage).toBeUndefined();
+    expect(missed.current_stage).not.toBe('delivered');
+    item.TrackInfo.LastTrackEvent.TrackingStatus = 50;
+    previous.ProcessContent = 'Delivered.----Example facility';
+    expect(parse(payload, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
   it('rejects a projection that omits scans present in the raw history', () => {

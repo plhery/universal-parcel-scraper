@@ -123,7 +123,8 @@ fixed words. "Delivered to local carrier" is the hand-over
 to the destination's last-mile carrier, so it stays in transit, as does a
 courier partner's acceptance; only the latest event's delivered code marks a
 delivery. A relayed notice, such as a reminder that failed to send, gets no
-stage, and the scan before it gives the status. "Handed over to the courier"
+stage, and the scan before it gives the status. DPD's "POD available" is one: it
+follows a failed attempt as well as a delivery. "Handed over to the courier"
 follows DHL Parcel Netherlands, which files it as out for delivery. A parcel its sender
 brings to the origin facility has no pick-up scan, so that facility's arrival, when no
 scan moved the parcel before it, is the acceptance.

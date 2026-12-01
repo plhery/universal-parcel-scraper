@@ -609,11 +609,10 @@
     },
     {
       "wording": "POD available",
-      "stage": "delivered",
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Relayed from DPD seconds after its delivery scan."
+      "note": "Relayed from DPD seconds after its delivery scan, and as well a minute after a delivery attempt that failed: DPD's proof of the scan before it, so it has no stage and the parcel keeps the one it had."
     },
     {
       "wording": "Shipment not yet received or processed",

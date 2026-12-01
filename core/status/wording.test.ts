@@ -283,6 +283,8 @@ describe('classifyWording', () => {
       ['Le colis ne sera pas remis au transporteur', 'in_transit'],
       ['Retour : colis pas remis au point relais', 'returned'],
       ['Il pacco non è stato affidato al corriere: mancata consegna', 'failed_attempt'],
+      // DPD's round that missed the recipient, as YunExpress relays it, with the day agreed for the next one.
+      ['Unfortunately we have not been able to deliver your parcel. New delivery date agreed upon.', 'failed_attempt'],
       ["Le colis n'a pas encore été remis au destinataire", 'pending'],
       ["Le colis n'a pas été remis à la douane", 'customs'],
       // A return not back with the sender yet reads like English "not yet returned to sender".

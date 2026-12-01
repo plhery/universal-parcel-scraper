@@ -124,7 +124,6 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // USPS's scans at the shipping partner's facility before USPS has the parcel, copied without their "USPS Awaiting Item".
   ['Arrived Shipping Partner Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed Shipping Partner Facility', { status: 'in_transit', stage: 'in_transit' }],
-  ['POD available', { status: 'delivered', stage: 'delivered' }],
   ['Shipment not yet received or processed', { status: 'pending', stage: 'registered' }],
   ['Order information received. We\'re expecting your parcel to arrive with us.', { status: 'pending', stage: 'registered' }],
   ['We deliver your shipment at a DHL ServicePoint', { status: 'in_transit', stage: 'in_transit' }],
@@ -291,10 +290,12 @@ export function withoutRepeatedParts(location: string): string {
 
 // A relayed notice about the parcel rather than a scan of it names no stage,
 // so the parcel keeps the one it had: a reminder to collect it that failed to
-// send, and a US last mile's note of the day it delivers on, without a place.
+// send, a US last mile's note of the day it delivers on, without a place, and
+// DPD's proof of the scan before it, a delivery or an attempt that failed.
 const NOTICES = new Map(([
   ['REMINDER EMAIL SENT FAILED', 'A reminder that failed to send, not a movement: the parcel keeps the stage it had.'],
   ['Scheduled delivery date', 'A note of the delivery day, not a movement: the parcel keeps the stage it had.'],
+  ['POD available', "DPD's proof of the scan before it, a delivery or a failed attempt: the parcel keeps the stage it had."],
 ] as const).map(([wording, note]) => [normalizeStatusWording(wording), note] as const));
 
 const IMPORT_CLEARED = new Set(['Clearance processing completed - Import', 'Customs released - Import'].map(normalizeStatusWording));
