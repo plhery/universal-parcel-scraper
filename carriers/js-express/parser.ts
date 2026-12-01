@@ -9,6 +9,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { calendarDay, canadaProvinceTimeZone, countryCode, isoTime, usStateTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { readLateAcceptances } from '../../providers/shared/acceptance.js';
 import { countryZones, hasSeveralClocks, mainZone } from '../../places/zones.js';
 import { cttExpressRelayZone } from '../ctt-express/clock.js';
 import { DHL_PAKET_ROW } from '../dhl/paket-rows.js';
@@ -379,6 +380,12 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     const receiver = staged?.stage === 'delivered' && whole !== description ? jsExpressReceiver(whole) : '';
     if (receiver) receivers.set(event, receiver);
     return event;
+  });
+
+  // A pickup read as an acceptance after the parcel has moved, as the driver's from the parcelshop it waited in, is a
+  // hand-over on the way: in transit.
+  readLateAcceptances({ status: 'unknown', events }).events?.forEach((event, index) => {
+    if (event.stage !== events[index]!.stage) events[index]!.stage = event.stage;
   });
 
   // Oldest first: the depot's receipt keeps the stage of the scan before it with no source of its own. Before a round

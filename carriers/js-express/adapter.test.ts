@@ -368,6 +368,15 @@ describe('JS Express tracking adapter', () => {
     expect(waiting).toMatchObject({ current_stage: 'exception', current_stage_source: 'carrier_map' });
   });
 
+  it("reads the driver's pickup from the parcelshop the parcel waited in as in transit", () => {
+    const scan = (date: string, status: string, code: string) => ({ ...row(date, '', status), code });
+    const result = parseJsExpress(withList([scan('2026-05-08 10:52:00', 'Picked up by the driver', 'OIT'),
+      scan('2026-05-05 10:11:00', 'Placed in Parcelshop/Parcel locker', 'DOD')]), DELIVERED);
+    expect(result).toMatchObject({ current_stage: 'in_transit', events: [{ stage: 'in_transit' }, { stage: 'ready_for_pickup' }] });
+    // The first pickup takes the parcel in.
+    expect(parseJsExpress(withList([scan('2026-05-05 10:11:00', 'Picked up by the driver', 'OIT')]), DELIVERED).current_stage).toBe('accepted');
+  });
+
   it('shows its own status in Chinese in English, staged as the Chinese, and the map stages the English too', () => {
     const waiting = parseJsExpress(withList([row('2026-05-03 09:00:00', 'FR', '到达待取')]), DELIVERED);
     expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'Arrived, awaiting collection' });

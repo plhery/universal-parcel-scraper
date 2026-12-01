@@ -135,7 +135,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   A bare "Collected" or "Received" names neither who took the parcel nor where: under `OIT` it
   is a line's agent taking the parcel on, in transit, and under a code that settles the stage, the code reads it.
   USPS's "Accepted at USPS Facility" under `OIT` is the last mile taking over a parcel already on
-  its way, so it stays in transit rather than stepping back to accepted.
+  its way, so it stays in transit rather than stepping back to accepted. Any other pickup worded as an
+  acceptance after the parcel has moved, as the driver's from the parcelshop it waited in, is in transit too.
 - The delivering depot's receipt comes before each round and again after a missed delivery. It is a
   notice that keeps the stage of the scan before it with no source of its own: in transit before a
   round, and after a missed delivery the miss, as the parcel waits for the next round or the
