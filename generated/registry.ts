@@ -1033,6 +1033,7 @@ import { adapter as onlogExpress } from '../carriers/onlog-express/adapter.js';
 import { adapter as ontrac } from '../carriers/ontrac/adapter.js';
 import { adapter as oocl } from '../carriers/oocl/adapter.js';
 import { adapter as optimaOvernight } from '../carriers/optima-overnight/adapter.js';
+import { adapter as optionCouriers } from '../carriers/option-couriers/adapter.js';
 import { adapter as orian } from '../carriers/orian/adapter.js';
 import { adapter as orlenPaczka } from '../carriers/orlen-paczka/adapter.js';
 import { adapter as osmWorldwide } from '../carriers/osm-worldwide/adapter.js';
@@ -2706,6 +2707,7 @@ export const REGISTRY: RegistryDefinition = {
     "ontrac": ontrac,
     "oocl": oocl,
     "optima-overnight": optimaOvernight,
+    "option-couriers": optionCouriers,
     "orian": orian,
     "orlen-paczka": orlenPaczka,
     "osm-worldwide": osmWorldwide,
@@ -4954,6 +4956,7 @@ export const REGISTRY: RegistryDefinition = {
     "opt-nc": "universal",
     "optima-overnight": "optima-overnight",
     "optimus-courier": "universal",
+    "option-couriers": "option-couriers",
     "optispeed-logistics": "universal",
     "orian": "orian",
     "orlen-paczka": "orlen-paczka",

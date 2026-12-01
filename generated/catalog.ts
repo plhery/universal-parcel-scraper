@@ -57977,6 +57977,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "option-couriers": {
+    "displayName": "Option Couriers",
+    "color": "#1b3663",
+    "aliases": [
+      "Almko Investment Ltd",
+      "Option Couriers Tanzania"
+    ],
+    "countries": [
+      "TZ"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Dar_es_Salaam",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "option-couriers",
+      "localClocks": true
+    },
+    "canaryUrl": "https://optioncouriers.pperfect.com/",
+    "trackingUrlTemplate": "https://optioncouriers.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://optioncouriers.pperfect.com/",
+    "helpUrl": "https://optioncouriers.co.tz/#contact-us",
+    "linkRules": [
+      {
+        "domains": [
+          "optioncouriers.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "optispeed-logistics": {
     "displayName": "Optispeed Logistics",
     "color": "#e32026",
@@ -91033,6 +91067,7 @@ export const CARRIER_IDS = [
   "opt-nc",
   "optima-overnight",
   "optimus-courier",
+  "option-couriers",
   "optispeed-logistics",
   "orian",
   "orlen-paczka",
@@ -93625,6 +93660,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "opt-nc": [],
   "optima-overnight": ["optima-overnight-1"],
   "optimus-courier": [],
+  "option-couriers": [],
   "optispeed-logistics": [],
   "orian": [],
   "orlen-paczka": ["orlen-paczka-1"],
