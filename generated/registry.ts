@@ -118,6 +118,7 @@ import { adapter as aslTrack } from '../carriers/asl-track/adapter.js';
 import { adapter as astralAviation } from '../carriers/astral-aviation/adapter.js';
 import { adapter as asyadExpress } from '../carriers/asyad-express/adapter.js';
 import { adapter as atcLogistical } from '../carriers/atc-logistical/adapter.js';
+import { adapter as athensOneCourier } from '../carriers/athens-one-courier/adapter.js';
 import { adapter as atlanticContainerLine } from '../carriers/atlantic-container-line/adapter.js';
 import { adapter as atlanticCourier } from '../carriers/atlantic-courier/adapter.js';
 import { adapter as atsHealthcare } from '../carriers/ats-healthcare/adapter.js';
@@ -496,6 +497,7 @@ import { adapter as epexColombia } from '../carriers/epex-colombia/adapter.js';
 import { adapter as epostGlobal } from '../carriers/epost-global/adapter.js';
 import { adapter as epsCrossBorder } from '../carriers/eps-cross-border/adapter.js';
 import { adapter as equick } from '../carriers/equick/adapter.js';
+import { adapter as ermisGr } from '../carriers/ermis-gr/adapter.js';
 import { adapter as esmLogistica } from '../carriers/esm-logistica/adapter.js';
 import { adapter as esoway } from '../carriers/esoway/adapter.js';
 import { adapter as estafeta } from '../carriers/estafeta/adapter.js';
@@ -1165,6 +1167,7 @@ import { adapter as nextLevelDelivery } from '../carriers/next-level-delivery/ad
 import { adapter as nextSmartShip } from '../carriers/next-smart-ship/adapter.js';
 import { adapter as nhatTin } from '../carriers/nhat-tin/adapter.js';
 import { adapter as nightStarExpress } from '../carriers/night-star-express/adapter.js';
+import { adapter as nikolasExpress } from '../carriers/nikolas-express/adapter.js';
 import { adapter as nimExpress } from '../carriers/nim-express/adapter.js';
 import { adapter as ninjaVan } from '../carriers/ninja-van/adapter.js';
 import { adapter as nipost } from '../carriers/nipost/adapter.js';
@@ -2068,6 +2071,7 @@ export const REGISTRY: RegistryDefinition = {
     "astral-aviation": astralAviation,
     "asyad-express": asyadExpress,
     "atc-logistical": atcLogistical,
+    "athens-one-courier": athensOneCourier,
     "atlantic-container-line": atlanticContainerLine,
     "atlantic-courier": atlanticCourier,
     "ats-healthcare": atsHealthcare,
@@ -2446,6 +2450,7 @@ export const REGISTRY: RegistryDefinition = {
     "epost-global": epostGlobal,
     "eps-cross-border": epsCrossBorder,
     "equick": equick,
+    "ermis-gr": ermisGr,
     "esm-logistica": esmLogistica,
     "esoway": esoway,
     "estafeta": estafeta,
@@ -3115,6 +3120,7 @@ export const REGISTRY: RegistryDefinition = {
     "next-smart-ship": nextSmartShip,
     "nhat-tin": nhatTin,
     "night-star-express": nightStarExpress,
+    "nikolas-express": nikolasExpress,
     "nim-express": nimExpress,
     "ninja-van": ninjaVan,
     "nipost": nipost,
@@ -4095,6 +4101,7 @@ export const REGISTRY: RegistryDefinition = {
     "asyad-express": "asyad-express",
     "atc-express": "universal",
     "atc-logistical": "atc-logistical",
+    "athens-one-courier": "athens-one-courier",
     "athinaiki": "universal",
     "ativa-logistica": "universal",
     "atlantic-container-line": "atlantic-container-line",
@@ -4656,6 +4663,7 @@ export const REGISTRY: RegistryDefinition = {
     "epost-global": "epost-global",
     "eps-cross-border": "eps-cross-border",
     "equick": "equick",
+    "ermis-gr": "ermis-gr",
     "esbjerg-gods": "universal",
     "esm-logistica": "esm-logistica",
     "esoway": "esoway",
@@ -5615,6 +5623,7 @@ export const REGISTRY: RegistryDefinition = {
     "ng-network": "universal",
     "nhat-tin": "nhat-tin",
     "night-star-express": "night-star-express",
+    "nikolas-express": "nikolas-express",
     "nim-express": "nim-express",
     "ninja-van": "ninja-van",
     "nipost": "nipost",

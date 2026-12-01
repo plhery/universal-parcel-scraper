@@ -1,0 +1,66 @@
+{
+  "id": "nikolas-express",
+  "displayName": "Nikolas Express",
+  "aliases": [
+    "NikolasExpress"
+  ],
+  "region": {
+    "countries": [
+      "GR"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "Europe/Athens",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "nikolas-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://nikolas.e-anaptixi.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
+    "searchUrl": "https://nikolasexpress.gr/",
+    "canaryUrl": "https://nikolas.e-anaptixi.gr/pegasus/courier04/search00.php",
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "delivery_tracking_number",
+      "sender_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "delivery_tracking_number",
+      "sender_name"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "nikolas.e-anaptixi.gr"
+      ],
+      "pathPattern": "^/pegasus/courier04/search00\\.php$",
+      "params": [
+        "r18p01"
+      ]
+    }
+  ],
+  "detection": []
+}

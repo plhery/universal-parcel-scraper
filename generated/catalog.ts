@@ -12248,6 +12248,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "athens-one-courier": {
+    "displayName": "Athens One Courier",
+    "color": "#000000",
+    "aliases": [
+      "ATHENS ONE COURIER"
+    ],
+    "countries": [
+      "GR"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Athens",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "athens-one-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ao.e-anaptixi.gr/pegasus/courier04/search00.php",
+    "trackingUrlTemplate": "https://ao.e-anaptixi.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
+    "trackingSearchUrl": "https://ao.e-anaptixi.gr/",
+    "linkRules": [
+      {
+        "domains": [
+          "ao.e-anaptixi.gr"
+        ],
+        "pathPattern": "^/pegasus/courier04/search00\\.php$",
+        "params": [
+          "r18p01"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "athinaiki": {
     "displayName": "Athinaiki",
     "color": "#160b8b",
@@ -30462,6 +30494,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "ermis-gr": {
+    "displayName": "Ermis",
+    "color": "#000000",
+    "aliases": [
+      "ERMIS AE"
+    ],
+    "countries": [
+      "GR"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Athens",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ermis-gr",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ermis.e-anaptixi.gr/courier/voucher/%CE%91%CE%BD%CE%B1%CE%B6%CE%AE%CF%84%CE%B7%CF%83%CE%B7Voucher.html",
+    "trackingUrlTemplate": "https://ermis.e-anaptixi.gr/courier/voucher/%CE%91%CE%BD%CE%B1%CE%B6%CE%AE%CF%84%CE%B7%CF%83%CE%B7Voucher.html?r18p01={trackingNumber}",
+    "trackingSearchUrl": "https://ermis.e-anaptixi.gr/courier/voucher/%CE%91%CE%BD%CE%B1%CE%B6%CE%AE%CF%84%CE%B7%CF%83%CE%B7Voucher.html",
+    "linkRules": [
+      {
+        "domains": [
+          "ermis.e-anaptixi.gr"
+        ],
+        "pathPattern": "^/(?:el/)?courier/voucher/%CE%91%CE%BD%CE%B1%CE%B6%CE%AE%CF%84%CE%B7%CF%83%CE%B7Voucher\\.html$",
+        "params": [
+          "r18p01"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "esbjerg-gods": {
     "displayName": "Esbjerg Gods",
@@ -60889,6 +60953,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "customer.night-star-express.de"
         ],
         "path": "^/tracking/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "nikolas-express": {
+    "displayName": "Nikolas Express",
+    "color": "#000000",
+    "aliases": [
+      "NikolasExpress"
+    ],
+    "countries": [
+      "GR"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Athens",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "nikolas-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://nikolas.e-anaptixi.gr/pegasus/courier04/search00.php",
+    "trackingUrlTemplate": "https://nikolas.e-anaptixi.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
+    "trackingSearchUrl": "https://nikolasexpress.gr/",
+    "linkRules": [
+      {
+        "domains": [
+          "nikolas.e-anaptixi.gr"
+        ],
+        "pathPattern": "^/pegasus/courier04/search00\\.php$",
+        "params": [
+          "r18p01"
+        ]
       }
     ],
     "detectionRules": []
@@ -97578,6 +97674,7 @@ export const CARRIER_IDS = [
   "asyad-express",
   "atc-express",
   "atc-logistical",
+  "athens-one-courier",
   "athinaiki",
   "ativa-logistica",
   "atlantic-container-line",
@@ -98109,6 +98206,7 @@ export const CARRIER_IDS = [
   "epost-global",
   "eps-cross-border",
   "equick",
+  "ermis-gr",
   "esbjerg-gods",
   "esm-logistica",
   "esoway",
@@ -99043,6 +99141,7 @@ export const CARRIER_IDS = [
   "ng-network",
   "nhat-tin",
   "night-star-express",
+  "nikolas-express",
   "nim-express",
   "nipost",
   "nippon-express",
@@ -100443,6 +100542,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "asyad-express": [],
   "atc-express": [],
   "atc-logistical": [],
+  "athens-one-courier": [],
   "athinaiki": [],
   "ativa-logistica": [],
   "atlantic-container-line": [],
@@ -100974,6 +101074,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "epost-global": ["epost-global-1"],
   "eps-cross-border": [],
   "equick": ["equick-eqk"],
+  "ermis-gr": [],
   "esbjerg-gods": [],
   "esm-logistica": [],
   "esoway": ["esoway-1"],
@@ -101908,6 +102009,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ng-network": [],
   "nhat-tin": ["nhat-tin-1"],
   "night-star-express": [],
+  "nikolas-express": [],
   "nim-express": [],
   "nipost": ["nipost-s10"],
   "nippon-express": [],

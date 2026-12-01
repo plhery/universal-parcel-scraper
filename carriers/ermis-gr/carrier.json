@@ -1,0 +1,72 @@
+{
+  "id": "ermis-gr",
+  "displayName": "Ermis",
+  "aliases": [
+    "ERMIS AE"
+  ],
+  "region": {
+    "countries": [
+      "GR"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "Europe/Athens",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ermis-gr",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://ermis.e-anaptixi.gr/courier/voucher/%CE%91%CE%BD%CE%B1%CE%B6%CE%AE%CF%84%CE%B7%CF%83%CE%B7Voucher.html?r18p01={trackingNumber}",
+    "searchUrl": "https://ermis.e-anaptixi.gr/courier/voucher/%CE%91%CE%BD%CE%B1%CE%B6%CE%AE%CF%84%CE%B7%CF%83%CE%B7Voucher.html",
+    "canaryUrl": "https://ermis.e-anaptixi.gr/courier/voucher/%CE%91%CE%BD%CE%B1%CE%B6%CE%AE%CF%84%CE%B7%CF%83%CE%B7Voucher.html",
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "customer_reference",
+      "delivery_tracking_number",
+      "sender_name",
+      "recipient_name",
+      "driver_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "customer_reference",
+      "delivery_tracking_number",
+      "sender_name",
+      "recipient_name",
+      "driver_name"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "ermis.e-anaptixi.gr"
+      ],
+      "pathPattern": "^/(?:el/)?courier/voucher/%CE%91%CE%BD%CE%B1%CE%B6%CE%AE%CF%84%CE%B7%CF%83%CE%B7Voucher\\.html$",
+      "params": [
+        "r18p01"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -1,0 +1,68 @@
+{
+  "id": "athens-one-courier",
+  "displayName": "Athens One Courier",
+  "aliases": [
+    "ATHENS ONE COURIER"
+  ],
+  "region": {
+    "countries": [
+      "GR"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "Europe/Athens",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "athens-one-courier",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://ao.e-anaptixi.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
+    "searchUrl": "https://ao.e-anaptixi.gr/",
+    "canaryUrl": "https://ao.e-anaptixi.gr/pegasus/courier04/search00.php",
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "customer_reference",
+      "sender_name",
+      "recipient_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "customer_reference",
+      "sender_name",
+      "recipient_name"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "ao.e-anaptixi.gr"
+      ],
+      "pathPattern": "^/pegasus/courier04/search00\\.php$",
+      "params": [
+        "r18p01"
+      ]
+    }
+  ],
+  "detection": []
+}

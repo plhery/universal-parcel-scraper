@@ -34,7 +34,9 @@ The reader, in [pegasus.ts](pegasus.ts), also serves the other couriers whose vo
 on Pegasus Hermes, each with its own site and column titles:
 [Aetos Courier](../aetos-courier/README.md), [BCS Courier](../bcs-courier/README.md),
 [CityXpress](../cityxpress/README.md), [Happy Courier](../happy-courier-gr/README.md),
-[City Courier](../city-courier-gr/README.md) and [Skyex Bioex](../skyex-gr/README.md).
+[City Courier](../city-courier-gr/README.md), [Skyex Bioex](../skyex-gr/README.md),
+[Athens One Courier](../athens-one-courier/README.md), [Ermis](../ermis-gr/README.md) and
+[Nikolas Express](../nikolas-express/README.md).
 
 ## Links
 
