@@ -27,8 +27,10 @@ asks: a few in a hundred reads at seven or fewer in ten minutes, one in five at 
 one browser service sends Correios at most seven reads in any ten minutes, shared by every
 tracker in the process; a read past that waits for its turn when the lookup has the time, and
 otherwise fails as our own pacing (`rate_limited`, `self_paced`) with the wait. That is 42 reads
-an hour, too few for a few dozen parcels each checked every few minutes, so the catalog asks for
-a refresh at most every half hour and every parcel keeps its turn. A host that
+an hour, too few for a few dozen parcels each checked every half hour, so the catalog asks for a
+refresh at most every hour, every half hour while the parcel is out for delivery, and every parcel
+keeps its turn. The window cannot spread over the datacenter proxies: through them Correios gives
+the browser no reply after Turnstile. A host that
 keeps adapters' holds (`keepAdapterHolds`) keeps the window, and the direct step's rest, across
 restarts. Fixed `correios.verification` diagnostics
 record token receipt, submission, response counts, HTTP statuses, widget clicks and when the

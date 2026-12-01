@@ -23,7 +23,8 @@
       "trawl"
     ],
     "refresh": {
-      "minMinutes": 30
+      "minMinutes": 60,
+      "outForDeliveryMinutes": 30
     },
     "localClocks": true,
     "browser": true
