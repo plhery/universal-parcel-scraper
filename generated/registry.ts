@@ -1542,6 +1542,7 @@ import { adapter as xdeLogistics } from '../carriers/xde-logistics/adapter.js';
 import { adapter as xdp } from '../carriers/xdp/adapter.js';
 import { adapter as xendnow } from '../carriers/xendnow/adapter.js';
 import { adapter as xgs } from '../carriers/xgs/adapter.js';
+import { adapter as xhf56 } from '../carriers/xhf56/adapter.js';
 import { adapter as xhongda56 } from '../carriers/xhongda56/adapter.js';
 import { adapter as xiangcheng } from '../carriers/xiangcheng/adapter.js';
 import { adapter as xianghui } from '../carriers/xianghui/adapter.js';
@@ -3194,6 +3195,7 @@ export const REGISTRY: RegistryDefinition = {
     "xdp": xdp,
     "xendnow": xendnow,
     "xgs": xgs,
+    "xhf56": xhf56,
     "xhongda56": xhongda56,
     "xiangcheng": xiangcheng,
     "xianghui": xianghui,
@@ -5740,6 +5742,7 @@ export const REGISTRY: RegistryDefinition = {
     "xdp": "xdp",
     "xendnow": "xendnow",
     "xgs": "xgs",
+    "xhf56": "xhf56",
     "xhongda56": "xhongda56",
     "xiangcheng": "xiangcheng",
     "xianghui": "xianghui",

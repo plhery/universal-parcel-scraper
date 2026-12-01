@@ -84659,6 +84659,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "xhf56": {
+    "displayName": "Xinhongfu Logistics",
+    "color": "#b8292f",
+    "aliases": [
+      "鑫宏福",
+      "鑫宏福物流",
+      "深圳市鑫宏福物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xhf56",
+      "localClocks": true
+    },
+    "canaryUrl": "https://wx.lqfast.com/wx/waybillquery/",
+    "trackingUrlTemplate": "https://wx.lqfast.com/Pub/UnitListDetail?companyid=yYrbhXql%2B4KNKqYlXwwSdg%3D%3D&unit={trackingNumber}",
+    "trackingSearchUrl": "https://wx.lqfast.com/Pub/UnitCheck?CompanyId=yYrbhXql%2B4KNKqYlXwwSdg%3D%3D",
+    "linkRules": [
+      {
+        "domains": [
+          "wx.lqfast.com"
+        ],
+        "pathPattern": "^/Pub/UnitListDetail$",
+        "query": "^(?=(?:.*&)?companyid=yYrbhXql[+ ]4KNKqYlXwwSdg==(?:&|$))(?:.*&)?unit=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "xhongda56": {
     "displayName": "Xinhongda Logistics",
     "color": "#FBA84A",
@@ -91480,6 +91512,7 @@ export const CARRIER_IDS = [
   "xdp",
   "xendnow",
   "xgs",
+  "xhf56",
   "xhongda56",
   "xiangcheng",
   "xianghui",
@@ -94061,6 +94094,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xdp": ["xdp-1"],
   "xendnow": [],
   "xgs": [],
+  "xhf56": [],
   "xhongda56": [],
   "xiangcheng": [],
   "xianghui": [],

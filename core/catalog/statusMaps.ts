@@ -1297,6 +1297,7 @@ import { statusMap as aae } from '../../carriers/aae/status.js';
 import { statusMap as gdqwwl } from '../../carriers/gdqwwl/status.js';
 import { statusMap as cdxinchen56 } from '../../carriers/cdxinchen56/status.js';
 import { statusMap as blex56 } from '../../carriers/blex56/status.js';
+import { statusMap as xhf56 } from '../../carriers/xhf56/status.js';
 import { statusMap as parcel100 } from '../../carriers/parcel100/status.js';
 import { statusMap as dybExpress } from '../../carriers/dyb-express/status.js';
 import { statusMap as stwles } from '../../carriers/stwles/status.js';
@@ -1772,6 +1773,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   gdqwwl,
   cdxinchen56,
   blex56,
+  xhf56,
   parcel100,
   'dyb-express': dybExpress,
   stwles,
