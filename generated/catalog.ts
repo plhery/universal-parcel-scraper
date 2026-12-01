@@ -16868,6 +16868,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "bojue-cargo": {
+    "displayName": "Bojue Cargo Freight",
+    "color": "#6a1b9a",
+    "aliases": [
+      "深圳市伯爵货运代理有限公司",
+      "伯爵货运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bojue-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bojue.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://bojue.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://bojue.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "bojue.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "bolai": {
     "displayName": "Bolai Logistics",
     "color": "#e60013",
@@ -26430,6 +26463,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/trackIndex\\.htm$",
         "params": [
           "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "dashuai-lianyun": {
+    "displayName": "Dashuai Lianyun",
+    "color": "#00695c",
+    "aliases": [
+      "深圳市大帅联运货代有限公司",
+      "大帅联运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dashuai-lianyun",
+      "localClocks": true
+    },
+    "canaryUrl": "https://605838.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://605838.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://605838.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "605838.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
         ]
       }
     ],
@@ -54239,6 +54305,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "jinlan-global": {
+    "displayName": "Jinlan Global",
+    "color": "#1565c0",
+    "aliases": [
+      "深圳市锦蓝国际货运代理",
+      "锦蓝环球",
+      "锦蓝国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jinlan-global",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jlgj.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://jlgj.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://jlgj.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "jlgj.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "jinshida": {
     "displayName": "Jinshida",
     "color": "#333333",
@@ -54327,6 +54427,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "domains": [
           "586001.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "jinxinda-international": {
+    "displayName": "Jinxinda International",
+    "color": "#00838f",
+    "aliases": [
+      "深圳市金信达国际货运代理有限公司",
+      "金信达国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jinxinda-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://szjxd.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://szjxd.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://szjxd.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "szjxd.ollogistic.com"
         ],
         "pathPattern": "^/tracking/?$",
         "params": [
@@ -54608,6 +54741,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://jiygyl.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://jiygyl.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "jiyun-qixing": {
+    "displayName": "Jiyun Qixing International Logistics",
+    "color": "#c62828",
+    "aliases": [
+      "深圳市吉运其行国际物流有限公司",
+      "吉运其行",
+      "KIWEKIHEN"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jiyun-qixing",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jyqx56.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://jyqx56.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://jyqx56.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "jyqx56.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "jkj-express": {
@@ -55630,6 +55797,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://ksu.itdida.com/",
     "trackingSearchUrl": "https://ksu.itdida.com/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "kaiyi-international": {
+    "displayName": "Kaiyi International Logistics",
+    "color": "#1565c0",
+    "aliases": [
+      "凯翼国际物流",
+      "凯翼国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kaiyi-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ky56.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://ky56.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://ky56.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "ky56.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "kaizen-express": {
@@ -86099,6 +86299,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "sijitong-international": {
+    "displayName": "Sijitong International Logistics",
+    "color": "#6a1b9a",
+    "aliases": [
+      "广州市四际通国际物流",
+      "四际通国际",
+      "SJT Logistics"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sijitong-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://235012.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://235012.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://235012.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "235012.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "silk-way-west": {
     "displayName": "Silk Way West Airlines",
     "color": "#051d42",
@@ -92587,6 +92821,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
         "params": [
           "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "teng-hong": {
+    "displayName": "Teng Hong",
+    "color": "#00838f",
+    "aliases": [
+      "腾宏"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "teng-hong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://thboss1668.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://thboss1668.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://thboss1668.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "thboss1668.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
         ]
       }
     ],
@@ -103421,6 +103687,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "xingyi-international": {
+    "displayName": "Xingyi International Logistics",
+    "color": "#ef6c00",
+    "aliases": [
+      "星壹国际物流有限公司",
+      "星壹国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xingyi-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://360506.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://360506.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://360506.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "360506.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "xingyou": {
     "displayName": "Xingyou International",
     "color": "#1e4c9a",
@@ -103672,6 +103971,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/trackIndex\\.htm$",
         "params": [
           "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "xinyong-international": {
+    "displayName": "Xinyong International Freight",
+    "color": "#3949ab",
+    "aliases": [
+      "深圳市信永国际货运代理有限公司",
+      "信永国际货运代理",
+      "信永国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xinyong-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://xyh.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://xyh.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://xyh.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "xyh.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
         ]
       }
     ],
@@ -104418,6 +104751,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://xtl.itdida.com/itdida-flash/website/landing",
     "trackingSearchUrl": "https://xtl.itdida.com/itdida-flash/website/landing",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "xunjing-international": {
+    "displayName": "Xunjing International Logistics",
+    "color": "#c62828",
+    "aliases": [
+      "广州迅鲸国际物流有限公司",
+      "迅鲸国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xunjing-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://xj56.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://xj56.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://xj56.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "xj56.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "xwwt": {
@@ -106201,6 +106567,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/kargo\\.php$",
         "params": [
           "q"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "yongcheng-international": {
+    "displayName": "Yongcheng International Logistics",
+    "color": "#ef6c00",
+    "aliases": [
+      "浙江勇丞国际物流有限公司",
+      "勇丞国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yongcheng-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://zjycgj.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://zjycgj.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://zjycgj.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "zjycgj.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
         ]
       }
     ],
@@ -110092,6 +110491,7 @@ export const CARRIER_IDS = [
   "bob-go",
   "bohang-international",
   "bohangda",
+  "bojue-cargo",
   "bolai",
   "bolt-kargo",
   "bombax",
@@ -110383,6 +110783,7 @@ export const CARRIER_IDS = [
   "daraii",
   "darna-express",
   "dashu-international",
+  "dashuai-lianyun",
   "data-rush",
   "datian-logistics",
   "day-ross",
@@ -111208,9 +111609,11 @@ export const CARRIER_IDS = [
   "jingzhou-huiyuan",
   "jinhai-freight",
   "jinhong-shipping",
+  "jinlan-global",
   "jinshida",
   "jintaida",
   "jintaida-group",
+  "jinxinda-international",
   "jinyangcheng",
   "jinyangsheng",
   "jisuyunda",
@@ -111220,6 +111623,7 @@ export const CARRIER_IDS = [
   "jiujiang-international",
   "jiuyou-logistics",
   "jiyuan-scm",
+  "jiyun-qixing",
   "jkj-express",
   "jlog",
   "jne",
@@ -111250,6 +111654,7 @@ export const CARRIER_IDS = [
   "jytwl",
   "k-line-roro",
   "kaisu-international",
+  "kaiyi-international",
   "kaizen-express",
   "kakao-t-same-day",
   "kalitta-air",
@@ -112177,6 +112582,7 @@ export const CARRIER_IDS = [
   "sicilposte",
   "siji-international",
   "sijie-express",
+  "sijitong-international",
   "silk-way-west",
   "silpo-pack",
   "sinapseria",
@@ -112367,6 +112773,7 @@ export const CARRIER_IDS = [
   "teleport",
   "teleship",
   "ten-mensajeria",
+  "teng-hong",
   "tenghui",
   "tengyuan-international",
   "tengyun",
@@ -112703,6 +113110,7 @@ export const CARRIER_IDS = [
   "xingruitong",
   "xinguofeng",
   "xingyao-lianchang",
+  "xingyi-international",
   "xingyou",
   "xingyunyi",
   "xinhang-supply-chain",
@@ -112711,6 +113119,7 @@ export const CARRIER_IDS = [
   "xinshi-tongda",
   "xinsu",
   "xinyan",
+  "xinyong-international",
   "xinyuanda",
   "xiongda",
   "xlcourier",
@@ -112734,6 +113143,7 @@ export const CARRIER_IDS = [
   "xuanlongxiang",
   "xuchuan-logistics",
   "xun-tian-international",
+  "xunjing-international",
   "xwwt",
   "xxz365",
   "xydwl",
@@ -112792,6 +113202,7 @@ export const CARRIER_IDS = [
   "ylexp",
   "yme",
   "yol-kargo",
+  "yongcheng-international",
   "yongma-logis",
   "yongshengda",
   "yongtongcheng",
@@ -113342,6 +113753,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "bob-go": [],
   "bohang-international": [],
   "bohangda": [],
+  "bojue-cargo": [],
   "bolai": [],
   "bolt-kargo": [],
   "bombax": [],
@@ -113633,6 +114045,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "daraii": [],
   "darna-express": [],
   "dashu-international": [],
+  "dashuai-lianyun": [],
   "data-rush": [],
   "datian-logistics": ["datian-logistics-1"],
   "day-ross": ["day-ross-1"],
@@ -114458,9 +114871,11 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jingzhou-huiyuan": [],
   "jinhai-freight": [],
   "jinhong-shipping": [],
+  "jinlan-global": [],
   "jinshida": [],
   "jintaida": [],
   "jintaida-group": [],
+  "jinxinda-international": [],
   "jinyangcheng": [],
   "jinyangsheng": [],
   "jisuyunda": [],
@@ -114470,6 +114885,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jiujiang-international": [],
   "jiuyou-logistics": [],
   "jiyuan-scm": [],
+  "jiyun-qixing": [],
   "jkj-express": [],
   "jlog": [],
   "jne": ["jne-1"],
@@ -114500,6 +114916,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jytwl": ["jytwl-1"],
   "k-line-roro": [],
   "kaisu-international": [],
+  "kaiyi-international": [],
   "kaizen-express": [],
   "kakao-t-same-day": [],
   "kalitta-air": [],
@@ -115427,6 +115844,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sicilposte": [],
   "siji-international": [],
   "sijie-express": [],
+  "sijitong-international": [],
   "silk-way-west": [],
   "silpo-pack": [],
   "sinapseria": [],
@@ -115617,6 +116035,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "teleport": [],
   "teleship": ["teleship-ts"],
   "ten-mensajeria": [],
+  "teng-hong": [],
   "tenghui": [],
   "tengyuan-international": [],
   "tengyun": ["tengyun-1"],
@@ -115953,6 +116372,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xingruitong": [],
   "xinguofeng": [],
   "xingyao-lianchang": [],
+  "xingyi-international": [],
   "xingyou": [],
   "xingyunyi": [],
   "xinhang-supply-chain": [],
@@ -115961,6 +116381,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xinshi-tongda": [],
   "xinsu": [],
   "xinyan": [],
+  "xinyong-international": [],
   "xinyuanda": [],
   "xiongda": [],
   "xlcourier": ["xlcourier-1"],
@@ -115984,6 +116405,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xuanlongxiang": [],
   "xuchuan-logistics": ["xuchuan-logistics-1"],
   "xun-tian-international": [],
+  "xunjing-international": [],
   "xwwt": [],
   "xxz365": [],
   "xydwl": [],
@@ -116042,6 +116464,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ylexp": [],
   "yme": [],
   "yol-kargo": [],
+  "yongcheng-international": [],
   "yongma-logis": [],
   "yongshengda": [],
   "yongtongcheng": [],
