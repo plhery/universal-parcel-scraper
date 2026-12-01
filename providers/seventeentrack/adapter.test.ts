@@ -376,6 +376,13 @@ describe('17TRACK result parsing', () => {
     },
   );
 
+  it('reads a delay 17TRACK files under an exception code as transit', () => {
+    const notice = 'Awaiting Delivery -> We now anticipate delivery of your package the next business day. We apologize for the delay.';
+    const result = parse17TrackResponse(postalHistory([postalScan('Exception_Delayed', notice)]), number);
+    expect(result.events?.[0]).toMatchObject({ stage: 'in_transit', provider_code: 'Exception_Delayed' });
+    expect(result.current_stage).toBe('in_transit');
+  });
+
   it.each([
     ['InTransit_TransportArrived', '飞机进港', 'in_transit', 'Plane has landed'],
     ['InTransit_Other', '航空公司接收', 'in_transit', 'Received by airline'],
@@ -384,7 +391,7 @@ describe('17TRACK result parsing', () => {
     ['InTransit_CustomsReleased', '出口海关/放行', 'in_transit', 'Export customs release'],
     ['InTransit_Other', 'Export customs/release [Example City]', 'in_transit', 'Export customs/release [Example City]'],
     ['InTransit_CustomsRequiringInformation', '等待清关资料', 'customs', '等待清关资料'],
-    ['Exception_Delayed', '运输延误', 'exception', '运输延误'],
+    ['Exception_Delayed', '运输延误', 'in_transit', '运输延误'],
     ['Exception_Returning', '退回中', 'exception', '退回中'],
     ['Exception_Returned', '已退回', 'returned', 'Returned'],
     ['OutForDelivery_Other', '正在投递', 'out_for_delivery', '正在投递'],

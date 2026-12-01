@@ -94,6 +94,8 @@ carrier.
   `InTransit_LocalPickedUp`, which no specification lists, files the destination's last mile receiving the parcel
   after the hand-over, such as BFE's receipt in Argentina; like `InTransit_Other`, it gives transit only to wording
   that no rule reads.
+  `Exception_Delayed` files a parcel still on its way, such as USPS's notice that delivery moves to the next
+  business day, so it too gives transit only to wording that no rule reads.
   Once a scan has told the return, a later scan filed under it that its wording reads in transit, such as DHL's
   arrival at a parcel centre on the way back, is a leg in transit.
   `InfoReceived` yields to scans 17TRACK files under it: Correios Brazil's posting ("Objeto

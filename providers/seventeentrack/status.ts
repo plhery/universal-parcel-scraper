@@ -17,7 +17,8 @@ export const SUB_STAGES: Record<string, Stage> = {
   DeliveryFailure_InvalidAddress: 'failed_attempt', Delivered_Other: 'delivered',
   Exception_Other: 'exception', Exception_Returning: 'exception', Exception_Returned: 'returned',
   Exception_NoBody: 'exception', Exception_Security: 'exception', Exception_Damage: 'exception',
-  Exception_Rejected: 'exception', Exception_Delayed: 'exception', Exception_Lost: 'exception',
+  Exception_Rejected: 'exception', Exception_Lost: 'exception',
+  Exception_Delayed: 'in_transit',
   Exception_Destroyed: 'exception', Exception_Cancel: 'exception',
 };
 
@@ -49,15 +50,19 @@ export function returnLeg(code: string, worded: Stage | undefined): boolean {
   return code === 'Exception_Returning' && worded === 'in_transit';
 }
 
-/** Transit codes that yield to any reading of the wording: the generic one, and the last mile's receipt, which no specification describes. */
-const GENERIC_TRANSIT = new Set(['InTransit_Other', 'InTransit_LocalPickedUp']);
+/**
+ * Codes that yield to any reading of the wording: generic transit, the last mile's receipt, which no specification
+ * describes, and a delay, which is a parcel still on its way, as USPS's "We now anticipate delivery … the next
+ * business day. We apologize for the delay" reads.
+ */
+const GENERIC_TRANSIT = new Set(['InTransit_Other', 'InTransit_LocalPickedUp', 'Exception_Delayed']);
 
 /**
  * The stage a scan's `sub_status` gives it over the stage its wording got
  * (`pending` when no rule read it), or undefined when the code does not
  * outrank the wording. The specific code supplies semantics that Chinese
  * wording cannot provide; the shared delivered, negation and handoff
- * safeguards are kept: generic transit yields to any reading of the wording,
+ * safeguards are kept: generic transit and a delay yield to any reading of the wording,
  * a delivery code to wording that does not read as delivered, and a
  * delivery-round code to wording that reads as delivered or as a customs
  * step or release. Information
