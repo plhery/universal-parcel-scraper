@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -12,6 +13,8 @@ import carrier from './carrier.json' with { type: 'json' };
 const NUMBER = 'GTI2239196321112';
 const REFERENCE = 'FC25021116117028';
 const UNKNOWN = 'GTI0000000000001';
+// Canada Post's example number from karrio's tests, carriers/canada-post/numbers.json.
+const CANADA_POST = '7023210039414604';
 // The lookup's moment, after the delivery.
 const READ_AT = Date.parse('2026-11-23T00:00:00Z');
 type Reply = ReturnType<typeof JSON.parse>;
@@ -68,6 +71,19 @@ describe('GTI tracking adapter', () => {
     expect(splitGtiRow('JAMAICA,?NY?11434, Arrived Shipping Partner Facility,', 'JAMAICA,?NY?11434'))
       .toEqual({ content: 'Arrived Shipping Partner Facility', location: 'JAMAICA, NY' });
     expect(splitGtiRow('JAMAICA,?NY?11434, ,', 'JAMAICA,?NY?11434')).toEqual({ content: '', location: '' });
+  });
+
+  it('hands a Canada line parcel to Canada Post under the number it carries', () => {
+    const reply = fixture('track');
+    const canada = (product: string) => reply.map((answer: { data: Record<string, unknown>[] }) => ({ ...answer, data: answer.data.map((record) => ({
+      ...record, trackingNumber: CANADA_POST, business_seqinvoicecode: CANADA_POST, consigneeCountry: 'CA', productKindName: product,
+    })) }));
+    const result = parseGtiTrack(canada('加拿大专线-特货(不带电)'), CANADA_POST, READ_AT)!;
+    expect(result).toMatchObject({ service_name: '加拿大专线-特货(不带电)', destination_country: 'CA', delivery_carrier: 'canada-post' });
+    expect(deliveryHandoff('gti', CANADA_POST, result)).toEqual({ carrier: 'canada-post', number: CANADA_POST, basis: 'partner' });
+    // Another line's product names no carrier, and the US line's own numbers hand nothing on.
+    expect(parseGtiTrack(canada('DH英美专线小包-F'), CANADA_POST, READ_AT)).not.toHaveProperty('delivery_carrier');
+    expect(parseGtiTrack(reply, NUMBER, READ_AT)).not.toHaveProperty('delivery_carrier');
   });
 
   it('finds the parcel by the shipper’s reference and names its own number', () => {

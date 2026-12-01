@@ -32,6 +32,9 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   with the others. A copied row with no wording but its place is dropped.
 - The record's product name is the service name. The tracker also finds a parcel by the
   shipper's reference, and then names the GTI number.
+- A Canada line (加拿大专线) record carries Canada Post's 16-digit number as its tracking number
+  in place of a GTI number. The adapter names Canada Post as the delivery carrier under that
+  number, so the parcel is followed with Canada Post once it scans it.
 
 ## Limitations
 
