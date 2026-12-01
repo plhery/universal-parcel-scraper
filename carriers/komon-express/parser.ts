@@ -16,6 +16,8 @@ const REFERENCE = /^[A-Z0-9]{4,40}$/;
 // The sentence the delivering network adds after its status, which repeats its clock and place.
 const SENTENCE = /\s+->\s.*$/s;
 const MAX_EVENTS = 100;
+// The tracker's own clock, which dates its scans and those its partners abroad type in.
+const CLOCK_ZONE = 'Asia/Shanghai';
 
 /** A Komon Express parcel number; anything else is not one its tracker is asked about. */
 export function normalizeKomonNumber(raw: string): string {
@@ -27,15 +29,21 @@ export function normalizeKomonNumber(raw: string): string {
 /**
  * A scan with its wording alone: the delivering network's scans open with
  * their place, postcode and all, and close with a sentence after an arrow.
+ * Those it relays this way are put in `relayed`.
  */
-function ownWording(row: unknown): unknown {
+function ownWording(row: unknown, relayed: WeakSet<object>): unknown {
   if (!isRecord(row)) return row;
   const place = rtb56Text(row, 'track_location', PROVIDER, 120);
+  let opens = false;
   const wording = (key: string) => {
     const text = rtb56Text(row, key, PROVIDER, 1000);
-    return (place && text.startsWith(`${place}, `) ? text.slice(place.length + 2) : text).replace(SENTENCE, '');
+    const placed = Boolean(place) && text.startsWith(`${place}, `);
+    opens ||= placed;
+    return (placed ? text.slice(place.length + 2) : text).replace(SENTENCE, '');
   };
-  return { ...row, track_description_en: wording('track_description_en'), track_description: wording('track_description') };
+  const own = { ...row, track_description_en: wording('track_description_en'), track_description: wording('track_description') };
+  if (opens) relayed.add(own);
+  return own;
 }
 
 /**
@@ -44,12 +52,16 @@ function ownWording(row: unknown): unknown {
  * a place, a code and English wording. Only the entry whose `server_hawbcode`
  * is the whole number asked is read. The signatory is read once the parcel
  * is delivered; the merchant's order reference and the proof of delivery are
- * never read.
+ * never read. The tracker's clock is China's: a scan states its offset or is
+ * dated on that clock, except the delivering network's own, which keep the
+ * wall clocks of their places.
  */
-export function parseKomon(payload: unknown, raw: string): CarrierResult {
+export function parseKomon(payload: unknown, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeKomonNumber(raw);
   const { item, rows } = rtb56Entry(payload, number, PROVIDER);
-  const events = rtb56Scans(rows.map(ownWording), PROVIDER, komonStage, { offsets: false, codes: true });
+  const relayed = new WeakSet<object>();
+  const events = rtb56Scans(rows.map((row) => ownWording(row, relayed)), PROVIDER, komonStage, {
+    offsets: (row) => !relayed.has(row), codes: true, zone: { name: CLOCK_ZONE, readAt, dates: (row) => !relayed.has(row) } });
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;

@@ -22,9 +22,13 @@ digits and YQ.
 
 ## Notes
 
-- Scans keep their wall clocks, in the tracker's order, and their places date them. Komon's own
-  scans state China's offset, those at the destination's airport too, so `gmt_offset` is not
-  read. The delivering network's scans state none.
+- The tracker keeps China's clock. Komon's own scans state its offset, those at the destination's
+  airport too, and it is read. Scans its partners abroad type in state none and are dated on that
+  clock with `carrier` as the basis, unless that would date one after the lookup: such a scan can
+  reach the tracker before its clock time comes round where the parcel is. The delivering
+  network's scans, which open with their place, state none either and keep their places' wall
+  clocks, which their closing sentence repeats. Scans are in the tracker's order, or by instant
+  when every one has one.
 - Komon files each milestone with a code, its own steps in its English and the delivering
   network's in that network's wording. A scan is staged by its code, as recorded in
   [statuses.json](statuses.json), then by the shared rules.
@@ -37,7 +41,7 @@ digits and YQ.
 
 ## Limitations
 
-No ETA, weight, service, instant with a zone or proof of delivery.
+No ETA, weight, service or proof of delivery. The delivering network's scans have no zone.
 
 ## Numbers
 

@@ -2,9 +2,10 @@ import { createHash } from 'node:crypto';
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent } from '../../core/result/index.js';
 import type { ClassifiedWording } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 
@@ -110,6 +111,9 @@ export function rtb56Wording(row: Record<string, unknown>, provider: string): { 
  * whose offsets were not seen to follow the scan's place keeps wall clocks,
  * and a tenant that believes some rows' offsets and not others' passes the
  * test of a row in place of `true`.
+ * With `zone`, a scan it `dates` that states no offset is dated on the
+ * tenant's own clock, `carrier` its basis, unless that would date it after
+ * `readAt`; it keeps its wall clock beside the instant.
  * With `codes`, a scan keeps its `track_code`, which the stage is asked with,
  * and a row without a code repeating a coded scan's Chinese wording at its
  * clock and place is that scan relayed.
@@ -119,7 +123,8 @@ export function rtb56Wording(row: Record<string, unknown>, provider: string): { 
  * read once.
  */
 export function rtb56Scans(rows: unknown[], provider: string, stage: (wording: string, code: string) => ClassifiedWording | null,
-  { offsets, codes = false }: { offsets: boolean | ((row: Record<string, unknown>) => boolean); codes?: boolean }): CarrierEvent[] {
+  { offsets, codes = false, zone }: { offsets: boolean | ((row: Record<string, unknown>) => boolean); codes?: boolean;
+    zone?: { name: string; readAt: number; dates: (row: Record<string, unknown>) => boolean } }): CarrierEvent[] {
   const read = rows.flatMap((row) => {
     if (!isRecord(row)) throw new SchemaError(provider, `${provider} returned an invalid scan`);
     const clock = rtb56Clock(row, provider);
@@ -130,20 +135,23 @@ export function rtb56Scans(rows: unknown[], provider: string, stage: (wording: s
     if (code && !CODE.test(code)) throw new SchemaError(provider, `${provider} returned an invalid scan code`);
     const sourceWording = rtb56Text(row, 'track_description', provider) || rtb56Text(row, 'track_description_en', provider);
     const twin = JSON.stringify([instant?.iso ?? clock.local, location, sourceWording]);
-    return [{ local: clock.local, instant, description, location, code, twin }];
+    const dated = !instant && zone?.dates(row) ? firstOccurrence(DateTime.fromISO(clock.local, { zone: zone.name })) : null;
+    const tenant = dated && dated.toMillis() <= zone!.readAt + CLOCK_SKEW_MS
+      ? { iso: dated.toISO({ suppressMilliseconds: true })!, timestamp: dated.toMillis() } : undefined;
+    return [{ local: clock.local, instant, tenant, description, location, code, twin }];
   });
   const coded = new Set(read.filter((scan) => scan.code).map((scan) => scan.twin));
   const seen = new Set<string>();
   const scans: { event: CarrierEvent; at: number | null; index: number }[] = [];
-  for (const { local, instant, description, location, code, twin } of read) {
+  for (const { local, instant, tenant, description, location, code, twin } of read) {
     if (!code && coded.has(twin)) continue;
     const key = JSON.stringify([instant?.iso ?? local, location, description, code]);
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = stage(description, code);
-    scans.push({ at: instant?.timestamp ?? null, index: scans.length, event: {
+    scans.push({ at: (instant ?? tenant)?.timestamp ?? null, index: scans.length, event: {
       // A scan without its place's offset keeps its wall clock.
-      ...(instant ? { time: instant.iso } : { local_time: local }),
+      ...(instant ? { time: instant.iso } : tenant ? { time: tenant.iso, local_time: local, time_zone: zone!.name, time_zone_basis: 'carrier' } : { local_time: local }),
       ...(location ? { location } : {}),
       description,
       ...(code ? { provider_code: code } : {}),

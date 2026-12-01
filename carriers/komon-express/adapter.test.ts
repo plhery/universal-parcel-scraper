@@ -53,28 +53,51 @@ describe('Komon Express HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads its scans on their wall clocks with their codes, the delivering network’s wording without its place or sentence, the signatory and none of the merchant’s details', () => {
+  it('reads its scans with their codes, the delivering network’s on their wall clocks and wording without its place or sentence, the signatory and none of the merchant’s details', () => {
     const result = parseKomon(fixture('delivered'), PARCEL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered, In/At Mailbox', last_update: null, last_update_local: '2026-06-24T10:50:00', expected_delivery: null,
       destination_country: 'US', delivery_tracking_number: 'SAMPLE0000000000000001', signed_by: 'SAMPLE RECIPIENT' });
-    expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.provider_code, event.stage])).toEqual([
+    expect(result.events!.map((event) => [event.time ?? event.local_time, event.location, event.description, event.provider_code, event.stage])).toEqual([
       // The postcode in the place is dropped, and the wording no longer repeats either.
       ['2026-06-24T10:50:00', 'SAMPLE CITY, NY', 'Delivered, In/At Mailbox', 'KM12', 'delivered'],
       ['2026-06-24T09:14:00', 'SAMPLE CITY, NY', 'Out for Delivery', 'KM08', 'out_for_delivery'],
-      // China's offset is stated for the destination's airport too, so it is not read.
-      ['2026-06-10T14:33:25', 'JFK', 'Arrival at Customs in', 'KM07', 'customs'],
-      ['2026-06-10T09:31:23', 'JFK', 'Item arrived at destination.', 'KM06', 'in_transit'],
-      ['2026-06-07T14:48:40', 'HONGKONG', 'Item was released from customs.', 'KM05', 'in_transit'],
-      ['2026-06-07T09:09:01', 'HONGKONG', 'Item is awaiting customs clearance.', 'KM04', 'customs'],
-      ['2026-06-06T09:42:34', 'wuhan', 'Item is ready for departure.', 'KM03', 'in_transit'],
-      ['2026-06-05T11:13:05', 'wuhan', 'Item outbound in sorting center.', 'KM02', 'in_transit'],
-      ['2026-06-05T10:51:43', 'wuhan', 'Item information received.', 'KMDD', 'registered'],
+      // The tracker's clock is China's, so its offset holds at the destination's airport too.
+      ['2026-06-10T14:33:25+08:00', 'JFK', 'Arrival at Customs in', 'KM07', 'customs'],
+      ['2026-06-10T09:31:23+08:00', 'JFK', 'Item arrived at destination.', 'KM06', 'in_transit'],
+      ['2026-06-07T14:48:40+08:00', 'HONGKONG', 'Item was released from customs.', 'KM05', 'in_transit'],
+      ['2026-06-07T09:09:01+08:00', 'HONGKONG', 'Item is awaiting customs clearance.', 'KM04', 'customs'],
+      ['2026-06-06T09:42:34+08:00', 'wuhan', 'Item is ready for departure.', 'KM03', 'in_transit'],
+      ['2026-06-05T11:13:05+08:00', 'wuhan', 'Item outbound in sorting center.', 'KM02', 'in_transit'],
+      ['2026-06-05T10:51:43+08:00', 'wuhan', 'Item information received.', 'KMDD', 'registered'],
     ]);
-    expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('time' in event))).toBe(true);
+    expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('time_zone_basis' in event))).toBe(true);
+    expect(result.events!.slice(0, 2).every((event) => !('time' in event))).toBe(true);
     const json = JSON.stringify(result);
     for (const excluded of ['SAMPLEORDER0001', '09999', '900001', '800000', '美国', '->']) expect(json).not.toContain(excluded);
     expect(JSON.stringify(result.events)).not.toContain('SAMPLE RECIPIENT');
+  });
+
+  it('dates a scan its partner abroad types in without an offset on the tracker’s clock, unless that puts it after the lookup', () => {
+    const scan = (date: string, description: string, location = '') => ({ track_occur_date: date, track_location: location,
+      track_description: description, track_description_en: '', track_code: '', track_status: '', gmt_offset: '' });
+    const payload = changed((item) => {
+      item.destination_country = 'DE';
+      item.details = [scan('2026-07-08 14:26:00', '到达【示例中心】'), scan('2026-07-08 03:31:00', '离开【示例中心】'),
+        scan('2026-07-02 17:44:59', '海关已经放行', 'SAMPLE AIRPORT'), scan('2026-07-01 09:27:34', 'Arrived at destination airport', 'SAMPLE AIRPORT')];
+    });
+    // Read at 13:00 in Europe: 14:26 there is still to come, 14:26 in China has passed.
+    const readAt = Date.parse('2026-07-08T11:00:00Z');
+    const events = parseKomon(payload, PARCEL, readAt).events!;
+    expect(events.map((event) => [event.time, event.local_time, event.time_zone, event.time_zone_basis])).toEqual([
+      ['2026-07-08T14:26:00+08:00', '2026-07-08T14:26:00', 'Asia/Shanghai', 'carrier'],
+      ['2026-07-08T03:31:00+08:00', '2026-07-08T03:31:00', 'Asia/Shanghai', 'carrier'],
+      ['2026-07-02T17:44:59+08:00', '2026-07-02T17:44:59', 'Asia/Shanghai', 'carrier'],
+      ['2026-07-01T09:27:34+08:00', '2026-07-01T09:27:34', 'Asia/Shanghai', 'carrier'],
+    ]);
+    // Six hours earlier, China's 14:26 is still to come too, and the scan keeps its wall clock alone.
+    expect(parseKomon(payload, PARCEL, readAt - 6 * 3_600_000).events![0]).toMatchObject({ local_time: '2026-07-08T14:26:00' });
+    expect(parseKomon(payload, PARCEL, readAt - 6 * 3_600_000).events![0]).not.toHaveProperty('time');
   });
 
   it('stages an unmapped code by its wording, and drops who took a delivery', () => {
