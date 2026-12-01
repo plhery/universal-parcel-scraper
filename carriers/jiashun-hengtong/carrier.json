@@ -1,0 +1,62 @@
+{
+  "id": "jiashun-hengtong",
+  "displayName": "Jiashun Hengtong International Freight",
+  "aliases": [
+    "嘉顺恒通",
+    "深圳市嘉顺恒通国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "jiashun-hengtong",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "searchUrl": "https://jshoton.itdida.com/",
+    "canaryUrl": "https://jshoton.itdida.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_tracking_number",
+      "customer_reference"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "customer_reference"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

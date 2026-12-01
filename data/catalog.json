@@ -18605,6 +18605,28 @@
     ],
     "detectionRules": []
   },
+  "chengfeng-freight": {
+    "displayName": "Chengfeng International Freight",
+    "color": "#333333",
+    "aliases": [
+      "乘风国际",
+      "义乌市乘风国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chengfeng-freight",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cf.itdida.com/",
+    "trackingSearchUrl": "https://cf.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "chengtian": {
     "displayName": "Chengtian International",
     "color": "#e60012",
@@ -22926,6 +22948,28 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "dahuangfeng": {
+    "displayName": "Dahuangfeng Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "大黄蜂供应链",
+      "深圳市大黄蜂供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dahuangfeng",
+      "localClocks": true
+    },
+    "canaryUrl": "https://dhf.itdida.com/",
+    "trackingSearchUrl": "https://dhf.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "dai-post": {
     "displayName": "DAI Post",
     "color": "#008faf",
@@ -24883,10 +24927,11 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "dida-international",
+      "localClocks": true
     },
-    "canaryUrl": "https://www.dida-exp.com/",
-    "trackingSearchUrl": "https://www.dida-exp.com/track.asp",
+    "canaryUrl": "https://dda.itdida.com/",
+    "trackingSearchUrl": "https://dda.itdida.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -27079,6 +27124,29 @@
         "path": "^/S/([A-Za-z0-9]+)/?$"
       }
     ],
+    "detectionRules": []
+  },
+  "dw-cargo": {
+    "displayName": "DW Cargo",
+    "color": "#333333",
+    "aliases": [
+      "DW-CARGO",
+      "谛王运通",
+      "深圳谛王运通国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dw-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://dwcargo.itdida.com/",
+    "trackingSearchUrl": "https://dwcargo.itdida.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "dx": {
@@ -31033,6 +31101,24 @@
     ],
     "detectionRules": []
   },
+  "expvia": {
+    "displayName": "ExpVia",
+    "color": "#333333",
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "expvia",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ecc.itdida.com/",
+    "trackingSearchUrl": "https://ecc.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "extrans": {
     "displayName": "Extrans Global",
     "color": "#005daa",
@@ -32461,6 +32547,28 @@
         "confidence": "low"
       }
     ]
+  },
+  "ferryboat-logistics": {
+    "displayName": "Ferryboat Logistics",
+    "color": "#333333",
+    "aliases": [
+      "摆渡一下",
+      "深圳市摆渡一下物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ferryboat-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bdyx.itdida.com/",
+    "trackingSearchUrl": "https://bdyx.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "fez-delivery": {
     "displayName": "Fez Delivery",
@@ -38342,6 +38450,28 @@
       }
     ]
   },
+  "guanyu-global": {
+    "displayName": "Guanyu Global Freight",
+    "color": "#333333",
+    "aliases": [
+      "冠誉全球",
+      "深圳市冠誉全球货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "guanyu-global",
+      "localClocks": true
+    },
+    "canaryUrl": "https://gyqq.itdida.com/",
+    "trackingSearchUrl": "https://gyqq.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "guatex": {
     "displayName": "Guatex",
     "color": "#282f6a",
@@ -38726,6 +38856,28 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "hanghui-logistics": {
+    "displayName": "Hanghui Logistics",
+    "color": "#333333",
+    "aliases": [
+      "航辉物流",
+      "深圳市航辉物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hanghui-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hhu.itdida.com/",
+    "trackingSearchUrl": "https://hhu.itdida.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "hangpai-international": {
@@ -39517,6 +39669,28 @@
         "checksum": "sscc"
       }
     ]
+  },
+  "hengjieshi": {
+    "displayName": "Hengjieshi Express",
+    "color": "#333333",
+    "aliases": [
+      "恒捷时",
+      "恒捷时速递有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hengjieshi",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hjs.itdida.com/",
+    "trackingSearchUrl": "https://hjs.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "hengyuan-jiayun": {
     "displayName": "Hengyuan Jiayun Supply Chain",
@@ -46107,6 +46281,51 @@
     ],
     "detectionRules": []
   },
+  "jiashite": {
+    "displayName": "Jiashite International Freight",
+    "color": "#333333",
+    "aliases": [
+      "加时特",
+      "深圳市加时特国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jiashite",
+      "localClocks": true
+    },
+    "canaryUrl": "https://just.itdida.com/",
+    "trackingSearchUrl": "https://just.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "jiashun-hengtong": {
+    "displayName": "Jiashun Hengtong International Freight",
+    "color": "#333333",
+    "aliases": [
+      "嘉顺恒通",
+      "深圳市嘉顺恒通国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN",
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jiashun-hengtong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jshoton.itdida.com/",
+    "trackingSearchUrl": "https://jshoton.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "jiaxin-international": {
     "displayName": "Jiaxin International",
     "color": "#1d4f91",
@@ -46329,6 +46548,27 @@
     "canaryUrl": "https://www.jiehang.net/",
     "trackingSearchUrl": "https://xt.jiehang.net/WebTrack",
     "helpUrl": "https://www.jiehang.net/index.php/about/11",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "jieshun-lianyun": {
+    "displayName": "Jieshun Lianyun",
+    "color": "#333333",
+    "aliases": [
+      "捷顺联运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jieshun-lianyun",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jswl.itdida.com/",
+    "trackingSearchUrl": "https://jswl.itdida.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -47551,6 +47791,28 @@
     "trackingUrlTemplate": "https://apps.klineglobalroro.com/tracking/search?q={trackingNumber}",
     "trackingSearchUrl": "https://apps.klineglobalroro.com/tracking/search",
     "helpUrl": "https://www.kline.co.jp/en/contact.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "kaisu-international": {
+    "displayName": "Kaisu International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "凯速国际物流",
+      "深圳市凯速货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kaisu-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ksu.itdida.com/",
+    "trackingSearchUrl": "https://ksu.itdida.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -49184,6 +49446,28 @@
     ],
     "detectionRules": []
   },
+  "kuayida": {
+    "displayName": "KuaYida Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "跨易达",
+      "跨易达供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kuayida",
+      "localClocks": true
+    },
+    "canaryUrl": "https://kyd.itdida.com/",
+    "trackingSearchUrl": "https://kyd.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "kuayuan-express": {
     "displayName": "Kuayuan Express",
     "color": "#084b86",
@@ -50184,6 +50468,27 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "land-logistics": {
+    "displayName": "Land Logistics",
+    "color": "#333333",
+    "aliases": [
+      "陆地国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "land-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ludi.itdida.com/",
+    "trackingSearchUrl": "https://ludi.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "lanjing": {
     "displayName": "LANJING Logistics",
     "color": "#0292c0",
@@ -50983,6 +51288,28 @@
     ],
     "detectionRules": []
   },
+  "leyi-international": {
+    "displayName": "Leyi International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "乐驿国际",
+      "乐驿国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "leyi-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://lein.itdida.com/",
+    "trackingSearchUrl": "https://lein.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "lezhong": {
     "displayName": "Lezhong Logistics",
     "color": "#0735aa",
@@ -51110,6 +51437,28 @@
     ],
     "detectionRules": []
   },
+  "lianhangda": {
+    "displayName": "Lianhangda International Freight",
+    "color": "#333333",
+    "aliases": [
+      "联航达国际货运",
+      "深圳市联航达国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lianhangda",
+      "localClocks": true
+    },
+    "canaryUrl": "https://lhdgj.itdida.com/",
+    "trackingSearchUrl": "https://lhdgj.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "lianke-supply-chain": {
     "displayName": "Lianke Supply Chain",
     "color": "#0c58a6",
@@ -51173,6 +51522,29 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "lianshuncheng": {
+    "displayName": "Lianshuncheng International Freight",
+    "color": "#333333",
+    "aliases": [
+      "LSC",
+      "联顺成",
+      "深圳市联顺成国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lianshuncheng",
+      "localClocks": true
+    },
+    "canaryUrl": "https://lsc.itdida.com/",
+    "trackingSearchUrl": "https://lsc.itdida.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "lianyeint": {
@@ -52070,6 +52442,28 @@
     "canaryUrl": "https://www.ljxex.com/",
     "trackingSearchUrl": "https://www.ljxex.com/#/track",
     "helpUrl": "https://www.ljxex.com/#/contact",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "lkl-express": {
+    "displayName": "LKL Express",
+    "color": "#333333",
+    "aliases": [
+      "乐凯龙",
+      "深圳乐凯龙国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lkl-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://lkl.itdida.com/",
+    "trackingSearchUrl": "https://lkl.itdida.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -68492,6 +68886,28 @@
     ],
     "detectionRules": []
   },
+  "rishenghui": {
+    "displayName": "Rishenghui Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "日升辉",
+      "深圳市日升辉供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rishenghui",
+      "localClocks": true
+    },
+    "canaryUrl": "https://rsh.itdida.com/",
+    "trackingSearchUrl": "https://rsh.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "rivigo": {
     "displayName": "Rivigo",
     "color": "#f4162d",
@@ -68525,6 +68941,28 @@
         "fragment": "^/trackconsignment/([^/?#]+)"
       }
     ],
+    "detectionRules": []
+  },
+  "rixinda": {
+    "displayName": "Rixinda International",
+    "color": "#333333",
+    "aliases": [
+      "日鑫达国际",
+      "深圳市日鑫达进出口有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rixinda",
+      "localClocks": true
+    },
+    "canaryUrl": "https://rxd.itdida.com/",
+    "trackingSearchUrl": "https://rxd.itdida.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "riyu-logistics": {
@@ -73359,6 +73797,28 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "shunheng-supply-chain": {
+    "displayName": "Shunheng Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "顺恒供应链",
+      "深圳市顺恒供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shunheng-supply-chain",
+      "localClocks": true
+    },
+    "canaryUrl": "https://shgyl.itdida.com/",
+    "trackingSearchUrl": "https://shgyl.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "shunjie": {
     "displayName": "Passerby A Express",
     "color": "#00B0E0",
@@ -73499,6 +73959,28 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "siji-international": {
+    "displayName": "Siji International Freight",
+    "color": "#333333",
+    "aliases": [
+      "四季国际",
+      "深圳四季国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "siji-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://sji.itdida.com/",
+    "trackingSearchUrl": "https://sji.itdida.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "silk-way-west": {
@@ -76868,6 +77350,29 @@
         "confidence": "low"
       }
     ]
+  },
+  "suketong": {
+    "displayName": "Suketong International",
+    "color": "#333333",
+    "aliases": [
+      "SKT",
+      "速客通国际",
+      "深圳市速客通国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "suketong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://skt.itdida.com/",
+    "trackingSearchUrl": "https://skt.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "sumxpress": {
     "displayName": "Sumxpress",
@@ -86166,6 +86671,28 @@
     ],
     "detectionRules": []
   },
+  "wanguo-youlian": {
+    "displayName": "Wanguo Youlian International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "万国优联",
+      "深圳市万国优联国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wanguo-youlian",
+      "localClocks": true
+    },
+    "canaryUrl": "https://wgyl.itdida.com/",
+    "trackingSearchUrl": "https://wgyl.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "wanjia-logistics": {
     "displayName": "Wanjia Logistics",
     "color": "#d7261e",
@@ -88260,6 +88787,28 @@
     ],
     "detectionRules": []
   },
+  "xingruitong": {
+    "displayName": "Xingruitong International",
+    "color": "#333333",
+    "aliases": [
+      "XRTGJ",
+      "兴瑞通国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xingruitong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://xrtgj.itdida.com/",
+    "trackingSearchUrl": "https://xrtgj.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "xinguofeng": {
     "displayName": "Xinguofeng Freight",
     "color": "#f81818",
@@ -88380,6 +88929,28 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "xinhang-supply-chain": {
+    "displayName": "Xinhang Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "昕航",
+      "昕航供应链(深圳)有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xinhang-supply-chain",
+      "localClocks": true
+    },
+    "canaryUrl": "https://xhl.itdida.com/",
+    "trackingSearchUrl": "https://xhl.itdida.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "xinshi-tongda": {
@@ -90376,6 +90947,28 @@
     ],
     "detectionRules": []
   },
+  "yixunda": {
+    "displayName": "Yixunda International Freight",
+    "color": "#333333",
+    "aliases": [
+      "逸迅达",
+      "深圳市逸迅达国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yixunda",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tdlexp.itdida.com/",
+    "trackingSearchUrl": "https://tdlexp.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yji": {
     "displayName": "YJI",
     "color": "#ef5c00",
@@ -90669,6 +91262,28 @@
     },
     "canaryUrl": "https://hkgjwl.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://hkgjwl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "youyisu": {
+    "displayName": "Youyisu Cross-border Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "优易速",
+      "优易速跨境供应链管理（深圳）有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "youyisu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://haz.itdida.com/",
+    "trackingSearchUrl": "https://haz.itdida.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -91194,6 +91809,28 @@
         "confidence": "high"
       }
     ]
+  },
+  "yuxiantong": {
+    "displayName": "Yuxiantong International",
+    "color": "#333333",
+    "aliases": [
+      "宇线通",
+      "深圳宇线通国际货物运输代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yuxiantong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://xto.itdida.com/",
+    "trackingSearchUrl": "https://xto.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "yuxin-logistics": {
     "displayName": "Yuxin Logistics",
@@ -92223,6 +92860,27 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "zhongya-tongda": {
+    "displayName": "Zhongya Tongda",
+    "color": "#333333",
+    "aliases": [
+      "中亚通达"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhongya-tongda",
+      "localClocks": true
+    },
+    "canaryUrl": "https://zytd.itdida.com/",
+    "trackingSearchUrl": "https://zytd.itdida.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "zhongyun-tongda": {

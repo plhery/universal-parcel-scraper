@@ -8,7 +8,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
-import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { classifyWording, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
@@ -242,6 +242,21 @@ export function parseItdida(tenant: ItdidaTenant, payload: unknown, raw: string)
     ...(country ? { destination_country: country } : {}),
     ...(onward ? { delivery_tracking_number: onward } : {}),
     events,
+  };
+}
+
+/**
+ * A tenant whose own wordings have not been seen and whose numbers follow no published layout: the lookup's own
+ * range of letters and digits is asked, and a row takes the shared wording rules; a row they do not read has no stage.
+ */
+export function itdidaPlainTenant(carrier: string, provider: string, host: string): ItdidaTenant {
+  return {
+    carrier, provider, host, normalize: (raw) => itdidaNumber(raw, provider),
+    stage: (wording) => {
+      const worded = classifyWording(wording, 'in_transit');
+      return worded.source === 'none' ? null : worded;
+    },
+    statusMap: { stage: () => undefined, gaps: [] },
   };
 }
 
