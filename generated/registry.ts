@@ -231,6 +231,7 @@ import { adapter as chengchain } from '../carriers/chengchain/adapter.js';
 import { adapter as chengdaInternational } from '../carriers/chengda-international/adapter.js';
 import { adapter as chengyangex } from '../carriers/chengyangex/adapter.js';
 import { adapter as chengzhiSupplyChain } from '../carriers/chengzhi-supply-chain/adapter.js';
+import { adapter as chenxiInternational } from '../carriers/chenxi-international/adapter.js';
 import { adapter as chilexpress } from '../carriers/chilexpress/adapter.js';
 import { adapter as chinaAirlinesCargo } from '../carriers/china-airlines-cargo/adapter.js';
 import { adapter as chinaPost } from '../carriers/china-post/adapter.js';
@@ -692,6 +693,7 @@ import { adapter as huaweiYinxiang } from '../carriers/huawei-yinxiang/adapter.j
 import { adapter as huaxiaExpress } from '../carriers/huaxia-express/adapter.js';
 import { adapter as huaxintai } from '../carriers/huaxintai/adapter.js';
 import { adapter as huayaExpress } from '../carriers/huaya-express/adapter.js';
+import { adapter as huayueInternational } from '../carriers/huayue-international/adapter.js';
 import { adapter as huayutong } from '../carriers/huayutong/adapter.js';
 import { adapter as hubologistics } from '../carriers/hubologistics/adapter.js';
 import { adapter as huicheng } from '../carriers/huicheng/adapter.js';
@@ -831,6 +833,7 @@ import { adapter as kqtwl } from '../carriers/kqtwl/adapter.js';
 import { adapter as krexiInternational } from '../carriers/krexi-international/adapter.js';
 import { adapter as ks2home } from '../carriers/ks2home/adapter.js';
 import { adapter as kuaiyan } from '../carriers/kuaiyan/adapter.js';
+import { adapter as kuaiyitong } from '../carriers/kuaiyitong/adapter.js';
 import { adapter as kuashisu } from '../carriers/kuashisu/adapter.js';
 import { adapter as kuayuanExpress } from '../carriers/kuayuan-express/adapter.js';
 import { adapter as kuehneNagel } from '../carriers/kuehne-nagel/adapter.js';
@@ -914,6 +917,7 @@ import { adapter as maersk } from '../carriers/maersk/adapter.js';
 import { adapter as maerskEcommerce } from '../carriers/maersk-ecommerce/adapter.js';
 import { adapter as magicTrans } from '../carriers/magic-trans/adapter.js';
 import { adapter as magyarPosta } from '../carriers/magyar-posta/adapter.js';
+import { adapter as maifengInternational } from '../carriers/maifeng-international/adapter.js';
 import { adapter as mailamericas } from '../carriers/mailamericas/adapter.js';
 import { adapter as mailplusAu } from '../carriers/mailplus-au/adapter.js';
 import { adapter as mainfreight } from '../carriers/mainfreight/adapter.js';
@@ -1879,6 +1883,7 @@ export const REGISTRY: RegistryDefinition = {
     "chengda-international": chengdaInternational,
     "chengyangex": chengyangex,
     "chengzhi-supply-chain": chengzhiSupplyChain,
+    "chenxi-international": chenxiInternational,
     "chilexpress": chilexpress,
     "china-airlines-cargo": chinaAirlinesCargo,
     "china-post": chinaPost,
@@ -2340,6 +2345,7 @@ export const REGISTRY: RegistryDefinition = {
     "huaxia-express": huaxiaExpress,
     "huaxintai": huaxintai,
     "huaya-express": huayaExpress,
+    "huayue-international": huayueInternational,
     "huayutong": huayutong,
     "hubologistics": hubologistics,
     "huicheng": huicheng,
@@ -2479,6 +2485,7 @@ export const REGISTRY: RegistryDefinition = {
     "krexi-international": krexiInternational,
     "ks2home": ks2home,
     "kuaiyan": kuaiyan,
+    "kuaiyitong": kuaiyitong,
     "kuashisu": kuashisu,
     "kuayuan-express": kuayuanExpress,
     "kuehne-nagel": kuehneNagel,
@@ -2562,6 +2569,7 @@ export const REGISTRY: RegistryDefinition = {
     "maersk-ecommerce": maerskEcommerce,
     "magic-trans": magicTrans,
     "magyar-posta": magyarPosta,
+    "maifeng-international": maifengInternational,
     "mailamericas": mailamericas,
     "mailplus-au": mailplusAu,
     "mainfreight": mainfreight,
@@ -3676,6 +3684,7 @@ export const REGISTRY: RegistryDefinition = {
     "chengtian": "universal",
     "chengyangex": "chengyangex",
     "chengzhi-supply-chain": "chengzhi-supply-chain",
+    "chenxi-international": "chenxi-international",
     "chic-express": "universal",
     "chilexpress": "chilexpress",
     "china-airlines-cargo": "china-airlines-cargo",
@@ -4360,6 +4369,7 @@ export const REGISTRY: RegistryDefinition = {
     "huaxia-express": "huaxia-express",
     "huaxintai": "huaxintai",
     "huaya-express": "huaya-express",
+    "huayue-international": "huayue-international",
     "huayutong": "huayutong",
     "hub-delivery": "universal",
     "hub-group-final-mile": "universal",
@@ -4577,6 +4587,7 @@ export const REGISTRY: RegistryDefinition = {
     "ks2home": "ks2home",
     "ktd": "universal",
     "kuaiyan": "kuaiyan",
+    "kuaiyitong": "kuaiyitong",
     "kuashisu": "kuashisu",
     "kuayuan-express": "kuayuan-express",
     "kuayue-express": "universal",
@@ -4699,6 +4710,7 @@ export const REGISTRY: RegistryDefinition = {
     "magnum-transportation": "universal",
     "magyar-posta": "magyar-posta",
     "mahex": "universal",
+    "maifeng-international": "maifeng-international",
     "mail-alliance": "universal",
     "mail-express-it": "universal",
     "mail-runner": "universal",

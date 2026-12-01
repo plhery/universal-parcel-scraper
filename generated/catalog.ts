@@ -18121,6 +18121,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "chenxi-international": {
+    "displayName": "Chenxi International",
+    "color": "#2a7f62",
+    "aliases": [
+      "宸汐国际",
+      "浙江宸汐国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chenxi-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://zjcx.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://zjcx.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "zjcx.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "chic-express": {
     "displayName": "Chic Express",
     "color": "#0e8157",
@@ -40371,6 +40403,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "huayue-international": {
+    "displayName": "Huayue International",
+    "color": "#c8102e",
+    "aliases": [
+      "华跃国际",
+      "义乌市华跃国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "huayue-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szhh.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://szhh.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "szhh.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "huayutong": {
     "displayName": "Huayutong",
     "color": "#0a94dd",
@@ -47484,6 +47548,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "kuaiyitong": {
+    "displayName": "Kuaiyitong",
+    "color": "#0a6ebd",
+    "aliases": [
+      "快驿通",
+      "厦门快驿通供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kuaiyitong",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://yyt.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://yyt.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "yyt.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "kuashisu": {
     "displayName": "Kuashisu",
     "color": "#003a9b",
@@ -51518,6 +51614,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://mahex.com/tracking",
     "helpUrl": "https://mahex.com/customer-support",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "maifeng-international": {
+    "displayName": "Maifeng International",
+    "color": "#1d4e89",
+    "aliases": [
+      "迈峰国际",
+      "浙江迈峰国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "maifeng-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://ywmf.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://ywmf.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ywmf.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "mail-alliance": {
@@ -89380,6 +89508,7 @@ export const CARRIER_IDS = [
   "chengtian",
   "chengyangex",
   "chengzhi-supply-chain",
+  "chenxi-international",
   "chic-express",
   "chilexpress",
   "china-airlines-cargo",
@@ -90030,6 +90159,7 @@ export const CARRIER_IDS = [
   "huaxia-express",
   "huaxintai",
   "huaya-express",
+  "huayue-international",
   "huayutong",
   "hub-delivery",
   "hub-group-final-mile",
@@ -90240,6 +90370,7 @@ export const CARRIER_IDS = [
   "ks2home",
   "ktd",
   "kuaiyan",
+  "kuaiyitong",
   "kuashisu",
   "kuayuan-express",
   "kuayue-express",
@@ -90360,6 +90491,7 @@ export const CARRIER_IDS = [
   "magnum-transportation",
   "magyar-posta",
   "mahex",
+  "maifeng-international",
   "mail-alliance",
   "mail-express-it",
   "mail-runner",
@@ -91957,6 +92089,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "chengtian": [],
   "chengyangex": [],
   "chengzhi-supply-chain": [],
+  "chenxi-international": [],
   "chic-express": [],
   "chilexpress": [],
   "china-airlines-cargo": [],
@@ -92607,6 +92740,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "huaxia-express": [],
   "huaxintai": [],
   "huaya-express": ["huaya-express-1"],
+  "huayue-international": [],
   "huayutong": [],
   "hub-delivery": [],
   "hub-group-final-mile": [],
@@ -92817,6 +92951,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ks2home": [],
   "ktd": ["ktd-1"],
   "kuaiyan": [],
+  "kuaiyitong": [],
   "kuashisu": [],
   "kuayuan-express": ["kuayuan-express-1"],
   "kuayue-express": ["kuayue-express-1"],
@@ -92937,6 +93072,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "magnum-transportation": [],
   "magyar-posta": ["magyar-posta-s10","magyar-posta-domestic","magyar-posta-package","magyar-posta-letter","magyar-posta-europe-standard"],
   "mahex": [],
+  "maifeng-international": [],
   "mail-alliance": [],
   "mail-express-it": [],
   "mail-runner": [],
