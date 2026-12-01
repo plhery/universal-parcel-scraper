@@ -1,0 +1,78 @@
+{
+  "id": "yifanus",
+  "displayName": "Yifanus",
+  "aliases": [
+    "易转转运",
+    "First State Logistics & Fulfillment"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "yifanus",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://www.yifanus.com/select.html?num={trackingNumber}",
+    "searchUrl": "https://www.yifanus.com/select.html",
+    "canaryUrl": "https://www.yifanus.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.yifanus.com",
+        "yifanus.com"
+      ],
+      "pathPattern": "^/select\\.html$",
+      "params": [
+        "num"
+      ]
+    }
+  ],
+  "detection": []
+}

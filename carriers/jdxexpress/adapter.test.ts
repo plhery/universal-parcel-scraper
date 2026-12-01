@@ -82,6 +82,18 @@ describe('JDX Express tracking lookup', () => {
     expect(result).not.toHaveProperty('delivered_at');
   });
 
+  it('keeps every row\'s wall clock alone for a tenant without a zone', () => {
+    const result = parseFlowLink({ ...JDX_EXPRESS, zone: undefined, zoneBasis: undefined }, text(), SAMPLE, READ_AT);
+    expect(result.events!.length).toBeGreaterThan(1);
+    for (const event of result.events!) {
+      expect(event).not.toHaveProperty('time');
+      expect(event).not.toHaveProperty('time_zone');
+      expect(event.local_time).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/);
+    }
+    expect(result).toMatchObject({ last_update: null, last_update_local: '2026-06-02T19:42:55', current_stage: 'delivered' });
+    expect(result).not.toHaveProperty('delivered_at');
+  });
+
   it('hands off only to a courier the reply names whose rules offer the number', () => {
     const handed = (change: Partial<Waybill>) => parseFlowLink(JDX_EXPRESS, waybill(change), SAMPLE, READ_AT);
     expect(handed({ OtherName: '' })).not.toHaveProperty('delivery_carrier');

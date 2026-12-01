@@ -1,0 +1,78 @@
+{
+  "id": "feida-express",
+  "displayName": "Feida Express",
+  "aliases": [
+    "飞达速递",
+    "FDSF"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "America/Vancouver",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "feida-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://www.fdsf.ca/select.html?num={trackingNumber}",
+    "searchUrl": "https://www.fdsf.ca/select.html",
+    "canaryUrl": "https://www.fdsf.ca/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.fdsf.ca",
+        "fdsf.ca"
+      ],
+      "pathPattern": "^/select\\.html$",
+      "params": [
+        "num"
+      ]
+    }
+  ],
+  "detection": []
+}

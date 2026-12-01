@@ -1,0 +1,77 @@
+{
+  "id": "ciciair",
+  "displayName": "CICI Air",
+  "aliases": [
+    "西海物流"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ciciair",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://www.ciciair.com/select.html?num={trackingNumber}",
+    "searchUrl": "https://www.ciciair.com/select.html",
+    "canaryUrl": "https://www.ciciair.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.ciciair.com",
+        "ciciair.com"
+      ],
+      "pathPattern": "^/select\\.html$",
+      "params": [
+        "num"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -1,0 +1,77 @@
+{
+  "id": "zhongda-express",
+  "displayName": "Zhongda Express",
+  "aliases": [
+    "中达国际速递"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "America/Edmonton",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "zhongda-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://www.zhongdaexpress.com/select.html?num={trackingNumber}",
+    "searchUrl": "https://www.zhongdaexpress.com/select.html",
+    "canaryUrl": "https://www.zhongdaexpress.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.zhongdaexpress.com",
+        "zhongdaexpress.com"
+      ],
+      "pathPattern": "^/select\\.html$",
+      "params": [
+        "num"
+      ]
+    }
+  ],
+  "detection": []
+}

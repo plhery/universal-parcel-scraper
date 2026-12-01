@@ -87,9 +87,12 @@ export interface FlowLinkSite {
   readonly tenant: string;
   /** The tenant's tracking page, sent as Referer. */
   readonly page?: string;
-  /** The zone a row's wall clock is read on, and how it was chosen. */
-  readonly zone: string;
-  readonly zoneBasis: 'carrier' | 'destination' | 'place';
+  /**
+   * The zone a row's wall clock is read on, and how it was chosen. A tenant none of whose rows has been seen
+   * leaves it out, and its rows keep their wall clocks alone.
+   */
+  readonly zone?: string;
+  readonly zoneBasis?: 'carrier' | 'destination' | 'place';
   readonly statusMap: CarrierStatusMap;
   /**
    * A row's place and zone from the bracketed place its text opens with ('' without one) and its code, for a
@@ -201,8 +204,8 @@ function waybillOf(site: FlowLinkSite, payload: Record<string, unknown>, number:
  * one entry per number asked, `{CNum, OtherName, OtherNum, list, ErrorCode, ...}`. `ErrorCode` `NotExistsCNum` on
  * the number asked is the system's only answer for a number it does not know. The rows come oldest first, each a
  * wall clock without a zone, a text and a code (`CNCode`); a row is read on the tenant's zone, or the one its
- * bracketed place gives for a tenant that reads it, and a zone that would date a row after the lookup leaves it its
- * wall clock alone. The recipient's name, address and phone
+ * bracketed place gives for a tenant that reads it, and a zone that would date a row after the lookup, or a tenant
+ * without a zone, leaves it its wall clock alone. The recipient's name, address and phone
  * digits beside the rows are never read. The courier in China `OtherName` names becomes the delivery carrier,
  * with `OtherNum`.
  */
@@ -243,11 +246,11 @@ export function parseFlowLink(site: FlowLinkSite, body: string, raw: string, rea
     const bracketed = clean(place?.[1] ?? place?.[2], 20);
     const placed = site.place?.(bracketed, code);
     const location = placed ? clean(placed.location, 20) : bracketed;
-    const zone = placed?.zone ?? { zone: site.zone, basis: site.zoneBasis };
-    const instant = firstOccurrence(DateTime.fromISO(local, { zone: zone.zone }));
+    const zone = placed?.zone ?? (site.zone ? { zone: site.zone, basis: site.zoneBasis ?? 'carrier' } : null);
+    const instant = zone ? firstOccurrence(DateTime.fromISO(local, { zone: zone.zone })) : null;
     const staged = flowlinkStage(site, description, code);
     read.push({
-      ...(instant.toMillis() <= readAt + CLOCK_SKEW_MS
+      ...(zone && instant && instant.toMillis() <= readAt + CLOCK_SKEW_MS
         ? { time: instant.toISO({ suppressMilliseconds: true })!, time_zone: zone.zone, time_zone_basis: zone.basis } : {}),
       local_time: local, ...(location ? { location } : {}), description, ...(code ? { provider_code: code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),

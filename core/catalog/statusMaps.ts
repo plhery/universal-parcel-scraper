@@ -1266,6 +1266,20 @@ import { statusMap as jdexpressusa } from '../../carriers/jdexpressusa/status.js
 import { statusMap as hyeship } from '../../carriers/hyeship/status.js';
 import { statusMap as yhtlogistics } from '../../carriers/yhtlogistics/status.js';
 import { statusMap as meixi } from '../../carriers/meixi/status.js';
+import { statusMap as anuExpress } from '../../carriers/anu-express/status.js';
+import { statusMap as bigexpressAu } from '../../carriers/bigexpress-au/status.js';
+import { statusMap as ciciair } from '../../carriers/ciciair/status.js';
+import { statusMap as feidaExpress } from '../../carriers/feida-express/status.js';
+import { statusMap as itaoExpress } from '../../carriers/itao-express/status.js';
+import { statusMap as nztLogistics } from '../../carriers/nzt-logistics/status.js';
+import { statusMap as xflyExpress } from '../../carriers/xfly-express/status.js';
+import { statusMap as yifanus } from '../../carriers/yifanus/status.js';
+import { statusMap as zhongdaExpress } from '../../carriers/zhongda-express/status.js';
+import { statusMap as singexpress } from '../../carriers/singexpress/status.js';
+import { statusMap as yunfeiExpress } from '../../carriers/yunfei-express/status.js';
+import { statusMap as jdiex } from '../../carriers/jdiex/status.js';
+import { statusMap as jiachenExpress } from '../../carriers/jiachen-express/status.js';
+import { statusMap as longcps } from '../../carriers/longcps/status.js';
 import { statusMap as bester } from '../../carriers/bester/status.js';
 import { statusMap as bridgeIntl } from '../../carriers/bridge-intl/status.js';
 import { statusMap as dyexpress } from '../../carriers/dyexpress/status.js';
@@ -1797,6 +1811,20 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   hyeship,
   yhtlogistics,
   meixi,
+  'anu-express': anuExpress,
+  'bigexpress-au': bigexpressAu,
+  ciciair,
+  'feida-express': feidaExpress,
+  'itao-express': itaoExpress,
+  'nzt-logistics': nztLogistics,
+  'xfly-express': xflyExpress,
+  yifanus,
+  'zhongda-express': zhongdaExpress,
+  singexpress,
+  'yunfei-express': yunfeiExpress,
+  jdiex,
+  'jiachen-express': jiachenExpress,
+  longcps,
   bester, 'bridge-intl': bridgeIntl,
   dyexpress,
   zsda56,
