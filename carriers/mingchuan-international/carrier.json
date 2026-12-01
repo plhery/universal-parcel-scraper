@@ -1,0 +1,73 @@
+{
+  "id": "mingchuan-international",
+  "displayName": "Mingchuan International Logistics",
+  "aliases": [
+    "名川国际物流（深圳）有限公司",
+    "名川国际物流"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#c62828"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "mingchuan-international",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://mcgj.ollogistic.com/tracking?code={trackingNumber}",
+    "searchUrl": "https://mcgj.ollogistic.com/tracking",
+    "canaryUrl": "https://mcgj.ollogistic.com/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "related_tracking_numbers",
+      "destination_country",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "related_tracking_numbers",
+      "destination_country",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "mcgj.ollogistic.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "code"
+      ]
+    }
+  ],
+  "detection": []
+}

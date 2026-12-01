@@ -10824,6 +10824,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "anbeiqi": {
+    "displayName": "Anbeiqi",
+    "color": "#2553a4",
+    "aliases": [
+      "安贝琪",
+      "深圳市安贝琪科技有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "anbeiqi",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://43.139.222.125:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://43.139.222.125:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "43.139.222.125"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "anc-delivers": {
     "displayName": "ANC Australian National Couriers",
     "color": "#ffe100",
@@ -54821,6 +54853,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "jieyou-international": {
+    "displayName": "Jieyou International",
+    "color": "#00695c",
+    "aliases": [
+      "捷邮国际",
+      "捷邮国际物流",
+      "广州捷邮国际供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jieyou-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.post56.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.post56.cn:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.post56.cn"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "jifan": {
     "displayName": "Jifan",
     "color": "#c81011",
@@ -62894,6 +62959,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "longbiao-logistics": {
+    "displayName": "Longbiao Logistics",
+    "color": "#6a1b9a",
+    "aliases": [
+      "龙飙物流",
+      "深圳市龙飙物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "longbiao-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://81.71.34.49:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://81.71.34.49:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "81.71.34.49"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "longcps": {
     "displayName": "LONGCPS",
     "color": "#1e3d7e",
@@ -64964,6 +65061,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "domains": [
           "www.mhgj-express.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "maotouying-international": {
+    "displayName": "Maotouying International",
+    "color": "#7a3e9d",
+    "aliases": [
+      "猫头鹰国际",
+      "无锡猫头鹰国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "maotouying-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://wxcwd.rtb56.com/track_query.aspx",
+    "trackingUrlTemplate": "https://wxcwd.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "https://wxcwd.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "wxcwd.rtb56.com"
         ],
         "pathPattern": "^/track_query\\.aspx$",
         "params": [
@@ -67108,6 +67238,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/WebTrack$",
         "params": [
           "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "mingchuan-international": {
+    "displayName": "Mingchuan International Logistics",
+    "color": "#c62828",
+    "aliases": [
+      "名川国际物流（深圳）有限公司",
+      "名川国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mingchuan-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://mcgj.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://mcgj.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://mcgj.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "mcgj.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
         ]
       }
     ],
@@ -103392,6 +103555,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "weitong-logistics": {
+    "displayName": "Weitong Logistics",
+    "color": "#7a3e9d",
+    "aliases": [
+      "纬通物流科技",
+      "义乌市纬通物流科技有限公司",
+      "Weton Logistics"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "weitong-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://ywwt.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://ywwt.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ywwt.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "welivery": {
     "displayName": "Welivery",
     "color": "#152a4f",
@@ -111587,6 +111783,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "zhonghong-yuntong": {
+    "displayName": "Zhonghong Yuntong",
+    "color": "#1e50ae",
+    "aliases": [
+      "中鸿运通",
+      "深圳市中鸿运通",
+      "深圳市中鸿运通国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhonghong-yuntong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://szzhyt.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://szzhyt.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://szzhyt.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "szzhyt.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "zhongjiamei": {
     "displayName": "Zhongjiamei Supply Chain",
     "color": "#2168c4",
@@ -112914,6 +113144,7 @@ export const CARRIER_IDS = [
   "ampm",
   "ampm-courier",
   "ams-egroup",
+  "anbeiqi",
   "anc-delivers",
   "ancoras-e-margens",
   "andesmar-cargas",
@@ -114227,6 +114458,7 @@ export const CARRIER_IDS = [
   "jiehang",
   "jieshun-lianyun",
   "jieshunrong",
+  "jieyou-international",
   "jifan",
   "jifei-logistics",
   "jikuaida",
@@ -114476,6 +114708,7 @@ export const CARRIER_IDS = [
   "logoix",
   "logsis",
   "logtt",
+  "longbiao-logistics",
   "longcps",
   "longmo-supply-chain",
   "longtengus",
@@ -114538,6 +114771,7 @@ export const CARRIER_IDS = [
   "manila-forwarder",
   "manzhouli-yuanhao",
   "maohong",
+  "maotouying-international",
   "maple-logistics",
   "maraton",
   "marfret",
@@ -114607,6 +114841,7 @@ export const CARRIER_IDS = [
   "miles-express",
   "miller-deliveries",
   "minfeihang",
+  "mingchuan-international",
   "minghong-logistics",
   "mingyang",
   "minimax-express",
@@ -115700,6 +115935,7 @@ export const CARRIER_IDS = [
   "webrinq",
   "wedo",
   "weijie",
+  "weitong-logistics",
   "welivery",
   "wensuyi",
   "wepost",
@@ -115961,6 +116197,7 @@ export const CARRIER_IDS = [
   "zhongbang",
   "zhonghang-jieyun",
   "zhonghang-supply-chain",
+  "zhonghong-yuntong",
   "zhongjiamei",
   "zhongnan-tongda",
   "zhongnanxing",
@@ -116255,6 +116492,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ampm": [],
   "ampm-courier": [],
   "ams-egroup": [],
+  "anbeiqi": [],
   "anc-delivers": ["anc-delivers-1"],
   "ancoras-e-margens": [],
   "andesmar-cargas": [],
@@ -117568,6 +117806,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jiehang": [],
   "jieshun-lianyun": [],
   "jieshunrong": [],
+  "jieyou-international": [],
   "jifan": ["jifan-1"],
   "jifei-logistics": [],
   "jikuaida": [],
@@ -117817,6 +118056,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "logoix": ["logoix-1"],
   "logsis": [],
   "logtt": [],
+  "longbiao-logistics": [],
   "longcps": [],
   "longmo-supply-chain": [],
   "longtengus": [],
@@ -117879,6 +118119,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "manila-forwarder": [],
   "manzhouli-yuanhao": [],
   "maohong": [],
+  "maotouying-international": [],
   "maple-logistics": [],
   "maraton": [],
   "marfret": [],
@@ -117948,6 +118189,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "miles-express": [],
   "miller-deliveries": [],
   "minfeihang": [],
+  "mingchuan-international": [],
   "minghong-logistics": [],
   "mingyang": [],
   "minimax-express": [],
@@ -119041,6 +119283,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "webrinq": [],
   "wedo": ["wedo-1"],
   "weijie": [],
+  "weitong-logistics": [],
   "welivery": [],
   "wensuyi": [],
   "wepost": [],
@@ -119302,6 +119545,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zhongbang": [],
   "zhonghang-jieyun": [],
   "zhonghang-supply-chain": [],
+  "zhonghong-yuntong": [],
   "zhongjiamei": [],
   "zhongnan-tongda": [],
   "zhongnanxing": [],
