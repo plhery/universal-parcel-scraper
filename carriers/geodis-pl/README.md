@@ -40,6 +40,8 @@ the separate [`geodis`](../geodis/README.md) carrier.
   over an hour after the read is held back.
 - A shipment without scans gives the summary's status alone. A status in the catalog is mapped
   whole, such as the one for data the sender transferred; another goes to the shared wording rules.
+  That status has no time: the summary dates only the collection, by day, and the time an
+  unscanned item shows follows the page's own clock.
 - The summary also shows terminals, dates, the shipment type and the item list. The adapter
   reads the status, the delivery country and the delivery postcode and town, which become the
   recipient's address. The remarks of the delivery that decides the status name who signed;
