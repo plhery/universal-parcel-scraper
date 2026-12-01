@@ -14,9 +14,18 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
   ['pendiente programacion para salida a ruta (ver fecha programada de entrega )', { status: 'in_transit', stage: 'in_transit' }],
 ]);
 
+// A notice that the delivery may run late, with its cause: "Posible demora en la entrega por …".
+const DELAY_NOTICE = /^posible demora en la entrega\b/;
+
 /** The notice that holds a parcel until it is scheduled for a round. */
 export function estafetaRoundNotice(description: string): boolean {
   return estafetaWording(description).startsWith('pendiente programacion para salida a ruta');
+}
+
+/** A notice the summary never shows as its step: the wait for a round, or a delay with its cause. */
+export function estafetaNotice(description: string): boolean {
+  const wording = estafetaWording(description);
+  return estafetaRoundNotice(description) || wording.startsWith('carga demorada por ') || DELAY_NOTICE.test(wording);
 }
 
 export function estafetaStatus(wording: string): ClassifiedStatus | undefined {
@@ -26,9 +35,6 @@ export function estafetaStatus(wording: string): ClassifiedStatus | undefined {
   if (/^envio recibido en oficina \S/.test(normalized)) return { status: 'in_transit', stage: 'accepted' };
   return WORDINGS.get(normalized);
 }
-
-// A notice that the delivery may run late, with its cause: "Posible demora en la entrega por …".
-const DELAY_NOTICE = /^posible demora en la entrega\b/;
 
 /** What the map says about one scan: its Spanish wording, as the parser reads it. */
 export const statusMap: CarrierStatusMap = {

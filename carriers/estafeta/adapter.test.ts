@@ -157,6 +157,19 @@ describe('Estafeta bound history', () => {
     $('.stateStatusLineDiv').append('<p class="stateDescription fontColorCurrentProcess">Entregado</p>');
     expect(() => parseEstafetaLookup($.html(), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
+  it('matches the summary to its step\'s scan while a delay on the road is the newest scan', () => {
+    // A blockage holds the parcel days after its last transit scan; the summary still dates that scan, under way.
+    const $ = load(historyHtml()); $('.historyEventRow').first().find('.remainingHistoryEvents').remove();
+    const notice = $('.eventInfo').first().children();
+    notice.last().text('CARGA DEMORADA POR BLOQUEO O ACCIDENTE EXTERNO EN VIA FEDERAL');
+    const summary = { ...lookup(), state: 'En Tránsito', latestClock: '18:00', latestDate: '03/01/2026' };
+    expect(parseEstafetaHistory($.html(), summary)).toMatchObject({ current_stage: 'exception', last_update_local: '2026-01-04T12:00:00' });
+    notice.last().text('Posible demora en la entrega por lluvias');
+    expect(parseEstafetaHistory($.html(), summary).last_update_local).toBe('2026-01-04T12:00:00');
+    expect(() => parseEstafetaHistory($.html(), { ...summary, latestClock: '18:01' })).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    notice.last().text('En proceso de entrega a domicilio');
+    expect(() => parseEstafetaHistory($.html(), summary)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
   it('keeps external transport delays nonterminal', () => {
     expect(estafetaStatus('CARGA DEMORADA POR BLOQUEO O ACCIDENTE EXTERNO EN VIA FEDERAL')).toEqual({ status: 'exception', stage: 'exception' });
     expect(estafetaStatus('No entregado')).toBeUndefined();
