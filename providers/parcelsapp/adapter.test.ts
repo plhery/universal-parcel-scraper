@@ -1904,6 +1904,34 @@ describe('ParcelsApp result parsing', () => {
       .toMatch(/^2026-10-16T08:30:00/);
   });
 
+  it('leaves out a midnight copy of a step the reply gives that day with a time, and keeps its network\'s other midnights\' days', () => {
+    const at = (date: string, status: string, carrier = 0, location = 'Example Town Hub') => ({ date, status, carrier, location });
+    const read = (states: Record<string, unknown>[], carriers = ['Example Parcel Co', 'Example Post']) => parseParcelsAppResponse({ carriers, states },
+      number, identity(), 'America/New_York', Date.parse('2026-12-01T12:00:00Z')).events?.map(({ time, local_time, description }) =>
+      `${time ?? local_time} ${description}`);
+    // Shape of ParcelsApp's replies on Evri parcels: a network's steps at 00:00:00 at a place written one way, and one of them
+    // again to the minute that day at the place written another.
+    const midnight = [at('2026-11-30T00:00:00Z', 'Parcel in transit to the depot'), at('2026-11-30T00:00:00Z', 'Parcel sorted at the hub'),
+      at('2026-11-30T00:00:00Z', 'Parcel received by the carrier')];
+    const late = at('2026-11-30T21:01:00Z', 'Parcel in transit to the depot', 0, 'EXAMPLE TOWN HUB');
+    const days = ['2026-12-01T02:01:00.000Z Parcel in transit to the depot', '2026-11-30 Parcel sorted at the hub', '2026-11-30 Parcel received by the carrier'];
+    expect(read([late, ...midnight])).toEqual(days);
+    // Another network's timed twin is one too, and both twins drop both copies.
+    expect(read([{ ...late, carrier: 1 }, ...midnight])).toEqual(days);
+    expect(read([late, at('2026-11-30T12:56:00Z', 'Parcel sorted at the hub', 1), ...midnight]))
+      .toEqual([days[0], '2026-11-30T17:56:00.000Z Parcel sorted at the hub', days[2]]);
+    // Midnight scans with no twin that day in the same words stay as they were read.
+    for (const twin of [{ ...late, date: '2026-11-29T21:01:00Z' }, { ...late, status: 'Parcel in transit to the hub' }]) {
+      expect(read([twin, ...midnight])?.filter((value) => value.startsWith('2026-11-30T05:00:00.000Z')), JSON.stringify(twin)).toHaveLength(3);
+    }
+    // The rendered page gives the same reading.
+    const page = parseParcelsAppHtml(rendered([['21:01', 'Parcel in transit to the depot'], ['00:00', 'Parcel in transit to the depot'],
+      ['00:00', 'Parcel sorted at the hub'], ['00:00', 'Parcel received by the carrier']]
+      .map(([time, status]) => carrierRow('30 Nov 2026', time!, status!, 'Example Parcel Co')).join('')), number, 'America/New_York',
+    Date.parse('2026-12-01T12:00:00Z'));
+    expect(page.events?.map(({ time, local_time, description }) => `${time ?? local_time} ${description}`)).toEqual(days);
+  });
+
   it('reads USPS, Canada Post, GOFO and SpeedPAK scans in the state, province or country their location names', () => {
     // Live shapes (2026-10-10): each carrier's local clock labeled UTC. USPS's
     // page, Canada Post's digits, GOFO's US feed and Orange Connex's offsets

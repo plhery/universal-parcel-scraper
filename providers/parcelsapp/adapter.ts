@@ -2601,6 +2601,48 @@ function midnightCopies<T extends { name: unknown; date: unknown; location: stri
 }
 
 /**
+ * A network's steps at 00:00:00, with no offset of their own, that the same reply gives that day
+ * with a time (not by its day alone), in the same words and stage as read (`copyWording`), at
+ * any place and under any network: copies of them, by their day alone. ParcelsApp lists
+ * Passport Shipping's steps on Evri parcels so twice, once at midnight at a place written one way
+ * and once to the minute at the same place written another. The copies are not read (`copies`,
+ * by index). Such a network writes its days at midnight, so its other steps at 00:00:00 keep
+ * their day (`networks`), as does a copy whose timed twin the reply does not list yet.
+ */
+function midnightTwins(entries: readonly { name: unknown; date: unknown; offset?: string | null; wording: string; scan: CarrierScan | undefined }[],
+  dayAlone: (index: number) => boolean): { copies: Set<number>; networks: Set<string> } {
+  const midnight = (entry: typeof entries[number]) => {
+    const wall = entry.offset ? null : mislabeledWallTime(entry.date);
+    return wall && /T00:00:00(?:\.0+)?$/.test(wall) ? wall : null;
+  };
+  const key = (entry: typeof entries[number], wall: string) => {
+    const parsed = localEvent(wall, entry.wording);
+    const words = (parsed ? copyWording(parsed) : '').replace(/\s+/g, ' ').trim().toLowerCase();
+    return words ? `${wall.slice(0, 10)}|${entry.scan?.stage ?? eventStage(entry.wording)}|${words}` : '';
+  };
+  const timed = new Set(entries.flatMap((entry, index) => {
+    const wall = mislabeledWallTime(entry.date);
+    return wall && !midnight(entry) && !dayAlone(index) ? [key(entry, wall)] : [];
+  }).filter(Boolean));
+  const copies = new Set<number>();
+  const networks = new Set<string>();
+  if (!timed.size) return { copies, networks };
+  for (const [index, entry] of entries.entries()) {
+    const wall = midnight(entry);
+    if (!wall || !timed.has(key(entry, wall))) continue;
+    copies.add(index);
+    networks.add(nameKey(entry.name));
+  }
+  return { copies, networks };
+}
+
+/** The day of a step at 00:00:00 of a network `midnightTwins` shows to write its days at midnight. */
+function midnightDay(networks: ReadonlySet<string>, entry: { name: unknown; date: unknown; offset?: string | null }): string | null {
+  const wall = networks.has(nameKey(entry.name)) && !entry.offset ? mislabeledWallTime(entry.date) : null;
+  return wall && /T00:00:00(?:\.0+)?$/.test(wall) ? wall.slice(0, 10) : null;
+}
+
+/**
  * ParcelsApp's own check of the number's form, sent as the reply's only state with no carrier
  * or place: "One digit is missing from the tracking number." It is no scan.
  */
@@ -2736,10 +2778,14 @@ function parseHistory(payload: unknown, trackingNumber: string, timezone: string
   const dayOnly = dayOnlyNetworks(entries);
   const midnight = midnightCopies(entries, dayOnly);
   const dialed = twelveHourCopies(entries, zones);
+  const twins = midnightTwins(entries, (index) => {
+    const { name, raw, date } = entries[index]!;
+    return Boolean(datedOnly(name, relayedLabel(raw.status), date) ?? networkDay(dayOnly, name, date));
+  });
   const steps = new Set<CarrierEvent>();
   const latest = new LatestScan(SOURCE);
   for (const [index, entry] of entries.entries()) {
-    if (relayed.has(entry) || midnight.has(entry) || dialed.has(entry)) continue;
+    if (relayed.has(entry) || midnight.has(entry) || dialed.has(entry) || twins.copies.has(index)) continue;
     const { raw, name, scan, date } = entry;
     const { zone } = zones[index]!;
     // A DHL Express scan whose facility the rule cannot place is a wall clock
@@ -2756,9 +2802,9 @@ function parseHistory(payload: unknown, trackingNumber: string, timezone: string
     const facility = !zone && relaysFacilityClock(name);
     const unplaced = !zone && unplacedLocalClock(entry);
     const localOnly = !zone && !unplaced && entry.wallOnly;
-    // A step or network its carrier dates by the day alone keeps the day (`datedOnly`, `dayOnlyNetworks`).
+    // A step or network its carrier dates by the day alone keeps the day (`datedOnly`, `dayOnlyNetworks`, `midnightTwins`).
     const step = datedOnly(name, relayedLabel(raw.status), date);
-    const day = step ?? networkDay(dayOnly, name, date);
+    const day = step ?? networkDay(dayOnly, name, date) ?? midnightDay(twins.networks, entry);
     const parsed = day ? dayEvent(day, entry.wording)
       : localEvent((zone ? mislabeledLocalTime(date, zone)?.iso : unplaced || localOnly ? mislabeledWallTime(date) : undefined) ?? date, entry.wording);
     if (parsed) latest.see(mislabeledWallTime(date) ?? '', facility);
@@ -2931,8 +2977,14 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
     if (zone) [zones[index], zoneSteps[index]] = [zone, 'copy'];
   });
   const dayOnly = dayOnlyNetworks(rows.map(({ name, state }) => ({ name, date: state.date, offset: state.offset })), true);
+  const twins = midnightTwins(rows.map(({ name, description, state, scan }) => ({ name, date: state.date, offset: state.offset,
+    wording: scan?.wording ?? description, scan })), (index) => {
+    const { name, description, state } = rows[index]!;
+    return Boolean(datedOnly(name, description, state.date) ?? networkDay(dayOnly, name, state.date));
+  });
   const steps = new Set<CarrierEvent>();
   for (const [index, { name, description, state, scan }] of rows.entries()) {
+    if (twins.copies.has(index)) continue;
     const zone = zones[index]!;
     const unplaced = !zone && relaysFacilityClock(name);
     latest.see(mislabeledWallTime(state.date) ?? '', unplaced);
@@ -2941,7 +2993,7 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
       continue;
     }
     const step = datedOnly(name, description, state.date);
-    const day = step ?? networkDay(dayOnly, name, state.date);
+    const day = step ?? networkDay(dayOnly, name, state.date) ?? midnightDay(twins.networks, { name, date: state.date, offset: state.offset });
     // A scan whose label nothing vouches for keeps its wall clock, as in the JSON reply.
     const wall = !zone && state.wallOnly ? mislabeledWallTime(state.date) : null;
     const parsed = day ? dayEvent(day, scan?.wording ?? description)

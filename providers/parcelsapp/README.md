@@ -247,6 +247,12 @@ alone is enough. The browser step exists for future protocol changes.
   parcel, which BRT's own page calls its collection, not a delivery. Another network's state
   at 00:00:00 on the day of such a scan, in the same words as read and with no place, is a
   copy of it and is not read: Cainiao relays a national post's delivery so.
+- A state at 00:00:00 that the reply also gives that day with a time, in the same words and
+  stage, at any place and under any network, is a copy of it by its day alone and is not
+  read: ParcelsApp lists Passport Shipping's steps on Evri parcels so, once at midnight and
+  once to the minute, each at the place written its own way. That network's other states at
+  00:00:00 keep their day in `local_time`, as does a copy whose timed twin the reply does
+  not list yet.
 - Morocco Post's scans keep their day alone too. Barid Al-Maghrib's tracker prints a
   twelve-hour clock without AM or PM, and ParcelsApp copies it: its relay of Australia Post's
   22:21 clearance awaiting departure came at 10:21, on the sending post's day. ParcelsApp's
