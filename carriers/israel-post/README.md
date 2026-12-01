@@ -18,8 +18,11 @@ Israel Post's search page says its item numbers have thirteen characters. Regist
 and ECO POST items carry UPU S10 numbers ending `IL`. Their issuer proposes Israel Post
 for HTTP recognition; an identity-bound history confirms that it knows the item.
 Its courier service numbers items with eleven digits and `IL`, which `israel-post-1` claims;
-archived lookups on the tracker show both layouts. Other layouts looked up there, such as
-eleven digits and `RG`, are not described and stay unclaimed. The tracker also follows a
+archived lookups on the tracker show both layouts. Parcels the app tracked under `RU`, ten
+digits and `Z` have histories on the tracker, and no other carrier's rule takes that layout, so
+`israel-post-2` names Israel Post for it with low confidence and recognition asks the tracker.
+Other layouts looked up there, such as eleven digits and `RG`, are not described and stay
+unclaimed. The tracker also follows a
 partner's thirteen-character number for a parcel Israel Post delivers, so the adapter takes any
 thirteen letters and digits together, and checks the check digit of S10-shaped ones.
 

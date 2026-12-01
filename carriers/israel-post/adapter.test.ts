@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, IsraelPostTracker, ISRAEL_POST_ENDPOINT } from './adapter.js';
 import { parseIsraelPost } from './parser.js';
@@ -103,6 +104,14 @@ describe('Israel Post guest tracking', () => {
     }
     expect(fetcher).not.toHaveBeenCalled();
     expect(recognitionCandidates(NUMBER).some(c => c.carrier === 'israel-post')).toBe(true);
+  });
+
+  it('names Israel Post with low confidence for RU, ten digits and Z, and only that layout', () => {
+    expect(detectCarrierMatch('RU9999999990Z')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['israel-post'], preferred: [] });
+    expect(recognitionCandidates('RU9999999990Z').some(c => c.carrier === 'israel-post')).toBe(true);
+    for (const near of ['RU999999990Z', 'RU99999999990Z', 'RU9999999990ZZ', 'RX9999999990Z', 'RU9999999990X']) {
+      expect(detectCarrierMatch(near)?.candidates ?? [], near).not.toContain('israel-post');
+    }
   });
 
   it.each([[302, 'transport'], [401, 'challenge'], [403, 'challenge'], [404, 'transport'], [429, 'rate_limited'], [500, 'indeterminate']] as const)(

@@ -118113,6 +118113,17 @@
     ]
   },
   {
+    "input": "RU9999999990Z",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "israel-post"
+    ],
+    "asked": [
+      "israel-post"
+    ]
+  },
+  {
     "input": "RUN10001202229377",
     "carrier": "unknown",
     "confidence": "none",

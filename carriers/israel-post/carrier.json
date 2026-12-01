@@ -86,6 +86,11 @@
       "confidence": "high"
     },
     {
+      "id": "israel-post-2",
+      "pattern": "^RU\\d{10}Z$",
+      "confidence": "low"
+    },
+    {
       "id": "israel-post-s10",
       "pattern": "^[A-Z]{2}\\d{9}IL$",
       "confidence": "low",

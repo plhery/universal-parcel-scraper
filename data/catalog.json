@@ -52334,6 +52334,10 @@
         "confidence": "high"
       },
       {
+        "pattern": "^RU\\d{10}Z$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^[A-Z]{2}\\d{9}IL$",
         "confidence": "low",
         "checksum": "s10",

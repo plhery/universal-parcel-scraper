@@ -52339,6 +52339,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       },
       {
+        "pattern": "^RU\\d{10}Z$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^[A-Z]{2}\\d{9}IL$",
         "confidence": "low",
         "checksum": "s10",
@@ -117479,7 +117483,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "irs-romexpress": [],
   "islandwide-express": ["islandwide-express-1"],
   "isle-of-man-post": [],
-  "israel-post": ["israel-post-1","israel-post-s10"],
+  "israel-post": ["israel-post-1","israel-post-2","israel-post-s10"],
   "istore-isend": [],
   "itc-delivery": [],
   "itide": [],
