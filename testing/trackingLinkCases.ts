@@ -3773,6 +3773,22 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'eudore', number: 'ZQ58301746XK',
     route: /^https:\/\/tbwl\.t6soft\.com\/track\?waybillnumber=ZQ58301746XK$/,
     marker: /T6跨境物流软件/ },
+  // The other T6 lines' trackers; some of them drop the platform's footer, none its search field's hint.
+  { carrier: 'aun-express', number: 'TEST0000000001',
+    route: /^https:\/\/aun\.t6soft\.com\/track\?waybillnumber=TEST0000000001$/,
+    marker: /一次最多支持\d+个单号查询|T6跨境物流软件/ },
+  { carrier: 'huaguo-cross-border', number: 'TEST0000000001',
+    route: /^https:\/\/hghy\.t6soft\.com\/track\?waybillnumber=TEST0000000001$/,
+    marker: /一次最多支持\d+个单号查询|T6跨境物流软件/ },
+  { carrier: 'lulu-yuntong', number: 'TEST0000000001',
+    route: /^https:\/\/luluyt66\.t6soft\.com\/track\?waybillnumber=TEST0000000001$/,
+    marker: /一次最多支持\d+个单号查询|T6跨境物流软件/ },
+  { carrier: 'yunhangtong', number: 'TEST0000000001',
+    route: /^https:\/\/yht\.t6soft\.com\/track\?waybillnumber=TEST0000000001$/,
+    marker: /一次最多支持\d+个单号查询|T6跨境物流软件/ },
+  { carrier: 'chuangzhan', number: 'TEST0000000001',
+    route: /^https:\/\/czgj\.t6soft\.com\/track\?waybillnumber=TEST0000000001$/,
+    marker: /一次最多支持\d+个单号查询|T6跨境物流软件/ },
   // BlueGrace's tracking page reads the number and its kind from its address and looks it up on load;
   // an unknown one gets a notice with the number in its search field.
   { carrier: 'bluegrace-logistics', number: 'BG000417203',
