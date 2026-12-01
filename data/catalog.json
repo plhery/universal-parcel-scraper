@@ -92463,13 +92463,23 @@
     "timezone": "Australia/Sydney",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "xpress-freight-management",
+      "localClocks": true
     },
-    "canaryUrl": "https://xfm.com.au/xpress-track/",
-    "trackingUrlTemplate": "https://xfm.com.au/xpress-track/?consignmentNumber={trackingNumber}",
+    "canaryUrl": "https://portal.transvirtual.com/Track/33351",
+    "trackingUrlTemplate": "https://portal.transvirtual.com/Track/33351/{trackingNumber}",
     "trackingSearchUrl": "https://xfm.com.au/xpress-track/",
     "helpUrl": "https://xfm.com.au/get-started-with-us/",
     "linkRules": [
+      {
+        "domains": [
+          "portal.transvirtual.com",
+          "portal.transvirtual.co",
+          "portal.transvirtual.com.au",
+          "mydel.info"
+        ],
+        "path": "^/[Tt]rack/33351/([^/?#]+)/?$"
+      },
       {
         "domains": [
           "xfm.com.au",

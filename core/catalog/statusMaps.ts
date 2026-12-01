@@ -1883,6 +1883,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'happy-courier-gr': tasCourier,
   'city-courier-gr': tasCourier,
   'skyex-gr': tasCourier,
+  'xpress-freight-management': blackhaul,
   'paquexpress-urgente': mundiExpress,
   'maam-envios': maamEnvios,
   'rojas-express': rojasExpress,

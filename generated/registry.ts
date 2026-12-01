@@ -1812,6 +1812,7 @@ import { adapter as xlsFutar } from '../carriers/xls-futar/adapter.js';
 import { adapter as xmlxswl } from '../carriers/xmlxswl/adapter.js';
 import { adapter as xpoLtl } from '../carriers/xpo-ltl/adapter.js';
 import { adapter as xpressCourierLink } from '../carriers/xpress-courier-link/adapter.js';
+import { adapter as xpressFreightManagement } from '../carriers/xpress-freight-management/adapter.js';
 import { adapter as xpressLogisticsLu } from '../carriers/xpress-logistics-lu/adapter.js';
 import { adapter as xpressbees } from '../carriers/xpressbees/adapter.js';
 import { adapter as xsExpress } from '../carriers/xs-express/adapter.js';
@@ -3761,6 +3762,7 @@ export const REGISTRY: RegistryDefinition = {
     "xmlxswl": xmlxswl,
     "xpo-ltl": xpoLtl,
     "xpress-courier-link": xpressCourierLink,
+    "xpress-freight-management": xpressFreightManagement,
     "xpress-logistics-lu": xpressLogisticsLu,
     "xpressbees": xpressbees,
     "xs-express": xsExpress,
@@ -6597,7 +6599,7 @@ export const REGISTRY: RegistryDefinition = {
     "xpo-ltl": "xpo-ltl",
     "xportel": "universal",
     "xpress-courier-link": "xpress-courier-link",
-    "xpress-freight-management": "universal",
+    "xpress-freight-management": "xpress-freight-management",
     "xpress-logistics-lu": "xpress-logistics-lu",
     "xpressbees": "xpressbees",
     "xpressen": "universal",

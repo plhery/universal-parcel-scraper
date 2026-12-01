@@ -17,21 +17,77 @@
   "timezone": "Australia/Sydney",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "xpress-freight-management",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps",
+    "delivered_at",
+    "eta",
+    "weight"
+  ],
   "portal": {
-    "url": "https://xfm.com.au/xpress-track/?consignmentNumber={trackingNumber}",
+    "url": "https://portal.transvirtual.com/Track/33351/{trackingNumber}",
     "searchUrl": "https://xfm.com.au/xpress-track/",
     "helpUrl": "https://xfm.com.au/get-started-with-us/",
-    "canaryUrl": "https://xfm.com.au/xpress-track/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "canaryUrl": "https://portal.transvirtual.com/Track/33351",
+    "shows": [
+      "status",
+      "progress_rail",
+      "history",
+      "location",
+      "offset_timestamps",
+      "eta",
+      "weight",
+      "parcel_count",
+      "parcel_scans",
+      "destination",
+      "postcodes",
+      "signatory",
+      "delivered_at"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "eta",
+      "weight",
+      "delivered_at"
+    ],
+    "discarded": [
+      "progress_rail",
+      "parcel_count",
+      "parcel_scans",
+      "destination",
+      "postcodes",
+      "signatory"
+    ],
+    "unavailable": [
+      "provider_code",
+      "service_name",
+      "sender_name",
+      "pickup_point",
+      "proof_of_delivery",
+      "delivery_partner"
+    ]
   },
   "links": [
+    {
+      "domains": [
+        "portal.transvirtual.com",
+        "portal.transvirtual.co",
+        "portal.transvirtual.com.au",
+        "mydel.info"
+      ],
+      "path": "^/[Tt]rack/33351/([^/?#]+)/?$"
+    },
     {
       "domains": [
         "xfm.com.au",
