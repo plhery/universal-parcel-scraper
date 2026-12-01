@@ -12498,6 +12498,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "baiyanda": {
+    "displayName": "Baiyanda",
+    "color": "#7a3e9d",
+    "aliases": [
+      "佰彦达",
+      "佰彦达货运",
+      "广州佰彦达国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "baiyanda",
+      "localClocks": true
+    },
+    "canaryUrl": "https://byd.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://byd.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://byd.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "byd.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "bangladesh-post": {
     "displayName": "Bangladesh Post Office",
     "color": "#ce0000",
@@ -14827,6 +14861,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "www.borzodelivery.com"
         ],
         "path": "^/(?:in|id)/track/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "boss-express": {
+    "displayName": "Boss Express",
+    "color": "#111111",
+    "aliases": [
+      "波士国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "boss-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bs.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://bs.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://bs.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "bs.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
       }
     ],
     "detectionRules": []
@@ -18019,6 +18085,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.chengyangex.com/",
     "helpUrl": "https://www.chengyangex.com/Home/Contact",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "chengzhi-supply-chain": {
+    "displayName": "Chengzhi Supply Chain",
+    "color": "#2a6f4e",
+    "aliases": [
+      "承致国际",
+      "承致供应链",
+      "深圳市承致供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chengzhi-supply-chain",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cz.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://cz.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://cz.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "cz.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "chic-express": {
@@ -34688,6 +34788,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "gianspeed": {
+    "displayName": "Gianspeed",
+    "color": "#0a7f8c",
+    "aliases": [
+      "金客来",
+      "金客来国际货运",
+      "深圳市金客来国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gianspeed",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jklsz.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://jklsz.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://jklsz.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "jklsz.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "gibraltar-post": {
     "displayName": "Royal Gibraltar Post Office",
     "color": "#e51f26",
@@ -37301,6 +37435,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://gyujtoszallitas.hu/csomagkovetes",
     "trackingSearchUrl": "https://gyujtoszallitas.hu/csomagkovetes",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "gzfst": {
+    "displayName": "GZFST",
+    "color": "#c0392b",
+    "aliases": [
+      "法斯特",
+      "法斯特国际货运",
+      "广州法斯特国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gzfst",
+      "localClocks": true
+    },
+    "canaryUrl": "https://gzfst.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://gzfst.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://gzfst.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "gzfst.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "gzyl": {
@@ -44577,6 +44745,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "jiaxin-international": {
+    "displayName": "Jiaxin International",
+    "color": "#1d4f91",
+    "aliases": [
+      "嘉欣国际",
+      "深圳市嘉欣国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jiaxin-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://szjx.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://szjx.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://szjx.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "szjx.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "jiayang": {
     "displayName": "Jiayang International",
     "color": "#105bcc",
@@ -50608,6 +50809,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://ltl.kr/order",
     "helpUrl": "https://ltl.kr/contact-us",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "lucksoon": {
+    "displayName": "Lucksoon",
+    "color": "#e67e22",
+    "aliases": [
+      "好运极达",
+      "深圳市好运极达供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lucksoon",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hyjd.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://hyjd.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://hyjd.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "hyjd.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "lucky-fast-express": {
@@ -88978,6 +89212,7 @@ export const CARRIER_IDS = [
   "azul-cargo",
   "babyxpress",
   "baikal-service",
+  "baiyanda",
   "bangladesh-post",
   "banling",
   "barid-al-maghrib",
@@ -89045,6 +89280,7 @@ export const CARRIER_IDS = [
   "booths-logistics",
   "border-express",
   "borzo",
+  "boss-express",
   "bosta",
   "botswana-post",
   "bovo",
@@ -89143,6 +89379,7 @@ export const CARRIER_IDS = [
   "chengda-international",
   "chengtian",
   "chengyangex",
+  "chengzhi-supply-chain",
   "chic-express",
   "chilexpress",
   "china-airlines-cargo",
@@ -89624,6 +89861,7 @@ export const CARRIER_IDS = [
   "ghapex",
   "ghn",
   "ghtk",
+  "gianspeed",
   "gibraltar-post",
   "gig-logistics",
   "gintracom",
@@ -89696,6 +89934,7 @@ export const CARRIER_IDS = [
   "guisnel",
   "gyjjwl",
   "gyujtoszallitas",
+  "gzfst",
   "gzyl",
   "hadeland-bud",
   "haibeitong",
@@ -89918,6 +90157,7 @@ export const CARRIER_IDS = [
   "jianzhan",
   "jiashenghong",
   "jiashida",
+  "jiaxin-international",
   "jiayang",
   "jiaying-express",
   "jiazhi",
@@ -90098,6 +90338,7 @@ export const CARRIER_IDS = [
   "lso",
   "ltexp",
   "ltl-kr",
+  "lucksoon",
   "lucky-fast-express",
   "lufthansa-cargo",
   "lulu-express",
@@ -91548,6 +91789,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "azul-cargo": [],
   "babyxpress": [],
   "baikal-service": [],
+  "baiyanda": [],
   "bangladesh-post": ["bangladesh-post-s10"],
   "banling": [],
   "barid-al-maghrib": ["barid-al-maghrib-s10"],
@@ -91615,6 +91857,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "booths-logistics": [],
   "border-express": ["border-express-1"],
   "borzo": [],
+  "boss-express": [],
   "bosta": [],
   "botswana-post": [],
   "bovo": [],
@@ -91713,6 +91956,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "chengda-international": [],
   "chengtian": [],
   "chengyangex": [],
+  "chengzhi-supply-chain": [],
   "chic-express": [],
   "chilexpress": [],
   "china-airlines-cargo": [],
@@ -92194,6 +92438,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ghapex": [],
   "ghn": [],
   "ghtk": ["ghtk-1"],
+  "gianspeed": [],
   "gibraltar-post": [],
   "gig-logistics": [],
   "gintracom": [],
@@ -92266,6 +92511,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "guisnel": [],
   "gyjjwl": [],
   "gyujtoszallitas": [],
+  "gzfst": [],
   "gzyl": ["gzyl-1","gzyl-2"],
   "hadeland-bud": [],
   "haibeitong": [],
@@ -92488,6 +92734,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jianzhan": [],
   "jiashenghong": [],
   "jiashida": [],
+  "jiaxin-international": [],
   "jiayang": ["jiayang-1"],
   "jiaying-express": [],
   "jiazhi": [],
@@ -92668,6 +92915,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lso": ["lso-1"],
   "ltexp": ["ltexp-1"],
   "ltl-kr": [],
+  "lucksoon": [],
   "lucky-fast-express": [],
   "lufthansa-cargo": [],
   "lulu-express": [],

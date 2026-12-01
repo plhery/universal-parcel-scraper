@@ -121,6 +121,7 @@ import { adapter as aymakan } from '../carriers/aymakan/adapter.js';
 import { adapter as azerpost } from '../carriers/azerpost/adapter.js';
 import { adapter as azulCargo } from '../carriers/azul-cargo/adapter.js';
 import { adapter as babyxpress } from '../carriers/babyxpress/adapter.js';
+import { adapter as baiyanda } from '../carriers/baiyanda/adapter.js';
 import { adapter as bangladeshPost } from '../carriers/bangladesh-post/adapter.js';
 import { adapter as baridAlMaghrib } from '../carriers/barid-al-maghrib/adapter.js';
 import { adapter as barq } from '../carriers/barq/adapter.js';
@@ -166,6 +167,7 @@ import { adapter as bombino } from '../carriers/bombino/adapter.js';
 import { adapter as bookurier } from '../carriers/bookurier/adapter.js';
 import { adapter as boothsLogistics } from '../carriers/booths-logistics/adapter.js';
 import { adapter as borderExpress } from '../carriers/border-express/adapter.js';
+import { adapter as bossExpress } from '../carriers/boss-express/adapter.js';
 import { adapter as bosta } from '../carriers/bosta/adapter.js';
 import { adapter as bovo } from '../carriers/bovo/adapter.js';
 import { adapter as boxNow } from '../carriers/box-now/adapter.js';
@@ -228,6 +230,7 @@ import { adapter as chazki } from '../carriers/chazki/adapter.js';
 import { adapter as chengchain } from '../carriers/chengchain/adapter.js';
 import { adapter as chengdaInternational } from '../carriers/chengda-international/adapter.js';
 import { adapter as chengyangex } from '../carriers/chengyangex/adapter.js';
+import { adapter as chengzhiSupplyChain } from '../carriers/chengzhi-supply-chain/adapter.js';
 import { adapter as chilexpress } from '../carriers/chilexpress/adapter.js';
 import { adapter as chinaAirlinesCargo } from '../carriers/china-airlines-cargo/adapter.js';
 import { adapter as chinaPost } from '../carriers/china-post/adapter.js';
@@ -556,6 +559,7 @@ import { adapter as genikiTaxydromiki } from '../carriers/geniki-taxydromiki/ada
 import { adapter as geodis } from '../carriers/geodis/adapter.js';
 import { adapter as geodisPl } from '../carriers/geodis-pl/adapter.js';
 import { adapter as gfsExpress } from '../carriers/gfs-express/adapter.js';
+import { adapter as gianspeed } from '../carriers/gianspeed/adapter.js';
 import { adapter as gigLogistics } from '../carriers/gig-logistics/adapter.js';
 import { adapter as gintracom } from '../carriers/gintracom/adapter.js';
 import { adapter as gjsguoji } from '../carriers/gjsguoji/adapter.js';
@@ -609,6 +613,7 @@ import { adapter as gti } from '../carriers/gti/adapter.js';
 import { adapter as gtlGoto } from '../carriers/gtl-goto/adapter.js';
 import { adapter as guatex } from '../carriers/guatex/adapter.js';
 import { adapter as gyjjwl } from '../carriers/gyjjwl/adapter.js';
+import { adapter as gzfst } from '../carriers/gzfst/adapter.js';
 import { adapter as gzyl } from '../carriers/gzyl/adapter.js';
 import { adapter as hadelandBud } from '../carriers/hadeland-bud/adapter.js';
 import { adapter as haibeitong } from '../carriers/haibeitong/adapter.js';
@@ -770,6 +775,7 @@ import { adapter as jiajisong } from '../carriers/jiajisong/adapter.js';
 import { adapter as jianzhan } from '../carriers/jianzhan/adapter.js';
 import { adapter as jiashenghong } from '../carriers/jiashenghong/adapter.js';
 import { adapter as jiashida } from '../carriers/jiashida/adapter.js';
+import { adapter as jiaxinInternational } from '../carriers/jiaxin-international/adapter.js';
 import { adapter as jiayang } from '../carriers/jiayang/adapter.js';
 import { adapter as jiayingExpress } from '../carriers/jiaying-express/adapter.js';
 import { adapter as jiazhi } from '../carriers/jiazhi/adapter.js';
@@ -895,6 +901,7 @@ import { adapter as loomisExpress } from '../carriers/loomis-express/adapter.js'
 import { adapter as lotCargo } from '../carriers/lot-cargo/adapter.js';
 import { adapter as lotteGlobal } from '../carriers/lotte-global/adapter.js';
 import { adapter as ltexp } from '../carriers/ltexp/adapter.js';
+import { adapter as lucksoon } from '../carriers/lucksoon/adapter.js';
 import { adapter as lufthansaCargo } from '../carriers/lufthansa-cargo/adapter.js';
 import { adapter as luluExpress } from '../carriers/lulu-express/adapter.js';
 import { adapter as lxPantos } from '../carriers/lx-pantos/adapter.js';
@@ -1762,6 +1769,7 @@ export const REGISTRY: RegistryDefinition = {
     "azerpost": azerpost,
     "azul-cargo": azulCargo,
     "babyxpress": babyxpress,
+    "baiyanda": baiyanda,
     "bangladesh-post": bangladeshPost,
     "barid-al-maghrib": baridAlMaghrib,
     "barq": barq,
@@ -1807,6 +1815,7 @@ export const REGISTRY: RegistryDefinition = {
     "bookurier": bookurier,
     "booths-logistics": boothsLogistics,
     "border-express": borderExpress,
+    "boss-express": bossExpress,
     "bosta": bosta,
     "bovo": bovo,
     "box-now": boxNow,
@@ -1869,6 +1878,7 @@ export const REGISTRY: RegistryDefinition = {
     "chengchain": chengchain,
     "chengda-international": chengdaInternational,
     "chengyangex": chengyangex,
+    "chengzhi-supply-chain": chengzhiSupplyChain,
     "chilexpress": chilexpress,
     "china-airlines-cargo": chinaAirlinesCargo,
     "china-post": chinaPost,
@@ -2197,6 +2207,7 @@ export const REGISTRY: RegistryDefinition = {
     "geodis": geodis,
     "geodis-pl": geodisPl,
     "gfs-express": gfsExpress,
+    "gianspeed": gianspeed,
     "gig-logistics": gigLogistics,
     "gintracom": gintracom,
     "gjsguoji": gjsguoji,
@@ -2250,6 +2261,7 @@ export const REGISTRY: RegistryDefinition = {
     "gtl-goto": gtlGoto,
     "guatex": guatex,
     "gyjjwl": gyjjwl,
+    "gzfst": gzfst,
     "gzyl": gzyl,
     "hadeland-bud": hadelandBud,
     "haibeitong": haibeitong,
@@ -2411,6 +2423,7 @@ export const REGISTRY: RegistryDefinition = {
     "jianzhan": jianzhan,
     "jiashenghong": jiashenghong,
     "jiashida": jiashida,
+    "jiaxin-international": jiaxinInternational,
     "jiayang": jiayang,
     "jiaying-express": jiayingExpress,
     "jiazhi": jiazhi,
@@ -2536,6 +2549,7 @@ export const REGISTRY: RegistryDefinition = {
     "lot-cargo": lotCargo,
     "lotte-global": lotteGlobal,
     "ltexp": ltexp,
+    "lucksoon": lucksoon,
     "lufthansa-cargo": lufthansaCargo,
     "lulu-express": luluExpress,
     "lx-pantos": lxPantos,
@@ -3487,6 +3501,7 @@ export const REGISTRY: RegistryDefinition = {
     "azul-cargo": "azul-cargo",
     "babyxpress": "babyxpress",
     "baikal-service": "universal",
+    "baiyanda": "baiyanda",
     "bangladesh-post": "bangladesh-post",
     "banling": "universal",
     "barid-al-maghrib": "barid-al-maghrib",
@@ -3555,6 +3570,7 @@ export const REGISTRY: RegistryDefinition = {
     "booths-logistics": "booths-logistics",
     "border-express": "border-express",
     "borzo": "universal",
+    "boss-express": "boss-express",
     "bosta": "bosta",
     "botswana-post": "universal",
     "bovo": "bovo",
@@ -3659,6 +3675,7 @@ export const REGISTRY: RegistryDefinition = {
     "chengda-international": "chengda-international",
     "chengtian": "universal",
     "chengyangex": "chengyangex",
+    "chengzhi-supply-chain": "chengzhi-supply-chain",
     "chic-express": "universal",
     "chilexpress": "chilexpress",
     "china-airlines-cargo": "china-airlines-cargo",
@@ -4166,6 +4183,7 @@ export const REGISTRY: RegistryDefinition = {
     "ghapex": "universal",
     "ghn": "universal",
     "ghtk": "universal",
+    "gianspeed": "gianspeed",
     "gibraltar-post": "universal",
     "gig-logistics": "gig-logistics",
     "gintracom": "gintracom",
@@ -4242,6 +4260,7 @@ export const REGISTRY: RegistryDefinition = {
     "guisnel": "universal",
     "gyjjwl": "gyjjwl",
     "gyujtoszallitas": "universal",
+    "gzfst": "gzfst",
     "gzyl": "gzyl",
     "hadeland-bud": "hadeland-bud",
     "haibeitong": "haibeitong",
@@ -4474,6 +4493,7 @@ export const REGISTRY: RegistryDefinition = {
     "jianzhan": "jianzhan",
     "jiashenghong": "jiashenghong",
     "jiashida": "jiashida",
+    "jiaxin-international": "jiaxin-international",
     "jiayang": "jiayang",
     "jiaying-express": "jiaying-express",
     "jiazhi": "jiazhi",
@@ -4657,6 +4677,7 @@ export const REGISTRY: RegistryDefinition = {
     "lso": "universal",
     "ltexp": "ltexp",
     "ltl-kr": "universal",
+    "lucksoon": "lucksoon",
     "lucky-fast-express": "universal",
     "lufthansa-cargo": "lufthansa-cargo",
     "lulu-express": "lulu-express",
