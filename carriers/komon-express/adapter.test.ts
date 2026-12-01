@@ -207,7 +207,8 @@ describe('Komon Express numbers', () => {
 
 describe('Komon Express status vocabulary', () => {
   it('maps every code it recorded to the stage recorded for it, whatever the wording, and the app reads the map', () => {
-    for (const entry of statuses.entries.filter((recorded) => 'code' in recorded)) {
+    for (const entry of statuses.entries) {
+      if (entry.code === undefined) continue;
       expect(statusMap.stage(entry.code, 'sample status note'), entry.code).toBe(entry.stage);
       expect(statusMapAnswer({ carrier: 'komon-express', providerCode: entry.code, description: entry.wording }), entry.code)
         .toEqual({ kind: 'mapped', stage: entry.stage });
@@ -219,7 +220,7 @@ describe('Komon Express status vocabulary', () => {
   });
 
   it('maps its own rows without a code by their whole wording', () => {
-    for (const entry of statuses.entries.filter((recorded) => !('code' in recorded))) {
+    for (const entry of statuses.entries.filter((recorded) => recorded.code === undefined)) {
       expect(statusMapAnswer({ carrier: 'komon-express', providerCode: null, description: entry.wording }), entry.wording)
         .toEqual({ kind: 'mapped', stage: entry.stage });
       expect(komonStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
