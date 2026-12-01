@@ -1300,6 +1300,9 @@ describe('classifyWording', () => {
       ['已到达示例转运中心（物流问题无需找商家，请联系官方电话（***********）为您解决）', 'in_transit'],
       ['已到达示例营业部 电话号码：***********', 'in_transit'], ['已到达【示例驿站】', 'ready_for_pickup'],
       ['送货途中,送货人员:示例,电话号码:***********', 'out_for_delivery'],
+      // Its collection by the shop that takes the parcel in, and a scan at a shop with only the note after the place.
+      ['示例市店开始承运（物流问题无需找商家，揽件人：示例，电话：***********为您解决）', 'accepted'], ['示例店开始承运', 'accepted'],
+      ['快件在示例分二店（物流问题无需找商家，请联系网点（***********）为您解决）', 'in_transit'], ['快件在示例转运中心', 'in_transit'],
       ['包裹已由派件员示例：示例（非商家，有事请联系），派件员电话:***********，客户签收。签收网点电话：***********。', 'delivered'],
       // Australia Post's lodgement and its landing in a country, as providers relay them without a carrier.
       ['Item lodged', 'accepted'], ['Landed in Sample Country', 'in_transit'], ['Landed in', 'in_transit'],

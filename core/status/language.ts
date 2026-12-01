@@ -828,6 +828,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^快件在[^，,。（(]{1,40}[，,] ?(?:开始|正在|即将|准备|準備|已)?[发發]往[^，,。（(]{1,40}/.test(text)) return 'in_transit';
   if (/^已到[达達][^，,。；;（(]{1,40}(?:$|[ ，,。；;（(])/.test(text)) return 'in_transit';
   if (/^(?:送[货貨]|派送|派件)途中(?:$|[，,。（(:：])/.test(text)) return 'out_for_delivery';
+  // The same courier's collection, the shop that takes the parcel in naming itself ("…店开始承运"), and its scan at a
+  // shop or site with only the note after the place ("快件在…店"): accepted, then in transit.
+  if (/^[^，,。；;（(]{1,40}(?:店|网点|營業部|营业部|分部)开始承运(?:$|[ ，,。；;（(])/.test(text)) return 'accepted';
+  if (/^快件在[^，,。；;（(：:]{1,40}(?:店|网点|营业部|營業部|分部|转运中心|轉運中心|分拨中心)(?:$|[ （(])/.test(text)) return 'in_transit';
   if (/^(?:包裹|快件)已由派件[员員][^。]{0,200}?[，,] ?(?![^，,。；;]{0,6}?(?:未|拒|待|请|請)[签簽]收)[^，,。；;]{0,6}[签簽]收(?:$|[。，,])/.test(text)) return 'delivered';
   // Australia Post's lodgement and its landing in a country (INT-2144, INT-2164), as providers relay them
   // with no carrier: accepted and in transit, as Australia Post's map reads them.
