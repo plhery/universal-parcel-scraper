@@ -2,9 +2,10 @@ import { classifyWording, type ClassifiedWording, type Stage } from '../../core/
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /**
- * Délivro's checkpoints as its Dispatch Science tracker words them: in English when asked in
- * English, in French otherwise. A checkpoint's own status code is the order's status when it was
- * written, not what the checkpoint says: a hold keeps "picked up", so the wording alone stages it.
+ * The checkpoints of a Dispatch Science tracker, shared by every courier on the platform: the
+ * platform words them, in English when asked in English and in French otherwise. A checkpoint's
+ * own status code is the order's status when it was written, not what the checkpoint says: a hold
+ * keeps "picked up", so the wording alone stages it.
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['order information received', 'registered'],
@@ -33,31 +34,47 @@ const ORDER: ReadonlyMap<string, { stage: Stage; label: string }> = new Map([
   ['91', { stage: 'exception', label: 'Cancelled' }],
 ]);
 
-/** The stage Délivro's map gives a checkpoint's wording, if it knows it. */
-export function delivroMappedStage(wording: string): Stage | undefined {
-  return WORDINGS.get(normalizeStatusWording(wording));
+/** Wordings one courier's tracker shows beyond the platform's, keyed in `normalizeStatusWording` form. */
+export type DispatchScienceWordings = ReadonlyMap<string, Stage>;
+
+/** The stage the platform's map, then the courier's own wordings, give a checkpoint's wording. */
+export function dispatchScienceMappedStage(wording: string, own?: DispatchScienceWordings): Stage | undefined {
+  const normalized = normalizeStatusWording(wording);
+  return WORDINGS.get(normalized) ?? own?.get(normalized);
 }
 
 /** The stage and the page's label for an order status code. */
-export function delivroOrder(code: string): { stage: Stage; label: string } | undefined {
+export function dispatchScienceOrder(code: string): { stage: Stage; label: string } | undefined {
   return ORDER.get(code);
 }
 
 /**
- * A checkpoint's stage from the map, else a hold the tracker flags as an interruption, else the
+ * A checkpoint's stage from the maps, else a hold the tracker flags as an interruption, else the
  * shared wording rules. Wording none of them knows stays without a stage, open for review.
  */
-export function delivroStage(wording: string, interruption: boolean): ClassifiedWording | null {
-  const mapped = delivroMappedStage(wording);
+export function dispatchScienceStage(wording: string, interruption: boolean, own?: DispatchScienceWordings): ClassifiedWording | null {
+  const mapped = dispatchScienceMappedStage(wording, own);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   if (interruption) return { stage: 'exception', source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
 
-/** Checkpoints carry wording only; the order's status code stands for an order without checkpoints. */
-export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? delivroOrder(code)?.stage : delivroMappedStage(wording)),
-  gaps: [],
-  wholeWording: true,
-};
+/**
+ * A courier's map: checkpoints carry wording only, and the order's status code stands for an order
+ * without checkpoints.
+ */
+export function dispatchScienceStatusMap(own?: DispatchScienceWordings): CarrierStatusMap {
+  return {
+    stage: (code, wording) => (code ? dispatchScienceOrder(code)?.stage : dispatchScienceMappedStage(wording, own)),
+    gaps: [],
+    wholeWording: true,
+  };
+}
+
+/** The platform's map, for Délivro and every courier on it without wordings of its own. */
+export const statusMap: CarrierStatusMap = dispatchScienceStatusMap();
+
+/** Délivro's names for the platform's readings. */
+export const delivroOrder = dispatchScienceOrder;
+export const delivroStage = (wording: string, interruption: boolean): ClassifiedWording | null => dispatchScienceStage(wording, interruption);

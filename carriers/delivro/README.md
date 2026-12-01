@@ -2,7 +2,9 @@
 
 Délivro is a Quebec City courier delivering parcels across Quebec. Its site is delivro.com. Its
 tracker runs on Dispatch Science, a dispatch platform that gives each courier account its own
-host; Délivro's is `delivro.dsapp.io`.
+host; Délivro's is `delivro.dsapp.io`. The platform's reader,
+[dispatchscience.ts](dispatchscience.ts), and its status map, [status.ts](status.ts), live here
+and serve the other couriers on the platform, each on its own host.
 
 ## Numbers
 
@@ -37,9 +39,11 @@ There is no recognition: no detection rule offers Délivro for a number, so pref
 
 ## Status
 
-Checkpoints are staged by their wording. A checkpoint's status code is the order's when it was
-written, not the checkpoint's: a hold keeps "picked up". A wording the map does not know is a
-problem when the tracker flags it as an interruption, and else goes to the shared wording rules.
+Checkpoints are staged by their wording, which is the platform's, not Délivro's: every courier on
+Dispatch Science shares the map, and a courier's own wordings only add to it. A checkpoint's
+status code is the order's when it was written, not the checkpoint's: a hold keeps "picked up". A
+wording the map does not know is a problem when the tracker flags it as an interruption, and else
+goes to the shared wording rules.
 The newest staged checkpoint sets the order's stage; the order's status code stands in when none
 does, and alone for an order without checkpoints. Dispatch Science's "en route" code sits between
 the pickup and the delivery on the page's rail and names no delivery round, so it is in transit.
@@ -72,8 +76,6 @@ dispatcher writes, or the support line beside a hold. It never asks the signatur
   Science tracker leaves out, instants in UTC, the delivery window, the partner carrier and its
   number for a parcel a partner delivers, and beside them the signer's name and the delivery
   photos. The adapter does not read it.
-- Other Dispatch Science tenants serve the same route on their own hosts; the parser could serve
-  them, with their own maps and number shapes.
 
 ## Links
 
