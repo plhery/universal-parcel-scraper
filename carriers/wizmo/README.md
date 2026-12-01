@@ -14,10 +14,15 @@ carrier's number, which stays with that carrier.
 
 ## Why there is no adapter
 
-The current tracking page requests `GET /api/track-shipment?tracking_code=` on shipwizmo.com
-without an account or secondary input. Archived shipment replies belong to the older
-`/api/v1/portal/track/` interface; they do not verify the current endpoint's identity, partner
-fields or scan clocks. No current public positive is known, so native retrieval remains disabled.
+The current tracking page sends a number of a known final-mile shape, such as UPS's or Canada
+Post's, straight to that carrier's tracker. For any other number it requests
+`GET /api/track-shipment?tracking_code=` on shipwizmo.com, without an account or secondary input.
+That answers a number it does not hold with HTTP 404 and an error. For a final-mile number it
+holds, it echoes the number and lists that carrier's events, their clocks without a zone, with
+the carrier's tracking link, which the page then opens. Those parcels are tracked with the
+final-mile carrier itself. Archived replies belong to the older `/api/v1/portal/track/`
+interface. No public Wizmo reference is known, so the current reply to one is unverified and
+native retrieval remains disabled.
 
 ## Links
 
