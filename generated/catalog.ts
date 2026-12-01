@@ -9896,6 +9896,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "alto-systems": {
+    "displayName": "Alto Systems",
+    "color": "#1f3a68",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "alto-systems",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/alto.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/alto.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/alto.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/alto\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/alto\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "am-home-delivery": {
     "displayName": "AM Home Delivery",
     "color": "#013e81",
@@ -23632,6 +23670,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "cxi-trucking": {
+    "displayName": "CXI Trucking",
+    "color": "#1f3a68",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cxi-trucking",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/cxi.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/cxi.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/cxi.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/cxi\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/cxi\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "cycloon": {
     "displayName": "Cycloon",
     "color": "#e4002b",
@@ -26309,6 +26385,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "diversified-transfer-storage": {
+    "displayName": "Diversified Transfer & Storage",
+    "color": "#1f3a68",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Denver",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "diversified-transfer-storage",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tms.dtsb.com/scripts/cgiip.exe/WService=wsbroker1/facts.htm",
+    "trackingUrlTemplate": "https://tms.dtsb.com/scripts/cgiip.exe/WService=wsbroker1/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tms.dtsb.com/scripts/cgiip.exe/WService=wsbroker1/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tms.dtsb.com"
+        ],
+        "pathPattern": "^/scripts/cgiip\\.exe/WService=wsbroker1/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tms.dtsb.com"
+        ],
+        "pathPattern": "^/scripts/cgiip\\.exe/WService=wsbroker1/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "dixin-international": {
@@ -36758,6 +36872,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://garantpost.ru/tracking/",
     "helpUrl": "https://garantpost.ru/contact/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "gardewine": {
+    "displayName": "Gardewine",
+    "color": "#1f3a68",
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Winnipeg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gardewine",
+      "localClocks": true
+    },
+    "canaryUrl": "https://gardewineweb.gardewine.com/scripts/cgiip.exe/facts.htm",
+    "trackingUrlTemplate": "https://gardewineweb.gardewine.com/scripts/cgiip.exe/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://gardewineweb.gardewine.com/scripts/cgiip.exe/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "gardewineweb.gardewine.com"
+        ],
+        "pathPattern": "^/scripts/cgiip\\.exe/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "gardewineweb.gardewine.com"
+        ],
+        "pathPattern": "^/scripts/cgiip\\.exe/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "garuda-indonesia-cargo": {
@@ -81752,6 +81904,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "sun-logistics": {
+    "displayName": "Sun Logistics",
+    "color": "#f39c12",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sun-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/snle.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/snle.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/snle.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/snle\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/snle\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "sundarban-courier": {
     "displayName": "Sundarban Courier Service",
     "color": "#0b4c9f",
@@ -99297,6 +99487,7 @@ export const CARRIER_IDS = [
   "altcamp-express",
   "altex-curier",
   "altimax-courier",
+  "alto-systems",
   "am-home-delivery",
   "amalgamated-distribution",
   "amass",
@@ -99707,6 +99898,7 @@ export const CARRIER_IDS = [
   "curiera",
   "custom-companies",
   "cvc",
+  "cxi-trucking",
   "cycloon",
   "cyprus-post",
   "cyxfx",
@@ -99784,6 +99976,7 @@ export const CARRIER_IDS = [
   "direct-freight-express",
   "direx",
   "disu-logistics",
+  "diversified-transfer-storage",
   "dixin-international",
   "dk-express-gr",
   "dk-logistics-ee",
@@ -100086,6 +100279,7 @@ export const CARRIER_IDS = [
   "gaohangda",
   "gaoxiang-logistics",
   "garantpost",
+  "gardewine",
   "garuda-indonesia-cargo",
   "garudavega",
   "gati",
@@ -101442,6 +101636,7 @@ export const CARRIER_IDS = [
   "suketong",
   "sulianda",
   "sumxpress",
+  "sun-logistics",
   "sundarban-courier",
   "suning-logistics",
   "sunson",
@@ -102217,6 +102412,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "altcamp-express": [],
   "altex-curier": [],
   "altimax-courier": [],
+  "alto-systems": [],
   "am-home-delivery": [],
   "amalgamated-distribution": [],
   "amass": [],
@@ -102627,6 +102823,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "curiera": [],
   "custom-companies": [],
   "cvc": [],
+  "cxi-trucking": [],
   "cycloon": ["cycloon-1"],
   "cyprus-post": ["cyprus-post-s10"],
   "cyxfx": [],
@@ -102704,6 +102901,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "direct-freight-express": [],
   "direx": [],
   "disu-logistics": [],
+  "diversified-transfer-storage": [],
   "dixin-international": [],
   "dk-express-gr": [],
   "dk-logistics-ee": [],
@@ -103006,6 +103204,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gaohangda": [],
   "gaoxiang-logistics": [],
   "garantpost": [],
+  "gardewine": [],
   "garuda-indonesia-cargo": [],
   "garudavega": [],
   "gati": [],
@@ -104362,6 +104561,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "suketong": [],
   "sulianda": [],
   "sumxpress": [],
+  "sun-logistics": [],
   "sundarban-courier": [],
   "suning-logistics": [],
   "sunson": ["sunson-1"],

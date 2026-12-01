@@ -1,0 +1,65 @@
+{
+  "id": "gardewine",
+  "displayName": "Gardewine",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#1f3a68"
+  },
+  "selectable": true,
+  "timezone": "America/Winnipeg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "gardewine",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://gardewineweb.gardewine.com/scripts/cgiip.exe/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "searchUrl": "https://gardewineweb.gardewine.com/scripts/cgiip.exe/facts.htm",
+    "canaryUrl": "https://gardewineweb.gardewine.com/scripts/cgiip.exe/facts.htm",
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "gardewineweb.gardewine.com"
+      ],
+      "pathPattern": "^/scripts/cgiip\\.exe/boldetail\\.htm$",
+      "params": [
+        "wpro1"
+      ]
+    },
+    {
+      "domains": [
+        "gardewineweb.gardewine.com"
+      ],
+      "pathPattern": "^/scripts/cgiip\\.exe/facts\\.htm$",
+      "params": [
+        "pronum"
+      ]
+    }
+  ],
+  "detection": []
+}

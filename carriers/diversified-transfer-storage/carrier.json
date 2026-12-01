@@ -1,0 +1,65 @@
+{
+  "id": "diversified-transfer-storage",
+  "displayName": "Diversified Transfer & Storage",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#1f3a68"
+  },
+  "selectable": true,
+  "timezone": "America/Denver",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "diversified-transfer-storage",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://tms.dtsb.com/scripts/cgiip.exe/WService=wsbroker1/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "searchUrl": "https://tms.dtsb.com/scripts/cgiip.exe/WService=wsbroker1/facts.htm",
+    "canaryUrl": "https://tms.dtsb.com/scripts/cgiip.exe/WService=wsbroker1/facts.htm",
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "tms.dtsb.com"
+      ],
+      "pathPattern": "^/scripts/cgiip\\.exe/WService=wsbroker1/boldetail\\.htm$",
+      "params": [
+        "wpro1"
+      ]
+    },
+    {
+      "domains": [
+        "tms.dtsb.com"
+      ],
+      "pathPattern": "^/scripts/cgiip\\.exe/WService=wsbroker1/facts\\.htm$",
+      "params": [
+        "pronum"
+      ]
+    }
+  ],
+  "detection": []
+}

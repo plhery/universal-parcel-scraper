@@ -71,6 +71,7 @@ import { adapter as alphastline } from '../carriers/alphastline/adapter.js';
 import { adapter as altcampExpress } from '../carriers/altcamp-express/adapter.js';
 import { adapter as altexCurier } from '../carriers/altex-curier/adapter.js';
 import { adapter as altimaxCourier } from '../carriers/altimax-courier/adapter.js';
+import { adapter as altoSystems } from '../carriers/alto-systems/adapter.js';
 import { adapter as amHomeDelivery } from '../carriers/am-home-delivery/adapter.js';
 import { adapter as amass } from '../carriers/amass/adapter.js';
 import { adapter as amazonOrder } from '../carriers/amazon-order/adapter.js';
@@ -370,6 +371,7 @@ import { adapter as cupost } from '../carriers/cupost/adapter.js';
 import { adapter as curiera } from '../carriers/curiera/adapter.js';
 import { adapter as customCompanies } from '../carriers/custom-companies/adapter.js';
 import { adapter as cvc } from '../carriers/cvc/adapter.js';
+import { adapter as cxiTrucking } from '../carriers/cxi-trucking/adapter.js';
 import { adapter as cyprusPost } from '../carriers/cyprus-post/adapter.js';
 import { adapter as cyxfx } from '../carriers/cyxfx/adapter.js';
 import { adapter as dExpress } from '../carriers/d-express/adapter.js';
@@ -423,6 +425,7 @@ import { adapter as dingju } from '../carriers/dingju/adapter.js';
 import { adapter as directFreightExpress } from '../carriers/direct-freight-express/adapter.js';
 import { adapter as direx } from '../carriers/direx/adapter.js';
 import { adapter as disuLogistics } from '../carriers/disu-logistics/adapter.js';
+import { adapter as diversifiedTransferStorage } from '../carriers/diversified-transfer-storage/adapter.js';
 import { adapter as dixinInternational } from '../carriers/dixin-international/adapter.js';
 import { adapter as dniproLlc } from '../carriers/dnipro-llc/adapter.js';
 import { adapter as dobropost } from '../carriers/dobropost/adapter.js';
@@ -637,6 +640,7 @@ import { adapter as gande } from '../carriers/gande/adapter.js';
 import { adapter as gaodengJienuo } from '../carriers/gaodeng-jienuo/adapter.js';
 import { adapter as gaohangda } from '../carriers/gaohangda/adapter.js';
 import { adapter as gaoxiangLogistics } from '../carriers/gaoxiang-logistics/adapter.js';
+import { adapter as gardewine } from '../carriers/gardewine/adapter.js';
 import { adapter as garudaIndonesiaCargo } from '../carriers/garuda-indonesia-cargo/adapter.js';
 import { adapter as garudavega } from '../carriers/garudavega/adapter.js';
 import { adapter as gati } from '../carriers/gati/adapter.js';
@@ -1605,6 +1609,7 @@ import { adapter as suer } from '../carriers/suer/adapter.js';
 import { adapter as suhu } from '../carriers/suhu/adapter.js';
 import { adapter as suketong } from '../carriers/suketong/adapter.js';
 import { adapter as sulianda } from '../carriers/sulianda/adapter.js';
+import { adapter as sunLogistics } from '../carriers/sun-logistics/adapter.js';
 import { adapter as sundarbanCourier } from '../carriers/sundarban-courier/adapter.js';
 import { adapter as sunson } from '../carriers/sunson/adapter.js';
 import { adapter as sunspeedy } from '../carriers/sunspeedy/adapter.js';
@@ -2076,6 +2081,7 @@ export const REGISTRY: RegistryDefinition = {
     "altcamp-express": altcampExpress,
     "altex-curier": altexCurier,
     "altimax-courier": altimaxCourier,
+    "alto-systems": altoSystems,
     "am-home-delivery": amHomeDelivery,
     "amass": amass,
     "amazon-order": amazonOrder,
@@ -2375,6 +2381,7 @@ export const REGISTRY: RegistryDefinition = {
     "curiera": curiera,
     "custom-companies": customCompanies,
     "cvc": cvc,
+    "cxi-trucking": cxiTrucking,
     "cyprus-post": cyprusPost,
     "cyxfx": cyxfx,
     "d-express": dExpress,
@@ -2428,6 +2435,7 @@ export const REGISTRY: RegistryDefinition = {
     "direct-freight-express": directFreightExpress,
     "direx": direx,
     "disu-logistics": disuLogistics,
+    "diversified-transfer-storage": diversifiedTransferStorage,
     "dixin-international": dixinInternational,
     "dnipro-llc": dniproLlc,
     "dobropost": dobropost,
@@ -2642,6 +2650,7 @@ export const REGISTRY: RegistryDefinition = {
     "gaodeng-jienuo": gaodengJienuo,
     "gaohangda": gaohangda,
     "gaoxiang-logistics": gaoxiangLogistics,
+    "gardewine": gardewine,
     "garuda-indonesia-cargo": garudaIndonesiaCargo,
     "garudavega": garudavega,
     "gati": gati,
@@ -3610,6 +3619,7 @@ export const REGISTRY: RegistryDefinition = {
     "suhu": suhu,
     "suketong": suketong,
     "sulianda": sulianda,
+    "sun-logistics": sunLogistics,
     "sundarban-courier": sundarbanCourier,
     "sunson": sunson,
     "sunspeedy": sunspeedy,
@@ -4135,6 +4145,7 @@ export const REGISTRY: RegistryDefinition = {
     "altcamp-express": "altcamp-express",
     "altex-curier": "altex-curier",
     "altimax-courier": "altimax-courier",
+    "alto-systems": "alto-systems",
     "am-home-delivery": "am-home-delivery",
     "amalgamated-distribution": "universal",
     "amass": "amass",
@@ -4570,6 +4581,7 @@ export const REGISTRY: RegistryDefinition = {
     "curiera": "curiera",
     "custom-companies": "custom-companies",
     "cvc": "cvc",
+    "cxi-trucking": "cxi-trucking",
     "cycloon": "universal",
     "cyprus-post": "cyprus-post",
     "cyxfx": "cyxfx",
@@ -4652,6 +4664,7 @@ export const REGISTRY: RegistryDefinition = {
     "direct-freight-express": "direct-freight-express",
     "direx": "direx",
     "disu-logistics": "disu-logistics",
+    "diversified-transfer-storage": "diversified-transfer-storage",
     "dixin-international": "dixin-international",
     "dk-express-gr": "universal",
     "dk-logistics-ee": "universal",
@@ -4963,6 +4976,7 @@ export const REGISTRY: RegistryDefinition = {
     "gaohangda": "gaohangda",
     "gaoxiang-logistics": "gaoxiang-logistics",
     "garantpost": "universal",
+    "gardewine": "gardewine",
     "garuda-indonesia-cargo": "garuda-indonesia-cargo",
     "garudavega": "garudavega",
     "gati": "gati",
@@ -6366,6 +6380,7 @@ export const REGISTRY: RegistryDefinition = {
     "suketong": "suketong",
     "sulianda": "sulianda",
     "sumxpress": "universal",
+    "sun-logistics": "sun-logistics",
     "sundarban-courier": "sundarban-courier",
     "suning-logistics": "universal",
     "sunson": "sunson",

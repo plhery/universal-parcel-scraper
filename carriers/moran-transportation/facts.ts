@@ -9,14 +9,20 @@ import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
 
 /**
  * FACTS, Carrier Logistics' freight system, whose tracker serves each carrier on it under
- * tracking.carrierlogistics.com/scripts/<code>.pol/. Its open XML trace `protracexml.htm` takes a PRO
- * number and answers the shipment and its history rows, or `Invalid pronumber <number>`. A tenant
- * brings its path code, its number shape and the stage of its own row wordings.
+ * tracking.carrierlogistics.com/scripts/<code>.pol/, or on the carrier's own host. Its open XML trace
+ * `protracexml.htm` takes a PRO number and answers the shipment and its history rows, or
+ * `Invalid pronumber <number>`. A tenant brings its path code or own directory, its number shape and the
+ * stage of its own row wordings.
  */
-export interface FactsSite {
+export type FactsSite = FactsTenant & (
+  /** The tenant's segment in /scripts/<code>.pol/ on Carrier Logistics' host. */
+  | { readonly code: string; readonly base?: never }
+  /** The trace's directory on the carrier's own FACTS host, ending in a slash. */
+  | { readonly base: string; readonly code?: never }
+);
+
+interface FactsTenant {
   readonly provider: string;
-  /** The tenant's segment in /scripts/<code>.pol/. */
-  readonly code: string;
   readonly number: RegExp;
   /** A row's stage from its wording; the shared wording rules when omitted. */
   readonly scanStage?: (wording: string) => ClassifiedWording | null;
@@ -90,7 +96,8 @@ export function parseFactsTrace(site: FactsSite, xml: string, number: string, ht
 
 /** The trace's address for one PRO number. */
 export function factsTraceUrl(site: FactsSite, number: string): string {
-  return `https://tracking.carrierlogistics.com/scripts/${site.code}.pol/protracexml.htm?` + new URLSearchParams({ pronum: number }).toString();
+  const directory = site.base ?? `https://tracking.carrierlogistics.com/scripts/${site.code}.pol/`;
+  return `${directory}protracexml.htm?` + new URLSearchParams({ pronum: number }).toString();
 }
 
 /** A FACTS tenant's adapter: one read of its open trace. */
