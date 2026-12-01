@@ -199,6 +199,7 @@ export const plainHttpFrontDoors = {
   vyang: 'its tracker is a Hualei tenant on 43.136.110.132:8082, served over plain HTTP only',
   wanjingda: 'its tracker is a Hualei tenant on www.wjdgj.com:8082, served over plain HTTP only',
   wanxiangyi: 'its tracker is a Kingtrans tenant on 139.224.82.224:8888, served over plain HTTP only',
+  'wcs-distribution': 'its site and its TGIF wbprotrk trace on www.wcsdistribution.com are served over plain HTTP only',
   wcxex: 'its tracking page on www.wcxex.com and its rtb56 tenant answer over plain HTTP only',
   'we-logistics': 'its tracker is an rtb56 tenant on shgj.rtb56.com, served over plain HTTP only',
   weijie: 'its tracker is a Hualei tenant on www.weijie-56.com:8082, served over plain HTTP only',

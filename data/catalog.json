@@ -21384,6 +21384,36 @@
     ],
     "detectionRules": []
   },
+  "concept-freight": {
+    "displayName": "Concept Freight",
+    "color": "#0B2A47",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "concept-freight",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "canaryUrl": "https://www.conceptfreight.com/",
+    "trackingSearchUrl": "https://www.conceptfreight.com/",
+    "helpUrl": "https://www.conceptfreight.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.conceptfreight.com"
+        ],
+        "pathPattern": "^/cgi-bin/wbprotrk/?$",
+        "params": [
+          "wbfb"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "conexiones-empresariales": {
     "displayName": "Conexiones Empresariales",
     "color": "#204a8e",
@@ -24977,6 +25007,36 @@
         "confidence": "high"
       }
     ]
+  },
+  "dedicated-delivery-professionals": {
+    "displayName": "Dedicated Delivery Professionals",
+    "color": "#D40000",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dedicated-delivery-professionals",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "canaryUrl": "https://ddpddl.com/",
+    "trackingSearchUrl": "https://ddpddl.com/",
+    "helpUrl": "https://ddpddl.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "my.ddpddl.com"
+        ],
+        "pathPattern": "^/cgi-bin/wbprotrk/?$",
+        "params": [
+          "wbfb"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "dekun-logistics": {
     "displayName": "Dekun Logistics",
@@ -50247,6 +50307,36 @@
     "trackingSearchUrl": "https://www.jtlexpress.co.id/Tracking",
     "helpUrl": "https://www.jtlexpress.co.id/contact_us",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "jts-express": {
+    "displayName": "JTS Express",
+    "color": "#840000",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jts-express",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "canaryUrl": "https://www.jtsexpress.com/",
+    "trackingSearchUrl": "https://www.jtsexpress.com/shipment-tracking/",
+    "helpUrl": "https://www.jtsexpress.com/contact-us/",
+    "linkRules": [
+      {
+        "domains": [
+          "tgif.jtsexpress.com"
+        ],
+        "pathPattern": "^/cgi-bin/wbprotrk/?$",
+        "params": [
+          "wbfb"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "jumppoint": {
@@ -91859,6 +91949,33 @@
         "pathPattern": "^/scripts/waym\\.pol/facts\\.htm$",
         "params": [
           "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "wcs-distribution": {
+    "displayName": "WCS Distribution",
+    "color": "#A1ACBA",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wcs-distribution",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "linkRules": [
+      {
+        "domains": [
+          "www.wcsdistribution.com"
+        ],
+        "pathPattern": "^/cgi-bin/wbprotrk/?$",
+        "params": [
+          "wbfb"
         ]
       }
     ],

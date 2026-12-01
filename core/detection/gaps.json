@@ -7004,6 +7004,12 @@
     "reason": "NuMark's nine-digit PRO numbers share their shape with many carriers' numbers, and nothing in the number points to NuMark."
   },
   {
+    "carrier": "jts-express",
+    "pattern": "^\\d{5,9}$",
+    "kind": "by_design",
+    "reason": "JTS Express's PRO numbers of five to nine digits share their shape with many carriers' numbers, and nothing in the number points to JTS Express."
+  },
+  {
     "carrier": "zto-freight",
     "pattern": "^\\d{12}$",
     "kind": "collision",

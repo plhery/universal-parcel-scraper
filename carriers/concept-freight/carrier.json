@@ -1,0 +1,84 @@
+{
+  "id": "concept-freight",
+  "displayName": "Concept Freight",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0B2A47"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "concept-freight",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "dateOnlyScans": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "receiver_address"
+  ],
+  "portal": {
+    "searchUrl": "https://www.conceptfreight.com/",
+    "helpUrl": "https://www.conceptfreight.com/",
+    "canaryUrl": "https://www.conceptfreight.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "signatory",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "postcodes",
+      "customer_reference",
+      "payment_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "recipient_address"
+    ],
+    "discarded": [
+      "signatory",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "postcodes",
+      "customer_reference",
+      "payment_details"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "proof_of_delivery",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.conceptfreight.com"
+      ],
+      "pathPattern": "^/cgi-bin/wbprotrk/?$",
+      "params": [
+        "wbfb"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -321,6 +321,7 @@ import { adapter as colisPrive } from '../carriers/colis-prive/adapter.js';
 import { adapter as colisweb } from '../carriers/colisweb/adapter.js';
 import { adapter as commerciveParcel } from '../carriers/commercive-parcel/adapter.js';
 import { adapter as comoneExpress } from '../carriers/comone-express/adapter.js';
+import { adapter as conceptFreight } from '../carriers/concept-freight/adapter.js';
 import { adapter as conexionesEmpresariales } from '../carriers/conexiones-empresariales/adapter.js';
 import { adapter as connectCouriers } from '../carriers/connect-couriers/adapter.js';
 import { adapter as consegnia } from '../carriers/consegnia/adapter.js';
@@ -399,6 +400,7 @@ import { adapter as dcCourrier } from '../carriers/dc-courrier/adapter.js';
 import { adapter as ddExpress } from '../carriers/dd-express/adapter.js';
 import { adapter as deSousaLogistics } from '../carriers/de-sousa-logistics/adapter.js';
 import { adapter as dealersend } from '../carriers/dealersend/adapter.js';
+import { adapter as dedicatedDeliveryProfessionals } from '../carriers/dedicated-delivery-professionals/adapter.js';
 import { adapter as dekunLogistics } from '../carriers/dekun-logistics/adapter.js';
 import { adapter as delhivery } from '../carriers/delhivery/adapter.js';
 import { adapter as delibox } from '../carriers/delibox/adapter.js';
@@ -951,6 +953,7 @@ import { adapter as jrt } from '../carriers/jrt/adapter.js';
 import { adapter as jsExpress } from '../carriers/js-express/adapter.js';
 import { adapter as jthq } from '../carriers/jthq/adapter.js';
 import { adapter as jtlExpressId } from '../carriers/jtl-express-id/adapter.js';
+import { adapter as jtsExpress } from '../carriers/jts-express/adapter.js';
 import { adapter as jumppoint } from '../carriers/jumppoint/adapter.js';
 import { adapter as jumppointInternational } from '../carriers/jumppoint-international/adapter.js';
 import { adapter as junfengInternational } from '../carriers/junfeng-international/adapter.js';
@@ -1816,6 +1819,7 @@ import { adapter as wanxiangyi } from '../carriers/wanxiangyi/adapter.js';
 import { adapter as wardTrucking } from '../carriers/ward-trucking/adapter.js';
 import { adapter as warp } from '../carriers/warp/adapter.js';
 import { adapter as wayServices } from '../carriers/way-services/adapter.js';
+import { adapter as wcsDistribution } from '../carriers/wcs-distribution/adapter.js';
 import { adapter as wcxex } from '../carriers/wcxex/adapter.js';
 import { adapter as weLogistics } from '../carriers/we-logistics/adapter.js';
 import { adapter as weWorldExpress } from '../carriers/we-world-express/adapter.js';
@@ -2331,6 +2335,7 @@ export const REGISTRY: RegistryDefinition = {
     "colisweb": colisweb,
     "commercive-parcel": commerciveParcel,
     "comone-express": comoneExpress,
+    "concept-freight": conceptFreight,
     "conexiones-empresariales": conexionesEmpresariales,
     "connect-couriers": connectCouriers,
     "consegnia": consegnia,
@@ -2409,6 +2414,7 @@ export const REGISTRY: RegistryDefinition = {
     "dd-express": ddExpress,
     "de-sousa-logistics": deSousaLogistics,
     "dealersend": dealersend,
+    "dedicated-delivery-professionals": dedicatedDeliveryProfessionals,
     "dekun-logistics": dekunLogistics,
     "delhivery": delhivery,
     "delibox": delibox,
@@ -2961,6 +2967,7 @@ export const REGISTRY: RegistryDefinition = {
     "js-express": jsExpress,
     "jthq": jthq,
     "jtl-express-id": jtlExpressId,
+    "jts-express": jtsExpress,
     "jumppoint": jumppoint,
     "jumppoint-international": jumppointInternational,
     "junfeng-international": junfengInternational,
@@ -3826,6 +3833,7 @@ export const REGISTRY: RegistryDefinition = {
     "ward-trucking": wardTrucking,
     "warp": warp,
     "way-services": wayServices,
+    "wcs-distribution": wcsDistribution,
     "wcxex": wcxex,
     "we-logistics": weLogistics,
     "we-world-express": weWorldExpress,
@@ -4504,6 +4512,7 @@ export const REGISTRY: RegistryDefinition = {
     "collicare": "universal",
     "commercive-parcel": "commercive-parcel",
     "comone-express": "comone-express",
+    "concept-freight": "concept-freight",
     "conexiones-empresariales": "conexiones-empresariales",
     "connect-couriers": "connect-couriers",
     "consegnia": "consegnia",
@@ -4621,6 +4630,7 @@ export const REGISTRY: RegistryDefinition = {
     "ddu-express": "universal",
     "de-sousa-logistics": "de-sousa-logistics",
     "dealersend": "dealersend",
+    "dedicated-delivery-professionals": "dedicated-delivery-professionals",
     "dekun-logistics": "dekun-logistics",
     "deleo": "universal",
     "delhivery": "delhivery",
@@ -5395,6 +5405,7 @@ export const REGISTRY: RegistryDefinition = {
     "js-express": "js-express",
     "jthq": "jthq",
     "jtl-express-id": "jtl-express-id",
+    "jts-express": "jts-express",
     "jumppoint": "jumppoint",
     "jumppoint-international": "jumppoint-international",
     "junfeng-international": "junfeng-international",
@@ -6699,6 +6710,7 @@ export const REGISTRY: RegistryDefinition = {
     "warp": "warp",
     "wassel": "universal",
     "way-services": "way-services",
+    "wcs-distribution": "wcs-distribution",
     "wcxex": "wcxex",
     "we-logistics": "we-logistics",
     "we-world-express": "we-world-express",

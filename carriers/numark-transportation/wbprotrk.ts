@@ -1,17 +1,22 @@
 /**
  * `wbprotrk`, the PRO trace of the TGIF ("The Great Information Factory") LTL freight system,
- * which each carrier runs on its own host: NuMark Transportation, and Dedicated Delivery
- * Professionals among others. A GET with the PRO number in `wbfb` answers a server page: the
+ * which each carrier runs on its own host: NuMark Transportation, JTS Express, Dedicated Delivery
+ * Professionals, Concept Freight and WCS Distribution among others. A GET with the PRO number in `wbfb` answers a server page: the
  * PRO number, the shipper, consignee and debtor, then one row per status, oldest first. Each
  * carrier keeps its own tracker address, number rule and status map; this module holds the
  * request and the reader they share.
  */
 import { load, type CheerioAPI } from 'cheerio';
 import type { Element } from 'domhandler';
+import type { AdapterFactory } from '../../core/adapter/index.js';
+import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { runSteps } from '../../core/runner/index.js';
+import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
+import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -34,21 +39,56 @@ const REDIRECTS = [301, 302, 303, 307, 308];
 
 const CHALLENGE = /cf-chl-|cf-turnstile|\/cdn-cgi\/challenge-platform\/|_Incapsula_Resource|g-recaptcha|h-captcha|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)/i;
 // The trace's message above its form: a PRO number without a bill, one it does not take, or another.
-const MESSAGE = /^(?:Error\b|Invalid\b)/i;
+const MESSAGE = /^(?:Error\b|Invalid\b|Pro numbers are\b)/i;
 const NOT_FOUND = /^Error: Bill not found$/i;
-const REFUSED = /^Invalid Pro number\b/i;
+// "Invalid Pro number", or "Pro numbers are all numberic." for one with a letter, as JTS Express's trace spells it.
+const REFUSED = /^(?:Invalid Pro number\b|Pro numbers are all num)/i;
 // The heading above the parties: "Pro: 138762265".
 const IDENTITY = /^Pro:\s*(\S+)$/;
 // "20170406": a status's day. A row gives no clock but the driver's in and out.
 const DAY = /^(\d{4})(\d{2})(\d{2})$/;
-// "1355": the driver's clock in or out, to the minute, on the local clock.
-const CLOCK = /^([01]\d|2[0-3])([0-5]\d)$/;
-// A terminal, by its town.
-const TERMINAL = /^[A-Z][A-Z .'/-]{0,39}$/i;
+// "1355", or "800" before ten: the driver's clock in or out, to the minute, on the local clock.
+const CLOCK = /^([01]?\d|2[0-3])([0-5]\d)$/;
+// A terminal, by its town: "VERNON", or "CARSON, CA." with its state.
+const TERMINAL = /^[A-Z][A-Z ,.'/-]{0,39}$/i;
 // The consignee's town line, "SAN CARLOS, CA 94070-0000": its town and state.
 const TOWN = /^([A-Z][A-Z .'-]{0,39}),\s*([A-Z]{2})(?:\s+\d{5}(?:-\d{4})?)?$/i;
 const COLUMNS = ['Status', 'Date', 'In', 'Out', 'Origin Term', 'Destination Term'] as const;
 const MAX_ROWS = 200;
+
+// The trace takes five to nine characters and refuses shorter and longer numbers; PRO numbers are digits.
+const PRO = /^\d{5,9}$/;
+const DEFAULT_BUDGET_MS = 20_000;
+
+/** A PRO number of five to nine digits. Anything else is not one the trace takes. */
+export function normalizeWbprotrkPro(tenant: WbprotrkTenant, raw: string): string {
+  const pro = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
+  if (!PRO.test(pro)) throw new InvalidInputError(tenant.provider, `${tenant.name} PRO numbers are five to nine digits`);
+  return pro;
+}
+
+/**
+ * A carrier's adapter on its trace: `direct`, one read, then `retry`, one more after a read that
+ * fails to reach the trace or hangs. The first try gets half of the budget.
+ */
+export const wbprotrkAdapter = (tenant: WbprotrkTenant): AdapterFactory => (environment) => ({
+  id: tenant.provider,
+  recordsSteps: true,
+  steps: ['direct', 'retry'],
+  async track(input, context = {}) {
+    const pro = normalizeWbprotrkPro(tenant, input.number);
+    const read = (signal: AbortSignal, timeoutMs: number) => fetchWbprotrk(tenant, pro, {
+      signal, timeoutMs, fetcher: environment.fetcher, userAgent: environment.userAgent,
+    });
+    return runSteps({
+      carrier: tenant.provider, budgetMs: context.budgetMs ?? DEFAULT_BUDGET_MS, signal: context.signal,
+      recorder: environment.recorder ?? NOOP_RECORDER,
+    }, [
+      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
+      networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
+    ]);
+  },
+});
 
 /** The trace's address for a PRO number, as its form sends it. */
 export function wbprotrkUrl(tenant: WbprotrkTenant, pro: string): URL {
@@ -142,7 +182,7 @@ export function parseWbprotrk(html: string, pro: string, tenant: WbprotrkTenant)
     const stage = tenant.stage(wording);
     return {
       description: wording,
-      local_time: clock ? `${calendar}T${clock[1]}:${clock[2]}:00` : calendar,
+      local_time: clock ? `${calendar}T${clock[1]!.padStart(2, '0')}:${clock[2]}:00` : calendar,
       ...(location ? { location } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
     };

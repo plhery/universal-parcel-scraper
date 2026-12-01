@@ -1,0 +1,81 @@
+{
+  "id": "wcs-distribution",
+  "displayName": "WCS Distribution",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#A1ACBA"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "wcs-distribution",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "dateOnlyScans": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "receiver_address"
+  ],
+  "portal": {
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "signatory",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "postcodes",
+      "customer_reference",
+      "payment_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "recipient_address"
+    ],
+    "discarded": [
+      "signatory",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "postcodes",
+      "customer_reference",
+      "payment_details"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "proof_of_delivery",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.wcsdistribution.com"
+      ],
+      "pathPattern": "^/cgi-bin/wbprotrk/?$",
+      "params": [
+        "wbfb"
+      ]
+    }
+  ],
+  "detection": []
+}

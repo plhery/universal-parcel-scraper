@@ -1,0 +1,30 @@
+{
+  "carrier": "jts-express",
+  "records": [
+    {
+      "number": "20006501",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://www.jtsexpress.com/",
+        "date": "2026-12-01",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner",
+          "tforce-freight"
+        ]
+      },
+      "note": "The PRO number in the link to the classic tracker on JTS Express's home page; the trace knows it as a delivered PRO number."
+    }
+  ]
+}

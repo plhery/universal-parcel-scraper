@@ -21389,6 +21389,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "concept-freight": {
+    "displayName": "Concept Freight",
+    "color": "#0B2A47",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "concept-freight",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "canaryUrl": "https://www.conceptfreight.com/",
+    "trackingSearchUrl": "https://www.conceptfreight.com/",
+    "helpUrl": "https://www.conceptfreight.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.conceptfreight.com"
+        ],
+        "pathPattern": "^/cgi-bin/wbprotrk/?$",
+        "params": [
+          "wbfb"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "conexiones-empresariales": {
     "displayName": "Conexiones Empresariales",
     "color": "#204a8e",
@@ -24982,6 +25012,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "dedicated-delivery-professionals": {
+    "displayName": "Dedicated Delivery Professionals",
+    "color": "#D40000",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dedicated-delivery-professionals",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "canaryUrl": "https://ddpddl.com/",
+    "trackingSearchUrl": "https://ddpddl.com/",
+    "helpUrl": "https://ddpddl.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "my.ddpddl.com"
+        ],
+        "pathPattern": "^/cgi-bin/wbprotrk/?$",
+        "params": [
+          "wbfb"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "dekun-logistics": {
     "displayName": "Dekun Logistics",
@@ -50252,6 +50312,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.jtlexpress.co.id/Tracking",
     "helpUrl": "https://www.jtlexpress.co.id/contact_us",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "jts-express": {
+    "displayName": "JTS Express",
+    "color": "#840000",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jts-express",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "canaryUrl": "https://www.jtsexpress.com/",
+    "trackingSearchUrl": "https://www.jtsexpress.com/shipment-tracking/",
+    "helpUrl": "https://www.jtsexpress.com/contact-us/",
+    "linkRules": [
+      {
+        "domains": [
+          "tgif.jtsexpress.com"
+        ],
+        "pathPattern": "^/cgi-bin/wbprotrk/?$",
+        "params": [
+          "wbfb"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "jumppoint": {
@@ -91869,6 +91959,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "wcs-distribution": {
+    "displayName": "WCS Distribution",
+    "color": "#A1ACBA",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wcs-distribution",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "linkRules": [
+      {
+        "domains": [
+          "www.wcsdistribution.com"
+        ],
+        "pathPattern": "^/cgi-bin/wbprotrk/?$",
+        "params": [
+          "wbfb"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "wcxex": {
     "displayName": "WCXEX",
     "color": "#e60012",
@@ -99827,6 +99944,7 @@ export const CARRIER_IDS = [
   "collicare",
   "commercive-parcel",
   "comone-express",
+  "concept-freight",
   "conexiones-empresariales",
   "connect-couriers",
   "consegnia",
@@ -99937,6 +100055,7 @@ export const CARRIER_IDS = [
   "ddu-express",
   "de-sousa-logistics",
   "dealersend",
+  "dedicated-delivery-professionals",
   "dekun-logistics",
   "deleo",
   "delibox",
@@ -100683,6 +100802,7 @@ export const CARRIER_IDS = [
   "js-express",
   "jthq",
   "jtl-express-id",
+  "jts-express",
   "jumppoint",
   "jumppoint-international",
   "junfeng-international",
@@ -101943,6 +102063,7 @@ export const CARRIER_IDS = [
   "warp",
   "wassel",
   "way-services",
+  "wcs-distribution",
   "wcxex",
   "we-logistics",
   "we-world-express",
@@ -102752,6 +102873,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "collicare": [],
   "commercive-parcel": ["commercive-parcel-1"],
   "comone-express": [],
+  "concept-freight": [],
   "conexiones-empresariales": [],
   "connect-couriers": [],
   "consegnia": ["consegnia-1"],
@@ -102862,6 +102984,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ddu-express": [],
   "de-sousa-logistics": [],
   "dealersend": ["dealersend-1"],
+  "dedicated-delivery-professionals": [],
   "dekun-logistics": [],
   "deleo": [],
   "delibox": [],
@@ -103608,6 +103731,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "js-express": ["js-express-1","js-express-jch"],
   "jthq": ["jthq-1"],
   "jtl-express-id": [],
+  "jts-express": [],
   "jumppoint": ["jumppoint-1"],
   "jumppoint-international": ["jumppoint-international-1"],
   "junfeng-international": [],
@@ -104868,6 +104992,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "warp": [],
   "wassel": [],
   "way-services": [],
+  "wcs-distribution": [],
   "wcxex": [],
   "we-logistics": [],
   "we-world-express": ["we-world-express-1"],

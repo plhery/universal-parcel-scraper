@@ -1,0 +1,84 @@
+{
+  "id": "jts-express",
+  "displayName": "JTS Express",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#840000"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "jts-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "dateOnlyScans": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "receiver_address"
+  ],
+  "portal": {
+    "searchUrl": "https://www.jtsexpress.com/shipment-tracking/",
+    "helpUrl": "https://www.jtsexpress.com/contact-us/",
+    "canaryUrl": "https://www.jtsexpress.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "signatory",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "postcodes",
+      "customer_reference",
+      "payment_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "recipient_address"
+    ],
+    "discarded": [
+      "signatory",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "postcodes",
+      "customer_reference",
+      "payment_details"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "proof_of_delivery",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "tgif.jtsexpress.com"
+      ],
+      "pathPattern": "^/cgi-bin/wbprotrk/?$",
+      "params": [
+        "wbfb"
+      ]
+    }
+  ],
+  "detection": []
+}

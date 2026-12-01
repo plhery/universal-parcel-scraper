@@ -1152,6 +1152,7 @@ import { statusMap as daytonaExpress } from '../../carriers/daytona-express/stat
 import { statusMap as dragonflyNl } from '../../carriers/dragonfly-nl/status.js';
 import { statusMap as emoTrans } from '../../carriers/emo-trans/status.js';
 import { statusMap as numarkTransportation } from '../../carriers/numark-transportation/status.js';
+import { statusMap as jtsExpress } from '../../carriers/jts-express/status.js';
 import { statusMap as polarExpress } from '../../carriers/polar-express/status.js';
 import { statusMap as goodExpressUs } from '../../carriers/good-express-us/status.js';
 import { statusMap as swissUniversalExpress } from '../../carriers/swiss-universal-express/status.js';
@@ -1477,6 +1478,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'daytona-express': daytonaExpress,
   'dragonfly-nl': dragonflyNl,
   'numark-transportation': numarkTransportation,
+  'jts-express': jtsExpress,
   'polar-express': polarExpress,
   'good-express-us': goodExpressUs,
   'swiss-universal-express': swissUniversalExpress,
