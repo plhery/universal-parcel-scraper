@@ -1,0 +1,24 @@
+{
+  "carrier": "kuaiyan",
+  "records": [
+    {
+      "number": "KYWL4032292034",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cdn.kuaidi100.com/js/share/company.js",
+        "date": "2026-12-01",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "Kuaidi100's carrier list gives it as the test number for 快雁. Kuaiyan's Kingtrans tracker answers it as a parcel on its line to the United States, delivered in April 2024."
+    }
+  ]
+}

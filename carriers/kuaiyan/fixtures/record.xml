@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="KYWL4032292034" transbillid="KYWL4032292034" refernum="486374-00017632" rchannelid="KY" goodstype=" " trackstatusname="签收" newbillid="" country="美国" intro="Red Bluff,96080-9746,Parcel cumently belng delivered" desti="" countryEn="UNITED STATES" sdate="2024-04-20 05:41:53" path="" goodsnum="1" rweight="1.000" trackstatus="200" trackurl="" chantype="专线">
+      <trackitem index="trackitem_0_0" sdate="2024-04-20 05:41:53" place="" intro="Red Bluff,96080-9746,Parcel cumently belng delivered" />
+      <trackitem index="trackitem_0_1" sdate="2024-04-19 06:39:28" place="" intro="Out of the delivery, already on the way to deliver" />
+      <trackitem index="trackitem_0_2" sdate="2024-04-18 07:02:50" place="" intro="The shipment arrives at the processing center and delivery has been arranged" />
+      <trackitem index="trackitem_0_3" sdate="2024-04-16 06:59:33" place="" intro="The shipment leaves the processing center and the cargo is transferred again" />
+      <trackitem index="trackitem_0_4" sdate="2024-04-12 07:11:36" place="" intro="The shipment arrives at the processing center and the cargo is transferred again" />
+      <trackitem index="trackitem_0_5" sdate="2024-04-10 07:21:51" place="" intro="After the customs clearance is completed, it is withdrawn back to the overseas warehouse, and the goods are transferred again" />
+      <trackitem index="trackitem_0_6" sdate="2024-04-05 06:35:41" place="" intro="The dismantling is completed, the customs clearance is being carried out, and the express mail is being cleared" />
+      <trackitem index="trackitem_0_7" sdate="2024-04-01 06:51:39" place="" intro="The flight has arrived, the depalletizing is being disassembled, the shipment arrives at the processing center, the shipment is forwarded - the airline unloads" />
+      <trackitem index="trackitem_0_8" sdate="2024-03-29 07:11:37" place="" intro="Customs clearance has been completed, and export clearance has been completed" />
+      <trackitem index="trackitem_0_9" sdate="2024-03-26 10:35:46" place="" intro="The cargo has arrived at the airport and is waiting to be scheduled for the flight" />
+      <trackitem index="trackitem_0_10" sdate="2024-03-23 12:23:13" place="" intro="The goods leave Shenzhen Kuaiyan Freight Center, and the goods have arrived at the site" />
+    </track>
+  </xout>
+</xdoc>

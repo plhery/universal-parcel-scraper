@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="588124960" transbillid="11290318" refernum="" corpbillid="588124960" rchannelid="兆能" goodstype=" " trackstatusname="签收" newbillid="苏州自提" country="苏州市" intro="9月20日：货物已签收" desti="苏州" countryEn="苏州市" sdate="2026-09-20 18:33:02" path="" goodsnum="7" rweight="12.000" trackstatus="200" trackurl="" chantype="平邮不查件">
+      <trackitem index="trackitem_0_0" sdate="2026-09-20 18:33:02" manual="1" place="苏州" intro="9月20日：货物已签收" />
+      <trackitem index="trackitem_0_1" sdate="2026-09-18 23:44:22" manual="1" place="成都" intro="9月18日：成都分拨配载发车，下一站苏州，9/20到" />
+    </track>
+  </xout>
+</xdoc>

@@ -1,0 +1,28 @@
+{
+  "carrier": "sjx-express",
+  "records": [
+    {
+      "number": "588124960",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cdn.kuaidi100.com/js/share/company.js",
+        "date": "2026-12-01",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-ie",
+          "jadlog"
+        ]
+      },
+      "note": "Kuaidi100's carrier list gives it as the test number for 顺捷兴国际物流. SJX's Kingtrans tracker answers it as a consignment trucked from Chengdu to Suzhou and signed for in September 2026."
+    }
+  ]
+}

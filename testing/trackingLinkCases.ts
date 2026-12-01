@@ -3803,6 +3803,9 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'fulai', number: 'TEST0000000199',
     route: /^http:\/\/www\.fly-cnexp\.com:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
     marker: /运单信息/ },
+  { carrier: 'wynn-express', number: 'TEST0000000199',
+    route: /^http:\/\/www\.wynn-express\.com:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
+    marker: /运单信息/ },
 ];
 
 /**
@@ -3883,6 +3886,9 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   glex: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   shenglitong: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   zonace: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  zhiteng: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  kuaiyan: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, which the adapter tests cover with the public waybill\'s record.',
+  'sjx-express': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, which the adapter tests cover with the public waybill\'s record.',
   'yw-supply-chain': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   shennuo: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   gofast: 'The Hualei page draws a record on the server, and no public GoFast waybill is known to check the page against.',

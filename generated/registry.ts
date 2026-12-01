@@ -808,6 +808,7 @@ import { adapter as koreaPost } from '../carriers/korea-post/adapter.js';
 import { adapter as koreanAirCargo } from '../carriers/korean-air-cargo/adapter.js';
 import { adapter as kqtwl } from '../carriers/kqtwl/adapter.js';
 import { adapter as ks2home } from '../carriers/ks2home/adapter.js';
+import { adapter as kuaiyan } from '../carriers/kuaiyan/adapter.js';
 import { adapter as kuashisu } from '../carriers/kuashisu/adapter.js';
 import { adapter as kuayuanExpress } from '../carriers/kuayuan-express/adapter.js';
 import { adapter as kuehneNagel } from '../carriers/kuehne-nagel/adapter.js';
@@ -1234,6 +1235,7 @@ import { adapter as singaporePost } from '../carriers/singapore-post/adapter.js'
 import { adapter as sinokorMerchantMarine } from '../carriers/sinokor-merchant-marine/adapter.js';
 import { adapter as sitraEs } from '../carriers/sitra-es/adapter.js';
 import { adapter as sixu } from '../carriers/sixu/adapter.js';
+import { adapter as sjxExpress } from '../carriers/sjx-express/adapter.js';
 import { adapter as skifCargo } from '../carriers/skif-cargo/adapter.js';
 import { adapter as skladusa } from '../carriers/skladusa/adapter.js';
 import { adapter as skroutzLastMile } from '../carriers/skroutz-last-mile/adapter.js';
@@ -1497,6 +1499,7 @@ import { adapter as wooliiporter } from '../carriers/wooliiporter/adapter.js';
 import { adapter as wooriTaekbae } from '../carriers/woori-taekbae/adapter.js';
 import { adapter as worldPackage } from '../carriers/world-package/adapter.js';
 import { adapter as wpGround } from '../carriers/wp-ground/adapter.js';
+import { adapter as wynnExpress } from '../carriers/wynn-express/adapter.js';
 import { adapter as xExpressRs } from '../carriers/x-express-rs/adapter.js';
 import { adapter as xcargo } from '../carriers/xcargo/adapter.js';
 import { adapter as xdeLogistics } from '../carriers/xde-logistics/adapter.js';
@@ -1590,6 +1593,7 @@ import { adapter as zhenhang } from '../carriers/zhenhang/adapter.js';
 import { adapter as zhenna } from '../carriers/zhenna/adapter.js';
 import { adapter as zhichu } from '../carriers/zhichu/adapter.js';
 import { adapter as zhijieda } from '../carriers/zhijieda/adapter.js';
+import { adapter as zhiteng } from '../carriers/zhiteng/adapter.js';
 import { adapter as zhongbang } from '../carriers/zhongbang/adapter.js';
 import { adapter as zhongyunTongda } from '../carriers/zhongyun-tongda/adapter.js';
 import { adapter as zhongzhouLogistics } from '../carriers/zhongzhou-logistics/adapter.js';
@@ -2416,6 +2420,7 @@ export const REGISTRY: RegistryDefinition = {
     "korean-air-cargo": koreanAirCargo,
     "kqtwl": kqtwl,
     "ks2home": ks2home,
+    "kuaiyan": kuaiyan,
     "kuashisu": kuashisu,
     "kuayuan-express": kuayuanExpress,
     "kuehne-nagel": kuehneNagel,
@@ -2842,6 +2847,7 @@ export const REGISTRY: RegistryDefinition = {
     "sinokor-merchant-marine": sinokorMerchantMarine,
     "sitra-es": sitraEs,
     "sixu": sixu,
+    "sjx-express": sjxExpress,
     "skif-cargo": skifCargo,
     "skladusa": skladusa,
     "skroutz-last-mile": skroutzLastMile,
@@ -3105,6 +3111,7 @@ export const REGISTRY: RegistryDefinition = {
     "woori-taekbae": wooriTaekbae,
     "world-package": worldPackage,
     "wp-ground": wpGround,
+    "wynn-express": wynnExpress,
     "x-express-rs": xExpressRs,
     "xcargo": xcargo,
     "xde-logistics": xdeLogistics,
@@ -3198,6 +3205,7 @@ export const REGISTRY: RegistryDefinition = {
     "zhenna": zhenna,
     "zhichu": zhichu,
     "zhijieda": zhijieda,
+    "zhiteng": zhiteng,
     "zhongbang": zhongbang,
     "zhongyun-tongda": zhongyunTongda,
     "zhongzhou-logistics": zhongzhouLogistics,
@@ -4468,6 +4476,7 @@ export const REGISTRY: RegistryDefinition = {
     "kronos-express": "universal",
     "ks2home": "ks2home",
     "ktd": "universal",
+    "kuaiyan": "kuaiyan",
     "kuashisu": "kuashisu",
     "kuayuan-express": "kuayuan-express",
     "kuayue-express": "universal",
@@ -5172,6 +5181,7 @@ export const REGISTRY: RegistryDefinition = {
     "siuntos-autobusais": "universal",
     "sixu": "sixu",
     "sjl-express": "universal",
+    "sjx-express": "sjx-express",
     "skif-cargo": "skif-cargo",
     "skladusa": "skladusa",
     "skroutz-last-mile": "skroutz-last-mile",
@@ -5587,6 +5597,7 @@ export const REGISTRY: RegistryDefinition = {
     "wpx": "universal",
     "wse-logistics": "universal",
     "wyngs": "universal",
+    "wynn-express": "wynn-express",
     "x-express-ba": "universal",
     "x-express-rs": "x-express-rs",
     "x-trac": "universal",
@@ -5710,6 +5721,7 @@ export const REGISTRY: RegistryDefinition = {
     "zhenna": "zhenna",
     "zhichu": "zhichu",
     "zhijieda": "zhijieda",
+    "zhiteng": "zhiteng",
     "zhong-yuan-express": "universal",
     "zhongbang": "zhongbang",
     "zhongyun-tongda": "zhongyun-tongda",

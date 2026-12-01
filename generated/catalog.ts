@@ -46580,6 +46580,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "kuaiyan": {
+    "displayName": "Kuaiyan International Logistics",
+    "color": "#1d6fb8",
+    "aliases": [
+      "快雁",
+      "快雁国际物流",
+      "快雁国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kuaiyan",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yygyl.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://yygyl.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://yygyl.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "yygyl.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "kuashisu": {
     "displayName": "Kuashisu",
     "color": "#003a9b",
@@ -69271,6 +69305,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "sjx-express": {
+    "displayName": "SJX International Logistics",
+    "color": "#e05a00",
+    "aliases": [
+      "SJX",
+      "顺捷兴",
+      "顺捷兴国际物流",
+      "深圳市顺捷兴国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sjx-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://sjx.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://sjx.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://sjx.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "sjx.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "skif-cargo": {
     "displayName": "Skif-Cargo",
     "color": "#ce1226",
@@ -82645,6 +82714,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "wynn-express": {
+    "displayName": "Wynn Express",
+    "color": "#b8860b",
+    "aliases": [
+      "永利运通",
+      "永利运通供应链",
+      "深圳市永利运通供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wynn-express",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.wynn-express.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.wynn-express.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.wynn-express.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "x-express-ba": {
     "displayName": "X Express",
     "color": "#f15921",
@@ -86460,6 +86562,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "zhiteng": {
+    "displayName": "Zhiteng Logistics",
+    "color": "#c8161d",
+    "aliases": [
+      "志腾物流",
+      "深圳志腾物流",
+      "深圳市志腾物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhiteng",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.zhiteng.biz:8888/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "http://www.zhiteng.biz:8888/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "www.zhiteng.biz"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "zhong-yuan-express": {
     "displayName": "Zhong Yuan International Express",
     "color": "#ff6600",
@@ -88475,6 +88610,7 @@ export const CARRIER_IDS = [
   "kronos-express",
   "ks2home",
   "ktd",
+  "kuaiyan",
   "kuashisu",
   "kuayuan-express",
   "kuayue-express",
@@ -89152,6 +89288,7 @@ export const CARRIER_IDS = [
   "siuntos-autobusais",
   "sixu",
   "sjl-express",
+  "sjx-express",
   "skif-cargo",
   "skladusa",
   "skroutz-last-mile",
@@ -89551,6 +89688,7 @@ export const CARRIER_IDS = [
   "wpx",
   "wse-logistics",
   "wyngs",
+  "wynn-express",
   "x-express-ba",
   "x-express-rs",
   "x-trac",
@@ -89669,6 +89807,7 @@ export const CARRIER_IDS = [
   "zhenna",
   "zhichu",
   "zhijieda",
+  "zhiteng",
   "zhong-yuan-express",
   "zhongbang",
   "zhongyun-tongda",
@@ -90996,6 +91135,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kronos-express": [],
   "ks2home": [],
   "ktd": ["ktd-1"],
+  "kuaiyan": [],
   "kuashisu": [],
   "kuayuan-express": ["kuayuan-express-1"],
   "kuayue-express": ["kuayue-express-1"],
@@ -91673,6 +91813,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "siuntos-autobusais": [],
   "sixu": [],
   "sjl-express": [],
+  "sjx-express": [],
   "skif-cargo": [],
   "skladusa": ["skladusa-1"],
   "skroutz-last-mile": [],
@@ -92072,6 +92213,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "wpx": [],
   "wse-logistics": [],
   "wyngs": [],
+  "wynn-express": [],
   "x-express-ba": [],
   "x-express-rs": [],
   "x-trac": ["x-trac-1"],
@@ -92190,6 +92332,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zhenna": ["zhenna-1"],
   "zhichu": [],
   "zhijieda": [],
+  "zhiteng": [],
   "zhong-yuan-express": [],
   "zhongbang": [],
   "zhongyun-tongda": [],

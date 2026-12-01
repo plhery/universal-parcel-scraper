@@ -2772,6 +2772,12 @@
     "reason": "Kronos Express vouchers are seen from one shop only, so which letters are fixed is unknown and the shape cannot name Kronos Express."
   },
   {
+    "carrier": "kuaiyan",
+    "pattern": "^KYWL\\d{10}$",
+    "kind": "by_design",
+    "reason": "Kuaiyan's one public number, kuaidi100's test number, is KYWL and ten digits. One number states no layout, so no rule claims it; the adapter answers explicit selection."
+  },
+  {
     "carrier": "kuehne-nagel",
     "pattern": "^\\d{10}$",
     "kind": "by_design",
@@ -4398,6 +4404,12 @@
     "carrier": "sinokor-merchant-marine",
     "kind": "open",
     "reason": "The guest site confirms the full Sinokor bill of lading. The adapter is selected explicitly."
+  },
+  {
+    "carrier": "sjx-express",
+    "pattern": "^\\d{9}$",
+    "kind": "by_design",
+    "reason": "SJX's one public number, kuaidi100's test number, is nine bare digits, a run many carriers' numbers share, so nothing in it points to SJX. The adapter answers explicit selection."
   },
   {
     "carrier": "skroutz-last-mile",
