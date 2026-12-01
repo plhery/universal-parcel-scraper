@@ -7,3 +7,6 @@ voucher search loads in the session its page opens.
   recipient's first name and the person who delivered replaced by placeholders.
 - `assigned.html`: the reply for the second public sample, whole: the tracker masks its recipient.
 - `not-found.html`: the reply for an invented voucher, the column headings alone.
+
+The other Pegasus Hermes couriers' tests read these replies with their own column titles and a
+made-up voucher.

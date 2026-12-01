@@ -14,19 +14,43 @@
   "timezone": "Europe/Athens",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "skyex-gr",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://skyex.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
     "searchUrl": "https://skyex.gr/el/entopismos",
     "helpUrl": "https://skyex.gr/el/epikoinonia",
     "canaryUrl": "https://skyex.gr/el/entopismos",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "delivery_tracking_number",
+      "recipient_name",
+      "delivered_at"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "delivery_tracking_number",
+      "recipient_name",
+      "delivered_at"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

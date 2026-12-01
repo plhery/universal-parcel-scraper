@@ -30,8 +30,11 @@ not say which courier issued it, so it cannot hand the parcel over, and the othe
 repeat the delivery status. An estimated delivery slot is named in `unread_estimates` when a reply
 fills it.
 
-Other Pegasus Hermes tenants answer the same voucher search, among them Skyex Bioex and Kanga
-Services; their columns differ.
+The reader, in [pegasus.ts](pegasus.ts), also serves the other couriers whose voucher searches run
+on Pegasus Hermes, each with its own site and column titles:
+[Aetos Courier](../aetos-courier/README.md), [BCS Courier](../bcs-courier/README.md),
+[CityXpress](../cityxpress/README.md), [Happy Courier](../happy-courier-gr/README.md),
+[City Courier](../city-courier-gr/README.md) and [Skyex Bioex](../skyex-gr/README.md).
 
 ## Links
 

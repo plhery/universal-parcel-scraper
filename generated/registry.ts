@@ -37,6 +37,7 @@ import { adapter as adaInternational } from '../carriers/ada-international/adapt
 import { adapter as adiexpress } from '../carriers/adiexpress/adapter.js';
 import { adapter as aerolineasArgentinasCargo } from '../carriers/aerolineas-argentinas-cargo/adapter.js';
 import { adapter as aeropost } from '../carriers/aeropost/adapter.js';
+import { adapter as aetosCourier } from '../carriers/aetos-courier/adapter.js';
 import { adapter as aexParaguay } from '../carriers/aex-paraguay/adapter.js';
 import { adapter as afimex } from '../carriers/afimex/adapter.js';
 import { adapter as ahgbwl } from '../carriers/ahgbwl/adapter.js';
@@ -148,6 +149,7 @@ import { adapter as baiyunda } from '../carriers/baiyunda/adapter.js';
 import { adapter as bangladeshPost } from '../carriers/bangladesh-post/adapter.js';
 import { adapter as baridAlMaghrib } from '../carriers/barid-al-maghrib/adapter.js';
 import { adapter as barq } from '../carriers/barq/adapter.js';
+import { adapter as bcsCourier } from '../carriers/bcs-courier/adapter.js';
 import { adapter as beiyi } from '../carriers/beiyi/adapter.js';
 import { adapter as bel } from '../carriers/bel/adapter.js';
 import { adapter as belpost } from '../carriers/belpost/adapter.js';
@@ -285,10 +287,12 @@ import { adapter as ciblex } from '../carriers/ciblex/adapter.js';
 import { adapter as citilinkCargo } from '../carriers/citilink-cargo/adapter.js';
 import { adapter as citilogistics } from '../carriers/citilogistics/adapter.js';
 import { adapter as cityAirExpress } from '../carriers/city-air-express/adapter.js';
+import { adapter as cityCourierGr } from '../carriers/city-courier-gr/adapter.js';
 import { adapter as cityExpressRs } from '../carriers/city-express-rs/adapter.js';
 import { adapter as citylinkExpress } from '../carriers/citylink-express/adapter.js';
 import { adapter as citymail } from '../carriers/citymail/adapter.js';
 import { adapter as citymailPk } from '../carriers/citymail-pk/adapter.js';
+import { adapter as cityxpress } from '../carriers/cityxpress/adapter.js';
 import { adapter as cjLogistics } from '../carriers/cj-logistics/adapter.js';
 import { adapter as cjPacket } from '../carriers/cj-packet/adapter.js';
 import { adapter as ckLine } from '../carriers/ck-line/adapter.js';
@@ -705,6 +709,7 @@ import { adapter as haokangwl } from '../carriers/haokangwl/adapter.js';
 import { adapter as haoyu } from '../carriers/haoyu/adapter.js';
 import { adapter as haoyunInternational } from '../carriers/haoyun-international/adapter.js';
 import { adapter as hapagLloyd } from '../carriers/hapag-lloyd/adapter.js';
+import { adapter as happyCourierGr } from '../carriers/happy-courier-gr/adapter.js';
 import { adapter as happyPost } from '../carriers/happy-post/adapter.js';
 import { adapter as hart2hartExpress } from '../carriers/hart2hart-express/adapter.js';
 import { adapter as haypost } from '../carriers/haypost/adapter.js';
@@ -1492,6 +1497,7 @@ import { adapter as skladusa } from '../carriers/skladusa/adapter.js';
 import { adapter as skroutzLastMile } from '../carriers/skroutz-last-mile/adapter.js';
 import { adapter as skuare } from '../carriers/skuare/adapter.js';
 import { adapter as skybox } from '../carriers/skybox/adapter.js';
+import { adapter as skyexGr } from '../carriers/skyex-gr/adapter.js';
 import { adapter as skyking } from '../carriers/skyking/adapter.js';
 import { adapter as skynetIn } from '../carriers/skynet-in/adapter.js';
 import { adapter as skynetSa } from '../carriers/skynet-sa/adapter.js';
@@ -1980,6 +1986,7 @@ export const REGISTRY: RegistryDefinition = {
     "adiexpress": adiexpress,
     "aerolineas-argentinas-cargo": aerolineasArgentinasCargo,
     "aeropost": aeropost,
+    "aetos-courier": aetosCourier,
     "aex-paraguay": aexParaguay,
     "afimex": afimex,
     "ahgbwl": ahgbwl,
@@ -2091,6 +2098,7 @@ export const REGISTRY: RegistryDefinition = {
     "bangladesh-post": bangladeshPost,
     "barid-al-maghrib": baridAlMaghrib,
     "barq": barq,
+    "bcs-courier": bcsCourier,
     "beiyi": beiyi,
     "bel": bel,
     "belpost": belpost,
@@ -2228,10 +2236,12 @@ export const REGISTRY: RegistryDefinition = {
     "citilink-cargo": citilinkCargo,
     "citilogistics": citilogistics,
     "city-air-express": cityAirExpress,
+    "city-courier-gr": cityCourierGr,
     "city-express-rs": cityExpressRs,
     "citylink-express": citylinkExpress,
     "citymail": citymail,
     "citymail-pk": citymailPk,
+    "cityxpress": cityxpress,
     "cj-logistics": cjLogistics,
     "cj-packet": cjPacket,
     "ck-line": ckLine,
@@ -2648,6 +2658,7 @@ export const REGISTRY: RegistryDefinition = {
     "haoyu": haoyu,
     "haoyun-international": haoyunInternational,
     "hapag-lloyd": hapagLloyd,
+    "happy-courier-gr": happyCourierGr,
     "happy-post": happyPost,
     "hart2hart-express": hart2hartExpress,
     "haypost": haypost,
@@ -3435,6 +3446,7 @@ export const REGISTRY: RegistryDefinition = {
     "skroutz-last-mile": skroutzLastMile,
     "skuare": skuare,
     "skybox": skybox,
+    "skyex-gr": skyexGr,
     "skyking": skyking,
     "skynet-in": skynetIn,
     "skynet-sa": skynetSa,
@@ -3945,7 +3957,7 @@ export const REGISTRY: RegistryDefinition = {
     "aeronet": "universal",
     "aeropaq": "universal",
     "aeropost": "aeropost",
-    "aetos-courier": "universal",
+    "aetos-courier": "aetos-courier",
     "aex-paraguay": "aex-paraguay",
     "afghan-post": "universal",
     "afimex": "afimex",
@@ -4124,7 +4136,7 @@ export const REGISTRY: RegistryDefinition = {
     "barq": "barq",
     "basic-shipping": "universal",
     "bauer-express": "universal",
-    "bcs-courier": "universal",
+    "bcs-courier": "bcs-courier",
     "bee-fast": "universal",
     "beexprss": "universal",
     "begad": "universal",
@@ -4328,7 +4340,7 @@ export const REGISTRY: RegistryDefinition = {
     "citilogistics": "citilogistics",
     "cititrans": "universal",
     "city-air-express": "city-air-express",
-    "city-courier-gr": "universal",
+    "city-courier-gr": "city-courier-gr",
     "city-express-rs": "city-express-rs",
     "citylink-express": "citylink-express",
     "citymail": "citymail",
@@ -4336,7 +4348,7 @@ export const REGISTRY: RegistryDefinition = {
     "citypak": "universal",
     "citysprint": "universal",
     "citytrans": "universal",
-    "cityxpress": "universal",
+    "cityxpress": "cityxpress",
     "civa-cargo": "universal",
     "cj-logistics": "cj-logistics",
     "cj-packet": "cj-packet",
@@ -4943,7 +4955,7 @@ export const REGISTRY: RegistryDefinition = {
     "haoyun-international": "haoyun-international",
     "hapag-lloyd": "hapag-lloyd",
     "hapdong": "universal",
-    "happy-courier-gr": "universal",
+    "happy-courier-gr": "happy-courier-gr",
     "happy-post": "happy-post",
     "hart2hart-express": "hart2hart-express",
     "hartmann-international": "universal",
@@ -6109,7 +6121,7 @@ export const REGISTRY: RegistryDefinition = {
     "skuare": "skuare",
     "skybox": "skybox",
     "skyex-ae": "universal",
-    "skyex-gr": "universal",
+    "skyex-gr": "skyex-gr",
     "skyking": "skyking",
     "skynet-in": "skynet-in",
     "skynet-my": "universal",
