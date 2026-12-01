@@ -4172,6 +4172,9 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'zhitong-supply-chain', number: 'TEST0000000199',
     route: /^http:\/\/ztscp\.jiyunamei\.com:5903\/track\/ViewTrack\?NOS=TEST0000000199$/,
     marker: /无此单号/ },
+  { carrier: 'tianlida-international', number: 'TEST0000000199',
+    route: /^http:\/\/tld\.jiyunamei\.com:5902\/track\/ViewTrack\?NOS=TEST0000000199$/,
+    marker: /无此单号/ },
   // BlueGrace's tracking page reads the number and its kind from its address and looks it up on load;
   // an unknown one gets a notice with the number in its search field.
   { carrier: 'bluegrace-logistics', number: 'BG000417203',

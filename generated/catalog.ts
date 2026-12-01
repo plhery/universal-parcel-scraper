@@ -88440,6 +88440,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "tianlida-international": {
+    "displayName": "Tianlida International Freight",
+    "color": "#333333",
+    "aliases": [
+      "深圳市天利达国际货运有限公司",
+      "天利达国际货运",
+      "天利达物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tianlida-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://tld.jiyunamei.com:5902/track/ViewTrack?NOS={trackingNumber}",
+    "trackingSearchUrl": "http://tld.jiyunamei.com:5902/track/ViewTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "tld.jiyunamei.com"
+        ],
+        "pathPattern": "^/track/ViewTrack/?$",
+        "params": [
+          "NOS"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "tianzheng": {
     "displayName": "Tianzheng International Freight",
     "color": "#5f99d7",
@@ -106110,6 +106143,7 @@ export const CARRIER_IDS = [
   "thhy",
   "tianhao-freight",
   "tianjing-supply-chain",
+  "tianlida-international",
   "tianzheng",
   "tig-freight",
   "tiki",
@@ -109172,6 +109206,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "thhy": ["thhy-1"],
   "tianhao-freight": [],
   "tianjing-supply-chain": [],
+  "tianlida-international": [],
   "tianzheng": ["tianzheng-1"],
   "tig-freight": [],
   "tiki": [],

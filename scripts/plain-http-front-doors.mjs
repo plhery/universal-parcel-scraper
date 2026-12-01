@@ -201,6 +201,7 @@ export const plainHttpFrontDoors = {
   tengyun: 'its tracker is a Hualei tenant on 152.136.18.179:8082, served over plain HTTP only',
   thhy: 'its tracker is a Hualei tenant on 134.175.221.174:8082, served over plain HTTP only',
   'tianjing-supply-chain': 'its tracker is a jiyunamei tenant on cntj56.jiyunamei.com:5802, served over plain HTTP only',
+  'tianlida-international': 'its tracker is a jiyunamei tenant on tld.jiyunamei.com:5902, served over plain HTTP only',
   'tongda-supply-chain': 'its tracker is a Hualei tenant on erp.sztdgyl.com:8082, served over plain HTTP only',
   'tongda-yuntong': 'its tracker is a Hualei tenant on www.tdyt888.com:8082, served over plain HTTP only',
   tongxi: 'its tracker is a Hualei tenant on 1.14.133.93:8082, served over plain HTTP only',
