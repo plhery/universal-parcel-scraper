@@ -353,6 +353,17 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
     expect(feed('dhl-express-tracking', 'DHL Express', [['2026-11-09T09:00:00+09:00', '']])).toEqual(['2026-11-09T00:00:00.000Z']);
   });
 
+  it('keeps the stage before DHL Freight\'s word to the consignee, which DHL\'s feed relays and which says nothing of the parcel\'s move', () => {
+    const courier = { crawler_code: 'dhl-express-tracking', translation: { name: 'DHL Express' } };
+    const parsed = parseShip24Response({ data: { tracking_number: number, couriers: [{ translation: { name: 'DHL Express' } }], events: [
+      { timestamp: '2026-11-30T14:39:00', location: 'Germany', status: 'Receiver notified', courier },
+      { timestamp: '2026-11-30T11:29:36', location: 'Germany', status: 'Received at terminal', courier },
+    ] } }, number);
+    expect(parsed.events?.map((event) => [event.description, event.stage])).toEqual([
+      ['Receiver notified', 'in_transit'], ['Received at terminal', 'in_transit'],
+    ]);
+  });
+
   it('reads UniUni\'s Z as the depot\'s clock, in the states and provinces its catalog entry serves', () => {
     expect(feed('uniuni-tracking', 'UniUni', [['2026-10-09T10:20:54Z', 'Example Town MI'], ['2026-10-01T08:21:40Z', 'Example Town ON'],
       ['2026-09-30T13:02:00Z', 'EXAMPLE DATA CENTER']]))

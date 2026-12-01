@@ -1180,10 +1180,17 @@ function newestFirst(events: CarrierEvent[]): CarrierEvent[] {
 const LAST_MILE_NOTICE = /^(?:last-mile delivery forecast|forecast of last-mile delivery by carrier)[.!]?$/i;
 // USPS's closing of a customer's missing-mail search, which ParcelsApp follows with the place of the scan.
 const RESEARCH_CASE_CLOSED = /^package research case closed(?:, [^,]{1,60}){0,2}$/i;
+// DHL Freight's word to the consignee, which DHL's feed relays: of the coming delivery or of a Service Point parcel to
+// collect, it does not say which, so it moves nothing (carriers/dhl-freight).
+const RECEIVER_NOTIFIED = /^receiver notified[.!]?$/i;
 
-/** A notice that keeps the stage of the scan before it: Cainiao's last-mile data, USPS's redelivery reminder and closed search, and DPD UK's delay notice. */
+/**
+ * A notice that keeps the stage of the scan before it: Cainiao's last-mile data, USPS's redelivery reminder and closed
+ * search, DPD UK's delay notice and DHL Freight's word to the consignee.
+ */
 const keepsStage = (wording: string): boolean => LAST_MILE_NOTICE.test(wording) || isUspsRedeliveryReminder(wording)
-  || RESEARCH_CASE_CLOSED.test(wording.replace(/\s+/g, ' ').trim()) || DPD_DELAY_NOTICE.test(wording.trim());
+  || RESEARCH_CASE_CLOSED.test(wording.replace(/\s+/g, ' ').trim()) || DPD_DELAY_NOTICE.test(wording.trim())
+  || RECEIVER_NOTIFIED.test(wording.trim());
 
 /** A notice with no stage of its own takes the stage of the scan before it, newest first. */
 function keepStages(events: CarrierEvent[]): void {
