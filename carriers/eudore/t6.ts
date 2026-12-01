@@ -1,5 +1,5 @@
 import { load } from 'cheerio';
-import { accepted, recognizeFromLookup, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError,
@@ -8,7 +8,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
-import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { classifyWording, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js';
@@ -320,4 +320,31 @@ export class T6Tracker {
   recognize(raw: string, context: TrackingContext = {}): Promise<Recognition> {
     return recognizeFromLookup(() => this.fetch(raw, context), () => accepted(() => normalizeT6Number(raw, this.tenant.provider)));
   }
+}
+
+/**
+ * A tenant whose own wordings have not been seen: a row takes the shared wording rules, and a row
+ * they do not read has no stage.
+ */
+export function t6PlainTenant(carrier: string, provider: string, origin: string): T6Tenant {
+  return {
+    carrier, provider, origin,
+    stage: (wording) => {
+      const worded = classifyWording(wording, 'in_transit');
+      return worded.source === 'none' ? null : worded;
+    },
+    statusMap: { stage: () => undefined, gaps: [] },
+  };
+}
+
+/** A tenant's adapter: its tracker's lookup, and recognition from it. */
+export function t6Adapter(tenant: T6Tenant): AdapterFactory {
+  return (environment) => {
+    const tracker = new T6Tracker(tenant, { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
+    return {
+      id: tenant.carrier, recordsSteps: true, steps: ['direct', 'retry'],
+      track: (input, context) => tracker.fetch(input.number, context),
+      recognize: (number, context) => tracker.recognize(number, context),
+    };
+  };
 }

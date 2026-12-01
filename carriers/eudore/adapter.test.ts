@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, EUDORE } from './adapter.js';
 import { eudoreStage, statusMap } from './status.js';
-import { normalizeT6Number, parseT6, T6Tracker } from './t6.js';
+import { normalizeT6Number, parseT6, t6PlainTenant, T6Tracker } from './t6.js';
 
 const NUMBER = 'BS241202023FAI';
 const WAYBILL = 'TS0004515CN';
@@ -151,5 +151,14 @@ describe('Eudore on the T6 platform', () => {
     expect(eudoreStage('航程延误，ETA延迟至3.MAR')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(statusMap.stage(null, '卡车派件已送达，POD签收单待回传')).toBe('delivered');
     expect(statusMap.stage(null, '新的轨迹')).toBeUndefined();
+  });
+
+  it('reads a tenant without wordings of its own by the shared rules alone', () => {
+    const plain = t6PlainTenant('eudore', 'Eudore', 'https://tbwl.t6soft.com');
+    const result = parseT6(list(), html(), NUMBER, plain, READ_AT);
+    expect(result.events).toHaveLength(16);
+    expect(result.events!.some((event) => event.stage_source === 'carrier_map')).toBe(false);
+    expect(plain.stage('新的轨迹')).toBeNull();
+    expect(plain.statusMap.stage(null, '运件抵达我司操作中心')).toBeUndefined();
   });
 });

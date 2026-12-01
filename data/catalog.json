@@ -12381,6 +12381,35 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "aun-express": {
+    "displayName": "AUN Express",
+    "color": "#333333",
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aun-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://aun.t6soft.com/track",
+    "trackingUrlTemplate": "https://aun.t6soft.com/track?waybillnumber={trackingNumber}",
+    "trackingSearchUrl": "https://aun.t6soft.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "aun.t6soft.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybillnumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "auod": {
     "displayName": "AUOD",
     "color": "#2178f1",
@@ -19163,7 +19192,8 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "chuangzhan",
+      "localClocks": true
     },
     "canaryUrl": "https://czgj.t6soft.com/track",
     "trackingUrlTemplate": "https://czgj.t6soft.com/track?waybillnumber={trackingNumber}",
@@ -41437,6 +41467,39 @@
     ],
     "detectionRules": []
   },
+  "huaguo-cross-border": {
+    "displayName": "Huaguo Cross-Border Logistics",
+    "color": "#333333",
+    "aliases": [
+      "华国跨境物流",
+      "华国跨境"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "huaguo-cross-border",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hghy.t6soft.com/track",
+    "trackingUrlTemplate": "https://hghy.t6soft.com/track?waybillnumber={trackingNumber}",
+    "trackingSearchUrl": "https://hghy.t6soft.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "hghy.t6soft.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybillnumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "huahai-express": {
     "displayName": "Huahai Express",
     "color": "#2F6E96",
@@ -53390,6 +53453,39 @@
         "pathPattern": "^/track_query\\.aspx$",
         "params": [
           "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "lulu-yuntong": {
+    "displayName": "Lulu Yuntong International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "陆路运通国际物流",
+      "陆路运通"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lulu-yuntong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://luluyt66.t6soft.com/track",
+    "trackingUrlTemplate": "https://luluyt66.t6soft.com/track?waybillnumber={trackingNumber}",
+    "trackingSearchUrl": "https://luluyt66.t6soft.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "luluyt66.t6soft.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybillnumber"
         ]
       }
     ],
@@ -91744,6 +91840,39 @@
         "params": [
           "nos",
           "no"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "yunhangtong": {
+    "displayName": "Yunhangtong Logistics",
+    "color": "#333333",
+    "aliases": [
+      "运航通物流",
+      "运航通"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yunhangtong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yht.t6soft.com/track",
+    "trackingUrlTemplate": "https://yht.t6soft.com/track?waybillnumber={trackingNumber}",
+    "trackingSearchUrl": "https://yht.t6soft.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "yht.t6soft.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybillnumber"
         ]
       }
     ],

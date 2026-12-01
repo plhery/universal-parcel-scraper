@@ -1,0 +1,80 @@
+{
+  "id": "huaguo-cross-border",
+  "displayName": "Huaguo Cross-Border Logistics",
+  "aliases": [
+    "华国跨境物流",
+    "华国跨境"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "huaguo-cross-border",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country"
+  ],
+  "portal": {
+    "url": "https://hghy.t6soft.com/track?waybillnumber={trackingNumber}",
+    "searchUrl": "https://hghy.t6soft.com/track",
+    "canaryUrl": "https://hghy.t6soft.com/track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "progress_rail",
+      "related_tracking_numbers",
+      "customer_reference",
+      "parcel_count",
+      "postcodes",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [
+      "progress_rail",
+      "related_tracking_numbers",
+      "customer_reference",
+      "parcel_count",
+      "postcodes",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "hghy.t6soft.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "waybillnumber"
+      ]
+    }
+  ],
+  "detection": []
+}

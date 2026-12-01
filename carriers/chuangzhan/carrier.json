@@ -18,18 +18,53 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "chuangzhan",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country"
+  ],
   "portal": {
     "url": "https://czgj.t6soft.com/track?waybillnumber={trackingNumber}",
     "searchUrl": "https://czgj.t6soft.com/track",
     "canaryUrl": "https://czgj.t6soft.com/track",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "progress_rail",
+      "related_tracking_numbers",
+      "customer_reference",
+      "parcel_count",
+      "postcodes",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [
+      "progress_rail",
+      "related_tracking_numbers",
+      "customer_reference",
+      "parcel_count",
+      "postcodes",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

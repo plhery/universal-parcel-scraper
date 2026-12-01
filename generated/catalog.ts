@@ -12386,6 +12386,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "aun-express": {
+    "displayName": "AUN Express",
+    "color": "#333333",
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aun-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://aun.t6soft.com/track",
+    "trackingUrlTemplate": "https://aun.t6soft.com/track?waybillnumber={trackingNumber}",
+    "trackingSearchUrl": "https://aun.t6soft.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "aun.t6soft.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybillnumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "auod": {
     "displayName": "AUOD",
     "color": "#2178f1",
@@ -19168,7 +19197,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "chuangzhan",
+      "localClocks": true
     },
     "canaryUrl": "https://czgj.t6soft.com/track",
     "trackingUrlTemplate": "https://czgj.t6soft.com/track?waybillnumber={trackingNumber}",
@@ -41442,6 +41472,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "huaguo-cross-border": {
+    "displayName": "Huaguo Cross-Border Logistics",
+    "color": "#333333",
+    "aliases": [
+      "华国跨境物流",
+      "华国跨境"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "huaguo-cross-border",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hghy.t6soft.com/track",
+    "trackingUrlTemplate": "https://hghy.t6soft.com/track?waybillnumber={trackingNumber}",
+    "trackingSearchUrl": "https://hghy.t6soft.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "hghy.t6soft.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybillnumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "huahai-express": {
     "displayName": "Huahai Express",
     "color": "#2F6E96",
@@ -53395,6 +53458,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track_query\\.aspx$",
         "params": [
           "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "lulu-yuntong": {
+    "displayName": "Lulu Yuntong International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "陆路运通国际物流",
+      "陆路运通"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lulu-yuntong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://luluyt66.t6soft.com/track",
+    "trackingUrlTemplate": "https://luluyt66.t6soft.com/track?waybillnumber={trackingNumber}",
+    "trackingSearchUrl": "https://luluyt66.t6soft.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "luluyt66.t6soft.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybillnumber"
         ]
       }
     ],
@@ -91754,6 +91850,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yunhangtong": {
+    "displayName": "Yunhangtong Logistics",
+    "color": "#333333",
+    "aliases": [
+      "运航通物流",
+      "运航通"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yunhangtong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yht.t6soft.com/track",
+    "trackingUrlTemplate": "https://yht.t6soft.com/track?waybillnumber={trackingNumber}",
+    "trackingSearchUrl": "https://yht.t6soft.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "yht.t6soft.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybillnumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yuntuo": {
     "displayName": "Yuntuo International Supply Chain",
     "color": "#085898",
@@ -93901,6 +94030,7 @@ export const CARRIER_IDS = [
   "atual-cargas",
   "auexpress",
   "auhawk",
+  "aun-express",
   "auod",
   "ausdirect",
   "ausen-international",
@@ -94762,6 +94892,7 @@ export const CARRIER_IDS = [
   "hst-express",
   "htt-logistics",
   "hua-express",
+  "huaguo-cross-border",
   "huahai-express",
   "huahan",
   "hualihang",
@@ -95125,6 +95256,7 @@ export const CARRIER_IDS = [
   "lucky-fast-express",
   "lufthansa-cargo",
   "lulu-express",
+  "lulu-yuntong",
   "lvse-international",
   "lvz-post",
   "lx-pantos",
@@ -96292,6 +96424,7 @@ export const CARRIER_IDS = [
   "yuexi-logistics",
   "yulongwuliu",
   "yunant",
+  "yunhangtong",
   "yuntuo",
   "yunyi-scm",
   "yurtici-kargo",
@@ -96655,6 +96788,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "atual-cargas": [],
   "auexpress": [],
   "auhawk": [],
+  "aun-express": [],
   "auod": [],
   "ausdirect": [],
   "ausen-international": [],
@@ -97516,6 +97650,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hst-express": [],
   "htt-logistics": [],
   "hua-express": [],
+  "huaguo-cross-border": [],
   "huahai-express": [],
   "huahan": ["huahan-1"],
   "hualihang": [],
@@ -97879,6 +98014,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lucky-fast-express": [],
   "lufthansa-cargo": [],
   "lulu-express": [],
+  "lulu-yuntong": [],
   "lvse-international": [],
   "lvz-post": [],
   "lx-pantos": [],
@@ -99046,6 +99182,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yuexi-logistics": [],
   "yulongwuliu": [],
   "yunant": [],
+  "yunhangtong": [],
   "yuntuo": [],
   "yunyi-scm": [],
   "yurtici-kargo": [],

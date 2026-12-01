@@ -23,7 +23,7 @@ of the T6 platform (T6国际物流专线管理系统, by 深圳市跨境伙伴�
   reference or the waybill of exactly one; otherwise the reply is read as changed.
 - The timeline must be the waybill's: its container is named `track-item-data-<waybill>`.
 - The requests, checks and rows are the platform's, in [`t6.ts`](t6.ts), with the tenant's origin and
-  wordings as parameters, so another T6 tenant needs only its own adapter and status map.
+  wordings as parameters. The other T6 lines in the catalog use it with the shared wording rules alone.
 
 ## Notes
 

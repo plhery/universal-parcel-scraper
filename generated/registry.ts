@@ -117,6 +117,7 @@ import { adapter as atlanticContainerLine } from '../carriers/atlantic-container
 import { adapter as atlanticCourier } from '../carriers/atlantic-courier/adapter.js';
 import { adapter as atsHealthcare } from '../carriers/ats-healthcare/adapter.js';
 import { adapter as auhawk } from '../carriers/auhawk/adapter.js';
+import { adapter as aunExpress } from '../carriers/aun-express/adapter.js';
 import { adapter as auod } from '../carriers/auod/adapter.js';
 import { adapter as ausdirect } from '../carriers/ausdirect/adapter.js';
 import { adapter as ausenInternational } from '../carriers/ausen-international/adapter.js';
@@ -261,6 +262,7 @@ import { adapter as chitChats } from '../carriers/chit-chats/adapter.js';
 import { adapter as chronodiali } from '../carriers/chronodiali/adapter.js';
 import { adapter as chronopost } from '../carriers/chronopost/adapter.js';
 import { adapter as chronopostMa } from '../carriers/chronopost-ma/adapter.js';
+import { adapter as chuangzhan } from '../carriers/chuangzhan/adapter.js';
 import { adapter as chuanshanjia } from '../carriers/chuanshanjia/adapter.js';
 import { adapter as chukou1 } from '../carriers/chukou1/adapter.js';
 import { adapter as chunghwaPost } from '../carriers/chunghwa-post/adapter.js';
@@ -733,6 +735,7 @@ import { adapter as hrx } from '../carriers/hrx/adapter.js';
 import { adapter as hssTransport } from '../carriers/hss-transport/adapter.js';
 import { adapter as hstExpress } from '../carriers/hst-express/adapter.js';
 import { adapter as huaExpress } from '../carriers/hua-express/adapter.js';
+import { adapter as huaguoCrossBorder } from '../carriers/huaguo-cross-border/adapter.js';
 import { adapter as huahaiExpress } from '../carriers/huahai-express/adapter.js';
 import { adapter as huahan } from '../carriers/huahan/adapter.js';
 import { adapter as hualihang } from '../carriers/hualihang/adapter.js';
@@ -997,6 +1000,7 @@ import { adapter as ltexp } from '../carriers/ltexp/adapter.js';
 import { adapter as lucksoon } from '../carriers/lucksoon/adapter.js';
 import { adapter as lufthansaCargo } from '../carriers/lufthansa-cargo/adapter.js';
 import { adapter as luluExpress } from '../carriers/lulu-express/adapter.js';
+import { adapter as luluYuntong } from '../carriers/lulu-yuntong/adapter.js';
 import { adapter as lvseInternational } from '../carriers/lvse-international/adapter.js';
 import { adapter as lxPantos } from '../carriers/lx-pantos/adapter.js';
 import { adapter as mAndP } from '../carriers/m-and-p/adapter.js';
@@ -1780,6 +1784,7 @@ import { adapter as yuex } from '../carriers/yuex/adapter.js';
 import { adapter as yulongwuliu } from '../carriers/yulongwuliu/adapter.js';
 import { adapter as yunda } from '../carriers/yunda/adapter.js';
 import { adapter as yunexpress } from '../carriers/yunexpress/adapter.js';
+import { adapter as yunhangtong } from '../carriers/yunhangtong/adapter.js';
 import { adapter as yuntuo } from '../carriers/yuntuo/adapter.js';
 import { adapter as yunyiScm } from '../carriers/yunyi-scm/adapter.js';
 import { adapter as yurticiKargo } from '../carriers/yurtici-kargo/adapter.js';
@@ -1947,6 +1952,7 @@ export const REGISTRY: RegistryDefinition = {
     "atlantic-courier": atlanticCourier,
     "ats-healthcare": atsHealthcare,
     "auhawk": auhawk,
+    "aun-express": aunExpress,
     "auod": auod,
     "ausdirect": ausdirect,
     "ausen-international": ausenInternational,
@@ -2091,6 +2097,7 @@ export const REGISTRY: RegistryDefinition = {
     "chronodiali": chronodiali,
     "chronopost": chronopost,
     "chronopost-ma": chronopostMa,
+    "chuangzhan": chuangzhan,
     "chuanshanjia": chuanshanjia,
     "chukou1": chukou1,
     "chunghwa-post": chunghwaPost,
@@ -2563,6 +2570,7 @@ export const REGISTRY: RegistryDefinition = {
     "hss-transport": hssTransport,
     "hst-express": hstExpress,
     "hua-express": huaExpress,
+    "huaguo-cross-border": huaguoCrossBorder,
     "huahai-express": huahaiExpress,
     "huahan": huahan,
     "hualihang": hualihang,
@@ -2827,6 +2835,7 @@ export const REGISTRY: RegistryDefinition = {
     "lucksoon": lucksoon,
     "lufthansa-cargo": lufthansaCargo,
     "lulu-express": luluExpress,
+    "lulu-yuntong": luluYuntong,
     "lvse-international": lvseInternational,
     "lx-pantos": lxPantos,
     "m-and-p": mAndP,
@@ -3610,6 +3619,7 @@ export const REGISTRY: RegistryDefinition = {
     "yulongwuliu": yulongwuliu,
     "yunda": yunda,
     "yunexpress": yunexpress,
+    "yunhangtong": yunhangtong,
     "yuntuo": yuntuo,
     "yunyi-scm": yunyiScm,
     "yurtici-kargo": yurticiKargo,
@@ -3861,6 +3871,7 @@ export const REGISTRY: RegistryDefinition = {
     "atual-cargas": "universal",
     "auexpress": "universal",
     "auhawk": "auhawk",
+    "aun-express": "aun-express",
     "auod": "auod",
     "ausdirect": "ausdirect",
     "ausen-international": "ausen-international",
@@ -4076,7 +4087,7 @@ export const REGISTRY: RegistryDefinition = {
     "chronodiali": "chronodiali",
     "chronopost": "chronopost",
     "chronopost-ma": "chronopost-ma",
-    "chuangzhan": "universal",
+    "chuangzhan": "chuangzhan",
     "chuanshanjia": "chuanshanjia",
     "chukou1": "chukou1",
     "chunghwa-post": "chunghwa-post",
@@ -4765,6 +4776,7 @@ export const REGISTRY: RegistryDefinition = {
     "hst-express": "hst-express",
     "htt-logistics": "universal",
     "hua-express": "hua-express",
+    "huaguo-cross-border": "huaguo-cross-border",
     "huahai-express": "huahai-express",
     "huahan": "huahan",
     "hualihang": "hualihang",
@@ -5137,6 +5149,7 @@ export const REGISTRY: RegistryDefinition = {
     "lucky-fast-express": "universal",
     "lufthansa-cargo": "lufthansa-cargo",
     "lulu-express": "lulu-express",
+    "lulu-yuntong": "lulu-yuntong",
     "lvse-international": "lvse-international",
     "lvz-post": "universal",
     "lx-pantos": "lx-pantos",
@@ -6350,6 +6363,7 @@ export const REGISTRY: RegistryDefinition = {
     "yunant": "universal",
     "yunda": "yunda",
     "yunexpress": "yunexpress",
+    "yunhangtong": "yunhangtong",
     "yuntuo": "yuntuo",
     "yunyi-scm": "yunyi-scm",
     "yurtici-kargo": "yurtici-kargo",
