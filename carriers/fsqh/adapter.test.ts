@@ -129,6 +129,8 @@ describe('Foshan Qianhe tracking adapter', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Arrived at US CA Los Angeles International Airport' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'ZRH, Customs clearance agent received the shipment in destnation country.' }))
+      .toEqual({ kind: 'mapped', stage: 'customs' });
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Package received and scanned at warehouse' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Votre colis est en transit sur nos plateformes logistiques.' }))

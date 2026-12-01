@@ -32,6 +32,8 @@ Recognition asks the same lookup: a row says Foshan Qianhe holds the number.
   warehouse is in transit, since the warehouse has already received the parcel, and China's export
   clearance ("Domestic customs clearance") holds nothing. Its rows naming the booked flight's departure
   or arrival day ("Flight ETD …") are forecasts and keep the stage before them, as on ZXSY's line.
+  Its customs agent's row, opened by the destination airport's code, is the import clearance under
+  way, as ZXSY reads it.
 
 ## Numbers
 

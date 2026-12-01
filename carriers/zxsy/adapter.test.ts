@@ -136,5 +136,10 @@ describe('ZXSY tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'zxsy', description: 'The flight has departed Dec 2.' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'zxsy', providerCode: 'ARRIVAL', description: '到达收货点' })).toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'zxsy', description: 'Parcel delivered' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    // The customs agent's row, whichever airport it names, is the import clearance under way.
+    for (const airport of ['OSL', 'ZRH']) {
+      expect(statusMapAnswer({ carrier: 'zxsy', description: `${airport}, Customs clearance agent received the shipment in destnation country.` }))
+        .toEqual({ kind: 'mapped', stage: 'customs' });
+    }
   });
 });

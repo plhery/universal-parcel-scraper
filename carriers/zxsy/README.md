@@ -28,6 +28,8 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
 - Helthjem's feed adds bare status codes beside its worded scans (`DELIVERED`,
   `ITEM_AT_DELIVERY_DEPOT`, `RELEASED_FROM_CUSTOMS`, `INFO`). Each repeats a worded scan of the
   same feed, on that scan's wall clock read as UTC, so it is dropped.
+- The customs agent's row opens with the destination airport's code ("OSL, Customs clearance agent
+  received …"). Whatever the airport, it is the import clearance under way, as FSQH reads it.
 - `Parcel activated` is Helthjem's booking of the night round, which Helthjem's own adapter stages
   in transit: no courier has the parcel yet.
 - The booked flight's days (`Flight ETD Jun 4.`, `Flight ETA Jun 6.`) are notices: they keep the

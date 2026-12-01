@@ -17,6 +17,7 @@
     {"wording": "The flight has departed …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight leaves China; the day it names is read as an ellipsis."},
     {"wording": "Flight ETA …", "language": "en", "stage": null, "confirmedBy": "live", "note": "Names the flight's arrival day, read as an ellipsis. A forecast, not a movement."},
     {"wording": "Arrival to the destination airport.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight lands in Britain."},
+    {"wording": "…, Customs clearance agent received the shipment in destnation country.", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The air agent's customs agent at the destination airport, which the row names by its code, takes the parcel for import clearance, as ZXSY, 4PX and JS Express read the same row."},
     {"wording": "货物发往机场途中", "language": "zh", "english": "On the way to the airport", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-22"},
     {"wording": "货物到达机场", "language": "zh", "english": "Arrived at the airport", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-22"},
     {"wording": "国内清关完成", "language": "zh", "english": "Export customs clearance completed", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-22", "note": "China's export clearance done, before the flight: the parcel is not held."},
