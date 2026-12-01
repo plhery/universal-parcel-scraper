@@ -44,6 +44,18 @@
       "note": "A lookup on YWE's tracking service that the Wayback Machine lists; YWE's tracker answers for the whole number with a delivered parcel's history."
     },
     {
+      "number": "YWEOOOO9999999975",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-01",
+      "expect": {
+        "carrier": "ywe",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a reader's waybill typed with letter Os for its leading zeros, which YWE's tracker answered once read with the zeros."
+    },
+    {
       "number": "YWE99999999999981",
       "role": "negative",
       "evidence": "synthetic",

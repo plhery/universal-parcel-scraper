@@ -127010,6 +127010,14 @@
     "candidates": []
   },
   {
+    "input": "YWEOOOO9999999975",
+    "carrier": "ywe",
+    "confidence": "high",
+    "candidates": [
+      "ywe"
+    ]
+  },
+  {
     "input": "YWLAS010024580083",
     "carrier": "yanwen",
     "confidence": "high",
