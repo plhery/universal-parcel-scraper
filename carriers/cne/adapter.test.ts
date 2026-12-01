@@ -223,6 +223,19 @@ describe('CNE response projection', () => {
     expect(parseCne(payload, HANDOFF_NUMBER).events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
   });
 
+  it("leaves out CNE's wall-clock copy of a partner scan the partner's own row gives with its offset", () => {
+    const payload = handoffFixture();
+    payload.trackingEventList.push(
+      { date: '2026-02-11 05:08:16', details: 'Parcel received by Sample Facility.', place: 'Example City', state: 2 },
+      { date: '2026-02-11T05:08:16-08:00', details: 'Parcel received by Sample Facility.', place: 'Sample Town, EX', state: '01' },
+      { date: '2026-02-11 07:21:21', details: 'Parcel departed from Facility.', place: 'Example City', state: 2 });
+    const events = parseCne(payload, HANDOFF_NUMBER).events!;
+    expect(events.slice(0, 2).map((event) => [event.description, event.provider_code, event.time ?? event.local_time])).toEqual([
+      ['Parcel departed from Facility.', '2', '2026-02-11T07:21:21'],
+      ['Parcel received by Sample Facility.', '01', '2026-02-11T05:08:16-08:00']]);
+    expect(events.filter((event) => event.description === 'Parcel received by Sample Facility.')).toHaveLength(1);
+  });
+
   it('does not infer a terminal stage from an unknown summary code', () => {
     const payload = fixture(); payload.Response_Info.status = '900'; payload.Response_Info.Destination = 'SA-invalid';
     payload.trackingEventList = [{ details: 'Unrecognized processing milestone', date: '2026-01-01 12:00:00' }];

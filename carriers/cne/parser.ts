@@ -147,7 +147,12 @@ export function parseCne(payload: unknown, raw: string): CarrierResult {
   // The official client reverses the oldest-first array. Preserve that order
   // even when its unqualified cross-border clocks cannot resolve to instants.
   const country = clean(identity.Destination, 64).toUpperCase();
-  const events = payload.trackingEventList.map((movement) => scan(movement, country === 'PT')).reverse();
+  const listed = payload.trackingEventList.map((movement) => scan(movement, country === 'PT')).reverse();
+  // CNE lists a partner's scan twice: the partner's copy under its own code with its offset, and CNE's under its
+  // shipping code on the same wall clock, with a place of its own. The wall-clock copy is left out.
+  const twin = (clock: string, description: string) => JSON.stringify([clock.slice(0, 19), description.toLowerCase()]);
+  const placed = new Set(listed.flatMap((event) => (event.time ? [twin(event.time, event.description!)] : [])));
+  const events = listed.filter((event) => !(event.local_time && placed.has(twin(event.local_time, event.description!))));
   const latest = events[0]!;
   // A terminal or blocking summary outranks the latest row, which can stop at
   // the hand-off to the last-mile partner. Shipping defers to the rows.
