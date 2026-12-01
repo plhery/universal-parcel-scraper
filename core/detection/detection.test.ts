@@ -519,13 +519,14 @@ describe('normalization', () => {
     }
   });
 
-  it('reads a letter O among a YWE waybill\'s fourteen digits as a zero', () => {
-    for (const [typed, waybill] of [['YWEOOOO9999999975', 'YWE00009999999975'], ['ywe o000 9999 9999 68', 'YWE00009999999968']] as const) {
+  it('reads a letter O among a YWE waybill\'s fourteen digits as a zero, and a letter J as a one', () => {
+    for (const [typed, waybill] of [['YWEOOOO9999999975', 'YWE00009999999975'], ['ywe o000 9999 9999 68', 'YWE00009999999968'],
+      ['YWE0000J999999993', 'YWE00001999999993'], ['ywe oooo j999 9999 62', 'YWE00001999999962']] as const) {
       expect(normalizeTrackingNumber(typed), typed).toBe(waybill);
       expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'ywe', confidence: 'high' });
     }
     // The prefix keeps its letters, and anything off YWE's fourteen digits stays as typed.
-    for (const typed of ['YWEOOOO999999997', 'YWEOOOO99999999975', 'YWOOOOO9999999975', 'YWEOOOO999999997X']) {
+    for (const typed of ['YWEOOOO999999997', 'YWEOOOO99999999975', 'YWOOOOO9999999975', 'YWEOOOO999999997X', 'YWE0000J99999999', 'YWJ0000199999999']) {
       expect(normalizeTrackingNumber(typed), typed).toBe(typed);
     }
   });

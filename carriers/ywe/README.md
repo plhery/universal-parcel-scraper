@@ -42,7 +42,8 @@ Its labels carry YWE and fourteen digits. A lookup on YWE's own tracker, archive
 Machine, shows a parcel's US history under such a number, and the tracker still answers it. No
 other carrier's rule takes the layout, so `ywe-1` has high confidence. The fourteen digits close with a GS1 check
 digit, which the rule asks for. A waybill typed with a letter O among its digits, as for its
-leading zeros, is read with the zero, which the tracker knows. Yanwen's own tracker did not know the
+leading zeros, is read with the zero, and one with a letter J with the one it stands for: the
+tracker knows them with the digits. Yanwen's own tracker did not know the
 archived number; Yanwen's US last-mile numbers of `YW`, a hub code and twelve digits stay with
 [Yanwen](../yanwen/README.md).
 
