@@ -1,0 +1,70 @@
+{
+  "id": "tce-courier",
+  "displayName": "TCE Courier",
+  "aliases": [
+    "TCE Curier",
+    "TCE Holding",
+    "TCE Worldwide Services"
+  ],
+  "region": {
+    "countries": [
+      "RO"
+    ]
+  },
+  "brand": {
+    "color": "#af091f"
+  },
+  "selectable": true,
+  "timezone": "Europe/Bucharest",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "tce-courier",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://app.tceholding.ro/tms/trackings/review?id={trackingNumber}",
+    "searchUrl": "https://app.tceholding.ro/tms/trackings/review",
+    "canaryUrl": "https://app.tceholding.ro/tms/trackings/review",
+    "shows": [
+      "status",
+      "history",
+      "origin",
+      "destination",
+      "references",
+      "operators"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination_country"
+    ],
+    "discarded": [
+      "origin",
+      "references",
+      "operators"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "app.tceholding.ro"
+      ],
+      "pathPattern": "^/tms/trackings/review$",
+      "params": [
+        "id"
+      ]
+    }
+  ],
+  "detection": []
+}

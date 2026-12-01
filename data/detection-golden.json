@@ -29469,6 +29469,14 @@
     ]
   },
   {
+    "input": "2000000",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "seur"
+    ]
+  },
+  {
     "input": "200000005174948",
     "carrier": "unknown",
     "confidence": "low",

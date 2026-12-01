@@ -1,0 +1,6 @@
+{
+  "carrier": "tce-courier",
+  "entries": [
+    {"code": "101", "wording": "Your order has been created and will be validated after you print the labels.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Comanda Introdusa: the order was entered and waits for the sender to print its labels."}
+  ]
+}

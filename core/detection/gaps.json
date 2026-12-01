@@ -4678,6 +4678,12 @@
     "reason": "TCCS air waybills are plain seven-digit runs, a shape many carriers share."
   },
   {
+    "carrier": "tce-courier",
+    "pattern": "^\\d{5,10}$",
+    "kind": "by_design",
+    "reason": "TCE's shipment IDs are sequential numbers of its TMS, bare digits many carriers' references share, and nothing in the number points to TCE."
+  },
+  {
     "carrier": "tci-express",
     "pattern": "^\\d{9}$",
     "kind": "by_design",

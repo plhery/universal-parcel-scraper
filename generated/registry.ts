@@ -1969,6 +1969,7 @@ import { adapter as tasCourier } from '../carriers/tas-courier/adapter.js';
 import { adapter as taxAir } from '../carriers/tax-air/adapter.js';
 import { adapter as taxydema } from '../carriers/taxydema/adapter.js';
 import { adapter as tccCo } from '../carriers/tcc-co/adapter.js';
+import { adapter as tceCourier } from '../carriers/tce-courier/adapter.js';
 import { adapter as tciExpress } from '../carriers/tci-express/adapter.js';
 import { adapter as tciFreight } from '../carriers/tci-freight/adapter.js';
 import { adapter as tcsPakistan } from '../carriers/tcs-pakistan/adapter.js';
@@ -4396,6 +4397,7 @@ export const REGISTRY: RegistryDefinition = {
     "tax-air": taxAir,
     "taxydema": taxydema,
     "tcc-co": tccCo,
+    "tce-courier": tceCourier,
     "tci-express": tciExpress,
     "tci-freight": tciFreight,
     "tcs-pakistan": tcsPakistan,
@@ -7588,6 +7590,7 @@ export const REGISTRY: RegistryDefinition = {
     "tayari-courier": "universal",
     "tcc-co": "tcc-co",
     "tccs": "universal",
+    "tce-courier": "tce-courier",
     "tci-express": "tci-express",
     "tci-freight": "tci-freight",
     "tcs-pakistan": "tcs-pakistan",

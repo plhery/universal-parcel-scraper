@@ -5392,7 +5392,10 @@ const moreCases: TrackingLinkCase[] = [
     marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },  // Romfour's tracker looks the AWB up from its query and names an unknown one in its message.
   { carrier: 'romfour', number: 'RFTEST0042',
     route: /^https:\/\/romfour\.com\/urmarire-colet\?awb=RFTEST0042$/,
-    marker: /Nu am găsit niciun colet cu numărul/ },
+    marker: /Nu am găsit niciun colet cu numărul/ },  // TCE's tracker looks the ID up from its query and shows the shipment card for its search box's example.
+  { carrier: 'tce-courier', number: '2000000',
+    route: /^https:\/\/app\.tceholding\.ro\/tms\/trackings\/review\?id=2000000$/,
+    marker: /Status expediere/ },
 ];
 
 /**

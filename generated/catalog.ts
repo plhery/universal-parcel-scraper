@@ -93792,6 +93792,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "tce-courier": {
+    "displayName": "TCE Courier",
+    "color": "#af091f",
+    "aliases": [
+      "TCE Curier",
+      "TCE Holding",
+      "TCE Worldwide Services"
+    ],
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tce-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.tceholding.ro/tms/trackings/review",
+    "trackingUrlTemplate": "https://app.tceholding.ro/tms/trackings/review?id={trackingNumber}",
+    "trackingSearchUrl": "https://app.tceholding.ro/tms/trackings/review",
+    "linkRules": [
+      {
+        "domains": [
+          "app.tceholding.ro"
+        ],
+        "pathPattern": "^/tms/trackings/review$",
+        "params": [
+          "id"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "tci-express": {
     "displayName": "TCI Express",
     "color": "#0d5fa6",
@@ -115325,6 +115359,7 @@ export const CARRIER_IDS = [
   "tayari-courier",
   "tcc-co",
   "tccs",
+  "tce-courier",
   "tci-express",
   "tci-freight",
   "tcs-pakistan",
@@ -118664,6 +118699,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tayari-courier": [],
   "tcc-co": [],
   "tccs": [],
+  "tce-courier": [],
   "tci-express": [],
   "tci-freight": [],
   "tcs-pakistan": [],

@@ -1,0 +1,27 @@
+{
+  "carrier": "tce-courier",
+  "records": [
+    {
+      "number": "2000000",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://app.tceholding.ro/tms/trackings/review",
+        "date": "2026-12-01",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "seur"
+        ]
+      },
+      "note": "The example TCE's tracker prints in its search box. The tracker answers it as a test order entered in Bucharest for a destination named TEST."
+    }
+  ]
+}
