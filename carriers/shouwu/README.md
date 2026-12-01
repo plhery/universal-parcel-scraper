@@ -7,7 +7,8 @@ it SWE. The adapter reads the lookup its tracking page asks.
 
 Its waybills are SWECN, twelve digits and YQ. The twelve digits open with the date. A parcel a
 universal provider filed under SWE has that layout and Shouwu's own tracker answers it, and no
-other carrier's rule takes it, so `shouwu-1` has high confidence.
+other carrier's rule takes it, so `shouwu-1` has high confidence. A waybill typed with SWENC
+for SWECN is read with SWECN, which the tracker knows.
 
 ## Retrieval
 

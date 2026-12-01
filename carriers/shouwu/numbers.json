@@ -12,6 +12,18 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel the app tracked, which Shouwu's tracker answered and a universal provider filed under SWE: SWECN, twelve digits and YQ. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "SWENC999999999970YQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-01",
+      "expect": {
+        "carrier": "shouwu",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a reader's waybill typed with SWENC for SWECN, which Shouwu's tracker answered once read with SWECN."
     }
   ]
 }

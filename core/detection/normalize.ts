@@ -71,7 +71,9 @@ function hasCheckedShape(number: string): boolean {
  * a letter O and thirteen digits, and GOFO's tracker knows the number with the
  * zero. Meiteshun Logistics' AMTS waybills hold nine digits before FS, so a letter O
  * among them is a zero typed as a letter: no carrier issues AMTS, a letter O and eight
- * digits, and Meiteshun's tracker knows the number with the zero. Allegro One's AD0 numbers hold no vowel after AD0, so a letter O in one
+ * digits, and Meiteshun's tracker knows the number with the zero. Nor does any carrier
+ * issue SWENC, twelve digits and YQ: it is a Shouwu waybill, SWECN, twelve digits and YQ,
+ * with its fourth and fifth letters swapped, and Shouwu's tracker knows it with SWECN. Allegro One's AD0 numbers hold no vowel after AD0, so a letter O in one
  * is a zero typed as a letter. SPX Brazil's BR numbers hold twelve digits
  * before their last character, so a letter O among them is a zero typed as a
  * letter: no carrier issues such a number, and SPX's tracker knows it with the
@@ -114,6 +116,7 @@ export function normalizeTrackingNumber(raw: string): string {
   if (gofo) return `${gofo[1]}0${gofo[2]}`;
   const meiteshun = /^AMTS([\dO]{9})FS$/.exec(value);
   if (meiteshun?.[1]!.includes('O')) return `AMTS${meiteshun[1]!.replace(/O/g, '0')}FS`;
+  if (/^SWENC\d{12}YQ$/.test(value)) return `SWECN${value.slice(5)}`;
   const allegro = /^AD[0O][0-9B-DF-HJ-NP-TV-XZO]{14}$/.test(value) ? value.slice(2) : '';
   if (allegro.includes('O')) return `AD${allegro.replace(/O/g, '0')}`;
   const jsExpress = /^(JSE[A-Z])([A-Z0])([\dO]{10})YQ$/.exec(value);

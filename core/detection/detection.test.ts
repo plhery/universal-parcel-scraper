@@ -508,6 +508,17 @@ describe('normalization', () => {
     }
   });
 
+  it('reads SWENC before a Shouwu waybill\'s twelve digits and YQ as the SWECN it opens with', () => {
+    for (const typed of ['SWENC999999999970YQ', 'swenc 9999 9999 9970 yq']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe('SWECN999999999970YQ');
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'shouwu', confidence: 'high' });
+    }
+    // Anything off Shouwu's length or ending, or another order of its letters, stays as typed.
+    for (const typed of ['SWENC99999999980YQ', 'SWENC9999999999980YQ', 'SWENC999999999980YX', 'SWNEC999999999980YQ']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads QY after five letters and ten digits as the YQ such waybills end with', () => {
     for (const typed of ['JSEAA9999999999QY', 'jseaa 99999 99999 qy']) {
       expect(normalizeTrackingNumber(typed), typed).toBe('JSEAA9999999999YQ');
