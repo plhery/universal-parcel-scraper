@@ -9025,5 +9025,13 @@
       "team-global-express"
     ],
     "reason": "Express.Ru's waybills fit the four letters and seven digits of a New Zealand sender's consignment number. All three rules are low confidence; direct tracking must confirm the carrier."
+  },
+  {
+    "shape": "JMX and twelve digits",
+    "carriers": [
+      "j-and-t-mx",
+      "360lion"
+    ],
+    "reason": "J&T Express Mexico's waybills, which its high rule claims. 360Lion's parcels to Mexico carry them for the last mile and its tracker follows them from the earlier legs, so 360Lion is listed among the origins."
   }
 ]

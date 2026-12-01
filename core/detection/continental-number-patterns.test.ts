@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { deliveryHandoff } from '../catalog/handoff.js';
 import { carrierIdFromName } from '../catalog/hints.js';
 import { recognitionCandidates, recognitionAskedCarriers } from '../catalog/recognition.js';
 import { settleRecognition, type RecognitionOutcome } from '../recognition/index.js';
@@ -602,6 +603,14 @@ describe('J&T Express Middle East waybills', () => {
       expect(match.candidates ?? [], number).not.toContain('j-and-t-middle-east');
     }
     expect(detectCarrierMatch('JMX300000000001')).toMatchObject({ carrier: 'j-and-t-mx', confidence: 'high' });
+  });
+
+  it('keeps 360Lion as the origin of a J&T Mexico waybill, which its parcels to Mexico carry for the last mile', () => {
+    expect(detectCarrierMatch('JMX300000000001')).toMatchObject({ carrier: 'j-and-t-mx', confidence: 'high', origins: ['360lion'] });
+    expect(deliveryHandoff('360lion', 'JMX300000000001', { destination_country: 'MX' }))
+      .toEqual({ carrier: 'j-and-t-mx', number: 'JMX300000000001', basis: 'reference' });
+    expect(deliveryHandoff('360lion', 'JMX300000000001', { destination_country: 'CO' })).toBeNull();
+    for (const number of ['JMX30000000001', 'JMX3000000000001', 'JMY300000000001']) expect(detectCarrierMatch(number).origins, number).toBeUndefined();
   });
 
   it('names J&T Express Brazil for its fifteen-digit 8880 and 8881 waybills only', () => {

@@ -6336,6 +6336,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^JTC\\d{12}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^JMX\\d{12}$",
+        "confidence": "low"
       }
     ]
   },
@@ -94522,7 +94526,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "24plus": [],
   "2ebox": [],
   "2go": ["2go-1"],
-  "360lion": ["360lion-1","360lion-2","360lion-3"],
+  "360lion": ["360lion-1","360lion-2","360lion-3","360lion-jmx"],
   "360zebra": [],
   "3pe-express": [],
   "4-72": ["4-72-s10"],

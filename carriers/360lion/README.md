@@ -49,6 +49,11 @@ Parcels to Colombia also carry JTC and twelve digits. The tracker answers some o
 own scans and files others as not found, so a low rule offers 360Lion for the shape and
 recognition asks the tracker.
 
+Parcels to Mexico can carry J&T Express Mexico's `JMX` waybill, which 360Lion's scans name as
+the last-mile number, and the tracker answers it with its own scans. J&T Mexico's rule claims
+the number, so 360Lion is listed among its `origins`: it is asked while J&T Mexico's answer holds
+only the label, and the hand-off proposes J&T Mexico.
+
 ## Limitations
 
 The proof of delivery, the days in transit and the route rail's own position are never read,

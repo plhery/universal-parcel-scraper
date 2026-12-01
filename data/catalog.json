@@ -6331,6 +6331,10 @@
       {
         "pattern": "^JTC\\d{12}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^JMX\\d{12}$",
+        "confidence": "low"
       }
     ]
   },
