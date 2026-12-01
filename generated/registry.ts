@@ -613,6 +613,7 @@ import { adapter as haibeitong } from '../carriers/haibeitong/adapter.js';
 import { adapter as hainanAirlinesCargo } from '../carriers/hainan-airlines-cargo/adapter.js';
 import { adapter as hanbang } from '../carriers/hanbang/adapter.js';
 import { adapter as hanjin } from '../carriers/hanjin/adapter.js';
+import { adapter as hanrunLogistics } from '../carriers/hanrun-logistics/adapter.js';
 import { adapter as haokangwl } from '../carriers/haokangwl/adapter.js';
 import { adapter as haoyu } from '../carriers/haoyu/adapter.js';
 import { adapter as hapagLloyd } from '../carriers/hapag-lloyd/adapter.js';
@@ -2246,6 +2247,7 @@ export const REGISTRY: RegistryDefinition = {
     "hainan-airlines-cargo": hainanAirlinesCargo,
     "hanbang": hanbang,
     "hanjin": hanjin,
+    "hanrun-logistics": hanrunLogistics,
     "haokangwl": haokangwl,
     "haoyu": haoyu,
     "hapag-lloyd": hapagLloyd,
@@ -4229,6 +4231,7 @@ export const REGISTRY: RegistryDefinition = {
     "hainan-airlines-cargo": "hainan-airlines-cargo",
     "hanbang": "hanbang",
     "hanjin": "hanjin",
+    "hanrun-logistics": "hanrun-logistics",
     "haokangwl": "haokangwl",
     "haoyu": "haoyu",
     "hapag-lloyd": "hapag-lloyd",

@@ -37430,6 +37430,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "hanrun-logistics": {
+    "displayName": "Hanrun Logistics",
+    "color": "#1d4e89",
+    "aliases": [
+      "韩润物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hanrun-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hgzx.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://hgzx.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://hgzx.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "hgzx.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "haokangwl": {
     "displayName": "Haokang Logistics",
     "color": "#1a5fb4",
@@ -89039,6 +89071,7 @@ export const CARRIER_IDS = [
   "hainan-airlines-cargo",
   "hanbang",
   "hanjin",
+  "hanrun-logistics",
   "haokangwl",
   "haoyu",
   "hapag-lloyd",
@@ -91585,6 +91618,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hainan-airlines-cargo": ["hainan-airlines-cargo-1","hainan-airlines-cargo-2"],
   "hanbang": [],
   "hanjin": [],
+  "hanrun-logistics": [],
   "haokangwl": [],
   "haoyu": [],
   "hapag-lloyd": [],
