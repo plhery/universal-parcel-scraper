@@ -1,0 +1,72 @@
+{
+  "id": "rhenus-za",
+  "displayName": "Rhenus South Africa",
+  "aliases": [
+    "Rhenus Express South Africa"
+  ],
+  "region": {
+    "countries": [
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#00499a"
+  },
+  "selectable": true,
+  "timezone": "Africa/Johannesburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "rhenus-za",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://rhenusexpress.pperfect.com/?w={trackingNumber}",
+    "searchUrl": "https://rhenusexpress.pperfect.com/",
+    "helpUrl": "https://www.rhenus.group/za/",
+    "canaryUrl": "https://rhenusexpress.pperfect.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "progress_rail",
+      "recipient_name",
+      "customer_reference",
+      "service_name",
+      "parcel_count",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "progress_rail",
+      "recipient_name",
+      "customer_reference",
+      "service_name",
+      "parcel_count",
+      "proof_of_delivery"
+    ],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "rhenusexpress.pperfect.com"
+      ],
+      "pathPattern": "^/?$",
+      "params": [
+        "w"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -1,0 +1,72 @@
+{
+  "id": "el-express",
+  "displayName": "EL Express",
+  "aliases": [
+    "ELX"
+  ],
+  "region": {
+    "countries": [
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#2c4d2e"
+  },
+  "selectable": true,
+  "timezone": "Africa/Johannesburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "el-express",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://elexpress.pperfect.com/?w={trackingNumber}",
+    "searchUrl": "https://elexpress.pperfect.com/",
+    "helpUrl": "https://elexpress.co.za/",
+    "canaryUrl": "https://elexpress.pperfect.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "progress_rail",
+      "recipient_name",
+      "customer_reference",
+      "service_name",
+      "parcel_count",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "progress_rail",
+      "recipient_name",
+      "customer_reference",
+      "service_name",
+      "parcel_count",
+      "proof_of_delivery"
+    ],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "elexpress.pperfect.com"
+      ],
+      "pathPattern": "^/?$",
+      "params": [
+        "w"
+      ]
+    }
+  ],
+  "detection": []
+}

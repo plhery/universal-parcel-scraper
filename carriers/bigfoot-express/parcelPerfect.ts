@@ -4,11 +4,12 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import { runSteps } from '../../core/runner/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import type { CarrierId } from '../../generated/catalog.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { depotless, type StageOf } from './parcelPerfectStages.js';
 
-type Tenant = 'act-logistics' | 'bigfoot-express' | 'intertown-transport' | 'jkj-express' | 'option-couriers' | 'primetime-express';
+type Tenant = CarrierId;
 type Parser = (text: string, number: string, httpStatus: number) => CarrierResult;
 
 export function parcelPerfect(id: Tenant, origin: string, format: RegExp, parse: Parser): AdapterFactory {

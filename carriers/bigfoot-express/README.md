@@ -15,8 +15,9 @@ The guest page loads its tenant identifier from `config/config.json` and request
 
 [ACT Logistics](../act-logistics/README.md), [Intertown Transport](../intertown-transport/README.md),
 [JKJ Express](../jkj-express/README.md), [Option Couriers](../option-couriers/README.md) and
-[Primetime Express](../primetime-express/README.md) run on the same ParcelPerfect tracker, so the
-adapters share `parcelPerfect.ts`. Its wording names the depot, as in "Checked in at Durban
+[Primetime Express](../primetime-express/README.md) run on the same ParcelPerfect tracker, as do
+twenty more South African couriers such as [SWE](../swe-za/README.md), so the adapters share
+`parcelPerfect.ts`. Its wording names the depot, as in "Checked in at Durban
 facility"; a scan's stage is read without the depot, and wording no tenant has recorded goes to the
 shared rules. The depot captures the consignment and marks it ready for collection after the
 driver has collected it, so those scans keep the stage the parcel has. "Dispatched" is a vehicle

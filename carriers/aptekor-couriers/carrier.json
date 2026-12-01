@@ -1,0 +1,72 @@
+{
+  "id": "aptekor-couriers",
+  "displayName": "Aptekor Couriers",
+  "aliases": [
+    "Aptekor"
+  ],
+  "region": {
+    "countries": [
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#223e69"
+  },
+  "selectable": true,
+  "timezone": "Africa/Johannesburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "aptekor-couriers",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://aptekor.pperfect.com/?w={trackingNumber}",
+    "searchUrl": "https://aptekor.pperfect.com/",
+    "helpUrl": "https://www.aptekorcouriers.co.za/",
+    "canaryUrl": "https://aptekor.pperfect.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "progress_rail",
+      "recipient_name",
+      "customer_reference",
+      "service_name",
+      "parcel_count",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "progress_rail",
+      "recipient_name",
+      "customer_reference",
+      "service_name",
+      "parcel_count",
+      "proof_of_delivery"
+    ],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "aptekor.pperfect.com"
+      ],
+      "pathPattern": "^/?$",
+      "params": [
+        "w"
+      ]
+    }
+  ],
+  "detection": []
+}

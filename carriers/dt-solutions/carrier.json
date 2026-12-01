@@ -1,0 +1,73 @@
+{
+  "id": "dt-solutions",
+  "displayName": "D.T. Solutions",
+  "aliases": [
+    "DT Solutions",
+    "Time Sensitive"
+  ],
+  "region": {
+    "countries": [
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#1a5cb2"
+  },
+  "selectable": true,
+  "timezone": "Africa/Johannesburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "dt-solutions",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://dtsolutions.pperfect.com/?w={trackingNumber}",
+    "searchUrl": "https://dtsolutions.pperfect.com/",
+    "helpUrl": "https://timesensitive.co.za/",
+    "canaryUrl": "https://dtsolutions.pperfect.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "progress_rail",
+      "recipient_name",
+      "customer_reference",
+      "service_name",
+      "parcel_count",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "progress_rail",
+      "recipient_name",
+      "customer_reference",
+      "service_name",
+      "parcel_count",
+      "proof_of_delivery"
+    ],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "dtsolutions.pperfect.com"
+      ],
+      "pathPattern": "^/?$",
+      "params": [
+        "w"
+      ]
+    }
+  ],
+  "detection": []
+}

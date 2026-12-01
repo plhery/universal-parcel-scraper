@@ -11867,6 +11867,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "aptekor-couriers": {
+    "displayName": "Aptekor Couriers",
+    "color": "#223e69",
+    "aliases": [
+      "Aptekor"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aptekor-couriers",
+      "localClocks": true
+    },
+    "canaryUrl": "https://aptekor.pperfect.com/",
+    "trackingUrlTemplate": "https://aptekor.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://aptekor.pperfect.com/",
+    "helpUrl": "https://www.aptekorcouriers.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "aptekor.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "apx-logistics": {
     "displayName": "APX Logistics",
     "color": "#4530f9",
@@ -20222,6 +20255,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "chf-global-logistics": {
+    "displayName": "CHF Global Logistics",
+    "color": "#ff4900",
+    "aliases": [
+      "CHF"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chf-global-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://chfgloballogistics.pperfect.com/",
+    "trackingUrlTemplate": "https://chfgloballogistics.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://chfgloballogistics.pperfect.com/",
+    "helpUrl": "https://www.chf.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "chfgloballogistics.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "chic-express": {
     "displayName": "Chic Express",
     "color": "#0e8157",
@@ -21625,6 +21691,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "tracking.closerlogistics.com"
         ],
         "path": "^/tracking/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "cloud-logistics-za": {
+    "displayName": "Cloud Logistics",
+    "color": "#98c13d",
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cloud-logistics-za",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cloudlogistics.pperfect.com/",
+    "trackingUrlTemplate": "https://cloudlogistics.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://cloudlogistics.pperfect.com/",
+    "helpUrl": "https://cloudlogistics.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "cloudlogistics.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
       }
     ],
     "detectionRules": []
@@ -23373,6 +23469,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "courier-solutions-za": {
+    "displayName": "Courier Solutions",
+    "color": "#18185a",
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "courier-solutions-za",
+      "localClocks": true
+    },
+    "canaryUrl": "https://couriersolutions.pperfect.com/",
+    "trackingUrlTemplate": "https://couriersolutions.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://couriersolutions.pperfect.com/",
+    "helpUrl": "https://couriersolutions.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "couriersolutions.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "courierit-nz": {
     "displayName": "Courierit New Zealand",
     "color": "#166893",
@@ -24370,6 +24496,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track/?$",
         "params": [
           "wb"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "cwiq-cargo": {
+    "displayName": "CWiQ Cargo",
+    "color": "#458cfc",
+    "aliases": [
+      "CWiQ"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cwiq-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cwiqcargo.pperfect.com/",
+    "trackingUrlTemplate": "https://cwiqcargo.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://cwiqcargo.pperfect.com/",
+    "helpUrl": "https://www.cwiqcargo.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "cwiqcargo.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
         ]
       }
     ],
@@ -29470,6 +29629,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "dt-solutions": {
+    "displayName": "D.T. Solutions",
+    "color": "#1a5cb2",
+    "aliases": [
+      "DT Solutions",
+      "Time Sensitive"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dt-solutions",
+      "localClocks": true
+    },
+    "canaryUrl": "https://dtsolutions.pperfect.com/",
+    "trackingUrlTemplate": "https://dtsolutions.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://dtsolutions.pperfect.com/",
+    "helpUrl": "https://timesensitive.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "dtsolutions.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "dtd-pk": {
     "displayName": "DTD Worldwide Express",
     "color": "#e01818",
@@ -30989,6 +31182,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "el-express": {
+    "displayName": "EL Express",
+    "color": "#2c4d2e",
+    "aliases": [
+      "ELX"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "el-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://elexpress.pperfect.com/",
+    "trackingUrlTemplate": "https://elexpress.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://elexpress.pperfect.com/",
+    "helpUrl": "https://elexpress.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "elexpress.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "eli-express": {
     "displayName": "Eli Express",
     "color": "#eb7828",
@@ -32183,6 +32409,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/trackIndex\\.htm$",
         "params": [
           "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "epx-courier": {
+    "displayName": "E.P.X. Courier Services",
+    "color": "#1f3674",
+    "aliases": [
+      "EPX"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "epx-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://epx.pperfect.com/",
+    "trackingUrlTemplate": "https://epx.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://epx.pperfect.com/",
+    "helpUrl": "https://epx.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "epx.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
         ]
       }
     ],
@@ -35843,6 +36102,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "first-light-couriers": {
+    "displayName": "First Light Couriers",
+    "color": "#1a1b19",
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "first-light-couriers",
+      "localClocks": true
+    },
+    "canaryUrl": "https://firstlightcouriers.pperfect.com/",
+    "trackingUrlTemplate": "https://firstlightcouriers.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://firstlightcouriers.pperfect.com/",
+    "helpUrl": "https://www.firstlightcouriers.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "firstlightcouriers.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "first-line": {
     "displayName": "FIRST LINE",
     "color": "#55207a",
@@ -37109,6 +37398,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ],
         "pathPattern": "^/Tracking(?:/[A-Za-z0-9_-]{3,80})?/?$",
         "path": "^/Tracking/([A-Za-z0-9_-]{3,80})/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "freight-innovations": {
+    "displayName": "Freight Innovations",
+    "color": "#253b84",
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "freight-innovations",
+      "localClocks": true
+    },
+    "canaryUrl": "https://freight-innovations.pperfect.com/",
+    "trackingUrlTemplate": "https://freight-innovations.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://freight-innovations.pperfect.com/",
+    "helpUrl": "https://freight-innovations.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "freight-innovations.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
       }
     ],
     "detectionRules": []
@@ -40388,6 +40707,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/[a-z]{3}_[a-z]{2}(?:/[a-z-]+)*(?:\\.html)?/?$",
         "params": [
           "reference"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "go-girl-couriers": {
+    "displayName": "Go Girl Couriers",
+    "color": "#d62592",
+    "aliases": [
+      "Go Girl"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "go-girl-couriers",
+      "localClocks": true
+    },
+    "canaryUrl": "https://gogirl.pperfect.com/",
+    "trackingUrlTemplate": "https://gogirl.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://gogirl.pperfect.com/",
+    "helpUrl": "https://gogirlcouriers.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "gogirl.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
         ]
       }
     ],
@@ -46551,6 +46903,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://ics-couriers.com/uslugi/%d0%b2%d1%96%d0%b4%d1%81%d1%82%d0%b5%d0%b6%d0%b8%d1%82%d0%b8-%d0%b2%d1%96%d0%b4%d0%bf%d1%80%d0%b0%d0%b2%d0%bb%d0%b5%d0%bd%d0%bd%d1%8f/",
     "helpUrl": "https://ics-couriers.com/info/kontakty/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "ict-south-africa": {
+    "displayName": "ICT South Africa",
+    "color": "#954399",
+    "aliases": [
+      "ICT-SA"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ict-south-africa",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ict-sa.pperfect.com/",
+    "trackingUrlTemplate": "https://ict-sa.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://ict-sa.pperfect.com/",
+    "helpUrl": "https://www.ict-sa.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "ict-sa.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "idexpress": {
@@ -57457,6 +57842,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
         "params": [
           "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "logistics-365": {
+    "displayName": "Logistics 365",
+    "color": "#195997",
+    "aliases": [
+      "Logistics365"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "logistics-365",
+      "localClocks": true
+    },
+    "canaryUrl": "https://logistics365.pperfect.com/",
+    "trackingUrlTemplate": "https://logistics365.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://logistics365.pperfect.com/",
+    "helpUrl": "https://logistics365.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "logistics365.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
         ]
       }
     ],
@@ -74627,6 +75045,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "reymar-freight": {
+    "displayName": "Reymar Freight",
+    "color": "#c79310",
+    "aliases": [
+      "Reymar"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "reymar-freight",
+      "localClocks": true
+    },
+    "canaryUrl": "https://reymarfreight.pperfect.com/",
+    "trackingUrlTemplate": "https://reymarfreight.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://reymarfreight.pperfect.com/",
+    "helpUrl": "https://www.reymarfreight.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "reymarfreight.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "rgw-express": {
     "displayName": "RGW Express",
     "color": "#dd2928",
@@ -74722,6 +75173,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/rhenus/tracking\\.jsf$",
         "params": [
           "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "rhenus-za": {
+    "displayName": "Rhenus South Africa",
+    "color": "#00499a",
+    "aliases": [
+      "Rhenus Express South Africa"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rhenus-za",
+      "localClocks": true
+    },
+    "canaryUrl": "https://rhenusexpress.pperfect.com/",
+    "trackingUrlTemplate": "https://rhenusexpress.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://rhenusexpress.pperfect.com/",
+    "helpUrl": "https://www.rhenus.group/za/",
+    "linkRules": [
+      {
+        "domains": [
+          "rhenusexpress.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
         ]
       }
     ],
@@ -77754,6 +78238,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "seca-international": {
+    "displayName": "SECA International",
+    "color": "#96c249",
+    "aliases": [
+      "SECA"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "seca-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://secainternational.pperfect.com/",
+    "trackingUrlTemplate": "https://secainternational.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://secainternational.pperfect.com/",
+    "helpUrl": "https://www.secaint.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "secainternational.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "seino": {
     "displayName": "Seino Transportation",
     "color": "#003b90",
@@ -77885,6 +78402,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "track.omniparcel.com"
         ],
         "path": "^/\\d+-([A-Z0-9]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "sem-moving": {
+    "displayName": "SEM",
+    "color": "#ff3b4a",
+    "aliases": [
+      "SE Moving"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sem-moving",
+      "localClocks": true
+    },
+    "canaryUrl": "https://semoving.pperfect.com/",
+    "trackingUrlTemplate": "https://semoving.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://semoving.pperfect.com/",
+    "helpUrl": "https://semoving.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "semoving.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
       }
     ],
     "detectionRules": []
@@ -78570,6 +79120,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "shalom-express": {
+    "displayName": "Shalom Express",
+    "color": "#033365",
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shalom-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://shalomexpress.pperfect.com/",
+    "trackingUrlTemplate": "https://shalomexpress.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://shalomexpress.pperfect.com/",
+    "helpUrl": "https://www.shalomexpress.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "shalomexpress.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "shalom-pe": {
     "displayName": "Shalom",
@@ -84423,6 +85003,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "track.shipsway.com"
         ],
         "path": "^/([A-Za-z0-9][A-Za-z0-9-]{5,39})/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "swe-za": {
+    "displayName": "SWE",
+    "color": "#fb7418",
+    "aliases": [
+      "Siyanqoba Worldwide Express"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "swe-za",
+      "localClocks": true
+    },
+    "canaryUrl": "https://swe.pperfect.com/",
+    "trackingUrlTemplate": "https://swe.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://swe.pperfect.com/",
+    "helpUrl": "https://www.swe.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "swe.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
       }
     ],
     "detectionRules": []
@@ -91025,6 +91638,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.szlhyt.com/package-inquiry",
     "helpUrl": "https://www.szlhyt.com/contact",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "union-freight-services": {
+    "displayName": "Union Freight Services",
+    "color": "#1bb0ce",
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "union-freight-services",
+      "localClocks": true
+    },
+    "canaryUrl": "https://unionfreightservices.pperfect.com/",
+    "trackingUrlTemplate": "https://unionfreightservices.pperfect.com/?w={trackingNumber}",
+    "trackingSearchUrl": "https://unionfreightservices.pperfect.com/",
+    "helpUrl": "https://unionfreightservices.co.za/",
+    "linkRules": [
+      {
+        "domains": [
+          "unionfreightservices.pperfect.com"
+        ],
+        "pathPattern": "^/?$",
+        "params": [
+          "w"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "unipost-express": {
@@ -101682,6 +102325,7 @@ export const CARRIER_IDS = [
   "apollo-couriers",
   "apollo-messenger-service",
   "apple-express",
+  "aptekor-couriers",
   "apx-logistics",
   "aquantuo",
   "aquiline",
@@ -101935,6 +102579,7 @@ export const CARRIER_IDS = [
   "chengzhi-supply-chain",
   "chenxi-international",
   "chenyu-freight",
+  "chf-global-logistics",
   "chic-express",
   "chicago-messenger-service",
   "chilexpress",
@@ -101975,6 +102620,7 @@ export const CARRIER_IDS = [
   "class-package",
   "cli-express",
   "closer-logistics",
+  "cloud-logistics-za",
   "cloudlogistics365",
   "cm-forwarding",
   "cmt-express",
@@ -102028,6 +102674,7 @@ export const CARRIER_IDS = [
   "courier-it",
   "courier-now",
   "courier-plus-ng",
+  "courier-solutions-za",
   "courierit-nz",
   "couriernet",
   "couriersplease",
@@ -102060,6 +102707,7 @@ export const CARRIER_IDS = [
   "curiera",
   "custom-companies",
   "cvc",
+  "cwiq-cargo",
   "cxi-trucking",
   "cycloon",
   "cyprus-post",
@@ -102200,6 +102848,7 @@ export const CARRIER_IDS = [
   "drop2shop",
   "dropp",
   "dsv",
+  "dt-solutions",
   "dtd-pk",
   "duxiu-kaixin",
   "duxiuexp",
@@ -102243,6 +102892,7 @@ export const CARRIER_IDS = [
   "egypt-post",
   "eimskip",
   "ekart",
+  "el-express",
   "eli-express",
   "elianpost",
   "elit-post",
@@ -102277,6 +102927,7 @@ export const CARRIER_IDS = [
   "epex-colombia",
   "epost-global",
   "eps-cross-border",
+  "epx-courier",
   "equick",
   "erc-delivery-service",
   "ermis-gr",
@@ -102388,6 +103039,7 @@ export const CARRIER_IDS = [
   "first-delivery-tn",
   "first-flight-me",
   "first-fly-express",
+  "first-light-couriers",
   "first-line",
   "first-logistics",
   "fiscourier",
@@ -102427,6 +103079,7 @@ export const CARRIER_IDS = [
   "franch-express",
   "freeway-couriers",
   "freight-club",
+  "freight-innovations",
   "freightways-global",
   "freja",
   "frontdoor-collective",
@@ -102521,6 +103174,7 @@ export const CARRIER_IDS = [
   "gls-us",
   "gms-worldwide",
   "go-express",
+  "go-girl-couriers",
   "go-logistics-au",
   "go-rush",
   "go-world-express",
@@ -102718,6 +103372,7 @@ export const CARRIER_IDS = [
   "icl-express",
   "ics-courier",
   "ics-couriers-ua",
+  "ict-south-africa",
   "idexpress",
   "ids-logistik",
   "iflow",
@@ -103048,6 +103703,7 @@ export const CARRIER_IDS = [
   "logista-parcel",
   "logistica-alatec",
   "logistica-valdeorras",
+  "logistics-365",
   "logistics-solution",
   "logistiq",
   "logoix",
@@ -103567,9 +104223,11 @@ export const CARRIER_IDS = [
   "repack-sierra",
   "reunidas-cargas",
   "rex-indonesia",
+  "reymar-freight",
   "rgw-express",
   "rhenus-de",
   "rhenus-it",
+  "rhenus-za",
   "rheymah",
   "riders-express",
   "rika-express",
@@ -103663,9 +104321,11 @@ export const CARRIER_IDS = [
   "sea-legend-line",
   "seaboard-marine",
   "seabourne-logistics",
+  "seca-international",
   "seino",
   "seino-super-express",
   "seko",
+  "sem-moving",
   "senda-insular",
   "sendex",
   "sending",
@@ -103687,6 +104347,7 @@ export const CARRIER_IDS = [
   "sgk-home-delivery",
   "sgxpress",
   "shadowfax",
+  "shalom-express",
   "shalom-pe",
   "shandianmao",
   "shanggeng",
@@ -103857,6 +104518,7 @@ export const CARRIER_IDS = [
   "svenns-transport",
   "svuum",
   "sway",
+  "swe-za",
   "swftbox",
   "swiftx",
   "swire-shipping",
@@ -104059,6 +104721,7 @@ export const CARRIER_IDS = [
   "unicon-express-us",
   "unieuro",
   "union-express",
+  "union-freight-services",
   "unipost-express",
   "united-africa-feeder-line",
   "united-az",
@@ -104679,6 +105342,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "apollo-couriers": [],
   "apollo-messenger-service": [],
   "apple-express": ["apple-express-1","apple-express-2"],
+  "aptekor-couriers": [],
   "apx-logistics": [],
   "aquantuo": [],
   "aquiline": ["aquiline-1"],
@@ -104932,6 +105596,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "chengzhi-supply-chain": [],
   "chenxi-international": [],
   "chenyu-freight": [],
+  "chf-global-logistics": [],
   "chic-express": [],
   "chicago-messenger-service": [],
   "chilexpress": [],
@@ -104972,6 +105637,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "class-package": [],
   "cli-express": [],
   "closer-logistics": [],
+  "cloud-logistics-za": [],
   "cloudlogistics365": [],
   "cm-forwarding": [],
   "cmt-express": ["cmt-express-1"],
@@ -105025,6 +105691,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "courier-it": [],
   "courier-now": [],
   "courier-plus-ng": [],
+  "courier-solutions-za": [],
   "courierit-nz": [],
   "couriernet": [],
   "couriersplease": ["couriersplease-1"],
@@ -105057,6 +105724,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "curiera": [],
   "custom-companies": [],
   "cvc": [],
+  "cwiq-cargo": [],
   "cxi-trucking": [],
   "cycloon": ["cycloon-1"],
   "cyprus-post": ["cyprus-post-s10"],
@@ -105197,6 +105865,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "drop2shop": ["drop2shop-1"],
   "dropp": [],
   "dsv": ["dsv-stt"],
+  "dt-solutions": [],
   "dtd-pk": [],
   "duxiu-kaixin": [],
   "duxiuexp": [],
@@ -105240,6 +105909,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "egypt-post": ["egypt-post-1","egypt-post-s10"],
   "eimskip": [],
   "ekart": ["ekart-ecommerce","ekart-merchant"],
+  "el-express": [],
   "eli-express": [],
   "elianpost": [],
   "elit-post": [],
@@ -105274,6 +105944,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "epex-colombia": [],
   "epost-global": ["epost-global-1"],
   "eps-cross-border": [],
+  "epx-courier": [],
   "equick": ["equick-eqk"],
   "erc-delivery-service": [],
   "ermis-gr": [],
@@ -105385,6 +106056,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "first-delivery-tn": [],
   "first-flight-me": [],
   "first-fly-express": [],
+  "first-light-couriers": [],
   "first-line": ["first-line-1"],
   "first-logistics": [],
   "fiscourier": [],
@@ -105424,6 +106096,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "franch-express": [],
   "freeway-couriers": [],
   "freight-club": [],
+  "freight-innovations": [],
   "freightways-global": [],
   "freja": [],
   "frontdoor-collective": [],
@@ -105518,6 +106191,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gls-us": ["gls-us-1"],
   "gms-worldwide": [],
   "go-express": [],
+  "go-girl-couriers": [],
   "go-logistics-au": [],
   "go-rush": [],
   "go-world-express": [],
@@ -105715,6 +106389,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "icl-express": [],
   "ics-courier": ["ics-courier-1"],
   "ics-couriers-ua": [],
+  "ict-south-africa": [],
   "idexpress": ["idexpress-1"],
   "ids-logistik": [],
   "iflow": ["iflow-1"],
@@ -106045,6 +106720,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "logista-parcel": [],
   "logistica-alatec": [],
   "logistica-valdeorras": [],
+  "logistics-365": [],
   "logistics-solution": [],
   "logistiq": [],
   "logoix": ["logoix-1"],
@@ -106564,9 +107240,11 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "repack-sierra": [],
   "reunidas-cargas": [],
   "rex-indonesia": ["rex-indonesia-1"],
+  "reymar-freight": [],
   "rgw-express": [],
   "rhenus-de": [],
   "rhenus-it": [],
+  "rhenus-za": [],
   "rheymah": [],
   "riders-express": [],
   "rika-express": [],
@@ -106660,9 +107338,11 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sea-legend-line": [],
   "seaboard-marine": [],
   "seabourne-logistics": [],
+  "seca-international": [],
   "seino": [],
   "seino-super-express": [],
   "seko": [],
+  "sem-moving": [],
   "senda-insular": [],
   "sendex": [],
   "sending": ["sending-1"],
@@ -106684,6 +107364,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sgk-home-delivery": [],
   "sgxpress": [],
   "shadowfax": ["shadowfax-1","shadowfax-2"],
+  "shalom-express": [],
   "shalom-pe": [],
   "shandianmao": [],
   "shanggeng": [],
@@ -106854,6 +107535,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "svenns-transport": [],
   "svuum": [],
   "sway": [],
+  "swe-za": [],
   "swftbox": [],
   "swiftx": ["swiftx-1"],
   "swire-shipping": [],
@@ -107056,6 +107738,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "unicon-express-us": [],
   "unieuro": [],
   "union-express": [],
+  "union-freight-services": [],
   "unipost-express": [],
   "united-africa-feeder-line": [],
   "united-az": [],
