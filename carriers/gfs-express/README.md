@@ -37,8 +37,9 @@ No public page shows a GFS Express number. A parcel GFS's own tracker holds, and
 providers file under GFS, has `CGD` and eleven digits. No other carrier in the catalog writes
 `CGD`, so `gfs-express-1` names GFS Express with high confidence. A parcel bound for the United
 Arab Emirates has `CGG` and eleven digits, which GFS's tracker holds and universal providers file
-under GFS too, and `gfs-express-2` names GFS Express for it the same way. The corpus holds made-up
-numbers in both shapes.
+under GFS too, and `gfs-express-2` names GFS Express for it the same way. A parcel for Saudi
+Arabia has `CGX` and eight digits, which GFS's tracker holds with its scans, and `gfs-express-3`
+names GFS Express for it as well. The corpus holds made-up numbers in all three shapes.
 
 GFS delivers AliExpress orders under these waybills, and Cainiao's tracker follows them from
 China before GFS's first scan, with the export and flight legs GFS does not show. Detection lists

@@ -66,6 +66,11 @@
       "id": "gfs-express-2",
       "pattern": "^CGG\\d{11}$",
       "confidence": "high"
+    },
+    {
+      "id": "gfs-express-3",
+      "pattern": "^CGX\\d{8}$",
+      "confidence": "high"
     }
   ]
 }

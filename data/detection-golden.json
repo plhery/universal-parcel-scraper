@@ -91762,6 +91762,14 @@
     "candidates": []
   },
   {
+    "input": "CGX99999999",
+    "carrier": "gfs-express",
+    "confidence": "high",
+    "candidates": [
+      "gfs-express"
+    ]
+  },
+  {
     "input": "CH056695198US",
     "carrier": "usps",
     "confidence": "high",

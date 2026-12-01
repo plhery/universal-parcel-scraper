@@ -124,6 +124,16 @@ describe('GFS Express tracking', () => {
     expect(recognitionAskedCarriers('CGG90000000017')).toEqual([]);
   });
 
+  it('names GFS Express for CGX and eight digits, and only that layout', () => {
+    expect(detectCarrierMatch('CGX99999999')).toEqual({
+      carrier: 'gfs-express', confidence: 'high', candidates: ['gfs-express'], preferred: [],
+    });
+    for (const near of ['CGX9999999', 'CGX999999999', 'CGY99999999', 'XCGX99999999', 'CX99999999']) {
+      expect(detectCarrierMatch(near)?.candidates ?? [], near).not.toContain('gfs-express');
+    }
+    expect(recognitionAskedCarriers('CGX99999999')).toEqual([]);
+  });
+
   describe('AliExpress orders, which Cainiao follows from China under the GFS waybill', () => {
     const labelled = () => {
       const payload = reply();

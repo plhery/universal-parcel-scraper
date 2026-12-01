@@ -39457,6 +39457,10 @@
       {
         "pattern": "^CGG\\d{11}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^CGX\\d{8}$",
+        "confidence": "high"
       }
     ]
   },

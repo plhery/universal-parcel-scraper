@@ -24,6 +24,18 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a GFS Express waybill: CGG and eleven digits. GFS's own tracker holds such a parcel, bound for the United Arab Emirates, and universal providers file it under GFS."
+    },
+    {
+      "number": "CGX99999999",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-01",
+      "expect": {
+        "carrier": "gfs-express",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a GFS Express waybill: CGX and eight digits. GFS's own tracker holds such a parcel, out for delivery in Saudi Arabia, with its scans."
     }
   ]
 }

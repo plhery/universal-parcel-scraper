@@ -39462,6 +39462,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^CGG\\d{11}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^CGX\\d{8}$",
+        "confidence": "high"
       }
     ]
   },
@@ -106533,7 +106537,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ges-dongfang-huanqiu": [],
   "geswl": [],
   "gf-logistikk": [],
-  "gfs-express": ["gfs-express-1","gfs-express-2"],
+  "gfs-express": ["gfs-express-1","gfs-express-2","gfs-express-3"],
   "ghana-post": [],
   "ghapex": [],
   "ghn": [],
