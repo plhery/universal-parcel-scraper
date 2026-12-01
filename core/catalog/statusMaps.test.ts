@@ -2231,6 +2231,12 @@ describe('declared status maps', () => {
     expect(answer('js-express', 'OIT', 'A preferred location was designated as a reception option for this shipment.')).toEqual(gap);
   });
 
+  it("answers Yanwen's relayed US last-mile hand-over as DHL eCommerce's map does", () => {
+    const tendered = 'TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US';
+    expect(answer('yanwen', null, tendered)).toEqual(mapped('in_transit'));
+    expect(answer('dhl-ecommerce', null, tendered)).toEqual(mapped('in_transit'));
+  });
+
   it("answers Paxel by the wording its parser keeps, not by its help page's stages", () => {
     expect(answer('paxel', null, 'Paketmu telah berhasil diantar oleh Hero')).toEqual(mapped('delivered'));
     expect(answer('paxel', null, 'Hero akan mengantar paketmu!')).toEqual(mapped('pending'));

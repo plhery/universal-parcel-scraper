@@ -196,6 +196,14 @@
       "note": "Relayed from USPS hours after Yanwen's pickup scan, while the parcel is still in China: a notice that keeps the stage before it and drops the label's US origin as its place."
     },
     {
+      "wording": "TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "DHL eCommerce's hand-over to the US last-mile partner, usually USPS, relayed under Yanwen's name; DHL eCommerce's own map reads the same sentence."
+    },
+    {
       "wording": "The recipient has selected a Packstation as the new delivery address.",
       "language": "en",
       "confirmedBy": "live",

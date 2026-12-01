@@ -18,6 +18,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Pick up by local carrier at destination port', { status: 'in_transit', stage: 'in_transit' }],
   ['Custom Clearance in process - Import', { status: 'in_transit', stage: 'customs' }],
   ['International shipment release - Import', { status: 'in_transit', stage: 'in_transit' }],
+  // DHL eCommerce's hand-over to the US last mile, relayed in its own capitals; DHL eCommerce's map reads it the same.
+  ['TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US', { status: 'in_transit', stage: 'in_transit' }],
   // A destination agent's own steps written as dotted codes: the import declaration lodged after the arrival at the
   // destination port, and the release to the last mile after the batch handover.
   ['customs.declared', { status: 'in_transit', stage: 'customs' }],
