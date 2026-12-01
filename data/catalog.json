@@ -6046,6 +6046,41 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "218wl": {
+    "displayName": "218 International Logistics",
+    "color": "#0b5fa5",
+    "aliases": [
+      "218物流",
+      "二一八国际物流",
+      "218国际物流",
+      "深圳市二一八国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "218wl",
+      "localClocks": true
+    },
+    "canaryUrl": "https://218wl.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://218wl.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://218wl.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "218wl.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "247express": {
     "displayName": "247Express",
     "color": "#ed1f24",
@@ -84960,6 +84995,41 @@
       "localClocks": true
     },
     "linkRules": [],
+    "detectionRules": []
+  },
+  "yahua": {
+    "displayName": "Yahua International",
+    "color": "#c8161d",
+    "aliases": [
+      "亚华国际",
+      "亚华国际货运",
+      "佛山市亚华国际货运代理有限公司",
+      "Foshan Yahua International Freight Forwarding"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yahua",
+      "localClocks": true
+    },
+    "canaryUrl": "https://fsyahua.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://fsyahua.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://fsyahua.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "fsyahua.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "yalidine": {

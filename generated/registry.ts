@@ -5,6 +5,7 @@ import { adapter as carrier17exp } from '../carriers/17exp/adapter.js';
 import { adapter as carrier17feia } from '../carriers/17feia/adapter.js';
 import { adapter as carrier17post } from '../carriers/17post/adapter.js';
 import { adapter as carrier21ExpressId } from '../carriers/21-express-id/adapter.js';
+import { adapter as carrier218wl } from '../carriers/218wl/adapter.js';
 import { adapter as carrier24curier } from '../carriers/24curier/adapter.js';
 import { adapter as carrier2go } from '../carriers/2go/adapter.js';
 import { adapter as carrier360lion } from '../carriers/360lion/adapter.js';
@@ -1555,6 +1556,7 @@ import { adapter as xydwl } from '../carriers/xydwl/adapter.js';
 import { adapter as xylShips } from '../carriers/xyl-ships/adapter.js';
 import { adapter as xysLogistics } from '../carriers/xys-logistics/adapter.js';
 import { adapter as yadex } from '../carriers/yadex/adapter.js';
+import { adapter as yahua } from '../carriers/yahua/adapter.js';
 import { adapter as yalidine } from '../carriers/yalidine/adapter.js';
 import { adapter as yamato } from '../carriers/yamato/adapter.js';
 import { adapter as yamaxun } from '../carriers/yamaxun/adapter.js';
@@ -1641,6 +1643,7 @@ export const REGISTRY: RegistryDefinition = {
     "17feia": carrier17feia,
     "17post": carrier17post,
     "21-express-id": carrier21ExpressId,
+    "218wl": carrier218wl,
     "24curier": carrier24curier,
     "2go": carrier2go,
     "360lion": carrier360lion,
@@ -3191,6 +3194,7 @@ export const REGISTRY: RegistryDefinition = {
     "xyl-ships": xylShips,
     "xys-logistics": xysLogistics,
     "yadex": yadex,
+    "yahua": yahua,
     "yalidine": yalidine,
     "yamato": yamato,
     "yamaxun": yamaxun,
@@ -3277,6 +3281,7 @@ export const REGISTRY: RegistryDefinition = {
     "17feia": "17feia",
     "17post": "17post",
     "21-express-id": "21-express-id",
+    "218wl": "218wl",
     "247express": "universal",
     "24curier": "24curier",
     "24plus": "universal",
@@ -5715,6 +5720,7 @@ export const REGISTRY: RegistryDefinition = {
     "xyl-ships": "xyl-ships",
     "xys-logistics": "xys-logistics",
     "yadex": "yadex",
+    "yahua": "yahua",
     "yalidine": "yalidine",
     "yamato": "yamato",
     "yamato-america": "universal",

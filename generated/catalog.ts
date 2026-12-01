@@ -6051,6 +6051,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "218wl": {
+    "displayName": "218 International Logistics",
+    "color": "#0b5fa5",
+    "aliases": [
+      "218物流",
+      "二一八国际物流",
+      "218国际物流",
+      "深圳市二一八国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "218wl",
+      "localClocks": true
+    },
+    "canaryUrl": "https://218wl.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://218wl.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://218wl.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "218wl.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "247express": {
     "displayName": "247Express",
     "color": "#ed1f24",
@@ -84967,6 +85002,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "yahua": {
+    "displayName": "Yahua International",
+    "color": "#c8161d",
+    "aliases": [
+      "亚华国际",
+      "亚华国际货运",
+      "佛山市亚华国际货运代理有限公司",
+      "Foshan Yahua International Freight Forwarding"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yahua",
+      "localClocks": true
+    },
+    "canaryUrl": "https://fsyahua.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://fsyahua.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://fsyahua.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "fsyahua.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yalidine": {
     "displayName": "Yalidine",
     "color": "#d62e2f",
@@ -88216,6 +88286,7 @@ export const CARRIER_IDS = [
   "17feia",
   "17post",
   "21-express-id",
+  "218wl",
   "247express",
   "24curier",
   "24plus",
@@ -90555,6 +90626,7 @@ export const CARRIER_IDS = [
   "xyl-ships",
   "xys-logistics",
   "yadex",
+  "yahua",
   "yalidine",
   "yamato-america",
   "yamaxun",
@@ -90765,6 +90837,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "17feia": ["17feia-1","17feia-2"],
   "17post": [],
   "21-express-id": [],
+  "218wl": [],
   "247express": [],
   "24curier": [],
   "24plus": [],
@@ -93104,6 +93177,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xyl-ships": ["xyl-ships-1","xyl-ships-2","xyl-ships-3"],
   "xys-logistics": [],
   "yadex": [],
+  "yahua": [],
   "yalidine": ["yalidine-1"],
   "yamato-america": [],
   "yamaxun": [],

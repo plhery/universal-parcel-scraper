@@ -3942,6 +3942,8 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'hanrun-logistics': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   'krexi-international': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   qianliniao: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  '218wl': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  yahua: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   gofast: 'The Hualei page draws a record on the server, and no public GoFast waybill is known to check the page against.',
   'hy-express': 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public HY Express waybill is known to check the page against.',
   changjun: 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public Changjun waybill is known to check the page against.',
