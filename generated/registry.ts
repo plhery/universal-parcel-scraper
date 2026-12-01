@@ -578,6 +578,7 @@ import { adapter as eazport } from '../carriers/eazport/adapter.js';
 import { adapter as ecgExpress } from '../carriers/ecg-express/adapter.js';
 import { adapter as ecgo } from '../carriers/ecgo/adapter.js';
 import { adapter as ecmsExpress } from '../carriers/ecms-express/adapter.js';
+import { adapter as ecoCourier } from '../carriers/eco-courier/adapter.js';
 import { adapter as ecomLogistics } from '../carriers/ecom-logistics/adapter.js';
 import { adapter as econt } from '../carriers/econt/adapter.js';
 import { adapter as ecoscooting } from '../carriers/ecoscooting/adapter.js';
@@ -3003,6 +3004,7 @@ export const REGISTRY: RegistryDefinition = {
     "ecg-express": ecgExpress,
     "ecgo": ecgo,
     "ecms-express": ecmsExpress,
+    "eco-courier": ecoCourier,
     "ecom-logistics": ecomLogistics,
     "econt": econt,
     "ecoscooting": ecoscooting,
@@ -5668,6 +5670,7 @@ export const REGISTRY: RegistryDefinition = {
     "ecg-express": "ecg-express",
     "ecgo": "ecgo",
     "ecms-express": "ecms-express",
+    "eco-courier": "eco-courier",
     "eco-express-ae": "universal",
     "ecohai": "universal",
     "ecom-logistics": "ecom-logistics",

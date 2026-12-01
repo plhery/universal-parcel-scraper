@@ -32304,6 +32304,38 @@
       }
     ]
   },
+  "eco-courier": {
+    "displayName": "Eco Courier",
+    "color": "#55b97a",
+    "aliases": [
+      "EcoCourier",
+      "Ecocourier",
+      "Ecologic Courier"
+    ],
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "eco-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=1372&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://eco-courier.ro/urmarire-colet/",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=1372(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "eco-express-ae": {
     "displayName": "Eco Express",
     "color": "#1d447d",

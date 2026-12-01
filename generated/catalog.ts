@@ -32309,6 +32309,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "eco-courier": {
+    "displayName": "Eco Courier",
+    "color": "#55b97a",
+    "aliases": [
+      "EcoCourier",
+      "Ecocourier",
+      "Ecologic Courier"
+    ],
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "eco-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=1372&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://eco-courier.ro/urmarire-colet/",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=1372(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "eco-express-ae": {
     "displayName": "Eco Express",
     "color": "#1d447d",
@@ -113400,6 +113432,7 @@ export const CARRIER_IDS = [
   "ecg-express",
   "ecgo",
   "ecms-express",
+  "eco-courier",
   "eco-express-ae",
   "ecohai",
   "ecom-logistics",
@@ -116737,6 +116770,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ecg-express": [],
   "ecgo": [],
   "ecms-express": ["ecms-express-1"],
+  "eco-courier": [],
   "eco-express-ae": [],
   "ecohai": [],
   "ecom-logistics": ["ecom-logistics-1"],

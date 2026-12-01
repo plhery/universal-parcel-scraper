@@ -1,0 +1,62 @@
+{
+  "id": "eco-courier",
+  "displayName": "Eco Courier",
+  "aliases": [
+    "EcoCourier",
+    "Ecocourier",
+    "Ecologic Courier"
+  ],
+  "region": {
+    "countries": [
+      "RO"
+    ]
+  },
+  "brand": {
+    "color": "#55b97a"
+  },
+  "selectable": true,
+  "timezone": "Europe/Bucharest",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "eco-courier",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=1372&onlyCodes=false&awbno={trackingNumber}",
+    "searchUrl": "https://eco-courier.ro/urmarire-colet/",
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "shows": [
+      "status",
+      "history",
+      "progress_rail"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "progress_rail"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "app.couriermanager.eu"
+      ],
+      "pathPattern": "^/cscourier/Main$",
+      "query": "^(?=(?:.*&)?appcont=1372(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+    }
+  ],
+  "detection": []
+}

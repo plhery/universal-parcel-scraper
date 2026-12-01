@@ -500,6 +500,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'freeway-couriers': ['CMTEST0045'],
   'stack-curier': ['CMTEST0046'],
   strongo: ['CMTEST0047'],
+  'eco-courier': ['CMTEST0051'],
   'intelligent-logistik': ['IL90517342'],
   curiera: ['CUR4061873'],
   'mundi-express': ['A0000990000101260302'],

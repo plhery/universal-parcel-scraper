@@ -5474,6 +5474,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'freeway-couriers': 'The CourierManager page takes the number from its awbno parameter and answers in the HTML the adapter reads, and no public number finds a shipment.',
   'stack-curier': 'The CourierManager page takes the number from its awbno parameter and answers in the HTML the adapter reads, and no public number finds a shipment.',
   strongo: 'The CourierManager page takes the number from its awbno parameter and answers in the HTML the adapter reads, and no public number finds a shipment.',
+  'eco-courier': 'The CourierManager page takes the number from its awbno parameter and answers in the HTML the adapter reads, and no public number finds a shipment.',
   'intelligent-logistik': 'The CourierManager page takes the number from its awbno parameter and answers in the HTML the adapter reads, and no public number finds a shipment.',
   curiera: 'The CourierManager page takes the number from its awbno parameter and answers in the HTML the adapter reads, and no public number finds a shipment.',
   'fan-courier-md': 'The CourierManager page takes the number from its awbno parameter and answers in the HTML the adapter reads, and no public number finds a shipment.',

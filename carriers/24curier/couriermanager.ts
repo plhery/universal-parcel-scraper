@@ -11,7 +11,7 @@
  * `Astazi` for today), each with rows of a clock (`13:13`) and the courier's wording, oldest first.
  * A reply that repeats the AWB in its form and adds nothing is the platform's answer for an AWB it
  * does not hold. An `appcont` the platform does not know gets its default page, titled
- * `Courier Manager`, whatever the AWB.
+ * `Courier Manager` and without a courier's logo, whatever the AWB.
  */
 import { load, type CheerioAPI } from 'cheerio';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
@@ -35,6 +35,11 @@ export interface CourierManagerTenant {
   readonly page: string;
   /** The platform's id for the courier, its `appcont` parameter. */
   readonly appcont: string;
+  /**
+   * The courier's page keeps the platform's title, `Courier Manager`. Its logo (`logos/uc…`) tells it from the page the
+   * platform serves for an `appcont` it does not know, which has none.
+   */
+  readonly platformTitle?: boolean;
 }
 
 export interface CourierManagerOptions { fetcher?: typeof fetch; userAgent?: string }
@@ -81,6 +86,10 @@ export function courierManagerWallClock(day: string, time: string, provider: str
 }
 
 const sameNumber = (value: string, number: string): boolean => normalizeTrackingNumber(clean(value, 64)) === number;
+
+/** The courier's logo in the page's header, which the platform's page for an `appcont` it does not know lacks. */
+const courierLogo = ($: CheerioAPI): boolean =>
+  $('.navbar-brand img.logo').filter((_, image) => /^logos\/uc\d+\.[a-z]+(?:\?|$)/i.test($(image).attr('src') ?? '')).length === 1;
 
 /** The search form, which names the courier the page answers for and repeats the AWB. */
 function searchForm($: CheerioAPI, tenant: CourierManagerTenant): { appcont: string | null; awb: string } {
@@ -163,7 +172,7 @@ export function parseCourierManagerPage(html: string, raw: string, tenant: Couri
 
   const shown = $('.awb-number');
   if (!shown.length) {
-    if (clean($('title').first().text(), 80).toLowerCase() === PLATFORM_TITLE) {
+    if (clean($('title').first().text(), 80).toLowerCase() === PLATFORM_TITLE && !(tenant.platformTitle && courierLogo($))) {
       throw new TransportError(provider, `${provider}'s tracker no longer serves the courier`);
     }
     // The slot above the form is empty in every reply seen; a notice there is not the platform's not-found answer.

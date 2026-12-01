@@ -24,8 +24,10 @@ refused request keeps its failure kind.
 
 - The page is bound to the courier by the `appcont` its form posts to and to the whole AWB by the
   form's value and the history's AWB. An `appcont` the platform does not know gets its default page
-  titled `Courier Manager`, which is a transport failure, not a missing parcel. A notice above the
-  form, which no reply seen has shown, is indeterminate.
+  titled `Courier Manager`, without a courier's logo, which is a transport failure, not a missing
+  parcel. A courier whose own page keeps that title, as [Eco Courier's](../eco-courier/README.md)
+  does, is told from it by its logo. A notice above the form, which no reply seen has shown, is
+  indeterminate.
 - The history lists a heading per day (a date, after a word for today in the courier's language)
   with rows of a clock and the courier's wording, oldest first. Rows keep their wall clocks with no
   instant, as the page gives no zone.
