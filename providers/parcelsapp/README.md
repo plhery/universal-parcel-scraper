@@ -176,6 +176,9 @@ alone is enough. The browser step exists for future protocol changes.
 
   With no zone, an offset is taken as given, which for the carriers whose dates are never
   instants (Wall clocks below) is only the last guess.
+  A location that states the scan's offset after its country, as Morning Global writes its
+  places ("IL (UTC+2)"), dates the digits at that offset before any step, unless the country's
+  single clock had another offset then, and shows the country's code, as Morning Global's tracker does.
   A scan read on a zone names it in `time_zone`, and in `time_zone_basis` the step that
   chose it: `place` (step 2), `neighbour` (a copy or a borrowed zone), `destination` (a known
   clock in the destination) or `carrier` (the others). One that keeps ParcelsApp's UTC label

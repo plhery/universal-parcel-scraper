@@ -4150,6 +4150,19 @@ describe('ParcelsApp result parsing', () => {
     expect(result.events?.map((scan) => scan.time)).toEqual(['2026-10-14T08:19:55.000Z', '2026-10-08T09:45:58.000Z']);
   });
 
+  it('reads a scan at a place that states its offset, as Morning Global writes them, at that offset', () => {
+    // Morning Global's own row of the arrival is 03:09 at UTC+2; read on Hong Kong's clock, the copy came six hours early.
+    const read = (states: Record<string, unknown>[]) => parseParcelsAppResponse({ carriers: ['Morning Global'], destinationCode: 'IL', states },
+      number, identity(), 'Asia/Hong_Kong').events?.map((scan) => [scan.description, scan.time, scan.location, scan.time_zone]);
+    expect(read([{ date: '2030-11-28T03:09:00Z', status: 'Arrive Destination', carrier: 0, location: 'IL (UTC+2)' }]))
+      .toEqual([['Arrive Destination', '2030-11-28T01:09:00.000Z', 'IL', undefined]]);
+    // An offset Britain's clock did not have then is not read; the scan keeps its carrier's clock, as before.
+    expect(read([{ date: '2030-07-08T06:40:00Z', status: 'Arrive Destination', carrier: 0, location: 'GB (UTC+0)' }])?.[0]?.[1])
+      .toBe('2030-07-07T22:40:00.000Z');
+    expect(read([{ date: '2030-07-08T06:40:00Z', status: 'Arrive Destination', carrier: 0, location: 'GB (UTC+1)' }])?.[0]?.[1])
+      .toBe('2030-07-08T05:40:00.000Z');
+  });
+
   it('reads GOFO Canada\'s label on Toronto time and GOFO\'s US labels on Pacific time', () => {
     // GOFO CA's own reply dates the label -04:00, seconds after the origin scan that YunExpress
     // relays on China time; read on Pacific, the label came three hours after it.

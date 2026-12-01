@@ -36,6 +36,7 @@ import { countryZones, hasSeveralClocks, keepsZone, mainZone } from '../../place
 import { captureFailure, capturedBodies, loadCapture, type CaptureSpec } from '../shared/capture.js';
 import { CAINIAO_CHINA_LEG, CAINIAO_CHINA_ZONE } from '../../carriers/aliexpress/clock.js';
 import { POSTNL_ACCEPTANCE_STAMP, POSTNL_CUSTOMS_STAMP, POSTNL_UTC_RECORD } from '../../carriers/spring-gds/clock.js';
+import { morningGlobalOffset, morningGlobalPlace } from '../../carriers/morning-global/clock.js';
 import { OMNIPARCEL_DEFAULT_CLOCK, OMNIPARCEL_NUMBER } from '../../carriers/seko/clock.js';
 import { muserTown, muserTrailingPlace } from '../../carriers/muser/parser.js';
 import { chinaPostEnglish, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
@@ -1103,6 +1104,8 @@ function chinaPostAbroad(location: string, status: string, destination: string |
  * place, La Poste's scans in Poland kept ParcelsApp's UTC label, two hours late.
  * 4PX's site codes, the country and the city's code ("USHOUA"), read as their town.
  * LiBaoTongXu's ("LIB") site code in Putian ("PT") names no country and places no scan.
+ * A place with its scan's offset after the country (`offsetLabel`: "IL (UTC+2)") is the country's code, as Morning
+ * Global's tracker shows it.
  */
 const LIB_SITES = new Set(['PT']);
 const libSite = (name: unknown, location: unknown) => nameKey(name) === 'lib' && typeof location === 'string'
@@ -1116,6 +1119,8 @@ function scanLocation(name: unknown, location: unknown): string {
   const reported = reportedPlace(text);
   if (!countryCode(lastPlace(text)) && countryTimeZone(reported)) return reported;
   if (libSite(name, text)) return '';
+  const labeled = offsetLabel(text);
+  if (labeled) return labeled.code;
   if (nameKey(name) !== '4pxexpress') return text;
   const site = FOUR_PX_SITES.get(text.toUpperCase());
   if (site) return site;
@@ -1250,6 +1255,27 @@ function ownOffset(name: unknown, date: unknown, location = ''): string | null {
     || (key === 'polandpost' && location !== '' && !POLAND_POST_RELAY.test(location) && !countryCode(location));
   const offset = own && typeof date === 'string' ? /[+-]\d{2}:\d{2}$/.exec(date.trim())?.[0] : undefined;
   return offset && !/^[+-]00:00$/.test(offset) ? offset : null;
+}
+
+/**
+ * A place that states its scan's offset beside the country, as Morning Global writes its own ("IL (UTC+2)",
+ * carriers/morning-global/clock.ts) and ParcelsApp keeps them, under whichever name it files the scan.
+ */
+function offsetLabel(location: unknown) {
+  return typeof location === 'string' ? morningGlobalPlace(location) : null;
+}
+
+/**
+ * The clock of a scan at a place that states its offset (`offsetLabel`): ParcelsApp gives the wall clock under its UTC
+ * label, so the digits are read at that offset, as Morning Global's tracker reads them. Read on Hong Kong's clock,
+ * Morning Global's arrival in Israel came six hours before its own row of it. An offset the country's clock did not
+ * have then leaves the scan to the other rules.
+ */
+function labeledOffsetClock(date: unknown, location: unknown): { date: string; offset: string } | null {
+  const place = offsetLabel(location);
+  const wall = place ? mislabeledWallTime(date) : null;
+  const offset = place && wall ? morningGlobalOffset(place, wall) : null;
+  return offset ? { date: `${wall}${offset}`, offset } : null;
 }
 
 /**
@@ -1543,7 +1569,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   const epost = key === 'easyship' ? epostGlobalCopyZone(status, feedWordings(payload)) : undefined;
   if (epost !== undefined) return epost;
   if (carrier === 'paack' || carrier === 'vinted-go' || carrier === 'austrian-post' || carrier === 'straightship' || carrier === 'ptt'
-    || ownOffset(name, state.date, scanLocation(name, state.location))) return null;
+    || ownOffset(name, state.date, scanLocation(name, state.location)) || labeledOffsetClock(state.date, state.location)) return null;
   // FAR's tracker states each scan's offset, the origin's in China and the last-mile carrier's
   // abroad; ParcelsApp keeps the digits alone, so its copies keep their wall clock.
   if (carrier === 'far-international') return null;
@@ -1856,7 +1882,8 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   filed: string | null = null) {
   const name = stateCarrierName(payload, raw);
   const location = scanLocation(name, raw.location);
-  const offset = ownOffset(name, raw.date, location);
+  const labeled = labeledOffsetClock(raw.date, raw.location);
+  const offset = ownOffset(name, raw.date, location) ?? labeled?.offset ?? null;
   // PostNL's UTC stamp is its instant whoever relays it, or nobody does (`postnlStampCopy`).
   const stamp = postnlStampCopy(payload, name, raw.date, status);
   const wallClock = WALL_CLOCKS.has(nameKey(name)) && !offset && !uspsLabelRow(name, status) && !stamp;
@@ -1891,7 +1918,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   // A local clock that nothing places, in the US or Canada alone ("US 12345").
   const country = countryCode(lastPlace(location));
   const nationwide = placed === undefined && zone === null && LOCAL_CLOCK_CARRIERS.has(nameKey(name)) && (country === 'US' || country === 'CA');
-  return { name, date: relay?.date ?? raw.date, zone, placed: placed ?? null, sited: sited ?? null, guessed: placed === undefined && !wallClock,
+  return { name, date: relay?.date ?? labeled?.date ?? raw.date, zone, placed: placed ?? null, sited: sited ?? null, guessed: placed === undefined && !wallClock,
     offset, location, wallClock, nationwide, office,
     // How the zone was chosen (`zoneBasis`), and whether the date is an instant the carrier stated.
     basis: partner !== null && relay === partner ? partner.basis : own === undefined && sited !== undefined ? 'place' as const : 'carrier' as const,
@@ -2816,7 +2843,7 @@ function parseHistory(payload: unknown, trackingNumber: string, timezone: string
     if (parsed && (guessedAhead(parsed, entry.location, zone, timezone, readAt) || uspsAhead(name, entry.location, zone, parsed, readAt))) continue;
     if (parsed) {
       // Some Chronopost rows put the service label in the location field.
-      const location = scan?.location ?? (libSite(name, raw.location) ? '' : reportedPlace(raw.location));
+      const location = scan?.location ?? (libSite(name, raw.location) ? '' : reportedPlace(offsetLabel(raw.location)?.code ?? raw.location));
       if (location && !/^Type de livraison\s*:/i.test(location)) parsed.location = location;
       // China Post words its labels in Chinese only, also those it gives the destination post's scans:
       // they show in English where it is known, staged as the Chinese was, with the place left to the

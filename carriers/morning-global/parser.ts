@@ -4,9 +4,10 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { countryCode, countryTimeZone, firstOccurrence } from '../../core/time/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { morningGlobalOffset, morningGlobalPlace, possibleOffset, type MorningGlobalPlace } from './clock.js';
 import { morningGlobalStage } from './status.js';
 
 export const PROVIDER = 'Morning Global';
@@ -27,8 +28,6 @@ const NONCE = /^[0-9a-f]{10}$/;
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access denied)|_cf_chl_opt|cf-turnstile|challenge-platform/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CLOCK = /^\d{2}:\d{2}(?::\d{2})?$/;
-// A scan's location: the country code and the offset of the scan's clock, as "CA (UTC-4)".
-const PLACE = /^([A-Z]{2})\s*\(UTC(?:([+-])(\d{1,2})(?::?(\d{2}))?)?\)$/;
 // A run of nine or more digits, with spaces, brackets, dots or hyphens between them, as phone numbers are written.
 const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 // Who signed for or received the parcel, after a delivery's wording. It stays in the wording, and
@@ -90,7 +89,7 @@ export function morningGlobalWording(status: string, description: string): strin
  * unless the country keeps one zone whose clock had another offset then;
  * a scan without one keeps its wall clock.
  */
-function scanClock(row: Record<string, unknown>, place: RegExpExecArray | null): { time: string } | { local_time: string } {
+function scanClock(row: Record<string, unknown>, place: MorningGlobalPlace | null): { time: string } | { local_time: string } {
   const date = text(row, 'date', 16);
   const clock = text(row, 'time', 16);
   const local = `${date}T${clock.length === 5 ? `${clock}:00` : clock}`;
@@ -101,12 +100,9 @@ function scanClock(row: Record<string, unknown>, place: RegExpExecArray | null):
     throw new SchemaError(PROVIDER, 'Morning Global returned an invalid scan time');
   }
   if (!place) return { local_time: local };
-  const minutes = (place[2] === '-' ? -1 : 1) * (Number(place[3] ?? 0) * 60 + Number(place[4] ?? 0));
-  if (minutes < -12 * 60 || minutes > 14 * 60) throw new SchemaError(PROVIDER, 'Morning Global returned an invalid scan offset');
-  const zone = countryTimeZone(place[1]);
-  if (zone && firstOccurrence(DateTime.fromISO(local, { zone })).offset !== minutes) return { local_time: local };
-  const sign = minutes < 0 ? '-' : '+';
-  const offset = `${sign}${String(Math.floor(Math.abs(minutes) / 60)).padStart(2, '0')}:${String(Math.abs(minutes) % 60).padStart(2, '0')}`;
+  if (!possibleOffset(place.minutes)) throw new SchemaError(PROVIDER, 'Morning Global returned an invalid scan offset');
+  const offset = morningGlobalOffset(place, local);
+  if (!offset) return { local_time: local };
   const time = DateTime.fromISO(`${local}${offset}`, { setZone: true }).toISO({ suppressMilliseconds: true });
   if (!time) throw new SchemaError(PROVIDER, 'Morning Global returned an invalid scan time');
   return { time };
@@ -118,9 +114,9 @@ function projectRow(row: unknown): { key: string; event: CarrierEvent; country: 
   const description = morningGlobalWording(status, text(row, 'description', 500));
   if (!description) throw new SchemaError(PROVIDER, 'Morning Global returned a scan without wording');
   const label = text(row, 'location', 120);
-  const place = PLACE.exec(label);
-  const country = place ? countryCode(place[1]) : null;
-  const location = place ? place[1]! : label;
+  const place = morningGlobalPlace(label);
+  const country = place ? countryCode(place.code) : null;
+  const location = place ? place.code : label;
   const clock = scanClock(row, place && country ? place : null);
   const staged = morningGlobalStage(status || description.replace(SIGNATORY, ''));
   const event: CarrierEvent = {
