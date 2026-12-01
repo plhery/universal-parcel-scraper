@@ -611,6 +611,7 @@ import { adapter as gzyl } from '../carriers/gzyl/adapter.js';
 import { adapter as hadelandBud } from '../carriers/hadeland-bud/adapter.js';
 import { adapter as haibeitong } from '../carriers/haibeitong/adapter.js';
 import { adapter as hainanAirlinesCargo } from '../carriers/hainan-airlines-cargo/adapter.js';
+import { adapter as haixinExpress } from '../carriers/haixin-express/adapter.js';
 import { adapter as hanbang } from '../carriers/hanbang/adapter.js';
 import { adapter as hanjin } from '../carriers/hanjin/adapter.js';
 import { adapter as hanrunLogistics } from '../carriers/hanrun-logistics/adapter.js';
@@ -2245,6 +2246,7 @@ export const REGISTRY: RegistryDefinition = {
     "hadeland-bud": hadelandBud,
     "haibeitong": haibeitong,
     "hainan-airlines-cargo": hainanAirlinesCargo,
+    "haixin-express": haixinExpress,
     "hanbang": hanbang,
     "hanjin": hanjin,
     "hanrun-logistics": hanrunLogistics,
@@ -4229,6 +4231,7 @@ export const REGISTRY: RegistryDefinition = {
     "haibeitong": "haibeitong",
     "hailify": "universal",
     "hainan-airlines-cargo": "hainan-airlines-cargo",
+    "haixin-express": "haixin-express",
     "hanbang": "hanbang",
     "hanjin": "hanjin",
     "hanrun-logistics": "hanrun-logistics",

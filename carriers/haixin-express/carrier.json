@@ -1,0 +1,59 @@
+{
+  "id": "haixin-express",
+  "displayName": "Haixin Express",
+  "aliases": [
+    "海鑫运通",
+    "海鑫运通国际物流",
+    "深圳市海鑫运通国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#1A5DAB"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "haixin-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "offset_timestamps",
+    "destination_country"
+  ],
+  "portal": {
+    "searchUrl": "http://www.hxyt56.cn/postdh.php",
+    "shows": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,7 +1,8 @@
 # YJI
 
 Tracks shipments of YJI (延锦国际, 延锦国际物流货运代理有限公司), a Chinese forwarder whose site is
-yanjin-gj.com, on its own tenant of the Hualei (华磊) forwarder platform. Its US sea line carries
+yanjin-gj.com, on its own tenant of the Hualei (华磊) forwarder platform. Its company site, yjgj56.com, names it
+深圳市延锦国际物流有限公司 and links to that tracker. Its US sea line carries
 parcels from its Guangzhou warehouse to the United States, where FedEx delivers them, and the
 tracker copies FedEx's scans into its own record in FedEx's Chinese. The client is shared with
 [GZYL](../gzyl/README.md), whose README describes the platform.

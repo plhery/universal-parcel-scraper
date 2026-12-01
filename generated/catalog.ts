@@ -37347,6 +37347,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "haixin-express": {
+    "displayName": "Haixin Express",
+    "color": "#1A5DAB",
+    "aliases": [
+      "海鑫运通",
+      "海鑫运通国际物流",
+      "深圳市海鑫运通国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN",
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "haixin-express",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.hxyt56.cn/postdh.php",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "hanbang": {
     "displayName": "Hanbang Supply Chain",
     "color": "#009688",
@@ -85763,7 +85786,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#ef5c00",
     "aliases": [
       "延锦国际",
-      "延锦国际物流货运代理有限公司"
+      "延锦国际物流货运代理有限公司",
+      "延锦国际物流",
+      "深圳市延锦国际物流有限公司"
     ],
     "countries": [
       "CN"
@@ -89069,6 +89094,7 @@ export const CARRIER_IDS = [
   "haibeitong",
   "hailify",
   "hainan-airlines-cargo",
+  "haixin-express",
   "hanbang",
   "hanjin",
   "hanrun-logistics",
@@ -91616,6 +91642,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "haibeitong": [],
   "hailify": [],
   "hainan-airlines-cargo": ["hainan-airlines-cargo-1","hainan-airlines-cargo-2"],
+  "haixin-express": [],
   "hanbang": [],
   "hanjin": [],
   "hanrun-logistics": [],

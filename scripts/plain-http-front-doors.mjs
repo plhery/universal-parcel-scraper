@@ -44,6 +44,7 @@ export const plainHttpFrontDoors = {
   gyjjwl: "its tracker is Keppon's tracking page on se.keppon.cn:8057, served over plain HTTP only",
   gzyl: 'its tracker is a Hualei install on 134.175.243.207:8082 that it shares with other forwarders, served over plain HTTP only',
   haibeitong: 'its tracker is a Hualei tenant on www.hbtgj56.com:8082, served over plain HTTP only',
+  'haixin-express': "its tracker on www.hxyt56.cn runs Zhuanshunda's consolidation site software, served over plain HTTP only",
   haoyu: 'its tracker is a Hualei tenant on www.haoyuwms.com:8082, served over plain HTTP only',
   hcrd: 'its tracker is a Hualei tenant on www.xchcrd.com:8082, served over plain HTTP only',
   hdgj: 'its tracker is a Hualei tenant on 134.175.244.145:8082, served over plain HTTP only',
