@@ -1,0 +1,89 @@
+{
+  "id": "ancoras-e-margens",
+  "displayName": "Âncoras e Margens",
+  "aliases": [
+    "Âncoras e Margens Transportes Unip, Lda"
+  ],
+  "region": {
+    "countries": [
+      "PT"
+    ]
+  },
+  "brand": {
+    "color": "#003268"
+  },
+  "selectable": true,
+  "timezone": "Europe/Lisbon",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ancoras-e-margens",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "eta"
+  ],
+  "portal": {
+    "url": "https://ancorasemargens.pt/pt/tracking?tracking={trackingNumber}",
+    "searchUrl": "https://ancorasemargens.pt/pt/tracking",
+    "canaryUrl": "https://ancorasemargens.pt/pt/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "eta_window",
+      "progress_rail",
+      "customer_reference",
+      "event_details",
+      "depot_code",
+      "office_contact_details",
+      "remarks",
+      "recipient_name",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta"
+    ],
+    "discarded": [
+      "eta_window",
+      "progress_rail",
+      "customer_reference",
+      "event_details",
+      "depot_code",
+      "office_contact_details",
+      "remarks",
+      "recipient_name",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "provider_code",
+      "offset_timestamps",
+      "weight",
+      "service_name",
+      "sender_name",
+      "destination",
+      "pickup_point"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "ancorasemargens.pt"
+      ],
+      "pathPattern": "^/(?:pt|en)/tracking/?$",
+      "params": [
+        "tracking"
+      ]
+    }
+  ],
+  "detection": []
+}

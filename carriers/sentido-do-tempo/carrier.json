@@ -1,0 +1,89 @@
+{
+  "id": "sentido-do-tempo",
+  "displayName": "Sentido do Tempo",
+  "aliases": [
+    "Sentido do tempo, Lda"
+  ],
+  "region": {
+    "countries": [
+      "PT"
+    ]
+  },
+  "brand": {
+    "color": "#ec7420"
+  },
+  "selectable": true,
+  "timezone": "Europe/Lisbon",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "sentido-do-tempo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "eta"
+  ],
+  "portal": {
+    "url": "https://sentidodotempo.pt/pt/tracking?tracking={trackingNumber}",
+    "searchUrl": "https://sentidodotempo.pt/pt/tracking",
+    "canaryUrl": "https://sentidodotempo.pt/pt/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "eta_window",
+      "progress_rail",
+      "customer_reference",
+      "event_details",
+      "depot_code",
+      "office_contact_details",
+      "remarks",
+      "recipient_name",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta"
+    ],
+    "discarded": [
+      "eta_window",
+      "progress_rail",
+      "customer_reference",
+      "event_details",
+      "depot_code",
+      "office_contact_details",
+      "remarks",
+      "recipient_name",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "provider_code",
+      "offset_timestamps",
+      "weight",
+      "service_name",
+      "sender_name",
+      "destination",
+      "pickup_point"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "sentidodotempo.pt"
+      ],
+      "pathPattern": "^/(?:pt|en)/tracking/?$",
+      "params": [
+        "tracking"
+      ]
+    }
+  ],
+  "detection": []
+}
