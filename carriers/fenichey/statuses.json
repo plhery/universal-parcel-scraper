@@ -1,0 +1,14 @@
+{
+  "carrier": "fenichey",
+  "entries": [
+    {"wording": "Quoted", "stage": "pending", "language": "en", "confirmedBy": "documentation", "note": "A load status Hyperion TMS's API documentation lists: priced for the customer, not yet booked."},
+    {"wording": "Booked", "stage": "registered", "language": "en", "confirmedBy": "documentation", "note": "A load status Hyperion TMS's API documentation lists: the load is booked, before a carrier is dispatched."},
+    {"wording": "Dispatched", "stage": "registered", "language": "en", "confirmedBy": "documentation", "note": "A load status Hyperion TMS's API documentation lists: a carrier is assigned and sent to the pickup; the freight is not on board."},
+    {"wording": "Loading", "stage": "registered", "language": "en", "confirmedBy": "documentation", "note": "A load status Hyperion TMS's API documentation lists: the truck is loading at the pickup; its place is the pickup's town."},
+    {"wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "documentation", "note": "The status of the vendor's documented tracking reply: picked up and moving, dated by the pickup status's day."},
+    {"wording": "InTransit", "stage": "in_transit", "language": "en", "confirmedBy": "documentation", "note": "The same status as Hyperion TMS's API documentation lists it, without a space."},
+    {"wording": "Unloading", "stage": "out_for_delivery", "language": "en", "confirmedBy": "documentation", "note": "A load status Hyperion TMS's API documentation lists: the truck is unloading at the delivery; its place is the delivery's town."},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "documentation", "note": "A load status Hyperion TMS's API documentation lists, dated by the delivery status's day; its place is the delivery's town."},
+    {"wording": "Canceled", "stage": "exception", "language": "en", "confirmedBy": "documentation", "note": "A load status Hyperion TMS's API documentation lists: the broker cancelled the load."}
+  ]
+}

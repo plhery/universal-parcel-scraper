@@ -1154,6 +1154,7 @@ import { statusMap as dragonflyNl } from '../../carriers/dragonfly-nl/status.js'
 import { statusMap as emoTrans } from '../../carriers/emo-trans/status.js';
 import { statusMap as numarkTransportation } from '../../carriers/numark-transportation/status.js';
 import { statusMap as jtsExpress } from '../../carriers/jts-express/status.js';
+import { statusMap as hyperionTms } from '../../carriers/mountain-movers/status.js';
 import { statusMap as polarExpress } from '../../carriers/polar-express/status.js';
 import { statusMap as goodExpressUs } from '../../carriers/good-express-us/status.js';
 import { statusMap as swissUniversalExpress } from '../../carriers/swiss-universal-express/status.js';
@@ -1480,6 +1481,18 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'dragonfly-nl': dragonflyNl,
   'numark-transportation': numarkTransportation,
   'jts-express': jtsExpress,
+  'mountain-movers': hyperionTms,
+  'freightzy': hyperionTms,
+  'h-and-f-logistics': hyperionTms,
+  'cross-logistics': hyperionTms,
+  'kass-logistics': hyperionTms,
+  'expedited-logistics': hyperionTms,
+  'get-logistics': hyperionTms,
+  '1-best-logistics': hyperionTms,
+  'transport-express': hyperionTms,
+  'associated-logistics-group': hyperionTms,
+  'fenichey': hyperionTms,
+  'tfww': hyperionTms,
   'polar-express': polarExpress,
   'good-express-us': goodExpressUs,
   'swiss-universal-express': swissUniversalExpress,

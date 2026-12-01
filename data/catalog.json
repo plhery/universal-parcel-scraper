@@ -5915,6 +5915,40 @@
     ],
     "detectionRules": []
   },
+  "1-best-logistics": {
+    "displayName": "1 Best Logistics",
+    "color": "#0f73ef",
+    "aliases": [
+      "1 Best Logistics Inc"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "1-best-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://1bestlogistics.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://1bestlogistics.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://1bestlogistics.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://1bestlogistics.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "1bestlogistics.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "139express": {
     "displayName": "139 Express",
     "color": "#b81c22",
@@ -12682,6 +12716,37 @@
         "checksum": "luhn-digits"
       }
     ]
+  },
+  "associated-logistics-group": {
+    "displayName": "Associated Logistics Group",
+    "color": "#0081c2",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "associated-logistics-group",
+      "localClocks": true
+    },
+    "canaryUrl": "https://associatedlogisticsgroup.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://associatedlogisticsgroup.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://associatedlogisticsgroup.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://associatedlogisticsgroup.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "associatedlogisticsgroup.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "astral-aviation": {
     "displayName": "Astral Aviation Cargo",
@@ -23893,6 +23958,40 @@
     ],
     "detectionRules": []
   },
+  "cross-logistics": {
+    "displayName": "Cross Logistics",
+    "color": "#721723",
+    "aliases": [
+      "Cross Logistics LLC"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cross-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://crosslogisticsllc.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://crosslogisticsllc.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://crosslogisticsllc.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://crosslogisticsllc.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "crosslogisticsllc.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "crossflight": {
     "displayName": "Crossflight",
     "color": "#18355d",
@@ -33906,6 +34005,37 @@
     ],
     "detectionRules": []
   },
+  "expedited-logistics": {
+    "displayName": "Expedited Logistics",
+    "color": "#1f3b73",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "expedited-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://expedited-logistics.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://expedited-logistics.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://expedited-logistics.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://expedited-logistics.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "expedited-logistics.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "expeditors": {
     "displayName": "Expeditors",
     "color": "#EB0028",
@@ -35844,6 +35974,40 @@
     ],
     "detectionRules": []
   },
+  "fenichey": {
+    "displayName": "Fenichey",
+    "color": "#ff0201",
+    "aliases": [
+      "Fenichey LLC"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fenichey",
+      "localClocks": true
+    },
+    "canaryUrl": "https://fenichey.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://fenichey.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://fenichey.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://fenichey.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "fenichey.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "fennoroad": {
     "displayName": "FennoRoad",
     "color": "#ba3733",
@@ -37635,6 +37799,37 @@
     ],
     "detectionRules": []
   },
+  "freightzy": {
+    "displayName": "Freightzy",
+    "color": "#358aaf",
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "freightzy",
+      "localClocks": true
+    },
+    "canaryUrl": "https://freightzy.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://freightzy.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://freightzy.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://freightzy.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "freightzy.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "freja": {
     "displayName": "FREJA",
     "color": "#d4181f",
@@ -39385,6 +39580,37 @@
         "pathPattern": "^/ld_express//?businessExpressController\\.do$",
         "params": [
           "ids"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "get-logistics": {
+    "displayName": "GET Logistics",
+    "color": "#303038",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "get-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://getlogistics.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://getlogistics.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://getlogistics.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://getlogistics.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "getlogistics.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
         ]
       }
     ],
@@ -42481,6 +42707,40 @@
         "confidence": "high"
       }
     ]
+  },
+  "h-and-f-logistics": {
+    "displayName": "H&F Logistics",
+    "color": "#1853a1",
+    "aliases": [
+      "H and F Logistics"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Indiana/Indianapolis",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "h-and-f-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hflog.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://hflog.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://hflog.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://hflog.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "hflog.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "hadeland-bud": {
     "displayName": "Hadeland Bud",
@@ -52932,6 +53192,37 @@
     ],
     "detectionRules": []
   },
+  "kass-logistics": {
+    "displayName": "KASS Logistics",
+    "color": "#ba5826",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kass-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://kasslogistics.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://kasslogistics.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://kasslogistics.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://kasslogistics.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "kasslogistics.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "kaukokiito": {
     "displayName": "Kaukokiito",
     "color": "#002c77",
@@ -62888,7 +63179,8 @@
     "timezone": "America/Chicago",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "mountain-movers",
+      "localClocks": true
     },
     "canaryUrl": "https://work.mymmtl.com/track",
     "trackingUrlTemplate": "https://work.mymmtl.com/track/{trackingNumber}",
@@ -62900,6 +63192,16 @@
           "work.mymmtl.com"
         ],
         "path": "^/track/([^/?#,;|]+)/?$"
+      },
+      {
+        "domains": [
+          "mountainmovers.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
       }
     ],
     "detectionRules": []
@@ -87353,6 +87655,37 @@
       }
     ]
   },
+  "tfww": {
+    "displayName": "TFWW",
+    "color": "#1f3b73",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tfww",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tfww.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://tfww.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://tfww.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://tfwwi.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "tfww.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "thabit-logistics": {
     "displayName": "Thabit Logistics",
     "color": "#f69321",
@@ -90119,6 +90452,37 @@
         "pathPattern": "^/trackit\\.aspx$",
         "params": [
           "AWB"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "transport-express": {
+    "displayName": "Transport Express",
+    "color": "#0d7f40",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "transport-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://transportexpress.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://transportexpress.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://transportexpress.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://transportexpress.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "transportexpress.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
         ]
       }
     ],

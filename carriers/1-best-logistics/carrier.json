@@ -1,0 +1,95 @@
+{
+  "id": "1-best-logistics",
+  "displayName": "1 Best Logistics",
+  "aliases": [
+    "1 Best Logistics Inc"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0f73ef"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "1-best-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "location",
+    "eta",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://1bestlogistics.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "searchUrl": "https://1bestlogistics.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://1bestlogistics.com/",
+    "canaryUrl": "https://1bestlogistics.hyperiontms.com/shipmenttracking",
+    "shows": [
+      "status",
+      "location",
+      "eta",
+      "scan_times",
+      "progress_rail",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "origin",
+      "destination",
+      "sender_address",
+      "recipient_address",
+      "postcodes",
+      "service_name",
+      "weight",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "location",
+      "eta",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "scan_times",
+      "progress_rail",
+      "origin",
+      "destination",
+      "sender_address",
+      "recipient_address",
+      "postcodes",
+      "service_name",
+      "weight",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "history",
+      "offset_timestamps",
+      "sender_name",
+      "recipient_name",
+      "signatory",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "1bestlogistics.hyperiontms.com"
+      ],
+      "pathPattern": "^/shipmenttracking$",
+      "params": [
+        "loadnumber",
+        "pronumber"
+      ]
+    }
+  ],
+  "detection": []
+}

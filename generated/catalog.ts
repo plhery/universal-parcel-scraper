@@ -5920,6 +5920,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "1-best-logistics": {
+    "displayName": "1 Best Logistics",
+    "color": "#0f73ef",
+    "aliases": [
+      "1 Best Logistics Inc"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "1-best-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://1bestlogistics.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://1bestlogistics.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://1bestlogistics.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://1bestlogistics.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "1bestlogistics.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "139express": {
     "displayName": "139 Express",
     "color": "#b81c22",
@@ -12687,6 +12721,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "checksum": "luhn-digits"
       }
     ]
+  },
+  "associated-logistics-group": {
+    "displayName": "Associated Logistics Group",
+    "color": "#0081c2",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "associated-logistics-group",
+      "localClocks": true
+    },
+    "canaryUrl": "https://associatedlogisticsgroup.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://associatedlogisticsgroup.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://associatedlogisticsgroup.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://associatedlogisticsgroup.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "associatedlogisticsgroup.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "astral-aviation": {
     "displayName": "Astral Aviation Cargo",
@@ -23898,6 +23963,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "cross-logistics": {
+    "displayName": "Cross Logistics",
+    "color": "#721723",
+    "aliases": [
+      "Cross Logistics LLC"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cross-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://crosslogisticsllc.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://crosslogisticsllc.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://crosslogisticsllc.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://crosslogisticsllc.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "crosslogisticsllc.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "crossflight": {
     "displayName": "Crossflight",
     "color": "#18355d",
@@ -33911,6 +34010,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "expedited-logistics": {
+    "displayName": "Expedited Logistics",
+    "color": "#1f3b73",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "expedited-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://expedited-logistics.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://expedited-logistics.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://expedited-logistics.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://expedited-logistics.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "expedited-logistics.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "expeditors": {
     "displayName": "Expeditors",
     "color": "#EB0028",
@@ -35849,6 +35979,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "fenichey": {
+    "displayName": "Fenichey",
+    "color": "#ff0201",
+    "aliases": [
+      "Fenichey LLC"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fenichey",
+      "localClocks": true
+    },
+    "canaryUrl": "https://fenichey.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://fenichey.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://fenichey.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://fenichey.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "fenichey.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "fennoroad": {
     "displayName": "FennoRoad",
     "color": "#ba3733",
@@ -37640,6 +37804,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "freightzy": {
+    "displayName": "Freightzy",
+    "color": "#358aaf",
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "freightzy",
+      "localClocks": true
+    },
+    "canaryUrl": "https://freightzy.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://freightzy.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://freightzy.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://freightzy.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "freightzy.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "freja": {
     "displayName": "FREJA",
     "color": "#d4181f",
@@ -39390,6 +39585,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/ld_express//?businessExpressController\\.do$",
         "params": [
           "ids"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "get-logistics": {
+    "displayName": "GET Logistics",
+    "color": "#303038",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "get-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://getlogistics.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://getlogistics.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://getlogistics.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://getlogistics.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "getlogistics.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
         ]
       }
     ],
@@ -42486,6 +42712,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "h-and-f-logistics": {
+    "displayName": "H&F Logistics",
+    "color": "#1853a1",
+    "aliases": [
+      "H and F Logistics"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Indiana/Indianapolis",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "h-and-f-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hflog.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://hflog.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://hflog.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://hflog.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "hflog.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "hadeland-bud": {
     "displayName": "Hadeland Bud",
@@ -52937,6 +53197,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "kass-logistics": {
+    "displayName": "KASS Logistics",
+    "color": "#ba5826",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kass-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://kasslogistics.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://kasslogistics.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://kasslogistics.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://kasslogistics.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "kasslogistics.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "kaukokiito": {
     "displayName": "Kaukokiito",
     "color": "#002c77",
@@ -62893,7 +63184,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Chicago",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "mountain-movers",
+      "localClocks": true
     },
     "canaryUrl": "https://work.mymmtl.com/track",
     "trackingUrlTemplate": "https://work.mymmtl.com/track/{trackingNumber}",
@@ -62905,6 +63197,16 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "work.mymmtl.com"
         ],
         "path": "^/track/([^/?#,;|]+)/?$"
+      },
+      {
+        "domains": [
+          "mountainmovers.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
       }
     ],
     "detectionRules": []
@@ -87358,6 +87660,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "tfww": {
+    "displayName": "TFWW",
+    "color": "#1f3b73",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tfww",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tfww.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://tfww.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://tfww.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://tfwwi.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "tfww.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "thabit-logistics": {
     "displayName": "Thabit Logistics",
     "color": "#f69321",
@@ -90124,6 +90457,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/trackit\\.aspx$",
         "params": [
           "AWB"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "transport-express": {
+    "displayName": "Transport Express",
+    "color": "#0d7f40",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "transport-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://transportexpress.hyperiontms.com/shipmenttracking",
+    "trackingUrlTemplate": "https://transportexpress.hyperiontms.com/shipmenttracking?loadnumber={trackingNumber}",
+    "trackingSearchUrl": "https://transportexpress.hyperiontms.com/shipmenttracking",
+    "helpUrl": "https://transportexpress.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "transportexpress.hyperiontms.com"
+        ],
+        "pathPattern": "^/shipmenttracking$",
+        "params": [
+          "loadnumber",
+          "pronumber"
         ]
       }
     ],
@@ -102513,6 +102877,7 @@ export const CARRIER_IDS = [
   "j-and-t",
   "ems",
   "1-800-courier",
+  "1-best-logistics",
   "139express",
   "17exp",
   "17feia",
@@ -102715,6 +103080,7 @@ export const CARRIER_IDS = [
   "asigna",
   "asl-asia",
   "asl-track",
+  "associated-logistics-group",
   "astral-aviation",
   "asyad-express",
   "atc-express",
@@ -103056,6 +103422,7 @@ export const CARRIER_IDS = [
   "credifin",
   "crh-transportation",
   "cristao-shipping",
+  "cross-logistics",
   "crossflight",
   "crosstown-courier-service",
   "crosswin",
@@ -103340,6 +103707,7 @@ export const CARRIER_IDS = [
   "expedico",
   "expedient-logistics",
   "expedite-delivery-system",
+  "expedited-logistics",
   "expeditors",
   "expert-delivery-services",
   "explus-logistics",
@@ -103398,6 +103766,7 @@ export const CARRIER_IDS = [
   "fengcai",
   "fengchi-jiyun",
   "fengxing-freight",
+  "fenichey",
   "fennoroad",
   "fercam",
   "fermopoint",
@@ -103454,6 +103823,7 @@ export const CARRIER_IDS = [
   "freight-club",
   "freight-innovations",
   "freightways-global",
+  "freightzy",
   "freja",
   "frontdoor-collective",
   "frontier-ca",
@@ -103508,6 +103878,7 @@ export const CARRIER_IDS = [
   "gero-group-time",
   "ges-dongfang-huanqiu",
   "geswl",
+  "get-logistics",
   "gf-logistikk",
   "gfs-express",
   "ghana-post",
@@ -103595,6 +103966,7 @@ export const CARRIER_IDS = [
   "gyujtoszallitas",
   "gzfst",
   "gzyl",
+  "h-and-f-logistics",
   "hadeland-bud",
   "haibeitong",
   "haichengda",
@@ -103920,6 +104292,7 @@ export const CARRIER_IDS = [
   "kargoturk",
   "karibu-parcels",
   "kart2door",
+  "kass-logistics",
   "kaukokiito",
   "kazpost",
   "kco-logistics",
@@ -104957,6 +105330,7 @@ export const CARRIER_IDS = [
   "tforce-freight",
   "tforce-integrated-solutions",
   "tforce-logistics",
+  "tfww",
   "thabit-logistics",
   "thai-airways-cargo",
   "the-courier-company",
@@ -105040,6 +105414,7 @@ export const CARRIER_IDS = [
   "transmission",
   "transnatur",
   "transnet-couriers",
+  "transport-express",
   "transport-levasse",
   "transport-rdl",
   "transportami",
@@ -105541,6 +105916,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "j-and-t": ["j-and-t-1","j-and-t-2","j-and-t-3","j-and-t-4","j-and-t-5","j-and-t-6"],
   "ems": [],
   "1-800-courier": [],
+  "1-best-logistics": [],
   "139express": [],
   "17exp": [],
   "17feia": ["17feia-1","17feia-2"],
@@ -105743,6 +106119,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "asigna": [],
   "asl-asia": [],
   "asl-track": ["asl-track-1"],
+  "associated-logistics-group": [],
   "astral-aviation": [],
   "asyad-express": [],
   "atc-express": [],
@@ -106084,6 +106461,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "credifin": [],
   "crh-transportation": [],
   "cristao-shipping": [],
+  "cross-logistics": [],
   "crossflight": [],
   "crosstown-courier-service": [],
   "crosswin": [],
@@ -106368,6 +106746,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "expedico": [],
   "expedient-logistics": [],
   "expedite-delivery-system": [],
+  "expedited-logistics": [],
   "expeditors": [],
   "expert-delivery-services": [],
   "explus-logistics": [],
@@ -106426,6 +106805,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fengcai": [],
   "fengchi-jiyun": [],
   "fengxing-freight": [],
+  "fenichey": [],
   "fennoroad": [],
   "fercam": ["fercam-1"],
   "fermopoint": ["fermopoint-1"],
@@ -106482,6 +106862,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "freight-club": [],
   "freight-innovations": [],
   "freightways-global": [],
+  "freightzy": [],
   "freja": [],
   "frontdoor-collective": [],
   "frontier-ca": [],
@@ -106536,6 +106917,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gero-group-time": [],
   "ges-dongfang-huanqiu": [],
   "geswl": [],
+  "get-logistics": [],
   "gf-logistikk": [],
   "gfs-express": ["gfs-express-1","gfs-express-2","gfs-express-3"],
   "ghana-post": [],
@@ -106623,6 +107005,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gyujtoszallitas": [],
   "gzfst": [],
   "gzyl": ["gzyl-1","gzyl-2"],
+  "h-and-f-logistics": [],
   "hadeland-bud": [],
   "haibeitong": [],
   "haichengda": [],
@@ -106948,6 +107331,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kargoturk": [],
   "karibu-parcels": [],
   "kart2door": [],
+  "kass-logistics": [],
   "kaukokiito": [],
   "kazpost": ["kazpost-own","kazpost-s10"],
   "kco-logistics": [],
@@ -107985,6 +108369,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tforce-freight": ["tforce-freight-1","tforce-freight-2","tforce-freight-3"],
   "tforce-integrated-solutions": [],
   "tforce-logistics": ["tforce-logistics-1"],
+  "tfww": [],
   "thabit-logistics": [],
   "thai-airways-cargo": [],
   "the-courier-company": [],
@@ -108068,6 +108453,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "transmission": ["transmission-1"],
   "transnatur": [],
   "transnet-couriers": [],
+  "transport-express": [],
   "transport-levasse": [],
   "transport-rdl": [],
   "transportami": [],

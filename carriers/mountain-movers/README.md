@@ -1,33 +1,67 @@
 # Mountain Movers
 
-Mountain Movers shipments use enabled universal providers. There is no dedicated adapter.
+Tracks Mountain Movers' loads by its load number or the moving carrier's PRO number.
 
 Mountain Movers Transportation & Logistics, based in Flower Mound, Texas, arranges truckload, LTL,
 expedited and intermodal freight in the United States. Its site is mymmtl.com.
 
+## How it works
+
+Mountain Movers runs its loads on Hyperion TMS, 3PL Systems' transport management system for
+freight brokers, and its site links the system's public tracking page,
+`mountainmovers.hyperiontms.com/shipmenttracking`. Every broker on the system has such a host, so
+[hyperion.ts](hyperion.ts) holds the request and the reader the brokers share, and each broker's
+adapter names its host:
+
+1. `direct`: `GET https://mountainmovers.hyperiontms.com/api/home/tracking?type=<kind>&trackingnumbers=<number>`,
+   as the tracking page asks it. It needs no cookie, token, key or browser. The page searches by
+   load number (`0`), shipper number, PO reference or PRO number (`3`); the adapter asks by load
+   number first when the number is ten digits or fewer, then by PRO number.
+2. `retry`: one more try after a lookup that fails to connect or hangs. The first try gets half of
+   the budget.
+
+The reply is a list of load summaries, and `[]` for a number without a load. A load counts only
+when its `clientLoadId` is the number asked by load number, or its `proNumber`, which can list
+several numbers, holds it. Two loads for one number are inconclusive.
+
+## Notes
+
+- No Mountain Movers load has been seen. The host answers an invented number with an empty list;
+  the reader is tested against the reply the vendor documents for the lookup.
+- A summary holds the status, its three status dates, the pickup and delivery dates and places,
+  the carrier and its PRO number, and the freight. It has no scans, so the status is the only row.
+  The status's own date gives the row its day: the delivery date for Delivered, the pickup date
+  for In Transit and the dispatch date for Dispatched. A date's clock is dropped because no date
+  names a zone, and the delivery's day, or the day of its appointment window, is the estimate until
+  the load is delivered.
+- A delivered or unloading load is placed in the delivery's town, and a loading one in the
+  pickup's; the street and ZIP code before them are not kept.
+- When the reply names one carrier the catalog tracks, by its SCAC, and one PRO number, the result
+  hands the parcel to that carrier, which holds the scans. The SCACs are the catalog's
+  ([scac.ts](../../core/catalog/scac.ts)).
+- The site's newer tracker, `work.mymmtl.com/track`, asks `GET https://work.mymmtl.com/api/track/{number}`
+  for one summary with clocks in no stated zone, and answers an unknown number with HTTP 404. It
+  takes Mountain Movers' PRO numbers, Amazon tracking numbers and PO references; the adapter does
+  not ask it.
+
+## Limitations
+
+- Shipper numbers and PO references name no load in the reply, so they are not asked.
+- Weights, pieces, packaging and the service are not kept.
+
 ## Numbers
 
-Its tracker takes a shipment's PRO number. Mountain Movers publishes no format, and no public page
-shows one of its numbers, so there is no rule.
-
-## Why there is no adapter
-
-The tracking page asks `GET https://work.mymmtl.com/api/track/{number}` for JSON, with no cookie,
-token or CAPTCHA, and answers an unknown number with HTTP 404 and a `detail` asking to verify the
-PRO number. It takes a PRO number, an Amazon tracking number or a PO reference. The page's script
-reads one summary under `data`: a free-text `status` and `statusDescription`, `lastUpdateDate`,
-`estimatedDeliveryDate`, `deliveryDate`, the shipper's and consignee's names and towns,
-`carrierName` and `carrierTrackingURL`, the carrier that moves the load. There are no scans, the
-page reads the dates in the viewer's own zone, and no public number shows how the service writes
-them, so an adapter would have to guess the clocks of the only dates it has. The site also links
-an older tracker on its transport management system, `mountainmovers.hyperiontms.com/shipmenttracking`.
+Mountain Movers publishes no format, and no public page shows one of its numbers, so there is no
+rule. Detection never offers the carrier: parcels reach it by an explicit carrier or a link.
 
 ## Links
 
 A work.mymmtl.com link to `/track/<number>` names Mountain Movers, and the page tracks the number
-it holds. A link holding several numbers is not read.
+it holds. A link holding several numbers is not read. The Hyperion tracking page opens a load
+number from `loadnumber` and a PRO number from `pronumber`.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+`npm run test:carriers:live -- carriers/mountain-movers` asks about an invented number, or
+`MOUNTAIN_MOVERS_UNKNOWN_NUMBER`, and reads `MOUNTAIN_MOVERS_TRACKING_NUMBER` when it is set
+outside the repository.

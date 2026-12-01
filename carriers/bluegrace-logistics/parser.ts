@@ -1,3 +1,4 @@
+import { freightCarrierOfScac } from '../../core/catalog/scac.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -37,13 +38,6 @@ const EN_ROUTE = 'X6';
 const DELAYED = 'SD';
 // The late reason of a row that reports none.
 const NORMAL_STATUS = 'NS';
-// The carriers in the catalog that BlueGrace books, by their Standard Carrier Alpha Code.
-const CARRIERS: Readonly<Record<string, string>> = {
-  AACT: 'aaa-cooper', ABFS: 'abf-freight', AVRT: 'averitt', CNWY: 'xpo-ltl', CTII: 'central-transport',
-  DAFG: 'dayton-freight', EXLA: 'estes', FXFE: 'fedex-freight', FXNL: 'fedex-freight', OAKH: 'oak-harbor',
-  ODFL: 'old-dominion', PITD: 'pitt-ohio', PYLE: 'a-duie-pyle', RNLO: 'rl-carriers', SAIA: 'saia',
-  SEFL: 'southeastern-freight-lines', UPGF: 'tforce-freight', WARD: 'ward-trucking',
-};
 const PRO = /^[A-Z0-9]{4,30}$/;
 // A zone that dates a row more than this after the read is not its clock.
 const AHEAD_MS = 10 * 60_000;
@@ -244,7 +238,7 @@ function progress(row: Row): number {
 /** The carrier BlueGrace booked, by catalog id, and its PRO number, where the catalog tracks that carrier. */
 function handoffOf(shipment: Record<string, unknown>): { delivery_carrier: string; delivery_tracking_number: string } | null {
   const scac = text(record(shipment, 'carrier'), 'scac', 8).toUpperCase();
-  const carrier = Object.hasOwn(CARRIERS, scac) ? CARRIERS[scac]! : null;
+  const carrier = freightCarrierOfScac(scac);
   const bol = referenceKey(text(shipment, 'bol', 64));
   const pros = prosOf(shipment).filter((pro) => PRO.test(pro) && pro !== bol);
   // Two PRO numbers name no one shipment of the carrier.

@@ -17,19 +17,68 @@
   "timezone": "America/Chicago",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "mountain-movers",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "location",
+    "eta",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
   "portal": {
     "url": "https://work.mymmtl.com/track/{trackingNumber}",
     "searchUrl": "https://work.mymmtl.com/track",
     "helpUrl": "https://mymmtl.com/contact-us/",
     "canaryUrl": "https://work.mymmtl.com/track",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "location",
+      "eta",
+      "scan_times",
+      "progress_rail",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "origin",
+      "destination",
+      "sender_address",
+      "recipient_address",
+      "postcodes",
+      "service_name",
+      "weight",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "location",
+      "eta",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "scan_times",
+      "progress_rail",
+      "origin",
+      "destination",
+      "sender_address",
+      "recipient_address",
+      "postcodes",
+      "service_name",
+      "weight",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "history",
+      "offset_timestamps",
+      "sender_name",
+      "recipient_name",
+      "signatory",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {
@@ -37,6 +86,16 @@
         "work.mymmtl.com"
       ],
       "path": "^/track/([^/?#,;|]+)/?$"
+    },
+    {
+      "domains": [
+        "mountainmovers.hyperiontms.com"
+      ],
+      "pathPattern": "^/shipmenttracking$",
+      "params": [
+        "loadnumber",
+        "pronumber"
+      ]
     }
   ],
   "detection": []

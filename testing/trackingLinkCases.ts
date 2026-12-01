@@ -4539,6 +4539,54 @@ const moreCases: TrackingLinkCase[] = [
     route: /^https:\/\/ttlogisticsllc\.dsapp\.io\/customer\/DSTEST0131$/,
     marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
     forwarding: { notFound: /Unable to find order/ } },
+  // Mountain Movers' own tracker fills its field with the number and answers an unknown one with a notice.
+  { carrier: 'mountain-movers', number: 'TEST0000000001',
+    route: /^https:\/\/work\.mymmtl\.com\/track\/TEST0000000001$/,
+    marker: /Enter your MMTL Pro Number/, renderTimeoutMs: 15_000 },
+  // Freightzy's Hyperion TMS page looks the load number up from its query and lists no load for an unknown one.
+  { carrier: 'freightzy', number: 'TEST0000000001',
+    route: /^https:\/\/freightzy\.hyperiontms\.com\/shipmenttracking\?loadnumber=TEST0000000001$/,
+    marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },
+  // H&F Logistics's Hyperion TMS page looks the load number up from its query and lists no load for an unknown one.
+  { carrier: 'h-and-f-logistics', number: 'TEST0000000001',
+    route: /^https:\/\/hflog\.hyperiontms\.com\/shipmenttracking\?loadnumber=TEST0000000001$/,
+    marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },
+  // Cross Logistics's Hyperion TMS page looks the load number up from its query and lists no load for an unknown one.
+  { carrier: 'cross-logistics', number: 'TEST0000000001',
+    route: /^https:\/\/crosslogisticsllc\.hyperiontms\.com\/shipmenttracking\?loadnumber=TEST0000000001$/,
+    marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },
+  // KASS Logistics's Hyperion TMS page looks the load number up from its query and lists no load for an unknown one.
+  { carrier: 'kass-logistics', number: 'TEST0000000001',
+    route: /^https:\/\/kasslogistics\.hyperiontms\.com\/shipmenttracking\?loadnumber=TEST0000000001$/,
+    marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },
+  // Expedited Logistics's Hyperion TMS page looks the load number up from its query and lists no load for an unknown one.
+  { carrier: 'expedited-logistics', number: 'TEST0000000001',
+    route: /^https:\/\/expedited-logistics\.hyperiontms\.com\/shipmenttracking\?loadnumber=TEST0000000001$/,
+    marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },
+  // GET Logistics's Hyperion TMS page looks the load number up from its query and lists no load for an unknown one.
+  { carrier: 'get-logistics', number: 'TEST0000000001',
+    route: /^https:\/\/getlogistics\.hyperiontms\.com\/shipmenttracking\?loadnumber=TEST0000000001$/,
+    marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },
+  // 1 Best Logistics's Hyperion TMS page looks the load number up from its query and lists no load for an unknown one.
+  { carrier: '1-best-logistics', number: 'TEST0000000001',
+    route: /^https:\/\/1bestlogistics\.hyperiontms\.com\/shipmenttracking\?loadnumber=TEST0000000001$/,
+    marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },
+  // Transport Express's Hyperion TMS page looks the load number up from its query and lists no load for an unknown one.
+  { carrier: 'transport-express', number: 'TEST0000000001',
+    route: /^https:\/\/transportexpress\.hyperiontms\.com\/shipmenttracking\?loadnumber=TEST0000000001$/,
+    marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },
+  // Associated Logistics Group's Hyperion TMS page looks the load number up from its query and lists no load for an unknown one.
+  { carrier: 'associated-logistics-group', number: 'TEST0000000001',
+    route: /^https:\/\/associatedlogisticsgroup\.hyperiontms\.com\/shipmenttracking\?loadnumber=TEST0000000001$/,
+    marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },
+  // Fenichey's Hyperion TMS page looks the load number up from its query and lists no load for an unknown one.
+  { carrier: 'fenichey', number: 'TEST0000000001',
+    route: /^https:\/\/fenichey\.hyperiontms\.com\/shipmenttracking\?loadnumber=TEST0000000001$/,
+    marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },
+  // TFWW's Hyperion TMS page looks the load number up from its query and lists no load for an unknown one.
+  { carrier: 'tfww', number: 'TEST0000000001',
+    route: /^https:\/\/tfww\.hyperiontms\.com\/shipmenttracking\?loadnumber=TEST0000000001$/,
+    marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },
 ];
 
 /**
