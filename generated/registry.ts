@@ -123,6 +123,7 @@ import { adapter as aohaiInternational } from '../carriers/aohai-international/a
 import { adapter as aolinInternational } from '../carriers/aolin-international/adapter.js';
 import { adapter as aomeng } from '../carriers/aomeng/adapter.js';
 import { adapter as aoxingInternational } from '../carriers/aoxing-international/adapter.js';
+import { adapter as aoxunInternational } from '../carriers/aoxun-international/adapter.js';
 import { adapter as aoyingInternational } from '../carriers/aoying-international/adapter.js';
 import { adapter as apCargo } from '../carriers/ap-cargo/adapter.js';
 import { adapter as apcOvernight } from '../carriers/apc-overnight/adapter.js';
@@ -333,6 +334,7 @@ import { adapter as changyiLogistics } from '../carriers/changyi-logistics/adapt
 import { adapter as chaodaShanghai } from '../carriers/chaoda-shanghai/adapter.js';
 import { adapter as chaojiBaoguo } from '../carriers/chaoji-baoguo/adapter.js';
 import { adapter as chaomaInternational } from '../carriers/chaoma-international/adapter.js';
+import { adapter as chaozhanInternational } from '../carriers/chaozhan-international/adapter.js';
 import { adapter as charlieCourier } from '../carriers/charlie-courier/adapter.js';
 import { adapter as chazki } from '../carriers/chazki/adapter.js';
 import { adapter as chenfeiyang } from '../carriers/chenfeiyang/adapter.js';
@@ -925,6 +927,7 @@ import { adapter as hedeShipping } from '../carriers/hede-shipping/adapter.js';
 import { adapter as heiliu } from '../carriers/heiliu/adapter.js';
 import { adapter as hellmann } from '../carriers/hellmann/adapter.js';
 import { adapter as helthjem } from '../carriers/helthjem/adapter.js';
+import { adapter as hengjiaxinFreight } from '../carriers/hengjiaxin-freight/adapter.js';
 import { adapter as hengjieshi } from '../carriers/hengjieshi/adapter.js';
 import { adapter as hengshengtong } from '../carriers/hengshengtong/adapter.js';
 import { adapter as hengshuCloudWarehouse } from '../carriers/hengshu-cloud-warehouse/adapter.js';
@@ -974,6 +977,7 @@ import { adapter as hongshengSupplyChain } from '../carriers/hongsheng-supply-ch
 import { adapter as hongshidaFreight } from '../carriers/hongshida-freight/adapter.js';
 import { adapter as hongshuExpress } from '../carriers/hongshu-express/adapter.js';
 import { adapter as hongtaiLogistics } from '../carriers/hongtai-logistics/adapter.js';
+import { adapter as hongxinCrossBorder } from '../carriers/hongxin-cross-border/adapter.js';
 import { adapter as hongxinInternational } from '../carriers/hongxin-international/adapter.js';
 import { adapter as hongxingExpress } from '../carriers/hongxing-express/adapter.js';
 import { adapter as hongyangInternational } from '../carriers/hongyang-international/adapter.js';
@@ -1328,6 +1332,7 @@ import { adapter as lightconeScm } from '../carriers/lightcone-scm/adapter.js';
 import { adapter as lightningExpress } from '../carriers/lightning-express/adapter.js';
 import { adapter as lillebil } from '../carriers/lillebil/adapter.js';
 import { adapter as linchengda } from '../carriers/linchengda/adapter.js';
+import { adapter as lindaSupplyChain } from '../carriers/linda-supply-chain/adapter.js';
 import { adapter as lindaoExpress } from '../carriers/lindao-express/adapter.js';
 import { adapter as lineClear } from '../carriers/line-clear/adapter.js';
 import { adapter as linearLogistics } from '../carriers/linear-logistics/adapter.js';
@@ -2215,6 +2220,7 @@ import { adapter as varineyLogistica } from '../carriers/variney-logistica/adapt
 import { adapter as varubud } from '../carriers/varubud/adapter.js';
 import { adapter as vascoMaritime } from '../carriers/vasco-maritime/adapter.js';
 import { adapter as vaspExpresso } from '../carriers/vasp-expresso/adapter.js';
+import { adapter as vauExpress } from '../carriers/vau-express/adapter.js';
 import { adapter as veho } from '../carriers/veho/adapter.js';
 import { adapter as veloces } from '../carriers/veloces/adapter.js';
 import { adapter as velocityExpressIn } from '../carriers/velocity-express-in/adapter.js';
@@ -2387,6 +2393,7 @@ import { adapter as yichenFreight } from '../carriers/yichen-freight/adapter.js'
 import { adapter as yichengtong } from '../carriers/yichengtong/adapter.js';
 import { adapter as yidaInternational } from '../carriers/yida-international/adapter.js';
 import { adapter as yierInternational } from '../carriers/yier-international/adapter.js';
+import { adapter as yifangdaFreight } from '../carriers/yifangda-freight/adapter.js';
 import { adapter as yifanus } from '../carriers/yifanus/adapter.js';
 import { adapter as yifei } from '../carriers/yifei/adapter.js';
 import { adapter as yifeiYida } from '../carriers/yifei-yida/adapter.js';
@@ -2457,6 +2464,7 @@ import { adapter as yuehangtong } from '../carriers/yuehangtong/adapter.js';
 import { adapter as yuemaExpress } from '../carriers/yuema-express/adapter.js';
 import { adapter as yuetu } from '../carriers/yuetu/adapter.js';
 import { adapter as yuex } from '../carriers/yuex/adapter.js';
+import { adapter as yueyangSupplyChain } from '../carriers/yueyang-supply-chain/adapter.js';
 import { adapter as yufeidaLogistics } from '../carriers/yufeida-logistics/adapter.js';
 import { adapter as yufengSupplyChain } from '../carriers/yufeng-supply-chain/adapter.js';
 import { adapter as yuhongInternational } from '../carriers/yuhong-international/adapter.js';
@@ -2675,6 +2683,7 @@ export const REGISTRY: RegistryDefinition = {
     "aolin-international": aolinInternational,
     "aomeng": aomeng,
     "aoxing-international": aoxingInternational,
+    "aoxun-international": aoxunInternational,
     "aoying-international": aoyingInternational,
     "ap-cargo": apCargo,
     "apc-overnight": apcOvernight,
@@ -2885,6 +2894,7 @@ export const REGISTRY: RegistryDefinition = {
     "chaoda-shanghai": chaodaShanghai,
     "chaoji-baoguo": chaojiBaoguo,
     "chaoma-international": chaomaInternational,
+    "chaozhan-international": chaozhanInternational,
     "charlie-courier": charlieCourier,
     "chazki": chazki,
     "chenfeiyang": chenfeiyang,
@@ -3477,6 +3487,7 @@ export const REGISTRY: RegistryDefinition = {
     "heiliu": heiliu,
     "hellmann": hellmann,
     "helthjem": helthjem,
+    "hengjiaxin-freight": hengjiaxinFreight,
     "hengjieshi": hengjieshi,
     "hengshengtong": hengshengtong,
     "hengshu-cloud-warehouse": hengshuCloudWarehouse,
@@ -3526,6 +3537,7 @@ export const REGISTRY: RegistryDefinition = {
     "hongshida-freight": hongshidaFreight,
     "hongshu-express": hongshuExpress,
     "hongtai-logistics": hongtaiLogistics,
+    "hongxin-cross-border": hongxinCrossBorder,
     "hongxin-international": hongxinInternational,
     "hongxing-express": hongxingExpress,
     "hongyang-international": hongyangInternational,
@@ -3880,6 +3892,7 @@ export const REGISTRY: RegistryDefinition = {
     "lightning-express": lightningExpress,
     "lillebil": lillebil,
     "linchengda": linchengda,
+    "linda-supply-chain": lindaSupplyChain,
     "lindao-express": lindaoExpress,
     "line-clear": lineClear,
     "linear-logistics": linearLogistics,
@@ -4767,6 +4780,7 @@ export const REGISTRY: RegistryDefinition = {
     "varubud": varubud,
     "vasco-maritime": vascoMaritime,
     "vasp-expresso": vaspExpresso,
+    "vau-express": vauExpress,
     "veho": veho,
     "veloces": veloces,
     "velocity-express-in": velocityExpressIn,
@@ -4939,6 +4953,7 @@ export const REGISTRY: RegistryDefinition = {
     "yichengtong": yichengtong,
     "yida-international": yidaInternational,
     "yier-international": yierInternational,
+    "yifangda-freight": yifangdaFreight,
     "yifanus": yifanus,
     "yifei": yifei,
     "yifei-yida": yifeiYida,
@@ -5009,6 +5024,7 @@ export const REGISTRY: RegistryDefinition = {
     "yuema-express": yuemaExpress,
     "yuetu": yuetu,
     "yuex": yuex,
+    "yueyang-supply-chain": yueyangSupplyChain,
     "yufeida-logistics": yufeidaLogistics,
     "yufeng-supply-chain": yufengSupplyChain,
     "yuhong-international": yuhongInternational,
@@ -5291,6 +5307,7 @@ export const REGISTRY: RegistryDefinition = {
     "aolin-international": "aolin-international",
     "aomeng": "aomeng",
     "aoxing-international": "aoxing-international",
+    "aoxun-international": "aoxun-international",
     "aoying-international": "aoying-international",
     "ap-cargo": "ap-cargo",
     "aparcels": "universal",
@@ -5582,6 +5599,7 @@ export const REGISTRY: RegistryDefinition = {
     "chaoda-shanghai": "chaoda-shanghai",
     "chaoji-baoguo": "chaoji-baoguo",
     "chaoma-international": "chaoma-international",
+    "chaozhan-international": "chaozhan-international",
     "chapar": "universal",
     "chark-express": "universal",
     "charlie-courier": "charlie-courier",
@@ -6379,6 +6397,7 @@ export const REGISTRY: RegistryDefinition = {
     "hellmann": "hellmann",
     "hellmann-pl": "universal",
     "helthjem": "helthjem",
+    "hengjiaxin-freight": "hengjiaxin-freight",
     "hengjieshi": "hengjieshi",
     "hengshengtong": "hengshengtong",
     "hengshu-cloud-warehouse": "hengshu-cloud-warehouse",
@@ -6438,6 +6457,7 @@ export const REGISTRY: RegistryDefinition = {
     "hongshu-express": "hongshu-express",
     "hongsuda": "universal",
     "hongtai-logistics": "hongtai-logistics",
+    "hongxin-cross-border": "hongxin-cross-border",
     "hongxin-international": "hongxin-international",
     "hongxing-express": "hongxing-express",
     "hongyang-international": "hongyang-international",
@@ -6890,6 +6910,7 @@ export const REGISTRY: RegistryDefinition = {
     "lightning-express": "lightning-express",
     "lillebil": "lillebil",
     "linchengda": "linchengda",
+    "linda-supply-chain": "linda-supply-chain",
     "lindao-express": "lindao-express",
     "line-1-logistics": "universal",
     "line-clear": "line-clear",
@@ -8155,6 +8176,7 @@ export const REGISTRY: RegistryDefinition = {
     "vasco-maritime": "vasco-maritime",
     "vasp-expresso": "vasp-expresso",
     "vatican-post": "universal",
+    "vau-express": "vau-express",
     "veho": "veho",
     "veloblitz": "universal",
     "veloces": "veloces",
@@ -8378,6 +8400,7 @@ export const REGISTRY: RegistryDefinition = {
     "yichengtong": "yichengtong",
     "yida-international": "yida-international",
     "yier-international": "yier-international",
+    "yifangda-freight": "yifangda-freight",
     "yifanus": "yifanus",
     "yifei": "yifei",
     "yifei-yida": "yifei-yida",
@@ -8454,6 +8477,7 @@ export const REGISTRY: RegistryDefinition = {
     "yuetu": "yuetu",
     "yuex": "yuex",
     "yuexi-logistics": "universal",
+    "yueyang-supply-chain": "yueyang-supply-chain",
     "yufeida-logistics": "yufeida-logistics",
     "yufeng-supply-chain": "yufeng-supply-chain",
     "yuhong-international": "yuhong-international",
