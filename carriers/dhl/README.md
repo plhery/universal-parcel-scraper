@@ -200,7 +200,8 @@ how a consumer learns that DHL holds one behind a postcode.
   is proposed to the partner DHL's
   [country pages](https://www.dhl.de/de/privatkunden/pakete-versenden/weltweit-versenden/land/polen.html)
   name, which is not always the destination's post: PostNord in Finland and
-  Meest in Ukraine. DHL Express in Poland and Switzerland and Itella in
+  Meest in Ukraine, which deliver the parcels themselves, so their own records
+  propose no post. DHL Express in Poland and Switzerland and Itella in
   Lithuania and Latvia do not look up DHL's number, so no one is asked there
   until the arrival scan links the partner. Nor is anyone asked for Spain and
   Italy, where the pages name Correos and SDA but DHL's arrival scans link DHL

@@ -102,7 +102,8 @@ const REFERENCES_LOOKED_UP: Readonly<Record<string, (number: string) => boolean>
 // references (`REFERENCES_LOOKED_UP`). Null where the partner does not look up DHL's
 // number, or where DHL's arrival scans link another partner than its country
 // page names: DHL Parcel Spain rather than Correos, DHL Express in Italy rather
-// than SDA. DHL's arrival scan then links the one that delivers.
+// than SDA. DHL's arrival scan then links the one that delivers. A partner's own
+// record of the parcel proposes no post: Meest delivers in Ukraine itself.
 const DHL_PARCEL_PARTNERS: Readonly<Record<string, CarrierId | null>> = {
   CH: null, ES: null, FI: 'postnord', IT: null, LT: null, LV: null, PL: null, SK: 'slovak-parcel-service', UA: 'meest',
 };
@@ -178,8 +179,11 @@ export function deliveryHandoff(carrier: string, number: string, result: Carrier
     const hint = countryHint?.trim().toUpperCase();
     const looked = destination === undefined && hint && /^[A-Z]{2}$/.test(hint) && hint !== reference.slice(-2) ? hint : undefined;
     const country = countryCode(destination ?? looked);
-    target = carrier === 'dhl' && /^C[A-Z]\d{9}DE$/.test(reference) && country && Object.hasOwn(DHL_PARCEL_PARTNERS, country)
-      ? DHL_PARCEL_PARTNERS[country] ?? undefined : nationalPostCandidate(destination ?? looked);
+    const partner = /^C[A-Z]\d{9}DE$/.test(reference) && country && Object.hasOwn(DHL_PARCEL_PARTNERS, country)
+      ? DHL_PARCEL_PARTNERS[country] : undefined;
+    // The partner delivers DHL's parcel itself: its own record proposes no post.
+    target = carrier === 'dhl' && partner !== undefined ? partner ?? undefined
+      : partner && carrier === partner ? undefined : nationalPostCandidate(destination ?? looked);
     if ((target === 'japan-post' || target === 'chunghwa-post') && reference.startsWith('U')) target = undefined;
     // EMS Champion Post Algérie's tracker holds the EMS items and parcels other posts send to Algeria, not their registered mail.
     if (target === 'algerie-poste' && !/^[CE]/.test(reference)) target = undefined;

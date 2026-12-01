@@ -520,6 +520,14 @@ describe('DHL public tracking normalization', () => {
     expect(deliveryHandoff('dhl', PARCEL, { status: 'in_transit' }, countryCode(zielland))?.carrier ?? null).toBe(partner);
   });
 
+  it('asks no post about a parcel its partner there follows, which the partner delivers itself', () => {
+    expect(deliveryHandoff('meest', PARCEL, { destination_country: 'UA', current_stage: 'accepted' })).toBeNull();
+    expect(deliveryHandoff('meest', PARCEL, { current_stage: 'accepted' }, 'UA')).toBeNull();
+    expect(deliveryHandoff('postnord', PARCEL, { destination_country: 'FI' })).toBeNull();
+    expect(deliveryHandoff('aliexpress', PARCEL, { destination_country: 'UA' })?.carrier).toBe('ukrposhta');
+    expect(deliveryHandoff('meest', 'RR123456785DE', { destination_country: 'UA' })?.carrier).toBe('ukrposhta');
+  });
+
   it.each([['Poland', 'poczta-polska'], ['Switzerland', 'swiss-post']])('proposes a letter-post item bound for %s to its post', (zielland, post) => {
     expect(deliveryHandoff('dhl', NUMBER, parseDHLTrackingResponse(shipment({ zielland }), NUMBER))?.carrier).toBe(post);
   });
