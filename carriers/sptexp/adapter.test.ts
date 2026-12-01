@@ -42,6 +42,14 @@ describe('SPT Express tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'sptexp', recordsSteps: true, steps: ['direct', 'retry'], recognize: expect.any(Function) });
   });
 
+  it('hands a parcel to GOFO under the GOFO waybill its invoice number gives, and keeps a shipper\'s invoice to itself', () => {
+    const gofo = `GFUS${'0'.repeat(13)}1`;
+    const reply = fixture('track') as [{ data: Record<string, unknown>[] }];
+    expect(parseSptexpTrack(reply, NUMBER, READ_AT)).not.toHaveProperty('delivery_carrier');
+    reply[0].data[0]!.business_seqinvoicecode = gofo;
+    expect(parseSptexpTrack(reply, NUMBER, READ_AT)).toMatchObject({ delivery_carrier: 'gofo', delivery_tracking_number: gofo });
+  });
+
   it('reads the rows on Beijing’s clock, rows written after their clocks included, without the parties', () => {
     const result = parseSptexpTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({

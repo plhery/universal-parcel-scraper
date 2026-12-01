@@ -4,7 +4,8 @@ import { sptexpStage } from './status.js';
 
 export const PROVIDER = 'SPT Express';
 export const SPTEXP_ORIGIN = 'http://106.52.159.115:8082';
-export const SPTEXP: HualeiTenant = { carrier: 'sptexp', provider: PROVIDER, origin: SPTEXP_ORIGIN, stage: sptexpStage };
+// Its line to the US gives GOFO's waybill as the invoice number, without a channel.
+export const SPTEXP: HualeiTenant = { carrier: 'sptexp', provider: PROVIDER, origin: SPTEXP_ORIGIN, stage: sptexpStage, unlabelledPartners: ['gofo'] };
 
 export const normalizeSptexpNumber = (raw: string): string => normalizeHualeiNumber(raw, PROVIDER);
 /** The track interface's reply, or null when it holds no row for the number. */

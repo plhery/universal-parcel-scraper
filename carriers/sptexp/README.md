@@ -35,11 +35,15 @@ is needed.
   as written.
 - The record's product name is the service name and its consignee country the destination. The
   record's own summary status is not read.
+- The line to the US hands parcels to GOFO and gives GOFO's waybill as the record's invoice number,
+  without a channel; its last rows are GOFO's scans. A number GOFO's own high-confidence rule
+  claims whole becomes the delivery carrier's number, so GOFO can be asked for the last leg. Other
+  invoice numbers are the shipper's.
 
 ## Limitations
 
 Rows the status map does not list are staged from their wording by the shared language rules.
-No public record shows a delivery or the last-mile carrier's number, so no hand-over is read.
+No public record shows a delivery.
 
 ## Numbers
 

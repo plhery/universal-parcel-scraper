@@ -35,7 +35,9 @@
     "provider_code",
     "service_name",
     "destination_country",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "http://106.52.159.115:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -48,6 +50,8 @@
       "service_name",
       "destination_country",
       "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number",
       "parcel_count",
       "weight",
       "customer_reference",
@@ -67,7 +71,9 @@
       "provider_code",
       "service_name",
       "destination_country",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "parcel_count",
