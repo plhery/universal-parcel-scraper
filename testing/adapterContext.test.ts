@@ -318,6 +318,9 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   haoyu: ['HAOYU99000025'],
   'ada-international': ['ADAI9900000025'],
   meiyi: ['MEIYI9900000025'],
+  shenglitong: ['TEST0000000001'],
+  zonace: ['TEST0000000001'],
+  zhichu: ['ZHICHU9900000025'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

@@ -1203,6 +1203,7 @@ import { adapter as shanghaiQuanna } from '../carriers/shanghai-quanna/adapter.j
 import { adapter as sheensync } from '../carriers/sheensync/adapter.js';
 import { adapter as shengao } from '../carriers/shengao/adapter.js';
 import { adapter as shengfengLogistics } from '../carriers/shengfeng-logistics/adapter.js';
+import { adapter as shenglitong } from '../carriers/shenglitong/adapter.js';
 import { adapter as shengtongscm } from '../carriers/shengtongscm/adapter.js';
 import { adapter as shengtu } from '../carriers/shengtu/adapter.js';
 import { adapter as shengyu } from '../carriers/shengyu/adapter.js';
@@ -1585,6 +1586,7 @@ import { adapter as zheldor } from '../carriers/zheldor/adapter.js';
 import { adapter as zhenghao } from '../carriers/zhenghao/adapter.js';
 import { adapter as zhenhang } from '../carriers/zhenhang/adapter.js';
 import { adapter as zhenna } from '../carriers/zhenna/adapter.js';
+import { adapter as zhichu } from '../carriers/zhichu/adapter.js';
 import { adapter as zhijieda } from '../carriers/zhijieda/adapter.js';
 import { adapter as zhongbang } from '../carriers/zhongbang/adapter.js';
 import { adapter as zhongyunTongda } from '../carriers/zhongyun-tongda/adapter.js';
@@ -1593,6 +1595,7 @@ import { adapter as zim } from '../carriers/zim/adapter.js';
 import { adapter as zimpost } from '../carriers/zimpost/adapter.js';
 import { adapter as zmcExpress } from '../carriers/zmc-express/adapter.js';
 import { adapter as znlogic } from '../carriers/znlogic/adapter.js';
+import { adapter as zonace } from '../carriers/zonace/adapter.js';
 import { adapter as zoomVe } from '../carriers/zoom-ve/adapter.js';
 import { adapter as zrExpress } from '../carriers/zr-express/adapter.js';
 import { adapter as zsda56 } from '../carriers/zsda56/adapter.js';
@@ -2806,6 +2809,7 @@ export const REGISTRY: RegistryDefinition = {
     "sheensync": sheensync,
     "shengao": shengao,
     "shengfeng-logistics": shengfengLogistics,
+    "shenglitong": shenglitong,
     "shengtongscm": shengtongscm,
     "shengtu": shengtu,
     "shengyu": shengyu,
@@ -3188,6 +3192,7 @@ export const REGISTRY: RegistryDefinition = {
     "zhenghao": zhenghao,
     "zhenhang": zhenhang,
     "zhenna": zhenna,
+    "zhichu": zhichu,
     "zhijieda": zhijieda,
     "zhongbang": zhongbang,
     "zhongyun-tongda": zhongyunTongda,
@@ -3196,6 +3201,7 @@ export const REGISTRY: RegistryDefinition = {
     "zimpost": zimpost,
     "zmc-express": zmcExpress,
     "znlogic": znlogic,
+    "zonace": zonace,
     "zoom-ve": zoomVe,
     "zr-express": zrExpress,
     "zsda56": zsda56,
@@ -5116,6 +5122,7 @@ export const REGISTRY: RegistryDefinition = {
     "shengao": "shengao",
     "shengfeng-logistics": "shengfeng-logistics",
     "shenghang": "universal",
+    "shenglitong": "shenglitong",
     "shengtongscm": "shengtongscm",
     "shengtu": "shengtu",
     "shengyu": "shengyu",
@@ -5695,6 +5702,7 @@ export const REGISTRY: RegistryDefinition = {
     "zhenghao": "zhenghao",
     "zhenhang": "zhenhang",
     "zhenna": "zhenna",
+    "zhichu": "zhichu",
     "zhijieda": "zhijieda",
     "zhong-yuan-express": "universal",
     "zhongbang": "zhongbang",
@@ -5708,6 +5716,7 @@ export const REGISTRY: RegistryDefinition = {
     "zippee": "universal",
     "zmc-express": "zmc-express",
     "znlogic": "znlogic",
+    "zonace": "zonace",
     "zoom-ve": "zoom-ve",
     "zr-express": "zr-express",
     "zsda56": "zsda56",

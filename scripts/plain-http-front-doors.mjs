@@ -112,6 +112,7 @@ export const plainHttpFrontDoors = {
   shanggeng: 'its tracker is a Hualei tenant on www.shsgexp.com:8082, served over plain HTTP only',
   'shanghai-quanna': 'its tracker is a GInfo server on www.shqnex.com, served over plain HTTP only',
   shengao: 'its tracker is a Hualei tenant on www.shengaoguojiwuliu.com:8082, served over plain HTTP only',
+  shenglitong: 'its tracker is a Kingtrans tenant on oa.sltgjkd.com:8080, served over plain HTTP only',
   shifeng: 'its tracker is a Hualei tenant on www.gzsfgj.com:8082, served over plain HTTP only',
   shilianxin: 'its tracker is a Hualei tenant on 47.108.154.213:8082, served over plain HTTP only',
   shuojia: 'its tracker is an rtb56 tenant on shsj.rtb56.com, served over plain HTTP only',
@@ -174,8 +175,10 @@ export const plainHttpFrontDoors = {
   'zd-express': 'its tracker is a Hualei tenant on 118.24.145.30:8082, served over plain HTTP only',
   zhenghao: 'its tracker is a Hualei tenant on www.cn11185.com:8082, served over plain HTTP only',
   zhenhang: 'its tracker is a GInfo server on www.hzzhexp.com, served over plain HTTP only',
+  zhichu: 'its tracker is an rtb56 tenant on szzc.rtb56.com, served over plain HTTP only',
   zhijieda: 'its tracker is a Hualei tenant on 159.75.236.147:8082, served over plain HTTP only',
   'zhongyun-tongda': 'its tracker is a Hualei tenant on www.gdasgyl.com:8082, served over plain HTTP only',
   'zhongzhou-logistics': 'its tracker is a Hualei tenant on zhongzhouwuliu.com:8082, served over plain HTTP only',
+  zonace: 'its tracker is a Kingtrans tenant on 39.100.21.213:8080, served over plain HTTP only',
   zxsy: 'its tracker is a Hualei tenant on www.zxsywl.cn:8082, served over plain HTTP only',
 };

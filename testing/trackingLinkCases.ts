@@ -3797,6 +3797,9 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'meiyi', number: 'ZQ58301746XK',
     route: /^http:\/\/8\.129\.30\.247:9999\/track\?waybillnumber=ZQ58301746XK$/,
     marker: /可输入多个单号查询/ },
+  { carrier: 'zhichu', number: 'TEST0000000199',
+    route: /^http:\/\/szzc\.rtb56\.com\/track_query\.aspx$/,
+    marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
 ];
 
 /**
@@ -3875,6 +3878,8 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'huasheng-int': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   '17exp': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   glex: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  shenglitong: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  zonace: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   'yw-supply-chain': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   shennuo: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   gofast: 'The Hualei page draws a record on the server, and no public GoFast waybill is known to check the page against.',

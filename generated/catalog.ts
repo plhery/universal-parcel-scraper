@@ -67812,6 +67812,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "shenglitong": {
+    "displayName": "Shenglitong Global Freight",
+    "color": "#b928a4",
+    "aliases": [
+      "SLT",
+      "胜利通环球货运",
+      "深圳胜利通环球货运代理",
+      "深圳市胜利通环球货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shenglitong",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://oa.sltgjkd.com:8080/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "http://oa.sltgjkd.com:8080/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "oa.sltgjkd.com"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "shengtongscm": {
     "displayName": "Shengtong International",
     "color": "#1f5fa8",
@@ -86302,6 +86336,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "zhichu": {
+    "displayName": "Zhichu Supply Chain",
+    "color": "#003070",
+    "aliases": [
+      "ZC",
+      "致初供应链",
+      "深圳致初供应链",
+      "深圳致初供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhichu",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szzc.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://szzc.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "szzc.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "zhijieda": {
     "displayName": "Zhijieda Supply Chain",
     "color": "#c8161d",
@@ -86722,6 +86790,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "zonace": {
+    "displayName": "ZONACE",
+    "color": "#005d9d",
+    "aliases": [
+      "尊祐供应链",
+      "尊祐"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zonace",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://39.100.21.213:8080/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "http://39.100.21.213:8080/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "39.100.21.213"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "zoom-ve": {
     "displayName": "Zoom",
@@ -88952,6 +89052,7 @@ export const CARRIER_IDS = [
   "shengao",
   "shengfeng-logistics",
   "shenghang",
+  "shenglitong",
   "shengtongscm",
   "shengtu",
   "shengyu",
@@ -89508,6 +89609,7 @@ export const CARRIER_IDS = [
   "zhenghao",
   "zhenhang",
   "zhenna",
+  "zhichu",
   "zhijieda",
   "zhong-yuan-express",
   "zhongbang",
@@ -89521,6 +89623,7 @@ export const CARRIER_IDS = [
   "zippee",
   "zmc-express",
   "znlogic",
+  "zonace",
   "zoom-ve",
   "zr-express",
   "zsda56",
@@ -91468,6 +91571,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shengao": ["shengao-1"],
   "shengfeng-logistics": [],
   "shenghang": [],
+  "shenglitong": [],
   "shengtongscm": [],
   "shengtu": ["shengtu-1"],
   "shengyu": [],
@@ -92024,6 +92128,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zhenghao": [],
   "zhenhang": [],
   "zhenna": ["zhenna-1"],
+  "zhichu": [],
   "zhijieda": [],
   "zhong-yuan-express": [],
   "zhongbang": [],
@@ -92037,6 +92142,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zippee": [],
   "zmc-express": [],
   "znlogic": ["znlogic-1"],
+  "zonace": [],
   "zoom-ve": [],
   "zr-express": ["zr-express-1"],
   "zsda56": ["zsda56-1"],
