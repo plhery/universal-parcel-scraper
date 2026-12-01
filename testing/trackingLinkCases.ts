@@ -3689,6 +3689,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'cdxinchen56', number: '1999999999',
     route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=6n09opswzrylt7MBDbTGSg%3D%3D&unit=1999999999$/,
     marker: /未找到运单|校验手机后四位|运单跟踪/ },
+  // The same page under Benli's company id, whose plus sign the link escapes.
+  { carrier: 'blex56', number: '1999999999',
+    route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=6aHhr68h%2BtTc5UwgevygUA%3D%3D&unit=1999999999$/,
+    marker: /未找到运单|校验手机后四位|运单跟踪/ },
   // The same page under Kaiqitong's company id.
   { carrier: 'kqtwl', number: '8020199001',
     route: /^https:\/\/wx\.lqfast\.com\/Pub\/UnitListDetail\?companyid=99HDajcB62Q8ilC47SAc0Q%3D%3D&unit=8020199001$/,

@@ -151,6 +151,7 @@ import { adapter as bjsHomeDelivery } from '../carriers/bjs-home-delivery/adapte
 import { adapter as bjytsywl } from '../carriers/bjytsywl/adapter.js';
 import { adapter as blaKurer } from '../carriers/bla-kurer/adapter.js';
 import { adapter as blackhaul } from '../carriers/blackhaul/adapter.js';
+import { adapter as blex56 } from '../carriers/blex56/adapter.js';
 import { adapter as blitznow } from '../carriers/blitznow/adapter.js';
 import { adapter as blueDart } from '../carriers/blue-dart/adapter.js';
 import { adapter as blueExpress } from '../carriers/blue-express/adapter.js';
@@ -1790,6 +1791,7 @@ export const REGISTRY: RegistryDefinition = {
     "bjytsywl": bjytsywl,
     "bla-kurer": blaKurer,
     "blackhaul": blackhaul,
+    "blex56": blex56,
     "blitznow": blitznow,
     "blue-dart": blueDart,
     "blue-express": blueExpress,
@@ -3529,6 +3531,7 @@ export const REGISTRY: RegistryDefinition = {
     "bjytsywl": "bjytsywl",
     "bla-kurer": "bla-kurer",
     "blackhaul": "blackhaul",
+    "blex56": "blex56",
     "blitznow": "blitznow",
     "blue-dart": "blue-dart",
     "blue-express": "blue-express",
