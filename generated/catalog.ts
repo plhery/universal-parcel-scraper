@@ -6510,6 +6510,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "3plfulfill": {
+    "displayName": "3PLfulfill",
+    "color": "#c62828",
+    "aliases": [
+      "跨境云"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "3plfulfill",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://yihong.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://yihong.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "yihong.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "4-72": {
     "displayName": "4-72",
     "color": "#0033a0",
@@ -22713,6 +22744,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "cnk-express": {
+    "displayName": "CNK Express",
+    "color": "#c62828",
+    "aliases": [
+      "上海希凯国际",
+      "希凯国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cnk-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://shxk.rtb56.com/track_query.aspx",
+    "trackingUrlTemplate": "https://shxk.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "https://shxk.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "shxk.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "code-transport": {
     "displayName": "Code Transport",
     "color": "#080838",
@@ -31672,6 +31736,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "eazport": {
+    "displayName": "Eazport",
+    "color": "#c62828",
+    "aliases": [
+      "智易途",
+      "智易途供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "eazport",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://zyt.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://zyt.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "zyt.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ec-courier-network": {
     "displayName": "EC Express Courier Network",
     "color": "#007ac5",
@@ -40032,6 +40128,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "gangjie-kuaikuai": {
+    "displayName": "Gangjie Kuaikuai",
+    "color": "#6a1b9a",
+    "aliases": [
+      "港捷快快",
+      "港捷國際"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gangjie-kuaikuai",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://gjgj.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://gjgj.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "gjgj.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "gaodeng-jienuo": {
     "displayName": "Gaodeng Jienuo",
     "color": "#d4202c",
@@ -45533,6 +45661,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "hengshu-cloud-warehouse": {
+    "displayName": "Hengshu Cloud Warehouse",
+    "color": "#6a1b9a",
+    "aliases": [
+      "横竖云仓",
+      "hengshuexp"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hengshu-cloud-warehouse",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://hzhs.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://hzhs.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "hzhs.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "hengtong-supply-chain": {
     "displayName": "Hengtong Supply Chain",
     "color": "#333333",
@@ -46731,6 +46891,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://hclygj.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://hclygj.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "hongguang-supply-chain": {
+    "displayName": "Hongguang Supply Chain",
+    "color": "#6a1b9a",
+    "aliases": [
+      "弘光供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hongguang-supply-chain",
+      "localClocks": true
+    },
+    "canaryUrl": "https://zjxx.rtb56.com/track_query.aspx",
+    "trackingUrlTemplate": "https://zjxx.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "https://zjxx.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "zjxx.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "honghui-yuntong": {
@@ -53261,6 +53453,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://jshoton.itdida.com/",
     "trackingSearchUrl": "https://jshoton.itdida.com/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "jiashuo-international": {
+    "displayName": "Jiashuo International",
+    "color": "#ad1457",
+    "aliases": [
+      "嘉硕国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jiashuo-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jsgj.rtb56.com/track_query.aspx",
+    "trackingUrlTemplate": "https://jsgj.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "https://jsgj.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "jsgj.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "jiaxin-international": {
@@ -77088,6 +77312,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "qianyi-mujie": {
+    "displayName": "Qianyi Mujie",
+    "color": "#1565c0",
+    "aliases": [
+      "千逸沐捷国际物流",
+      "千逸沐捷"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qianyi-mujie",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://qymj.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://qymj.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "qymj.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "qianyunfan": {
     "displayName": "Qianyunfan International",
     "color": "#c62828",
@@ -83263,6 +83519,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "seven-days-supply-chain": {
+    "displayName": "7Days Supply Chain",
+    "color": "#00695c",
+    "aliases": [
+      "七日达供应链",
+      "七日达"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "seven-days-supply-chain",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://cd7rd.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://cd7rd.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "cd7rd.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "seven-eleven-tw": {
     "displayName": "7-ELEVEN Taiwan",
     "color": "#00734d",
@@ -85544,6 +85832,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://sji.itdida.com/",
     "trackingSearchUrl": "https://sji.itdida.com/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "sijie-express": {
+    "displayName": "Sijie Express",
+    "color": "#00695c",
+    "aliases": [
+      "思捷快递",
+      "义乌思捷国际快递"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sijie-express",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://ywlj.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://ywlj.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ywlj.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "silk-way-west": {
@@ -102310,6 +102630,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "xiangxiqing": {
+    "displayName": "Ningbo Xiangxiqing",
+    "color": "#c62828",
+    "aliases": [
+      "宁波向禧庆",
+      "向禧庆"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xiangxiqing",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://nbxxq.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://nbxxq.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "nbxxq.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "xiaojing": {
     "displayName": "XJ Express",
     "color": "#007870",
@@ -107312,6 +107664,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "zhejiang-yiming": {
+    "displayName": "Zhejiang Yiming",
+    "color": "#2e7d32",
+    "aliases": [
+      "浙江亿明"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhejiang-yiming",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://zjym.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://zjym.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "zjym.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "zhejiang-yitong": {
     "displayName": "Zhejiang Yitong",
     "color": "#1f6fb5",
@@ -109063,6 +109446,7 @@ export const CARRIER_IDS = [
   "360lion",
   "360zebra",
   "3pe-express",
+  "3plfulfill",
   "4-72",
   "4a-express",
   "4sides",
@@ -109552,6 +109936,7 @@ export const CARRIER_IDS = [
   "cmt-express",
   "cn-express-za",
   "cne",
+  "cnk-express",
   "code-transport",
   "codexpress",
   "colis-gros-volume",
@@ -109811,6 +110196,7 @@ export const CARRIER_IDS = [
   "easy-mail",
   "easycourier",
   "easyship",
+  "eazport",
   "ec-courier-network",
   "ecg-express",
   "ecgo",
@@ -110062,6 +110448,7 @@ export const CARRIER_IDS = [
   "gaint-logistic",
   "gallytrans",
   "gande",
+  "gangjie-kuaikuai",
   "gaodeng-jienuo",
   "gaohangda",
   "gaoxiang-logistics",
@@ -110223,6 +110610,7 @@ export const CARRIER_IDS = [
   "helthjem",
   "hengjieshi",
   "hengshengtong",
+  "hengshu-cloud-warehouse",
   "hengtong-supply-chain",
   "hengyi-international",
   "hengyuan-jiayun",
@@ -110264,6 +110652,7 @@ export const CARRIER_IDS = [
   "hong-hai-chain",
   "hongbang-cross-border",
   "hongchen-lianyun",
+  "hongguang-supply-chain",
   "honghui-yuntong",
   "hongjie-logistics",
   "hongjun-international",
@@ -110461,6 +110850,7 @@ export const CARRIER_IDS = [
   "jiashida",
   "jiashite",
   "jiashun-hengtong",
+  "jiashuo-international",
   "jiaxin-international",
   "jiayang",
   "jiaying-express",
@@ -111183,6 +111573,7 @@ export const CARRIER_IDS = [
   "qianhai-gongxiang",
   "qianliniao",
   "qiantong-hk",
+  "qianyi-mujie",
   "qianyunfan",
   "qide-supply-chain",
   "qifly-logistics",
@@ -111374,6 +111765,7 @@ export const CARRIER_IDS = [
   "servex",
   "servientrega",
   "servipost",
+  "seven-days-supply-chain",
   "seven-eleven-tw",
   "sfc",
   "sfl-worldwide",
@@ -111444,6 +111836,7 @@ export const CARRIER_IDS = [
   "sicepat",
   "sicilposte",
   "siji-international",
+  "sijie-express",
   "silk-way-west",
   "silpo-pack",
   "sinapseria",
@@ -111952,6 +112345,7 @@ export const CARRIER_IDS = [
   "xianghui",
   "xiangjieyun",
   "xiangtai",
+  "xiangxiqing",
   "xiaojing",
   "xiaoman-supply-chain",
   "xihongshi-international",
@@ -112113,6 +112507,7 @@ export const CARRIER_IDS = [
   "zes-express",
   "zgtux",
   "zhaochi-supply-chain",
+  "zhejiang-yiming",
   "zhejiang-yitong",
   "zheldor",
   "zhenghao",
@@ -112291,6 +112686,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "360lion": ["360lion-1","360lion-2","360lion-3","360lion-jmx"],
   "360zebra": [],
   "3pe-express": [],
+  "3plfulfill": [],
   "4-72": ["4-72-s10"],
   "4a-express": [],
   "4sides": [],
@@ -112780,6 +113176,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "cmt-express": ["cmt-express-1"],
   "cn-express-za": [],
   "cne": ["cne-1"],
+  "cnk-express": [],
   "code-transport": [],
   "codexpress": [],
   "colis-gros-volume": [],
@@ -113039,6 +113436,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "easy-mail": [],
   "easycourier": [],
   "easyship": ["easyship-1"],
+  "eazport": [],
   "ec-courier-network": [],
   "ecg-express": [],
   "ecgo": [],
@@ -113290,6 +113688,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gaint-logistic": [],
   "gallytrans": [],
   "gande": [],
+  "gangjie-kuaikuai": [],
   "gaodeng-jienuo": [],
   "gaohangda": [],
   "gaoxiang-logistics": [],
@@ -113451,6 +113850,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "helthjem": ["helthjem-1","helthjem-2"],
   "hengjieshi": [],
   "hengshengtong": [],
+  "hengshu-cloud-warehouse": [],
   "hengtong-supply-chain": [],
   "hengyi-international": [],
   "hengyuan-jiayun": [],
@@ -113492,6 +113892,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hong-hai-chain": [],
   "hongbang-cross-border": [],
   "hongchen-lianyun": [],
+  "hongguang-supply-chain": [],
   "honghui-yuntong": [],
   "hongjie-logistics": [],
   "hongjun-international": [],
@@ -113689,6 +114090,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jiashida": [],
   "jiashite": [],
   "jiashun-hengtong": [],
+  "jiashuo-international": [],
   "jiaxin-international": [],
   "jiayang": ["jiayang-1"],
   "jiaying-express": [],
@@ -114411,6 +114813,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "qianhai-gongxiang": [],
   "qianliniao": [],
   "qiantong-hk": [],
+  "qianyi-mujie": [],
   "qianyunfan": [],
   "qide-supply-chain": [],
   "qifly-logistics": [],
@@ -114602,6 +115005,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "servex": [],
   "servientrega": [],
   "servipost": [],
+  "seven-days-supply-chain": [],
   "seven-eleven-tw": [],
   "sfc": ["sfc-1","sfc-ae"],
   "sfl-worldwide": [],
@@ -114672,6 +115076,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sicepat": [],
   "sicilposte": [],
   "siji-international": [],
+  "sijie-express": [],
   "silk-way-west": [],
   "silpo-pack": [],
   "sinapseria": [],
@@ -115180,6 +115585,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xianghui": [],
   "xiangjieyun": [],
   "xiangtai": [],
+  "xiangxiqing": [],
   "xiaojing": [],
   "xiaoman-supply-chain": [],
   "xihongshi-international": [],
@@ -115341,6 +115747,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zes-express": ["zes-express-1"],
   "zgtux": [],
   "zhaochi-supply-chain": [],
+  "zhejiang-yiming": [],
   "zhejiang-yitong": [],
   "zheldor": [],
   "zhenghao": [],
