@@ -124,6 +124,11 @@
       "id": "chronopost-nt",
       "pattern": "^NT\\d{9}FR$",
       "confidence": "low"
+    },
+    {
+      "id": "chronopost-gl",
+      "pattern": "^GL\\d{9}FR$",
+      "confidence": "low"
     }
   ]
 }

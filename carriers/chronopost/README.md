@@ -41,7 +41,7 @@ XN and twelve digits, with or without a check character, and XR, twelve digits
 and a check character, suggest Chronopost alone: its tracker answers those
 shapes, which no public source documents. The check character can be a letter: it
 follows ISO 7064 Mod 37,36 over the whole number, as in the DPD parcel number,
-though the rule does not enforce it. So do GC or NT, nine digits and FR
+though the rule does not enforce it. So do GC, GL or NT, nine digits and FR
 without an S10 check digit: Chronopost's own scans answer them, so the failed digit is no typo.
 
 Chronopost also answers for other posts' letter and parcel items that pass
