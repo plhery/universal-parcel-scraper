@@ -9,7 +9,6 @@
     {"wording": "Label Created, Shipper created a label, UPS has not received the package yet.", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The same label row of UPS's in UPS's English."},
     {"code": "ARRIVAL", "wording": "Shipment arrived at facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The first scan in Lingdong's hands, at its Shenzhen warehouse."},
     {"code": "SHIPMENT", "wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
-    {"wording": ".", "language": "en", "stage": null, "confirmedBy": "live", "note": "A row the tracker shows with a full stop alone, after the warehouse's departure: it names nothing, so the parcel keeps the stage of the scan before it."},
     {"wording": "Customs export clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Export clearance in China, the day after the warehouse's departure and before the flight."},
     {"wording": "Package handed over to airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to the airline, an hour after the export clearance."},
     {"wording": "预计…航班/Flight scheduled for …", "language": "zh", "stage": null, "confirmedBy": "live", "note": "The flight booked for the parcel, after it leaves the warehouse; the flight's day, month.day and in English, is read as an ellipsis. A forecast, not a movement, so the parcel keeps the stage of the scan before it."},

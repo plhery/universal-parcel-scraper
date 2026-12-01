@@ -52,6 +52,21 @@ it('drops "海关", Chinese for customs, as a customs row\'s place: a word, not 
   expect(policy?.matches?.({ ...stored, location: '', stage: 'in_transit' }, stored)).toBe(false);
 });
 
+it('reads a row worded "." as its place alone, which takes over the row stored with the mark', () => {
+  const payload = JSON.parse(own('track.json'));
+  const rows = payload[0].data[0].trackDetails;
+  Object.assign(rows[0], { track_content: '.', track_location: 'EXAMPLETOWN' });
+  const result = parseHualeiTrack(payload, NUMBER, SXW, READ_AT);
+  expect(result?.events?.some((row) => row.description === '.')).toBe(false);
+  const event = result?.events?.find((row) => row.description === 'EXAMPLETOWN');
+  expect(event?.location).toBeUndefined();
+  expect(result?.last_status_text).not.toBe('.');
+  const policy = sameInstantIdentityPolicy('sxw-express', { supportsScanMatching: true });
+  const stored = { stage: event!.stage!, description: '.', location: 'EXAMPLETOWN', providerCode: '' };
+  expect(policy?.matches?.({ ...stored, description: 'EXAMPLETOWN', location: '' }, stored)).toBe(true);
+  expect(policy?.matches?.({ ...stored, description: 'OTHERTOWN', location: '' }, stored)).toBe(false);
+});
+
 it('maps the processing and unloading it copies from DHL in Germany as onward transit', () => {
   for (const wording of ['The shipment has been processed in the parcel center of origin', 'Unloaded from movement / tour vehicle']) {
     expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe('in_transit');

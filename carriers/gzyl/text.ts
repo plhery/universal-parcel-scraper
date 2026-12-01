@@ -41,12 +41,16 @@ export interface HualeiTextOptions {
   readonly lostLetters?: true;
 }
 
-/** Scan text without markup, a signatory or a postcode. */
+/**
+ * Scan text without markup, a signatory or a postcode; nothing where no letter or digit is left, as
+ * in a row worded ".", unless a question mark stands for letters GBK could not carry.
+ */
 export function hualeiScanText(value: string, maxLength = 500, options: HualeiTextOptions = {}): string {
   const text = restoreLetters(value.replace(MARKUP, ' ').replace(ENTITY, (entity) => ENTITIES[entity]!));
-  return clean((options.lostLetters ? text : text.replace(LOST_SPACE, ' ')).replace(SIGNATORY, '').replace(POSTCODE_COUNTRY, '$1').replace(POSTCODE_FORM, '$1')
+  const scan = clean((options.lostLetters ? text : text.replace(LOST_SPACE, ' ')).replace(SIGNATORY, '').replace(POSTCODE_COUNTRY, '$1').replace(POSTCODE_FORM, '$1')
     .replace(POSTCODE_RUN, '$1').replace(EMPTY_BRACKETS, ''), maxLength)
     .replace(/^[\s,，:：;；/]+|[\s,，:：;；/]+$/g, '');
+  return /[\p{L}\p{N}?]/u.test(scan) ? scan : '';
 }
 
 // What some trackers print in a row's place when it has none: the platform's "SYSTEM", alone or after a

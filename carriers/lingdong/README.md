@@ -28,7 +28,7 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   the …", after a delay to the schedule or not) are forecasts, notices on the stage of the scan before them. A partner's scan can be listed twice at one clock and place, its
   headline alone ("In transito") and with the partner's sentence after it: when both give one
   stage, only the fuller row is kept. A row of punctuation alone, as the full stop the tracker can
-  show after the warehouse's departure, names nothing and keeps the stage of the scan before it.
+  show after the warehouse's departure, names nothing and is left out.
   On a line UPS delivers, the tracker copies UPS's label row in Chinese and in English, as
   [JRT's](../jrt/README.md) does.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, as

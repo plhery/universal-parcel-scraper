@@ -27,9 +27,19 @@ export function matchesRereadText(incoming: SameInstantScan, stored: SameInstant
 }
 
 /**
+ * Whether a row is stored worded with a mark alone, such as ".", and the incoming scan is the row the
+ * shared client now reads in its place: its place as the wording, at no place.
+ */
+export function matchesWordless(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  const place = normalized(hualeiPlace(stored.location));
+  return Boolean(stored.description.trim()) && !hualeiScanText(stored.description) && Boolean(place)
+    && !incoming.location.trim() && normalized(incoming.description) === place;
+}
+
+/**
  * A tenant's rows as the shared client rereads them: a delivery row stored with the recipient's
  * postcode in its place takes the place without it, or none, and so does a row stored at "SYSTEM"
- * or with its place repeated at the head of its wording, or with a space GBK lost.
+ * or with its place repeated at the head of its wording, or with a space GBK lost, or worded ".".
  */
 export function hualeiIdentityPolicy(sourceCarrierId: string): SameInstantIdentityPolicy {
   return {
@@ -37,7 +47,7 @@ export function hualeiIdentityPolicy(sourceCarrierId: string): SameInstantIdenti
     matchEachScan: true,
     matches: (incoming, stored) => matchesRereadLocation(incoming, stored, hualeiPlace)
       || matchesDroppedLocation(incoming, stored, (location) => !hualeiPlace(location)) || placeless(incoming, stored)
-      || matchesRereadText(incoming, stored),
+      || matchesRereadText(incoming, stored) || matchesWordless(incoming, stored),
   };
 }
 

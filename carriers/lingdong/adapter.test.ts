@@ -118,16 +118,14 @@ describe('Lingdong International tracking adapter', () => {
     }
   });
 
-  it('reads a row of punctuation alone as a notice on the stage of the scan before it', () => {
+  it('leaves out a row of punctuation alone, which names nothing', () => {
     const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
     const details = payload[0]!.data[0]!.trackDetails;
     details.unshift({ ...details[0]!, track_content: '.', track_kind: '', track_location: '', track_date: '2026-03-05 10:00:00',
       track_createdate: '2026-03-05 10:00:00' });
-    const [row, before] = parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-05T06:00:00Z'))!.events ?? [];
-    expect(row).toMatchObject({ description: '.', stage: before!.stage, stage_source: 'none' });
-    expect(before!.stage_source).toBe('carrier_map');
-    expect(statusMapAnswer({ carrier: 'lingdong', providerCode: null, description: '.' }))
-      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+    const result = parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-05T06:00:00Z'))!;
+    expect(result.events?.map((row) => row.description)).not.toContain('.');
+    expect(result.last_status_text).not.toBe('.');
   });
 
   it('reads Poste Italiane’s relayed scans on Beijing time, the clock the platform writes them on', () => {

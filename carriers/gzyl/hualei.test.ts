@@ -312,6 +312,9 @@ describe('Hualei track interface', () => {
     expect(hualeiScanText('Arrived at EXAMPLETOWN 0000 hub, signed by Synthetic Clerk')).toBe('Arrived at EXAMPLETOWN hub');
     expect(hualeiScanText('已签收，签收人：测试')).toBe('已签收');
     expect(hualeiScanText('EXAMPLETOWN, 75001')).toBe('EXAMPLETOWN');
+    // A row worded with a mark alone says nothing.
+    expect(hualeiScanText(' . ')).toBe('');
+    expect(hualeiScanText('。')).toBe('');
     // A space GBK could not carry arrives as a question mark between two words.
     expect(hualeiScanText('Customs?clearance?completed')).toBe('Customs clearance completed');
     // So does one between a month and its day.

@@ -147,6 +147,9 @@ which takes HTTPS only, lists the carrier instead of probing it.
   shipment, the row stays as it came.
 - A partner's row can come with its markup, escaped or not, such as DHL's help link; scan text
   keeps the words without it.
+- A row worded with a mark alone, such as ".", names nothing: a row with a place reads as that
+  place, one without is left out, and a row stored with the mark is taken over by its place
+  ([identity.ts](identity.ts)).
 
 ## Limitations
 
