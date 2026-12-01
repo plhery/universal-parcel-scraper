@@ -61,7 +61,9 @@ how a consumer learns that DHL holds one behind a postcode.
 - A plate typed without its `(J)`, as `JD` and eighteen digits outside the
   `JD01` range, is still DHL Paket's: DHL's global tracking lists that form as
   the piece of a DHL Paket shipment. It only suggests DHL, because this
-  endpoint's answer for that form is unconfirmed.
+  endpoint's answer for that form is unconfirmed. A plate of `JD`, `000030` and
+  eighteen digits is a `JJD000030` plate typed the same way: the number gets its
+  `J` back, which this endpoint and the universal providers need.
 - `R`, a letter, nine digits and `DE` are Deutsche Post registered letters,
   national and international. This endpoint answers them from Deutsche Post's
   letter tracking, the lookup deutschepost.de embeds as well, so they are DHL's

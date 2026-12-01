@@ -562,6 +562,18 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a Deutsche Post item without customer tracking: U, a letter, nine digits with a valid S10 check digit, and DE. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "JD000030999999999999999999",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-01",
+      "expect": {
+        "carrier": "dhl",
+        "confidence": "high"
+      },
+      "note": "Made-up JJD000030 licence plate typed without its (J), as readers gave two. DHL's tracker answered a reader's once the J was restored."
     }
   ]
 }

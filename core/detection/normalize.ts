@@ -54,7 +54,9 @@ function hasCheckedShape(number: string): boolean {
  * numbers a parcel P, four digits, six or seven letters or digits and a letter,
  * so P0 stays as typed. No carrier issues "JDO1"
  * and sixteen digits either: it is a DHL Express piece, JD01, with its zero
- * typed as a letter. Nor does any carrier issue "JRTO", ten digits and MM: it
+ * typed as a letter. Nor does any carrier issue JD, 000030 and eighteen digits:
+ * it is a DHL licence plate, JJD000030 and eighteen digits, typed without the
+ * (J) its label prints before JD, and DHL's tracker answers the plate with it. Nor does any carrier issue "JRTO", ten digits and MM: it
  * is a JRT number with a letter O typed after its prefix, and JRT's tracker
  * knows it only without the O. Its ten digits hold no letter either, so a
  * letter O among them is a zero typed as a letter. A JS Express waybill, JSE, two letters, ten
@@ -95,6 +97,7 @@ export function normalizeTrackingNumber(raw: string): string {
   if (mrw) return `${mrw[1]}${mrw[2]}`;
   const piece = /^(J?JD)O(1\d{16}J?)$/.exec(value);
   if (piece) return `${piece[1]}0${piece[2]}`;
+  if (/^JD000030\d{18}$/.test(value)) return `J${value}`;
   const jrt = /^JRTO(\d{10}MM)$/.exec(value);
   if (jrt) return `JRT${jrt[1]}`;
   const jrtZero = /^JRT([\dO]{10})MM$/.exec(value);

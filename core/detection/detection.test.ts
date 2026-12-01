@@ -409,6 +409,17 @@ describe('normalization', () => {
     }
   });
 
+  it('restores the (J) of a DHL licence plate of JD, 000030 and eighteen digits', () => {
+    for (const typed of ['JD000030999999999999999999', 'jd 000030 999999 999999 999999']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe('JJD000030999999999999999999');
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'dhl', confidence: 'high' });
+    }
+    // Another length or range stays as typed.
+    for (const typed of ['JD00003099999999999999999', 'JD0000309999999999999999999', 'JD000031999999999999999999']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a letter O typed after JRT as a stray letter in a JRT number', () => {
     for (const typed of ['jrto 0000000001 mm', 'JRTO0000000001MM']) {
       expect(normalizeTrackingNumber(typed), typed).toBe('JRT0000000001MM');
