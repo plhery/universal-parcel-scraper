@@ -1648,8 +1648,8 @@ describe('YTO waybills led by G', () => {
 });
 
 describe('Quick Fort', () => {
-  it('suggests Quick Fort for QFT and twelve digits', () => {
-    expect(detectCarrierMatch('QFT900000000017')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['quick-fort'] });
+  it('names Quick Fort for QFT and twelve digits', () => {
+    expect(detectCarrierMatch('QFT900000000017')).toMatchObject({ carrier: 'quick-fort', confidence: 'high' });
     for (const number of ['QFT90000000017', 'QFT9000000000017', 'QFX900000000017', 'XQFT90000000001']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('quick-fort');
     }

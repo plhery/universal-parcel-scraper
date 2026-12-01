@@ -64091,7 +64091,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^QFT\\d{12}$",
-        "confidence": "low"
+        "confidence": "high"
       }
     ]
   },

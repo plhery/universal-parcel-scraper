@@ -59,7 +59,7 @@
     {
       "id": "quick-fort-1",
       "pattern": "^QFT\\d{12}$",
-      "confidence": "low"
+      "confidence": "high"
     }
   ]
 }

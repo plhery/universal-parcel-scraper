@@ -64086,7 +64086,7 @@
     "detectionRules": [
       {
         "pattern": "^QFT\\d{12}$",
-        "confidence": "low"
+        "confidence": "high"
       }
     ]
   },

@@ -41,9 +41,10 @@ page and a changed page keep their failure kinds.
 ## Numbers
 
 The parcels the app has seen carry QFT and twelve digits, and 17TRACK filed the first one's
-whole history under Quick Fort. No public number has been found, so `quick-fort-1` has low confidence
-and the corpus holds a synthetic one. The tracker takes any number of letters and digits, so the
-adapter sends one of 6 to 40.
+whole history under Quick Fort. Quick Fort's tracker holds every such parcel the app has followed,
+and no other carrier's numbers open with QFT, so `quick-fort-1` names it with high confidence. No
+public number has been found, so the corpus holds a synthetic one. The tracker takes any number of
+letters and digits, so the adapter sends one of 6 to 40.
 
 ## Links
 
