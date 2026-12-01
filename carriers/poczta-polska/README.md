@@ -11,7 +11,8 @@ answered one. The
 names the issuing country, not the deliverer, so its other `PL` codes stay with
 the generic postal carrier, and recognition asks Poczta Polska about them
 through the same lookup. Detection also names it for `PX` and ten digits whose last digit
-checks the nine before it, with S10's weights and an 8 for the ninth.
+checks the nine before it, with S10's weights and an 8 for the ninth. Its tracker also answers
+some `PX` numbers whose digit does not check, so those still suggest it first.
 
 ## How it works
 

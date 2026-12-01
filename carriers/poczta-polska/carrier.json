@@ -106,6 +106,12 @@
       "checksum": "poczta-polska-px"
     },
     {
+      "id": "poczta-polska-px-unchecked",
+      "pattern": "^PX\\d{10}$",
+      "confidence": "low",
+      "preferred": true
+    },
+    {
       "id": "poczta-polska-own",
       "pattern": "^(?:C[A-UW-Z]|[ELR][A-Z])\\d{9}PL$",
       "confidence": "high",

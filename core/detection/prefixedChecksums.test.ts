@@ -112,7 +112,8 @@ describe('check digits of numbers that carry letters', () => {
       expect(isValidPocztaPolskaPxNumber(bump(number, -1)), number).toBe(false);
       expect(isValidPocztaPolskaPxNumber(bump(number, 10)), number).toBe(false);
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'poczta-polska', confidence: 'high' });
-      expect(detectCarrierMatch(bump(number, -1)).candidates, number).not.toContain('poczta-polska');
+      // A digit that does not check only stops naming it: its tracker answers some such numbers, so it comes first.
+      expect(detectCarrierMatch(bump(number, -1)), number).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['poczta-polska'] });
     }
     for (const number of ['PX000000001', 'PX00000000013', 'PY0000000013']) expect(isValidPocztaPolskaPxNumber(number), number).toBe(false);
   });

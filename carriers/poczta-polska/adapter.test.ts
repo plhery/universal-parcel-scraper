@@ -6,6 +6,8 @@ import { adapter, parsePocztaPolskaBootstrap, PocztaPolskaTracker } from './adap
 import { normalizePocztaPolskaNumber, parsePocztaPolska } from './parser.js';
 import { classifyPocztaPolskaStatus } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 
 const NUMBER = '00000000000000000001';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
@@ -308,6 +310,14 @@ describe('Poczta Polska identity-bound scans', () => {
     expect(() => normalizePocztaPolskaNumber('15900773999999998')).toThrowError(expect.objectContaining({ kind: 'invalid_input' }));
     expect(normalizePocztaPolskaNumber('px 0000000001')).toBe('PX0000000001');
     expect(normalizePocztaPolskaNumber('rr 000000005 pl')).toBe('RR000000005PL');
+  });
+
+  it('names a PX number whose digit checks and suggests it first when the digit does not', () => {
+    expect(detectCarrierMatch('PX0000000013')).toMatchObject({ carrier: 'poczta-polska', confidence: 'high' });
+    // Its tracker answers some PX numbers whose digit does not check.
+    expect(detectCarrierMatch('PX9999999980')).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['poczta-polska'] });
+    expect(recognitionAskedCarriers('PX9999999980')[0]).toBe('poczta-polska');
+    for (const other of ['PX999999998', 'PX99999999800', 'PY9999999980']) expect(detectCarrierMatch(other).candidates ?? []).not.toContain('poczta-polska');
   });
 
   it('bounds history, refuses grouped and invalidated scans, and deduplicates only exact projections', () => {

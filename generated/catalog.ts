@@ -5460,6 +5460,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "checksum": "poczta-polska-px"
       },
       {
+        "pattern": "^PX\\d{10}$",
+        "confidence": "low",
+        "preferred": true
+      },
+      {
         "pattern": "^(?:C[A-UW-Z]|[ELR][A-Z])\\d{9}PL$",
         "confidence": "high",
         "checksum": "s10"
@@ -105522,7 +105527,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ninja-van": ["ninja-van-1","ninja-van-2","ninja-van-3"],
   "china-post": ["china-post-1","china-post-zs","china-post-zc","china-post-za","china-post-domestic"],
   "packeta": ["packeta-1","packeta-packet-id"],
-  "poczta-polska": ["poczta-polska-1","poczta-polska-barcode","poczta-polska-sscc","poczta-polska-2","poczta-polska-own","poczta-polska-s10"],
+  "poczta-polska": ["poczta-polska-1","poczta-polska-barcode","poczta-polska-sscc","poczta-polska-2","poczta-polska-px-unchecked","poczta-polska-own","poczta-polska-s10"],
   "bring-posten": ["bring-posten-1","bring-posten-2","bring-posten-3","bring-posten-4"],
   "aramex": ["aramex-1"],
   "tnt": ["tnt-upu","tnt-1","tnt-2","tnt-3"],

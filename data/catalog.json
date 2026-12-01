@@ -5455,6 +5455,11 @@
         "checksum": "poczta-polska-px"
       },
       {
+        "pattern": "^PX\\d{10}$",
+        "confidence": "low",
+        "preferred": true
+      },
+      {
         "pattern": "^(?:C[A-UW-Z]|[ELR][A-Z])\\d{9}PL$",
         "confidence": "high",
         "checksum": "s10"

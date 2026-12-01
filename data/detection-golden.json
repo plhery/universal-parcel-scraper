@@ -114179,11 +114179,16 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "poczta-polska",
       "colis-prive",
       "aramex-au",
       "aramex-nz"
     ],
+    "preferred": [
+      "poczta-polska"
+    ],
     "asked": [
+      "poczta-polska",
       "colis-prive",
       "aramex-au",
       "aramex-nz"
