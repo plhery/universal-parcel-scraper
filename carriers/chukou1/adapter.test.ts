@@ -2,6 +2,7 @@ import { createDecipheriv, createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
+import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -59,6 +60,12 @@ it.each([
 });
 
 describe('Chukou1 HTTP adapter', () => {
+  it('takes the name of its EC-FirstClass platform, as trackers spell it', () => {
+    expect(carrierIdFromName('EC-Firstclass')).toBe('chukou1');
+    expect(carrierIdFromName('EC-FirstClass')).toBe('chukou1');
+  });
+
+
   it('signs the number as the tracking page does, with the UTC clock to the hundredth', () => {
     const body = signChukou1Lookup(DELIVERED, INSTANT);
     expect(body.securityKey).toBe(`${createHash('md5').update(`2026101912000012${PAGE_SECRET}`).digest('hex')}0012`);

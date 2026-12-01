@@ -3,7 +3,9 @@
 Chukou1 (出口易) is a Guangzhou cross-border logistics company with overseas warehouses and
 direct lines from China. It flies parcels to the destination, clears them and hands them to a
 postal or last-mile carrier there. Tracked through the lookup the tracking page of its
-EC-FirstClass platform makes.
+EC-FirstClass platform makes. Trackers that name the shipper by that platform, as
+[ec-firstclass.org](https://www.ec-firstclass.org/) does as part of the chukou1.com group, file
+the parcel under Chukou1.
 
 ## How it works
 

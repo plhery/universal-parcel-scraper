@@ -21809,7 +21809,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "出口易",
       "CK1",
       "Chukou1 Logistics",
-      "ChuKou1"
+      "ChuKou1",
+      "EC-FirstClass"
     ],
     "countries": [
       "CN"
