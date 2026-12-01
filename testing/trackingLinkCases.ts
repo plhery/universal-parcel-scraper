@@ -4355,6 +4355,7 @@ const moreCases: TrackingLinkCase[] = [
  * tracking comes from shared providers, not the page the link opens.
  */
 export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
+  'bafang-dingsheng': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   easyship: 'Cloudflare holds a plain browser on its verification page, and the page sends an unknown id back to its search form, so only a real shipment would show the tracker.',
   cargobus: 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   'kurer-as': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
@@ -4370,6 +4371,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'hss-transport': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   itide: 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   'loadmaster-no': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
+  'manzhouli-yuanhao': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   'quick-transport': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   smafrakt: 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   'svenns-transport': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
@@ -4436,6 +4438,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'paquexpress-urgente': 'The IRIS page takes the number from its s parameter and answers in the HTML the adapter reads, and no public number finds a shipment.',
   aiya: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   knl: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  'yingnuo-supply-chain': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   yuex: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   'make-fly': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   gox: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',

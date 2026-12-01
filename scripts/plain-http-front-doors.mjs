@@ -219,6 +219,7 @@ export const plainHttpFrontDoors = {
   yifei: 'its tracker is a Hualei tenant on www.yf-exprss.com:8082, served over plain HTTP only',
   'yilong-logistics': 'its tracker is a Hualei tenant on www.yxhlexpress.com:8082, served over plain HTTP only',
   'yingfengda-supply-chain': 'its tracker is a Hualei tenant on szyfd.hailei2018.com:8082, served over plain HTTP only',
+  'yingnuo-supply-chain': 'its tracker is a Kingtrans tenant on szyn.kingtrans.cn, served over plain HTTP only',
   yingshun: 'its tracker is a Hualei tenant on www.yingshunexpress.com:8082, served over plain HTTP only',
   'yitai-supply-chain': 'its tracker is a Hualei tenant on tms.etscp.com:8082, served over plain HTTP only',
   yitu: 'its tracker is an rtb56 tenant on ytgyl.rtb56.com, served over plain HTTP only',

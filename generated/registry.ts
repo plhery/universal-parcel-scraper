@@ -134,6 +134,7 @@ import { adapter as azerpost } from '../carriers/azerpost/adapter.js';
 import { adapter as azucourier } from '../carriers/azucourier/adapter.js';
 import { adapter as azulCargo } from '../carriers/azul-cargo/adapter.js';
 import { adapter as babyxpress } from '../carriers/babyxpress/adapter.js';
+import { adapter as bafangDingsheng } from '../carriers/bafang-dingsheng/adapter.js';
 import { adapter as bahaoInternational } from '../carriers/bahao-international/adapter.js';
 import { adapter as baihangInternational } from '../carriers/baihang-international/adapter.js';
 import { adapter as baijiade } from '../carriers/baijiade/adapter.js';
@@ -1083,6 +1084,7 @@ import { adapter as makeFly } from '../carriers/make-fly/adapter.js';
 import { adapter as maltapost } from '../carriers/maltapost/adapter.js';
 import { adapter as mandae } from '../carriers/mandae/adapter.js';
 import { adapter as mandalop } from '../carriers/mandalop/adapter.js';
+import { adapter as manzhouliYuanhao } from '../carriers/manzhouli-yuanhao/adapter.js';
 import { adapter as maohong } from '../carriers/maohong/adapter.js';
 import { adapter as marfret } from '../carriers/marfret/adapter.js';
 import { adapter as maritimeOntario } from '../carriers/maritime-ontario/adapter.js';
@@ -1836,6 +1838,7 @@ import { adapter as yiluyz } from '../carriers/yiluyz/adapter.js';
 import { adapter as yimaiSupplyChain } from '../carriers/yimai-supply-chain/adapter.js';
 import { adapter as yingfengdaSupplyChain } from '../carriers/yingfengda-supply-chain/adapter.js';
 import { adapter as yinghui } from '../carriers/yinghui/adapter.js';
+import { adapter as yingnuoSupplyChain } from '../carriers/yingnuo-supply-chain/adapter.js';
 import { adapter as yingshun } from '../carriers/yingshun/adapter.js';
 import { adapter as yingsutong } from '../carriers/yingsutong/adapter.js';
 import { adapter as yingtaiCrossBorder } from '../carriers/yingtai-cross-border/adapter.js';
@@ -2069,6 +2072,7 @@ export const REGISTRY: RegistryDefinition = {
     "azucourier": azucourier,
     "azul-cargo": azulCargo,
     "babyxpress": babyxpress,
+    "bafang-dingsheng": bafangDingsheng,
     "bahao-international": bahaoInternational,
     "baihang-international": baihangInternational,
     "baijiade": baijiade,
@@ -3018,6 +3022,7 @@ export const REGISTRY: RegistryDefinition = {
     "maltapost": maltapost,
     "mandae": mandae,
     "mandalop": mandalop,
+    "manzhouli-yuanhao": manzhouliYuanhao,
     "maohong": maohong,
     "marfret": marfret,
     "maritime-ontario": maritimeOntario,
@@ -3771,6 +3776,7 @@ export const REGISTRY: RegistryDefinition = {
     "yimai-supply-chain": yimaiSupplyChain,
     "yingfengda-supply-chain": yingfengdaSupplyChain,
     "yinghui": yinghui,
+    "yingnuo-supply-chain": yingnuoSupplyChain,
     "yingshun": yingshun,
     "yingsutong": yingsutong,
     "yingtai-cross-border": yingtaiCrossBorder,
@@ -4090,6 +4096,7 @@ export const REGISTRY: RegistryDefinition = {
     "azucourier": "azucourier",
     "azul-cargo": "azul-cargo",
     "babyxpress": "babyxpress",
+    "bafang-dingsheng": "bafang-dingsheng",
     "bahao-international": "bahao-international",
     "baihang-international": "baihang-international",
     "baijiade": "baijiade",
@@ -5449,6 +5456,7 @@ export const REGISTRY: RegistryDefinition = {
     "mandae": "mandae",
     "mandalop": "mandalop",
     "manila-forwarder": "universal",
+    "manzhouli-yuanhao": "manzhouli-yuanhao",
     "maohong": "maohong",
     "maple-logistics": "universal",
     "maraton": "universal",
@@ -6608,6 +6616,7 @@ export const REGISTRY: RegistryDefinition = {
     "yimidida": "universal",
     "yingfengda-supply-chain": "yingfengda-supply-chain",
     "yinghui": "yinghui",
+    "yingnuo-supply-chain": "yingnuo-supply-chain",
     "yingshun": "yingshun",
     "yingsutong": "yingsutong",
     "yingtai-cross-border": "yingtai-cross-border",

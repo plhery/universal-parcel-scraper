@@ -12975,6 +12975,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "bafang-dingsheng": {
+    "displayName": "Bafang Dingsheng",
+    "color": "#b03a2e",
+    "aliases": [
+      "八方鼎盛",
+      "八方鼎盛国际物流",
+      "深圳市八方鼎盛国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bafang-dingsheng",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bfsd.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://bfsd.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://bfsd.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "bfsd.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "bahao-international": {
     "displayName": "Bahao International",
     "color": "#ad1457",
@@ -56802,6 +56836,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "manzhouli-yuanhao": {
+    "displayName": "Manzhouli Yuanhao",
+    "color": "#6b4c9a",
+    "aliases": [
+      "元昊经贸",
+      "满洲里元昊",
+      "满洲里元昊经贸有限责任公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "manzhouli-yuanhao",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yuanhao.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://yuanhao.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://yuanhao.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "yuanhao.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "maohong": {
     "displayName": "Maohong International",
     "color": "#1F5FA8",
@@ -93581,6 +93649,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "yingnuo-supply-chain": {
+    "displayName": "Yingnuo Supply Chain",
+    "color": "#1f5fa8",
+    "aliases": [
+      "英诺",
+      "英诺供应链",
+      "深圳市英诺供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yingnuo-supply-chain",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szyn.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "http://szyn.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "szyn.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yingshun": {
     "displayName": "Yingshun Express",
     "color": "#f80000",
@@ -97323,6 +97424,7 @@ export const CARRIER_IDS = [
   "azucourier",
   "azul-cargo",
   "babyxpress",
+  "bafang-dingsheng",
   "bahao-international",
   "baihang-international",
   "baijiade",
@@ -98632,6 +98734,7 @@ export const CARRIER_IDS = [
   "mandae",
   "mandalop",
   "manila-forwarder",
+  "manzhouli-yuanhao",
   "maohong",
   "maple-logistics",
   "maraton",
@@ -99748,6 +99851,7 @@ export const CARRIER_IDS = [
   "yimidida",
   "yingfengda-supply-chain",
   "yinghui",
+  "yingnuo-supply-chain",
   "yingshun",
   "yingsutong",
   "yingtai-cross-border",
@@ -100180,6 +100284,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "azucourier": [],
   "azul-cargo": [],
   "babyxpress": [],
+  "bafang-dingsheng": [],
   "bahao-international": [],
   "baihang-international": [],
   "baijiade": [],
@@ -101489,6 +101594,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mandae": [],
   "mandalop": [],
   "manila-forwarder": [],
+  "manzhouli-yuanhao": [],
   "maohong": [],
   "maple-logistics": [],
   "maraton": [],
@@ -102605,6 +102711,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yimidida": [],
   "yingfengda-supply-chain": [],
   "yinghui": ["yinghui-1"],
+  "yingnuo-supply-chain": [],
   "yingshun": [],
   "yingsutong": [],
   "yingtai-cross-border": [],
