@@ -12515,6 +12515,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "aranova-couriers": {
+    "displayName": "Aranova Couriers",
+    "color": "#ff8000",
+    "aliases": [
+      "Aranova"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aranova-couriers"
+    },
+    "canaryUrl": "https://aranovacouriers.shiplogic.com/track",
+    "trackingUrlTemplate": "https://aranovacouriers.shiplogic.com/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://aranovacouriers.shiplogic.com/track",
+    "helpUrl": "https://aranovacouriers.co.za/contact-us/",
+    "linkRules": [
+      {
+        "domains": [
+          "aranovacouriers.shiplogic.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "aras-kargo": {
     "displayName": "Aras Kargo",
     "color": "#dc0812",
@@ -38455,6 +38487,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "flash-parcels": {
+    "displayName": "Flash Parcels",
+    "color": "#f6a821",
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "flash-parcels"
+    },
+    "canaryUrl": "https://flashparcels.shiplogic.com/track",
+    "trackingUrlTemplate": "https://flashparcels.shiplogic.com/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://flashparcels.shiplogic.com/track",
+    "helpUrl": "https://flashparcels.co.za/contact/",
+    "linkRules": [
+      {
+        "domains": [
+          "flashparcels.shiplogic.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "flashbird-ca": {
     "displayName": "FlashBird",
@@ -71075,6 +71136,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "on-the-dot": {
+    "displayName": "On the Dot",
+    "color": "#c4122f",
+    "aliases": [
+      "OTD",
+      "On The Dot Distribution"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "on-the-dot"
+    },
+    "canaryUrl": "https://onthedot.shiplogic.com/track",
+    "trackingUrlTemplate": "https://onthedot.shiplogic.com/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://onthedot.shiplogic.com/track",
+    "helpUrl": "https://www.onthedot.co.za/contact-otd/",
+    "linkRules": [
+      {
+        "domains": [
+          "onthedot.shiplogic.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "on-time-messenger-service": {
     "displayName": "On Time Messenger Service",
     "color": "#0149a4",
@@ -81125,6 +81219,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/?$",
         "params": [
           "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "rgr-courier": {
+    "displayName": "RGR Courier",
+    "color": "#f3b946",
+    "aliases": [
+      "RGR"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rgr-courier"
+    },
+    "canaryUrl": "https://rgr.shiplogic.com/track",
+    "trackingUrlTemplate": "https://rgr.shiplogic.com/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://rgr.shiplogic.com/track",
+    "helpUrl": "https://rgrcourier.co.za/contact/",
+    "linkRules": [
+      {
+        "domains": [
+          "rgr.shiplogic.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
         ]
       }
     ],
@@ -112689,6 +112815,7 @@ export const CARRIER_IDS = [
   "aqx-logistics",
   "aramex-au",
   "aramex-nz",
+  "aranova-couriers",
   "aras-kargo",
   "arco-spedizioni",
   "ark-express",
@@ -113457,6 +113584,7 @@ export const CARRIER_IDS = [
   "flash-express",
   "flash-express-la",
   "flash-express-ph",
+  "flash-parcels",
   "flashbird-ca",
   "flecha-amarilla",
   "flechacarga",
@@ -114454,6 +114582,7 @@ export const CARRIER_IDS = [
   "omg-express",
   "omgo",
   "omniva",
+  "on-the-dot",
   "on-time-messenger-service",
   "ondot-courier",
   "one-stop-logistics",
@@ -114754,6 +114883,7 @@ export const CARRIER_IDS = [
   "reunidas-cargas",
   "rex-indonesia",
   "reymar-freight",
+  "rgr-courier",
   "rgw-express",
   "rhenus-de",
   "rhenus-it",
@@ -116022,6 +116152,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "aqx-logistics": [],
   "aramex-au": ["aramex-au-1"],
   "aramex-nz": ["aramex-nz-mx","aramex-nz-1","aramex-nz-2"],
+  "aranova-couriers": [],
   "aras-kargo": ["aras-kargo-1"],
   "arco-spedizioni": [],
   "ark-express": ["ark-express-1"],
@@ -116790,6 +116921,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "flash-express": ["flash-express-1"],
   "flash-express-la": [],
   "flash-express-ph": ["flash-express-ph-1"],
+  "flash-parcels": [],
   "flashbird-ca": [],
   "flecha-amarilla": ["flecha-amarilla-1"],
   "flechacarga": [],
@@ -117787,6 +117919,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "omg-express": [],
   "omgo": ["omgo-1"],
   "omniva": ["omniva-1","omniva-2","omniva-own","omniva-s10"],
+  "on-the-dot": [],
   "on-time-messenger-service": [],
   "ondot-courier": [],
   "one-stop-logistics": [],
@@ -118087,6 +118220,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "reunidas-cargas": [],
   "rex-indonesia": ["rex-indonesia-1"],
   "reymar-freight": [],
+  "rgr-courier": [],
   "rgw-express": [],
   "rhenus-de": [],
   "rhenus-it": [],

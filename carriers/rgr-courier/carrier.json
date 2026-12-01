@@ -1,0 +1,67 @@
+{
+  "id": "rgr-courier",
+  "displayName": "RGR Courier",
+  "aliases": [
+    "RGR"
+  ],
+  "region": {
+    "countries": [
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#f3b946"
+  },
+  "selectable": true,
+  "timezone": "Africa/Johannesburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "rgr-courier",
+    "steps": [
+      "direct"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "delivered_at",
+    "service_name",
+    "provider_code",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://rgr.shiplogic.com/track?ref={trackingNumber}",
+    "searchUrl": "https://rgr.shiplogic.com/track",
+    "helpUrl": "https://rgrcourier.co.za/contact/",
+    "canaryUrl": "https://rgr.shiplogic.com/track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "service_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivered_at",
+      "service_name",
+      "provider_code",
+      "offset_timestamps"
+    ],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "rgr.shiplogic.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "ref"
+      ]
+    }
+  ],
+  "detection": []
+}

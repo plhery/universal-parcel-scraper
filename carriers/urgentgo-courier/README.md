@@ -1,7 +1,9 @@
 # UrgentGo Courier
 
-UrgentGo Courier is a South African courier for same-day deliveries in Gauteng and the other metros and overnight deliveries nationwide. Its site is urgentgocourier.co.za. It tracks shipments on its portal on Ship Logic, the courier
-software [Internet Express](../internet-express/README.md) and [MTE Xpress](../mte-xpress/README.md) track on.
+UrgentGo Courier is a South African courier for same-day deliveries in Gauteng and the other metros
+and overnight deliveries nationwide. Its site is urgentgocourier.co.za. It tracks shipments on its
+portal on Ship Logic, the courier software [Internet Express](../internet-express/README.md) and
+[MTE Xpress](../mte-xpress/README.md) track on.
 
 ## How it works
 

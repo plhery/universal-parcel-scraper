@@ -1,7 +1,9 @@
 # Delicate Courier
 
-Delicate Courier is a Pretoria same-day courier for perishables: baked goods, fresh food and flowers. Its site is delicatecourier.co.za. It tracks shipments on its portal on Ship Logic, the courier
-software [Internet Express](../internet-express/README.md) and [MTE Xpress](../mte-xpress/README.md) track on.
+Delicate Courier is a Pretoria same-day courier for perishables: baked goods, fresh food and
+flowers. Its site is delicatecourier.co.za. It tracks shipments on its portal on Ship Logic, the
+courier software [Internet Express](../internet-express/README.md) and [MTE
+Xpress](../mte-xpress/README.md) track on.
 
 ## How it works
 

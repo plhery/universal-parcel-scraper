@@ -12510,6 +12510,38 @@
       }
     ]
   },
+  "aranova-couriers": {
+    "displayName": "Aranova Couriers",
+    "color": "#ff8000",
+    "aliases": [
+      "Aranova"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aranova-couriers"
+    },
+    "canaryUrl": "https://aranovacouriers.shiplogic.com/track",
+    "trackingUrlTemplate": "https://aranovacouriers.shiplogic.com/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://aranovacouriers.shiplogic.com/track",
+    "helpUrl": "https://aranovacouriers.co.za/contact-us/",
+    "linkRules": [
+      {
+        "domains": [
+          "aranovacouriers.shiplogic.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "aras-kargo": {
     "displayName": "Aras Kargo",
     "color": "#dc0812",
@@ -38450,6 +38482,35 @@
         "confidence": "low"
       }
     ]
+  },
+  "flash-parcels": {
+    "displayName": "Flash Parcels",
+    "color": "#f6a821",
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "flash-parcels"
+    },
+    "canaryUrl": "https://flashparcels.shiplogic.com/track",
+    "trackingUrlTemplate": "https://flashparcels.shiplogic.com/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://flashparcels.shiplogic.com/track",
+    "helpUrl": "https://flashparcels.co.za/contact/",
+    "linkRules": [
+      {
+        "domains": [
+          "flashparcels.shiplogic.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "flashbird-ca": {
     "displayName": "FlashBird",
@@ -71070,6 +71131,39 @@
       }
     ]
   },
+  "on-the-dot": {
+    "displayName": "On the Dot",
+    "color": "#c4122f",
+    "aliases": [
+      "OTD",
+      "On The Dot Distribution"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "on-the-dot"
+    },
+    "canaryUrl": "https://onthedot.shiplogic.com/track",
+    "trackingUrlTemplate": "https://onthedot.shiplogic.com/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://onthedot.shiplogic.com/track",
+    "helpUrl": "https://www.onthedot.co.za/contact-otd/",
+    "linkRules": [
+      {
+        "domains": [
+          "onthedot.shiplogic.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "on-time-messenger-service": {
     "displayName": "On Time Messenger Service",
     "color": "#0149a4",
@@ -81120,6 +81214,38 @@
         "pathPattern": "^/?$",
         "params": [
           "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "rgr-courier": {
+    "displayName": "RGR Courier",
+    "color": "#f3b946",
+    "aliases": [
+      "RGR"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rgr-courier"
+    },
+    "canaryUrl": "https://rgr.shiplogic.com/track",
+    "trackingUrlTemplate": "https://rgr.shiplogic.com/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://rgr.shiplogic.com/track",
+    "helpUrl": "https://rgrcourier.co.za/contact/",
+    "linkRules": [
+      {
+        "domains": [
+          "rgr.shiplogic.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
         ]
       }
     ],

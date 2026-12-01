@@ -1,7 +1,10 @@
 # KLM Express Logistics
 
-KLM Express Logistics is an express courier in northern KwaZulu-Natal (Zululand). It makes same-day, next-day and economy deliveries there and reaches the rest of South Africa through national partners. Its site is klmexpress.co.za. It tracks shipments on its portal on Ship Logic, the courier
-software [Internet Express](../internet-express/README.md) and [MTE Xpress](../mte-xpress/README.md) track on.
+KLM Express Logistics is an express courier in northern KwaZulu-Natal (Zululand). It makes same-day,
+next-day and economy deliveries there and reaches the rest of South Africa through national
+partners. Its site is klmexpress.co.za. It tracks shipments on its portal on Ship Logic, the courier
+software [Internet Express](../internet-express/README.md) and [MTE Xpress](../mte-xpress/README.md)
+track on.
 
 ## How it works
 

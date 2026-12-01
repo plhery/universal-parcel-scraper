@@ -1,0 +1,67 @@
+{
+  "id": "aranova-couriers",
+  "displayName": "Aranova Couriers",
+  "aliases": [
+    "Aranova"
+  ],
+  "region": {
+    "countries": [
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#ff8000"
+  },
+  "selectable": true,
+  "timezone": "Africa/Johannesburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "aranova-couriers",
+    "steps": [
+      "direct"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "delivered_at",
+    "service_name",
+    "provider_code",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://aranovacouriers.shiplogic.com/track?ref={trackingNumber}",
+    "searchUrl": "https://aranovacouriers.shiplogic.com/track",
+    "helpUrl": "https://aranovacouriers.co.za/contact-us/",
+    "canaryUrl": "https://aranovacouriers.shiplogic.com/track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "service_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivered_at",
+      "service_name",
+      "provider_code",
+      "offset_timestamps"
+    ],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "aranovacouriers.shiplogic.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "ref"
+      ]
+    }
+  ],
+  "detection": []
+}

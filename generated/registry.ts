@@ -137,6 +137,7 @@ import { adapter as aqxLogistics } from '../carriers/aqx-logistics/adapter.js';
 import { adapter as aramex } from '../carriers/aramex/adapter.js';
 import { adapter as aramexAu } from '../carriers/aramex-au/adapter.js';
 import { adapter as aramexNz } from '../carriers/aramex-nz/adapter.js';
+import { adapter as aranovaCouriers } from '../carriers/aranova-couriers/adapter.js';
 import { adapter as arasKargo } from '../carriers/aras-kargo/adapter.js';
 import { adapter as arkas } from '../carriers/arkas/adapter.js';
 import { adapter as arriival } from '../carriers/arriival/adapter.js';
@@ -708,6 +709,7 @@ import { adapter as fiscourier } from '../carriers/fiscourier/adapter.js';
 import { adapter as flashCourier } from '../carriers/flash-courier/adapter.js';
 import { adapter as flashExpress } from '../carriers/flash-express/adapter.js';
 import { adapter as flashExpressPh } from '../carriers/flash-express-ph/adapter.js';
+import { adapter as flashParcels } from '../carriers/flash-parcels/adapter.js';
 import { adapter as flashbirdCa } from '../carriers/flashbird-ca/adapter.js';
 import { adapter as flechaAmarilla } from '../carriers/flecha-amarilla/adapter.js';
 import { adapter as flechacarga } from '../carriers/flechacarga/adapter.js';
@@ -1465,6 +1467,7 @@ import { adapter as omLogistics } from '../carriers/om-logistics/adapter.js';
 import { adapter as omgExpress } from '../carriers/omg-express/adapter.js';
 import { adapter as omgo } from '../carriers/omgo/adapter.js';
 import { adapter as omniva } from '../carriers/omniva/adapter.js';
+import { adapter as onTheDot } from '../carriers/on-the-dot/adapter.js';
 import { adapter as onTimeMessengerService } from '../carriers/on-time-messenger-service/adapter.js';
 import { adapter as oneStopLogistics } from '../carriers/one-stop-logistics/adapter.js';
 import { adapter as oneWorldExpress } from '../carriers/one-world-express/adapter.js';
@@ -1676,6 +1679,7 @@ import { adapter as renyuanwuliu } from '../carriers/renyuanwuliu/adapter.js';
 import { adapter as repackSierra } from '../carriers/repack-sierra/adapter.js';
 import { adapter as rexIndonesia } from '../carriers/rex-indonesia/adapter.js';
 import { adapter as reymarFreight } from '../carriers/reymar-freight/adapter.js';
+import { adapter as rgrCourier } from '../carriers/rgr-courier/adapter.js';
 import { adapter as rhenusDe } from '../carriers/rhenus-de/adapter.js';
 import { adapter as rhenusIt } from '../carriers/rhenus-it/adapter.js';
 import { adapter as rhenusZa } from '../carriers/rhenus-za/adapter.js';
@@ -2558,6 +2562,7 @@ export const REGISTRY: RegistryDefinition = {
     "aramex": aramex,
     "aramex-au": aramexAu,
     "aramex-nz": aramexNz,
+    "aranova-couriers": aranovaCouriers,
     "aras-kargo": arasKargo,
     "arkas": arkas,
     "arriival": arriival,
@@ -3129,6 +3134,7 @@ export const REGISTRY: RegistryDefinition = {
     "flash-courier": flashCourier,
     "flash-express": flashExpress,
     "flash-express-ph": flashExpressPh,
+    "flash-parcels": flashParcels,
     "flashbird-ca": flashbirdCa,
     "flecha-amarilla": flechaAmarilla,
     "flechacarga": flechacarga,
@@ -3886,6 +3892,7 @@ export const REGISTRY: RegistryDefinition = {
     "omg-express": omgExpress,
     "omgo": omgo,
     "omniva": omniva,
+    "on-the-dot": onTheDot,
     "on-time-messenger-service": onTimeMessengerService,
     "one-stop-logistics": oneStopLogistics,
     "one-world-express": oneWorldExpress,
@@ -4097,6 +4104,7 @@ export const REGISTRY: RegistryDefinition = {
     "repack-sierra": repackSierra,
     "rex-indonesia": rexIndonesia,
     "reymar-freight": reymarFreight,
+    "rgr-courier": rgrCourier,
     "rhenus-de": rhenusDe,
     "rhenus-it": rhenusIt,
     "rhenus-za": rhenusZa,
@@ -5046,6 +5054,7 @@ export const REGISTRY: RegistryDefinition = {
     "aramex": "aramex",
     "aramex-au": "aramex-au",
     "aramex-nz": "aramex-nz",
+    "aranova-couriers": "aranova-couriers",
     "aras-kargo": "aras-kargo",
     "arco-spedizioni": "universal",
     "ark-express": "universal",
@@ -5848,6 +5857,7 @@ export const REGISTRY: RegistryDefinition = {
     "flash-express": "flash-express",
     "flash-express-la": "universal",
     "flash-express-ph": "flash-express-ph",
+    "flash-parcels": "flash-parcels",
     "flashbird-ca": "flashbird-ca",
     "flecha-amarilla": "flecha-amarilla",
     "flechacarga": "flechacarga",
@@ -6870,6 +6880,7 @@ export const REGISTRY: RegistryDefinition = {
     "omg-express": "omg-express",
     "omgo": "omgo",
     "omniva": "omniva",
+    "on-the-dot": "on-the-dot",
     "on-time-messenger-service": "on-time-messenger-service",
     "ondot-courier": "universal",
     "one-stop-logistics": "one-stop-logistics",
@@ -7184,6 +7195,7 @@ export const REGISTRY: RegistryDefinition = {
     "reunidas-cargas": "universal",
     "rex-indonesia": "rex-indonesia",
     "reymar-freight": "reymar-freight",
+    "rgr-courier": "rgr-courier",
     "rgw-express": "universal",
     "rhenus-de": "rhenus-de",
     "rhenus-it": "rhenus-it",
