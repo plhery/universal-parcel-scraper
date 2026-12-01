@@ -826,6 +826,7 @@ import { adapter as latamCargo } from '../carriers/latam-cargo/adapter.js';
 import { adapter as latamYou } from '../carriers/latam-you/adapter.js';
 import { adapter as latvijasPasts } from '../carriers/latvijas-pasts/adapter.js';
 import { adapter as lbcExpress } from '../carriers/lbc-express/adapter.js';
+import { adapter as ldlog } from '../carriers/ldlog/adapter.js';
 import { adapter as ledaExpress } from '../carriers/leda-express/adapter.js';
 import { adapter as leopardsCourier } from '../carriers/leopards-courier/adapter.js';
 import { adapter as lerdex } from '../carriers/lerdex/adapter.js';
@@ -1092,6 +1093,7 @@ import { adapter as qalwl } from '../carriers/qalwl/adapter.js';
 import { adapter as qatarAirwaysCargo } from '../carriers/qatar-airways-cargo/adapter.js';
 import { adapter as qatarPost } from '../carriers/qatar-post/adapter.js';
 import { adapter as qiangyan } from '../carriers/qiangyan/adapter.js';
+import { adapter as qingbei } from '../carriers/qingbei/adapter.js';
 import { adapter as qingewuliu } from '../carriers/qingewuliu/adapter.js';
 import { adapter as qinhangTransportation } from '../carriers/qinhang-transportation/adapter.js';
 import { adapter as qlgj } from '../carriers/qlgj/adapter.js';
@@ -1190,6 +1192,7 @@ import { adapter as sflWorldwide } from '../carriers/sfl-worldwide/adapter.js';
 import { adapter as sfydExpress } from '../carriers/sfyd-express/adapter.js';
 import { adapter as shadowfax } from '../carriers/shadowfax/adapter.js';
 import { adapter as shanggeng } from '../carriers/shanggeng/adapter.js';
+import { adapter as shanghaiQuanna } from '../carriers/shanghai-quanna/adapter.js';
 import { adapter as sheensync } from '../carriers/sheensync/adapter.js';
 import { adapter as shengao } from '../carriers/shengao/adapter.js';
 import { adapter as shengfengLogistics } from '../carriers/shengfeng-logistics/adapter.js';
@@ -1404,6 +1407,7 @@ import { adapter as uSpeedExpress } from '../carriers/u-speed-express/adapter.js
 import { adapter as ubiSmartParcel } from '../carriers/ubi-smart-parcel/adapter.js';
 import { adapter as ubuy } from '../carriers/ubuy/adapter.js';
 import { adapter as ubxUk } from '../carriers/ubx-uk/adapter.js';
+import { adapter as ujdLogistics } from '../carriers/ujd-logistics/adapter.js';
 import { adapter as ukpWorldwide } from '../carriers/ukp-worldwide/adapter.js';
 import { adapter as ukrposhta } from '../carriers/ukrposhta/adapter.js';
 import { adapter as umacCargo } from '../carriers/umac-cargo/adapter.js';
@@ -1572,6 +1576,7 @@ import { adapter as zheldor } from '../carriers/zheldor/adapter.js';
 import { adapter as zhenghao } from '../carriers/zhenghao/adapter.js';
 import { adapter as zhenhang } from '../carriers/zhenhang/adapter.js';
 import { adapter as zhenna } from '../carriers/zhenna/adapter.js';
+import { adapter as zhijieda } from '../carriers/zhijieda/adapter.js';
 import { adapter as zhongbang } from '../carriers/zhongbang/adapter.js';
 import { adapter as zhongyunTongda } from '../carriers/zhongyun-tongda/adapter.js';
 import { adapter as zhongzhouLogistics } from '../carriers/zhongzhou-logistics/adapter.js';
@@ -2415,6 +2420,7 @@ export const REGISTRY: RegistryDefinition = {
     "latam-you": latamYou,
     "latvijas-pasts": latvijasPasts,
     "lbc-express": lbcExpress,
+    "ldlog": ldlog,
     "leda-express": ledaExpress,
     "leopards-courier": leopardsCourier,
     "lerdex": lerdex,
@@ -2681,6 +2687,7 @@ export const REGISTRY: RegistryDefinition = {
     "qatar-airways-cargo": qatarAirwaysCargo,
     "qatar-post": qatarPost,
     "qiangyan": qiangyan,
+    "qingbei": qingbei,
     "qingewuliu": qingewuliu,
     "qinhang-transportation": qinhangTransportation,
     "qlgj": qlgj,
@@ -2779,6 +2786,7 @@ export const REGISTRY: RegistryDefinition = {
     "sfyd-express": sfydExpress,
     "shadowfax": shadowfax,
     "shanggeng": shanggeng,
+    "shanghai-quanna": shanghaiQuanna,
     "sheensync": sheensync,
     "shengao": shengao,
     "shengfeng-logistics": shengfengLogistics,
@@ -2993,6 +3001,7 @@ export const REGISTRY: RegistryDefinition = {
     "ubi-smart-parcel": ubiSmartParcel,
     "ubuy": ubuy,
     "ubx-uk": ubxUk,
+    "ujd-logistics": ujdLogistics,
     "ukp-worldwide": ukpWorldwide,
     "ukrposhta": ukrposhta,
     "umac-cargo": umacCargo,
@@ -3161,6 +3170,7 @@ export const REGISTRY: RegistryDefinition = {
     "zhenghao": zhenghao,
     "zhenhang": zhenhang,
     "zhenna": zhenna,
+    "zhijieda": zhijieda,
     "zhongbang": zhongbang,
     "zhongyun-tongda": zhongyunTongda,
     "zhongzhou-logistics": zhongzhouLogistics,
@@ -4461,6 +4471,7 @@ export const REGISTRY: RegistryDefinition = {
     "latvijas-pasts": "latvijas-pasts",
     "lbc-express": "lbc-express",
     "lbtx": "universal",
+    "ldlog": "ldlog",
     "leda-express": "leda-express",
     "leman": "universal",
     "leopards-courier": "leopards-courier",
@@ -4915,6 +4926,7 @@ export const REGISTRY: RegistryDefinition = {
     "qatar-post": "qatar-post",
     "qiangyan": "qiangyan",
     "qiantong-hk": "universal",
+    "qingbei": "qingbei",
     "qingewuliu": "qingewuliu",
     "qinhang-transportation": "qinhang-transportation",
     "qlgj": "qlgj",
@@ -5073,6 +5085,7 @@ export const REGISTRY: RegistryDefinition = {
     "shadowfax": "shadowfax",
     "shalom-pe": "universal",
     "shanggeng": "shanggeng",
+    "shanghai-quanna": "shanghai-quanna",
     "sharf": "universal",
     "sheensync": "sheensync",
     "shengao": "shengao",
@@ -5407,6 +5420,7 @@ export const REGISTRY: RegistryDefinition = {
     "ubx-uk": "ubx-uk",
     "uello": "universal",
     "ues-uy": "universal",
+    "ujd-logistics": "ujd-logistics",
     "ukp-worldwide": "ukp-worldwide",
     "ukrposhta": "ukrposhta",
     "umac-cargo": "umac-cargo",
@@ -5654,6 +5668,7 @@ export const REGISTRY: RegistryDefinition = {
     "zhenghao": "zhenghao",
     "zhenhang": "zhenhang",
     "zhenna": "zhenna",
+    "zhijieda": "zhijieda",
     "zhong-yuan-express": "universal",
     "zhongbang": "zhongbang",
     "zhongyun-tongda": "zhongyun-tongda",

@@ -47600,6 +47600,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "ldlog": {
+    "displayName": "Ldlog",
+    "color": "#0b5aa8",
+    "aliases": [
+      "LDLOG",
+      "龙迅供应链",
+      "深圳市龙迅供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ldlog",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://193.112.128.41:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://193.112.128.41:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "193.112.128.41"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "leda-express": {
     "displayName": "Leda Express",
     "color": "#138ac8",
@@ -62309,6 +62342,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "qingbei": {
+    "displayName": "Qingbei Supply Chain",
+    "color": "#1a4f9c",
+    "aliases": [
+      "Qingbei Supply",
+      "QBGYL",
+      "青贝供应链",
+      "深圳市青贝供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qingbei",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.szqingbei.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.szqingbei.cn:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.szqingbei.cn"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "qingewuliu": {
     "displayName": "Qinge Logistics",
     "color": "#E05C14",
@@ -67311,6 +67378,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/trackIndex\\.htm$",
         "params": [
           "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "shanghai-quanna": {
+    "displayName": "Shanghai Quanna",
+    "color": "#0a64b4",
+    "aliases": [
+      "Shanghai Quanna Logistics",
+      "泉纳物流",
+      "上海泉纳物流",
+      "上海泉纳物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shanghai-quanna",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.shqnex.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "http://www.shqnex.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.shqnex.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
         ]
       }
     ],
@@ -78250,6 +78351,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "ujd-logistics": {
+    "displayName": "UJD Logistics",
+    "color": "#e60012",
+    "aliases": [
+      "UJD",
+      "优佳达物流",
+      "优佳达"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ujd-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://123.207.250.52:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://123.207.250.52:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "123.207.250.52"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ukp-worldwide": {
     "displayName": "UKP Worldwide",
     "color": "#2eb1dd",
@@ -85869,6 +86003,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "zhijieda": {
+    "displayName": "Zhijieda Supply Chain",
+    "color": "#c8161d",
+    "aliases": [
+      "ZhijiedaSupplyChain",
+      "智杰达供应链",
+      "讴可佳供应链",
+      "深圳市讴可佳供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhijieda",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://159.75.236.147:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://159.75.236.147:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "159.75.236.147"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "zhong-yuan-express": {
     "displayName": "Zhong Yuan International Express",
     "color": "#ff6600",
@@ -87881,6 +88049,7 @@ export const CARRIER_IDS = [
   "latvijas-pasts",
   "lbc-express",
   "lbtx",
+  "ldlog",
   "leda-express",
   "leman",
   "leopards-courier",
@@ -88317,6 +88486,7 @@ export const CARRIER_IDS = [
   "qatar-post",
   "qiangyan",
   "qiantong-hk",
+  "qingbei",
   "qingewuliu",
   "qinhang-transportation",
   "qlgj",
@@ -88470,6 +88640,7 @@ export const CARRIER_IDS = [
   "shadowfax",
   "shalom-pe",
   "shanggeng",
+  "shanghai-quanna",
   "sharf",
   "sheensync",
   "shengao",
@@ -88791,6 +88962,7 @@ export const CARRIER_IDS = [
   "ubx-uk",
   "uello",
   "ues-uy",
+  "ujd-logistics",
   "ukp-worldwide",
   "umac-cargo",
   "unicon-express-us",
@@ -89028,6 +89200,7 @@ export const CARRIER_IDS = [
   "zhenghao",
   "zhenhang",
   "zhenna",
+  "zhijieda",
   "zhong-yuan-express",
   "zhongbang",
   "zhongyun-tongda",
@@ -90383,6 +90556,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "latvijas-pasts": ["latvijas-pasts-own","latvijas-pasts-s10"],
   "lbc-express": ["lbc-domestic"],
   "lbtx": [],
+  "ldlog": [],
   "leda-express": [],
   "leman": [],
   "leopards-courier": [],
@@ -90819,6 +90993,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "qatar-post": ["qatar-post-ems-s10"],
   "qiangyan": [],
   "qiantong-hk": [],
+  "qingbei": [],
   "qingewuliu": [],
   "qinhang-transportation": [],
   "qlgj": ["qlgj-1"],
@@ -90972,6 +91147,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shadowfax": ["shadowfax-1","shadowfax-2"],
   "shalom-pe": [],
   "shanggeng": [],
+  "shanghai-quanna": [],
   "sharf": [],
   "sheensync": [],
   "shengao": ["shengao-1"],
@@ -91293,6 +91469,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ubx-uk": [],
   "uello": [],
   "ues-uy": ["ues-uy-1"],
+  "ujd-logistics": [],
   "ukp-worldwide": ["ukp-worldwide-1"],
   "umac-cargo": [],
   "unicon-express-us": [],
@@ -91530,6 +91707,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zhenghao": [],
   "zhenhang": [],
   "zhenna": ["zhenna-1"],
+  "zhijieda": [],
   "zhong-yuan-express": [],
   "zhongbang": [],
   "zhongyun-tongda": [],
