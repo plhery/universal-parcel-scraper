@@ -69,6 +69,13 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "Customs declaration completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The export declaration in China, after the sorting centre's departure and before the flight; the shared rules would read customs."
+    },
+    {
       "wording": "Port of departure - Received by carrier",
       "language": "en",
       "stage": "in_transit",
