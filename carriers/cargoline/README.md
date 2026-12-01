@@ -12,8 +12,9 @@ rule names it. The tracker also takes a partner number with that partner's refer
 
 ## Tracker
 
-The public tracker answers a colli number without a login or CAPTCHA. A found lookup moves to an
-address that adds the recipient's postcode; an unknown one goes back to the form.
+The public tracker, `trackandtrace.cepra.de`, needs no login or CAPTCHA, but its search takes the
+colli number with the recipient's postcode (`referenceNumber` and `zipCode`), so a number alone
+shows nothing. It answers a burst of searches with HTTP 429 and a `Retry-After`.
 
 ## Links
 
