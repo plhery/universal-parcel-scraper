@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, TENANT } from './adapter.js';
-import { ecourierUrl, ecourierWallClock, readEcourierPage } from './ecourier.js';
+import { ecourierAdapter, ecourierUrl, ecourierWallClock, readEcourierPage } from './ecourier.js';
 
 // The order number of the archived page, and a made-up one in the software's letters and digits.
 const ORDER = '4041977';
@@ -78,6 +78,26 @@ describe('ProMed Delivery on e-Courier', () => {
     await expect(adapter(environment(site(fixture('delivered.html'), fixture('delivered.html')))).track({ number: NUMBER }))
       .rejects.toMatchObject({ kind: 'indeterminate', message: 'ProMed Delivery showed another order for this number' });
     await expect(adapter(environment(site(fixture('silent.html'), fixture('silent.html')))).track({ number: NUMBER }))
+      .rejects.toMatchObject({ kind: 'indeterminate', message: 'ProMed Delivery answered without a result' });
+  });
+
+  it('asks a courier\'s further accounts in turn, and finds nothing only when none has the order', async () => {
+    const branched = ecourierAdapter({ ...TENANT, branches: ['promedbranch'] });
+    // Each account answers by its own pages: the first has no order, the branch has it, or nothing, or says nothing.
+    const accounts = (branch: string) => vi.fn<typeof fetch>(async (input, init) => {
+      if (!String(input).startsWith('https://promedbranch.')) return reply(fixture(init?.method === 'POST' ? 'not-found.html' : 'silent.html'));
+      return reply(init?.method === 'POST' ? branch : fixture('silent.html'));
+    });
+    const found = accounts(fixture('delivered.html').replace(`<b>${ORDER}</b>`, `<b>${NUMBER}</b>`));
+    await expect(branched(environment(found)).track({ number: NUMBER })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(found.mock.calls.map(([url, init]) => [String(url), init?.method])).toEqual([
+      [ecourierUrl(TENANT, NUMBER), 'GET'], [ecourierUrl(TENANT), 'POST'],
+      ['https://promedbranch.e-courier.com/promedbranch/home/Wizard_tracking.asp?UserGUID=&Tracking=ZZ40404', 'GET'],
+      ['https://promedbranch.e-courier.com/promedbranch/home/Wizard_tracking.asp?UserGUID=', 'POST'],
+    ]);
+    await expect(branched(environment(accounts(fixture('not-found.html')))).track({ number: NUMBER }))
+      .rejects.toMatchObject({ kind: 'not_found', message: 'ProMed Delivery has no order under this number' });
+    await expect(branched(environment(accounts(fixture('silent.html')))).track({ number: NUMBER }))
       .rejects.toMatchObject({ kind: 'indeterminate', message: 'ProMed Delivery answered without a result' });
   });
 

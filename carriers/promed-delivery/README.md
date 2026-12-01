@@ -27,6 +27,9 @@ a not-found. The activity is read when the order has one, the milestones otherwi
 time, is not a milestone and is not read. Signatures and other proof taken at a stop keep the stage of the
 event before them.
 
+Some couriers keep further accounts on the platform, a branch's or an older brand's, each with its own
+orders. The reader asks them in turn, and a number is not found only when none of them has it.
+
 The clocks carry the courier's wall clock, at most with a zone name such as PST, so they stay wall clocks.
 Each activity row's note names the driver, the manifest or how the proof was taken, and the order
 information names the signer, the service, the weight, the pieces and the delivery town. None is read.

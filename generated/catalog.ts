@@ -11743,6 +11743,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "apollo-couriers": {
+    "displayName": "Apollo Couriers",
+    "color": "#f39200",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "apollo-couriers",
+      "localClocks": true
+    },
+    "canaryUrl": "https://apollo.e-courier.com/apollo/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://apollo.e-courier.com/apollo/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://apollo.e-courier.com/apollo/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "apollo.e-courier.com",
+          "apollocouriers.e-courier.com",
+          "dmg.e-courier.com"
+        ],
+        "pathPattern": "^/(?:apollo|apollocouriers|dmg)/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "apollo-messenger-service": {
     "displayName": "Apollo Messenger Service",
     "color": "#b59117",
@@ -27145,6 +27176,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "directrush.e-courier.com"
         ],
         "pathPattern": "^/directrush/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "direct-transport": {
+    "displayName": "Direct Transport",
+    "color": "#10104a",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "direct-transport",
+      "localClocks": true
+    },
+    "canaryUrl": "https://directtransport.e-courier.com/directtransport/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://directtransport.e-courier.com/directtransport/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://directtransport.e-courier.com/directtransport/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "directtransport.e-courier.com",
+          "dtseattle.e-courier.com"
+        ],
+        "pathPattern": "^/(?:directtransport|dtseattle)/home/[Ww]izard_[Tt]racking\\.asp$",
         "params": [
           "Tracking"
         ]
@@ -81297,6 +81358,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "smart-delivery-service": {
+    "displayName": "Smart Delivery Service",
+    "color": "#0f1676",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "smart-delivery-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://smartdfw.e-courier.com/smartdfw/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://smartdfw.e-courier.com/smartdfw/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://smartdfw.e-courier.com/smartdfw/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "smartdfw.e-courier.com",
+          "benco.e-courier.com"
+        ],
+        "pathPattern": "^/(?:smartdfw|benco)/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "smartpost-genova": {
     "displayName": "Smartpost Genova",
     "color": "#24609c",
@@ -91631,6 +91722,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "uspack": {
+    "displayName": "USPack",
+    "color": "#253a76",
+    "aliases": [
+      "Fleetgistics"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "uspack",
+      "localClocks": true
+    },
+    "canaryUrl": "https://gouspack.e-courier.com/gouspack/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://gouspack.e-courier.com/gouspack/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://gouspack.e-courier.com/gouspack/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "gouspack.e-courier.com",
+          "fleetgistics.e-courier.com",
+          "networkexpress.e-courier.com"
+        ],
+        "pathPattern": "^/(?:gouspack|fleetgistics|networkexpress)/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "utec-logistics": {
     "displayName": "UTEC Logistics",
     "color": "#014886",
@@ -101554,6 +101679,7 @@ export const CARRIER_IDS = [
   "apg-global",
   "apm-logistics",
   "apollo-budbiler",
+  "apollo-couriers",
   "apollo-messenger-service",
   "apple-express",
   "apx-logistics",
@@ -102015,6 +102141,7 @@ export const CARRIER_IDS = [
   "direct-couriers-inc",
   "direct-freight-express",
   "direct-rush",
+  "direct-transport",
   "direx",
   "distribution-solution",
   "disu-logistics",
@@ -103643,6 +103770,7 @@ export const CARRIER_IDS = [
   "sm-express",
   "sm-line",
   "smafrakt",
+  "smart-delivery-service",
   "smartpost-genova",
   "smsa-express",
   "smurfs-express",
@@ -103953,6 +104081,7 @@ export const CARRIER_IDS = [
   "usasd",
   "usea-express",
   "usend-chile",
+  "uspack",
   "utec-logistics",
   "uvan",
   "uzbekistan-post",
@@ -104547,6 +104676,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "apg-global": [],
   "apm-logistics": [],
   "apollo-budbiler": [],
+  "apollo-couriers": [],
   "apollo-messenger-service": [],
   "apple-express": ["apple-express-1","apple-express-2"],
   "apx-logistics": [],
@@ -105008,6 +105138,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "direct-couriers-inc": [],
   "direct-freight-express": [],
   "direct-rush": [],
+  "direct-transport": [],
   "direx": [],
   "distribution-solution": [],
   "disu-logistics": [],
@@ -106636,6 +106767,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sm-express": [],
   "sm-line": [],
   "smafrakt": [],
+  "smart-delivery-service": [],
   "smartpost-genova": [],
   "smsa-express": ["smsa-express-1"],
   "smurfs-express": ["smurfs-express-1"],
@@ -106946,6 +107078,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "usasd": ["usasd-1"],
   "usea-express": [],
   "usend-chile": [],
+  "uspack": [],
   "utec-logistics": ["utec-logistics-1"],
   "uvan": [],
   "uzbekistan-post": ["uzbekistan-post-s10"],

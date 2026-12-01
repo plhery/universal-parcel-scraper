@@ -11738,6 +11738,37 @@
     ],
     "detectionRules": []
   },
+  "apollo-couriers": {
+    "displayName": "Apollo Couriers",
+    "color": "#f39200",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "apollo-couriers",
+      "localClocks": true
+    },
+    "canaryUrl": "https://apollo.e-courier.com/apollo/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://apollo.e-courier.com/apollo/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://apollo.e-courier.com/apollo/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "apollo.e-courier.com",
+          "apollocouriers.e-courier.com",
+          "dmg.e-courier.com"
+        ],
+        "pathPattern": "^/(?:apollo|apollocouriers|dmg)/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "apollo-messenger-service": {
     "displayName": "Apollo Messenger Service",
     "color": "#b59117",
@@ -27140,6 +27171,36 @@
           "directrush.e-courier.com"
         ],
         "pathPattern": "^/directrush/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "direct-transport": {
+    "displayName": "Direct Transport",
+    "color": "#10104a",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "direct-transport",
+      "localClocks": true
+    },
+    "canaryUrl": "https://directtransport.e-courier.com/directtransport/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://directtransport.e-courier.com/directtransport/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://directtransport.e-courier.com/directtransport/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "directtransport.e-courier.com",
+          "dtseattle.e-courier.com"
+        ],
+        "pathPattern": "^/(?:directtransport|dtseattle)/home/[Ww]izard_[Tt]racking\\.asp$",
         "params": [
           "Tracking"
         ]
@@ -81292,6 +81353,36 @@
     ],
     "detectionRules": []
   },
+  "smart-delivery-service": {
+    "displayName": "Smart Delivery Service",
+    "color": "#0f1676",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "smart-delivery-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://smartdfw.e-courier.com/smartdfw/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://smartdfw.e-courier.com/smartdfw/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://smartdfw.e-courier.com/smartdfw/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "smartdfw.e-courier.com",
+          "benco.e-courier.com"
+        ],
+        "pathPattern": "^/(?:smartdfw|benco)/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "smartpost-genova": {
     "displayName": "Smartpost Genova",
     "color": "#24609c",
@@ -91622,6 +91713,40 @@
           "portal.usend.cl"
         ],
         "path": "^/rastrear-shipper/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "uspack": {
+    "displayName": "USPack",
+    "color": "#253a76",
+    "aliases": [
+      "Fleetgistics"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "uspack",
+      "localClocks": true
+    },
+    "canaryUrl": "https://gouspack.e-courier.com/gouspack/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://gouspack.e-courier.com/gouspack/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://gouspack.e-courier.com/gouspack/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "gouspack.e-courier.com",
+          "fleetgistics.e-courier.com",
+          "networkexpress.e-courier.com"
+        ],
+        "pathPattern": "^/(?:gouspack|fleetgistics|networkexpress)/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
       }
     ],
     "detectionRules": []

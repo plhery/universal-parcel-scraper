@@ -36,6 +36,11 @@ export interface EcourierTenant {
   readonly provider: string;
   /** The courier's account on the platform: its subdomain of `e-courier.com` and the folder of its pages. */
   readonly account: string;
+  /**
+   * Further accounts of the same courier, such as a branch's or an older brand's, each with its own
+   * orders. They are asked in turn when the account before has no order under the number.
+   */
+  readonly branches?: readonly string[];
 }
 
 export interface EcourierOptions { fetcher?: typeof fetch; userAgent?: string }
@@ -202,24 +207,38 @@ async function fetchPage(url: string, tenant: EcourierTenant, options: EcourierO
 }
 
 /**
- * One lookup: the page the courier's tracking links open, then, when it shows no order under the
- * number, the Quick Track form's answer.
+ * One account's answer: the page the courier's tracking links open, then, when it shows no order
+ * under the number, the Quick Track form's answer.
+ */
+async function lookUp(number: string, tenant: EcourierTenant, options: EcourierOptions, signal: AbortSignal,
+  deadline: number): Promise<EcourierPage> {
+  const linked = readEcourierPage(await fetchPage(ecourierUrl(tenant, number), tenant, options, signal, deadline - Date.now()),
+    number, tenant);
+  if (linked.kind === 'order') return linked;
+  const form = new URLSearchParams({ Type: 'BTrack', Tracking: number }).toString();
+  const answered = readEcourierPage(await fetchPage(ecourierUrl(tenant), tenant, options, signal, deadline - Date.now(), form),
+    number, tenant);
+  if (answered.kind === 'order' || answered.kind === 'not_found') return answered;
+  return answered.kind === 'other_order' || linked.kind === 'other_order' ? { kind: 'other_order' } : { kind: 'silent' };
+}
+
+/**
+ * One lookup, account after account: the order under the number from the first account that has
+ * it, not found only when every account's form finds nothing under the number.
  */
 export async function readEcourier(number: string, tenant: EcourierTenant, options: EcourierOptions, signal: AbortSignal,
   timeoutMs: number): Promise<CarrierResult> {
   const { provider } = tenant;
   const deadline = Date.now() + timeoutMs;
-  const linked = readEcourierPage(await fetchPage(ecourierUrl(tenant, number), tenant, options, signal, timeoutMs), number, tenant);
-  if (linked.kind === 'order') return linked.result;
-  const form = new URLSearchParams({ Type: 'BTrack', Tracking: number }).toString();
-  const answered = readEcourierPage(await fetchPage(ecourierUrl(tenant), tenant, options, signal, deadline - Date.now(), form),
-    number, tenant);
-  if (answered.kind === 'order') return answered.result;
-  if (answered.kind === 'not_found') throw new NotFoundError(provider, `${provider} has no order under this number`);
-  if (answered.kind === 'other_order' || linked.kind === 'other_order') {
-    throw new IndeterminateError(provider, `${provider} showed another order for this number`);
+  const unread = new Set<EcourierPage['kind']>();
+  for (const account of [tenant.account, ...(tenant.branches ?? [])]) {
+    const answer = await lookUp(number, { ...tenant, account }, options, signal, deadline);
+    if (answer.kind === 'order') return answer.result;
+    unread.add(answer.kind);
   }
-  throw new IndeterminateError(provider, `${provider} answered without a result`);
+  if (unread.has('other_order')) throw new IndeterminateError(provider, `${provider} showed another order for this number`);
+  if (unread.has('silent')) throw new IndeterminateError(provider, `${provider} answered without a result`);
+  throw new NotFoundError(provider, `${provider} has no order under this number`);
 }
 
 const DEFAULT_BUDGET_MS = 20_000;

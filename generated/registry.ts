@@ -116,6 +116,7 @@ import { adapter as apdParcel } from '../carriers/apd-parcel/adapter.js';
 import { adapter as apgEcommerce } from '../carriers/apg-ecommerce/adapter.js';
 import { adapter as apmLogistics } from '../carriers/apm-logistics/adapter.js';
 import { adapter as apolloBudbiler } from '../carriers/apollo-budbiler/adapter.js';
+import { adapter as apolloCouriers } from '../carriers/apollo-couriers/adapter.js';
 import { adapter as apolloMessengerService } from '../carriers/apollo-messenger-service/adapter.js';
 import { adapter as appleExpress } from '../carriers/apple-express/adapter.js';
 import { adapter as aquantuo } from '../carriers/aquantuo/adapter.js';
@@ -451,6 +452,7 @@ import { adapter as dingju } from '../carriers/dingju/adapter.js';
 import { adapter as directCouriersInc } from '../carriers/direct-couriers-inc/adapter.js';
 import { adapter as directFreightExpress } from '../carriers/direct-freight-express/adapter.js';
 import { adapter as directRush } from '../carriers/direct-rush/adapter.js';
+import { adapter as directTransport } from '../carriers/direct-transport/adapter.js';
 import { adapter as direx } from '../carriers/direx/adapter.js';
 import { adapter as distributionSolution } from '../carriers/distribution-solution/adapter.js';
 import { adapter as disuLogistics } from '../carriers/disu-logistics/adapter.js';
@@ -1622,6 +1624,7 @@ import { adapter as slovakParcelService } from '../carriers/slovak-parcel-servic
 import { adapter as slovenskaPosta } from '../carriers/slovenska-posta/adapter.js';
 import { adapter as smLine } from '../carriers/sm-line/adapter.js';
 import { adapter as smafrakt } from '../carriers/smafrakt/adapter.js';
+import { adapter as smartDeliveryService } from '../carriers/smart-delivery-service/adapter.js';
 import { adapter as smsaExpress } from '../carriers/smsa-express/adapter.js';
 import { adapter as smurfsExpress } from '../carriers/smurfs-express/adapter.js';
 import { adapter as southAfricanPostOffice } from '../carriers/south-african-post-office/adapter.js';
@@ -1836,6 +1839,7 @@ import { adapter as urvaam } from '../carriers/urvaam/adapter.js';
 import { adapter as usasd } from '../carriers/usasd/adapter.js';
 import { adapter as useaExpress } from '../carriers/usea-express/adapter.js';
 import { adapter as usendChile } from '../carriers/usend-chile/adapter.js';
+import { adapter as uspack } from '../carriers/uspack/adapter.js';
 import { adapter as usps } from '../carriers/usps/adapter.js';
 import { adapter as uvan } from '../carriers/uvan/adapter.js';
 import { adapter as uzbekistanPost } from '../carriers/uzbekistan-post/adapter.js';
@@ -2195,6 +2199,7 @@ export const REGISTRY: RegistryDefinition = {
     "apg-ecommerce": apgEcommerce,
     "apm-logistics": apmLogistics,
     "apollo-budbiler": apolloBudbiler,
+    "apollo-couriers": apolloCouriers,
     "apollo-messenger-service": apolloMessengerService,
     "apple-express": appleExpress,
     "aquantuo": aquantuo,
@@ -2530,6 +2535,7 @@ export const REGISTRY: RegistryDefinition = {
     "direct-couriers-inc": directCouriersInc,
     "direct-freight-express": directFreightExpress,
     "direct-rush": directRush,
+    "direct-transport": directTransport,
     "direx": direx,
     "distribution-solution": distributionSolution,
     "disu-logistics": disuLogistics,
@@ -3701,6 +3707,7 @@ export const REGISTRY: RegistryDefinition = {
     "slovenska-posta": slovenskaPosta,
     "sm-line": smLine,
     "smafrakt": smafrakt,
+    "smart-delivery-service": smartDeliveryService,
     "smsa-express": smsaExpress,
     "smurfs-express": smurfsExpress,
     "south-african-post-office": southAfricanPostOffice,
@@ -3915,6 +3922,7 @@ export const REGISTRY: RegistryDefinition = {
     "usasd": usasd,
     "usea-express": useaExpress,
     "usend-chile": usendChile,
+    "uspack": uspack,
     "usps": usps,
     "uvan": uvan,
     "uzbekistan-post": uzbekistanPost,
@@ -4340,6 +4348,7 @@ export const REGISTRY: RegistryDefinition = {
     "apg-global": "universal",
     "apm-logistics": "apm-logistics",
     "apollo-budbiler": "apollo-budbiler",
+    "apollo-couriers": "apollo-couriers",
     "apollo-messenger-service": "apollo-messenger-service",
     "apple-express": "apple-express",
     "apx-logistics": "universal",
@@ -4828,6 +4837,7 @@ export const REGISTRY: RegistryDefinition = {
     "direct-couriers-inc": "direct-couriers-inc",
     "direct-freight-express": "direct-freight-express",
     "direct-rush": "direct-rush",
+    "direct-transport": "direct-transport",
     "direx": "direx",
     "distribution-solution": "distribution-solution",
     "disu-logistics": "disu-logistics",
@@ -6508,6 +6518,7 @@ export const REGISTRY: RegistryDefinition = {
     "sm-express": "universal",
     "sm-line": "sm-line",
     "smafrakt": "smafrakt",
+    "smart-delivery-service": "smart-delivery-service",
     "smartpost-genova": "universal",
     "smsa-express": "smsa-express",
     "smurfs-express": "smurfs-express",
@@ -6833,6 +6844,7 @@ export const REGISTRY: RegistryDefinition = {
     "usasd": "usasd",
     "usea-express": "usea-express",
     "usend-chile": "usend-chile",
+    "uspack": "uspack",
     "usps": "usps",
     "utec-logistics": "universal",
     "uvan": "uvan",
