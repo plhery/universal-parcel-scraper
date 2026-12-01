@@ -630,6 +630,7 @@ import { adapter as gox } from '../carriers/gox/adapter.js';
 import { adapter as gplLogistics } from '../carriers/gpl-logistics/adapter.js';
 import { adapter as grandSlamExpress } from '../carriers/grand-slam-express/adapter.js';
 import { adapter as greenwayVn } from '../carriers/greenway-vn/adapter.js';
+import { adapter as groupeGuilbault } from '../carriers/groupe-guilbault/adapter.js';
 import { adapter as gruberLogistics } from '../carriers/gruber-logistics/adapter.js';
 import { adapter as gsPostbox } from '../carriers/gs-postbox/adapter.js';
 import { adapter as gsiExpress } from '../carriers/gsi-express/adapter.js';
@@ -1037,6 +1038,7 @@ import { adapter as nacex } from '../carriers/nacex/adapter.js';
 import { adapter as nanbeiExpress } from '../carriers/nanbei-express/adapter.js';
 import { adapter as nanbotu } from '../carriers/nanbotu/adapter.js';
 import { adapter as naqel } from '../carriers/naqel/adapter.js';
+import { adapter as nationalDeliverySystems } from '../carriers/national-delivery-systems/adapter.js';
 import { adapter as nationex } from '../carriers/nationex/adapter.js';
 import { adapter as navex } from '../carriers/navex/adapter.js';
 import { adapter as navlungo } from '../carriers/navlungo/adapter.js';
@@ -2387,6 +2389,7 @@ export const REGISTRY: RegistryDefinition = {
     "gpl-logistics": gplLogistics,
     "grand-slam-express": grandSlamExpress,
     "greenway-vn": greenwayVn,
+    "groupe-guilbault": groupeGuilbault,
     "gruber-logistics": gruberLogistics,
     "gs-postbox": gsPostbox,
     "gsi-express": gsiExpress,
@@ -2794,6 +2797,7 @@ export const REGISTRY: RegistryDefinition = {
     "nanbei-express": nanbeiExpress,
     "nanbotu": nanbotu,
     "naqel": naqel,
+    "national-delivery-systems": nationalDeliverySystems,
     "nationex": nationex,
     "navex": navex,
     "navlungo": navlungo,
@@ -4492,7 +4496,7 @@ export const REGISTRY: RegistryDefinition = {
     "grand-slam-express": "grand-slam-express",
     "greenposta": "universal",
     "greenway-vn": "greenway-vn",
-    "groupe-guilbault": "universal",
+    "groupe-guilbault": "groupe-guilbault",
     "gruber-logistics": "gruber-logistics",
     "gs-postbox": "gs-postbox",
     "gsi-express": "gsi-express",
@@ -5101,7 +5105,7 @@ export const REGISTRY: RegistryDefinition = {
     "naqel": "naqel",
     "nas-express": "universal",
     "nasco-express": "universal",
-    "national-delivery-systems": "universal",
+    "national-delivery-systems": "national-delivery-systems",
     "nationex": "nationex",
     "navata": "universal",
     "navex": "navex",

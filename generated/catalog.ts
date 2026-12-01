@@ -37833,7 +37833,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Toronto",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "groupe-guilbault",
+      "localClocks": true
     },
     "canaryUrl": "https://grguweb.tmwcloud.com/trace/external.msw",
     "trackingSearchUrl": "https://grguweb.tmwcloud.com/trace/external.msw",
@@ -56974,7 +56975,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "national-delivery-systems",
+      "localClocks": true
     },
     "canaryUrl": "https://ndsweb.tmwcloud.com/trace/external.msw",
     "trackingSearchUrl": "https://ndsweb.tmwcloud.com/trace/external.msw",

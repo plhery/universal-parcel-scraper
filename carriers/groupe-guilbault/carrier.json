@@ -16,16 +16,28 @@
   "timezone": "America/Toronto",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "groupe-guilbault",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://grguweb.tmwcloud.com/trace/external.msw",
     "helpUrl": "https://www.groupeguilbault.com/nous-joindre",
     "canaryUrl": "https://grguweb.tmwcloud.com/trace/external.msw",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
     "discarded": [],
     "unavailable": []
   },
