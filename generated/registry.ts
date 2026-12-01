@@ -521,6 +521,7 @@ import { adapter as fstExpress } from '../carriers/fst-express/adapter.js';
 import { adapter as ftdNz } from '../carriers/ftd-nz/adapter.js';
 import { adapter as fujie } from '../carriers/fujie/adapter.js';
 import { adapter as fukuyama } from '../carriers/fukuyama/adapter.js';
+import { adapter as fulai } from '../carriers/fulai/adapter.js';
 import { adapter as fuliyuan } from '../carriers/fuliyuan/adapter.js';
 import { adapter as fxdcPost } from '../carriers/fxdc-post/adapter.js';
 import { adapter as fynex } from '../carriers/fynex/adapter.js';
@@ -2128,6 +2129,7 @@ export const REGISTRY: RegistryDefinition = {
     "ftd-nz": ftdNz,
     "fujie": fujie,
     "fukuyama": fukuyama,
+    "fulai": fulai,
     "fuliyuan": fuliyuan,
     "fxdc-post": fxdcPost,
     "fynex": fynex,
@@ -4048,6 +4050,7 @@ export const REGISTRY: RegistryDefinition = {
     "fudu-logistics": "universal",
     "fujie": "fujie",
     "fukuyama": "fukuyama",
+    "fulai": "fulai",
     "fuliyuan": "fuliyuan",
     "furdeco": "universal",
     "furniture-logis": "universal",

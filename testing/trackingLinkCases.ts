@@ -3800,6 +3800,9 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'zhichu', number: 'TEST0000000199',
     route: /^http:\/\/szzc\.rtb56\.com\/track_query\.aspx$/,
     marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
+  { carrier: 'fulai', number: 'TEST0000000199',
+    route: /^http:\/\/www\.fly-cnexp\.com:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
+    marker: /运单信息/ },
 ];
 
 /**

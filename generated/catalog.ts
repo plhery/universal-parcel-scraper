@@ -33108,6 +33108,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "fulai": {
+    "displayName": "Fulai International",
+    "color": "#1a5fa8",
+    "aliases": [
+      "富莱国际",
+      "富莱国际集团",
+      "上海富莱国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fulai",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.fly-cnexp.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.fly-cnexp.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.fly-cnexp.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "fuliyuan": {
     "displayName": "Fuliyuan Logistics",
     "color": "#e17000",
@@ -88040,6 +88073,7 @@ export const CARRIER_IDS = [
   "fudu-logistics",
   "fujie",
   "fukuyama",
+  "fulai",
   "fuliyuan",
   "furdeco",
   "furniture-logis",
@@ -90560,6 +90594,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fudu-logistics": [],
   "fujie": [],
   "fukuyama": [],
+  "fulai": [],
   "fuliyuan": [],
   "furdeco": [],
   "furniture-logis": [],
