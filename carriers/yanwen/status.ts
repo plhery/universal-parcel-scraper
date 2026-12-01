@@ -20,6 +20,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['International shipment release - Import', { status: 'in_transit', stage: 'in_transit' }],
   // DHL eCommerce's hand-over to the US last mile, relayed in its own capitals; DHL eCommerce's map reads it the same.
   ['TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US', { status: 'in_transit', stage: 'in_transit' }],
+  // A South African courier's scan, which ends with the site that wrote it ("Site: … JHB"), read without it.
+  ['Your parcel is currently intransit.', { status: 'in_transit', stage: 'in_transit' }],
   // A destination agent's own steps written as dotted codes: the import declaration lodged after the arrival at the
   // destination port, and the release to the last mile after the batch handover.
   ['customs.declared', { status: 'in_transit', stage: 'customs' }],
@@ -211,8 +213,10 @@ const DELIVERY_ICON = 'LM40';
 // only the code keeps it.
 const withoutPrefix = (description: string) => description.replace(/^【[^】]*】\s*/, '').replace(/^[a-z]{2}\.(?=\S)/i, '').trim();
 
-// A partner's postal event can end with its country's code: "Arrival at Destination Post (Country: TR)".
-const bare = (description: string) => withoutPrefix(description).replace(/\s*\(Country(?: code)?: [a-z]{2}\)$/i, '');
+// A partner's postal event can end with its country's code: "Arrival at Destination Post (Country: TR)", and a South
+// African courier's with the site that wrote it: "Your parcel is currently intransit. Site: … JHB".
+const bare = (description: string) => withoutPrefix(description).replace(/\s*\(Country(?: code)?: [a-z]{2}\)$/i, '')
+  .replace(/(?<=\.)\s*Site: [^.:]{1,60}$/i, '');
 
 // J&T Express Australia's scans after Yanwen's batch handover at the destination port, relayed with its customer
 // service line, are read as J&T's own map reads them, but its pickup is Yanwen's handover (`jAndTAuRelayedStage`).

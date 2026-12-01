@@ -2237,6 +2237,14 @@ describe('declared status maps', () => {
     expect(answer('dhl-ecommerce', null, tendered)).toEqual(mapped('in_transit'));
   });
 
+  it("answers Anjun's retained parcel, PostNL's X02, SXW Express's import rows, JRT's station arrival and Yanwen's South African scan by their own maps", () => {
+    expect(answer('anjun', 'retained_item', 'Pacote temporariamente armazenado no ponto de rede, aguardando processamento adicional')).toEqual(mapped('in_transit'));
+    expect(answer('spring-gds', 'X02', 'Yes! Your shipment has arrived in the destination country')).toEqual(mapped('in_transit'));
+    for (const wording of ['Departed from overseas hub', '保税搬出', '通关完成']) expect(answer('sxw-express', null, wording), wording).toEqual(mapped('in_transit'));
+    expect(answer('jrt', null, 'Delivery, Your order has arrived at 【EXAMPLE 01】')).toEqual(mapped('in_transit'));
+    expect(answer('yanwen', null, 'Your parcel is currently intransit. Site: EXAMPLE JHB')).toEqual(mapped('in_transit'));
+  });
+
   it("answers Paxel by the wording its parser keeps, not by its help page's stages", () => {
     expect(answer('paxel', null, 'Paketmu telah berhasil diantar oleh Hero')).toEqual(mapped('delivered'));
     expect(answer('paxel', null, 'Hero akan mengantar paketmu!')).toEqual(mapped('pending'));

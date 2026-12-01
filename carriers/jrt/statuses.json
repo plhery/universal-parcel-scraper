@@ -17,6 +17,14 @@
       "note": "Handed to the airline for the flight."
     },
     {
+      "wording": "Delivery, Your order has arrived at 【…】",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The delivering network's station, named in the brackets, has the parcel: before the round."
+    },
+    {
       "wording": "货物电子信息已经收到",
       "language": "zh",
       "english": "The electronic cargo information has been received",

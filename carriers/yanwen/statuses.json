@@ -204,6 +204,14 @@
       "note": "DHL eCommerce's hand-over to the US last-mile partner, usually USPS, relayed under Yanwen's name; DHL eCommerce's own map reads the same sentence."
     },
     {
+      "wording": "Your parcel is currently intransit.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "A South African courier's scan between its sites, relayed with the site that wrote it (\"Site: … JHB\"), which the map reads without."
+    },
+    {
       "wording": "The recipient has selected a Packstation as the new delivery address.",
       "language": "en",
       "confirmedBy": "live",

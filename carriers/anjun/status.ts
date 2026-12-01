@@ -58,6 +58,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['collect_in_storage', 'in_transit'],
   ['collect_out_storage', 'in_transit'],
   ['delivery_site_in_storage', 'in_transit'], // At the delivery station the courier leaves from.
+  ['retained_item', 'in_transit'], // Kept at a point of the network for further handling, then sent on.
   ['pack_bag', 'in_transit'],
   ['customs_inspection', 'customs'],
   ['customs_fastener', 'customs'], // Held by customs.

@@ -70,6 +70,7 @@
     {"code": "collect_in_storage", "stage": "in_transit", "confirmedBy": "bundle", "note": "A code Anjun Express's tracking page's script names; not seen in a reply."},
     {"code": "collect_out_storage", "stage": "in_transit", "confirmedBy": "bundle", "note": "A code Anjun Express's tracking page's script names; not seen in a reply."},
     {"code": "delivery_site_in_storage", "stage": "in_transit", "confirmedBy": "bundle", "note": "At the delivery station the courier leaves from. A code Anjun Express's tracking page's script names; not seen in a reply."},
+    {"code": "retained_item", "wording": "Pacote temporariamente armazenado no ponto de rede, aguardando processamento adicional", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "Kept at a point of the network for further handling: no failure, the parcel is sent on from there."},
     {"code": "pack_bag", "stage": "in_transit", "confirmedBy": "bundle", "note": "A code Anjun Express's tracking page's script names; not seen in a reply."},
     {"code": "customs_inspection", "stage": "customs", "confirmedBy": "bundle", "note": "A code Anjun Express's tracking page's script names; not seen in a reply."},
     {"code": "customs_fastener", "stage": "customs", "confirmedBy": "bundle", "note": "Held by customs. A code Anjun Express's tracking page's script names; not seen in a reply."},

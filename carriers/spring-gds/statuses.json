@@ -333,6 +333,14 @@
       "note": "A label of PostNL's domestic tracker, with observation code Q12, on a parcel it delivers abroad: after sorting in the Netherlands, before the destination's sorting centre."
     },
     {
+      "wording": "Yes! Your shipment has arrived in the destination country",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "A label of PostNL's domestic tracker, with observation code X02, on a parcel it delivers abroad: in its destination country, before the sorting centre there."
+    },
+    {
       "wording": "Your parcel's at a sorting centre in the destination country",
       "language": "en",
       "stage": "in_transit",
