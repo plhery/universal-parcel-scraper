@@ -112,6 +112,17 @@ describe('YDH HTTP adapter', () => {
       ['Delivered', 'XX', 'delivered', 'wording:language'], ['Sample Status Note', undefined, undefined, undefined]]);
     expect(worded).not.toHaveProperty('delivery_tracking_number');
     expect(worded.signed_by).toBe('SAMPLE RECIPIENT');
+    // The partner's pickup worded as an acceptance, after YDH's scans moved the parcel, is a hand-over on the way; as the
+    // only scan it takes the parcel in.
+    const pickup = 'The shipment has been successfully picked up and is being prepared for transportation';
+    const handed = parseYdh(changed((item) => {
+      item.details = [scan('2026-03-16 10:00:00', 'Shipment is in transit to next facility'), scan('2026-03-16 09:00:00', pickup),
+        scan('2026-03-13 19:22:12', 'Shipment arrived at facility', 'AF')];
+    }), DELIVERED);
+    expect(handed.events!.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit']);
+    expect(handed).toMatchObject({ current_stage: 'in_transit' });
+    const first = parseYdh(changed((item) => { item.details = [scan('2026-03-16 09:00:00', pickup)]; }), DELIVERED);
+    expect(first).toMatchObject({ current_stage: 'accepted' });
     const unstaged = parseYdh(changed((item) => { item.details = [scan('2026-03-19 08:00:00', 'Sample Status Note', '', '--')]; }), DELIVERED);
     expect(unstaged).toMatchObject({ status: 'unknown' });
     expect(unstaged).not.toHaveProperty('current_stage');

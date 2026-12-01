@@ -5,6 +5,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { readLateAcceptances } from '../../providers/shared/acceptance.js';
 import { ydhStage } from './status.js';
 
 export const PROVIDER = 'YDH';
@@ -34,7 +35,10 @@ export function normalizeYdhNumber(raw: string): string {
 export function parseYdh(payload: unknown, raw: string): CarrierResult {
   const number = normalizeYdhNumber(raw);
   const { item, rows } = rtb56Entry(payload, number, PROVIDER);
-  const events = rtb56Scans(rows, PROVIDER, ydhStage, { offsets: false, codes: true });
+  // The partner's own pickup from YDH, worded as an acceptance ("The shipment has been successfully picked up"), comes
+  // after the parcel has moved: a hand-over on the way, in transit. Only a first acceptance takes the parcel in.
+  const scans = rtb56Scans(rows, PROVIDER, ydhStage, { offsets: false, codes: true });
+  const events = readLateAcceptances({ status: 'unknown', events: scans }).events ?? scans;
   const newest = events[0]!;
   // A label or electronic information recorded after the parcel moved is no step back.
   const staged = events.find((event) => event.stage && event.stage !== 'registered') ?? events.find((event) => event.stage);

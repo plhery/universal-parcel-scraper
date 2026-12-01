@@ -38,6 +38,9 @@ parcel abroad gives it its own number, which the tracker shows beside YDH's.
 - A partner's feed can repeat one of YDH's own scans without its code or English wording, at
   the same clock. That copy is dropped.
 - A label or electronic information recorded after the parcel moved is no step back.
+- The partner's pickup worded as an acceptance ("The shipment has been successfully picked up")
+  comes after YDH's scans moved the parcel, so it reads in transit. Only a first acceptance
+  takes the parcel in.
 - `channel_hawbcode`, the partner's number, becomes `delivery_tracking_number`, and the
   hand-off decides who is asked. The partner's name is not read: it can be a reseller rather
   than the network that delivers.
