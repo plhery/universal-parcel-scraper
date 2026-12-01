@@ -1,0 +1,81 @@
+{
+  "id": "gaodeng-jienuo",
+  "displayName": "Gaodeng Jienuo",
+  "aliases": [
+    "高登捷诺",
+    "高登捷诺国际物流"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#d4202c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "gaodeng-jienuo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "http://115.29.164.126:6045/track_query.aspx",
+    "searchUrl": "http://115.29.164.126:6045/track_query.aspx",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_tracking_number",
+      "customer_reference",
+      "signatory",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "customer_reference",
+      "signatory",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "delivery_partner"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "115.29.164.126"
+      ],
+      "pathPattern": "^/track_query\\.aspx$",
+      "params": [
+        "track_number"
+      ]
+    }
+  ],
+  "detection": []
+}

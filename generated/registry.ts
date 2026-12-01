@@ -551,6 +551,7 @@ import { adapter as g2Ocean } from '../carriers/g2-ocean/adapter.js';
 import { adapter as gaash } from '../carriers/gaash/adapter.js';
 import { adapter as gaintLogistic } from '../carriers/gaint-logistic/adapter.js';
 import { adapter as gande } from '../carriers/gande/adapter.js';
+import { adapter as gaodengJienuo } from '../carriers/gaodeng-jienuo/adapter.js';
 import { adapter as gaohangda } from '../carriers/gaohangda/adapter.js';
 import { adapter as gaoxiangLogistics } from '../carriers/gaoxiang-logistics/adapter.js';
 import { adapter as garudaIndonesiaCargo } from '../carriers/garuda-indonesia-cargo/adapter.js';
@@ -2233,6 +2234,7 @@ export const REGISTRY: RegistryDefinition = {
     "gaash": gaash,
     "gaint-logistic": gaintLogistic,
     "gande": gande,
+    "gaodeng-jienuo": gaodengJienuo,
     "gaohangda": gaohangda,
     "gaoxiang-logistics": gaoxiangLogistics,
     "garuda-indonesia-cargo": garudaIndonesiaCargo,
@@ -4234,6 +4236,7 @@ export const REGISTRY: RegistryDefinition = {
     "gaaubesi": "universal",
     "gaint-logistic": "gaint-logistic",
     "gande": "gande",
+    "gaodeng-jienuo": "gaodeng-jienuo",
     "gaohangda": "gaohangda",
     "gaoxiang-logistics": "gaoxiang-logistics",
     "garantpost": "universal",

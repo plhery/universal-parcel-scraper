@@ -34214,6 +34214,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "gaodeng-jienuo": {
+    "displayName": "Gaodeng Jienuo",
+    "color": "#d4202c",
+    "aliases": [
+      "高登捷诺",
+      "高登捷诺国际物流"
+    ],
+    "countries": [
+      "CN",
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gaodeng-jienuo",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://115.29.164.126:6045/track_query.aspx",
+    "trackingSearchUrl": "http://115.29.164.126:6045/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "115.29.164.126"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "gaohangda": {
     "displayName": "Gaohangda",
     "color": "#f44336",
@@ -90954,6 +90987,7 @@ export const CARRIER_IDS = [
   "gaaubesi",
   "gaint-logistic",
   "gande",
+  "gaodeng-jienuo",
   "gaohangda",
   "gaoxiang-logistics",
   "garantpost",
@@ -93565,6 +93599,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gaaubesi": [],
   "gaint-logistic": [],
   "gande": [],
+  "gaodeng-jienuo": [],
   "gaohangda": [],
   "gaoxiang-logistics": [],
   "garantpost": [],

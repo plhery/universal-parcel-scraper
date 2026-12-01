@@ -3962,6 +3962,9 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'chenxi-international', number: 'TEST0000000199',
     route: /^http:\/\/zjcx\.rtb56\.com\/track_query\.aspx$/,
     marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
+  { carrier: 'gaodeng-jienuo', number: 'TEST0000000199',
+    route: /^http:\/\/115\.29\.164\.126:6045\/track_query\.aspx$/,
+    marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
   // VIPex's parcel page asks its API for the code in its path and names the code it searched.
   { carrier: 'vipex', number: 'VX00000000',
     route: /^https:\/\/vipexparcels\.com\/track\/VX00000000$/,
