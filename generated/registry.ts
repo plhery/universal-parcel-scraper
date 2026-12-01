@@ -802,6 +802,7 @@ import { adapter as kalittaAir } from '../carriers/kalitta-air/adapter.js';
 import { adapter as kargolife } from '../carriers/kargolife/adapter.js';
 import { adapter as kargoturk } from '../carriers/kargoturk/adapter.js';
 import { adapter as kazpost } from '../carriers/kazpost/adapter.js';
+import { adapter as kcoLogistics } from '../carriers/kco-logistics/adapter.js';
 import { adapter as kecEcommerce } from '../carriers/kec-ecommerce/adapter.js';
 import { adapter as kekeInternational } from '../carriers/keke-international/adapter.js';
 import { adapter as kenyaAirwaysCargo } from '../carriers/kenya-airways-cargo/adapter.js';
@@ -2440,6 +2441,7 @@ export const REGISTRY: RegistryDefinition = {
     "kargolife": kargolife,
     "kargoturk": kargoturk,
     "kazpost": kazpost,
+    "kco-logistics": kcoLogistics,
     "kec-ecommerce": kecEcommerce,
     "keke-international": kekeInternational,
     "kenya-airways-cargo": kenyaAirwaysCargo,
@@ -4510,6 +4512,7 @@ export const REGISTRY: RegistryDefinition = {
     "kart2door": "universal",
     "kaukokiito": "universal",
     "kazpost": "kazpost",
+    "kco-logistics": "kco-logistics",
     "kdz-express": "universal",
     "kec-ecommerce": "kec-ecommerce",
     "keke-international": "keke-international",

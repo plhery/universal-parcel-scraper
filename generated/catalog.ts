@@ -46042,6 +46042,43 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "kco-logistics": {
+    "displayName": "KCO Logistics",
+    "color": "#e2231a",
+    "aliases": [
+      "KCO",
+      "凯秀物流",
+      "凱秀物流",
+      "凯秀国际物流",
+      "凯秀国际物流（深圳）有限公司",
+      "前海凯秀国际物流（深圳）有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kco-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://kco56.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://kco56.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://kco56.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "kco56.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "kdz-express": {
     "displayName": "KDZ Express",
     "color": "#e41f39",
@@ -89461,6 +89498,7 @@ export const CARRIER_IDS = [
   "kart2door",
   "kaukokiito",
   "kazpost",
+  "kco-logistics",
   "kdz-express",
   "kec-ecommerce",
   "keke-international",
@@ -92012,6 +92050,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kart2door": [],
   "kaukokiito": [],
   "kazpost": ["kazpost-own","kazpost-s10"],
+  "kco-logistics": [],
   "kdz-express": [],
   "kec-ecommerce": [],
   "keke-international": [],
