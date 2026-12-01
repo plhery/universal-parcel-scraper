@@ -49628,6 +49628,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "kya-kenya-shipping": {
+    "displayName": "KYA Kenya Shipping",
+    "color": "#333333",
+    "aliases": [
+      "KYA",
+      "肯亚物流"
+    ],
+    "countries": [
+      "CN",
+      "KE"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kya-kenya-shipping",
+      "localClocks": true
+    },
+    "canaryUrl": "https://kenyex.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://kenyex.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "kylm360": {
     "displayName": "Kuaiyun Lianmeng",
     "color": "#1a5fb4",
@@ -72304,6 +72327,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "shenzhen-xinsu": {
+    "displayName": "Shenzhen Xinsu International Supply Chain",
+    "color": "#089838",
+    "aliases": [
+      "信速国际",
+      "深圳信速国际供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shenzhen-xinsu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://xinsux.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://xinsux.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "shifeng": {
     "displayName": "Shifeng International",
     "color": "#e07010",
@@ -94125,6 +94170,7 @@ export const CARRIER_IDS = [
   "kurly-nextmile",
   "kuwait-post",
   "kwick-box",
+  "kya-kenya-shipping",
   "kylm360",
   "kyoungdong",
   "kyrgyz-express-post",
@@ -94809,6 +94855,7 @@ export const CARRIER_IDS = [
   "shengtu",
   "shengyu",
   "shennuo",
+  "shenzhen-xinsu",
   "shifeng",
   "shilianxin",
   "shipa",
@@ -96839,6 +96886,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kurly-nextmile": [],
   "kuwait-post": [],
   "kwick-box": [],
+  "kya-kenya-shipping": [],
   "kylm360": [],
   "kyoungdong": [],
   "kyrgyz-express-post": [],
@@ -97523,6 +97571,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shengtu": ["shengtu-1"],
   "shengyu": [],
   "shennuo": [],
+  "shenzhen-xinsu": [],
   "shifeng": [],
   "shilianxin": [],
   "shipa": ["shipa-1"],

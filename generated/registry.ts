@@ -897,6 +897,7 @@ import { adapter as kunyoung } from '../carriers/kunyoung/adapter.js';
 import { adapter as kunyuan } from '../carriers/kunyuan/adapter.js';
 import { adapter as kurerAs } from '../carriers/kurer-as/adapter.js';
 import { adapter as kuwaitPost } from '../carriers/kuwait-post/adapter.js';
+import { adapter as kyaKenyaShipping } from '../carriers/kya-kenya-shipping/adapter.js';
 import { adapter as kylm360 } from '../carriers/kylm360/adapter.js';
 import { adapter as kyoungdong } from '../carriers/kyoungdong/adapter.js';
 import { adapter as kyrgyzPost } from '../carriers/kyrgyz-post/adapter.js';
@@ -1345,6 +1346,7 @@ import { adapter as shengtongscm } from '../carriers/shengtongscm/adapter.js';
 import { adapter as shengtu } from '../carriers/shengtu/adapter.js';
 import { adapter as shengyu } from '../carriers/shengyu/adapter.js';
 import { adapter as shennuo } from '../carriers/shennuo/adapter.js';
+import { adapter as shenzhenXinsu } from '../carriers/shenzhen-xinsu/adapter.js';
 import { adapter as shifeng } from '../carriers/shifeng/adapter.js';
 import { adapter as shilianxin } from '../carriers/shilianxin/adapter.js';
 import { adapter as shipa } from '../carriers/shipa/adapter.js';
@@ -2686,6 +2688,7 @@ export const REGISTRY: RegistryDefinition = {
     "kunyuan": kunyuan,
     "kurer-as": kurerAs,
     "kuwait-post": kuwaitPost,
+    "kya-kenya-shipping": kyaKenyaShipping,
     "kylm360": kylm360,
     "kyoungdong": kyoungdong,
     "kyrgyz-post": kyrgyzPost,
@@ -3134,6 +3137,7 @@ export const REGISTRY: RegistryDefinition = {
     "shengtu": shengtu,
     "shengyu": shengyu,
     "shennuo": shennuo,
+    "shenzhen-xinsu": shenzhenXinsu,
     "shifeng": shifeng,
     "shilianxin": shilianxin,
     "shipa": shipa,
@@ -4932,6 +4936,7 @@ export const REGISTRY: RegistryDefinition = {
     "kurly-nextmile": "universal",
     "kuwait-post": "kuwait-post",
     "kwick-box": "universal",
+    "kya-kenya-shipping": "kya-kenya-shipping",
     "kylm360": "kylm360",
     "kyoungdong": "kyoungdong",
     "kyrgyz-express-post": "universal",
@@ -5641,6 +5646,7 @@ export const REGISTRY: RegistryDefinition = {
     "shengtu": "shengtu",
     "shengyu": "shengyu",
     "shennuo": "shennuo",
+    "shenzhen-xinsu": "shenzhen-xinsu",
     "shifeng": "shifeng",
     "shilianxin": "shilianxin",
     "shipa": "shipa",
