@@ -5024,7 +5024,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Kolkata",
     "tracking": {
       "mode": "automatic",
-      "adapter": "dtdc"
+      "adapter": "dtdc",
+      "browserRecognitionRank": 600,
+      "browserRecognitionPattern": "^(?:[BCDHPRTUV]\\d{10}|[B-DFHIKMPVXZ]\\d{8})$"
     },
     "canaryUrl": "https://web.mydtdc.in/",
     "trackingUrlTemplate": "https://web.mydtdc.in/",

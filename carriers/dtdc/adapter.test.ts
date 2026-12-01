@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { keepAdapterHolds, resetAdapterHolds, type AdapterHold } from '../../core/runner/holds.js';
@@ -406,6 +407,26 @@ describe('DTDC retrieval', () => {
     await expect(new DtdcTracker({ fetcher: slow }).fetch(NUMBER, { budgetMs: 20.5 })).rejects.toThrow();
     const oversized = vi.fn<typeof fetch>().mockImplementation(async () => new Response('x'.repeat(1_000_001)));
     await expect(new DtdcTracker({ fetcher: oversized }).fetch(NUMBER)).rejects.toThrow('unexpectedly large');
+  });
+});
+
+describe('DTDC recognition', () => {
+  it('is asked only in the round that waits, about the shapes its letters only suggest', () => {
+    const asked = (number: string) => recognitionCandidates(number, { phase: 'browser' }).some(({ carrier }) => carrier === 'dtdc');
+    expect(recognitionCandidates('U0000000001', { phase: 'browser', countryHint: 'IN' })[0]).toMatchObject({ carrier: 'dtdc' });
+    expect(asked('B00000001')).toBe(true);
+    // A number it is selected for needs no confirmation, and the quick round never asks it.
+    expect(asked(NUMBER)).toBe(false);
+    expect(recognitionCandidates('U0000000001', { countryHint: 'IN' }).some(({ carrier }) => carrier === 'dtdc')).toBe(false);
+  });
+
+  it('confirms a shipment from its dated history, and turns down a reference it cannot take without asking', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify(fixture())));
+    const instance = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+    await expect(instance.recognizeWithBrowser!(NUMBER)).resolves.toMatchObject({ known: true, result: { status: 'delivered' } });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    await expect(instance.recognizeWithBrowser!('N'.repeat(21))).resolves.toEqual({ known: false, lastActivityAt: null });
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });
 

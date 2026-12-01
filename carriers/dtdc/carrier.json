@@ -18,7 +18,11 @@
     "steps": [
       "direct",
       "website"
-    ]
+    ],
+    "browserRecognition": {
+      "rank": 600,
+      "pattern": "^(?:[BCDHPRTUV]\\d{10}|[B-DFHIKMPVXZ]\\d{8})$"
+    }
   },
   "capabilities": [
     "history",

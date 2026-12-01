@@ -1,4 +1,4 @@
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, ChallengeError, IndeterminateError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import { HoldKind } from '../../core/runner/holds.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
@@ -149,5 +149,11 @@ export class DtdcTracker {
 
 export const adapter: AdapterFactory = environment => {
   const tracker = new DtdcTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
-  return { id: 'dtdc', recordsSteps: true, steps: ['direct', 'website'], track: (input, context) => tracker.fetch(input.number, context) };
+  return { id: 'dtdc', recordsSteps: true, steps: ['direct', 'website'], track: (input, context) => tracker.fetch(input.number, context),
+    // The feed's generic failure cannot say a number is unknown, and the page's picture takes longer than the quick
+    // round of checks allows, so only the round that waits asks DTDC about a number its letters only suggest.
+    recognizeWithBrowser: (number, context) => {
+      try { normalizeDtdcNumber(number); } catch { return Promise.resolve({ known: false, lastActivityAt: null }); }
+      return recognizeFromBrowserLookup(() => tracker.fetch(number, context));
+    } };
 };

@@ -29,6 +29,11 @@ lookups go straight to the page for six hours and then ask the feed again, so it
 locations return when it does. The rest is saved as an adapter hold, which a host that keeps
 holds takes up after a restart.
 
+Recognition asks DTDC only in the browser phase, about the shapes detection only suggests
+for it, though the lookup opens no browser: the feed's generic failure cannot say a number
+is unknown, and the page's picture takes longer than HTTP recognition's few seconds. A
+number counts as DTDC's once the feed or the page shows its dated scans.
+
 Return booking and movement keep active stages so later progress can be synced.
 Only delivery on the return leg completes the return; it does not set a recipient
 delivery time.
