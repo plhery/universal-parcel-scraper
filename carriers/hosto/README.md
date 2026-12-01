@@ -1,19 +1,39 @@
 # HOSTO Logistics
 
-HOSTO Logistics parcels use enabled universal providers. There is no dedicated adapter.
-
 HOSTO Logistics (豪速通) is a Shenzhen forwarder selling FBA freight, commercial express and air
 freight. Its site, hostoexp.com, does not answer HTTPS, so the catalog opens its tracker instead.
 
+## How it works
+
+Its tracker at `hasuto.nextsls.com` is a tenant of the NextSLS forwarder platform, over HTTPS, read by the
+shared client in [nextsls.ts](nextsls.ts) with this carrier's host:
+
+1. `direct`: the page's lookup, `GET /tracking/app?inajax=1&tracking_number=<number>`, which answers
+   JSON for a shipment id or the client's reference. No account, key, CAPTCHA or browser is needed.
+2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
+
+The platform answers a number it does not know with the same generic failure ("抱歉！操作失败，请重新操作。")
+as a lookup that fails, so that answer is inconclusive, never a missing parcel.
+
+## Notes
+
+- Rows keep their wall clocks with no instant, as the platform gives no zone; a row the forwarder
+  dates at 00:00:00 keeps its day alone. Rows are staged by the shared wording rules; a row they do
+  not read has no stage.
+- The weekly canary probes the tracker page.
+
+## Limitations
+
+- No HOSTO Logistics parcel has been seen found, and its own wordings have not been seen: the found reply is
+  read in the layout another tenant of the platform gives in a public archived reply. The live check
+  covers the lookup and the generic failure.
+- The result names no delivery carrier, and the destination is not read: the platform gives the
+  country's Chinese name.
+
 ## Numbers
 
-No public page shows a HOSTO number, so there is no rule.
-
-## Why there is no adapter
-
-Its order system's tracking page, on the NextSLS platform, asks
-`GET hasuto.nextsls.com/tracking/app?inajax=1&tracking_number=` and gets JSON; a made-up number gets
-a generic failure, and no public number is known to see a found reply.
+No public page shows a HOSTO number, so there is no rule and detection never offers the carrier:
+parcels reach it by an explicit carrier or a universal provider's carrier name.
 
 ## Links
 
@@ -21,5 +41,5 @@ The NextSLS tracking page takes the number in its form, so no address is used as
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `HOSTO_TRACKING_NUMBER` (and `HOSTO_UNKNOWN_NUMBER` for the generic failure) outside the
+repository and run `npm run test:carriers:live -- carriers/hosto`.

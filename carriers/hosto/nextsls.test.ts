@@ -20,7 +20,7 @@ const tenant: NextSlsTenant = {
 describe('NextSLS tracker', () => {
   it('reads a shipment by its client reference or its id, with rows on their wall clocks or their day alone', () => {
     const result = parseNextSlsReply(found, 'xtse2601-552', tenant);
-    expect(result.events.map(({ local_time, description, location }) => [local_time, description, location])).toEqual([
+    expect(result.events?.map(({ local_time, description, location }) => [local_time, description, location])).toEqual([
       ['2026-03-30', '推迟到港 ETA delay to 2026/4/3', 'NL'],
       ['2026-02-28', '已开船 Vessel Departured,OBD: 2026-02-28 ETA:2026-03-30 V/V：EVER AEON 1388-007W by COSCO to Rotterdam', 'SZ'],
       ['2026-02-25', '船司甩柜 Change of Vessel To EVER AEON 1388-007W ETD:2026-02-28', 'SZ'],
@@ -33,7 +33,7 @@ describe('NextSLS tracker', () => {
     ]);
     expect(result).toMatchObject({ last_status_text: '推迟到港 ETA delay to 2026/4/3', last_update: null, last_update_local: '2026-03-30',
       canonical_tracking_number: 'XT10009908' });
-    expect(result.events.every((event) => event.time === undefined)).toBe(true);
+    expect(result.events?.every((event) => event.time === undefined)).toBe(true);
     expect(JSON.stringify(result)).not.toContain('67120');
     expect(parseNextSlsReply(found, 'XT10009908', tenant).canonical_tracking_number).toBeUndefined();
   });
@@ -54,13 +54,14 @@ describe('NextSLS tracker', () => {
   });
 
   it('asks the tenant\'s guest lookup once, and refuses numbers it cannot be asked for', async () => {
+    expect(normalizeNextSlsNumber(' xt_100 ', 'Example Tenant')).toBe('XT_100');
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(found, { headers: { 'content-type': 'text/html; charset=utf-8' } }));
     await expect(readNextSls('XTSE2601-552', tenant, { fetcher }, new AbortController().signal, 5000)).resolves.toMatchObject({ status: 'in_transit' });
     expect(fetcher.mock.calls.map(([url, init]) => [String(url), init?.method]))
       .toEqual([['https://example.nextsls.com/tracking/app?inajax=1&tracking_number=XTSE2601-552', 'GET']]);
     const moved = vi.fn<typeof fetch>().mockResolvedValue(new Response('', { status: 302, headers: { location: '/login' } }));
     await expect(readNextSls('XTSE2601-552', tenant, { fetcher: moved }, new AbortController().signal, 5000)).rejects.toMatchObject({ kind: 'transport' });
-    for (const number of ['', 'ABCDEF', 'XT1 0009908, XT10009909', 'x'.repeat(41)]) {
+    for (const number of ['', 'AB', 'ABCDEF', 'XT10009908,XT10009909', 'x'.repeat(41)]) {
       expect(() => normalizeNextSlsNumber(number, 'Example Tenant'), number).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
   });

@@ -36891,7 +36891,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "gorto",
+      "localClocks": true
     },
     "canaryUrl": "https://www.china-grt.com/",
     "trackingSearchUrl": "https://grtexp.nextsls.com/tracking/app#/tracking",
@@ -39645,7 +39646,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hosto",
+      "localClocks": true
     },
     "canaryUrl": "https://hasuto.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://hasuto.nextsls.com/tracking/app#/tracking",
@@ -46057,7 +46059,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jy-express",
+      "localClocks": true
     },
     "canaryUrl": "https://jieyou.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://jieyou.nextsls.com/tracking/app#/tracking",
@@ -48617,7 +48620,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "lanjing",
+      "localClocks": true
     },
     "canaryUrl": "https://lanjex.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://lanjex.nextsls.com/tracking/app#/tracking",
@@ -63046,7 +63050,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ppex",
+      "localClocks": true
     },
     "canaryUrl": "https://www.pyt56.com/",
     "trackingSearchUrl": "https://szppyt.nextsls.com/tracking/app#/tracking",
@@ -67521,7 +67526,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "saiyascm",
+      "localClocks": true
     },
     "canaryUrl": "https://www.syascm.com/",
     "trackingSearchUrl": "https://saiyax.nextsls.com/tracking/app#/tracking",
@@ -85944,7 +85950,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "xxz365",
+      "localClocks": true
     },
     "canaryUrl": "https://xxz365.com/",
     "trackingSearchUrl": "https://szpene.nextsls.com/tracking/app#/tracking",

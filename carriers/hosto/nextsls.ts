@@ -29,8 +29,9 @@ export interface NextSlsOptions { fetcher?: typeof fetch; userAgent?: string }
 // A shipment's reply is a few kilobytes.
 const MAX_BYTES = 256 * 1024;
 const MAX_ROWS = 300;
-// Shipment ids ("XT10009908") and clients' references ("XTSE2601-552").
-const NUMBER = /^(?=[A-Z-]*\d)[A-Z0-9-]{6,40}$/;
+// Shipment ids ("XT10009908") and clients' references ("XTSE2601-552"): the tracking form takes 3 to 40
+// letters, digits, hyphens and underscores.
+const NUMBER = /^(?=[A-Z_-]*\d)[A-Z0-9_-]{3,40}$/;
 // "2026-02-07 11:25:33": a wall clock. The forwarder's staff date a row they type by its day alone, at 00:00:00.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
 // "已签收 Delivered , FR": the row's words, then its place after a spaced comma.
@@ -41,7 +42,7 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|a
 /** A shipment id or reference on a NextSLS tracker, without spaces. */
 export function normalizeNextSlsNumber(raw: string, provider: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(provider, `${provider} shipment numbers are 6 to 40 letters and digits`);
+  if (!NUMBER.test(number)) throw new InvalidInputError(provider, `${provider} shipment numbers are 3 to 40 letters, digits, hyphens and underscores`);
   return number;
 }
 

@@ -602,6 +602,7 @@ import { adapter as goldStarLine } from '../carriers/gold-star-line/adapter.js';
 import { adapter as golilla } from '../carriers/golilla/adapter.js';
 import { adapter as gollog } from '../carriers/gollog/adapter.js';
 import { adapter as goodExpressUs } from '../carriers/good-express-us/adapter.js';
+import { adapter as gorto } from '../carriers/gorto/adapter.js';
 import { adapter as gox } from '../carriers/gox/adapter.js';
 import { adapter as gplLogistics } from '../carriers/gpl-logistics/adapter.js';
 import { adapter as grandSlamExpress } from '../carriers/grand-slam-express/adapter.js';
@@ -672,6 +673,7 @@ import { adapter as hongxingExpress } from '../carriers/hongxing-express/adapter
 import { adapter as honourLaneShipping } from '../carriers/honour-lane-shipping/adapter.js';
 import { adapter as hopEnvios } from '../carriers/hop-envios/adapter.js';
 import { adapter as horoz } from '../carriers/horoz/adapter.js';
+import { adapter as hosto } from '../carriers/hosto/adapter.js';
 import { adapter as hotwms } from '../carriers/hotwms/adapter.js';
 import { adapter as houndExpress } from '../carriers/hound-express/adapter.js';
 import { adapter as houngAhLoun } from '../carriers/houng-ah-loun/adapter.js';
@@ -805,6 +807,7 @@ import { adapter as junfengInternational } from '../carriers/junfeng-internation
 import { adapter as junya } from '../carriers/junya/adapter.js';
 import { adapter as justShipSg } from '../carriers/just-ship-sg/adapter.js';
 import { adapter as juyuanwuliu } from '../carriers/juyuanwuliu/adapter.js';
+import { adapter as jyExpress } from '../carriers/jy-express/adapter.js';
 import { adapter as jytd } from '../carriers/jytd/adapter.js';
 import { adapter as jytwl } from '../carriers/jytwl/adapter.js';
 import { adapter as kLineRoro } from '../carriers/k-line-roro/adapter.js';
@@ -856,6 +859,7 @@ import { adapter as labaih } from '../carriers/labaih/adapter.js';
 import { adapter as lafasta } from '../carriers/lafasta/adapter.js';
 import { adapter as laljiMuljiTransport } from '../carriers/lalji-mulji-transport/adapter.js';
 import { adapter as landmarkGlobal } from '../carriers/landmark-global/adapter.js';
+import { adapter as lanjing } from '../carriers/lanjing/adapter.js';
 import { adapter as laserLogistics } from '../carriers/laser-logistics/adapter.js';
 import { adapter as lastOneMileCoop } from '../carriers/last-one-mile-coop/adapter.js';
 import { adapter as latamCargo } from '../carriers/latam-cargo/adapter.js';
@@ -1115,6 +1119,7 @@ import { adapter as postmediaParcelServices } from '../carriers/postmedia-parcel
 import { adapter as postnetZa } from '../carriers/postnet-za/adapter.js';
 import { adapter as postnord } from '../carriers/postnord/adapter.js';
 import { adapter as posturinn } from '../carriers/posturinn/adapter.js';
+import { adapter as ppex } from '../carriers/ppex/adapter.js';
 import { adapter as ppl } from '../carriers/ppl/adapter.js';
 import { adapter as prd } from '../carriers/prd/adapter.js';
 import { adapter as precisionDeliveries } from '../carriers/precision-deliveries/adapter.js';
@@ -1209,6 +1214,7 @@ import { adapter as sagawa } from '../carriers/sagawa/adapter.js';
 import { adapter as sagawaGlobal } from '../carriers/sagawa-global/adapter.js';
 import { adapter as saia } from '../carriers/saia/adapter.js';
 import { adapter as sailpost } from '../carriers/sailpost/adapter.js';
+import { adapter as saiyascm } from '../carriers/saiyascm/adapter.js';
 import { adapter as salamPacificIndonesiaLines } from '../carriers/salam-pacific-indonesia-lines/adapter.js';
 import { adapter as sallaumLines } from '../carriers/sallaum-lines/adapter.js';
 import { adapter as sameday } from '../carriers/sameday/adapter.js';
@@ -1573,6 +1579,7 @@ import { adapter as xsExpress } from '../carriers/xs-express/adapter.js';
 import { adapter as xsb56 } from '../carriers/xsb56/adapter.js';
 import { adapter as xunTianInternational } from '../carriers/xun-tian-international/adapter.js';
 import { adapter as xwwt } from '../carriers/xwwt/adapter.js';
+import { adapter as xxz365 } from '../carriers/xxz365/adapter.js';
 import { adapter as xydwl } from '../carriers/xydwl/adapter.js';
 import { adapter as xylShips } from '../carriers/xyl-ships/adapter.js';
 import { adapter as xysLogistics } from '../carriers/xys-logistics/adapter.js';
@@ -2262,6 +2269,7 @@ export const REGISTRY: RegistryDefinition = {
     "golilla": golilla,
     "gollog": gollog,
     "good-express-us": goodExpressUs,
+    "gorto": gorto,
     "gox": gox,
     "gpl-logistics": gplLogistics,
     "grand-slam-express": grandSlamExpress,
@@ -2332,6 +2340,7 @@ export const REGISTRY: RegistryDefinition = {
     "honour-lane-shipping": honourLaneShipping,
     "hop-envios": hopEnvios,
     "horoz": horoz,
+    "hosto": hosto,
     "hotwms": hotwms,
     "hound-express": houndExpress,
     "houng-ah-loun": houngAhLoun,
@@ -2465,6 +2474,7 @@ export const REGISTRY: RegistryDefinition = {
     "junya": junya,
     "just-ship-sg": justShipSg,
     "juyuanwuliu": juyuanwuliu,
+    "jy-express": jyExpress,
     "jytd": jytd,
     "jytwl": jytwl,
     "k-line-roro": kLineRoro,
@@ -2516,6 +2526,7 @@ export const REGISTRY: RegistryDefinition = {
     "lafasta": lafasta,
     "lalji-mulji-transport": laljiMuljiTransport,
     "landmark-global": landmarkGlobal,
+    "lanjing": lanjing,
     "laser-logistics": laserLogistics,
     "last-one-mile-coop": lastOneMileCoop,
     "latam-cargo": latamCargo,
@@ -2775,6 +2786,7 @@ export const REGISTRY: RegistryDefinition = {
     "postnet-za": postnetZa,
     "postnord": postnord,
     "posturinn": posturinn,
+    "ppex": ppex,
     "ppl": ppl,
     "prd": prd,
     "precision-deliveries": precisionDeliveries,
@@ -2869,6 +2881,7 @@ export const REGISTRY: RegistryDefinition = {
     "sagawa-global": sagawaGlobal,
     "saia": saia,
     "sailpost": sailpost,
+    "saiyascm": saiyascm,
     "salam-pacific-indonesia-lines": salamPacificIndonesiaLines,
     "sallaum-lines": sallaumLines,
     "sameday": sameday,
@@ -3233,6 +3246,7 @@ export const REGISTRY: RegistryDefinition = {
     "xsb56": xsb56,
     "xun-tian-international": xunTianInternational,
     "xwwt": xwwt,
+    "xxz365": xxz365,
     "xydwl": xydwl,
     "xyl-ships": xylShips,
     "xys-logistics": xysLogistics,
@@ -4266,7 +4280,7 @@ export const REGISTRY: RegistryDefinition = {
     "goodmaji": "universal",
     "gopost": "universal",
     "gordom-logistika": "universal",
-    "gorto": "universal",
+    "gorto": "gorto",
     "gox": "gox",
     "gpl-logistics": "gpl-logistics",
     "grand-slam-express": "grand-slam-express",
@@ -4361,7 +4375,7 @@ export const REGISTRY: RegistryDefinition = {
     "hop-nhat": "universal",
     "hopexpress": "universal",
     "horoz": "horoz",
-    "hosto": "universal",
+    "hosto": "hosto",
     "hotwms": "hotwms",
     "hound-express": "hound-express",
     "houng-ah-loun": "houng-ah-loun",
@@ -4555,7 +4569,7 @@ export const REGISTRY: RegistryDefinition = {
     "just-ship-sg": "just-ship-sg",
     "juxi-express": "universal",
     "juyuanwuliu": "juyuanwuliu",
-    "jy-express": "universal",
+    "jy-express": "jy-express",
     "jytd": "jytd",
     "jytwl": "jytwl",
     "k-line-roro": "k-line-roro",
@@ -4635,7 +4649,7 @@ export const REGISTRY: RegistryDefinition = {
     "lafasta": "lafasta",
     "lalji-mulji-transport": "lalji-mulji-transport",
     "landmark-global": "landmark-global",
-    "lanjing": "universal",
+    "lanjing": "lanjing",
     "lao-post": "universal",
     "laser-logistics": "laser-logistics",
     "last-one-mile-coop": "last-one-mile-coop",
@@ -5079,7 +5093,7 @@ export const REGISTRY: RegistryDefinition = {
     "postnord": "postnord",
     "postplus": "universal",
     "posturinn": "posturinn",
-    "ppex": "universal",
+    "ppex": "ppex",
     "ppl": "ppl",
     "prd": "prd",
     "precision-deliveries": "precision-deliveries",
@@ -5220,7 +5234,7 @@ export const REGISTRY: RegistryDefinition = {
     "sahara-express": "universal",
     "saia": "saia",
     "sailpost": "sailpost",
-    "saiyascm": "universal",
+    "saiyascm": "saiyascm",
     "salam-pacific-indonesia-lines": "salam-pacific-indonesia-lines",
     "sallaum-lines": "sallaum-lines",
     "sameday": "sameday",
@@ -5795,7 +5809,7 @@ export const REGISTRY: RegistryDefinition = {
     "xuchuan-logistics": "universal",
     "xun-tian-international": "xun-tian-international",
     "xwwt": "xwwt",
-    "xxz365": "universal",
+    "xxz365": "xxz365",
     "xydwl": "xydwl",
     "xyl": "universal",
     "xyl-ships": "xyl-ships",
