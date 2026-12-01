@@ -42804,6 +42804,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "huanfang-xingtong": {
+    "displayName": "Huanfang Xingtong Supply Chain",
+    "color": "#00897b",
+    "aliases": [
+      "环方兴通",
+      "广州环方兴通供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "huanfang-xingtong",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.huanfangxingtong.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.huanfangxingtong.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.huanfangxingtong.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "huanqiudi": {
     "displayName": "Huanqiudi Supply Chain",
     "color": "#083888",
@@ -49159,6 +49191,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "domains": [
           "193.112.163.140"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "junyuhang": {
+    "displayName": "Junyuhang Supply Chain",
+    "color": "#3949ab",
+    "aliases": [
+      "君羽航",
+      "上海君羽航供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "junyuhang",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.junyuhang.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.junyuhang.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.junyuhang.com"
         ],
         "pathPattern": "^/trackIndex\\.htm$",
         "params": [
@@ -58044,6 +58108,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://menghui.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://menghui.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "mengtu-supply-chain": {
+    "displayName": "Mengtu Supply Chain",
+    "color": "#f4511e",
+    "aliases": [
+      "萌兔供应链",
+      "泉州萌兔供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mengtu-supply-chain",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.mtexp.com.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.mtexp.com.cn:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.mtexp.com.cn"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "mengxiangtong": {
@@ -69256,6 +69352,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://qhkjwl.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://qhkjwl.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "qihang-tengfei": {
+    "displayName": "Qihang Tengfei Supply Chain",
+    "color": "#6d4c41",
+    "aliases": [
+      "启航腾飞",
+      "深圳市启航腾飞供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qihang-tengfei",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.qhtf56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.qhtf56.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.qhtf56.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "qingbei": {
@@ -83534,6 +83662,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "tongda-yuntong": {
+    "displayName": "Tongda Yuntong International Freight",
+    "color": "#8e24aa",
+    "aliases": [
+      "通达运通",
+      "深圳通达运通",
+      "深圳市通达运通国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tongda-yuntong",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.tdyt888.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.tdyt888.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.tdyt888.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "tongtu-international": {
     "displayName": "Tongtu International Supply Chain",
     "color": "#333333",
@@ -91300,6 +91461,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "xinghongyun": {
+    "displayName": "Xinghongyun Supply Chain",
+    "color": "#1e88e5",
+    "aliases": [
+      "星鸿运",
+      "星鸿运供应链",
+      "星鸿运供应链(深圳)有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xinghongyun",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szxhy.hailei2018.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://szxhy.hailei2018.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "szxhy.hailei2018.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "xinghuo-scm": {
     "displayName": "Xinghuo International Supply Chain",
     "color": "#7898c8",
@@ -94226,6 +94420,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yuansheng-ancheng": {
+    "displayName": "Yuansheng Ancheng Cross-border Logistics",
+    "color": "#43a047",
+    "aliases": [
+      "远升安程",
+      "远升安程跨境物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yuansheng-ancheng",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.ysackj.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.ysackj.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.ysackj.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yuansuhy": {
     "displayName": "Yuansu Freight",
     "color": "#98bf21",
@@ -94711,6 +94937,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "yuteng-worldwide": {
+    "displayName": "Yuteng Worldwide",
+    "color": "#c0ca33",
+    "aliases": [
+      "彧腾国际",
+      "YUTENG WORLDWIDE"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yuteng-worldwide",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.yutengguoji.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.yutengguoji.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.yutengguoji.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "yuxiantong": {
     "displayName": "Yuxiantong International",
@@ -97856,6 +98114,7 @@ export const CARRIER_IDS = [
   "huahai-express",
   "huahan",
   "hualihang",
+  "huanfang-xingtong",
   "huanqiudi",
   "huanshi",
   "huanxing-suda",
@@ -98046,6 +98305,7 @@ export const CARRIER_IDS = [
   "jumppoint-international",
   "junfeng-international",
   "junya",
+  "junyuhang",
   "just-ship-sg",
   "juxi-express",
   "juyuanwuliu",
@@ -98320,6 +98580,7 @@ export const CARRIER_IDS = [
   "meiyi",
   "memphis-courier",
   "menghui-freight",
+  "mengtu-supply-chain",
   "mengxiangtong",
   "mensajeria-las-rozas",
   "mensajeros-urbanos",
@@ -98653,6 +98914,7 @@ export const CARRIER_IDS = [
   "qide-supply-chain",
   "qifly-logistics",
   "qihang-cross-border",
+  "qihang-tengfei",
   "qingbei",
   "qingewuliu",
   "qinhang-transportation",
@@ -99080,6 +99342,7 @@ export const CARRIER_IDS = [
   "tonami",
   "tonda-global",
   "tongda-supply-chain",
+  "tongda-yuntong",
   "tongtu-international",
   "tongwangda",
   "tongxi",
@@ -99323,6 +99586,7 @@ export const CARRIER_IDS = [
   "xiaojing",
   "xindus",
   "xinghe-freight",
+  "xinghongyun",
   "xinghuo-scm",
   "xingqian",
   "xingruitong",
@@ -99419,6 +99683,7 @@ export const CARRIER_IDS = [
   "yuanchuan",
   "yuanfeixing",
   "yuanpeng",
+  "yuansheng-ancheng",
   "yuansuhy",
   "yuanteng-yuntong",
   "yuanzk",
@@ -99435,6 +99700,7 @@ export const CARRIER_IDS = [
   "yunyi-scm",
   "yurtici-kargo",
   "yusuda",
+  "yuteng-worldwide",
   "yuxiantong",
   "yuxin-logistics",
   "yuze-international",
@@ -100702,6 +100968,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "huahai-express": [],
   "huahan": ["huahan-1"],
   "hualihang": [],
+  "huanfang-xingtong": [],
   "huanqiudi": [],
   "huanshi": [],
   "huanxing-suda": [],
@@ -100892,6 +101159,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jumppoint-international": ["jumppoint-international-1"],
   "junfeng-international": [],
   "junya": [],
+  "junyuhang": [],
   "just-ship-sg": [],
   "juxi-express": ["juxi-express-1","juxi-express-2"],
   "juyuanwuliu": [],
@@ -101166,6 +101434,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "meiyi": [],
   "memphis-courier": ["memphis-courier-1"],
   "menghui-freight": [],
+  "mengtu-supply-chain": [],
   "mengxiangtong": [],
   "mensajeria-las-rozas": [],
   "mensajeros-urbanos": [],
@@ -101499,6 +101768,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "qide-supply-chain": [],
   "qifly-logistics": [],
   "qihang-cross-border": [],
+  "qihang-tengfei": [],
   "qingbei": [],
   "qingewuliu": [],
   "qinhang-transportation": [],
@@ -101926,6 +102196,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tonami": [],
   "tonda-global": [],
   "tongda-supply-chain": [],
+  "tongda-yuntong": [],
   "tongtu-international": [],
   "tongwangda": [],
   "tongxi": ["tongxi-1"],
@@ -102169,6 +102440,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xiaojing": [],
   "xindus": [],
   "xinghe-freight": ["xinghe-freight-1","xinghe-freight-truncated","xinghe-freight-mistyped"],
+  "xinghongyun": [],
   "xinghuo-scm": [],
   "xingqian": [],
   "xingruitong": [],
@@ -102265,6 +102537,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yuanchuan": [],
   "yuanfeixing": [],
   "yuanpeng": [],
+  "yuansheng-ancheng": [],
   "yuansuhy": [],
   "yuanteng-yuntong": [],
   "yuanzk": [],
@@ -102281,6 +102554,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yunyi-scm": [],
   "yurtici-kargo": [],
   "yusuda": ["yusuda-1"],
+  "yuteng-worldwide": [],
   "yuxiantong": [],
   "yuxin-logistics": [],
   "yuze-international": [],
