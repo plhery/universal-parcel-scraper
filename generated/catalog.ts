@@ -24443,6 +24443,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^JD0146\\d{14}J$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^JD00(?!0(?:090|061|064|268|269|368))\\d{18}$",
+        "confidence": "low"
       }
     ]
   },
@@ -95066,7 +95070,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dhl-ecommerce-nl": ["dhl-ecommerce-nl-1","dhl-ecommerce-nl-2","dhl-ecommerce-nl-3","dhl-ecommerce-nl-4","dhl-ecommerce-nl-5"],
   "dhl-ecommerce-pl": ["dhl-ecommerce-pl-1"],
   "dhl-ecommerce-uk": ["dhl-ecommerce-uk-2","dhl-ecommerce-uk-1"],
-  "dhl-express": ["dhl-express-waybill","dhl-express-piece","dhl-express-piece-label","dhl-express-piece-label-after"],
+  "dhl-express": ["dhl-express-waybill","dhl-express-piece","dhl-express-piece-label","dhl-express-piece-label-after","dhl-express-piece-jd00"],
   "dhl-freight": ["dhl-freight-se-domestic","dhl-freight-2"],
   "dhlink": ["dhlink-1","dhlink-xzg","dhlink-ylus","dhlink-eyt","dhlink-qh","dhlink-yf","dhlink-ktdwe","dhlink-yhkj","dhlink-by","dhlink-tdt","dhlink-yle","dhlink-aus","dhlink-qye","dhlink-cys","dhlink-jas","dhlink-xyl","dhlink-lib","dhlink-yb","dhlink-jxc"],
   "dhx": [],

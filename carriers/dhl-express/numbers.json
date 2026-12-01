@@ -731,6 +731,21 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of an Express piece typed with the label's (J) data identifier after it. DHL's tracker answered the real piece without the J and listed it on an Express shipment. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "JD00009999999999999980",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-01",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-express"
+        ]
+      },
+      "note": "Made-up number in the shape of an Express piece of JD00 and eighteen digits, which DHL's tracking API listed on an Express shipment and DHL Express's tracker answered. Its serial sits far beyond the range in use."
     }
   ]
 }

@@ -103503,6 +103503,17 @@
     ]
   },
   {
+    "input": "JD00009999999999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl-express"
+    ],
+    "asked": [
+      "dhl-express"
+    ]
+  },
+  {
     "input": "JD0002123456789012",
     "carrier": "unknown",
     "confidence": "low",

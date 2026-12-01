@@ -105,6 +105,11 @@
       "id": "dhl-express-piece-label-after",
       "pattern": "^JD0146\\d{14}J$",
       "confidence": "high"
+    },
+    {
+      "id": "dhl-express-piece-jd00",
+      "pattern": "^JD00(?!0(?:090|061|064|268|269|368))\\d{18}$",
+      "confidence": "low"
     }
   ]
 }

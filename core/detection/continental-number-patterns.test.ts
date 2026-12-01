@@ -271,6 +271,16 @@ describe('DHL piece identifiers', () => {
     }
   });
 
+  it('offers DHL Express for a piece of JD00 and eighteen digits, which DHL lists as an Express piece', () => {
+    expect(detectCarrierMatch('JD00001234567890123456')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhl-express'] });
+    expect(detectCarrierMatch('JD00011234567890123456').candidates).toEqual(['dhl-express']);
+    // The Dutch and Iberian parcel networks' plates typed without their J, and other lengths, are not offered.
+    for (const number of ['JD00009012345678901234', 'JD00006112345678901234', 'JD0000123456789012345', 'JD000012345678901234567']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhl-express');
+    }
+    expect(detectCarrierMatch('JJD00001234567890123456')).toMatchObject({ carrier: 'dhl', confidence: 'high' });
+  });
+
   it('offers DHL for a DHL Paket plate typed without its J, and keeps other JJD numbers with DHL', () => {
     for (const plate of ['JD149000012345678901', 'JD000390012345678901']) {
       expect(detectCarrierMatch(plate)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhl'] });

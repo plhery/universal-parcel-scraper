@@ -24438,6 +24438,10 @@
       {
         "pattern": "^JD0146\\d{14}J$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^JD00(?!0(?:090|061|064|268|269|368))\\d{18}$",
+        "confidence": "low"
       }
     ]
   },
