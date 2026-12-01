@@ -94,6 +94,7 @@ export const plainHttpFrontDoors = {
   lingdong: 'its tracker is a Hualei tenant on tms.lingdong56.com:8082, served over plain HTTP only',
   logtt: 'its tracker is an rtb56 tenant on order.logtt.com, served over plain HTTP only',
   'lulu-express': 'its tracker is an rtb56 tenant on szcxsd.rtb56.com, served over plain HTTP only',
+  maohong: 'its tracker is an rtb56 tenant on www.mhgj-express.com, served over plain HTTP only',
   mayiyinfu: 'its tracker is a Hualei tenant on www.mayiyinfu.com.cn:8082, served over plain HTTP only',
   meisheng: 'its tracker is a Hualei tenant on www.meishengguoji.com:8082, served over plain HTTP only',
   meitongda: 'its tracker is a Hualei tenant on 119.91.196.60:8082, served over plain HTTP only',

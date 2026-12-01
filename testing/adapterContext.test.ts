@@ -346,6 +346,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'fengchi-jiyun': ['FCJY9900000025'],
   fulai: ['FULAI99000025'],
   'haixin-express': ['HXYT9900000025'],
+  maohong: ['MHGJ9900000025'],
   zhiteng: ['TEST0000000001'],
   'wynn-express': ['WYNNEX99000025'],
 };

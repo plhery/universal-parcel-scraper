@@ -51552,6 +51552,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "maohong": {
+    "displayName": "Maohong International",
+    "color": "#1F5FA8",
+    "aliases": [
+      "茂泓国际",
+      "茂泓国际物流",
+      "义乌茂泓国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "maohong",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.mhgj-express.com/track_query.aspx",
+    "trackingSearchUrl": "http://www.mhgj-express.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "www.mhgj-express.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "maple-logistics": {
     "displayName": "Maple Logistics",
     "color": "#f42014",
@@ -89521,6 +89554,7 @@ export const CARRIER_IDS = [
   "maltapost",
   "mandae",
   "manila-forwarder",
+  "maohong",
   "maple-logistics",
   "maraton",
   "marfret",
@@ -92069,6 +92103,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "maltapost": ["maltapost-s10","maltapost-sengi"],
   "mandae": [],
   "manila-forwarder": [],
+  "maohong": [],
   "maple-logistics": [],
   "maraton": [],
   "marfret": [],
