@@ -114,6 +114,26 @@ describe('SHENGAO tracking adapter', () => {
       .rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
+  it('reads the receiving point’s arrival written again after the parcel left as in transit, and keeps a first acceptance', () => {
+    const payload = fixture('track');
+    const record = payload[0].data[0];
+    const template = record.trackDetails.at(-1);
+    const rows: Array<[string, string, string]> = [
+      ['2026-03-05 09:00:00', 'Arrived at the receiving point', ''],
+      ['2026-03-04 18:00:00', "Package received & scanned at carrier's domestic warehouse.", ''],
+      ['2026-03-04 02:00:00', '货物离开操作中心', 'SHIPMENT'],
+      ['2026-03-03 10:48:19', '到达收货点', 'ARRIVAL'],
+    ];
+    record.trackDetails = rows.map(([date, content, kind], index) => ({ ...template, track_id: String(index + 1),
+      track_date: date, track_createdate: date, track_content: content, track_kind: kind, track_location: '' }));
+    Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: '' });
+    const stages = () => parseShengaoTrack(payload, NUMBER, READ_AT)!.events!.map((event) => event.stage);
+    expect(stages()).toEqual(['in_transit', 'in_transit', 'in_transit', 'accepted']);
+    // With no acceptance before it, the arrival is the parcel's acceptance, even under rows its clock sorts it after.
+    record.trackDetails = record.trackDetails.slice(0, 3);
+    expect(stages()).toEqual(['accepted', 'in_transit', 'in_transit']);
+  });
+
   it('maps every wording it lists, in Chinese and in the English it shows, and the app reads the map', () => {
     for (const entry of ENTRIES) {
       expect(statusMap.stage(entry.code ?? null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);

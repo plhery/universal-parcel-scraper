@@ -72,6 +72,10 @@ which takes HTTPS only, lists the carrier instead of probing it.
   delivered, back to the sender, and is returned too, until a row says the shipper received
   it: the rows after that are the parcel sent again, and the shipper's receipt is then an
   exception, a problem on the way, since an app holds a return over the moves after it.
+  A row that accepts the parcel again after it was accepted and moved on, such as the receiving
+  point's arrival written a second time, a line's warehouse or the destination's post taking it in,
+  is a hand-over on the way and in transit. The first acceptance stays, even when the platform's
+  clocks sort it after rows of the line.
 - GZYL's script ends in a delivery row the platform writes in an evening batch, at a clock the day
   after the script's last row and in Beijing's office hours whatever the destination, Mexico's and
   Canada's included. Readers who got no parcel marked it wrong. On a record with rows written

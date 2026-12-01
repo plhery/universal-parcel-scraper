@@ -55,7 +55,7 @@ describe('Yuanpeng tracking adapter', () => {
       ['2026-11-18T08:00:00', 'In Transit to Next Facility', undefined, undefined, 'in_transit', 'wording:language'],
       ['2026-11-18T05:30:00', 'Departed USPS Facility', 'QUEENS NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
       ['2026-11-17T12:47:00', 'Arrived at USPS Facility', 'QUEENS NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
-      ['2026-11-17T11:32:00', 'Accepted at USPS Facility', 'QUEENS NY DISTRIBUTION CENTER', undefined, 'accepted', 'wording:language'],
+      ['2026-11-17T11:32:00', 'Accepted at USPS Facility', 'QUEENS NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
       ['2026-11-11T02:06:00', 'Shipping Label Created', 'SPRINGFIELD GARDENS, NY', undefined, 'registered', 'wording:language'],
       ['2026-11-11', 'Pre-Shipment Info Sent to USPS', undefined, undefined, 'registered', 'carrier_map'],
       ['2026-11-09T20:54:58+08:00', `Last Mile Tracking Number ${USPS}`, undefined, undefined, undefined, undefined],

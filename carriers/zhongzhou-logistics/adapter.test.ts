@@ -92,7 +92,7 @@ describe('Zhongzhou Logistics tracking adapter', () => {
       ['2026-03-07T15:00:00', 'Flight scheduled for March 8th', 'in_transit', 'none', null],
       ['2026-03-07T11:30:00', 'Package handed over to airline', 'in_transit', 'carrier_map', null],
       ['2026-03-06T22:10:00', 'The goods have been dispatched from the Shenzhen warehouse', 'in_transit', 'carrier_map', '深圳'],
-      ['2026-03-06T14:05:00', 'Goods arrive at the receiving point at the Shenzhen warehouse', 'accepted', 'carrier_map', '深圳'],
+      ['2026-03-06T14:05:00', 'Goods arrive at the receiving point at the Shenzhen warehouse', 'in_transit', 'carrier_map', '深圳'],
       ['2026-03-05T19:45:31', 'Goods leave the operation center', 'in_transit', 'carrier_map', null],
       // GOFO's label row, which the tracker copies twice, hours apart.
       ['2026-03-05T12:12:09', 'Your package is being prepared by the sender and will be handed over to us soon', 'registered', 'carrier_map', null],

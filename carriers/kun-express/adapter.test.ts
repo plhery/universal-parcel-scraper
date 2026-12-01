@@ -56,7 +56,7 @@ describe('Kun Express tracking adapter', () => {
       ['2026-03-10T08:30:00', 'Out for Delivery', 'SAMPLETOWN, NY', undefined, 'out_for_delivery', 'carrier_map'],
       ['2026-03-09', 'In Transit to Next Facility', undefined, undefined, 'in_transit', 'wording:language'],
       ['2026-03-08T21:07:00', 'Arrived at USPS Regional Facility', 'EXAMPLE NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
-      ['2026-03-07T09:04:00', 'Accepted at USPS Origin Facility', 'SAMPLE CITY, CA', undefined, 'accepted', 'wording:language'],
+      ['2026-03-07T09:04:00', 'Accepted at USPS Origin Facility', 'SAMPLE CITY, CA', undefined, 'in_transit', 'wording:language'],
       ['2026-03-07T02:24:00', 'custom clearance completed', 'US', undefined, 'in_transit', 'carrier_map'],
       ['2026-03-06T05:06:55+08:00', 'arrived at airport of destination', 'LAX', undefined, 'in_transit', 'carrier_map'],
       ['2026-03-05T15:16:01+08:00', 'departed from airport of origin', 'PVG', undefined, 'in_transit', 'carrier_map'],

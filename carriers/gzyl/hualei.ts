@@ -466,13 +466,24 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
   const returns = returnStages(unique.map(({ event }) => event));
   const events = unique.map(({ event, english }, index) => ({ ...event, ...(english ? { description: english } : {}),
     ...(returns[index] ? { stage: returns[index] } : {}) }));
-  // A notice takes the stage of the scan before it, with no source of its own.
+  // Oldest first. A notice takes the stage of the scan before it, with no source of its own. A scan that
+  // accepts the parcel again after it was accepted and moved on is a hand-over on the way: SHENGAO's
+  // receiving point writes its arrival a second time, and a line's warehouse or collection, or the
+  // destination's post, takes the parcel in after the tenant sent it. The first acceptance stays, even
+  // under rows whose clocks sort before it.
   let before: Stage | undefined;
+  let accepted = false;
+  let moved = false;
   for (let index = events.length - 1; index >= 0; index--) {
     const event = events[index]!;
     if (unique[index]!.notice) {
       if (before) Object.assign(event, { stage: before, stage_source: 'none' });
-    } else if (event.stage) before = event.stage as Stage;
+      continue;
+    }
+    if (event.stage === 'accepted' && moved) event.stage = 'in_transit';
+    if (event.stage === 'accepted') accepted = true;
+    else if (accepted && (event.stage === 'in_transit' || event.stage === 'customs')) moved = true;
+    if (event.stage) before = event.stage as Stage;
   }
   // The steps held back, the earliest first, each once.
   held.sort((a, b) => (a.clock === b.clock ? b.index - a.index : a.clock < b.clock ? -1 : 1));

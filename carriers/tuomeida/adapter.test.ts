@@ -56,7 +56,7 @@ describe('Tuomeida tracking adapter', () => {
       ['2026-11-09T03:49:00', 'Departed USPS Facility', 'SAN FRANCISCO CA DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
       ['2026-11-08T11:01:00', 'Arrived at USPS Facility', 'SAN FRANCISCO CA DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
       ['2026-11-05T15:30:00', 'Arrived at USPS Facility', 'METRO NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
-      ['2026-11-05T14:15:00', 'Accepted at USPS Facility', 'METRO NY DISTRIBUTION CENTER', undefined, 'accepted', 'wording:language'],
+      ['2026-11-05T14:15:00', 'Accepted at USPS Facility', 'METRO NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
       ['2026-11-03T13:57:28', 'Shipment Depart From Transit Airport', 'US', undefined, 'in_transit', 'wording:language'],
       ['2026-11-02T16:23:07', 'Released From Import Customs', 'US', undefined, 'in_transit', 'wording:language'],
       ['2026-10-30T20:01:13', 'The flight has arrived.', 'US', undefined, 'in_transit', 'wording:language'],
