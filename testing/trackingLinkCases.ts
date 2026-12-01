@@ -3830,6 +3830,21 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'wynn-express', number: 'TEST0000000199',
     route: /^http:\/\/www\.wynn-express\.com:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
     marker: /运单信息/ },
+  { carrier: 'safly', number: 'TEST0000000199',
+    route: /^http:\/\/ywjf\.rtb56\.com\/track_query\.aspx$/,
+    marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
+  { carrier: 'yiwu-pengyuan', number: 'TEST0000000199',
+    route: /^http:\/\/ywpy\.rtb56\.com\/track_query\.aspx$/,
+    marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
+  { carrier: 'zhejiang-yitong', number: 'TEST0000000199',
+    route: /^http:\/\/zjyt\.rtb56\.com\/track_query\.aspx$/,
+    marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
+  { carrier: 'aoying-international', number: 'TEST0000000199',
+    route: /^http:\/\/jcs\.rtb56\.com\/track_query\.aspx$/,
+    marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
+  { carrier: 'fux-international', number: 'TEST0000000199',
+    route: /^http:\/\/szfx\.rtb56\.com\/track_query\.aspx$/,
+    marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
 ];
 
 /**

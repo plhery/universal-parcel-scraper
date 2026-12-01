@@ -82,6 +82,7 @@ import { adapter as annengyuntong } from '../carriers/annengyuntong/adapter.js';
 import { adapter as anousith } from '../carriers/anousith/adapter.js';
 import { adapter as anserx } from '../carriers/anserx/adapter.js';
 import { adapter as anteraja } from '../carriers/anteraja/adapter.js';
+import { adapter as aoyingInternational } from '../carriers/aoying-international/adapter.js';
 import { adapter as apCargo } from '../carriers/ap-cargo/adapter.js';
 import { adapter as apcOvernight } from '../carriers/apc-overnight/adapter.js';
 import { adapter as apcPostalLogistics } from '../carriers/apc-postal-logistics/adapter.js';
@@ -525,6 +526,7 @@ import { adapter as fujie } from '../carriers/fujie/adapter.js';
 import { adapter as fukuyama } from '../carriers/fukuyama/adapter.js';
 import { adapter as fulai } from '../carriers/fulai/adapter.js';
 import { adapter as fuliyuan } from '../carriers/fuliyuan/adapter.js';
+import { adapter as fuxInternational } from '../carriers/fux-international/adapter.js';
 import { adapter as fxdcPost } from '../carriers/fxdc-post/adapter.js';
 import { adapter as fynex } from '../carriers/fynex/adapter.js';
 import { adapter as g2Ocean } from '../carriers/g2-ocean/adapter.js';
@@ -1177,6 +1179,7 @@ import { adapter as ryderLastMile } from '../carriers/ryder-last-mile/adapter.js
 import { adapter as sacoShippingLine } from '../carriers/saco-shipping-line/adapter.js';
 import { adapter as safewayExpressCargo } from '../carriers/safeway-express-cargo/adapter.js';
 import { adapter as safexpress } from '../carriers/safexpress/adapter.js';
+import { adapter as safly } from '../carriers/safly/adapter.js';
 import { adapter as sagawa } from '../carriers/sagawa/adapter.js';
 import { adapter as sagawaGlobal } from '../carriers/sagawa-global/adapter.js';
 import { adapter as saia } from '../carriers/saia/adapter.js';
@@ -1566,6 +1569,7 @@ import { adapter as yingshun } from '../carriers/yingshun/adapter.js';
 import { adapter as yingtu } from '../carriers/yingtu/adapter.js';
 import { adapter as yitaiSupplyChain } from '../carriers/yitai-supply-chain/adapter.js';
 import { adapter as yitu } from '../carriers/yitu/adapter.js';
+import { adapter as yiwuPengyuan } from '../carriers/yiwu-pengyuan/adapter.js';
 import { adapter as yji } from '../carriers/yji/adapter.js';
 import { adapter as yjsChina } from '../carriers/yjs-china/adapter.js';
 import { adapter as ylexp } from '../carriers/ylexp/adapter.js';
@@ -1597,6 +1601,7 @@ import { adapter as zecheng } from '../carriers/zecheng/adapter.js';
 import { adapter as zeleris } from '../carriers/zeleris/adapter.js';
 import { adapter as zesExpress } from '../carriers/zes-express/adapter.js';
 import { adapter as zgtux } from '../carriers/zgtux/adapter.js';
+import { adapter as zhejiangYitong } from '../carriers/zhejiang-yitong/adapter.js';
 import { adapter as zheldor } from '../carriers/zheldor/adapter.js';
 import { adapter as zhenghao } from '../carriers/zhenghao/adapter.js';
 import { adapter as zhenhang } from '../carriers/zhenhang/adapter.js';
@@ -1705,6 +1710,7 @@ export const REGISTRY: RegistryDefinition = {
     "anousith": anousith,
     "anserx": anserx,
     "anteraja": anteraja,
+    "aoying-international": aoyingInternational,
     "ap-cargo": apCargo,
     "apc-overnight": apcOvernight,
     "apc-postal-logistics": apcPostalLogistics,
@@ -2148,6 +2154,7 @@ export const REGISTRY: RegistryDefinition = {
     "fukuyama": fukuyama,
     "fulai": fulai,
     "fuliyuan": fuliyuan,
+    "fux-international": fuxInternational,
     "fxdc-post": fxdcPost,
     "fynex": fynex,
     "g2-ocean": g2Ocean,
@@ -2800,6 +2807,7 @@ export const REGISTRY: RegistryDefinition = {
     "saco-shipping-line": sacoShippingLine,
     "safeway-express-cargo": safewayExpressCargo,
     "safexpress": safexpress,
+    "safly": safly,
     "sagawa": sagawa,
     "sagawa-global": sagawaGlobal,
     "saia": saia,
@@ -3189,6 +3197,7 @@ export const REGISTRY: RegistryDefinition = {
     "yingtu": yingtu,
     "yitai-supply-chain": yitaiSupplyChain,
     "yitu": yitu,
+    "yiwu-pengyuan": yiwuPengyuan,
     "yji": yji,
     "yjs-china": yjsChina,
     "ylexp": ylexp,
@@ -3220,6 +3229,7 @@ export const REGISTRY: RegistryDefinition = {
     "zeleris": zeleris,
     "zes-express": zesExpress,
     "zgtux": zgtux,
+    "zhejiang-yitong": zhejiangYitong,
     "zheldor": zheldor,
     "zhenghao": zhenghao,
     "zhenhang": zhenhang,
@@ -3389,6 +3399,7 @@ export const REGISTRY: RegistryDefinition = {
     "ant-courier": "universal",
     "antaria": "universal",
     "anteraja": "anteraja",
+    "aoying-international": "aoying-international",
     "ap-cargo": "ap-cargo",
     "aparcels": "universal",
     "apc-overnight": "apc-overnight",
@@ -4087,6 +4098,7 @@ export const REGISTRY: RegistryDefinition = {
     "furdeco": "universal",
     "furniture-logis": "universal",
     "futa-express": "universal",
+    "fux-international": "fux-international",
     "fxdc-post": "fxdc-post",
     "fynex": "fynex",
     "g2-ocean": "g2-ocean",
@@ -5102,6 +5114,7 @@ export const REGISTRY: RegistryDefinition = {
     "saetta-verde": "universal",
     "safeway-express-cargo": "safeway-express-cargo",
     "safexpress": "safexpress",
+    "safly": "safly",
     "sagawa": "sagawa",
     "sagawa-global": "sagawa-global",
     "sahara-express": "universal",
@@ -5705,6 +5718,7 @@ export const REGISTRY: RegistryDefinition = {
     "yingtu": "yingtu",
     "yitai-supply-chain": "yitai-supply-chain",
     "yitu": "yitu",
+    "yiwu-pengyuan": "yiwu-pengyuan",
     "yji": "yji",
     "yjs-china": "yjs-china",
     "ylexp": "ylexp",
@@ -5747,6 +5761,7 @@ export const REGISTRY: RegistryDefinition = {
     "zerodistanze": "universal",
     "zes-express": "zes-express",
     "zgtux": "zgtux",
+    "zhejiang-yitong": "zhejiang-yitong",
     "zheldor": "zheldor",
     "zhenghao": "zhenghao",
     "zhenhang": "zhenhang",

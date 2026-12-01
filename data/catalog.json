@@ -10506,6 +10506,39 @@
       }
     ]
   },
+  "aoying-international": {
+    "displayName": "Aoying International",
+    "color": "#e2701a",
+    "aliases": [
+      "ALL_IN",
+      "奥盈国际",
+      "广州奥盈国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aoying-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://jcs.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://jcs.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "jcs.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ap-cargo": {
     "displayName": "AP Cargo",
     "color": "#fcaf17",
@@ -33287,6 +33320,39 @@
     "canaryUrl": "https://futaexpress.vn/",
     "trackingSearchUrl": "https://futaexpress.vn/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "fux-international": {
+    "displayName": "FUX International",
+    "color": "#144b8c",
+    "aliases": [
+      "FUX",
+      "阜信国际",
+      "阜信国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fux-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szfx.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://szfx.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "szfx.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "fxdc-post": {
@@ -66095,6 +66161,37 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "safly": {
+    "displayName": "SaFly",
+    "color": "#0d5ca6",
+    "aliases": [
+      "吉飞国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "safly",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://ywjf.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://ywjf.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ywjf.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "sagawa": {
     "displayName": "Sagawa Express",
     "color": "#003889",
@@ -85426,6 +85523,38 @@
     ],
     "detectionRules": []
   },
+  "yiwu-pengyuan": {
+    "displayName": "Yiwu Pengyuan",
+    "color": "#d2232a",
+    "aliases": [
+      "义乌鹏远",
+      "义乌鹏远国际快递"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yiwu-pengyuan",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://ywpy.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://ywpy.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ywpy.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yji": {
     "displayName": "YJI",
     "color": "#ef5c00",
@@ -86687,6 +86816,39 @@
         "pathPattern": "^/routes$",
         "params": [
           "no"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "zhejiang-yitong": {
+    "displayName": "Zhejiang Yitong",
+    "color": "#1f6fb5",
+    "aliases": [
+      "ZJYT",
+      "浙江翼通",
+      "浙江翼通国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhejiang-yitong",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://zjyt.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://zjyt.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "zjyt.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
         ]
       }
     ],

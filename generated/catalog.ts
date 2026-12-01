@@ -10511,6 +10511,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "aoying-international": {
+    "displayName": "Aoying International",
+    "color": "#e2701a",
+    "aliases": [
+      "ALL_IN",
+      "奥盈国际",
+      "广州奥盈国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aoying-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://jcs.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://jcs.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "jcs.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ap-cargo": {
     "displayName": "AP Cargo",
     "color": "#fcaf17",
@@ -33292,6 +33325,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://futaexpress.vn/",
     "trackingSearchUrl": "https://futaexpress.vn/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "fux-international": {
+    "displayName": "FUX International",
+    "color": "#144b8c",
+    "aliases": [
+      "FUX",
+      "阜信国际",
+      "阜信国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fux-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szfx.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://szfx.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "szfx.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "fxdc-post": {
@@ -66100,6 +66166,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "safly": {
+    "displayName": "SaFly",
+    "color": "#0d5ca6",
+    "aliases": [
+      "吉飞国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "safly",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://ywjf.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://ywjf.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ywjf.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "sagawa": {
     "displayName": "Sagawa Express",
     "color": "#003889",
@@ -85431,6 +85528,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yiwu-pengyuan": {
+    "displayName": "Yiwu Pengyuan",
+    "color": "#d2232a",
+    "aliases": [
+      "义乌鹏远",
+      "义乌鹏远国际快递"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yiwu-pengyuan",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://ywpy.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://ywpy.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ywpy.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yji": {
     "displayName": "YJI",
     "color": "#ef5c00",
@@ -86697,6 +86826,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "zhejiang-yitong": {
+    "displayName": "Zhejiang Yitong",
+    "color": "#1f6fb5",
+    "aliases": [
+      "ZJYT",
+      "浙江翼通",
+      "浙江翼通国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhejiang-yitong",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://zjyt.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://zjyt.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "zjyt.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "zheldor": {
     "displayName": "Zheldorexpeditsia",
     "color": "#e6332a",
@@ -87932,6 +88094,7 @@ export const CARRIER_IDS = [
   "ant-courier",
   "antaria",
   "anteraja",
+  "aoying-international",
   "ap-cargo",
   "aparcels",
   "apc-overnight",
@@ -88594,6 +88757,7 @@ export const CARRIER_IDS = [
   "furdeco",
   "furniture-logis",
   "futa-express",
+  "fux-international",
   "fxdc-post",
   "fynex",
   "g2-ocean",
@@ -89570,6 +89734,7 @@ export const CARRIER_IDS = [
   "saetta-verde",
   "safeway-express-cargo",
   "safexpress",
+  "safly",
   "sagawa",
   "sagawa-global",
   "sahara-express",
@@ -90151,6 +90316,7 @@ export const CARRIER_IDS = [
   "yingtu",
   "yitai-supply-chain",
   "yitu",
+  "yiwu-pengyuan",
   "yji",
   "yjs-china",
   "ylexp",
@@ -90190,6 +90356,7 @@ export const CARRIER_IDS = [
   "zerodistanze",
   "zes-express",
   "zgtux",
+  "zhejiang-yitong",
   "zheldor",
   "zhenghao",
   "zhenhang",
@@ -90468,6 +90635,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ant-courier": [],
   "antaria": [],
   "anteraja": ["anteraja-1"],
+  "aoying-international": [],
   "ap-cargo": [],
   "aparcels": [],
   "apc-overnight": ["apc-overnight-1"],
@@ -91130,6 +91298,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "furdeco": [],
   "furniture-logis": [],
   "futa-express": [],
+  "fux-international": [],
   "fxdc-post": [],
   "fynex": [],
   "g2-ocean": [],
@@ -92106,6 +92275,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "saetta-verde": [],
   "safeway-express-cargo": ["safeway-express-cargo-1"],
   "safexpress": [],
+  "safly": [],
   "sagawa": ["sagawa-waybill"],
   "sagawa-global": [],
   "sahara-express": [],
@@ -92687,6 +92857,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yingtu": [],
   "yitai-supply-chain": [],
   "yitu": [],
+  "yiwu-pengyuan": [],
   "yji": [],
   "yjs-china": ["yjs-china-1"],
   "ylexp": [],
@@ -92726,6 +92897,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zerodistanze": [],
   "zes-express": ["zes-express-1"],
   "zgtux": [],
+  "zhejiang-yitong": [],
   "zheldor": [],
   "zhenghao": [],
   "zhenhang": [],
