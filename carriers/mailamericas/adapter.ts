@@ -1,4 +1,4 @@
-import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromBrowserLookup, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, carrierErrorKind, ChallengeError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { DirectRest } from '../../core/runner/directRest.js';
@@ -109,5 +109,11 @@ export const adapter: AdapterFactory = (environment) => {
     track: (input, context) => tracker.fetch(input.number, context),
     recognize: (number, context) => recognizeFromLookup(() => http.fetch(number, context),
       () => accepted(() => normalizeMailamericasNumber(number))),
+    // The firewall holds plain HTTP for a browser check, so only the browser phase can confirm a number.
+    recognizeWithBrowser: (number, context, previous) => {
+      if (['rate_limited', 'schema', 'invalid_input'].includes(carrierErrorKind(previous) ?? '')) return Promise.reject(previous);
+      if (!accepted(() => normalizeMailamericasNumber(number))) return Promise.resolve({ known: false, lastActivityAt: null });
+      return recognizeFromBrowserLookup(() => tracker.fetch(number, context));
+    },
   };
 };

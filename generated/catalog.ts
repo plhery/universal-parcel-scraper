@@ -64336,6 +64336,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "mailamericas",
       "recognitionRank": 985,
+      "browserRecognitionRank": 620,
+      "browserRecognitionPattern": "^[A-Z]{2}\\d{9}MH$",
       "localClocks": true,
       "browser": true
     },

@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { RateLimitedError } from '../../core/errors/index.js';
 import { DIRECT_REST_MS } from '../../core/runner/directRest.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -430,6 +432,19 @@ describe('MailAmericas browser recovery', () => {
     expect(options.signal).toBeInstanceOf(AbortSignal);
     await expect(f.instance.recognize!(DELIVERED)).rejects.toMatchObject({ kind: 'challenge' });
     expect(f.scrape).toHaveBeenCalledTimes(1);
+  });
+  it('confirms a held number in the browser phase, for the S10 numbers detection only suggests', async () => {
+    const f = setup([capture()]);
+    await expect(f.instance.recognizeWithBrowser!(DELIVERED)).resolves.toMatchObject({ known: true, result: { current_stage: 'delivered' } });
+    expect(f.scrape).toHaveBeenCalledTimes(1);
+    await expect(f.instance.recognizeWithBrowser!('ML-00')).resolves.toEqual({ known: false, lastActivityAt: null });
+    const limited = new RateLimitedError('MailAmericas', 60_000);
+    await expect(f.instance.recognizeWithBrowser!(DELIVERED, {}, limited)).rejects.toBe(limited);
+    expect(f.scrape).toHaveBeenCalledTimes(1);
+    const asked = (number: string) => recognitionCandidates(number, { phase: 'browser' }).some(({ carrier }) => carrier === 'mailamericas');
+    expect(asked('ML000000014MH')).toBe(true);
+    // Numbers its own rules claim need no confirmation.
+    expect(asked(IN_TRANSIT)).toBe(false);
   });
   it('goes straight to the browser for a while after the firewall held the direct lookup', async () => {
     const f = setup([capture()]);

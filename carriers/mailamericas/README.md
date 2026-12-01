@@ -34,8 +34,9 @@ Tracked through the lookup its tracking page makes.
 - Some replies take twenty seconds or more. The single read gets the whole budget rather than
   half of it with a retry after.
 - The shipment must echo the number asked.
-- Recognition makes only the HTTP request. Rate limits, missing parcels and schema failures
-  do not open a browser.
+- HTTP recognition makes only the HTTP request. Rate limits, missing parcels and schema failures
+  do not open a browser. Since the firewall holds that request, browser recognition makes the
+  whole lookup for the Marshall Islands S10 numbers detection only suggests, and needs dated scans.
 
 ## Notes
 
@@ -100,7 +101,7 @@ The tracker also answers parcels under UPU S10 numbers with the Mexican, Marshal
 Mauritius codes. Mexican and Mauritius numbers stay with their own posts. The catalog has no
 Marshall Islands post, and the MH numbers found on MailAmericas' and Cainiao's trackers are
 MailAmericas parcels to Latin America, so a valid S10 number with that code is not international
-mail: `mailamericas-s10` suggests MailAmericas first, and recognition asks it. The samples and
+mail: `mailamericas-s10` suggests MailAmericas first, and browser recognition asks it. The samples and
 their sources are in [`numbers.json`](numbers.json).
 
 ## Testing

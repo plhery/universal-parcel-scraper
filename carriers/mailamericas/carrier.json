@@ -35,6 +35,10 @@
     "recognition": {
       "rank": 985
     },
+    "browserRecognition": {
+      "rank": 620,
+      "pattern": "^[A-Z]{2}\\d{9}MH$"
+    },
     "localClocks": true
   },
   "capabilities": [
