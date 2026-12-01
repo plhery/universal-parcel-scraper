@@ -53361,6 +53361,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "jiachi-yuntong": {
+    "displayName": "Jiachi Yuntong International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "深圳市嘉驰运通国际物流有限公司",
+      "嘉驰运通"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jiachi-yuntong",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szjcgj.jiyunamei.com:5903/track/ViewTrack?NOS={trackingNumber}",
+    "trackingSearchUrl": "http://szjcgj.jiyunamei.com:5903/track/ViewTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "szjcgj.jiyunamei.com"
+        ],
+        "pathPattern": "^/track/ViewTrack/?$",
+        "params": [
+          "NOS"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "jiachi56": {
     "displayName": "Jiachi Logistics",
     "color": "#ff613e",
@@ -101060,6 +101092,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "wanke-freight": {
+    "displayName": "Wanke Freight",
+    "color": "#333333",
+    "aliases": [
+      "深圳市万珂货运代理有限公司",
+      "万珂货运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wanke-freight",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szyh.jiyunamei.com:5903/track/ViewTrack?NOS={trackingNumber}",
+    "trackingSearchUrl": "http://szyh.jiyunamei.com:5903/track/ViewTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "szyh.jiyunamei.com"
+        ],
+        "pathPattern": "^/track/ViewTrack/?$",
+        "params": [
+          "NOS"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "wanmeng": {
     "displayName": "Wanmeng Supply Chain",
     "color": "#0071bd",
@@ -107287,6 +107351,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yueda-international": {
+    "displayName": "Yueda International Freight",
+    "color": "#333333",
+    "aliases": [
+      "深圳市跃达国际货运代理有限公司",
+      "深圳市跃达国际物流有限公司",
+      "跃达国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yueda-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szyd.jiyunamei.com:5903/track/ViewTrack?NOS={trackingNumber}",
+    "trackingSearchUrl": "http://szyd.jiyunamei.com:5903/track/ViewTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "szyd.jiyunamei.com"
+        ],
+        "pathPattern": "^/track/ViewTrack/?$",
+        "params": [
+          "NOS"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yuema-express": {
     "displayName": "Yuema Express",
     "color": "#a81d30",
@@ -108362,6 +108459,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "zetian-international": {
+    "displayName": "Zetian International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "深圳市泽天国际物流有限公司",
+      "泽天国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zetian-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://zt.jiyunamei.com:5903/track/ViewTrack?NOS={trackingNumber}",
+    "trackingSearchUrl": "http://zt.jiyunamei.com:5903/track/ViewTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "zt.jiyunamei.com"
+        ],
+        "pathPattern": "^/track/ViewTrack/?$",
+        "params": [
+          "NOS"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "zgtux": {
     "displayName": "Tuxing Supply Chain",
@@ -111612,6 +111741,7 @@ export const CARRIER_IDS = [
   "jh-courier",
   "jhgj",
   "jiachen-express",
+  "jiachi-yuntong",
   "jiachi56",
   "jiahao",
   "jiahe-freight",
@@ -113061,6 +113191,7 @@ export const CARRIER_IDS = [
   "wanhui-international",
   "wanjia-logistics",
   "wanjingda",
+  "wanke-freight",
   "wanmeng",
   "wanshang-supply-chain",
   "wanxiangyi",
@@ -113260,6 +113391,7 @@ export const CARRIER_IDS = [
   "yuanteng-yuntong",
   "yuanzk",
   "yuean-international",
+  "yueda-international",
   "yuema-express",
   "yuetu",
   "yuex",
@@ -113294,6 +113426,7 @@ export const CARRIER_IDS = [
   "zeleris",
   "zerodistanze",
   "zes-express",
+  "zetian-international",
   "zgtux",
   "zhaochi-supply-chain",
   "zhejiang-yiming",
@@ -114875,6 +115008,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jh-courier": [],
   "jhgj": ["jhgj-1"],
   "jiachen-express": [],
+  "jiachi-yuntong": [],
   "jiachi56": [],
   "jiahao": [],
   "jiahe-freight": [],
@@ -116324,6 +116458,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "wanhui-international": [],
   "wanjia-logistics": [],
   "wanjingda": [],
+  "wanke-freight": [],
   "wanmeng": [],
   "wanshang-supply-chain": [],
   "wanxiangyi": [],
@@ -116523,6 +116658,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yuanteng-yuntong": [],
   "yuanzk": [],
   "yuean-international": [],
+  "yueda-international": [],
   "yuema-express": [],
   "yuetu": [],
   "yuex": [],
@@ -116557,6 +116693,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zeleris": ["zeleris-1"],
   "zerodistanze": [],
   "zes-express": ["zes-express-1"],
+  "zetian-international": [],
   "zgtux": [],
   "zhaochi-supply-chain": [],
   "zhejiang-yiming": [],

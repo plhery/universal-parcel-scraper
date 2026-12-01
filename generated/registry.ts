@@ -1057,6 +1057,7 @@ import { adapter as jetspeed } from '../carriers/jetspeed/adapter.js';
 import { adapter as jgex } from '../carriers/jgex/adapter.js';
 import { adapter as jhCourier } from '../carriers/jh-courier/adapter.js';
 import { adapter as jhgj } from '../carriers/jhgj/adapter.js';
+import { adapter as jiachiYuntong } from '../carriers/jiachi-yuntong/adapter.js';
 import { adapter as jiachi56 } from '../carriers/jiachi56/adapter.js';
 import { adapter as jiahao } from '../carriers/jiahao/adapter.js';
 import { adapter as jiaheFreight } from '../carriers/jiahe-freight/adapter.js';
@@ -2107,6 +2108,7 @@ import { adapter as wanguoYoulian } from '../carriers/wanguo-youlian/adapter.js'
 import { adapter as wanhuiInternational } from '../carriers/wanhui-international/adapter.js';
 import { adapter as wanjiaLogistics } from '../carriers/wanjia-logistics/adapter.js';
 import { adapter as wanjingda } from '../carriers/wanjingda/adapter.js';
+import { adapter as wankeFreight } from '../carriers/wanke-freight/adapter.js';
 import { adapter as wanmeng } from '../carriers/wanmeng/adapter.js';
 import { adapter as wanshangSupplyChain } from '../carriers/wanshang-supply-chain/adapter.js';
 import { adapter as wanxiangyi } from '../carriers/wanxiangyi/adapter.js';
@@ -2272,6 +2274,7 @@ import { adapter as yuansuhy } from '../carriers/yuansuhy/adapter.js';
 import { adapter as yuantengYuntong } from '../carriers/yuanteng-yuntong/adapter.js';
 import { adapter as yuanzk } from '../carriers/yuanzk/adapter.js';
 import { adapter as yueanInternational } from '../carriers/yuean-international/adapter.js';
+import { adapter as yuedaInternational } from '../carriers/yueda-international/adapter.js';
 import { adapter as yuemaExpress } from '../carriers/yuema-express/adapter.js';
 import { adapter as yuetu } from '../carriers/yuetu/adapter.js';
 import { adapter as yuex } from '../carriers/yuex/adapter.js';
@@ -2301,6 +2304,7 @@ import { adapter as zecheng } from '../carriers/zecheng/adapter.js';
 import { adapter as zedcarz } from '../carriers/zedcarz/adapter.js';
 import { adapter as zeleris } from '../carriers/zeleris/adapter.js';
 import { adapter as zesExpress } from '../carriers/zes-express/adapter.js';
+import { adapter as zetianInternational } from '../carriers/zetian-international/adapter.js';
 import { adapter as zgtux } from '../carriers/zgtux/adapter.js';
 import { adapter as zhaochiSupplyChain } from '../carriers/zhaochi-supply-chain/adapter.js';
 import { adapter as zhejiangYiming } from '../carriers/zhejiang-yiming/adapter.js';
@@ -3408,6 +3412,7 @@ export const REGISTRY: RegistryDefinition = {
     "jgex": jgex,
     "jh-courier": jhCourier,
     "jhgj": jhgj,
+    "jiachi-yuntong": jiachiYuntong,
     "jiachi56": jiachi56,
     "jiahao": jiahao,
     "jiahe-freight": jiaheFreight,
@@ -4458,6 +4463,7 @@ export const REGISTRY: RegistryDefinition = {
     "wanhui-international": wanhuiInternational,
     "wanjia-logistics": wanjiaLogistics,
     "wanjingda": wanjingda,
+    "wanke-freight": wankeFreight,
     "wanmeng": wanmeng,
     "wanshang-supply-chain": wanshangSupplyChain,
     "wanxiangyi": wanxiangyi,
@@ -4623,6 +4629,7 @@ export const REGISTRY: RegistryDefinition = {
     "yuanteng-yuntong": yuantengYuntong,
     "yuanzk": yuanzk,
     "yuean-international": yueanInternational,
+    "yueda-international": yuedaInternational,
     "yuema-express": yuemaExpress,
     "yuetu": yuetu,
     "yuex": yuex,
@@ -4652,6 +4659,7 @@ export const REGISTRY: RegistryDefinition = {
     "zedcarz": zedcarz,
     "zeleris": zeleris,
     "zes-express": zesExpress,
+    "zetian-international": zetianInternational,
     "zgtux": zgtux,
     "zhaochi-supply-chain": zhaochiSupplyChain,
     "zhejiang-yiming": zhejiangYiming,
@@ -6175,6 +6183,7 @@ export const REGISTRY: RegistryDefinition = {
     "jh-courier": "jh-courier",
     "jhgj": "jhgj",
     "jiachen-express": "universal",
+    "jiachi-yuntong": "jiachi-yuntong",
     "jiachi56": "jiachi56",
     "jiahao": "jiahao",
     "jiahe-freight": "jiahe-freight",
@@ -7668,6 +7677,7 @@ export const REGISTRY: RegistryDefinition = {
     "wanhui-international": "wanhui-international",
     "wanjia-logistics": "wanjia-logistics",
     "wanjingda": "wanjingda",
+    "wanke-freight": "wanke-freight",
     "wanmeng": "wanmeng",
     "wanshang-supply-chain": "wanshang-supply-chain",
     "wanxiangyi": "wanxiangyi",
@@ -7870,6 +7880,7 @@ export const REGISTRY: RegistryDefinition = {
     "yuanteng-yuntong": "yuanteng-yuntong",
     "yuanzk": "yuanzk",
     "yuean-international": "yuean-international",
+    "yueda-international": "yueda-international",
     "yuema-express": "yuema-express",
     "yuetu": "yuetu",
     "yuex": "yuex",
@@ -7906,6 +7917,7 @@ export const REGISTRY: RegistryDefinition = {
     "zeleris": "zeleris",
     "zerodistanze": "universal",
     "zes-express": "zes-express",
+    "zetian-international": "zetian-international",
     "zgtux": "zgtux",
     "zhaochi-supply-chain": "zhaochi-supply-chain",
     "zhejiang-yiming": "zhejiang-yiming",

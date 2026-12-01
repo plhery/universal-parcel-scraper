@@ -4649,6 +4649,18 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'rico-cargo', number: 'TEST0000000199',
     route: /^http:\/\/ricocargo\.jiyunamei\.com:5903\/track\/ViewTrack\?NOS=TEST0000000199$/,
     marker: /无此单号/ },
+  { carrier: 'jiachi-yuntong', number: 'TEST0000000199',
+    route: /^http:\/\/szjcgj\.jiyunamei\.com:5903\/track\/ViewTrack\?NOS=TEST0000000199$/,
+    marker: /无此单号/ },
+  { carrier: 'wanke-freight', number: 'TEST0000000199',
+    route: /^http:\/\/szyh\.jiyunamei\.com:5903\/track\/ViewTrack\?NOS=TEST0000000199$/,
+    marker: /无此单号/ },
+  { carrier: 'yueda-international', number: 'TEST0000000199',
+    route: /^http:\/\/szyd\.jiyunamei\.com:5903\/track\/ViewTrack\?NOS=TEST0000000199$/,
+    marker: /无此单号/ },
+  { carrier: 'zetian-international', number: 'TEST0000000199',
+    route: /^http:\/\/zt\.jiyunamei\.com:5903\/track\/ViewTrack\?NOS=TEST0000000199$/,
+    marker: /无此单号/ },
   // BlueGrace's tracking page reads the number and its kind from its address and looks it up on load;
   // an unknown one gets a notice with the number in its search field.
   { carrier: 'bluegrace-logistics', number: 'BG000417203',
