@@ -58,6 +58,11 @@ country, or none, only once they have all missed the number.
   showing one would be a privacy failure. A shipment number is accepted when the
   reply's own `shipmentNumber` equals it; every position then belongs to that
   shipment, and a milestone the parcels repeat within 15 minutes is kept once.
+- The result names the shipment and its parcels (`shipment_number`,
+  `piece_numbers`), which tell a shipment of one parcel and that parcel's number
+  apart from two parcels: from a shipment number's reply, or a parcel number's
+  that lists that parcel alone. A reply that lists other positions too names
+  neither.
 - No detection rule points at the 8-digit shipment or the composite. Such a rule
   would make Planzer a candidate probe for other carriers' numbers
   ([ROUTING.md](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md)), and a matching

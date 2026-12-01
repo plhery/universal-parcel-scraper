@@ -181,6 +181,24 @@ describe('Planzer and Quickpac no-data responses', () => {
     expect(String(fetcher.mock.calls[0]?.[0])).toContain('/shipments/123456/Pak');
   });
 
+  it("names the shipment and its parcels from the shipment's reply, or from a parcel's that lists that parcel alone", () => {
+    const position = (positionNumber: string) => ({ positionNumber, positionEvents: [{ createdAt: '2026-09-01T13:24:52', text: { english: 'Recorded' } }] });
+    const reply = (...numbers: string[]) => ({
+      shipmentNumber: '12345678', overallStatus: { text: { english: 'Recorded' } }, transportPositions: numbers.map(position),
+    });
+    const links = (result: CarrierResult) => [result.shipment_number, result.piece_numbers];
+
+    expect(links(parsePlanzerTrackingResponse(reply('0000000000000000000017'), '12345678'))).toEqual(['12345678', ['0000000000000000000017']]);
+    expect(links(parsePlanzerTrackingResponse(reply('0000000000000000000017', '0000000000000000000024'), '12345678')))
+      .toEqual(['12345678', ['0000000000000000000017', '0000000000000000000024']]);
+    expect(links(parsePlanzerTrackingResponse(reply('0000000000000000000017'), '0000000000000000000017'))).toEqual(['12345678', ['0000000000000000000017']]);
+    // Beside another position, which may be another shipment's, a parcel's reply names neither.
+    expect(links(parsePlanzerTrackingResponse(reply('0000000000000000000017', '0000000000000000000024'), '0000000000000000000017')))
+      .toEqual([undefined, undefined]);
+    expect(links(parsePlanzerTrackingResponse({ ...reply('0000000000000000000017'), shipmentNumber: undefined }, '0000000000000000000017')))
+      .toEqual([undefined, undefined]);
+  });
+
   it('rejects transport positions belonging to another shipment', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({
       overallStatus: { text: { english: 'Shipment on the way' } },

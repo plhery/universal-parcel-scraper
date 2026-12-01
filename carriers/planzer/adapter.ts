@@ -11,6 +11,9 @@
  * the position whose `positionNumber` equals it, because the response can
  * include positions of other shipments in the same delivery. A shipment number
  * (the reply's own `shipmentNumber`) reads every position of that shipment.
+ * The result names the shipment and its parcels (`shipment_number`,
+ * `piece_numbers`) when the reply is the whole shipment's, or lists the
+ * requested parcel alone.
  *
  * Shipments shared through a capability link are not in this API: they are
  * served by `./shared`, chosen by the factory when the parcel has a tracking
@@ -190,6 +193,11 @@ export function parsePlanzerTrackingResponse(value: unknown, shipmentNumber: str
     }
   }
   if (matchingPositions.length > 1) events = mergeParcelMilestones(events);
+  // The shipment and its parcels. A parcel number's reply names them only when it lists that parcel alone: one
+  // that holds other positions can hold another shipment's, and says nothing of which are this shipment's.
+  const shipment = comparableIdentifier(payload.shipmentNumber);
+  const pieces = wholeShipment ? identified.map((position) => comparableIdentifier(position.positionNumber))
+    : identified.length === 1 ? [requested] : [];
   if (listsNewestFirst(events) === false) events.reverse();
   events.sort((left, right) => text(right.time).localeCompare(text(left.time)));
   const status = PLANZER_STATUS.get(statusText) ?? (statusText ? 'in_transit' : 'unknown');
@@ -207,6 +215,7 @@ export function parsePlanzerTrackingResponse(value: unknown, shipmentNumber: str
     ...(weight !== null ? { weight_kg: weight } : {}),
     ...(dimensions ? { dimensions_text: dimensions } : {}),
     ...destination(payload.deliveryAddress),
+    ...(shipment && pieces.length ? { shipment_number: shipment, piece_numbers: pieces } : {}),
     ...recipient(payload),
     ...(signer ? { signed_by: signer } : {}),
     events,

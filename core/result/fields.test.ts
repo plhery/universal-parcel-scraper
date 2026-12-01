@@ -38,6 +38,24 @@ describe('reported tracking numbers', () => {
   });
 });
 
+describe("a shipment's numbers", () => {
+  it('keep the shipment number and each of its parcel numbers once', () => {
+    expect(normalizeCarrierResult({ status: 'in_transit', shipment_number: '12345678', piece_numbers: ['00000000000000000017', '00000000000000000024', '00000000000000000017'] }))
+      .toMatchObject({ shipment_number: '12345678', piece_numbers: ['00000000000000000017', '00000000000000000024'] });
+  });
+
+  it('drop parcel numbers beside no shipment number, and any list with a number that is none', () => {
+    const kept = (result: object) => {
+      const normalized = normalizeCarrierResult({ status: 'in_transit', ...result });
+      return [normalized.shipment_number, normalized.piece_numbers];
+    };
+    expect(kept({ piece_numbers: ['00000000000000000017'] })).toEqual([undefined, undefined]);
+    expect(kept({ shipment_number: '12 34', piece_numbers: ['00000000000000000017'] })).toEqual([undefined, undefined]);
+    expect(kept({ shipment_number: '12345678', piece_numbers: ['00000000000000000017', 'box 2'] })).toEqual(['12345678', undefined]);
+    expect(kept({ shipment_number: '12345678', piece_numbers: [] })).toEqual(['12345678', undefined]);
+  });
+});
+
 describe('the shipping service', () => {
   it('keeps the name a carrier gives its service', () => {
     expect(normalizeCarrierResult({ service_name: 'Example Express Saver' }).service_name).toBe('Example Express Saver');

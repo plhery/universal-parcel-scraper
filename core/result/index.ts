@@ -153,6 +153,17 @@ export interface CarrierResult extends JsonObject {
   delivery_tracking_number?: string;
   canonical_tracking_number?: string;
   international_tracking_number?: string;
+  /**
+   * The carrier's number for the whole shipment its answer reads, whichever of the shipment's numbers was asked:
+   * a consignment, master or lead number. With `piece_numbers`, it tells two numbers of one parcel (a shipment of
+   * one box and its box) from two parcels of one shipment.
+   */
+  shipment_number?: string;
+  /**
+   * The numbers of every parcel (box, piece) of that shipment, as the carrier's answer lists them, the asked one
+   * among them when it is a parcel's. Left out when the answer may list another shipment's parcels or only some.
+   */
+  piece_numbers?: string[];
   timezone?: string;
   /** An identity-bound current status without a scan history. */
   summary_only?: boolean;
@@ -241,6 +252,20 @@ function importCharges(value: unknown): ImportCharges | undefined {
   return Object.keys(charges).length > 1 ? charges : undefined;
 }
 
+const SHIPMENT_NUMBER = /^[A-Z0-9]{4,40}$/;
+const MAX_PIECE_NUMBERS = 100;
+
+function shipmentNumber(value: unknown): string | null {
+  return typeof value === 'string' && SHIPMENT_NUMBER.test(value) ? value : null;
+}
+
+/** A shipment's parcel numbers, each once; none when one is not a number or there are too many to be one shipment's. */
+function pieceNumbers(value: unknown): string[] | null {
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_PIECE_NUMBERS) return null;
+  const numbers = value.map(shipmentNumber);
+  return numbers.every((number): number is string => number !== null) ? [...new Set(numbers)] : null;
+}
+
 export function normalizeCarrierResult(value: unknown): CarrierResult {
   if (!isRecord(value)) throw new TypeError('The carrier adapter returned an invalid response');
   const normalized: CarrierResult = { ...value };
@@ -304,6 +329,13 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
     delete normalized.delivery_carrier;
     delete normalized.delivery_tracking_number;
   }
+  // A shipment's numbers, as the carrier's identifiers compare: letters and digits. Its parcels stand only beside it.
+  const shipment = shipmentNumber(normalized.shipment_number);
+  const pieces = shipment ? pieceNumbers(normalized.piece_numbers) : null;
+  if (shipment) normalized.shipment_number = shipment;
+  else delete normalized.shipment_number;
+  if (pieces) normalized.piece_numbers = pieces;
+  else delete normalized.piece_numbers;
   if (typeof normalized.destination_country !== 'string' || !/^[A-Z]{2}$/.test(normalized.destination_country)) {
     delete normalized.destination_country;
   }
