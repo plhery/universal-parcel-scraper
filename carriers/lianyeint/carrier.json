@@ -1,0 +1,64 @@
+{
+  "id": "lianyeint",
+  "displayName": "Lianye International",
+  "aliases": [
+    "联烨国际",
+    "联烨国际供应链",
+    "联烨国际供应链管理（深圳）有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#2c2c2c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "lianyeint",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "canonical_tracking_number"
+  ],
+  "portal": {
+    "searchUrl": "https://tracking.nextsls.com/trace?app=682c2ed981cc225f364b6001",
+    "canaryUrl": "https://tracking.nextsls.com/trace",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "customer_reference",
+      "delivery_tracking_number",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "customer_reference",
+      "delivery_tracking_number",
+      "destination_country"
+    ],
+    "unavailable": [
+      "eta",
+      "delivered_at",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

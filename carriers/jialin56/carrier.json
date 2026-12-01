@@ -1,0 +1,64 @@
+{
+  "id": "jialin56",
+  "displayName": "Jialin Supply Chain",
+  "aliases": [
+    "佳琳供应链",
+    "佳林寰球供应链",
+    "深圳市佳林寰球供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#6d1bc5"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "jialin56",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "canonical_tracking_number"
+  ],
+  "portal": {
+    "searchUrl": "https://tracking.nextsls.com/trace?app=683e505681cc226aa02ac42b",
+    "canaryUrl": "https://www.jialin56.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "customer_reference",
+      "delivery_tracking_number",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "customer_reference",
+      "delivery_tracking_number",
+      "destination_country"
+    ],
+    "unavailable": [
+      "eta",
+      "delivered_at",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

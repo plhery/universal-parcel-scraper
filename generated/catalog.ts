@@ -12113,6 +12113,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "auhawk": {
+    "displayName": "Auhawk Logistics",
+    "color": "#c49658",
+    "aliases": [
+      "AU Hawk",
+      "澳鹰物流",
+      "澳鹰国际物流",
+      "澳鹰（深圳）国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "auhawk",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.nextsls.com/trace",
+    "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=63f6cfef73f0426c075494d3",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "auod": {
     "displayName": "AUOD",
     "color": "#2178f1",
@@ -44744,6 +44768,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "jialin56": {
+    "displayName": "Jialin Supply Chain",
+    "color": "#6d1bc5",
+    "aliases": [
+      "佳琳供应链",
+      "佳林寰球供应链",
+      "深圳市佳林寰球供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jialin56",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.jialin56.com/",
+    "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=683e505681cc226aa02ac42b",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "jianzhan": {
     "displayName": "Jianzhan Logistics",
     "color": "#cc0000",
@@ -49453,6 +49500,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "lianyeint": {
+    "displayName": "Lianye International",
+    "color": "#2c2c2c",
+    "aliases": [
+      "联烨国际",
+      "联烨国际供应链",
+      "联烨国际供应链管理（深圳）有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lianyeint",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.nextsls.com/trace",
+    "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=682c2ed981cc225f364b6001",
+    "linkRules": [],
     "detectionRules": []
   },
   "libang-logistics": {
@@ -89606,6 +89676,7 @@ export const CARRIER_IDS = [
   "ats-healthcare",
   "atual-cargas",
   "auexpress",
+  "auhawk",
   "auod",
   "ausdirect",
   "austway",
@@ -90562,6 +90633,7 @@ export const CARRIER_IDS = [
   "jiachi56",
   "jiahao",
   "jiajisong",
+  "jialin56",
   "jianzhan",
   "jiashenghong",
   "jiashida",
@@ -90704,6 +90776,7 @@ export const CARRIER_IDS = [
   "lf-express",
   "lhtex",
   "lianhang",
+  "lianyeint",
   "libang-logistics",
   "libanpost",
   "liberty-express",
@@ -92195,6 +92268,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ats-healthcare": [],
   "atual-cargas": [],
   "auexpress": [],
+  "auhawk": [],
   "auod": [],
   "ausdirect": [],
   "austway": [],
@@ -93151,6 +93225,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jiachi56": [],
   "jiahao": [],
   "jiajisong": [],
+  "jialin56": [],
   "jianzhan": [],
   "jiashenghong": [],
   "jiashida": [],
@@ -93293,6 +93368,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lf-express": [],
   "lhtex": [],
   "lianhang": [],
+  "lianyeint": [],
   "libang-logistics": [],
   "libanpost": [],
   "liberty-express": [],

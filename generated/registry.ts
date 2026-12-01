@@ -111,6 +111,7 @@ import { adapter as atcLogistical } from '../carriers/atc-logistical/adapter.js'
 import { adapter as atlanticContainerLine } from '../carriers/atlantic-container-line/adapter.js';
 import { adapter as atlanticCourier } from '../carriers/atlantic-courier/adapter.js';
 import { adapter as atsHealthcare } from '../carriers/ats-healthcare/adapter.js';
+import { adapter as auhawk } from '../carriers/auhawk/adapter.js';
 import { adapter as auod } from '../carriers/auod/adapter.js';
 import { adapter as ausdirect } from '../carriers/ausdirect/adapter.js';
 import { adapter as australiaPost } from '../carriers/australia-post/adapter.js';
@@ -777,6 +778,7 @@ import { adapter as jhgj } from '../carriers/jhgj/adapter.js';
 import { adapter as jiachi56 } from '../carriers/jiachi56/adapter.js';
 import { adapter as jiahao } from '../carriers/jiahao/adapter.js';
 import { adapter as jiajisong } from '../carriers/jiajisong/adapter.js';
+import { adapter as jialin56 } from '../carriers/jialin56/adapter.js';
 import { adapter as jianzhan } from '../carriers/jianzhan/adapter.js';
 import { adapter as jiashenghong } from '../carriers/jiashenghong/adapter.js';
 import { adapter as jiashida } from '../carriers/jiashida/adapter.js';
@@ -879,6 +881,7 @@ import { adapter as lexship } from '../carriers/lexship/adapter.js';
 import { adapter as lfExpress } from '../carriers/lf-express/adapter.js';
 import { adapter as lhtex } from '../carriers/lhtex/adapter.js';
 import { adapter as lianhang } from '../carriers/lianhang/adapter.js';
+import { adapter as lianyeint } from '../carriers/lianyeint/adapter.js';
 import { adapter as libanpost } from '../carriers/libanpost/adapter.js';
 import { adapter as libertyExpress } from '../carriers/liberty-express/adapter.js';
 import { adapter as liccardi } from '../carriers/liccardi/adapter.js';
@@ -1781,6 +1784,7 @@ export const REGISTRY: RegistryDefinition = {
     "atlantic-container-line": atlanticContainerLine,
     "atlantic-courier": atlanticCourier,
     "ats-healthcare": atsHealthcare,
+    "auhawk": auhawk,
     "auod": auod,
     "ausdirect": ausdirect,
     "australia-post": australiaPost,
@@ -2447,6 +2451,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiachi56": jiachi56,
     "jiahao": jiahao,
     "jiajisong": jiajisong,
+    "jialin56": jialin56,
     "jianzhan": jianzhan,
     "jiashenghong": jiashenghong,
     "jiashida": jiashida,
@@ -2549,6 +2554,7 @@ export const REGISTRY: RegistryDefinition = {
     "lf-express": lfExpress,
     "lhtex": lhtex,
     "lianhang": lianhang,
+    "lianyeint": lianyeint,
     "libanpost": libanpost,
     "liberty-express": libertyExpress,
     "liccardi": liccardi,
@@ -3532,6 +3538,7 @@ export const REGISTRY: RegistryDefinition = {
     "ats-healthcare": "ats-healthcare",
     "atual-cargas": "universal",
     "auexpress": "universal",
+    "auhawk": "auhawk",
     "auod": "auod",
     "ausdirect": "ausdirect",
     "australia-post": "australia-post",
@@ -4537,6 +4544,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiachi56": "jiachi56",
     "jiahao": "jiahao",
     "jiajisong": "jiajisong",
+    "jialin56": "jialin56",
     "jianzhan": "jianzhan",
     "jiashenghong": "jiashenghong",
     "jiashida": "jiashida",
@@ -4682,6 +4690,7 @@ export const REGISTRY: RegistryDefinition = {
     "lf-express": "lf-express",
     "lhtex": "lhtex",
     "lianhang": "lianhang",
+    "lianyeint": "lianyeint",
     "libang-logistics": "universal",
     "libanpost": "libanpost",
     "liberty-express": "liberty-express",
