@@ -1,0 +1,48 @@
+{
+  "id": "parcelgrid",
+  "displayName": "ParcelGrid",
+  "aliases": [
+    "Escrow Courier Networks Limited",
+    "Escrow Courier Networks Ltd",
+    "Escrow Courier Networks",
+    "Escrow Courier",
+    "ParcelGrid Courier"
+  ],
+  "region": {
+    "countries": [
+      "KE"
+    ]
+  },
+  "brand": {
+    "color": "#00473e"
+  },
+  "selectable": true,
+  "timezone": "Africa/Nairobi",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://escrowcourier.com/track?tracking={trackingNumber}",
+    "searchUrl": "https://escrowcourier.com/track",
+    "canaryUrl": "https://escrowcourier.com/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "escrowcourier.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "tracking"
+      ]
+    }
+  ],
+  "detection": []
+}

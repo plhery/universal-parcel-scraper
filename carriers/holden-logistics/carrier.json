@@ -1,0 +1,33 @@
+{
+  "id": "holden-logistics",
+  "displayName": "Holden Logistics",
+  "aliases": [
+    "Holden Logistics Company Ltd"
+  ],
+  "region": {
+    "countries": [
+      "KE"
+    ]
+  },
+  "brand": {
+    "color": "#20aac8"
+  },
+  "selectable": true,
+  "timezone": "Africa/Nairobi",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://holdenlogistics.com/t2/tracking.aspx",
+    "canaryUrl": "https://holdenlogistics.com/t2/tracking.aspx",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

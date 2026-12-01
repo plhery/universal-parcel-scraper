@@ -1,0 +1,31 @@
+{
+  "id": "standard-cargo-express",
+  "displayName": "Standard Cargo Express",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "KE"
+    ]
+  },
+  "brand": {
+    "color": "#ffd409"
+  },
+  "selectable": true,
+  "timezone": "Africa/Nairobi",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://standardcargoexpress.co.ke/t2/tracking.aspx",
+    "canaryUrl": "https://standardcargoexpress.co.ke/t2/tracking.aspx",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,43 @@
+{
+  "id": "vipex",
+  "displayName": "VIPex",
+  "aliases": [
+    "VIPex Company Limited",
+    "VIPex Co. Ltd"
+  ],
+  "region": {
+    "countries": [
+      "GH"
+    ]
+  },
+  "brand": {
+    "color": "#ce1b28"
+  },
+  "selectable": true,
+  "timezone": "Africa/Accra",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://vipexparcels.com/track/{trackingNumber}",
+    "searchUrl": "https://vipexparcels.com/track/",
+    "canaryUrl": "https://vipexparcels.com/track/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "vipexparcels.com",
+        "vipexparcel.com"
+      ],
+      "path": "^/(?:track|tracker|tracking)/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

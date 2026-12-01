@@ -1,0 +1,34 @@
+{
+  "id": "ias-ghana",
+  "displayName": "IAS Ghana",
+  "aliases": [
+    "IAS (Ghana) Limited",
+    "IAS Ghana Limited"
+  ],
+  "region": {
+    "countries": [
+      "GH"
+    ]
+  },
+  "brand": {
+    "color": "#ff0000"
+  },
+  "selectable": true,
+  "timezone": "Africa/Accra",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://ecourier.iasghana.com:8051/",
+    "canaryUrl": "https://ecourier.iasghana.com:8051/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

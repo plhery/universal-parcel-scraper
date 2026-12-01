@@ -1,0 +1,35 @@
+{
+  "id": "globe-one-courier",
+  "displayName": "Globe One Courier Africa",
+  "aliases": [
+    "Globe One Courier Africa Ltd",
+    "Globe One Courier Limited",
+    "Globe One Courier"
+  ],
+  "region": {
+    "countries": [
+      "KE"
+    ]
+  },
+  "brand": {
+    "color": "#3d59a8"
+  },
+  "selectable": true,
+  "timezone": "Africa/Nairobi",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://globeonecourier.co.ke/",
+    "canaryUrl": "https://globeonecourier.co.ke/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

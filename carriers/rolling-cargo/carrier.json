@@ -1,0 +1,31 @@
+{
+  "id": "rolling-cargo",
+  "displayName": "Rolling Cargo",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "KE"
+    ]
+  },
+  "brand": {
+    "color": "#640e0e"
+  },
+  "selectable": true,
+  "timezone": "Africa/Nairobi",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.rollingcargo.co.ke/tracking",
+    "canaryUrl": "https://www.rollingcargo.co.ke/tracking",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

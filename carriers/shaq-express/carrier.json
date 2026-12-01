@@ -1,0 +1,42 @@
+{
+  "id": "shaq-express",
+  "displayName": "ShaQ Express",
+  "aliases": [
+    "ShaQ Express Logistics",
+    "Shaq Express Delivery"
+  ],
+  "region": {
+    "countries": [
+      "GH"
+    ]
+  },
+  "brand": {
+    "color": "#ff0030"
+  },
+  "selectable": true,
+  "timezone": "Africa/Accra",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://tracking.shaqexpress.com/packages/{trackingNumber}",
+    "searchUrl": "https://tracking.shaqexpress.com/packages",
+    "canaryUrl": "https://tracking.shaqexpress.com/packages",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "tracking.shaqexpress.com"
+      ],
+      "path": "^/packages/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

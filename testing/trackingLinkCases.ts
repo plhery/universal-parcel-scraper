@@ -3851,6 +3851,30 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'fux-international', number: 'TEST0000000199',
     route: /^http:\/\/szfx\.rtb56\.com\/track_query\.aspx$/,
     marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
+  // VIPex's parcel page asks its API for the code in its path and names the code it searched.
+  { carrier: 'vipex', number: 'VX00000000',
+    route: /^https:\/\/vipexparcels\.com\/track\/VX00000000$/,
+    marker: /This code is not a valid VIPex tracking code|Valid VIPex tracking code/ },
+  { carrier: 'shaq-express', number: 'SHQ0000000000',
+    route: /^https:\/\/tracking\.shaqexpress\.com\/packages\/SHQ0000000000$/,
+    marker: /Track your Package in real-time by entering your Tracking Number below/ },
+  // LocQar's page reads the waybill from its address and looks it up on load.
+  { carrier: 'locqar', number: 'LQ-000000',
+    route: /^https:\/\/locqar\.com\/track\?waybill=LQ-000000$/,
+    marker: /No package found|Double-check the waybill/ },
+  { carrier: 'jetra-express', number: 'JTR-00000-ABJ',
+    route: /^https:\/\/jetraexpress\.com\/track\?tracking_id=JTR-00000-ABJ$/,
+    marker: /Live Tracking Portal|Enter your tracking code or order number below/ },
+  { carrier: 'maris-logistics', number: 'MRS0000000',
+    route: /^https:\/\/marislogistics\.co\.ke\/shipments\/track\/\?tracking_number=MRS0000000$/,
+    marker: /Track Your Shipment[\s\S]*Maris Logistics/ },
+  { carrier: 'optispeed-logistics', number: 'SH0000000',
+    route: /^https:\/\/system\.optispeed\.co\.ke\/en\/shipments\/tracking\?code=SH0000000$/,
+    marker: /Tracking Shipment[\s\S]*Optispeed Logistics/ },
+  // ParcelGrid numbers hold a #, which the link carries encoded.
+  { carrier: 'parcelgrid', number: 'WEB#00000',
+    route: /^https:\/\/escrowcourier\.com\/track\?tracking=WEB%2300000$/,
+    marker: /No parcel matches this tracking number|Double-check every character/ },
 ];
 
 /**

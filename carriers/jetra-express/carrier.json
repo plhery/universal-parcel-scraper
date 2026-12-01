@@ -1,0 +1,45 @@
+{
+  "id": "jetra-express",
+  "displayName": "Jetra Express",
+  "aliases": [
+    "Jetra Express Logistics",
+    "Jetra Express Logistics Limited"
+  ],
+  "region": {
+    "countries": [
+      "NG"
+    ]
+  },
+  "brand": {
+    "color": "#ff6b00"
+  },
+  "selectable": true,
+  "timezone": "Africa/Lagos",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://jetraexpress.com/track?tracking_id={trackingNumber}",
+    "searchUrl": "https://jetraexpress.com/track",
+    "canaryUrl": "https://jetraexpress.com/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "jetraexpress.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "tracking_id"
+      ]
+    }
+  ],
+  "detection": []
+}

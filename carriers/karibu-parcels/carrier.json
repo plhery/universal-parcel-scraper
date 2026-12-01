@@ -1,0 +1,31 @@
+{
+  "id": "karibu-parcels",
+  "displayName": "Karibu Parcels",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "KE"
+    ]
+  },
+  "brand": {
+    "color": "#008f40"
+  },
+  "selectable": true,
+  "timezone": "Africa/Nairobi",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://karibuparcels.com/#tracking",
+    "canaryUrl": "https://karibuparcels.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

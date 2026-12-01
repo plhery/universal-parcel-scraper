@@ -7081,6 +7081,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "abuja-errands": {
+    "displayName": "AbujaErrands",
+    "color": "#f2620a",
+    "aliases": [
+      "AbujaErrands.com",
+      "ABUJAERRANDS.COM LTD",
+      "Abuja Errands"
+    ],
+    "countries": [
+      "NG"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Lagos",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://abujaerrands.com/",
+    "trackingSearchUrl": "https://abujaerrands.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "abx-express": {
     "displayName": "ABX Express",
     "color": "#da1f34",
@@ -35079,6 +35101,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "globe-one-courier": {
+    "displayName": "Globe One Courier Africa",
+    "color": "#3d59a8",
+    "aliases": [
+      "Globe One Courier Africa Ltd",
+      "Globe One Courier Limited",
+      "Globe One Courier"
+    ],
+    "countries": [
+      "KE"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Nairobi",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://globeonecourier.co.ke/",
+    "trackingSearchUrl": "https://globeonecourier.co.ke/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "globex-post": {
     "displayName": "Globex Post",
     "color": "#2b4a97",
@@ -38866,6 +38910,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "holden-logistics": {
+    "displayName": "Holden Logistics",
+    "color": "#20aac8",
+    "aliases": [
+      "Holden Logistics Company Ltd"
+    ],
+    "countries": [
+      "KE"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Nairobi",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://holdenlogistics.com/t2/tracking.aspx",
+    "trackingSearchUrl": "https://holdenlogistics.com/t2/tracking.aspx",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "holisol": {
     "displayName": "Holisol",
     "color": "#13467b",
@@ -40703,6 +40767,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "path": "^/(?:en|es)/((?:125|075|053)-\\d{8})(?:/details)?/?$"
       }
     ],
+    "detectionRules": []
+  },
+  "ias-ghana": {
+    "displayName": "IAS Ghana",
+    "color": "#ff0000",
+    "aliases": [
+      "IAS (Ghana) Limited",
+      "IAS Ghana Limited"
+    ],
+    "countries": [
+      "GH"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Accra",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://ecourier.iasghana.com:8051/",
+    "trackingSearchUrl": "https://ecourier.iasghana.com:8051/",
+    "linkRules": [],
     "detectionRules": []
   },
   "iberomail": {
@@ -44089,6 +44174,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "jetra-express": {
+    "displayName": "Jetra Express",
+    "color": "#ff6b00",
+    "aliases": [
+      "Jetra Express Logistics",
+      "Jetra Express Logistics Limited"
+    ],
+    "countries": [
+      "NG"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Lagos",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://jetraexpress.com/track",
+    "trackingUrlTemplate": "https://jetraexpress.com/track?tracking_id={trackingNumber}",
+    "trackingSearchUrl": "https://jetraexpress.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "jetraexpress.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "tracking_id"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "jetspeed": {
     "displayName": "JETSPEED",
     "color": "#ff6600",
@@ -45918,6 +46035,23 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "karibu-parcels": {
+    "displayName": "Karibu Parcels",
+    "color": "#008f40",
+    "countries": [
+      "KE"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Nairobi",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://karibuparcels.com/",
+    "trackingSearchUrl": "https://karibuparcels.com/#tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "kart2door": {
@@ -49782,6 +49916,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "locqar": {
+    "displayName": "LocQar",
+    "color": "#e53845",
+    "aliases": [
+      "LocQar Technologies Ltd.",
+      "LocQar Technologies"
+    ],
+    "countries": [
+      "GH"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Accra",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://locqar.com/track",
+    "trackingUrlTemplate": "https://locqar.com/track?waybill={trackingNumber}",
+    "trackingSearchUrl": "https://locqar.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "locqar.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybill"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "logen": {
     "displayName": "Logen",
     "color": "#ffa200",
@@ -51723,6 +51889,34 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://www.marfret.com/en/container-tracking/",
     "trackingSearchUrl": "https://www.marfret.com/en/container-tracking/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "maris-logistics": {
+    "displayName": "Maris Logistics",
+    "color": "#2e3192",
+    "countries": [
+      "KE"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Nairobi",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://marislogistics.co.ke/shipments/track/",
+    "trackingUrlTemplate": "https://marislogistics.co.ke/shipments/track/?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://marislogistics.co.ke/shipments/track/",
+    "linkRules": [
+      {
+        "domains": [
+          "marislogistics.co.ke"
+        ],
+        "pathPattern": "^/shipments/track/?$",
+        "params": [
+          "tracking_number"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "maritime-ontario": {
@@ -57182,6 +57376,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "optispeed-logistics": {
+    "displayName": "Optispeed Logistics",
+    "color": "#e32026",
+    "aliases": [
+      "Optispeed"
+    ],
+    "countries": [
+      "KE",
+      "UG"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Nairobi",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://system.optispeed.co.ke/en/shipments/tracking/view",
+    "trackingUrlTemplate": "https://system.optispeed.co.ke/en/shipments/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://system.optispeed.co.ke/en/shipments/tracking/view",
+    "linkRules": [
+      {
+        "domains": [
+          "system.optispeed.co.ke"
+        ],
+        "pathPattern": "^/(?:[a-z]{2}/)?shipments/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "orian": {
     "displayName": "Orian",
     "color": "#d01b21",
@@ -58641,6 +58867,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "parcelabc.com"
         ],
         "path": "^/track/([A-Za-z]{4}-?\\d{9})/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "parcelgrid": {
+    "displayName": "ParcelGrid",
+    "color": "#00473e",
+    "aliases": [
+      "Escrow Courier Networks Limited",
+      "Escrow Courier Networks Ltd",
+      "Escrow Courier Networks",
+      "Escrow Courier",
+      "ParcelGrid Courier"
+    ],
+    "countries": [
+      "KE"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Nairobi",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://escrowcourier.com/track",
+    "trackingUrlTemplate": "https://escrowcourier.com/track?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://escrowcourier.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "escrowcourier.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "tracking"
+        ]
       }
     ],
     "detectionRules": []
@@ -65604,6 +65865,23 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "rolling-cargo": {
+    "displayName": "Rolling Cargo",
+    "color": "#640e0e",
+    "countries": [
+      "KE"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Nairobi",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.rollingcargo.co.ke/tracking",
+    "trackingSearchUrl": "https://www.rollingcargo.co.ke/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "romocean": {
     "displayName": "Romocean",
     "color": "#30336d",
@@ -68468,6 +68746,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "params": [
           "cno"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "shaq-express": {
+    "displayName": "ShaQ Express",
+    "color": "#ff0030",
+    "aliases": [
+      "ShaQ Express Logistics",
+      "Shaq Express Delivery"
+    ],
+    "countries": [
+      "GH"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Accra",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://tracking.shaqexpress.com/packages",
+    "trackingUrlTemplate": "https://tracking.shaqexpress.com/packages/{trackingNumber}",
+    "trackingSearchUrl": "https://tracking.shaqexpress.com/packages",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.shaqexpress.com"
+        ],
+        "path": "^/packages/([^/?#]+)/?$"
       }
     ],
     "detectionRules": []
@@ -72572,6 +72879,23 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "standard-cargo-express": {
+    "displayName": "Standard Cargo Express",
+    "color": "#ffd409",
+    "countries": [
+      "KE"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Nairobi",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://standardcargoexpress.co.ke/t2/tracking.aspx",
+    "trackingSearchUrl": "https://standardcargoexpress.co.ke/t2/tracking.aspx",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "starex-az": {
     "displayName": "Starex",
     "color": "#005aff",
@@ -74655,6 +74979,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "path": "^/entopismos/([0-9A-Za-z]+)$"
       }
     ],
+    "detectionRules": []
+  },
+  "tayari-courier": {
+    "displayName": "Tayari Courier Service",
+    "color": "#0e8fe0",
+    "aliases": [
+      "Tayari Courier Services Ltd",
+      "Tayari Courier Services"
+    ],
+    "countries": [
+      "KE"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Nairobi",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://tayaricourier.com/",
+    "trackingSearchUrl": "https://tayaricourier.com/index.php/component/jblogistic/?view=airwaybill&Itemid=101",
+    "linkRules": [],
     "detectionRules": []
   },
   "tcc-co": {
@@ -78831,6 +79176,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "tumaboda": {
+    "displayName": "TumaBoda",
+    "color": "#089339",
+    "aliases": [
+      "Tuma Boda Limited",
+      "Tuma Boda"
+    ],
+    "countries": [
+      "KE"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Nairobi",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.tumaboda.co.ke/track",
+    "trackingSearchUrl": "https://www.tumaboda.co.ke/track",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "tuodatong": {
     "displayName": "Tuodatong",
     "color": "#2ab727",
@@ -81486,6 +81852,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "params": [
           "id"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "vipex": {
+    "displayName": "VIPex",
+    "color": "#ce1b28",
+    "aliases": [
+      "VIPex Company Limited",
+      "VIPex Co. Ltd"
+    ],
+    "countries": [
+      "GH"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Accra",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://vipexparcels.com/track/",
+    "trackingUrlTemplate": "https://vipexparcels.com/track/{trackingNumber}",
+    "trackingSearchUrl": "https://vipexparcels.com/track/",
+    "linkRules": [
+      {
+        "domains": [
+          "vipexparcels.com",
+          "vipexparcel.com"
+        ],
+        "path": "^/(?:track|tracker|tracking)/([^/?#]+)/?$"
       }
     ],
     "detectionRules": []
@@ -88353,6 +88749,7 @@ export const CARRIER_IDS = [
   "abc-cargo-express",
   "abest-express",
   "abf-freight",
+  "abuja-errands",
   "abx-express",
   "accufrate",
   "accurate-courier",
@@ -89174,6 +89571,7 @@ export const CARRIER_IDS = [
   "global99",
   "globalexp",
   "globalpost",
+  "globe-one-courier",
   "globex-post",
   "globkurier",
   "gls-at",
@@ -89285,6 +89683,7 @@ export const CARRIER_IDS = [
   "hlyex",
   "hmm",
   "hoegh-autoliners",
+  "holden-logistics",
   "holisol",
   "home-delivery-team",
   "homecourier",
@@ -89343,6 +89742,7 @@ export const CARRIER_IDS = [
   "hywl",
   "hzt",
   "iag-cargo",
+  "ias-ghana",
   "iberomail",
   "ibex-express-bo",
   "icasa-cargo",
@@ -89440,6 +89840,7 @@ export const CARRIER_IDS = [
   "jetizz",
   "jetline-couriers",
   "jetpak",
+  "jetra-express",
   "jetspeed",
   "jgex",
   "jhgj",
@@ -89495,6 +89896,7 @@ export const CARRIER_IDS = [
   "kargoist",
   "kargolife",
   "kargoturk",
+  "karibu-parcels",
   "kart2door",
   "kaukokiito",
   "kazpost",
@@ -89610,6 +90012,7 @@ export const CARRIER_IDS = [
   "ljx-express",
   "lm-parcel",
   "loadmaster-no",
+  "locqar",
   "logen",
   "loggi",
   "logisimple",
@@ -89668,6 +90071,7 @@ export const CARRIER_IDS = [
   "maple-logistics",
   "maraton",
   "marfret",
+  "maris-logistics",
   "maritime-ontario",
   "mark-express",
   "marken",
@@ -89835,6 +90239,7 @@ export const CARRIER_IDS = [
   "opt-nc",
   "optima-overnight",
   "optimus-courier",
+  "optispeed-logistics",
   "orian",
   "orlen-paczka",
   "osm-worldwide",
@@ -89879,6 +90284,7 @@ export const CARRIER_IDS = [
   "parcel100",
   "parcel2go",
   "parcelabc",
+  "parcelgrid",
   "parceljet",
   "parcelninja",
   "parcelpoint",
@@ -90081,6 +90487,7 @@ export const CARRIER_IDS = [
   "rohlig",
   "rohlig-suus",
   "rojas-express",
+  "rolling-cargo",
   "romocean",
   "rongding",
   "rosalia-express",
@@ -90168,6 +90575,7 @@ export const CARRIER_IDS = [
   "shalom-pe",
   "shanggeng",
   "shanghai-quanna",
+  "shaq-express",
   "sharf",
   "sheensync",
   "shenfengxue",
@@ -90283,6 +90691,7 @@ export const CARRIER_IDS = [
   "srj",
   "st-courier",
   "stallion-express",
+  "standard-cargo-express",
   "starex-az",
   "starintlship",
   "starken",
@@ -90347,6 +90756,7 @@ export const CARRIER_IDS = [
   "tas-courier",
   "tawssil",
   "taxydema",
+  "tayari-courier",
   "tcc-co",
   "tccs",
   "tci-express",
@@ -90472,6 +90882,7 @@ export const CARRIER_IDS = [
   "ttk-europe",
   "tufesa",
   "tuffnells",
+  "tumaboda",
   "tuodatong",
   "tuomeida",
   "tupaq",
@@ -90554,6 +90965,7 @@ export const CARRIER_IDS = [
   "vimenpaq",
   "vinted-go",
   "vip-posta",
+  "vipex",
   "vitran-express",
   "vnlin",
   "vnpost",
@@ -90905,6 +91317,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "abc-cargo-express": [],
   "abest-express": [],
   "abf-freight": [],
+  "abuja-errands": [],
   "abx-express": [],
   "accufrate": [],
   "accurate-courier": [],
@@ -91726,6 +92139,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "global99": ["global99-1"],
   "globalexp": ["globalexp-1"],
   "globalpost": ["globalpost-1"],
+  "globe-one-courier": [],
   "globex-post": [],
   "globkurier": [],
   "gls-at": ["gls-at-1","gls-at-2"],
@@ -91837,6 +92251,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hlyex": [],
   "hmm": [],
   "hoegh-autoliners": [],
+  "holden-logistics": [],
   "holisol": [],
   "home-delivery-team": [],
   "homecourier": [],
@@ -91895,6 +92310,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hywl": ["hywl-1","hywl-2"],
   "hzt": [],
   "iag-cargo": [],
+  "ias-ghana": [],
   "iberomail": [],
   "ibex-express-bo": [],
   "icasa-cargo": [],
@@ -91992,6 +92408,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jetizz": [],
   "jetline-couriers": [],
   "jetpak": [],
+  "jetra-express": [],
   "jetspeed": ["jetspeed-1"],
   "jgex": [],
   "jhgj": ["jhgj-1"],
@@ -92047,6 +92464,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kargoist": ["kargoist-1"],
   "kargolife": [],
   "kargoturk": [],
+  "karibu-parcels": [],
   "kart2door": [],
   "kaukokiito": [],
   "kazpost": ["kazpost-own","kazpost-s10"],
@@ -92162,6 +92580,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ljx-express": [],
   "lm-parcel": ["lm-parcel-1"],
   "loadmaster-no": [],
+  "locqar": [],
   "logen": [],
   "loggi": ["loggi-1","loggi-2"],
   "logisimple": [],
@@ -92220,6 +92639,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "maple-logistics": [],
   "maraton": [],
   "marfret": [],
+  "maris-logistics": [],
   "maritime-ontario": [],
   "mark-express": [],
   "marken": [],
@@ -92387,6 +92807,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "opt-nc": [],
   "optima-overnight": ["optima-overnight-1"],
   "optimus-courier": [],
+  "optispeed-logistics": [],
   "orian": [],
   "orlen-paczka": ["orlen-paczka-1"],
   "osm-worldwide": ["osm-worldwide-1","osm-worldwide-2"],
@@ -92431,6 +92852,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "parcel100": [],
   "parcel2go": [],
   "parcelabc": [],
+  "parcelgrid": [],
   "parceljet": [],
   "parcelninja": [],
   "parcelpoint": [],
@@ -92633,6 +93055,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "rohlig": [],
   "rohlig-suus": [],
   "rojas-express": [],
+  "rolling-cargo": [],
   "romocean": [],
   "rongding": ["rongding-1"],
   "rosalia-express": [],
@@ -92720,6 +93143,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shalom-pe": [],
   "shanggeng": [],
   "shanghai-quanna": [],
+  "shaq-express": [],
   "sharf": [],
   "sheensync": [],
   "shenfengxue": [],
@@ -92835,6 +93259,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "srj": [],
   "st-courier": [],
   "stallion-express": ["stallion-express-1","stallion-express-2"],
+  "standard-cargo-express": [],
   "starex-az": [],
   "starintlship": ["starintlship-1"],
   "starken": [],
@@ -92899,6 +93324,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tas-courier": [],
   "tawssil": [],
   "taxydema": [],
+  "tayari-courier": [],
   "tcc-co": [],
   "tccs": [],
   "tci-express": [],
@@ -93024,6 +93450,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ttk-europe": [],
   "tufesa": [],
   "tuffnells": [],
+  "tumaboda": [],
   "tuodatong": ["tuodatong-1"],
   "tuomeida": [],
   "tupaq": [],
@@ -93106,6 +93533,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "vimenpaq": [],
   "vinted-go": ["vinted-go-1","vinted-go-vgs","vinted-go-uw"],
   "vip-posta": [],
+  "vipex": [],
   "vitran-express": [],
   "vnlin": [],
   "vnpost": [],

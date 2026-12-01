@@ -1,0 +1,34 @@
+{
+  "id": "tumaboda",
+  "displayName": "TumaBoda",
+  "aliases": [
+    "Tuma Boda Limited",
+    "Tuma Boda"
+  ],
+  "region": {
+    "countries": [
+      "KE"
+    ]
+  },
+  "brand": {
+    "color": "#089339"
+  },
+  "selectable": true,
+  "timezone": "Africa/Nairobi",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.tumaboda.co.ke/track",
+    "canaryUrl": "https://www.tumaboda.co.ke/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

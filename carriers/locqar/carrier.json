@@ -1,0 +1,45 @@
+{
+  "id": "locqar",
+  "displayName": "LocQar",
+  "aliases": [
+    "LocQar Technologies Ltd.",
+    "LocQar Technologies"
+  ],
+  "region": {
+    "countries": [
+      "GH"
+    ]
+  },
+  "brand": {
+    "color": "#e53845"
+  },
+  "selectable": true,
+  "timezone": "Africa/Accra",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://locqar.com/track?waybill={trackingNumber}",
+    "searchUrl": "https://locqar.com/track",
+    "canaryUrl": "https://locqar.com/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "locqar.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "waybill"
+      ]
+    }
+  ],
+  "detection": []
+}

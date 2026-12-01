@@ -1,0 +1,35 @@
+{
+  "id": "abuja-errands",
+  "displayName": "AbujaErrands",
+  "aliases": [
+    "AbujaErrands.com",
+    "ABUJAERRANDS.COM LTD",
+    "Abuja Errands"
+  ],
+  "region": {
+    "countries": [
+      "NG"
+    ]
+  },
+  "brand": {
+    "color": "#f2620a"
+  },
+  "selectable": true,
+  "timezone": "Africa/Lagos",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://abujaerrands.com/",
+    "canaryUrl": "https://abujaerrands.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

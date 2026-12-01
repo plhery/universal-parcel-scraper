@@ -1,0 +1,34 @@
+{
+  "id": "tayari-courier",
+  "displayName": "Tayari Courier Service",
+  "aliases": [
+    "Tayari Courier Services Ltd",
+    "Tayari Courier Services"
+  ],
+  "region": {
+    "countries": [
+      "KE"
+    ]
+  },
+  "brand": {
+    "color": "#0e8fe0"
+  },
+  "selectable": true,
+  "timezone": "Africa/Nairobi",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://tayaricourier.com/index.php/component/jblogistic/?view=airwaybill&Itemid=101",
+    "canaryUrl": "https://tayaricourier.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
