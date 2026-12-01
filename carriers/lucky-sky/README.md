@@ -7,11 +7,11 @@ is hkluckysky.com.
 ## How it works
 
 1. `direct`: one `GET https://vip.hkluckysky.com/tms-saas-all/oms/tms/tracequery/out/list?noList={number}&queryType=99&companyId=47`, as the
-   firm's guest page on tms.hkluckysky.com sends it (any of the waybill's numbers (waybill, transfer or reference)), with no cookie, token or CAPTCHA. The page also sends a
+   firm's guest page on tms.hkluckysky.com sends it (any of the waybill's numbers: waybill, transfer or reference), with no cookie, token or CAPTCHA. The page also sends a
    `sign` header, which the API does not check.
 2. `retry`: one more request when the first fails to reach the tracker or hangs. The first gets half of the budget.
 
-The request, the reply's checks and the reading of its scans are in [`outtrack.ts`](../hye/outtrack.ts), which [HYE International Logistics](../hye/README.md) also uses.
+The request, the reply's checks and the reading of its scans are in [`outtrack.ts`](../hye/outtrack.ts), which [HYE International Logistics](../hye/README.md) and [JR International](../jr-international/README.md) also use.
 
 ## Notes
 

@@ -108,7 +108,7 @@ describe('HYE International Logistics on the 跨境V5 TMS', () => {
     }
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeOuttrackNumber('hye-12 345', 'HYE')).toBe('HYE-12345');
-    expect(() => outtrackLookupUrl({ ...HYE, api: 'http://vip.hyeline.net/tms-saas-oms/' }, UNKNOWN)).toThrow(TypeError);
+    expect(() => outtrackLookupUrl({ ...HYE, api: 'https://vip.hyeline.net/tms-saas-oms' }, UNKNOWN)).toThrow(TypeError);
     expect(() => outtrackLookupUrl({ ...HYE, companyId: '34&x=1' }, UNKNOWN)).toThrow(TypeError);
   });
 });

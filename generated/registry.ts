@@ -1168,6 +1168,7 @@ import { adapter as jne } from '../carriers/jne/adapter.js';
 import { adapter as jomkirim } from '../carriers/jomkirim/adapter.js';
 import { adapter as joomLogistics } from '../carriers/joom-logistics/adapter.js';
 import { adapter as jordanPost } from '../carriers/jordan-post/adapter.js';
+import { adapter as jrInternational } from '../carriers/jr-international/adapter.js';
 import { adapter as jrsExpress } from '../carriers/jrs-express/adapter.js';
 import { adapter as jrt } from '../carriers/jrt/adapter.js';
 import { adapter as jsExpress } from '../carriers/js-express/adapter.js';
@@ -3681,6 +3682,7 @@ export const REGISTRY: RegistryDefinition = {
     "jomkirim": jomkirim,
     "joom-logistics": joomLogistics,
     "jordan-post": jordanPost,
+    "jr-international": jrInternational,
     "jrs-express": jrsExpress,
     "jrt": jrt,
     "js-express": jsExpress,
@@ -6614,6 +6616,7 @@ export const REGISTRY: RegistryDefinition = {
     "jordan-post": "jordan-post",
     "jp-home": "universal",
     "jp-logistics": "universal",
+    "jr-international": "jr-international",
     "jrs-express": "jrs-express",
     "jrt": "jrt",
     "js-express": "js-express",

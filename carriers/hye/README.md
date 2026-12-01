@@ -11,7 +11,7 @@ site is hyexp.net.
    `sign` header, which the API does not check.
 2. `retry`: one more request when the first fails to reach the tracker or hangs. The first gets half of the budget.
 
-The request, the reply's checks and the reading of its scans are in [`outtrack.ts`](outtrack.ts), which it shares with [Lucky Sky](../lucky-sky/README.md).
+The request, the reply's checks and the reading of its scans are in [`outtrack.ts`](outtrack.ts), which it shares with [Lucky Sky](../lucky-sky/README.md) and [JR International](../jr-international/README.md).
 
 ## Notes
 

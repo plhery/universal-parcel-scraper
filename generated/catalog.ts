@@ -57074,6 +57074,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "jr-international": {
+    "displayName": "JR International",
+    "color": "#333333",
+    "aliases": [
+      "JR",
+      "巨人国际",
+      "深圳市巨人国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jr-international",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://39.108.124.3:20000/outtrack?companyId=32",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "jrs-express": {
     "displayName": "JRS Express",
     "color": "#046a38",
@@ -116926,6 +116948,7 @@ export const CARRIER_IDS = [
   "jordan-post",
   "jp-home",
   "jp-logistics",
+  "jr-international",
   "jrs-express",
   "jrt",
   "js-express",
@@ -120347,6 +120370,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jordan-post": ["jordan-post-s10"],
   "jp-home": [],
   "jp-logistics": [],
+  "jr-international": [],
   "jrs-express": [],
   "jrt": ["jrt-1","jrt-2"],
   "js-express": ["js-express-1","js-express-jch"],

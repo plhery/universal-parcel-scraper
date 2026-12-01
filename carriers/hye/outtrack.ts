@@ -38,7 +38,8 @@ export interface OuttrackTenant {
 // A waybill's reply is a few kilobytes.
 const MAX_BYTES = 512 * 1024;
 const MAX_ROWS = 300;
-const API = /^https:\/\/[a-z0-9.-]+(?::\d{2,5})?\/[a-z0-9-]+\/$/;
+// Most firms' APIs are served over HTTPS; a few answer over plain HTTP only, as their pages do.
+const API = /^https?:\/\/[a-z0-9.-]+(?::\d{2,5})?\/[a-z0-9-]+\/$/;
 // The page sends what is typed, up to ten numbers a line each: taken here as one number of 5 to 40 letters, digits
 // and hyphens with a digit.
 const NUMBER = /^(?=[A-Z-]*\d)[A-Z0-9-]{5,40}$/;

@@ -209,6 +209,7 @@ export const plainHttpFrontDoors = {
   'jitong-express': 'its tracker is a Hualei tenant on 43.139.151.118:8082, served over plain HTTP only',
   'jiujiang-international': 'its tracker is a Hualei tenant on 119.29.213.120:8082, served over plain HTTP only',
   'jiuyou-logistics': 'its tracker is a Kingtrans tenant on jygj.kingtrans.cn, served over plain HTTP only',
+  'jr-international': 'its tracker is a 跨境V5 TMS guest page on 39.108.124.3:20000, served over plain HTTP only',
   jrt: 'its tracker is a Hualei tenant on 106.53.64.22:8082, served over plain HTTP only',
   jthq: 'its tracker is an rtb56 tenant on jthq.rtb56.com, served over plain HTTP only',
   jufeiteng: 'its tracker is a Hualei tenant on 43.139.220.17:8082, served over plain HTTP only',
