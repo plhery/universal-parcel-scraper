@@ -104787,6 +104787,14 @@
     ]
   },
   {
+    "input": "JSEAA9999999999QY",
+    "carrier": "js-express",
+    "confidence": "high",
+    "candidates": [
+      "js-express"
+    ]
+  },
+  {
     "input": "JSEAK1923094425YQ",
     "carrier": "js-express",
     "confidence": "high",

@@ -497,6 +497,19 @@ describe('normalization', () => {
     }
   });
 
+  it('reads QY after five letters and ten digits as the YQ such waybills end with', () => {
+    for (const typed of ['JSEAA9999999999QY', 'jseaa 99999 99999 qy']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe('JSEAA9999999999YQ');
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'js-express', confidence: 'high' });
+    }
+    // A letter O among the digits is still a zero.
+    expect(normalizeTrackingNumber('JSEAA999999999OQY')).toBe('JSEAA9999999990YQ');
+    // Another layout keeps its QY.
+    for (const typed of ['JSEAA999999999QY', 'JSEAA99999999999QY', 'JSEA9999999999QY', 'JSEAA9999999999QX']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a zero typed for a JS Express waybill\'s second letter as the letter O', () => {
     for (const [typed, waybill] of [['JSEA00000000001YQ', 'JSEAO0000000001YQ'], ['jsea0 000000001o yq', 'JSEAO0000000010YQ']] as const) {
       expect(normalizeTrackingNumber(typed), typed).toBe(waybill);

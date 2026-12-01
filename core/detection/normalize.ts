@@ -75,7 +75,11 @@ function hasCheckedShape(number: string): boolean {
  * letter: no carrier issues such a number, and SPX's tracker knows it with the
  * zero. Juxi Express's JXC waybills name their line in two letters before ten
  * digits and YQ, so a 1 or a 0 in the line's second place is the letter I or O
- * typed as a digit: no carrier issues JXC, a letter and eleven digits. A NO
+ * typed as a digit: no carrier issues JXC, a letter and eleven digits. Nor does
+ * any carrier issue five letters, ten digits and QY: it is a waybill of the
+ * layout JS Express, WanbExpress and 17FEIA share, five letters, ten digits and
+ * YQ, with its last two letters swapped, and JS Express's tracker knows such a
+ * number with YQ. A NO
  * LIMIT shipment number, P/1234/LABC/2026, reads the same without its slashes,
  * which are dropped. MRW's receipts print a slash after the office's five
  * digits, 01234/A567890, and its tracker knows the twelve characters without it.
@@ -85,7 +89,9 @@ function hasCheckedShape(number: string): boolean {
 export function normalizeTrackingNumber(raw: string): string {
   const typed = raw.toUpperCase().replace(/[\s.-]/g, '');
   const twice = /^([A-Z0-9]{10,40})\1$/.exec(typed)?.[1];
-  const value = twice && !/^(.)\1*$/.test(twice) && !hasCheckedShape(typed) ? twice : typed;
+  const read = twice && !/^(.)\1*$/.test(twice) && !hasCheckedShape(typed) ? twice : typed;
+  const swapped = /^([A-Z]{5}[\dO]{10})QY$/.exec(read);
+  const value = swapped ? `${swapped[1]}YQ` : read;
   if (/^\(00\)\d{18}$/.test(value)) return `00${value.slice(4)}`;
   const article = australiaPostBarcodeArticleId(value);
   if (article) return article;

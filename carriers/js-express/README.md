@@ -178,7 +178,8 @@ WanbExpress, SFC and CJ Packet use with prefixes of their own. The `JSE` prefix 
 Express's own, so `js-express-1` claims the layout and the adapter takes nothing else. A
 letter O typed among the ten digits is a zero, and a zero typed for the second letter is the
 letter O: the tracker knows such a waybill only as JS Express writes it, and
-`normalizeTrackingNumber` reads it so. The samples and their sources are in
+`normalizeTrackingNumber` reads it so. So is a waybill typed with `QY` for its last two letters,
+which no carrier issues: it is read with `YQ`. The samples and their sources are in
 [`numbers.json`](numbers.json).
 
 ## Testing
