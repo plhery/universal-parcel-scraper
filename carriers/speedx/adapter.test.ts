@@ -103,6 +103,9 @@ describe('SpeedX tracking page', () => {
     expect(speedxStatus('57204', 'LAST_MILE_DELIVERED')).toEqual({ status: 'out_for_delivery', stage: 'ready_for_pickup' });
     expect(statusMapAnswer({ carrier: 'speedx', providerCode: '57702', description: 'Self picked up from Parcelshop' }))
       .toEqual({ kind: 'mapped', stage: 'delivered' });
+    // A hold at the parcelshop that ran out uncollected is a problem, before the return to the shipper.
+    expect(statusMapAnswer({ carrier: 'speedx', providerCode: '57703', description: 'Parcel expired in Parcelshop' }))
+      .toEqual({ kind: 'mapped', stage: 'exception' });
     // The arrival at the origin facility after the pickup is a transit scan, as the processing there.
     expect(statusMapAnswer({ carrier: 'speedx', providerCode: '52001', description: 'Arrived at Origin Facility' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });

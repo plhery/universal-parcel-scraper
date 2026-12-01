@@ -43,6 +43,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['57204', READY_FOR_PICKUP],
   ['57701', READY_FOR_PICKUP],
   ['57702', DELIVERED],
+  // The parcel's hold at the parcelshop ran out uncollected; the return to the shipper follows minutes later.
+  ['57703', EXCEPTION],
   // The delivery address corrected, filed under LAST_MILE_INTERCEPT: seen before the parcel landed,
   // and its transit went on. A fix, not a hold.
   ['57401', IN_TRANSIT],
