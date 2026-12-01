@@ -15,6 +15,8 @@ const NUMBER = /^KOMON\d{10}YQ$/;
 const REFERENCE = /^[A-Z0-9]{4,40}$/;
 // The sentence the delivering network adds after its status, which repeats its clock and place.
 const SENTENCE = /\s+->\s.*$/s;
+// The tracker's template for a facility, "【地区 城市】" (region, town), left unfilled after "到达" (arrived) or "离开" (left).
+const UNFILLED_PLACE = /\s*【\s*地区\s*城市\s*】/g;
 const MAX_EVENTS = 100;
 // The tracker's own clock, which dates its scans and those its partners abroad type in.
 const CLOCK_ZONE = 'Asia/Shanghai';
@@ -29,7 +31,8 @@ export function normalizeKomonNumber(raw: string): string {
 /**
  * A scan with its wording alone: the delivering network's scans open with
  * their place, postcode and all, and close with a sentence after an arrow.
- * Those it relays this way are put in `relayed`.
+ * Those it relays this way are put in `relayed`. A facility template the
+ * tracker left unfilled is no wording.
  */
 function ownWording(row: unknown, relayed: WeakSet<object>): unknown {
   if (!isRecord(row)) return row;
@@ -39,7 +42,7 @@ function ownWording(row: unknown, relayed: WeakSet<object>): unknown {
     const text = rtb56Text(row, key, PROVIDER, 1000);
     const placed = Boolean(place) && text.startsWith(`${place}, `);
     opens ||= placed;
-    return (placed ? text.slice(place.length + 2) : text).replace(SENTENCE, '');
+    return (placed ? text.slice(place.length + 2) : text).replace(SENTENCE, '').replace(UNFILLED_PLACE, '').trim();
   };
   const own = { ...row, track_description_en: wording('track_description_en'), track_description: wording('track_description') };
   if (opens) relayed.add(own);

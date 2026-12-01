@@ -9,6 +9,8 @@
     {"code": "KM06", "wording": "Item arrived at destination.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Landed at the destination's airport."},
     {"code": "KM07", "wording": "Arrival at Customs in", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Import clearance at the destination."},
     {"code": "KM08", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The delivering network's round, in its wording after its place."},
-    {"code": "KM12", "wording": "Delivered, In/At Mailbox", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The delivering network's delivery, in its wording after its place."}
+    {"code": "KM12", "wording": "Delivered, In/At Mailbox", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The delivering network's delivery, in its wording after its place."},
+    {"wording": "到达", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Arrived at a facility, abroad: the tracker's row without a code, its facility template \"【地区 城市】\" left unfilled and not read."},
+    {"wording": "离开", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Left a facility, abroad: the tracker's row without a code, its facility template \"【地区 城市】\" left unfilled and not read."}
   ]
 }

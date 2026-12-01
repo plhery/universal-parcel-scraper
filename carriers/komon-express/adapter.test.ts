@@ -100,6 +100,19 @@ describe('Komon Express HTTP adapter', () => {
     expect(parseKomon(payload, PARCEL, readAt - 6 * 3_600_000).events![0]).not.toHaveProperty('time');
   });
 
+  it('reads an arrival or departure whose facility template is left unfilled as in transit, without the template', () => {
+    const scan = (date: string, description: string) => ({ track_occur_date: date, track_location: '',
+      track_description: description, track_description_en: description, track_code: '', track_status: '', gmt_offset: '' });
+    const events = parseKomon(changed((item) => {
+      item.details = [scan('2026-07-08 14:26:00', '到达【地区 城市】'), scan('2026-07-08 03:31:00', '离开【地区 城市】'), scan('2026-07-07 03:31:00', '离开【示例中心】')];
+    }), PARCEL, Date.parse('2026-07-09T00:00:00Z')).events!;
+    expect(events.slice(0, 2).map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([
+      ['到达', 'in_transit', 'carrier_map'], ['离开', 'in_transit', 'carrier_map'],
+    ]);
+    // A template filled with its facility keeps it.
+    expect(events[2]?.description).toBe('离开【示例中心】');
+  });
+
   it('stages an unmapped code by its wording, and drops who took a delivery', () => {
     const scan = (date: string, description: string, code: string) => ({ track_occur_date: date, track_location: 'SAMPLE TOWN',
       track_description: description, track_description_en: description, track_code: code, track_status: '', gmt_offset: '' });
@@ -194,7 +207,7 @@ describe('Komon Express numbers', () => {
 
 describe('Komon Express status vocabulary', () => {
   it('maps every code it recorded to the stage recorded for it, whatever the wording, and the app reads the map', () => {
-    for (const entry of statuses.entries) {
+    for (const entry of statuses.entries.filter((recorded) => 'code' in recorded)) {
       expect(statusMap.stage(entry.code, 'sample status note'), entry.code).toBe(entry.stage);
       expect(statusMapAnswer({ carrier: 'komon-express', providerCode: entry.code, description: entry.wording }), entry.code)
         .toEqual({ kind: 'mapped', stage: entry.stage });
@@ -203,5 +216,14 @@ describe('Komon Express status vocabulary', () => {
     expect(statusMap.stage(null, 'delivered')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'komon-express', providerCode: 'KM98', description: 'Sample Status Note' })).toEqual({ kind: 'unknown' });
     for (const code of ['constructor', 'toString', 'KM98']) expect(komonStage('Sample Status Note', code), code).toBeNull();
+  });
+
+  it('maps its own rows without a code by their whole wording', () => {
+    for (const entry of statuses.entries.filter((recorded) => !('code' in recorded))) {
+      expect(statusMapAnswer({ carrier: 'komon-express', providerCode: null, description: entry.wording }), entry.wording)
+        .toEqual({ kind: 'mapped', stage: entry.stage });
+      expect(komonStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
+      expect(komonStage(entry.wording, 'KM98'), entry.wording).not.toMatchObject({ source: 'carrier_map' });
+    }
   });
 });

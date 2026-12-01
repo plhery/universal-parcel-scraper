@@ -34,6 +34,9 @@ digits and YQ.
   [statuses.json](statuses.json), then by the shared rules.
 - The delivering network's scans open with their place and postcode and close with a sentence
   after an arrow that repeats both. Only the wording between them is kept.
+- Abroad, the tracker adds rows of its own without a code or place: "到达" (arrived) or "离开"
+  (left) followed by its facility template, "【地区 城市】" (region, town), left unfilled. The
+  template is dropped and the rows are staged by their wording.
 - `channel_hawbcode`, the delivering network's number, becomes `delivery_tracking_number`.
   Nothing in the reply names that network.
 - The signatory is read once the parcel is delivered. The merchant's order reference and the
