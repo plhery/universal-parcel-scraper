@@ -1938,11 +1938,13 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^\\d{14}$",
-        "confidence": "low"
+        "confidence": "low",
+        "lastResort": true
       },
       {
         "pattern": "^\\d{24}$",
-        "confidence": "low"
+        "confidence": "low",
+        "lastResort": true
       }
     ]
   },

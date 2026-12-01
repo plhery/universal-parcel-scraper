@@ -44,7 +44,9 @@ Ciblex answers any number it has no scans for with the number's banner over an
 empty table, whether the label is not scanned yet or was never issued. That
 page is an answer without history, never proof of absence: it carries
 `portal_not_found`, and recognition reads it as unknown. Form errors, blank
-responses, redirects and generic HTTP errors remain inconclusive.
+responses, redirects and generic HTTP errors remain inconclusive. Fourteen digits are DPD's
+parcel numbers and twenty-four digits other carriers' full barcodes too, so recognition asks
+Ciblex only once every other candidate has missed the number.
 
 ## Testing
 

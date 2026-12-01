@@ -62,12 +62,14 @@
     {
       "id": "ciblex-1",
       "pattern": "^\\d{14}$",
-      "confidence": "low"
+      "confidence": "low",
+      "lastResort": true
     },
     {
       "id": "ciblex-full-barcode",
       "pattern": "^\\d{24}$",
-      "confidence": "low"
+      "confidence": "low",
+      "lastResort": true
     }
   ]
 }
