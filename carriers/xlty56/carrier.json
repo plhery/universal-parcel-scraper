@@ -1,0 +1,68 @@
+{
+  "id": "xlty56",
+  "displayName": "XLTY56",
+  "aliases": [
+    "深圳市鑫龙天运国际货运代理有限公司",
+    "鑫龙天运"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "xlty56",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "http://xlty56.ytdns.net:5656/member/ViewTracking.aspx?no={trackingNumber}",
+    "searchUrl": "http://xlty56.ytdns.net:5656/member/ViewTracking.aspx",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "related_tracking_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "destination_country",
+      "related_tracking_numbers"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "xlty56.ytdns.net"
+      ],
+      "pathPattern": "^/member/[Vv]iew[Tt]racking\\.aspx$",
+      "params": [
+        "no"
+      ]
+    }
+  ],
+  "detection": []
+}

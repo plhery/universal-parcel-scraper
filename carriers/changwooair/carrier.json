@@ -54,7 +54,8 @@
   "links": [
     {
       "domains": [
-        "changwooair.com"
+        "changwooair.com",
+        "cwa-express.com"
       ],
       "pathPattern": "^/Home/Tracking$",
       "params": [

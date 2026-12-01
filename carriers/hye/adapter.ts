@@ -1,0 +1,10 @@
+import { outtrackAdapter, type OuttrackTenant } from './outtrack.js';
+
+/** HYE International Logistics on the 跨境V5 TMS: the guest page its site links, and the API base that page's config names. */
+export const HYE: OuttrackTenant = {
+  carrier: 'hye', provider: 'HYE International Logistics',
+  page: 'https://tms.hyexp.net/outtrack?companyId=34&companyNo=HYE',
+  api: 'https://vip.hyeline.net/tms-saas-oms/', companyId: '34', companyNo: 'HYE', queryType: '1',
+};
+
+export const adapter = outtrackAdapter(HYE);

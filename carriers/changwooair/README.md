@@ -40,7 +40,8 @@ sample and its source are in [`numbers.json`](numbers.json).
 ## Links
 
 The tracking page is plain HTTP, so the catalog publishes no portal link; a pasted
-`www.changwooair.com/Home/Tracking?BL_NO={number}` link is read as Changwoo Air's.
+`www.changwooair.com/Home/Tracking?BL_NO={number}` link, or the same page on its other domain `cwa-express.com`,
+is read as Changwoo Air's.
 
 ## Testing
 

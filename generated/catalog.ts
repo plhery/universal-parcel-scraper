@@ -20969,7 +20969,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [
       {
         "domains": [
-          "changwooair.com"
+          "changwooair.com",
+          "cwa-express.com"
         ],
         "pathPattern": "^/Home/Tracking$",
         "params": [
@@ -50760,7 +50761,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hye",
+      "localClocks": true
     },
     "canaryUrl": "https://tms.hyexp.net/outtrack",
     "trackingSearchUrl": "https://tms.hyexp.net/outtrack?companyId=34&companyNo=HYE",
@@ -64674,6 +64676,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "lucky-sky": {
+    "displayName": "Lucky Sky",
+    "color": "#333333",
+    "aliases": [
+      "LUCKY SKY",
+      "乐天集运",
+      "樂天集運",
+      "香港樂天集運國際物流有限公司"
+    ],
+    "countries": [
+      "HK",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lucky-sky",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tms.hkluckysky.com/outtrack",
+    "trackingSearchUrl": "https://tms.hkluckysky.com/outtrack?companyId=47",
+    "linkRules": [],
     "detectionRules": []
   },
   "lufthansa-cargo": {
@@ -90826,6 +90853,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "slkd": {
+    "displayName": "SLKD",
+    "color": "#333333",
+    "aliases": [
+      "深圳市昇隆国际货运代理有限公司",
+      "昇隆国际货运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "slkd",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://slkd56.ytdns.net:5656/member/ViewTracking.aspx?no={trackingNumber}",
+    "trackingSearchUrl": "http://slkd56.ytdns.net:5656/member/ViewTracking.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "slkd56.ytdns.net"
+        ],
+        "pathPattern": "^/member/[Vv]iew[Tt]racking\\.aspx$",
+        "params": [
+          "no"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "slovak-parcel-service": {
     "displayName": "Slovak Parcel Service",
     "color": "#f58220",
@@ -102839,6 +102898,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "vanj-express": {
+    "displayName": "VANJ Express",
+    "color": "#333333",
+    "aliases": [
+      "义乌万加国际物流",
+      "万加国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "vanj-express",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://vanjexpress.ytdns.net/member/ViewTracking.aspx?no={trackingNumber}",
+    "trackingSearchUrl": "http://vanjexpress.ytdns.net/member/ViewTracking.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "vanjexpress.ytdns.net"
+        ],
+        "pathPattern": "^/member/[Vv]iew[Tt]racking\\.aspx$",
+        "params": [
+          "no"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "variney-logistica": {
     "displayName": "Variney Logística",
     "color": "#000000",
@@ -108288,6 +108379,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track/?$",
         "params": [
           "id"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "xlty56": {
+    "displayName": "XLTY56",
+    "color": "#333333",
+    "aliases": [
+      "深圳市鑫龙天运国际货运代理有限公司",
+      "鑫龙天运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xlty56",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://xlty56.ytdns.net:5656/member/ViewTracking.aspx?no={trackingNumber}",
+    "trackingSearchUrl": "http://xlty56.ytdns.net:5656/member/ViewTracking.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "xlty56.ytdns.net"
+        ],
+        "pathPattern": "^/member/[Vv]iew[Tt]racking\\.aspx$",
+        "params": [
+          "no"
         ]
       }
     ],
@@ -117036,6 +117159,7 @@ export const CARRIER_IDS = [
   "ltl-kr",
   "lucksoon",
   "lucky-fast-express",
+  "lucky-sky",
   "lufthansa-cargo",
   "lulong-international",
   "lulu-express",
@@ -117828,6 +117952,7 @@ export const CARRIER_IDS = [
   "skyquick",
   "slgtrax",
   "slicity",
+  "slkd",
   "slovak-parcel-service",
   "slovenska-posta",
   "slx-kr",
@@ -118188,6 +118313,7 @@ export const CARRIER_IDS = [
   "valmo",
   "value-logistics",
   "valueway",
+  "vanj-express",
   "variney-logistica",
   "varubud",
   "vasco-maritime",
@@ -118359,6 +118485,7 @@ export const CARRIER_IDS = [
   "xlcourier",
   "xlmiles",
   "xls-futar",
+  "xlty56",
   "xmlxswl",
   "xp-courier",
   "xpect-same-day",
@@ -120453,6 +120580,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ltl-kr": [],
   "lucksoon": [],
   "lucky-fast-express": [],
+  "lucky-sky": [],
   "lufthansa-cargo": [],
   "lulong-international": [],
   "lulu-express": [],
@@ -121245,6 +121373,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "skyquick": [],
   "slgtrax": [],
   "slicity": [],
+  "slkd": [],
   "slovak-parcel-service": ["slovak-parcel-service-1","slovak-parcel-service-2"],
   "slovenska-posta": ["slovenska-posta-own","slovenska-posta-s10"],
   "slx-kr": [],
@@ -121605,6 +121734,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "valmo": ["valmo-1"],
   "value-logistics": [],
   "valueway": ["valueway-1"],
+  "vanj-express": [],
   "variney-logistica": [],
   "varubud": [],
   "vasco-maritime": [],
@@ -121776,6 +121906,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xlcourier": ["xlcourier-1"],
   "xlmiles": [],
   "xls-futar": [],
+  "xlty56": [],
   "xmlxswl": [],
   "xp-courier": [],
   "xpect-same-day": [],

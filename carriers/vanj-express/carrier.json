@@ -1,0 +1,68 @@
+{
+  "id": "vanj-express",
+  "displayName": "VANJ Express",
+  "aliases": [
+    "义乌万加国际物流",
+    "万加国际物流"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "vanj-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "http://vanjexpress.ytdns.net/member/ViewTracking.aspx?no={trackingNumber}",
+    "searchUrl": "http://vanjexpress.ytdns.net/member/ViewTracking.aspx",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "related_tracking_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "destination_country",
+      "related_tracking_numbers"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "vanjexpress.ytdns.net"
+      ],
+      "pathPattern": "^/member/[Vv]iew[Tt]racking\\.aspx$",
+      "params": [
+        "no"
+      ]
+    }
+  ],
+  "detection": []
+}

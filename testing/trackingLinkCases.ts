@@ -4444,6 +4444,16 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'longcps', number: 'TEST0000000001',
     route: /^https:\/\/www\.longcps\.com\/select\.html\?type=cnum&num=TEST0000000001$/,
     marker: /运单编号：TEST0000000001/ },
+  // The YUNTISOFT page reads the number from its address, looks it up on load and shows the system's status.
+  { carrier: 'vanj-express', number: 'TEST0000000001',
+    route: /^http:\/\/vanjexpress\.ytdns\.net\/member\/ViewTracking\.aspx\?no=TEST0000000001$/,
+    marker: /运单不存在/ },
+  { carrier: 'slkd', number: 'TEST0000000001',
+    route: /^http:\/\/slkd56\.ytdns\.net:5656\/member\/ViewTracking\.aspx\?no=TEST0000000001$/,
+    marker: /运单不存在/ },
+  { carrier: 'xlty56', number: 'TEST0000000001',
+    route: /^http:\/\/xlty56\.ytdns\.net:5656\/member\/ViewTracking\.aspx\?no=TEST0000000001$/,
+    marker: /运单不存在/ },
   // The tracker reads the number from its address, looks it up on load and shows the service's answer.
   { carrier: 'ecparcel', number: 'YOTN20991231900000017',
     route: /^https:\/\/track\.ec-parcel\.com\/track\?trackingNumber=YOTN20991231900000017$/,

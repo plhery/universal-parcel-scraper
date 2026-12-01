@@ -1025,6 +1025,7 @@ import { adapter as hurtigGutta } from '../carriers/hurtig-gutta/adapter.js';
 import { adapter as huuneh } from '../carriers/huuneh/adapter.js';
 import { adapter as hwatonSpeed } from '../carriers/hwaton-speed/adapter.js';
 import { adapter as hyExpress } from '../carriers/hy-express/adapter.js';
+import { adapter as hye } from '../carriers/hye/adapter.js';
 import { adapter as hyeship } from '../carriers/hyeship/adapter.js';
 import { adapter as hytd } from '../carriers/hytd/adapter.js';
 import { adapter as hywl } from '../carriers/hywl/adapter.js';
@@ -1355,6 +1356,7 @@ import { adapter as lotteGlobal } from '../carriers/lotte-global/adapter.js';
 import { adapter as loushengInternational } from '../carriers/lousheng-international/adapter.js';
 import { adapter as ltexp } from '../carriers/ltexp/adapter.js';
 import { adapter as lucksoon } from '../carriers/lucksoon/adapter.js';
+import { adapter as luckySky } from '../carriers/lucky-sky/adapter.js';
 import { adapter as lufthansaCargo } from '../carriers/lufthansa-cargo/adapter.js';
 import { adapter as lulongInternational } from '../carriers/lulong-international/adapter.js';
 import { adapter as luluExpress } from '../carriers/lulu-express/adapter.js';
@@ -1920,6 +1922,7 @@ import { adapter as skypostal } from '../carriers/skypostal/adapter.js';
 import { adapter as skyquick } from '../carriers/skyquick/adapter.js';
 import { adapter as slgtrax } from '../carriers/slgtrax/adapter.js';
 import { adapter as slicity } from '../carriers/slicity/adapter.js';
+import { adapter as slkd } from '../carriers/slkd/adapter.js';
 import { adapter as slovakParcelService } from '../carriers/slovak-parcel-service/adapter.js';
 import { adapter as slovenskaPosta } from '../carriers/slovenska-posta/adapter.js';
 import { adapter as smLine } from '../carriers/sm-line/adapter.js';
@@ -2181,6 +2184,7 @@ import { adapter as uzbekistanPost } from '../carriers/uzbekistan-post/adapter.j
 import { adapter as vXpress } from '../carriers/v-xpress/adapter.js';
 import { adapter as valmo } from '../carriers/valmo/adapter.js';
 import { adapter as valueway } from '../carriers/valueway/adapter.js';
+import { adapter as vanjExpress } from '../carriers/vanj-express/adapter.js';
 import { adapter as varineyLogistica } from '../carriers/variney-logistica/adapter.js';
 import { adapter as varubud } from '../carriers/varubud/adapter.js';
 import { adapter as vascoMaritime } from '../carriers/vasco-maritime/adapter.js';
@@ -2311,6 +2315,7 @@ import { adapter as xiongda } from '../carriers/xiongda/adapter.js';
 import { adapter as xizhiwang } from '../carriers/xizhiwang/adapter.js';
 import { adapter as xlcourier } from '../carriers/xlcourier/adapter.js';
 import { adapter as xlsFutar } from '../carriers/xls-futar/adapter.js';
+import { adapter as xlty56 } from '../carriers/xlty56/adapter.js';
 import { adapter as xmlxswl } from '../carriers/xmlxswl/adapter.js';
 import { adapter as xpoLtl } from '../carriers/xpo-ltl/adapter.js';
 import { adapter as xpressCourierLink } from '../carriers/xpress-courier-link/adapter.js';
@@ -3533,6 +3538,7 @@ export const REGISTRY: RegistryDefinition = {
     "huuneh": huuneh,
     "hwaton-speed": hwatonSpeed,
     "hy-express": hyExpress,
+    "hye": hye,
     "hyeship": hyeship,
     "hytd": hytd,
     "hywl": hywl,
@@ -3863,6 +3869,7 @@ export const REGISTRY: RegistryDefinition = {
     "lousheng-international": loushengInternational,
     "ltexp": ltexp,
     "lucksoon": lucksoon,
+    "lucky-sky": luckySky,
     "lufthansa-cargo": lufthansaCargo,
     "lulong-international": lulongInternational,
     "lulu-express": luluExpress,
@@ -4428,6 +4435,7 @@ export const REGISTRY: RegistryDefinition = {
     "skyquick": skyquick,
     "slgtrax": slgtrax,
     "slicity": slicity,
+    "slkd": slkd,
     "slovak-parcel-service": slovakParcelService,
     "slovenska-posta": slovenskaPosta,
     "sm-line": smLine,
@@ -4689,6 +4697,7 @@ export const REGISTRY: RegistryDefinition = {
     "v-xpress": vXpress,
     "valmo": valmo,
     "valueway": valueway,
+    "vanj-express": vanjExpress,
     "variney-logistica": varineyLogistica,
     "varubud": varubud,
     "vasco-maritime": vascoMaritime,
@@ -4819,6 +4828,7 @@ export const REGISTRY: RegistryDefinition = {
     "xizhiwang": xizhiwang,
     "xlcourier": xlcourier,
     "xls-futar": xlsFutar,
+    "xlty56": xlty56,
     "xmlxswl": xmlxswl,
     "xpo-ltl": xpoLtl,
     "xpress-courier-link": xpressCourierLink,
@@ -6409,7 +6419,7 @@ export const REGISTRY: RegistryDefinition = {
     "hwaton-speed": "hwaton-speed",
     "hx-express": "universal",
     "hy-express": "hy-express",
-    "hye": "universal",
+    "hye": "hye",
     "hyeship": "hyeship",
     "hygiene-courier": "universal",
     "hytd": "hytd",
@@ -6840,6 +6850,7 @@ export const REGISTRY: RegistryDefinition = {
     "ltl-kr": "universal",
     "lucksoon": "lucksoon",
     "lucky-fast-express": "universal",
+    "lucky-sky": "lucky-sky",
     "lufthansa-cargo": "lufthansa-cargo",
     "lulong-international": "lulong-international",
     "lulu-express": "lulu-express",
@@ -7657,6 +7668,7 @@ export const REGISTRY: RegistryDefinition = {
     "skyquick": "skyquick",
     "slgtrax": "slgtrax",
     "slicity": "slicity",
+    "slkd": "slkd",
     "slovak-parcel-service": "slovak-parcel-service",
     "slovenska-posta": "slovenska-posta",
     "slx-kr": "universal",
@@ -8033,6 +8045,7 @@ export const REGISTRY: RegistryDefinition = {
     "valmo": "valmo",
     "value-logistics": "universal",
     "valueway": "valueway",
+    "vanj-express": "vanj-express",
     "variney-logistica": "variney-logistica",
     "varubud": "varubud",
     "vasco-maritime": "vasco-maritime",
@@ -8204,6 +8217,7 @@ export const REGISTRY: RegistryDefinition = {
     "xlcourier": "xlcourier",
     "xlmiles": "universal",
     "xls-futar": "xls-futar",
+    "xlty56": "xlty56",
     "xmlxswl": "xmlxswl",
     "xp-courier": "universal",
     "xpect-same-day": "universal",
