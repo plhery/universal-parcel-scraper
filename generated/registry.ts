@@ -549,6 +549,7 @@ import { adapter as fourPx } from '../carriers/four-px/adapter.js';
 import { adapter as foxpost } from '../carriers/foxpost/adapter.js';
 import { adapter as fozPost } from '../carriers/foz-post/adapter.js';
 import { adapter as franchExpress } from '../carriers/franch-express/adapter.js';
+import { adapter as freewayCouriers } from '../carriers/freeway-couriers/adapter.js';
 import { adapter as freightClub } from '../carriers/freight-club/adapter.js';
 import { adapter as freightwaysGlobal } from '../carriers/freightways-global/adapter.js';
 import { adapter as frontierCa } from '../carriers/frontier-ca/adapter.js';
@@ -811,6 +812,7 @@ import { adapter as jetizz } from '../carriers/jetizz/adapter.js';
 import { adapter as jetlineCouriers } from '../carriers/jetline-couriers/adapter.js';
 import { adapter as jetspeed } from '../carriers/jetspeed/adapter.js';
 import { adapter as jgex } from '../carriers/jgex/adapter.js';
+import { adapter as jhCourier } from '../carriers/jh-courier/adapter.js';
 import { adapter as jhgj } from '../carriers/jhgj/adapter.js';
 import { adapter as jiachi56 } from '../carriers/jiachi56/adapter.js';
 import { adapter as jiahao } from '../carriers/jiahao/adapter.js';
@@ -1217,6 +1219,7 @@ import { adapter as pxcPacific } from '../carriers/pxc-pacific/adapter.js';
 import { adapter as qalwl } from '../carriers/qalwl/adapter.js';
 import { adapter as qatarAirwaysCargo } from '../carriers/qatar-airways-cargo/adapter.js';
 import { adapter as qatarPost } from '../carriers/qatar-post/adapter.js';
+import { adapter as qcsGhana } from '../carriers/qcs-ghana/adapter.js';
 import { adapter as qiangyan } from '../carriers/qiangyan/adapter.js';
 import { adapter as qianhaiGongxiang } from '../carriers/qianhai-gongxiang/adapter.js';
 import { adapter as qianliniao } from '../carriers/qianliniao/adapter.js';
@@ -1416,6 +1419,7 @@ import { adapter as spxVn } from '../carriers/spx-vn/adapter.js';
 import { adapter as srilankanCargo } from '../carriers/srilankan-cargo/adapter.js';
 import { adapter as srj } from '../carriers/srj/adapter.js';
 import { adapter as stCourier } from '../carriers/st-courier/adapter.js';
+import { adapter as stackCurier } from '../carriers/stack-curier/adapter.js';
 import { adapter as stallionExpress } from '../carriers/stallion-express/adapter.js';
 import { adapter as starexAz } from '../carriers/starex-az/adapter.js';
 import { adapter as starken } from '../carriers/starken/adapter.js';
@@ -1426,6 +1430,7 @@ import { adapter as stone3pl } from '../carriers/stone3pl/adapter.js';
 import { adapter as stonewzealand } from '../carriers/stonewzealand/adapter.js';
 import { adapter as stong } from '../carriers/stong/adapter.js';
 import { adapter as straightship } from '../carriers/straightship/adapter.js';
+import { adapter as strongo } from '../carriers/strongo/adapter.js';
 import { adapter as stwles } from '../carriers/stwles/adapter.js';
 import { adapter as suer } from '../carriers/suer/adapter.js';
 import { adapter as suhu } from '../carriers/suhu/adapter.js';
@@ -1646,6 +1651,7 @@ import { adapter as wpGround } from '../carriers/wp-ground/adapter.js';
 import { adapter as wynnExpress } from '../carriers/wynn-express/adapter.js';
 import { adapter as xExpressRs } from '../carriers/x-express-rs/adapter.js';
 import { adapter as xcargo } from '../carriers/xcargo/adapter.js';
+import { adapter as xdCourier } from '../carriers/xd-courier/adapter.js';
 import { adapter as xdeLogistics } from '../carriers/xde-logistics/adapter.js';
 import { adapter as xdp } from '../carriers/xdp/adapter.js';
 import { adapter as xendnow } from '../carriers/xendnow/adapter.js';
@@ -1772,6 +1778,7 @@ import { adapter as zimpost } from '../carriers/zimpost/adapter.js';
 import { adapter as zmcExpress } from '../carriers/zmc-express/adapter.js';
 import { adapter as znlogic } from '../carriers/znlogic/adapter.js';
 import { adapter as zonace } from '../carriers/zonace/adapter.js';
+import { adapter as zoomCurier } from '../carriers/zoom-curier/adapter.js';
 import { adapter as zoomVe } from '../carriers/zoom-ve/adapter.js';
 import { adapter as zrExpress } from '../carriers/zr-express/adapter.js';
 import { adapter as zsda56 } from '../carriers/zsda56/adapter.js';
@@ -2331,6 +2338,7 @@ export const REGISTRY: RegistryDefinition = {
     "foxpost": foxpost,
     "foz-post": fozPost,
     "franch-express": franchExpress,
+    "freeway-couriers": freewayCouriers,
     "freight-club": freightClub,
     "freightways-global": freightwaysGlobal,
     "frontier-ca": frontierCa,
@@ -2593,6 +2601,7 @@ export const REGISTRY: RegistryDefinition = {
     "jetline-couriers": jetlineCouriers,
     "jetspeed": jetspeed,
     "jgex": jgex,
+    "jh-courier": jhCourier,
     "jhgj": jhgj,
     "jiachi56": jiachi56,
     "jiahao": jiahao,
@@ -2999,6 +3008,7 @@ export const REGISTRY: RegistryDefinition = {
     "qalwl": qalwl,
     "qatar-airways-cargo": qatarAirwaysCargo,
     "qatar-post": qatarPost,
+    "qcs-ghana": qcsGhana,
     "qiangyan": qiangyan,
     "qianhai-gongxiang": qianhaiGongxiang,
     "qianliniao": qianliniao,
@@ -3198,6 +3208,7 @@ export const REGISTRY: RegistryDefinition = {
     "srilankan-cargo": srilankanCargo,
     "srj": srj,
     "st-courier": stCourier,
+    "stack-curier": stackCurier,
     "stallion-express": stallionExpress,
     "starex-az": starexAz,
     "starken": starken,
@@ -3208,6 +3219,7 @@ export const REGISTRY: RegistryDefinition = {
     "stonewzealand": stonewzealand,
     "stong": stong,
     "straightship": straightship,
+    "strongo": strongo,
     "stwles": stwles,
     "suer": suer,
     "suhu": suhu,
@@ -3428,6 +3440,7 @@ export const REGISTRY: RegistryDefinition = {
     "wynn-express": wynnExpress,
     "x-express-rs": xExpressRs,
     "xcargo": xcargo,
+    "xd-courier": xdCourier,
     "xde-logistics": xdeLogistics,
     "xdp": xdp,
     "xendnow": xendnow,
@@ -3554,6 +3567,7 @@ export const REGISTRY: RegistryDefinition = {
     "zmc-express": zmcExpress,
     "znlogic": znlogic,
     "zonace": zonace,
+    "zoom-curier": zoomCurier,
     "zoom-ve": zoomVe,
     "zr-express": zrExpress,
     "zsda56": zsda56,
@@ -4426,6 +4440,7 @@ export const REGISTRY: RegistryDefinition = {
     "fracht": "universal",
     "fragilepak": "universal",
     "franch-express": "franch-express",
+    "freeway-couriers": "freeway-couriers",
     "freight-club": "freight-club",
     "freightways-global": "freightways-global",
     "freja": "universal",
@@ -4798,6 +4813,7 @@ export const REGISTRY: RegistryDefinition = {
     "jetra-express": "universal",
     "jetspeed": "jetspeed",
     "jgex": "jgex",
+    "jh-courier": "jh-courier",
     "jhgj": "jhgj",
     "jiachen-express": "universal",
     "jiachi56": "jiachi56",
@@ -5435,6 +5451,7 @@ export const REGISTRY: RegistryDefinition = {
     "qalwl": "qalwl",
     "qatar-airways-cargo": "qatar-airways-cargo",
     "qatar-post": "qatar-post",
+    "qcs-ghana": "qcs-ghana",
     "qiangyan": "qiangyan",
     "qianhai-gongxiang": "qianhai-gongxiang",
     "qianliniao": "qianliniao",
@@ -5733,6 +5750,7 @@ export const REGISTRY: RegistryDefinition = {
     "srilankan-cargo": "srilankan-cargo",
     "srj": "srj",
     "st-courier": "st-courier",
+    "stack-curier": "stack-curier",
     "stallion-express": "stallion-express",
     "standard-cargo-express": "universal",
     "starex-az": "starex-az",
@@ -5749,6 +5767,7 @@ export const REGISTRY: RegistryDefinition = {
     "stop-start": "universal",
     "straightship": "straightship",
     "streck": "universal",
+    "strongo": "strongo",
     "stwles": "stwles",
     "suer": "suer",
     "suhu": "suhu",
@@ -6100,6 +6119,7 @@ export const REGISTRY: RegistryDefinition = {
     "x-trac": "universal",
     "xalq-global": "universal",
     "xcargo": "xcargo",
+    "xd-courier": "xd-courier",
     "xd-express": "universal",
     "xde-logistics": "xde-logistics",
     "xdp": "xdp",
@@ -6257,6 +6277,7 @@ export const REGISTRY: RegistryDefinition = {
     "zmc-express": "zmc-express",
     "znlogic": "znlogic",
     "zonace": "zonace",
+    "zoom-curier": "zoom-curier",
     "zoom-ve": "zoom-ve",
     "zr-express": "zr-express",
     "zsda56": "zsda56",

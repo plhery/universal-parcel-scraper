@@ -1,0 +1,58 @@
+{
+  "id": "zoom-curier",
+  "displayName": "Zoom Curier",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "RO"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "Europe/Bucharest",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "zoom-curier",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3891&onlyCodes=false&awbno={trackingNumber}",
+    "searchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3891",
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "shows": [
+      "status",
+      "history",
+      "progress_rail"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "progress_rail"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "app.couriermanager.eu"
+      ],
+      "pathPattern": "^/cscourier/Main$",
+      "query": "^(?=(?:.*&)?appcont=3891(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+    }
+  ],
+  "detection": []
+}

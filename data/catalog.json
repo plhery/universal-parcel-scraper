@@ -33901,6 +33901,33 @@
     ],
     "detectionRules": []
   },
+  "freeway-couriers": {
+    "displayName": "Freeway Couriers",
+    "color": "#000000",
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "freeway-couriers",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.freewaycouriers.co.za/",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3401&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3401",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=3401(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "freight-club": {
     "displayName": "Freight Club",
     "color": "#005a80",
@@ -45734,6 +45761,36 @@
         "params": [
           "documentCode"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "jh-courier": {
+    "displayName": "JH Courier",
+    "color": "#000000",
+    "aliases": [
+      "JHC Info"
+    ],
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jh-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=1560&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=1560",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=1560(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
       }
     ],
     "detectionRules": []
@@ -66275,6 +66332,33 @@
       }
     ]
   },
+  "qcs-ghana": {
+    "displayName": "QCS Ghana",
+    "color": "#000000",
+    "countries": [
+      "GH"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Accra",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qcs-ghana",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=5267&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=5267",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=5267(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "qiangyan": {
     "displayName": "Qiangyan International",
     "color": "#1e69e8",
@@ -75928,6 +76012,33 @@
     ],
     "detectionRules": []
   },
+  "stack-curier": {
+    "displayName": "Stack Curier",
+    "color": "#000000",
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "stack-curier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=310&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=310",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=310(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "stallion-express": {
     "displayName": "Stallion Express",
     "color": "#fbad40",
@@ -76483,6 +76594,37 @@
     "canaryUrl": "https://mystreck.streck.de/",
     "trackingSearchUrl": "https://mystreck.streck.de/?loginToken=myStreck&locale=de",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "strongo": {
+    "displayName": "Strongo by KLG",
+    "color": "#000000",
+    "aliases": [
+      "Strongo",
+      "KLG Strongo"
+    ],
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "strongo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.klgeurope.com/en/strongo",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3070&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3070",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=3070(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+      }
+    ],
     "detectionRules": []
   },
   "stwles": {
@@ -87444,6 +87586,33 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "xd-courier": {
+    "displayName": "XD Courier",
+    "color": "#000000",
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xd-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=380&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=380",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=380(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "xd-express": {
     "displayName": "XD Express",
     "color": "#122a88",
@@ -92222,6 +92391,33 @@
         "params": [
           "bills"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "zoom-curier": {
+    "displayName": "Zoom Curier",
+    "color": "#000000",
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zoom-curier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3891&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3891",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=3891(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
       }
     ],
     "detectionRules": []

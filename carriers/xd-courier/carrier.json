@@ -1,0 +1,58 @@
+{
+  "id": "xd-courier",
+  "displayName": "XD Courier",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "RO"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "Europe/Bucharest",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "xd-courier",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=380&onlyCodes=false&awbno={trackingNumber}",
+    "searchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=380",
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "shows": [
+      "status",
+      "history",
+      "progress_rail"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "progress_rail"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "app.couriermanager.eu"
+      ],
+      "pathPattern": "^/cscourier/Main$",
+      "query": "^(?=(?:.*&)?appcont=380(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+    }
+  ],
+  "detection": []
+}

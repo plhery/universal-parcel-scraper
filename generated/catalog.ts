@@ -33906,6 +33906,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "freeway-couriers": {
+    "displayName": "Freeway Couriers",
+    "color": "#000000",
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "freeway-couriers",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.freewaycouriers.co.za/",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3401&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3401",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=3401(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "freight-club": {
     "displayName": "Freight Club",
     "color": "#005a80",
@@ -45739,6 +45766,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "params": [
           "documentCode"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "jh-courier": {
+    "displayName": "JH Courier",
+    "color": "#000000",
+    "aliases": [
+      "JHC Info"
+    ],
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jh-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=1560&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=1560",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=1560(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
       }
     ],
     "detectionRules": []
@@ -66280,6 +66337,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "qcs-ghana": {
+    "displayName": "QCS Ghana",
+    "color": "#000000",
+    "countries": [
+      "GH"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Accra",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qcs-ghana",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=5267&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=5267",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=5267(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "qiangyan": {
     "displayName": "Qiangyan International",
     "color": "#1e69e8",
@@ -75933,6 +76017,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "stack-curier": {
+    "displayName": "Stack Curier",
+    "color": "#000000",
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "stack-curier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=310&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=310",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=310(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "stallion-express": {
     "displayName": "Stallion Express",
     "color": "#fbad40",
@@ -76488,6 +76599,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://mystreck.streck.de/",
     "trackingSearchUrl": "https://mystreck.streck.de/?loginToken=myStreck&locale=de",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "strongo": {
+    "displayName": "Strongo by KLG",
+    "color": "#000000",
+    "aliases": [
+      "Strongo",
+      "KLG Strongo"
+    ],
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "strongo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.klgeurope.com/en/strongo",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3070&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3070",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=3070(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+      }
+    ],
     "detectionRules": []
   },
   "stwles": {
@@ -87449,6 +87591,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "xd-courier": {
+    "displayName": "XD Courier",
+    "color": "#000000",
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xd-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=380&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=380",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=380(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "xd-express": {
     "displayName": "XD Express",
     "color": "#122a88",
@@ -92231,6 +92400,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "zoom-curier": {
+    "displayName": "Zoom Curier",
+    "color": "#000000",
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zoom-curier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://app.couriermanager.eu/cscourier/Main",
+    "trackingUrlTemplate": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3891&onlyCodes=false&awbno={trackingNumber}",
+    "trackingSearchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3891",
+    "linkRules": [
+      {
+        "domains": [
+          "app.couriermanager.eu"
+        ],
+        "pathPattern": "^/cscourier/Main$",
+        "query": "^(?=(?:.*&)?appcont=3891(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "zoom-ve": {
     "displayName": "Zoom",
     "color": "#006ab0",
@@ -93453,6 +93649,7 @@ export const CARRIER_IDS = [
   "fracht",
   "fragilepak",
   "franch-express",
+  "freeway-couriers",
   "freight-club",
   "freightways-global",
   "freja",
@@ -93810,6 +94007,7 @@ export const CARRIER_IDS = [
   "jetra-express",
   "jetspeed",
   "jgex",
+  "jh-courier",
   "jhgj",
   "jiachen-express",
   "jiachi56",
@@ -94426,6 +94624,7 @@ export const CARRIER_IDS = [
   "qalwl",
   "qatar-airways-cargo",
   "qatar-post",
+  "qcs-ghana",
   "qiangyan",
   "qianhai-gongxiang",
   "qianliniao",
@@ -94714,6 +94913,7 @@ export const CARRIER_IDS = [
   "srilankan-cargo",
   "srj",
   "st-courier",
+  "stack-curier",
   "stallion-express",
   "standard-cargo-express",
   "starex-az",
@@ -94729,6 +94929,7 @@ export const CARRIER_IDS = [
   "stop-start",
   "straightship",
   "streck",
+  "strongo",
   "stwles",
   "suer",
   "suhu",
@@ -95068,6 +95269,7 @@ export const CARRIER_IDS = [
   "x-trac",
   "xalq-global",
   "xcargo",
+  "xd-courier",
   "xd-express",
   "xde-logistics",
   "xdp",
@@ -95220,6 +95422,7 @@ export const CARRIER_IDS = [
   "zmc-express",
   "znlogic",
   "zonace",
+  "zoom-curier",
   "zoom-ve",
   "zr-express",
   "zsda56",
@@ -96160,6 +96363,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fracht": [],
   "fragilepak": ["fragilepak-1"],
   "franch-express": [],
+  "freeway-couriers": [],
   "freight-club": [],
   "freightways-global": [],
   "freja": [],
@@ -96517,6 +96721,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jetra-express": [],
   "jetspeed": ["jetspeed-1"],
   "jgex": [],
+  "jh-courier": [],
   "jhgj": ["jhgj-1"],
   "jiachen-express": [],
   "jiachi56": [],
@@ -97133,6 +97338,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "qalwl": [],
   "qatar-airways-cargo": [],
   "qatar-post": ["qatar-post-ems-s10"],
+  "qcs-ghana": [],
   "qiangyan": [],
   "qianhai-gongxiang": [],
   "qianliniao": [],
@@ -97421,6 +97627,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "srilankan-cargo": [],
   "srj": [],
   "st-courier": [],
+  "stack-curier": [],
   "stallion-express": ["stallion-express-1","stallion-express-2"],
   "standard-cargo-express": [],
   "starex-az": [],
@@ -97436,6 +97643,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "stop-start": [],
   "straightship": ["straightship-1","straightship-ca","straightship-2"],
   "streck": [],
+  "strongo": [],
   "stwles": [],
   "suer": [],
   "suhu": ["suhu-1"],
@@ -97775,6 +97983,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "x-trac": ["x-trac-1"],
   "xalq-global": [],
   "xcargo": [],
+  "xd-courier": [],
   "xd-express": [],
   "xde-logistics": [],
   "xdp": ["xdp-1"],
@@ -97927,6 +98136,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zmc-express": [],
   "znlogic": ["znlogic-1"],
   "zonace": [],
+  "zoom-curier": [],
   "zoom-ve": [],
   "zr-express": ["zr-express-1"],
   "zsda56": ["zsda56-1"],

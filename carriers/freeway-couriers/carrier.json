@@ -1,0 +1,58 @@
+{
+  "id": "freeway-couriers",
+  "displayName": "Freeway Couriers",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "Africa/Johannesburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "freeway-couriers",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3401&onlyCodes=false&awbno={trackingNumber}",
+    "searchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3401",
+    "canaryUrl": "https://www.freewaycouriers.co.za/",
+    "shows": [
+      "status",
+      "history",
+      "progress_rail"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "progress_rail"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "app.couriermanager.eu"
+      ],
+      "pathPattern": "^/cscourier/Main$",
+      "query": "^(?=(?:.*&)?appcont=3401(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+    }
+  ],
+  "detection": []
+}

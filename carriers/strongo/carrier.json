@@ -1,0 +1,61 @@
+{
+  "id": "strongo",
+  "displayName": "Strongo by KLG",
+  "aliases": [
+    "Strongo",
+    "KLG Strongo"
+  ],
+  "region": {
+    "countries": [
+      "RO"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "Europe/Bucharest",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "strongo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3070&onlyCodes=false&awbno={trackingNumber}",
+    "searchUrl": "https://app.couriermanager.eu/cscourier/Main?tracking=true&appcont=3070",
+    "canaryUrl": "https://www.klgeurope.com/en/strongo",
+    "shows": [
+      "status",
+      "history",
+      "progress_rail"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "progress_rail"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "app.couriermanager.eu"
+      ],
+      "pathPattern": "^/cscourier/Main$",
+      "query": "^(?=(?:.*&)?appcont=3070(?:&|$))(?:.*&)?awbno=([^&]+)(?=&|$)"
+    }
+  ],
+  "detection": []
+}

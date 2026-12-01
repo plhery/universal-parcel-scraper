@@ -14,10 +14,14 @@
  * `Courier Manager`, whatever the AWB.
  */
 import { load, type CheerioAPI } from 'cheerio';
+import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
+import { runSteps } from '../../core/runner/index.js';
+import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
+import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { furtherAlong } from '../../core/status/progress.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -188,3 +192,39 @@ export async function readCourierManager(number: string, tenant: CourierManagerT
   if (response.status !== 200) throw new TransportError(provider, `${provider} tracking page is unavailable`, { status: response.status });
   return parseCourierManagerPage(decodeText(bytes, 'utf-8'), number, tenant);
 }
+
+const DEFAULT_BUDGET_MS = 15_000;
+
+/** A courier's tracker on the platform, read once, and once more after a request fails to reach it or hangs. */
+export class CourierManagerTracker {
+  constructor(readonly tenant: CourierManagerTenant, private readonly options: CourierManagerOptions & { recorder?: StepRecorder } = {}) {}
+
+  private read(number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
+    return readCourierManager(number, this.tenant, { fetcher: this.options.fetcher, userAgent: this.options.userAgent }, signal, timeoutMs);
+  }
+
+  async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    context.signal?.throwIfAborted();
+    const number = normalizeCourierManagerNumber(raw, this.tenant.provider);
+    // The first try gets half of the budget.
+    return runSteps({ carrier: this.tenant.carrier, budgetMs: context.budgetMs ?? DEFAULT_BUDGET_MS, signal: context.signal,
+      recorder: this.options.recorder ?? NOOP_RECORDER }, [
+      { id: 'direct', run: ({ signal, remainingMs }) => this.read(number, signal, firstAttemptMs(remainingMs)) },
+      networkRetryStep(({ signal, remainingMs }) => this.read(number, signal, remainingMs)),
+    ]);
+  }
+
+  recognize(number: string, context: TrackingContext = {}) {
+    return recognizeFromLookup(() => this.fetch(number, context), () => accepted(() => normalizeCourierManagerNumber(number, this.tenant.provider)));
+  }
+}
+
+/** The adapter of a courier that tracks its AWBs on its own `appcont` of the platform. */
+export const courierManagerAdapter = (tenant: CourierManagerTenant): AdapterFactory => (environment) => {
+  const tracker = new CourierManagerTracker(tenant, { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
+  return {
+    id: tenant.carrier, recordsSteps: true, steps: ['direct', 'retry'],
+    track: (input, context) => tracker.fetch(input.number, context),
+    recognize: (number, context) => tracker.recognize(number, context),
+  };
+};
