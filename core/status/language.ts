@@ -725,10 +725,11 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // completed too, stays with customs until the inspection ends or customs releases it ("查验完成", "已放行", not
   // "暂未放行"). An inspection names customs: a warehouse's goods check (仓内货物查验) is no customs step.
   if (chineseCustomsHold(text)) return chineseCustomsReleasedLast(text) ? 'in_transit' : 'customs';
-  if (/(?:国内|出口|进口|目的国)?清关中/.test(text)) return 'customs';
+  // A clearance under way in Chinese ("清关中", or "快件正在清关" as Komon writes it after the landing).
+  if (/(?:国内|出口|进口|目的国)?清关中|(?<!出口)正在(?:进行)?清关/.test(text)) return 'customs';
   // A clearance completed in Chinese, as a provider relays "目的国清关完成" with the place in 【】, or customs releasing the
-  // parcel ("进口海关放行", "出口海关/放行"), unless customs then holds it.
-  if (/清关(?:已)?(?:完成|完毕|成功)|(?:清关|海关)\/?(?:已)?放行/.test(text) && !EXPORT_HOLD.test(text)) return 'in_transit';
+  // parcel ("进口海关放行", "出口海关/放行", "海关已经放行"), unless customs then holds it.
+  if (/清关(?:已经?)?(?:完成|完毕|成功)|(?:清关|海关)\/?(?:已经?)?放行/.test(text) && !EXPORT_HOLD.test(text)) return 'in_transit';
   if (CUSTOMS_PENDING.test(text)) return 'customs';
   if (customsReleased(text)) return 'in_transit';
   if (CUSTOMS.test(text)) return 'customs';
