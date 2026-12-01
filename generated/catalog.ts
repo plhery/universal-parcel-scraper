@@ -10762,6 +10762,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "aohai-international": {
+    "displayName": "Aohai International Logistics",
+    "color": "#1868b8",
+    "aliases": [
+      "傲海国际物流",
+      "傲海国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aohai-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://aohair.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://aohair.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "aolin-international": {
     "displayName": "Aolin International",
     "color": "#283593",
@@ -48950,6 +48972,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "kuaduobang": {
+    "displayName": "Kuaduobang Supply Chain",
+    "color": "#084888",
+    "aliases": [
+      "跨多邦供应链",
+      "广州市跨多邦供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kuaduobang",
+      "localClocks": true
+    },
+    "canaryUrl": "https://kdbgyl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://kdbgyl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "kuaichuan-international": {
     "displayName": "Kuaichuan International",
     "color": "#0a4f8f",
@@ -50169,6 +50213,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "lantuotianxia": {
+    "displayName": "Lantuotianxia International Logistics",
+    "color": "#2858b8",
+    "aliases": [
+      "蓝拓天下国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lantuotianxia",
+      "localClocks": true
+    },
+    "canaryUrl": "https://lttxwl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://lttxwl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "lao-post": {
     "displayName": "Lao Post",
     "color": "#f6871f",
@@ -51311,6 +51376,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "licheng-international": {
+    "displayName": "Licheng International Logistics",
+    "color": "#d84838",
+    "aliases": [
+      "力程国际物流",
+      "深圳市力程国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "licheng-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hstexp.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://hstexp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
   },
   "lide-international": {
     "displayName": "Lide International",
@@ -55498,6 +55585,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "menghui-freight": {
+    "displayName": "Menghui International Freight",
+    "color": "#58c8b8",
+    "aliases": [
+      "梦晖国际货运",
+      "深圳市梦晖国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "menghui-freight",
+      "localClocks": true
+    },
+    "canaryUrl": "https://menghui.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://menghui.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
   },
   "mengxiangtong": {
     "displayName": "Mengxiangtong Logistics",
@@ -89759,6 +89868,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yiheng-international": {
+    "displayName": "Yiheng International Logistics",
+    "color": "#0868c8",
+    "aliases": [
+      "乙恒国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yiheng-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yhgjwl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://yhgjwl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yijiangky": {
     "displayName": "Yijiang Express",
     "color": "#1492DF",
@@ -93019,6 +93149,7 @@ export const CARRIER_IDS = [
   "anteraja",
   "anyangda",
   "anyida-international",
+  "aohai-international",
   "aolin-international",
   "aoying-international",
   "ap-cargo",
@@ -94150,6 +94281,7 @@ export const CARRIER_IDS = [
   "kronos-express",
   "ks2home",
   "ktd",
+  "kuaduobang",
   "kuaichuan-international",
   "kuaikai-international",
   "kuaimei-logistics",
@@ -94186,6 +94318,7 @@ export const CARRIER_IDS = [
   "lafasta",
   "lalji-mulji-transport",
   "lanjing",
+  "lantuotianxia",
   "lao-post",
   "laser-logistics",
   "last-one-mile-coop",
@@ -94222,6 +94355,7 @@ export const CARRIER_IDS = [
   "liberty-express",
   "libya-post",
   "liccardi",
+  "licheng-international",
   "lide-international",
   "lietuvos-pastas",
   "liftit",
@@ -94349,6 +94483,7 @@ export const CARRIER_IDS = [
   "meixi",
   "meiyi",
   "memphis-courier",
+  "menghui-freight",
   "mengxiangtong",
   "mensajeria-las-rozas",
   "mensajeros-urbanos",
@@ -95383,6 +95518,7 @@ export const CARRIER_IDS = [
   "yha",
   "yhtlogistics",
   "yifei",
+  "yiheng-international",
   "yijiangky",
   "yilong-logistics",
   "yiluyz",
@@ -95735,6 +95871,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "anteraja": ["anteraja-1"],
   "anyangda": [],
   "anyida-international": [],
+  "aohai-international": [],
   "aolin-international": [],
   "aoying-international": [],
   "ap-cargo": [],
@@ -96866,6 +97003,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kronos-express": [],
   "ks2home": [],
   "ktd": ["ktd-1"],
+  "kuaduobang": [],
   "kuaichuan-international": [],
   "kuaikai-international": [],
   "kuaimei-logistics": [],
@@ -96902,6 +97040,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lafasta": [],
   "lalji-mulji-transport": [],
   "lanjing": [],
+  "lantuotianxia": [],
   "lao-post": [],
   "laser-logistics": [],
   "last-one-mile-coop": [],
@@ -96938,6 +97077,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "liberty-express": [],
   "libya-post": [],
   "liccardi": ["liccardi-1"],
+  "licheng-international": [],
   "lide-international": [],
   "lietuvos-pastas": ["lietuvos-pastas-own","lietuvos-pastas-1","lietuvos-pastas-s10"],
   "liftit": [],
@@ -97065,6 +97205,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "meixi": [],
   "meiyi": [],
   "memphis-courier": ["memphis-courier-1"],
+  "menghui-freight": [],
   "mengxiangtong": [],
   "mensajeria-las-rozas": [],
   "mensajeros-urbanos": [],
@@ -98099,6 +98240,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yha": [],
   "yhtlogistics": [],
   "yifei": [],
+  "yiheng-international": [],
   "yijiangky": [],
   "yilong-logistics": ["yilong-logistics-1"],
   "yiluyz": [],

@@ -86,6 +86,7 @@ import { adapter as anserx } from '../carriers/anserx/adapter.js';
 import { adapter as anteraja } from '../carriers/anteraja/adapter.js';
 import { adapter as anyangda } from '../carriers/anyangda/adapter.js';
 import { adapter as anyidaInternational } from '../carriers/anyida-international/adapter.js';
+import { adapter as aohaiInternational } from '../carriers/aohai-international/adapter.js';
 import { adapter as aolinInternational } from '../carriers/aolin-international/adapter.js';
 import { adapter as aoyingInternational } from '../carriers/aoying-international/adapter.js';
 import { adapter as apCargo } from '../carriers/ap-cargo/adapter.js';
@@ -883,6 +884,7 @@ import { adapter as koreanAirCargo } from '../carriers/korean-air-cargo/adapter.
 import { adapter as kqtwl } from '../carriers/kqtwl/adapter.js';
 import { adapter as krexiInternational } from '../carriers/krexi-international/adapter.js';
 import { adapter as ks2home } from '../carriers/ks2home/adapter.js';
+import { adapter as kuaduobang } from '../carriers/kuaduobang/adapter.js';
 import { adapter as kuaichuanInternational } from '../carriers/kuaichuan-international/adapter.js';
 import { adapter as kuaikaiInternational } from '../carriers/kuaikai-international/adapter.js';
 import { adapter as kuaimeiLogistics } from '../carriers/kuaimei-logistics/adapter.js';
@@ -912,6 +914,7 @@ import { adapter as lafasta } from '../carriers/lafasta/adapter.js';
 import { adapter as laljiMuljiTransport } from '../carriers/lalji-mulji-transport/adapter.js';
 import { adapter as landmarkGlobal } from '../carriers/landmark-global/adapter.js';
 import { adapter as lanjing } from '../carriers/lanjing/adapter.js';
+import { adapter as lantuotianxia } from '../carriers/lantuotianxia/adapter.js';
 import { adapter as laserLogistics } from '../carriers/laser-logistics/adapter.js';
 import { adapter as lastOneMileCoop } from '../carriers/last-one-mile-coop/adapter.js';
 import { adapter as lastmilleExpress } from '../carriers/lastmille-express/adapter.js';
@@ -939,6 +942,7 @@ import { adapter as lianyeint } from '../carriers/lianyeint/adapter.js';
 import { adapter as libanpost } from '../carriers/libanpost/adapter.js';
 import { adapter as libertyExpress } from '../carriers/liberty-express/adapter.js';
 import { adapter as liccardi } from '../carriers/liccardi/adapter.js';
+import { adapter as lichengInternational } from '../carriers/licheng-international/adapter.js';
 import { adapter as lideInternational } from '../carriers/lide-international/adapter.js';
 import { adapter as lietuvosPastas } from '../carriers/lietuvos-pastas/adapter.js';
 import { adapter as lightningExpress } from '../carriers/lightning-express/adapter.js';
@@ -1023,6 +1027,7 @@ import { adapter as meitongda } from '../carriers/meitongda/adapter.js';
 import { adapter as meixi } from '../carriers/meixi/adapter.js';
 import { adapter as meiyi } from '../carriers/meiyi/adapter.js';
 import { adapter as memphisCourier } from '../carriers/memphis-courier/adapter.js';
+import { adapter as menghuiFreight } from '../carriers/menghui-freight/adapter.js';
 import { adapter as mengxiangtong } from '../carriers/mengxiangtong/adapter.js';
 import { adapter as mensajeriaLasRozas } from '../carriers/mensajeria-las-rozas/adapter.js';
 import { adapter as mesoGlobal } from '../carriers/meso-global/adapter.js';
@@ -1708,6 +1713,7 @@ import { adapter as ycsLogistics } from '../carriers/ycs-logistics/adapter.js';
 import { adapter as ydh } from '../carriers/ydh/adapter.js';
 import { adapter as yhtlogistics } from '../carriers/yhtlogistics/adapter.js';
 import { adapter as yifei } from '../carriers/yifei/adapter.js';
+import { adapter as yihengInternational } from '../carriers/yiheng-international/adapter.js';
 import { adapter as yijiangky } from '../carriers/yijiangky/adapter.js';
 import { adapter as yilongLogistics } from '../carriers/yilong-logistics/adapter.js';
 import { adapter as yiluyz } from '../carriers/yiluyz/adapter.js';
@@ -1877,6 +1883,7 @@ export const REGISTRY: RegistryDefinition = {
     "anteraja": anteraja,
     "anyangda": anyangda,
     "anyida-international": anyidaInternational,
+    "aohai-international": aohaiInternational,
     "aolin-international": aolinInternational,
     "aoying-international": aoyingInternational,
     "ap-cargo": apCargo,
@@ -2674,6 +2681,7 @@ export const REGISTRY: RegistryDefinition = {
     "kqtwl": kqtwl,
     "krexi-international": krexiInternational,
     "ks2home": ks2home,
+    "kuaduobang": kuaduobang,
     "kuaichuan-international": kuaichuanInternational,
     "kuaikai-international": kuaikaiInternational,
     "kuaimei-logistics": kuaimeiLogistics,
@@ -2703,6 +2711,7 @@ export const REGISTRY: RegistryDefinition = {
     "lalji-mulji-transport": laljiMuljiTransport,
     "landmark-global": landmarkGlobal,
     "lanjing": lanjing,
+    "lantuotianxia": lantuotianxia,
     "laser-logistics": laserLogistics,
     "last-one-mile-coop": lastOneMileCoop,
     "lastmille-express": lastmilleExpress,
@@ -2730,6 +2739,7 @@ export const REGISTRY: RegistryDefinition = {
     "libanpost": libanpost,
     "liberty-express": libertyExpress,
     "liccardi": liccardi,
+    "licheng-international": lichengInternational,
     "lide-international": lideInternational,
     "lietuvos-pastas": lietuvosPastas,
     "lightning-express": lightningExpress,
@@ -2814,6 +2824,7 @@ export const REGISTRY: RegistryDefinition = {
     "meixi": meixi,
     "meiyi": meiyi,
     "memphis-courier": memphisCourier,
+    "menghui-freight": menghuiFreight,
     "mengxiangtong": mengxiangtong,
     "mensajeria-las-rozas": mensajeriaLasRozas,
     "meso-global": mesoGlobal,
@@ -3499,6 +3510,7 @@ export const REGISTRY: RegistryDefinition = {
     "ydh": ydh,
     "yhtlogistics": yhtlogistics,
     "yifei": yifei,
+    "yiheng-international": yihengInternational,
     "yijiangky": yijiangky,
     "yilong-logistics": yilongLogistics,
     "yiluyz": yiluyz,
@@ -3733,6 +3745,7 @@ export const REGISTRY: RegistryDefinition = {
     "anteraja": "anteraja",
     "anyangda": "anyangda",
     "anyida-international": "anyida-international",
+    "aohai-international": "aohai-international",
     "aolin-international": "aolin-international",
     "aoying-international": "aoying-international",
     "ap-cargo": "ap-cargo",
@@ -4916,6 +4929,7 @@ export const REGISTRY: RegistryDefinition = {
     "kronos-express": "universal",
     "ks2home": "ks2home",
     "ktd": "universal",
+    "kuaduobang": "kuaduobang",
     "kuaichuan-international": "kuaichuan-international",
     "kuaikai-international": "kuaikai-international",
     "kuaimei-logistics": "kuaimei-logistics",
@@ -4954,6 +4968,7 @@ export const REGISTRY: RegistryDefinition = {
     "lalji-mulji-transport": "lalji-mulji-transport",
     "landmark-global": "landmark-global",
     "lanjing": "lanjing",
+    "lantuotianxia": "lantuotianxia",
     "lao-post": "universal",
     "laser-logistics": "laser-logistics",
     "last-one-mile-coop": "last-one-mile-coop",
@@ -4990,6 +5005,7 @@ export const REGISTRY: RegistryDefinition = {
     "liberty-express": "liberty-express",
     "libya-post": "universal",
     "liccardi": "liccardi",
+    "licheng-international": "licheng-international",
     "lide-international": "lide-international",
     "lietuvos-pastas": "lietuvos-pastas",
     "liftit": "universal",
@@ -5117,6 +5133,7 @@ export const REGISTRY: RegistryDefinition = {
     "meixi": "meixi",
     "meiyi": "meiyi",
     "memphis-courier": "memphis-courier",
+    "menghui-freight": "menghui-freight",
     "mengxiangtong": "mengxiangtong",
     "mensajeria-las-rozas": "mensajeria-las-rozas",
     "mensajeros-urbanos": "universal",
@@ -6194,6 +6211,7 @@ export const REGISTRY: RegistryDefinition = {
     "yha": "universal",
     "yhtlogistics": "yhtlogistics",
     "yifei": "yifei",
+    "yiheng-international": "yiheng-international",
     "yijiangky": "yijiangky",
     "yilong-logistics": "yilong-logistics",
     "yiluyz": "yiluyz",
