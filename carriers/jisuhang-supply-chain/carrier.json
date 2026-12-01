@@ -1,0 +1,74 @@
+{
+  "id": "jisuhang-supply-chain",
+  "displayName": "Jisuhang Supply Chain",
+  "aliases": [
+    "深圳市极速航供应链有限公司",
+    "极速航",
+    "JSH Express"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "jisuhang-supply-chain",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://jshexpress.ollogistic.com/tracking?code={trackingNumber}",
+    "searchUrl": "https://jshexpress.ollogistic.com/tracking",
+    "canaryUrl": "https://jshexpress.ollogistic.com/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "related_tracking_numbers",
+      "destination_country",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "related_tracking_numbers",
+      "destination_country",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "jshexpress.ollogistic.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "code"
+      ]
+    }
+  ],
+  "detection": []
+}
