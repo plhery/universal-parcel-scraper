@@ -1,0 +1,35 @@
+{
+  "id": "macspeedys",
+  "displayName": "MacSpeedy's",
+  "aliases": [
+    "MacSpeedy's Messengers Ltd",
+    "MacSpeedys",
+    "Mac Speedys"
+  ],
+  "region": {
+    "countries": [
+      "ZM"
+    ]
+  },
+  "brand": {
+    "color": "#92b62e"
+  },
+  "selectable": true,
+  "timezone": "Africa/Lusaka",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.macspeedys.com/",
+    "canaryUrl": "https://www.macspeedys.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

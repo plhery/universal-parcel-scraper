@@ -7973,6 +7973,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "afrex-express": {
+    "displayName": "Afrex Express",
+    "color": "#f50a2d",
+    "aliases": [
+      "Afrex Group Ltd"
+    ],
+    "countries": [
+      "TZ"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Dar_es_Salaam",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://afrex.co.tz/track",
+    "trackingUrlTemplate": "https://afrex.co.tz/track?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://afrex.co.tz/book?section=track",
+    "linkRules": [
+      {
+        "domains": [
+          "afrex.co.tz"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "tracking",
+          "t"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "agt-kurye": {
     "displayName": "AGT Kurye",
     "color": "#2e2d2d",
@@ -8114,6 +8146,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/tracking/?$",
         "params": [
           "tracking_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "aifola-express": {
+    "displayName": "Aifola Express",
+    "color": "#d42029",
+    "aliases": [
+      "Aifola Express Ltd",
+      "Aifola Express Cargo"
+    ],
+    "countries": [
+      "TZ"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Dar_es_Salaam",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://aifolaexpress.co.tz/track",
+    "trackingUrlTemplate": "https://aifolaexpress.co.tz/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://aifolaexpress.co.tz/track",
+    "linkRules": [
+      {
+        "domains": [
+          "aifolaexpress.co.tz"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
         ]
       }
     ],
@@ -9978,6 +10042,45 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/tracking-results/?$",
         "params": [
           "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "amezam": {
+    "displayName": "AmeZam",
+    "color": "#4c923a",
+    "aliases": [
+      "AmeZam Shipping"
+    ],
+    "countries": [
+      "US",
+      "CA",
+      "ZM",
+      "MW",
+      "BW",
+      "CD",
+      "ZW",
+      "NA",
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Lusaka",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://amezam.com/tracking/",
+    "trackingUrlTemplate": "https://amezam.com/tracking/?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://amezam.com/tracking/",
+    "linkRules": [
+      {
+        "domains": [
+          "amezam.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "tracking_number"
         ]
       }
     ],
@@ -35208,6 +35311,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "global-express-tz": {
+    "displayName": "Global Express Logistics",
+    "color": "#d6202b",
+    "aliases": [
+      "Global Emergency Medical Services Ltd",
+      "Global Express Logistics Tanzania"
+    ],
+    "countries": [
+      "TZ"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Dar_es_Salaam",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://globalexpress.co.tz/tracking",
+    "trackingUrlTemplate": "https://globalexpress.co.tz/tracking?number={trackingNumber}",
+    "trackingSearchUrl": "https://globalexpress.co.tz/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "globalexpress.co.tz"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "global-parcel-service": {
     "displayName": "Global Parcel Service",
     "color": "#556aa1",
@@ -39786,6 +39921,23 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "hozac-logistics": {
+    "displayName": "Hozac Logistics",
+    "color": "#faa41a",
+    "countries": [
+      "TZ"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Dar_es_Salaam",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.hozac.co.tz/ts/track-status.php",
+    "trackingSearchUrl": "https://www.hozac.co.tz/ts/track-status.php",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "hp-mostar": {
     "displayName": "Hrvatska pošta Mostar",
     "color": "#ffed00",
@@ -40948,6 +41100,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://www.hyeship.com/",
     "trackingSearchUrl": "https://www.hyeship.com/track/#/trackForm",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "hygiene-courier": {
+    "displayName": "Hygiene Courier",
+    "color": "#ec3824",
+    "aliases": [
+      "Hygiene Couriers Ltd",
+      "Hygiene Couriers"
+    ],
+    "countries": [
+      "UG"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Kampala",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.hygienecourier.com/Track.html",
+    "trackingSearchUrl": "https://www.hygienecourier.com/Track.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -51521,6 +51694,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "macspeedys": {
+    "displayName": "MacSpeedy's",
+    "color": "#92b62e",
+    "aliases": [
+      "MacSpeedy's Messengers Ltd",
+      "MacSpeedys",
+      "Mac Speedys"
+    ],
+    "countries": [
+      "ZM"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Lusaka",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.macspeedys.com/",
+    "trackingSearchUrl": "https://www.macspeedys.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "madhur-courier": {
     "displayName": "Madhur Courier Services",
     "color": "#e31e24",
@@ -52219,6 +52414,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "params": [
           "t"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "makizto": {
+    "displayName": "Makizto",
+    "color": "#f02830",
+    "aliases": [
+      "Makizto Uganda Limited",
+      "Makizto Courier and Logistics Ltd",
+      "Makizto Courier"
+    ],
+    "countries": [
+      "UG"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Kampala",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://makizto-track-and-tr-bbgb.bolt.host/",
+    "trackingUrlTemplate": "https://makizto-track-and-tr-bbgb.bolt.host/#/track/{trackingNumber}",
+    "trackingSearchUrl": "https://makizto-track-and-tr-bbgb.bolt.host/",
+    "linkRules": [
+      {
+        "domains": [
+          "makizto-track-and-tr-bbgb.bolt.host"
+        ],
+        "pathPattern": "^/?$",
+        "fragment": "^/track/(\\d{6})$"
       }
     ],
     "detectionRules": []
@@ -53626,6 +53852,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "plataforma.mensajerosurbanos.com"
         ],
         "path": "^/ext/seguimiento-domicilios/([^/]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "mercury-express-zm": {
+    "displayName": "Mercury Express Logistics",
+    "color": "#0001fa",
+    "aliases": [
+      "Mecury Express Logistics",
+      "Mercury Express Zambia"
+    ],
+    "countries": [
+      "ZM"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Lusaka",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.mercury.co.zm/mes/index/trackshipment/",
+    "trackingUrlTemplate": "https://www.mercury.co.zm/mes/index/trackshipment/?barcode=&waybill={trackingNumber}",
+    "trackingSearchUrl": "https://www.mercury.co.zm/mes/index/trackshipment/",
+    "linkRules": [
+      {
+        "domains": [
+          "mercury.co.zm"
+        ],
+        "pathPattern": "^/mes/index/trackshipment/?$",
+        "params": [
+          "waybill"
+        ]
       }
     ],
     "detectionRules": []
@@ -61655,6 +61913,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "platinum-courier": {
+    "displayName": "Platinum Courier Services",
+    "color": "#450a0a",
+    "aliases": [
+      "Platinum Motors and Courier Services",
+      "Platinum Courier"
+    ],
+    "countries": [
+      "ZM"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Lusaka",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://platinumcourier.co.zm/tracking",
+    "trackingUrlTemplate": "https://platinumcourier.co.zm/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://platinumcourier.co.zm/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "platinumcourier.co.zm"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "plus-cargo": {
     "displayName": "Plus Cargo",
     "color": "#005b38",
@@ -68049,6 +68339,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/tracking/?$",
         "params": [
           "number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "satco-express": {
+    "displayName": "SATCO Express",
+    "color": "#ff7101",
+    "aliases": [
+      "SATCO"
+    ],
+    "countries": [
+      "TZ"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Dar_es_Salaam",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://satcoexpress.co.tz/track",
+    "trackingUrlTemplate": "https://satcoexpress.co.tz/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://satcoexpress.co.tz/track",
+    "linkRules": [
+      {
+        "domains": [
+          "satcoexpress.co.tz"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
         ]
       }
     ],
@@ -77059,6 +77380,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "tinikaa": {
+    "displayName": "Tinikaa",
+    "color": "#0b0d10",
+    "aliases": [
+      "Tinikaa Pick & Drop"
+    ],
+    "countries": [
+      "ZM"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Lusaka",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://tinikaa.com/track",
+    "trackingUrlTemplate": "https://tinikaa.com/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://tinikaa.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "tinikaa.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "tinypack": {
     "displayName": "TinyPack",
@@ -88186,6 +88538,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "zampost": {
+    "displayName": "Zampost",
+    "color": "#da251c",
+    "aliases": [
+      "Zambia Postal Services Corporation",
+      "Zambia Post",
+      "Zambia Postal Services"
+    ],
+    "countries": [
+      "ZM"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Lusaka",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://www.postglobalonline.com/postglobal/zambia/vpo/Track.aspx",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "zd-express": {
     "displayName": "ZD Express",
     "color": "#f36800",
@@ -89585,11 +89958,13 @@ export const CARRIER_IDS = [
   "aex-paraguay",
   "afghan-post",
   "afimex",
+  "afrex-express",
   "agt-kurye",
   "ahamove",
   "ahgbwl",
   "ahl-courier",
   "aics",
+  "aifola-express",
   "aiolos-courier",
   "air-algerie-cargo",
   "air-arabia-cargo",
@@ -89649,6 +90024,7 @@ export const CARRIER_IDS = [
   "american-west-express",
   "amerijet",
   "ameriship",
+  "amezam",
   "ampm",
   "ams-egroup",
   "anc-delivers",
@@ -90384,6 +90760,7 @@ export const CARRIER_IDS = [
   "glex",
   "global-business-tw",
   "global-delivery-network",
+  "global-express-tz",
   "global-parcel-service",
   "global99",
   "globalexp",
@@ -90522,6 +90899,7 @@ export const CARRIER_IDS = [
   "hound-express",
   "houng-ah-loun",
   "hovership",
+  "hozac-logistics",
   "hp-mostar",
   "hpexpress",
   "hr-parcel",
@@ -90557,6 +90935,7 @@ export const CARRIER_IDS = [
   "hy-express",
   "hye",
   "hyeship",
+  "hygiene-courier",
   "hytd",
   "hywl",
   "hzt",
@@ -90870,6 +91249,7 @@ export const CARRIER_IDS = [
   "m5-continent",
   "maam-envios",
   "macau-post",
+  "macspeedys",
   "madhur-courier",
   "maersk",
   "maersk-ecommerce",
@@ -90890,6 +91270,7 @@ export const CARRIER_IDS = [
   "makati-express",
   "make-fly",
   "makesend",
+  "makizto",
   "maldives-post",
   "maltapost",
   "mandae",
@@ -90934,6 +91315,7 @@ export const CARRIER_IDS = [
   "memphis-courier",
   "mengxiangtong",
   "mensajeros-urbanos",
+  "mercury-express-zm",
   "meso-global",
   "messenger-cz",
   "messenger-de",
@@ -91172,6 +91554,7 @@ export const CARRIER_IDS = [
   "pitney-bowes",
   "pitt-ohio",
   "planete-courrier",
+  "platinum-courier",
   "plus-cargo",
   "plycon",
   "pml-tw",
@@ -91363,6 +91746,7 @@ export const CARRIER_IDS = [
   "sapx-express",
   "sarjak-container-lines",
   "sat-ukraine",
+  "satco-express",
   "saudi-post",
   "savar-express",
   "savino-del-bene",
@@ -91625,6 +92009,7 @@ export const CARRIER_IDS = [
   "time-critical-line",
   "time-matters",
   "timely-titan",
+  "tinikaa",
   "tinypack",
   "tipax",
   "tiptop",
@@ -91971,6 +92356,7 @@ export const CARRIER_IDS = [
   "zadbano",
   "zajel",
   "zajil",
+  "zampost",
   "zd-express",
   "zecheng",
   "zeleris",
@@ -92178,11 +92564,13 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "aex-paraguay": [],
   "afghan-post": [],
   "afimex": [],
+  "afrex-express": [],
   "agt-kurye": [],
   "ahamove": [],
   "ahgbwl": [],
   "ahl-courier": [],
   "aics": [],
+  "aifola-express": [],
   "aiolos-courier": [],
   "air-algerie-cargo": [],
   "air-arabia-cargo": [],
@@ -92242,6 +92630,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "american-west-express": [],
   "amerijet": ["amerijet-1"],
   "ameriship": [],
+  "amezam": [],
   "ampm": [],
   "ams-egroup": [],
   "anc-delivers": ["anc-delivers-1"],
@@ -92977,6 +93366,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "glex": [],
   "global-business-tw": [],
   "global-delivery-network": [],
+  "global-express-tz": [],
   "global-parcel-service": [],
   "global99": ["global99-1"],
   "globalexp": ["globalexp-1"],
@@ -93115,6 +93505,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hound-express": [],
   "houng-ah-loun": [],
   "hovership": [],
+  "hozac-logistics": [],
   "hp-mostar": [],
   "hpexpress": [],
   "hr-parcel": ["hr-parcel-1"],
@@ -93150,6 +93541,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hy-express": [],
   "hye": [],
   "hyeship": [],
+  "hygiene-courier": [],
   "hytd": [],
   "hywl": ["hywl-1","hywl-2"],
   "hzt": [],
@@ -93463,6 +93855,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "m5-continent": [],
   "maam-envios": [],
   "macau-post": [],
+  "macspeedys": [],
   "madhur-courier": [],
   "maersk": [],
   "maersk-ecommerce": ["maersk-ecommerce-1"],
@@ -93483,6 +93876,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "makati-express": ["makati-express-1"],
   "make-fly": [],
   "makesend": [],
+  "makizto": [],
   "maldives-post": [],
   "maltapost": ["maltapost-s10","maltapost-sengi"],
   "mandae": [],
@@ -93527,6 +93921,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "memphis-courier": ["memphis-courier-1"],
   "mengxiangtong": [],
   "mensajeros-urbanos": [],
+  "mercury-express-zm": [],
   "meso-global": ["meso-global-1"],
   "messenger-cz": [],
   "messenger-de": [],
@@ -93765,6 +94160,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pitney-bowes": ["pitney-bowes-1","pitney-bowes-2","pitney-bowes-3"],
   "pitt-ohio": [],
   "planete-courrier": [],
+  "platinum-courier": [],
   "plus-cargo": [],
   "plycon": [],
   "pml-tw": [],
@@ -93956,6 +94352,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sapx-express": [],
   "sarjak-container-lines": [],
   "sat-ukraine": [],
+  "satco-express": [],
   "saudi-post": ["saudi-post-1","saudi-post-s10"],
   "savar-express": [],
   "savino-del-bene": [],
@@ -94218,6 +94615,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "time-critical-line": [],
   "time-matters": [],
   "timely-titan": ["timely-titan-1"],
+  "tinikaa": [],
   "tinypack": [],
   "tipax": [],
   "tiptop": ["tiptop-1"],
@@ -94564,6 +94962,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zadbano": [],
   "zajel": [],
   "zajil": [],
+  "zampost": [],
   "zd-express": [],
   "zecheng": ["zecheng-1"],
   "zeleris": ["zeleris-1"],

@@ -1,0 +1,45 @@
+{
+  "id": "mercury-express-zm",
+  "displayName": "Mercury Express Logistics",
+  "aliases": [
+    "Mecury Express Logistics",
+    "Mercury Express Zambia"
+  ],
+  "region": {
+    "countries": [
+      "ZM"
+    ]
+  },
+  "brand": {
+    "color": "#0001fa"
+  },
+  "selectable": true,
+  "timezone": "Africa/Lusaka",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.mercury.co.zm/mes/index/trackshipment/?barcode=&waybill={trackingNumber}",
+    "searchUrl": "https://www.mercury.co.zm/mes/index/trackshipment/",
+    "canaryUrl": "https://www.mercury.co.zm/mes/index/trackshipment/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "mercury.co.zm"
+      ],
+      "pathPattern": "^/mes/index/trackshipment/?$",
+      "params": [
+        "waybill"
+      ]
+    }
+  ],
+  "detection": []
+}

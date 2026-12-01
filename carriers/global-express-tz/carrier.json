@@ -1,0 +1,45 @@
+{
+  "id": "global-express-tz",
+  "displayName": "Global Express Logistics",
+  "aliases": [
+    "Global Emergency Medical Services Ltd",
+    "Global Express Logistics Tanzania"
+  ],
+  "region": {
+    "countries": [
+      "TZ"
+    ]
+  },
+  "brand": {
+    "color": "#d6202b"
+  },
+  "selectable": true,
+  "timezone": "Africa/Dar_es_Salaam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://globalexpress.co.tz/tracking?number={trackingNumber}",
+    "searchUrl": "https://globalexpress.co.tz/tracking",
+    "canaryUrl": "https://globalexpress.co.tz/tracking",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "globalexpress.co.tz"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "number"
+      ]
+    }
+  ],
+  "detection": []
+}

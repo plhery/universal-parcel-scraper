@@ -1,0 +1,34 @@
+{
+  "id": "hygiene-courier",
+  "displayName": "Hygiene Courier",
+  "aliases": [
+    "Hygiene Couriers Ltd",
+    "Hygiene Couriers"
+  ],
+  "region": {
+    "countries": [
+      "UG"
+    ]
+  },
+  "brand": {
+    "color": "#ec3824"
+  },
+  "selectable": true,
+  "timezone": "Africa/Kampala",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.hygienecourier.com/Track.html",
+    "canaryUrl": "https://www.hygienecourier.com/Track.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -3923,6 +3923,37 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'parcelgrid', number: 'WEB#00000',
     route: /^https:\/\/escrowcourier\.com\/track\?tracking=WEB%2300000$/,
     marker: /No parcel matches this tracking number|Double-check every character/ },
+  // Makizto's app fills its form from the hash route, then clears the hash; the visitor presses Track.
+  { carrier: 'makizto', number: '000000',
+    route: /^https:\/\/makizto-track-and-tr-bbgb\.bolt\.host\/(?:#(?:\/track\/000000)?)?$/,
+    marker: /Makizto Track & Trace|Enter your 6-digit tracking number/ },
+  // Global Express's page reads the number from its address and asks its API on load.
+  { carrier: 'global-express-tz', number: 'GEL-0000-000000',
+    route: /^https:\/\/globalexpress\.co\.tz\/tracking\?number=GEL-0000-000000$/,
+    marker: /visible end to end|Each parcel gets a unique tracking number at pickup/ },
+  { carrier: 'satco-express', number: 'SAT0000000',
+    route: /^https:\/\/satcoexpress\.co\.tz\/track\?ref=SAT0000000$/,
+    marker: /Fuatilia mzigo wako|Namba ya kumbukumbu/ },
+  { carrier: 'aifola-express', number: 'CARGO0000',
+    route: /^https:\/\/aifolaexpress\.co\.tz\/track\?ref=CARGO0000$/,
+    marker: /Mzigo wako[\s\S]*uko wapi|Namba ya kumbukumbu/ },
+  // Afrex's app reads the number from its address and asks its database on load.
+  { carrier: 'afrex-express', number: 'AFX000000',
+    route: /^https:\/\/afrex\.co\.tz\/track\?tracking=AFX000000$/,
+    marker: /Shipment Not Found|Shipment Timeline/, forwarding: { notFound: /Shipment Not Found/i } },
+  { carrier: 'mercury-express-zm', number: '0000000000',
+    route: /^https:\/\/www\.mercury\.co\.zm\/mes\/index\/trackshipment\/\?barcode=&waybill=0000000000$/,
+    marker: /Assinged To Driver For Delivery/ },
+  // Platinum's page fills its form from the address and asks its API on load.
+  { carrier: 'platinum-courier', number: 'ZZ-LSK-LCS-0',
+    route: /^https:\/\/platinumcourier\.co\.zm\/tracking\?code=ZZ-LSK-LCS-0$/,
+    marker: /Customer Tracking Portal|Parcel Not Found/, forwarding: { notFound: /Parcel Not Found/i } },
+  { carrier: 'amezam', number: 'AMZ0000000',
+    route: /^https:\/\/amezam\.com\/tracking\/\?tracking_number=AMZ0000000$/,
+    marker: /AmeZam Tracking Tool|Tracking Tips/ },
+  { carrier: 'tinikaa', number: 'TIN-PD-00000000',
+    route: /^https:\/\/tinikaa\.com\/track\?ref=TIN-PD-00000000$/,
+    marker: /Enter a Pick & Drop reference|Delivery reference or order number/ },
 ];
 
 /**

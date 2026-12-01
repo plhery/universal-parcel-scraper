@@ -1,0 +1,34 @@
+{
+  "id": "zampost",
+  "displayName": "Zampost",
+  "aliases": [
+    "Zambia Postal Services Corporation",
+    "Zambia Post",
+    "Zambia Postal Services"
+  ],
+  "region": {
+    "countries": [
+      "ZM"
+    ]
+  },
+  "brand": {
+    "color": "#da251c"
+  },
+  "selectable": true,
+  "timezone": "Africa/Lusaka",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.postglobalonline.com/postglobal/zambia/vpo/Track.aspx",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,44 @@
+{
+  "id": "makizto",
+  "displayName": "Makizto",
+  "aliases": [
+    "Makizto Uganda Limited",
+    "Makizto Courier and Logistics Ltd",
+    "Makizto Courier"
+  ],
+  "region": {
+    "countries": [
+      "UG"
+    ]
+  },
+  "brand": {
+    "color": "#f02830"
+  },
+  "selectable": true,
+  "timezone": "Africa/Kampala",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://makizto-track-and-tr-bbgb.bolt.host/#/track/{trackingNumber}",
+    "searchUrl": "https://makizto-track-and-tr-bbgb.bolt.host/",
+    "canaryUrl": "https://makizto-track-and-tr-bbgb.bolt.host/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "makizto-track-and-tr-bbgb.bolt.host"
+      ],
+      "pathPattern": "^/?$",
+      "fragment": "^/track/(\\d{6})$"
+    }
+  ],
+  "detection": []
+}

@@ -1,0 +1,52 @@
+{
+  "id": "amezam",
+  "displayName": "AmeZam",
+  "aliases": [
+    "AmeZam Shipping"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "CA",
+      "ZM",
+      "MW",
+      "BW",
+      "CD",
+      "ZW",
+      "NA",
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#4c923a"
+  },
+  "selectable": true,
+  "timezone": "Africa/Lusaka",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://amezam.com/tracking/?tracking_number={trackingNumber}",
+    "searchUrl": "https://amezam.com/tracking/",
+    "canaryUrl": "https://amezam.com/tracking/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "amezam.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "tracking_number"
+      ]
+    }
+  ],
+  "detection": []
+}

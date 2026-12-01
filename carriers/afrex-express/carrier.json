@@ -1,0 +1,45 @@
+{
+  "id": "afrex-express",
+  "displayName": "Afrex Express",
+  "aliases": [
+    "Afrex Group Ltd"
+  ],
+  "region": {
+    "countries": [
+      "TZ"
+    ]
+  },
+  "brand": {
+    "color": "#f50a2d"
+  },
+  "selectable": true,
+  "timezone": "Africa/Dar_es_Salaam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://afrex.co.tz/track?tracking={trackingNumber}",
+    "searchUrl": "https://afrex.co.tz/book?section=track",
+    "canaryUrl": "https://afrex.co.tz/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "afrex.co.tz"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "tracking",
+        "t"
+      ]
+    }
+  ],
+  "detection": []
+}

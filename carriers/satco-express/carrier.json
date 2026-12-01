@@ -1,0 +1,44 @@
+{
+  "id": "satco-express",
+  "displayName": "SATCO Express",
+  "aliases": [
+    "SATCO"
+  ],
+  "region": {
+    "countries": [
+      "TZ"
+    ]
+  },
+  "brand": {
+    "color": "#ff7101"
+  },
+  "selectable": true,
+  "timezone": "Africa/Dar_es_Salaam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://satcoexpress.co.tz/track?ref={trackingNumber}",
+    "searchUrl": "https://satcoexpress.co.tz/track",
+    "canaryUrl": "https://satcoexpress.co.tz/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "satcoexpress.co.tz"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "ref"
+      ]
+    }
+  ],
+  "detection": []
+}

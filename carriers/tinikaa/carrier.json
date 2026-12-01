@@ -1,0 +1,44 @@
+{
+  "id": "tinikaa",
+  "displayName": "Tinikaa",
+  "aliases": [
+    "Tinikaa Pick & Drop"
+  ],
+  "region": {
+    "countries": [
+      "ZM"
+    ]
+  },
+  "brand": {
+    "color": "#0b0d10"
+  },
+  "selectable": true,
+  "timezone": "Africa/Lusaka",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://tinikaa.com/track?ref={trackingNumber}",
+    "searchUrl": "https://tinikaa.com/track",
+    "canaryUrl": "https://tinikaa.com/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "tinikaa.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "ref"
+      ]
+    }
+  ],
+  "detection": []
+}

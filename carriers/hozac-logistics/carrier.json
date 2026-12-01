@@ -1,0 +1,31 @@
+{
+  "id": "hozac-logistics",
+  "displayName": "Hozac Logistics",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "TZ"
+    ]
+  },
+  "brand": {
+    "color": "#faa41a"
+  },
+  "selectable": true,
+  "timezone": "Africa/Dar_es_Salaam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.hozac.co.tz/ts/track-status.php",
+    "canaryUrl": "https://www.hozac.co.tz/ts/track-status.php",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

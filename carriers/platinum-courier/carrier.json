@@ -1,0 +1,45 @@
+{
+  "id": "platinum-courier",
+  "displayName": "Platinum Courier Services",
+  "aliases": [
+    "Platinum Motors and Courier Services",
+    "Platinum Courier"
+  ],
+  "region": {
+    "countries": [
+      "ZM"
+    ]
+  },
+  "brand": {
+    "color": "#450a0a"
+  },
+  "selectable": true,
+  "timezone": "Africa/Lusaka",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://platinumcourier.co.zm/tracking?code={trackingNumber}",
+    "searchUrl": "https://platinumcourier.co.zm/tracking",
+    "canaryUrl": "https://platinumcourier.co.zm/tracking",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "platinumcourier.co.zm"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "code"
+      ]
+    }
+  ],
+  "detection": []
+}

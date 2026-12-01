@@ -1,0 +1,45 @@
+{
+  "id": "aifola-express",
+  "displayName": "Aifola Express",
+  "aliases": [
+    "Aifola Express Ltd",
+    "Aifola Express Cargo"
+  ],
+  "region": {
+    "countries": [
+      "TZ"
+    ]
+  },
+  "brand": {
+    "color": "#d42029"
+  },
+  "selectable": true,
+  "timezone": "Africa/Dar_es_Salaam",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://aifolaexpress.co.tz/track?ref={trackingNumber}",
+    "searchUrl": "https://aifolaexpress.co.tz/track",
+    "canaryUrl": "https://aifolaexpress.co.tz/track",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "aifolaexpress.co.tz"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "ref"
+      ]
+    }
+  ],
+  "detection": []
+}

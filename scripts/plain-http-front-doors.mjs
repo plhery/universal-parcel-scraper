@@ -199,6 +199,7 @@ export const plainHttpFrontDoors = {
   ywbz: 'its tracker is an rtb56 tenant on ywbz.rtb56.com, served over plain HTTP only',
   ywd: 'its tracking page on www.yiwangda.cn and its rtb56 tenant answer over plain HTTP only',
   yypost: 'its tracking page on www.yypostal.com and its rtb56 tenant answer over plain HTTP only',
+  zampost: 'its tracker is the Post Global page on www.postglobalonline.com, served over plain HTTP only',
   'zd-express': 'its tracker is a Hualei tenant on 118.24.145.30:8082, served over plain HTTP only',
   'zhejiang-yitong': 'its tracker is an rtb56 tenant on zjyt.rtb56.com, served over plain HTTP only',
   zhenghao: 'its tracker is a Hualei tenant on www.cn11185.com:8082, served over plain HTTP only',
