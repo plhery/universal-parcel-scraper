@@ -2431,6 +2431,9 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'cristao-shipping', number: 'ZZ0000000000',
     route: /^https:\/\/tracking\.frontierforce\.com\/go\/plm-tracking\?cn=ZZ0000000000&stid=cristao$/,
     marker: /No tracking found for this number|Frontier Force Technology/ },
+  { carrier: 'lymans', number: 'ZZLYMANS0000',
+    route: /^https:\/\/tracking\.frontierforce\.com\/go\/plm-tracking\?cn=ZZLYMANS0000&stid=lymans$/,
+    marker: /No tracking found for this number|Frontier Force Technology/ },
   // The India tracker looks up the number in `awb` as it opens and says when it finds nothing.
   { carrier: 'skynet-in', number: 'TEST00000000',
     route: /^https:\/\/www\.skynetww\.com\/in-en\/tracking\?awb=TEST00000000$/,

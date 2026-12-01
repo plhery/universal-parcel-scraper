@@ -1,0 +1,77 @@
+{
+  "id": "lymans",
+  "displayName": "LYMANS Courier Logistic",
+  "aliases": [
+    "Lymans",
+    "Lymans Technologies Sdn Bhd",
+    "Lymans Courier"
+  ],
+  "region": {
+    "countries": [
+      "MY"
+    ]
+  },
+  "brand": {
+    "color": "#ff6600"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuala_Lumpur",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "lymans",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "provider_code",
+    "location",
+    "destination_country"
+  ],
+  "portal": {
+    "url": "https://tracking.frontierforce.com/go/plm-tracking?cn={trackingNumber}&stid=lymans",
+    "searchUrl": "https://tracking.frontierforce.com/go/plm-tracking_search?stid=lymans",
+    "canaryUrl": "https://tracking.frontierforce.com/go/plm-tracking",
+    "shows": [
+      "status",
+      "history",
+      "provider_code",
+      "location",
+      "destination_country",
+      "service_type",
+      "customer_reference"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [
+      "service_type",
+      "customer_reference"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "delivered_at",
+      "offset_timestamps",
+      "delivery_tracking_number"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "tracking.frontierforce.com"
+      ],
+      "pathPattern": "^/(?:tracking(?:_search)?\\.aspx|go/plm-tracking(?:_search)?)/?$",
+      "query": "^(?=(?:[^&]*&)*stid=lymans(?:&|$))(?:[^&]*&)*?cn=([^&]+)"
+    }
+  ],
+  "detection": []
+}

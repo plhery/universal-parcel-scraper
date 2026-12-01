@@ -1193,6 +1193,7 @@ import { adapter as luluExpress } from '../carriers/lulu-express/adapter.js';
 import { adapter as luluYuntong } from '../carriers/lulu-yuntong/adapter.js';
 import { adapter as lvseInternational } from '../carriers/lvse-international/adapter.js';
 import { adapter as lxPantos } from '../carriers/lx-pantos/adapter.js';
+import { adapter as lymans } from '../carriers/lymans/adapter.js';
 import { adapter as mAndP } from '../carriers/m-and-p/adapter.js';
 import { adapter as mOne } from '../carriers/m-one/adapter.js';
 import { adapter as m24Logistics } from '../carriers/m24-logistics/adapter.js';
@@ -3345,6 +3346,7 @@ export const REGISTRY: RegistryDefinition = {
     "lulu-yuntong": luluYuntong,
     "lvse-international": lvseInternational,
     "lx-pantos": lxPantos,
+    "lymans": lymans,
     "m-and-p": mAndP,
     "m-one": mOne,
     "m24-logistics": m24Logistics,
@@ -5970,6 +5972,7 @@ export const REGISTRY: RegistryDefinition = {
     "lvse-international": "lvse-international",
     "lvz-post": "universal",
     "lx-pantos": "lx-pantos",
+    "lymans": "lymans",
     "lynden": "universal",
     "m-and-p": "m-and-p",
     "m-one": "m-one",

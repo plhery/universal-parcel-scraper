@@ -59475,6 +59475,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "lymans": {
+    "displayName": "LYMANS Courier Logistic",
+    "color": "#ff6600",
+    "aliases": [
+      "Lymans",
+      "Lymans Technologies Sdn Bhd",
+      "Lymans Courier"
+    ],
+    "countries": [
+      "MY"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kuala_Lumpur",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lymans",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.frontierforce.com/go/plm-tracking",
+    "trackingUrlTemplate": "https://tracking.frontierforce.com/go/plm-tracking?cn={trackingNumber}&stid=lymans",
+    "trackingSearchUrl": "https://tracking.frontierforce.com/go/plm-tracking_search?stid=lymans",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.frontierforce.com"
+        ],
+        "pathPattern": "^/(?:tracking(?:_search)?\\.aspx|go/plm-tracking(?:_search)?)/?$",
+        "query": "^(?=(?:[^&]*&)*stid=lymans(?:&|$))(?:[^&]*&)*?cn=([^&]+)"
+      }
+    ],
+    "detectionRules": []
+  },
   "lynden": {
     "displayName": "Lynden",
     "color": "#006e3d",
@@ -105307,6 +105339,7 @@ export const CARRIER_IDS = [
   "lvse-international",
   "lvz-post",
   "lx-pantos",
+  "lymans",
   "lynden",
   "m-and-p",
   "m-one",
@@ -108371,6 +108404,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lvse-international": [],
   "lvz-post": [],
   "lx-pantos": [],
+  "lymans": [],
   "lynden": [],
   "m-and-p": [],
   "m-one": ["m-one-rs","m-one-s10"],

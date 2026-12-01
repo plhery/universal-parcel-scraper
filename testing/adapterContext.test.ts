@@ -493,6 +493,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'class-package': ['000000000504'],
   'cristao-shipping': ['ZZ0000000101'],
   'raf-ph': ['ZZ0000000102'],
+  lymans: ['ZZLYMANS0101'],
   aiya: ['AY0000000001'],
   knl: ['KNL0000000001'],
   yuex: ['YX0000000001'],
