@@ -684,6 +684,15 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'pace-usa': ['DSTEST0120'],
   'american-expediting': ['DSTEST0121'],
   'adl-delivery': ['DSTEST0122'],
+  biotrans: ['DSTEST0123'],
+  'f-and-g-truck-and-crane': ['DSTEST0124'],
+  'transport-levasse': ['DSTEST0125'],
+  'data-rush': ['DSTEST0126'],
+  'quick-messenger-service': ['DSTEST0127'],
+  'local-transports': ['DSTEST0128'],
+  'reinke-courier-services': ['DSTEST0129'],
+  'caduceus-medical-logistics': ['DSTEST0130'],
+  't-and-t-logistics': ['DSTEST0131'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

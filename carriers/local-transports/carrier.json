@@ -1,0 +1,87 @@
+{
+  "id": "local-transports",
+  "displayName": "Local Transports",
+  "aliases": [
+    "Local Transports LLC"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#1d40b6"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "local-transports",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "offset_timestamps",
+    "delivered_at",
+    "eta",
+    "eta_window"
+  ],
+  "portal": {
+    "url": "https://localtransports.dsapp.io/customer/{trackingNumber}",
+    "searchUrl": "https://localtransports.dsapp.io/customer",
+    "canaryUrl": "https://localtransportsllc.com/",
+    "shows": [
+      "status",
+      "history",
+      "offset_timestamps",
+      "progress_rail",
+      "delivered_at",
+      "eta",
+      "eta_window",
+      "origin",
+      "destination",
+      "event_details",
+      "office_contact_details",
+      "coordinates",
+      "signature"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "offset_timestamps",
+      "progress_rail",
+      "delivered_at",
+      "eta",
+      "eta_window"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "event_details",
+      "office_contact_details",
+      "coordinates",
+      "signature"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "service_name",
+      "delivery_partner"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "localtransports.dsapp.io"
+      ],
+      "path": "^/customer/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

@@ -1,0 +1,88 @@
+{
+  "id": "quick-messenger-service",
+  "displayName": "Quick Messenger Service",
+  "aliases": [
+    "QMS",
+    "QMS Toronto"
+  ],
+  "region": {
+    "countries": [
+      "CA"
+    ]
+  },
+  "brand": {
+    "color": "#4eafe7"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "quick-messenger-service",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "offset_timestamps",
+    "delivered_at",
+    "eta",
+    "eta_window"
+  ],
+  "portal": {
+    "url": "https://qms.dsapp.io/customer/{trackingNumber}",
+    "searchUrl": "https://qms.dsapp.io/customer",
+    "canaryUrl": "https://qms.dsapp.io/customer",
+    "shows": [
+      "status",
+      "history",
+      "offset_timestamps",
+      "progress_rail",
+      "delivered_at",
+      "eta",
+      "eta_window",
+      "origin",
+      "destination",
+      "event_details",
+      "office_contact_details",
+      "coordinates",
+      "signature"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "offset_timestamps",
+      "progress_rail",
+      "delivered_at",
+      "eta",
+      "eta_window"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "event_details",
+      "office_contact_details",
+      "coordinates",
+      "signature"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "service_name",
+      "delivery_partner"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "qms.dsapp.io"
+      ],
+      "path": "^/customer/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

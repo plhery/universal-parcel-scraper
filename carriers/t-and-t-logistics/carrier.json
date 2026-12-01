@@ -1,0 +1,88 @@
+{
+  "id": "t-and-t-logistics",
+  "displayName": "T&T Logistics",
+  "aliases": [
+    "T & T Logistics LLC",
+    "Schnell Express LLC"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "t-and-t-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "offset_timestamps",
+    "delivered_at",
+    "eta",
+    "eta_window"
+  ],
+  "portal": {
+    "url": "https://ttlogisticsllc.dsapp.io/customer/{trackingNumber}",
+    "searchUrl": "https://ttlogisticsllc.dsapp.io/customer",
+    "canaryUrl": "https://www.ttlogisticsllc.com/",
+    "shows": [
+      "status",
+      "history",
+      "offset_timestamps",
+      "progress_rail",
+      "delivered_at",
+      "eta",
+      "eta_window",
+      "origin",
+      "destination",
+      "event_details",
+      "office_contact_details",
+      "coordinates",
+      "signature"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "offset_timestamps",
+      "progress_rail",
+      "delivered_at",
+      "eta",
+      "eta_window"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "event_details",
+      "office_contact_details",
+      "coordinates",
+      "signature"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "service_name",
+      "delivery_partner"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "ttlogisticsllc.dsapp.io"
+      ],
+      "path": "^/customer/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

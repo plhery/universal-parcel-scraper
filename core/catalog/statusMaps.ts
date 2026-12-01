@@ -1978,6 +1978,15 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'pace-usa': delivro,
   'american-expediting': delivro,
   'adl-delivery': delivro,
+  biotrans: delivro,
+  'f-and-g-truck-and-crane': delivro,
+  'transport-levasse': delivro,
+  'data-rush': delivro,
+  'quick-messenger-service': delivro,
+  'local-transports': delivro,
+  'reinke-courier-services': delivro,
+  'caduceus-medical-logistics': delivro,
+  't-and-t-logistics': delivro,
 };
 
 /** The carrier the app files the universal providers' scans under. */
