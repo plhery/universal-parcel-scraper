@@ -228,7 +228,7 @@ const CUSTOMS_RELEASED = new RegExp([
   String.raw`(?:leaving|departed from|left|exited|exiting|out of|passed(?: through)?) (?:the )?${CUSTOMS_SIDE}customs\b(?! (?:to|for) (?:the )?(?:sender|shipper)\b)`,
   // An entry allowed: 17TRACK's "Import allowed by destination customs" after the parcel is held for inspection.
   String.raw`\ballowed by (?:the )?${CUSTOMS_SIDE}customs\b`,
-  String.raw`completion of customs|released by (?:(?:the )?${CUSTOMS_SIDE}customs|a government agency|(?:the |a )?clearing agen(?:cy|t))|\breleased (?:from|out of|at) (?:the )?${CUSTOMS_SIDE}customs\b|\breturned from (?:the )?${CUSTOMS_SIDE}customs\b(?! to\b)`,
+  String.raw`completion of customs|released by (?:(?:the )?${CUSTOMS_SIDE}customs|(?:the |a )?government agency|(?:the |a )?clearing agen(?:cy|t))|\breleased (?:from|out of|at) (?:the )?${CUSTOMS_SIDE}customs\b|\breturned from (?:the )?${CUSTOMS_SIDE}customs\b(?! to\b)`,
   // A release as a bare label, China Post's "出口海关/放行" in English: "Export customs release", "Export customs/release [City]".
   String.raw`^(?:(?:import|export) )?customs ?\/? ?release(?: ?(?:\[[^[\]]{1,60}\]|【[^【】]{1,60}】))?$`,
   // The label of the clearance and the release that ends it, as TopYou words the step: "Import customs clearance and customs release".
@@ -724,6 +724,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Customs inspecting or holding a parcel in Chinese ("海关查验", "被海关扣留", "清关异常"), after a clearance
   // completed too, stays with customs until the inspection ends or customs releases it ("查验完成", "已放行", not
   // "暂未放行"). An inspection names customs: a warehouse's goods check (仓内货物查验) is no customs step.
+  // UPS holding a parcel for its international documents ("Your shipment's international documents are needing commodity
+  // classification. If you are the sender, please submit valid documents to resume the transit journey."): the
+  // clearance waits for them, as for customs asking for documents.
+  if (/\binternational documents\b.*\bsubmit valid documents\b/.test(text)) return 'customs';
   if (chineseCustomsHold(text)) return chineseCustomsReleasedLast(text) ? 'in_transit' : 'customs';
   // A clearance under way in Chinese ("清关中", or "快件正在清关" as Komon writes it after the landing).
   if (/(?:国内|出口|进口|目的国)?清关中|(?<!出口)正在(?:进行)?清关/.test(text)) return 'customs';

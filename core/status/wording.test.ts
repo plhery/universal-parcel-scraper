@@ -1165,6 +1165,11 @@ describe('classifyWording', () => {
       ['邮件到达始发地海关，等待清关', 'in_transit'], ['邮件到达始发地海关，海关查验', 'customs'],
       ['Export customs clearance in progress, held for inspection', 'customs'], ['Held for export customs inspection', 'customs'],
       ['出口清关中，海关查验', 'customs'], ['Import customs clearance in progress', 'customs'],
+      // A government agency releasing the parcel, "a" or "the", and UPS's hold for the shipment's documents.
+      ['Your package has been released by the Government Agency and is on the way.', 'in_transit'],
+      ['Your package has been released by a government agency.', 'in_transit'],
+      ["Your package is pending release from a Government Agency. We'll notify the receiver or sender if information is needed.", 'customs'],
+      ["Your shipment's international documents are needing commodity classification. If you are the sender, please submit valid documents to resume the transit journey.", 'customs'],
       ['目的国清关完成【Example】', 'in_transit'], ['进口清关完成', 'in_transit'],
       // Customs releasing the parcel, with the customs office's town before it as Track123 relays China Post.
       ['Example进口海关放行', 'in_transit'], ['出口海关/放行', 'in_transit'], ['进口海关已放行', 'in_transit'],
