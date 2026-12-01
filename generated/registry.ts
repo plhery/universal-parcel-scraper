@@ -320,6 +320,7 @@ import { adapter as chunghwaPost } from '../carriers/chunghwa-post/adapter.js';
 import { adapter as chunhong } from '../carriers/chunhong/adapter.js';
 import { adapter as chunil } from '../carriers/chunil/adapter.js';
 import { adapter as ciblex } from '../carriers/ciblex/adapter.js';
+import { adapter as citiSprint } from '../carriers/citi-sprint/adapter.js';
 import { adapter as citilinkCargo } from '../carriers/citilink-cargo/adapter.js';
 import { adapter as citilogistics } from '../carriers/citilogistics/adapter.js';
 import { adapter as cityAirExpress } from '../carriers/city-air-express/adapter.js';
@@ -435,6 +436,7 @@ import { adapter as dedicatedLogisticSolutions } from '../carriers/dedicated-log
 import { adapter as dekunLogistics } from '../carriers/dekun-logistics/adapter.js';
 import { adapter as delhivery } from '../carriers/delhivery/adapter.js';
 import { adapter as delibox } from '../carriers/delibox/adapter.js';
+import { adapter as delicateCourier } from '../carriers/delicate-courier/adapter.js';
 import { adapter as deliveryAuto } from '../carriers/delivery-auto/adapter.js';
 import { adapter as delivro } from '../carriers/delivro/adapter.js';
 import { adapter as dellin } from '../carriers/dellin/adapter.js';
@@ -1044,6 +1046,7 @@ import { adapter as kingKongExpress } from '../carriers/king-kong-express/adapte
 import { adapter as kingSolutions } from '../carriers/king-solutions/adapter.js';
 import { adapter as kitTk } from '../carriers/kit-tk/adapter.js';
 import { adapter as kleExpress } from '../carriers/kle-express/adapter.js';
+import { adapter as klmExpress } from '../carriers/klm-express/adapter.js';
 import { adapter as kmtc } from '../carriers/kmtc/adapter.js';
 import { adapter as knl } from '../carriers/knl/adapter.js';
 import { adapter as kolayGelsin } from '../carriers/kolay-gelsin/adapter.js';
@@ -1862,6 +1865,7 @@ import { adapter as uralExpress } from '../carriers/ural-express/adapter.js';
 import { adapter as urbano } from '../carriers/urbano/adapter.js';
 import { adapter as urbanoAr } from '../carriers/urbano-ar/adapter.js';
 import { adapter as urgenceCourrierColisCargo } from '../carriers/urgence-courrier-colis-cargo/adapter.js';
+import { adapter as urgentgoCourier } from '../carriers/urgentgo-courier/adapter.js';
 import { adapter as urvaam } from '../carriers/urvaam/adapter.js';
 import { adapter as usasd } from '../carriers/usasd/adapter.js';
 import { adapter as useaExpress } from '../carriers/usea-express/adapter.js';
@@ -2431,6 +2435,7 @@ export const REGISTRY: RegistryDefinition = {
     "chunhong": chunhong,
     "chunil": chunil,
     "ciblex": ciblex,
+    "citi-sprint": citiSprint,
     "citilink-cargo": citilinkCargo,
     "citilogistics": citilogistics,
     "city-air-express": cityAirExpress,
@@ -2546,6 +2551,7 @@ export const REGISTRY: RegistryDefinition = {
     "dekun-logistics": dekunLogistics,
     "delhivery": delhivery,
     "delibox": delibox,
+    "delicate-courier": delicateCourier,
     "delivery-auto": deliveryAuto,
     "delivro": delivro,
     "dellin": dellin,
@@ -3155,6 +3161,7 @@ export const REGISTRY: RegistryDefinition = {
     "king-solutions": kingSolutions,
     "kit-tk": kitTk,
     "kle-express": kleExpress,
+    "klm-express": klmExpress,
     "kmtc": kmtc,
     "knl": knl,
     "kolay-gelsin": kolayGelsin,
@@ -3973,6 +3980,7 @@ export const REGISTRY: RegistryDefinition = {
     "urbano": urbano,
     "urbano-ar": urbanoAr,
     "urgence-courrier-colis-cargo": urgenceCourrierColisCargo,
+    "urgentgo-courier": urgentgoCourier,
     "urvaam": urvaam,
     "usasd": usasd,
     "usea-express": useaExpress,
@@ -4695,7 +4703,7 @@ export const REGISTRY: RegistryDefinition = {
     "chunhong": "chunhong",
     "chunil": "chunil",
     "ciblex": "ciblex",
-    "citi-sprint": "universal",
+    "citi-sprint": "citi-sprint",
     "citilink-cargo": "citilink-cargo",
     "citilogistics": "citilogistics",
     "cititrans": "universal",
@@ -4860,6 +4868,7 @@ export const REGISTRY: RegistryDefinition = {
     "deleo": "universal",
     "delhivery": "delhivery",
     "delibox": "delibox",
+    "delicate-courier": "delicate-courier",
     "delivengo": "la-poste",
     "deliverdirect": "universal",
     "deliveright": "universal",
@@ -5706,6 +5715,7 @@ export const REGISTRY: RegistryDefinition = {
     "kiwi-express": "universal",
     "kle-express": "kle-express",
     "kleine-spedition": "universal",
+    "klm-express": "klm-express",
     "kmtc": "kmtc",
     "knl": "knl",
     "kolay-gelsin": "kolay-gelsin",
@@ -6922,6 +6932,7 @@ export const REGISTRY: RegistryDefinition = {
     "urbano-ar": "urbano-ar",
     "urbify": "universal",
     "urgence-courrier-colis-cargo": "urgence-courrier-colis-cargo",
+    "urgentgo-courier": "urgentgo-courier",
     "urvaam": "urvaam",
     "us-cargo": "universal",
     "usasd": "usasd",

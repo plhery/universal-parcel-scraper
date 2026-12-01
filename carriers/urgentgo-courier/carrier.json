@@ -1,0 +1,67 @@
+{
+  "id": "urgentgo-courier",
+  "displayName": "UrgentGo Courier",
+  "aliases": [
+    "UrgentGo"
+  ],
+  "region": {
+    "countries": [
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#272f66"
+  },
+  "selectable": true,
+  "timezone": "Africa/Johannesburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "urgentgo-courier",
+    "steps": [
+      "direct"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "delivered_at",
+    "service_name",
+    "provider_code",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://portal.urgentgocourier.co.za/track?ref={trackingNumber}",
+    "searchUrl": "https://urgentgocourier.co.za/track",
+    "helpUrl": "https://urgentgocourier.co.za/contact",
+    "canaryUrl": "https://portal.urgentgocourier.co.za/track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "service_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivered_at",
+      "service_name",
+      "provider_code",
+      "offset_timestamps"
+    ],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "portal.urgentgocourier.co.za"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "ref"
+      ]
+    }
+  ],
+  "detection": []
+}

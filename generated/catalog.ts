@@ -20977,7 +20977,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Johannesburg",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "citi-sprint"
     },
     "canaryUrl": "https://www.citisprint.co.za/",
     "trackingUrlTemplate": "https://portal.citisprint.co.za/track?ref={trackingNumber}",
@@ -26047,6 +26047,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/delivery\\.php$",
         "params": [
           "laasInvcNo"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "delicate-courier": {
+    "displayName": "Delicate Courier",
+    "color": "#e84a8a",
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "delicate-courier"
+    },
+    "canaryUrl": "https://portal.delicatecourier.co.za/track",
+    "trackingUrlTemplate": "https://portal.delicatecourier.co.za/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://delicatecourier.co.za/track",
+    "helpUrl": "https://delicatecourier.co.za/contact",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.delicatecourier.co.za"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
         ]
       }
     ],
@@ -53645,6 +53674,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/tracking/anon/anondetail\\.seam$",
         "params": [
           "colliScanNumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "klm-express": {
+    "displayName": "KLM Express Logistics",
+    "color": "#25283b",
+    "aliases": [
+      "KLM Express"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "klm-express"
+    },
+    "canaryUrl": "https://portal.klmexpress.co.za/track",
+    "trackingUrlTemplate": "https://portal.klmexpress.co.za/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://portal.klmexpress.co.za/track",
+    "helpUrl": "https://klmexpress.co.za/#contact",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.klmexpress.co.za"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
         ]
       }
     ],
@@ -92420,6 +92481,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "urgentgo-courier": {
+    "displayName": "UrgentGo Courier",
+    "color": "#272f66",
+    "aliases": [
+      "UrgentGo"
+    ],
+    "countries": [
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Johannesburg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "urgentgo-courier"
+    },
+    "canaryUrl": "https://portal.urgentgocourier.co.za/track",
+    "trackingUrlTemplate": "https://portal.urgentgocourier.co.za/track?ref={trackingNumber}",
+    "trackingSearchUrl": "https://urgentgocourier.co.za/track",
+    "helpUrl": "https://urgentgocourier.co.za/contact",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.urgentgocourier.co.za"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "ref"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "urvaam": {
     "displayName": "Urvaam",
     "color": "#e84417",
@@ -103010,6 +103103,7 @@ export const CARRIER_IDS = [
   "dekun-logistics",
   "deleo",
   "delibox",
+  "delicate-courier",
   "deliverdirect",
   "deliveright",
   "delivery-auto",
@@ -103829,6 +103923,7 @@ export const CARRIER_IDS = [
   "kiwi-express",
   "kle-express",
   "kleine-spedition",
+  "klm-express",
   "kmtc",
   "knl",
   "kolay-gelsin",
@@ -105002,6 +105097,7 @@ export const CARRIER_IDS = [
   "urbano-ar",
   "urbify",
   "urgence-courrier-colis-cargo",
+  "urgentgo-courier",
   "urvaam",
   "us-cargo",
   "usasd",
@@ -106035,6 +106131,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dekun-logistics": [],
   "deleo": [],
   "delibox": [],
+  "delicate-courier": [],
   "deliverdirect": [],
   "deliveright": [],
   "delivery-auto": [],
@@ -106854,6 +106951,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kiwi-express": [],
   "kle-express": [],
   "kleine-spedition": [],
+  "klm-express": [],
   "kmtc": [],
   "knl": [],
   "kolay-gelsin": [],
@@ -108027,6 +108125,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "urbano-ar": [],
   "urbify": [],
   "urgence-courrier-colis-cargo": [],
+  "urgentgo-courier": [],
   "urvaam": [],
   "us-cargo": [],
   "usasd": ["usasd-1"],

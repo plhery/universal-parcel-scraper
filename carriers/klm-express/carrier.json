@@ -1,0 +1,67 @@
+{
+  "id": "klm-express",
+  "displayName": "KLM Express Logistics",
+  "aliases": [
+    "KLM Express"
+  ],
+  "region": {
+    "countries": [
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#25283b"
+  },
+  "selectable": true,
+  "timezone": "Africa/Johannesburg",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "klm-express",
+    "steps": [
+      "direct"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "delivered_at",
+    "service_name",
+    "provider_code",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://portal.klmexpress.co.za/track?ref={trackingNumber}",
+    "searchUrl": "https://portal.klmexpress.co.za/track",
+    "helpUrl": "https://klmexpress.co.za/#contact",
+    "canaryUrl": "https://portal.klmexpress.co.za/track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "service_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivered_at",
+      "service_name",
+      "provider_code",
+      "offset_timestamps"
+    ],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "portal.klmexpress.co.za"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "ref"
+      ]
+    }
+  ],
+  "detection": []
+}

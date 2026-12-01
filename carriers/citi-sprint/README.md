@@ -1,7 +1,5 @@
 # Citi-Sprint
 
-Citi-Sprint parcels use enabled universal providers. There is no dedicated adapter.
-
 Citi-Sprint (Citi-Sprint Express Courier Services) is a Cape Town courier for same-day deliveries in the city
 and national deliveries across South Africa. Its site is citisprint.co.za.
 
@@ -12,14 +10,32 @@ the platform's reference, so no prefix points to Citi-Sprint. Its older paper wa
 digits, as the blank form on its waybills page shows. Neither layout is Citi-Sprint's alone, so there is no
 rule.
 
-## Why there is no adapter
+## How it works
 
-Its portal runs on Ship Logic, the platform Internet Express's and The Courier Guy's adapters read, on its own
-API host: `GET api.portal.citisprint.co.za/tracking/shipments` with the reference in `tracking_reference` and
-Citi-Sprint's Ship Logic provider id, `39`, in `provider_id`. It needs no cookie, token or key, and answers an
-unknown reference with HTTP 404 and the plain text `could not find shipment or parcel with reference {number}`.
-The tracking page on citisprint.co.za reads the same data through a WordPress proxy that answers an unknown
-number with HTTP 502, so the API host is the better source. No public number is known to see a found reply.
+1. `direct`: one `GET https://api.portal.citisprint.co.za/tracking/shipments` with the reference in
+   `tracking_reference` and Citi-Sprint's Ship Logic provider id, `39`, in `provider_id`, as its portal
+   sends them. The portal's provider directory, `/providers?origin=portal.citisprint.co.za` on the same
+   host, gives that id. It needs no cookie, token or key. The reader in
+   [`shiplogic.ts`](../mte-xpress/shiplogic.ts), which [MTE Xpress](../mte-xpress/README.md) also uses,
+   reads the reply.
+
+- A reference the service does not know is HTTP 404 with the plain text `could not find shipment or
+  parcel with reference {number}`. Only that text naming the reference asked is not found; another 404
+  is inconclusive.
+- The shipment must belong to provider 39 and carry the reference asked as its waybill reference or its
+  six-character short reference.
+- The tracking page on citisprint.co.za reads the same data through a WordPress proxy that answers an
+  unknown number with HTTP 502, so the adapter asks the API host.
+
+## Notes
+
+- Scans, status codes, clocks and the fields left out are read as MTE Xpress's are: shipment-level scans
+  only, without the operational events the portal hides, and each clock with its offset.
+
+## Limitations
+
+- No Citi-Sprint shipment is public. The found path rests on MTE Xpress's public sample moved to
+  provider 39; the live check covers the request and the not-found answer.
 
 ## Links
 
@@ -28,5 +44,9 @@ The portal opens one shipment at `portal.citisprint.co.za/track?ref={number}`, a
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+```sh
+npm run test:carriers:live -- carriers/citi-sprint
+```
+
+`CITI_SPRINT_TRACKING_NUMBER`, set outside the repository, adds the found case;
+`CITI_SPRINT_UNKNOWN_NUMBER` replaces the made-up number.

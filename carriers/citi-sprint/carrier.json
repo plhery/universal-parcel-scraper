@@ -19,17 +19,39 @@
   "timezone": "Africa/Johannesburg",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "citi-sprint",
+    "steps": [
+      "direct"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "delivered_at",
+    "service_name",
+    "provider_code",
+    "offset_timestamps"
+  ],
   "portal": {
     "url": "https://portal.citisprint.co.za/track?ref={trackingNumber}",
     "searchUrl": "https://www.citisprint.co.za/tracking/",
     "helpUrl": "https://www.citisprint.co.za/contact/",
     "canaryUrl": "https://www.citisprint.co.za/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "service_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivered_at",
+      "service_name",
+      "provider_code",
+      "offset_timestamps"
+    ],
     "discarded": [],
     "unavailable": []
   },
