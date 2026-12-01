@@ -1,0 +1,78 @@
+{
+  "id": "prestige-expeditors",
+  "displayName": "Prestige Expeditors",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0143bd"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "prestige-expeditors",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://prestigeexpeditors.e-courier.com/prestigeexpeditors/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "searchUrl": "https://prestigeexpeditors.e-courier.com/prestigeexpeditors/home/Wizard_tracking.asp",
+    "canaryUrl": "https://prestigeexpeditors.e-courier.com/prestigeexpeditors/home/Wizard_tracking.asp",
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "milestones",
+      "eta",
+      "event_details",
+      "signatory",
+      "delivered_at",
+      "service_name",
+      "weight",
+      "parcel_count",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "milestones"
+    ],
+    "discarded": [
+      "eta",
+      "event_details",
+      "signatory",
+      "delivered_at",
+      "service_name",
+      "weight",
+      "parcel_count",
+      "destination"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "prestigeexpeditors.e-courier.com"
+      ],
+      "pathPattern": "^/prestigeexpeditors/home/[Ww]izard_[Tt]racking\\.asp$",
+      "params": [
+        "Tracking"
+      ]
+    }
+  ],
+  "detection": []
+}

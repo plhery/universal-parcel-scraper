@@ -1,0 +1,78 @@
+{
+  "id": "distribution-solution",
+  "displayName": "Distribution Solution",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#970604"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "distribution-solution",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://distributionsolution.e-courier.com/distributionsolution/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "searchUrl": "https://distributionsolution.e-courier.com/distributionsolution/home/Wizard_tracking.asp",
+    "canaryUrl": "https://distributionsolution.e-courier.com/distributionsolution/home/Wizard_tracking.asp",
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "milestones",
+      "eta",
+      "event_details",
+      "signatory",
+      "delivered_at",
+      "service_name",
+      "weight",
+      "parcel_count",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "milestones"
+    ],
+    "discarded": [
+      "eta",
+      "event_details",
+      "signatory",
+      "delivered_at",
+      "service_name",
+      "weight",
+      "parcel_count",
+      "destination"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "distributionsolution.e-courier.com"
+      ],
+      "pathPattern": "^/distributionsolution/home/[Ww]izard_[Tt]racking\\.asp$",
+      "params": [
+        "Tracking"
+      ]
+    }
+  ],
+  "detection": []
+}

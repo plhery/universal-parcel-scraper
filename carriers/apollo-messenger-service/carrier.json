@@ -1,0 +1,78 @@
+{
+  "id": "apollo-messenger-service",
+  "displayName": "Apollo Messenger Service",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#b59117"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "apollo-messenger-service",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://ams.e-courier.com/ams/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "searchUrl": "https://ams.e-courier.com/ams/home/Wizard_tracking.asp",
+    "canaryUrl": "https://ams.e-courier.com/ams/home/Wizard_tracking.asp",
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "milestones",
+      "eta",
+      "event_details",
+      "signatory",
+      "delivered_at",
+      "service_name",
+      "weight",
+      "parcel_count",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "milestones"
+    ],
+    "discarded": [
+      "eta",
+      "event_details",
+      "signatory",
+      "delivered_at",
+      "service_name",
+      "weight",
+      "parcel_count",
+      "destination"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "ams.e-courier.com"
+      ],
+      "pathPattern": "^/ams/home/[Ww]izard_[Tt]racking\\.asp$",
+      "params": [
+        "Tracking"
+      ]
+    }
+  ],
+  "detection": []
+}

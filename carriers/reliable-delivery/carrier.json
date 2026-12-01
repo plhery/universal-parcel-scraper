@@ -1,0 +1,78 @@
+{
+  "id": "reliable-delivery",
+  "displayName": "Reliable Delivery",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#634d09"
+  },
+  "selectable": true,
+  "timezone": "America/Detroit",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "reliable-delivery",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://reliabledelivery.e-courier.com/reliabledelivery/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "searchUrl": "https://reliabledelivery.e-courier.com/reliabledelivery/home/Wizard_tracking.asp",
+    "canaryUrl": "https://reliabledelivery.e-courier.com/reliabledelivery/home/Wizard_tracking.asp",
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "milestones",
+      "eta",
+      "event_details",
+      "signatory",
+      "delivered_at",
+      "service_name",
+      "weight",
+      "parcel_count",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "milestones"
+    ],
+    "discarded": [
+      "eta",
+      "event_details",
+      "signatory",
+      "delivered_at",
+      "service_name",
+      "weight",
+      "parcel_count",
+      "destination"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "reliabledelivery.e-courier.com"
+      ],
+      "pathPattern": "^/reliabledelivery/home/[Ww]izard_[Tt]racking\\.asp$",
+      "params": [
+        "Tracking"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -1,0 +1,78 @@
+{
+  "id": "primetime-delivery-and-warehouse",
+  "displayName": "Primetime Delivery & Warehouse",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#831e18"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "primetime-delivery-and-warehouse",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://primetime.e-courier.com/primetime/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "searchUrl": "https://primetime.e-courier.com/primetime/home/Wizard_tracking.asp",
+    "canaryUrl": "https://primetime.e-courier.com/primetime/home/Wizard_tracking.asp",
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "milestones",
+      "eta",
+      "event_details",
+      "signatory",
+      "delivered_at",
+      "service_name",
+      "weight",
+      "parcel_count",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "milestones"
+    ],
+    "discarded": [
+      "eta",
+      "event_details",
+      "signatory",
+      "delivered_at",
+      "service_name",
+      "weight",
+      "parcel_count",
+      "destination"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "primetime.e-courier.com"
+      ],
+      "pathPattern": "^/primetime/home/[Ww]izard_[Tt]racking\\.asp$",
+      "params": [
+        "Tracking"
+      ]
+    }
+  ],
+  "detection": []
+}

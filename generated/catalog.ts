@@ -5883,6 +5883,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "1-800-courier": {
+    "displayName": "1-800 Courier",
+    "color": "#3100e6",
+    "aliases": [
+      "1-800-Courier"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "1-800-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://1800courier.e-courier.com/1800courier/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://1800courier.e-courier.com/1800courier/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://1800courier.e-courier.com/1800courier/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "1800courier.e-courier.com"
+        ],
+        "pathPattern": "^/1800courier/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "139express": {
     "displayName": "139 Express",
     "color": "#b81c22",
@@ -6564,6 +6596,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "5th-dimension-logistix": {
+    "displayName": "5th Dimension Logistix",
+    "color": "#565897",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "5th-dimension-logistix",
+      "localClocks": true
+    },
+    "canaryUrl": "https://5dmlx.e-courier.com/5dmlx/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://5dmlx.e-courier.com/5dmlx/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://5dmlx.e-courier.com/5dmlx/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "5dmlx.e-courier.com"
+        ],
+        "pathPattern": "^/5dmlx/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "615-scm": {
     "displayName": "615 International Supply Chain",
     "color": "#333333",
@@ -6795,6 +6856,64 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "a-t-delivery": {
+    "displayName": "A&T Delivery",
+    "color": "#cc0000",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "a-t-delivery",
+      "localClocks": true
+    },
+    "canaryUrl": "https://atdelivery.e-courier.com/atdelivery/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://atdelivery.e-courier.com/atdelivery/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://atdelivery.e-courier.com/atdelivery/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "atdelivery.e-courier.com"
+        ],
+        "pathPattern": "^/atdelivery/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "a-truck-express": {
+    "displayName": "A Truck Express",
+    "color": "#885629",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "a-truck-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://atruck.e-courier.com/atruck/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://atruck.e-courier.com/atruck/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://atruck.e-courier.com/atruck/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "atruck.e-courier.com"
+        ],
+        "pathPattern": "^/atruck/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "a-tu-hora-express": {
     "displayName": "A Tu Hora Express",
     "color": "#1d2a84",
@@ -6875,6 +6994,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track\\.php$",
         "params": [
           "t"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "a1-sameday": {
+    "displayName": "A1 Sameday",
+    "color": "#86c368",
+    "aliases": [
+      "A-1 Sameday"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "a1-sameday",
+      "localClocks": true
+    },
+    "canaryUrl": "https://a1express.e-courier.com/a1express/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://a1express.e-courier.com/a1express/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://a1express.e-courier.com/a1express/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "a1express.e-courier.com"
+        ],
+        "pathPattern": "^/a1express/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -9630,6 +9781,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "allied-couriers-and-logistics": {
+    "displayName": "Allied Couriers & Logistics",
+    "color": "#8ba2b9",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "allied-couriers-and-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://allied.e-courier.com/allied/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://allied.e-courier.com/allied/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://allied.e-courier.com/allied/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "allied.e-courier.com"
+        ],
+        "pathPattern": "^/allied/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "allied-express": {
     "displayName": "Allied Express",
     "color": "#e7333e",
@@ -9970,6 +10150,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/scripts/amh\\.pol/boldetail\\.htm$",
         "params": [
           "wpro1"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "am-plus-services": {
+    "displayName": "Am-Plus Services",
+    "color": "#001edc",
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "am-plus-services",
+      "localClocks": true
+    },
+    "canaryUrl": "https://amplusserv.e-courier.com/amplusserv/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://amplusserv.e-courier.com/amplusserv/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://amplusserv.e-courier.com/amplusserv/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "amplusserv.e-courier.com"
+        ],
+        "pathPattern": "^/amplusserv/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -10391,6 +10600,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "ampm-courier": {
+    "displayName": "AMPM Courier Services",
+    "color": "#8aa9c6",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ampm-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ampm.e-courier.com/ampm/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://ampm.e-courier.com/ampm/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://ampm.e-courier.com/ampm/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "ampm.e-courier.com"
+        ],
+        "pathPattern": "^/ampm/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ams-egroup": {
     "displayName": "AMS eGroup",
     "color": "#234d9b",
@@ -10544,6 +10782,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://www.ane56.com/self-Check.html",
     "trackingSearchUrl": "https://www.ane56.com/self-Check.html",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "angelsxpress": {
+    "displayName": "AngelsXpress",
+    "color": "#3d85c6",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "angelsxpress",
+      "localClocks": true
+    },
+    "canaryUrl": "https://angelsxpress.e-courier.com/angelsxpress/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://angelsxpress.e-courier.com/angelsxpress/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://angelsxpress.e-courier.com/angelsxpress/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "angelsxpress.e-courier.com"
+        ],
+        "pathPattern": "^/angelsxpress/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "anhua-international": {
@@ -11471,6 +11738,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/[Tt][Tt]/?$",
         "params": [
           "keyword"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "apollo-messenger-service": {
+    "displayName": "Apollo Messenger Service",
+    "color": "#b59117",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "apollo-messenger-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ams.e-courier.com/ams/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://ams.e-courier.com/ams/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://ams.e-courier.com/ams/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "ams.e-courier.com"
+        ],
+        "pathPattern": "^/ams/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -12634,6 +12930,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://jumpseat.atlasair.com/aa/tracktracehtml/TrackTrace.html",
     "trackingSearchUrl": "https://jumpseat.atlasair.com/aa/tracktracehtml/TrackTrace.html",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "atlas-express-courier": {
+    "displayName": "Atlas Express Courier",
+    "color": "#b60203",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "atlas-express-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://atlasworldexp.e-courier.com/atlasworldexp/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://atlasworldexp.e-courier.com/atlasworldexp/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://atlasworldexp.e-courier.com/atlasworldexp/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "atlasworldexp.e-courier.com"
+        ],
+        "pathPattern": "^/atlasworldexp/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "atlas-shippers": {
@@ -13846,6 +14171,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "bee-line-delivery-service": {
+    "displayName": "Bee-Line Delivery Service",
+    "color": "#0068b3",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bee-line-delivery-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://beeline.e-courier.com/beeline/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://beeline.e-courier.com/beeline/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://beeline.e-courier.com/beeline/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "beeline.e-courier.com"
+        ],
+        "pathPattern": "^/beeline/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "beexprss": {
     "displayName": "BeeXprss",
     "color": "#fdb51b",
@@ -14870,6 +15224,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "big-tex-delivery-service": {
+    "displayName": "Big Tex Delivery Service",
+    "color": "#cc5533",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "big-tex-delivery-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bigtex.e-courier.com/bigtex/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://bigtex.e-courier.com/bigtex/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://bigtex.e-courier.com/bigtex/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "bigtex.e-courier.com"
+        ],
+        "pathPattern": "^/bigtex/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "bigfoot-express": {
     "displayName": "Bigfoot Express Freight",
     "color": "#00818d",
@@ -15334,6 +15717,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/lctracking\\.asp$",
         "params": [
           "id"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "blue-marble-global-services": {
+    "displayName": "Blue Marble Global Services",
+    "color": "#2d2b7c",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "blue-marble-global-services",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bluemarble.e-courier.com/bluemarble/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://bluemarble.e-courier.com/bluemarble/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://bluemarble.e-courier.com/bluemarble/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "bluemarble.e-courier.com"
+        ],
+        "pathPattern": "^/bluemarble/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -16654,6 +17066,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "bright-delivery-service": {
+    "displayName": "Bright Delivery Service",
+    "color": "#f92237",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bright-delivery-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bright.e-courier.com/bright/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://bright.e-courier.com/bright/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://bright.e-courier.com/bright/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "bright.e-courier.com"
+        ],
+        "pathPattern": "^/bright/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "bringer-parcel": {
     "displayName": "Bringer Parcel Xpress",
     "color": "#150773",
@@ -17088,6 +17529,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "preferred": true
       }
     ]
+  },
+  "bullet-courier": {
+    "displayName": "Bullet Courier",
+    "color": "#c72429",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bullet-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bullet.e-courier.com/bullet/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://bullet.e-courier.com/bullet/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://bullet.e-courier.com/bullet/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "bullet.e-courier.com"
+        ],
+        "pathPattern": "^/bullet/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "bulongguoji": {
     "displayName": "BULONGGUOJI",
@@ -17725,6 +18195,64 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/WaybillInfo\\.aspx$",
         "params": [
           "KeyWord"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "capitol-express-and-warehousing": {
+    "displayName": "Capitol Express & Warehousing",
+    "color": "#333399",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "capitol-express-and-warehousing",
+      "localClocks": true
+    },
+    "canaryUrl": "https://capitolexpress.e-courier.com/capitolexpress/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://capitolexpress.e-courier.com/capitolexpress/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://capitolexpress.e-courier.com/capitolexpress/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "capitolexpress.e-courier.com"
+        ],
+        "pathPattern": "^/capitolexpress/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "cardinal-messenger": {
+    "displayName": "Cardinal Messenger",
+    "color": "#b81417",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cardinal-messenger",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cardinalmessenger.e-courier.com/cardinalmessenger/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://cardinalmessenger.e-courier.com/cardinalmessenger/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://cardinalmessenger.e-courier.com/cardinalmessenger/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "cardinalmessenger.e-courier.com"
+        ],
+        "pathPattern": "^/cardinalmessenger/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -19693,6 +20221,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/tracking/?$",
         "params": [
           "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "chicago-messenger-service": {
+    "displayName": "Chicago Messenger Service",
+    "color": "#ed2637",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chicago-messenger-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://chicago.e-courier.com/chicago/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://chicago.e-courier.com/chicago/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://chicago.e-courier.com/chicago/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "chicago.e-courier.com"
+        ],
+        "pathPattern": "^/chicago/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -22722,6 +23279,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "courier-now": {
+    "displayName": "Courier Now",
+    "color": "#3a5665",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "courier-now",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cnow.e-courier.com/cnow/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://cnow.e-courier.com/cnow/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://cnow.e-courier.com/cnow/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "cnow.e-courier.com"
+        ],
+        "pathPattern": "^/cnow/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "courier-plus-ng": {
     "displayName": "CourierPlus",
     "color": "#f16139",
@@ -22779,6 +23365,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.courierit.net.nz/Home/Track",
     "helpUrl": "https://www.courierit.co.nz/contact.html",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "couriernet": {
+    "displayName": "CourierNet",
+    "color": "#ea443c",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "couriernet",
+      "localClocks": true
+    },
+    "canaryUrl": "https://couriernet.e-courier.com/couriernet/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://couriernet.e-courier.com/couriernet/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://couriernet.e-courier.com/couriernet/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "couriernet.e-courier.com"
+        ],
+        "pathPattern": "^/couriernet/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "couriersplease": {
@@ -23097,6 +23712,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/tracking/tracking\\.action$",
         "params": [
           "shipmentNumbers"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "crosstown-courier-service": {
+    "displayName": "Crosstown Courier Service",
+    "color": "#214a7b",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "crosstown-courier-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://crosstowncourier.e-courier.com/crosstowncourier/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://crosstowncourier.e-courier.com/crosstowncourier/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://crosstowncourier.e-courier.com/crosstowncourier/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "crosstowncourier.e-courier.com"
+        ],
+        "pathPattern": "^/crosstowncourier/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -25043,6 +25687,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "dedicated-logistic-solutions": {
+    "displayName": "Dedicated Logistic Solutions",
+    "color": "#0598c5",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dedicated-logistic-solutions",
+      "localClocks": true
+    },
+    "canaryUrl": "https://dlsokc.e-courier.com/dlsokc/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://dlsokc.e-courier.com/dlsokc/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://dlsokc.e-courier.com/dlsokc/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "dlsokc.e-courier.com"
+        ],
+        "pathPattern": "^/dlsokc/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "dekun-logistics": {
     "displayName": "Dekun Logistics",
     "color": "#ffb100",
@@ -25499,6 +26172,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://tracking.derkurier.sk/",
     "helpUrl": "https://derkurier.sk/kontakt.html",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "derochers-trucking-and-courier-services": {
+    "displayName": "DeRochers Trucking & Courier Services",
+    "color": "#2904c7",
+    "aliases": [
+      "DeRochers Trucking"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "derochers-trucking-and-courier-services",
+      "localClocks": true
+    },
+    "canaryUrl": "https://dtcs.e-courier.com/dtcs/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://dtcs.e-courier.com/dtcs/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://dtcs.e-courier.com/dtcs/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "dtcs.e-courier.com"
+        ],
+        "pathPattern": "^/dtcs/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "designer-transport": {
@@ -26352,6 +27057,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "direct-couriers-inc": {
+    "displayName": "Direct Couriers Inc",
+    "color": "#950000",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "direct-couriers-inc",
+      "localClocks": true
+    },
+    "canaryUrl": "https://directcouriers.e-courier.com/directcouriers/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://directcouriers.e-courier.com/directcouriers/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://directcouriers.e-courier.com/directcouriers/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "directcouriers.e-courier.com"
+        ],
+        "pathPattern": "^/directcouriers/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "direct-freight-express": {
     "displayName": "Direct Freight Express",
     "color": "#1e4488",
@@ -26389,6 +27123,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "direct-rush": {
+    "displayName": "Direct Rush",
+    "color": "#291748",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "direct-rush",
+      "localClocks": true
+    },
+    "canaryUrl": "https://directrush.e-courier.com/directrush/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://directrush.e-courier.com/directrush/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://directrush.e-courier.com/directrush/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "directrush.e-courier.com"
+        ],
+        "pathPattern": "^/directrush/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "direx": {
     "displayName": "Direx",
     "color": "#6b4597",
@@ -26419,6 +27182,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/(?:(?:en/)?track|prosledete-vashata-pratka|tr/gonderinizi-takip-ediniz)/?$",
         "params": [
           "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "distribution-solution": {
+    "displayName": "Distribution Solution",
+    "color": "#970604",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "distribution-solution",
+      "localClocks": true
+    },
+    "canaryUrl": "https://distributionsolution.e-courier.com/distributionsolution/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://distributionsolution.e-courier.com/distributionsolution/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://distributionsolution.e-courier.com/distributionsolution/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "distributionsolution.e-courier.com"
+        ],
+        "pathPattern": "^/distributionsolution/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -26598,6 +27390,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/(?:track/?)?$",
         "params": [
           "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "dmc-logistics": {
+    "displayName": "DMC Logistics",
+    "color": "#013d7e",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Denver",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dmc-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://dmc.e-courier.com/dmc/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://dmc.e-courier.com/dmc/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://dmc.e-courier.com/dmc/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "dmc.e-courier.com"
+        ],
+        "pathPattern": "^/dmc/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -29210,6 +30031,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "eastern-medical-courier": {
+    "displayName": "Eastern Medical Courier",
+    "color": "#002266",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "eastern-medical-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://emc.e-courier.com/emc/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://emc.e-courier.com/emc/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://emc.e-courier.com/emc/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "emc.e-courier.com"
+        ],
+        "pathPattern": "^/emc/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "easy-mail": {
     "displayName": "Easy Mail",
     "color": "#712e7e",
@@ -31318,6 +32168,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "erc-delivery-service": {
+    "displayName": "ERC Delivery Service",
+    "color": "#e6098a",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "erc-delivery-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://erc.e-courier.com/erc/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://erc.e-courier.com/erc/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://erc.e-courier.com/erc/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "erc.e-courier.com"
+        ],
+        "pathPattern": "^/erc/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ermis-gr": {
     "displayName": "Ermis",
     "color": "#000000",
@@ -32029,6 +32908,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "eveready-express": {
+    "displayName": "Eveready Express",
+    "color": "#0b276c",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "eveready-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://eveready.e-courier.com/eveready/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://eveready.e-courier.com/eveready/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://eveready.e-courier.com/eveready/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "eveready.e-courier.com"
+        ],
+        "pathPattern": "^/eveready/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "evergreen-line": {
     "displayName": "Evergreen Line",
     "color": "#00833e",
@@ -32232,6 +33140,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "ews-logistics": {
+    "displayName": "EWS Logistics",
+    "color": "#132c51",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Indiana/Indianapolis",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ews-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ews.e-courier.com/ews/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://ews.e-courier.com/ews/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://ews.e-courier.com/ews/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "ews.e-courier.com"
+        ],
+        "pathPattern": "^/ews/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "exelot": {
     "displayName": "Exelot",
     "color": "#2e00ab",
@@ -32384,6 +33321,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "expak-logistics": {
+    "displayName": "Expak Logistics",
+    "color": "#274fa3",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "expak-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://expak.e-courier.com/expak/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://expak.e-courier.com/expak/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://expak.e-courier.com/expak/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "expak.e-courier.com"
+        ],
+        "pathPattern": "^/expak/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "expedico": {
     "displayName": "Expedico",
     "color": "#0074e4",
@@ -32431,6 +33397,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/tracking/?$",
         "params": [
           "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "expedient-logistics": {
+    "displayName": "Expedient Logistics",
+    "color": "#02017a",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "expedient-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://expedient.e-courier.com/expedient/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://expedient.e-courier.com/expedient/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://expedient.e-courier.com/expedient/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "expedient.e-courier.com"
+        ],
+        "pathPattern": "^/expedient/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -32490,6 +33485,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "go2expo.expeditors.com"
         ],
         "path": "^/anonymous-track/(?:tracking-results/)?shipments/(\\d{2}[A-Z0-9]\\d{7})(?:/(?:details|events|references))?/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "expert-delivery-services": {
+    "displayName": "Expert Delivery Services",
+    "color": "#997527",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "expert-delivery-services",
+      "localClocks": true
+    },
+    "canaryUrl": "https://eds.e-courier.com/eds/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://eds.e-courier.com/eds/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://eds.e-courier.com/eds/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "eds.e-courier.com"
+        ],
+        "pathPattern": "^/eds/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
       }
     ],
     "detectionRules": []
@@ -32751,6 +33775,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track\\.php$",
         "params": [
           "order_track"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "expressit-delivery": {
+    "displayName": "ExpressIt Delivery",
+    "color": "#05357a",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "expressit-delivery",
+      "localClocks": true
+    },
+    "canaryUrl": "https://expressit.e-courier.com/expressit/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://expressit.e-courier.com/expressit/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://expressit.e-courier.com/expressit/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "expressit.e-courier.com"
+        ],
+        "pathPattern": "^/expressit/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -34623,6 +35676,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "first-delivery-and-logistics": {
+    "displayName": "First Delivery & Logistics",
+    "color": "#0000ff",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "first-delivery-and-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://firstdelivery.e-courier.com/firstdelivery/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://firstdelivery.e-courier.com/firstdelivery/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://firstdelivery.e-courier.com/firstdelivery/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "firstdelivery.e-courier.com"
+        ],
+        "pathPattern": "^/firstdelivery/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "first-delivery-tn": {
     "displayName": "First Delivery",
     "color": "#51b045",
@@ -36236,6 +37318,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "ftl-express": {
+    "displayName": "FTL Express",
+    "color": "#080808",
+    "aliases": [
+      "Faster Than Light Express"
+    ],
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ftl-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ftl.e-courier.com/ftl/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://ftl.e-courier.com/ftl/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://ftl.e-courier.com/ftl/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "ftl.e-courier.com"
+        ],
+        "pathPattern": "^/ftl/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "fudu-logistics": {
     "displayName": "Fudu Logistics",
     "color": "#000000",
@@ -36450,6 +37564,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://furniturelogis.es/acceso-seguimiento-clientes/",
     "helpUrl": "https://furniturelogis.es/contacto/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "fusion-logistics": {
+    "displayName": "Fusion Logistics",
+    "color": "#f44718",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fusion-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://fusion.e-courier.com/fusion/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://fusion.e-courier.com/fusion/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://fusion.e-courier.com/fusion/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "fusion.e-courier.com"
+        ],
+        "pathPattern": "^/fusion/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "futa-express": {
@@ -39698,6 +40841,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "gold-cross-courier": {
+    "displayName": "Gold Cross Courier",
+    "color": "#362978",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gold-cross-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://purplemountain.e-courier.com/purplemountain/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://purplemountain.e-courier.com/purplemountain/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://purplemountain.e-courier.com/purplemountain/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "purplemountain.e-courier.com"
+        ],
+        "pathPattern": "^/purplemountain/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "gold-star-line": {
     "displayName": "Gold Star Line",
     "color": "#123c60",
@@ -40106,6 +41278,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/Web/Track/?$",
         "params": [
           "AwbNo"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "granite-state-shuttle-service": {
+    "displayName": "Granite State Shuttle Service",
+    "color": "#397f00",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "granite-state-shuttle-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://granitestate.e-courier.com/granitestate/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://granitestate.e-courier.com/granitestate/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://granitestate.e-courier.com/granitestate/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "granitestate.e-courier.com"
+        ],
+        "pathPattern": "^/granitestate/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -43340,6 +44541,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "hotline-delivery-systems": {
+    "displayName": "Hotline Delivery Systems",
+    "color": "#990000",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hotline-delivery-systems",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hotline.e-courier.com/hotline/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://hotline.e-courier.com/hotline/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://hotline.e-courier.com/hotline/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "hotline.e-courier.com"
+        ],
+        "pathPattern": "^/hotline/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "hotwms": {
     "displayName": "HOTWMS",
     "color": "#00BFD8",
@@ -45610,6 +46840,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "indy-stealth-logistics": {
+    "displayName": "Indy-Stealth Logistics",
+    "color": "#66ccff",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "indy-stealth-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://indystealth.e-courier.com/indystealth/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://indystealth.e-courier.com/indystealth/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://indystealth.e-courier.com/indystealth/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "indystealth.e-courier.com"
+        ],
+        "pathPattern": "^/indystealth/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "infotec-servizi": {
     "displayName": "Infotec Servizi",
     "color": "#d03068",
@@ -46353,6 +47612,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "siguetuenvio.interrapidisimo.com"
         ],
         "path": "^/(\\d{12,13})/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "interstate-express-messenger-service": {
+    "displayName": "Interstate Express Messenger Service",
+    "color": "#f33344",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Denver",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "interstate-express-messenger-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://iexdenver.e-courier.com/iexdenver/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://iexdenver.e-courier.com/iexdenver/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://iexdenver.e-courier.com/iexdenver/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "iexdenver.e-courier.com"
+        ],
+        "pathPattern": "^/iexdenver/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
       }
     ],
     "detectionRules": []
@@ -59741,6 +61029,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "mercury-service": {
+    "displayName": "Mercury Service",
+    "color": "#04523c",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mercury-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://mercury.e-courier.com/mercury/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://mercury.e-courier.com/mercury/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://mercury.e-courier.com/mercury/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "mercury.e-courier.com"
+        ],
+        "pathPattern": "^/mercury/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "meso-global": {
     "displayName": "Meso-global",
     "color": "#3b73e3",
@@ -60344,6 +61661,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track/?$",
         "params": [
           "number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "mms-courier": {
+    "displayName": "MMS Courier",
+    "color": "#013c6d",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mms-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://mms.e-courier.com/mms/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://mms.e-courier.com/mms/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://mms.e-courier.com/mms/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "mms.e-courier.com"
+        ],
+        "pathPattern": "^/mms/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -61442,6 +62788,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "nale-logistics-and-expedite": {
+    "displayName": "Nale Logistics & Expedite",
+    "color": "#b70105",
+    "aliases": [
+      "Nale Logistics"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "nale-logistics-and-expedite",
+      "localClocks": true
+    },
+    "canaryUrl": "https://nale.e-courier.com/nale/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://nale.e-courier.com/nale/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://nale.e-courier.com/nale/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "nale.e-courier.com"
+        ],
+        "pathPattern": "^/nale/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "nanbei-express": {
     "displayName": "Nanbei Express",
     "color": "#183883",
@@ -62019,6 +63397,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://newaytransport.com.au/track/",
     "helpUrl": "https://newaytransport.com.au/contact/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "next-day-express": {
+    "displayName": "Next Day Express",
+    "color": "#e1261d",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "next-day-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://nde.e-courier.com/nde/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://nde.e-courier.com/nde/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://nde.e-courier.com/nde/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "nde.e-courier.com"
+        ],
+        "pathPattern": "^/nde/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "next-level-delivery": {
@@ -63825,6 +65232,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "preferred": true
       }
     ]
+  },
+  "on-time-messenger-service": {
+    "displayName": "On Time Messenger Service",
+    "color": "#0149a4",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "on-time-messenger-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ontime.e-courier.com/ontime/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://ontime.e-courier.com/ontime/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://ontime.e-courier.com/ontime/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "ontime.e-courier.com"
+        ],
+        "pathPattern": "^/ontime/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "ondot-courier": {
     "displayName": "Ondot",
@@ -67444,6 +68880,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "penn-star-transport": {
+    "displayName": "Penn Star Transport",
+    "color": "#7b0604",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "penn-star-transport",
+      "localClocks": true
+    },
+    "canaryUrl": "https://pennstar.e-courier.com/pennstar/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://pennstar.e-courier.com/pennstar/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://pennstar.e-courier.com/pennstar/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "pennstar.e-courier.com"
+        ],
+        "pathPattern": "^/pennstar/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "penta-express": {
     "displayName": "Penta Express",
     "color": "#37a960",
@@ -69931,6 +71396,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "power-house-courier": {
+    "displayName": "Power House Courier",
+    "color": "#291d00",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "power-house-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://powerhouse.e-courier.com/powerhouse/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://powerhouse.e-courier.com/powerhouse/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://powerhouse.e-courier.com/powerhouse/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "powerhouse.e-courier.com"
+        ],
+        "pathPattern": "^/powerhouse/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ppex": {
     "displayName": "PPEX",
     "color": "#f39801",
@@ -70128,6 +71622,93 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "prestige-delivery-service": {
+    "displayName": "Prestige Delivery Service",
+    "color": "#005599",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "prestige-delivery-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://prestige.e-courier.com/prestige/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://prestige.e-courier.com/prestige/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://prestige.e-courier.com/prestige/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "prestige.e-courier.com"
+        ],
+        "pathPattern": "^/prestige/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "prestige-expeditors": {
+    "displayName": "Prestige Expeditors",
+    "color": "#0143bd",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "prestige-expeditors",
+      "localClocks": true
+    },
+    "canaryUrl": "https://prestigeexpeditors.e-courier.com/prestigeexpeditors/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://prestigeexpeditors.e-courier.com/prestigeexpeditors/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://prestigeexpeditors.e-courier.com/prestigeexpeditors/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "prestigeexpeditors.e-courier.com"
+        ],
+        "pathPattern": "^/prestigeexpeditors/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "primetime-delivery-and-warehouse": {
+    "displayName": "Primetime Delivery & Warehouse",
+    "color": "#831e18",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "primetime-delivery-and-warehouse",
+      "localClocks": true
+    },
+    "canaryUrl": "https://primetime.e-courier.com/primetime/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://primetime.e-courier.com/primetime/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://primetime.e-courier.com/primetime/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "primetime.e-courier.com"
+        ],
+        "pathPattern": "^/primetime/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "primetime-express": {
     "displayName": "Primetime Express",
     "color": "#00567a",
@@ -70203,6 +71784,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://encomendas.princesadoscampos.com.br/rastreio/",
     "helpUrl": "https://encomendas.princesadoscampos.com.br/contato/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "priority-dispatch": {
+    "displayName": "Priority Dispatch",
+    "color": "#ea2431",
+    "aliases": [
+      "PDI"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "priority-dispatch",
+      "localClocks": true
+    },
+    "canaryUrl": "https://prioritydispatch.e-courier.com/prioritydispatch/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://prioritydispatch.e-courier.com/prioritydispatch/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://prioritydispatch.e-courier.com/prioritydispatch/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "prioritydispatch.e-courier.com"
+        ],
+        "pathPattern": "^/prioritydispatch/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "prisma-courier": {
@@ -72734,6 +74347,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "reliable-delivery": {
+    "displayName": "Reliable Delivery",
+    "color": "#634d09",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Detroit",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "reliable-delivery",
+      "localClocks": true
+    },
+    "canaryUrl": "https://reliabledelivery.e-courier.com/reliabledelivery/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://reliabledelivery.e-courier.com/reliabledelivery/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://reliabledelivery.e-courier.com/reliabledelivery/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "reliabledelivery.e-courier.com"
+        ],
+        "pathPattern": "^/reliabledelivery/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "reliable-logistics": {
     "displayName": "Reliable Logistics",
     "color": "#ef4f24",
@@ -73199,6 +74841,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/scripts/hwep\\.pol/facts\\.htm$",
         "params": [
           "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "river-city-rush": {
+    "displayName": "River City Rush",
+    "color": "#d70001",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "river-city-rush",
+      "localClocks": true
+    },
+    "canaryUrl": "https://rivercity.e-courier.com/rivercity/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://rivercity.e-courier.com/rivercity/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://rivercity.e-courier.com/rivercity/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "rivercity.e-courier.com"
+        ],
+        "pathPattern": "^/rivercity/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -73862,6 +75533,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "route-messengers-of-pennsylvania": {
+    "displayName": "Route Messengers of Pennsylvania",
+    "color": "#e51937",
+    "aliases": [
+      "RMP"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "route-messengers-of-pennsylvania",
+      "localClocks": true
+    },
+    "canaryUrl": "https://rmp.e-courier.com/rmp/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://rmp.e-courier.com/rmp/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://rmp.e-courier.com/rmp/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "rmp.e-courier.com"
+        ],
+        "pathPattern": "^/rmp/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "route1-fulfilment": {
     "displayName": "Route 1 Group",
     "color": "#e95a0b",
@@ -74384,6 +76087,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track/?$",
         "params": [
           "search_query"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "rush-247-courier": {
+    "displayName": "Rush 24/7 Courier",
+    "color": "#35b3e5",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rush-247-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://rush247.e-courier.com/rush247/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://rush247.e-courier.com/rush247/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://rush247.e-courier.com/rush247/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "rush247.e-courier.com"
+        ],
+        "pathPattern": "^/rush247/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
         ]
       }
     ],
@@ -82324,6 +84056,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "supreme-systems": {
+    "displayName": "Supreme Systems",
+    "color": "#db3334",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "supreme-systems",
+      "localClocks": true
+    },
+    "canaryUrl": "https://supreme.e-courier.com/supreme/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://supreme.e-courier.com/supreme/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://supreme.e-courier.com/supreme/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "supreme.e-courier.com"
+        ],
+        "pathPattern": "^/supreme/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "surat-kargo": {
     "displayName": "Sürat Kargo",
     "color": "#03387b",
@@ -87478,6 +89239,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "transporters-logistics": {
+    "displayName": "Transporters Logistics",
+    "color": "#0b5cc5",
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Vancouver",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "transporters-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://translog.e-courier.com/translog/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://translog.e-courier.com/translog/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://translog.e-courier.com/translog/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "translog.e-courier.com"
+        ],
+        "pathPattern": "^/translog/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "transportes-bertolini": {
     "displayName": "Transportes Bertolini",
     "color": "#009fe2",
@@ -90423,6 +92213,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "velox-express": {
+    "displayName": "VeLOX Express",
+    "color": "#fe6934",
+    "aliases": [
+      "VeLOX"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Indiana/Indianapolis",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "velox-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://velox.e-courier.com/velox/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://velox.e-courier.com/velox/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://velox.e-courier.com/velox/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "velox.e-courier.com"
+        ],
+        "pathPattern": "^/velox/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "vemo-logistik": {
     "displayName": "VEMO Logistik",
     "color": "#0b6ea7",
@@ -91581,6 +93403,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "waltco": {
+    "displayName": "Waltco",
+    "color": "#374e5a",
+    "aliases": [
+      "Waltco Delivery",
+      "Waltco Inc"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "waltco",
+      "localClocks": true
+    },
+    "canaryUrl": "https://waltco.e-courier.com/waltco/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://waltco.e-courier.com/waltco/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://waltco.e-courier.com/waltco/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "waltco.e-courier.com"
+        ],
+        "pathPattern": "^/waltco/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "wan-hai": {
     "displayName": "Wan Hai",
     "color": "#00449e",
@@ -91890,6 +93745,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "tracking.wearewarp.com"
         ],
         "path": "^/([SP]-?\\d{3,9}-?\\d{4})/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "washington-express": {
+    "displayName": "Washington Express",
+    "color": "#ef3a42",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "washington-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://wex.e-courier.com/wex/home/Wizard_tracking.asp",
+    "trackingUrlTemplate": "https://wex.e-courier.com/wex/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
+    "trackingSearchUrl": "https://wex.e-courier.com/wex/home/Wizard_tracking.asp",
+    "linkRules": [
+      {
+        "domains": [
+          "wex.e-courier.com"
+        ],
+        "pathPattern": "^/wex/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
       }
     ],
     "detectionRules": []
@@ -99492,6 +101376,7 @@ export const CARRIER_IDS = [
   "the-courier-guy",
   "j-and-t",
   "ems",
+  "1-800-courier",
   "139express",
   "17exp",
   "17feia",
@@ -99511,6 +101396,7 @@ export const CARRIER_IDS = [
   "4a-express",
   "4sides",
   "5post",
+  "5th-dimension-logistix",
   "615-scm",
   "66post",
   "7hours-express",
@@ -99518,8 +101404,11 @@ export const CARRIER_IDS = [
   "a-1-delivery",
   "a-duie-pyle",
   "a-hartrodt",
+  "a-t-delivery",
+  "a-truck-express",
   "a-tu-hora-express",
   "a1-post",
+  "a1-sameday",
   "a2b-express",
   "a2b-fi",
   "a3-transport",
@@ -99607,6 +101496,7 @@ export const CARRIER_IDS = [
   "alil-post",
   "allegro-one",
   "alliance-air-freight",
+  "allied-couriers-and-logistics",
   "allied-express",
   "alljoy",
   "aloha-air-cargo",
@@ -99618,6 +101508,7 @@ export const CARRIER_IDS = [
   "altimax-courier",
   "alto-systems",
   "am-home-delivery",
+  "am-plus-services",
   "amalgamated-distribution",
   "amass",
   "amazon-order",
@@ -99629,11 +101520,13 @@ export const CARRIER_IDS = [
   "ameriship",
   "amezam",
   "ampm",
+  "ampm-courier",
   "ams-egroup",
   "anc-delivers",
   "andesmar-cargas",
   "andreani",
   "ane-logistics",
+  "angelsxpress",
   "anhua-international",
   "anjiexin56",
   "anjieyun",
@@ -99661,6 +101554,7 @@ export const CARRIER_IDS = [
   "apg-global",
   "apm-logistics",
   "apollo-budbiler",
+  "apollo-messenger-service",
   "apple-express",
   "apx-logistics",
   "aquantuo",
@@ -99694,6 +101588,7 @@ export const CARRIER_IDS = [
   "atlantic-container-line",
   "atlantic-courier",
   "atlas-air-cargo",
+  "atlas-express-courier",
   "atlas-shippers",
   "ats-healthcare",
   "atual-cargas",
@@ -99732,6 +101627,7 @@ export const CARRIER_IDS = [
   "bauer-express",
   "bcs-courier",
   "bee-fast",
+  "bee-line-delivery-service",
   "beexprss",
   "begad",
   "beiyi",
@@ -99762,6 +101658,7 @@ export const CARRIER_IDS = [
   "bh-posta",
   "bhs-logistics",
   "big-smart",
+  "big-tex-delivery-service",
   "bigfoot-express",
   "bigpost",
   "biman-bangladesh",
@@ -99775,6 +101672,7 @@ export const CARRIER_IDS = [
   "blex56",
   "blitznow",
   "blue-express",
+  "blue-marble-global-services",
   "bluecare-express",
   "blueex",
   "bluegrace-logistics",
@@ -99813,6 +101711,7 @@ export const CARRIER_IDS = [
   "breaze",
   "brics56",
   "bridge-intl",
+  "bright-delivery-service",
   "bringer-parcel",
   "brink-transport",
   "brunei-post",
@@ -99825,6 +101724,7 @@ export const CARRIER_IDS = [
   "buffalo-ex",
   "buho-logistics",
   "bulgarian-posts",
+  "bullet-courier",
   "bulongguoji",
   "burd-delivery",
   "burundi-post",
@@ -99847,6 +101747,8 @@ export const CARRIER_IDS = [
   "campos-cadilhe",
   "campost",
   "canada-air-express",
+  "capitol-express-and-warehousing",
+  "cardinal-messenger",
   "cargo-expreso",
   "cargo-express-mk",
   "cargo-international",
@@ -99908,6 +101810,7 @@ export const CARRIER_IDS = [
   "chenxi-international",
   "chenyu-freight",
   "chic-express",
+  "chicago-messenger-service",
   "chilexpress",
   "china-airlines-cargo",
   "china-railway-express",
@@ -99997,8 +101900,10 @@ export const CARRIER_IDS = [
   "courier-connection",
   "courier-express-malta",
   "courier-it",
+  "courier-now",
   "courier-plus-ng",
   "courierit-nz",
+  "couriernet",
   "couriersplease",
   "courrier-slr",
   "cps-lastmile",
@@ -100009,6 +101914,7 @@ export const CARRIER_IDS = [
   "crh-transportation",
   "cristao-shipping",
   "crossflight",
+  "crosstown-courier-service",
   "crosswin",
   "crowley",
   "crst",
@@ -100068,6 +101974,7 @@ export const CARRIER_IDS = [
   "de-sousa-logistics",
   "dealersend",
   "dedicated-delivery-professionals",
+  "dedicated-logistic-solutions",
   "dekun-logistics",
   "deleo",
   "delibox",
@@ -100082,6 +101989,7 @@ export const CARRIER_IDS = [
   "deprisa",
   "der-kurier",
   "der-kurier-sk",
+  "derochers-trucking-and-courier-services",
   "designer-transport",
   "dex-i",
   "dex-pk",
@@ -100104,14 +102012,18 @@ export const CARRIER_IDS = [
   "dingju",
   "direct-courier-gr",
   "direct-couriers",
+  "direct-couriers-inc",
   "direct-freight-express",
+  "direct-rush",
   "direx",
+  "distribution-solution",
   "disu-logistics",
   "diversified-transfer-storage",
   "dixin-international",
   "dk-express-gr",
   "dk-logistics-ee",
   "dm-express-me",
+  "dmc-logistics",
   "dnipro-llc",
   "dnx-cargo",
   "dobropost",
@@ -100180,6 +102092,7 @@ export const CARRIER_IDS = [
   "eac-cn",
   "eagle-air-freight",
   "early-bird",
+  "eastern-medical-courier",
   "easy-mail",
   "easycourier",
   "easyship",
@@ -100238,6 +102151,7 @@ export const CARRIER_IDS = [
   "epost-global",
   "eps-cross-border",
   "equick",
+  "erc-delivery-service",
   "ermis-gr",
   "esbjerg-gods",
   "esm-logistica",
@@ -100261,18 +102175,23 @@ export const CARRIER_IDS = [
   "eurosender",
   "eushipments",
   "evdemo-lojistik",
+  "eveready-express",
   "evergreen-line",
   "everts-air-cargo",
   "evri-uk",
   "evropat",
   "ewe",
+  "ews-logistics",
   "exelot",
   "exigent-express",
   "exline-kz",
   "exmate",
+  "expak-logistics",
   "expedico",
+  "expedient-logistics",
   "expedite-delivery-system",
   "expeditors",
+  "expert-delivery-services",
   "explus-logistics",
   "express-freight-ni",
   "express-one",
@@ -100281,6 +102200,7 @@ export const CARRIER_IDS = [
   "express-ru",
   "express2global",
   "expressgodo",
+  "expressit-delivery",
   "expvia",
   "extrans",
   "ezship",
@@ -100337,6 +102257,7 @@ export const CARRIER_IDS = [
   "fiege-netherlands",
   "fillo",
   "fimile",
+  "first-delivery-and-logistics",
   "first-delivery-tn",
   "first-flight-me",
   "first-fly-express",
@@ -100386,6 +102307,7 @@ export const CARRIER_IDS = [
   "fsqh",
   "fst-express",
   "ftd-nz",
+  "ftl-express",
   "fudu-logistics",
   "fujie",
   "fukuyama",
@@ -100394,6 +102316,7 @@ export const CARRIER_IDS = [
   "fuliyuan",
   "furdeco",
   "furniture-logis",
+  "fusion-logistics",
   "futa-express",
   "fux-international",
   "fuyuantong",
@@ -100484,6 +102407,7 @@ export const CARRIER_IDS = [
   "gofo-it",
   "gofo-nl",
   "gogo-xpress",
+  "gold-cross-courier",
   "gold-star-line",
   "golilla",
   "gollog",
@@ -100497,6 +102421,7 @@ export const CARRIER_IDS = [
   "gox",
   "gpl-logistics",
   "grand-slam-express",
+  "granite-state-shuttle-service",
   "greenposta",
   "greenway-vn",
   "groupe-guilbault",
@@ -100605,6 +102530,7 @@ export const CARRIER_IDS = [
   "hopexpress",
   "horoz",
   "hosto",
+  "hotline-delivery-systems",
   "hotwms",
   "hound-express",
   "houng-ah-loun",
@@ -100674,6 +102600,7 @@ export const CARRIER_IDS = [
   "indah-logistik",
   "indigo-cargo",
   "indopaket",
+  "indy-stealth-logistics",
   "infotec-servizi",
   "inntralog",
   "inposdom",
@@ -100696,6 +102623,7 @@ export const CARRIER_IDS = [
   "interparcel-au",
   "interparcel-uk",
   "interrapidisimo",
+  "interstate-express-messenger-service",
   "intertown-transport",
   "intex-courier",
   "intex-paketdienst",
@@ -101105,6 +103033,7 @@ export const CARRIER_IDS = [
   "mensajeria-las-rozas",
   "mensajeros-urbanos",
   "mercury-express-zm",
+  "mercury-service",
   "meso-global",
   "messenger-cz",
   "messenger-de",
@@ -101125,6 +103054,7 @@ export const CARRIER_IDS = [
   "mira-transportes",
   "mixpakk",
   "mm-cargo-services",
+  "mms-courier",
   "mng-kargo",
   "mnpost-mn",
   "mobel-services",
@@ -101162,6 +103092,7 @@ export const CARRIER_IDS = [
   "myles-transportation",
   "myline",
   "mzz-briefdienst",
+  "nale-logistics-and-expedite",
   "nanbei-express",
   "nanbotu",
   "naqel",
@@ -101181,6 +103112,7 @@ export const CARRIER_IDS = [
   "netpost-vn",
   "new-post-vn",
   "neway-transport",
+  "next-day-express",
   "next-level-delivery",
   "next-smart-ship",
   "ng-network",
@@ -101230,6 +103162,7 @@ export const CARRIER_IDS = [
   "omg-express",
   "omgo",
   "omniva",
+  "on-time-messenger-service",
   "ondot-courier",
   "one-world-express",
   "onewhale",
@@ -101337,6 +103270,7 @@ export const CARRIER_IDS = [
   "pengyou",
   "pengyuntong",
   "peninsula-truck-lines",
+  "penn-star-transport",
   "penta-express",
   "peqasus-az",
   "peregrine-ship",
@@ -101405,15 +103339,20 @@ export const CARRIER_IDS = [
   "postnet-za",
   "postplus",
   "posturinn",
+  "power-house-courier",
   "ppex",
   "ppl",
   "prd",
   "precision-deliveries",
   "premier-deliveries-uk",
   "premo",
+  "prestige-delivery-service",
+  "prestige-expeditors",
+  "primetime-delivery-and-warehouse",
   "primetime-express",
   "primewell",
   "princesa-dos-campos",
+  "priority-dispatch",
   "prisma-courier",
   "pro-carrier",
   "procon-express-lines",
@@ -101494,6 +103433,7 @@ export const CARRIER_IDS = [
   "reinke-courier-services",
   "relay-express",
   "relaytech",
+  "reliable-delivery",
   "reliable-logistics",
   "rensu56",
   "renyuanwuliu",
@@ -101509,6 +103449,7 @@ export const CARRIER_IDS = [
   "rincos",
   "rishenghui",
   "rist-transport",
+  "river-city-rush",
   "rivigo",
   "rixinda",
   "riyu-logistics",
@@ -101529,6 +103470,7 @@ export const CARRIER_IDS = [
   "ronin-envios",
   "rosalia-express",
   "ross-express",
+  "route-messengers-of-pennsylvania",
   "route1-fulfilment",
   "royal-express-mm",
   "royale-international",
@@ -101545,6 +103487,7 @@ export const CARRIER_IDS = [
   "runbail",
   "runforint",
   "runner-express",
+  "rush-247-courier",
   "russian-post",
   "rxo",
   "ryder-last-mile",
@@ -101777,6 +103720,7 @@ export const CARRIER_IDS = [
   "super-parcel-track",
   "superb-express",
   "supership",
+  "supreme-systems",
   "surat-kargo",
   "suteng-express",
   "suto-logistics",
@@ -101933,6 +103877,7 @@ export const CARRIER_IDS = [
   "transport-rdl",
   "transportami",
   "transporte-urgente-jaen",
+  "transporters-logistics",
   "transportes-bertolini",
   "transportes-chevalier",
   "transportes-condesa",
@@ -102026,6 +103971,7 @@ export const CARRIER_IDS = [
   "velocite",
   "velocity-express-in",
   "velokurier-st-gallen",
+  "velox-express",
   "vemo-logistik",
   "venipak",
   "veoy",
@@ -102062,6 +104008,7 @@ export const CARRIER_IDS = [
   "walker-logistics",
   "walkers-transport",
   "wallenius-wilhelmsen",
+  "waltco",
   "wan-hai",
   "wanbexpress",
   "wangjing-3cq",
@@ -102073,6 +104020,7 @@ export const CARRIER_IDS = [
   "wanxiangyi",
   "ward-trucking",
   "warp",
+  "washington-express",
   "wassel",
   "way-services",
   "wcs-distribution",
@@ -102421,6 +104369,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "the-courier-guy": ["the-courier-guy-1","the-courier-guy-2"],
   "j-and-t": ["j-and-t-1","j-and-t-2","j-and-t-3","j-and-t-4","j-and-t-5","j-and-t-6"],
   "ems": [],
+  "1-800-courier": [],
   "139express": [],
   "17exp": [],
   "17feia": ["17feia-1","17feia-2"],
@@ -102440,6 +104389,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "4a-express": [],
   "4sides": [],
   "5post": ["5post-avito"],
+  "5th-dimension-logistix": [],
   "615-scm": [],
   "66post": [],
   "7hours-express": [],
@@ -102447,8 +104397,11 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "a-1-delivery": [],
   "a-duie-pyle": [],
   "a-hartrodt": [],
+  "a-t-delivery": [],
+  "a-truck-express": [],
   "a-tu-hora-express": ["a-tu-hora-express-1","a-tu-hora-express-2"],
   "a1-post": [],
+  "a1-sameday": [],
   "a2b-express": [],
   "a2b-fi": [],
   "a3-transport": [],
@@ -102536,6 +104489,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "alil-post": [],
   "allegro-one": ["allegro-one-1","allegro-one-2"],
   "alliance-air-freight": [],
+  "allied-couriers-and-logistics": [],
   "allied-express": [],
   "alljoy": ["alljoy-1","alljoy-2"],
   "aloha-air-cargo": [],
@@ -102547,6 +104501,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "altimax-courier": [],
   "alto-systems": [],
   "am-home-delivery": [],
+  "am-plus-services": [],
   "amalgamated-distribution": [],
   "amass": [],
   "amazon-order": [],
@@ -102558,11 +104513,13 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ameriship": [],
   "amezam": [],
   "ampm": [],
+  "ampm-courier": [],
   "ams-egroup": [],
   "anc-delivers": ["anc-delivers-1"],
   "andesmar-cargas": [],
   "andreani": ["andreani-1"],
   "ane-logistics": [],
+  "angelsxpress": [],
   "anhua-international": [],
   "anjiexin56": [],
   "anjieyun": [],
@@ -102590,6 +104547,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "apg-global": [],
   "apm-logistics": [],
   "apollo-budbiler": [],
+  "apollo-messenger-service": [],
   "apple-express": ["apple-express-1","apple-express-2"],
   "apx-logistics": [],
   "aquantuo": [],
@@ -102623,6 +104581,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "atlantic-container-line": [],
   "atlantic-courier": [],
   "atlas-air-cargo": [],
+  "atlas-express-courier": [],
   "atlas-shippers": [],
   "ats-healthcare": [],
   "atual-cargas": [],
@@ -102661,6 +104620,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "bauer-express": [],
   "bcs-courier": [],
   "bee-fast": [],
+  "bee-line-delivery-service": [],
   "beexprss": [],
   "begad": [],
   "beiyi": [],
@@ -102691,6 +104651,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "bh-posta": ["bh-posta-s10"],
   "bhs-logistics": [],
   "big-smart": [],
+  "big-tex-delivery-service": [],
   "bigfoot-express": [],
   "bigpost": [],
   "biman-bangladesh": [],
@@ -102704,6 +104665,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "blex56": [],
   "blitznow": [],
   "blue-express": [],
+  "blue-marble-global-services": [],
   "bluecare-express": ["bluecare-express-1"],
   "blueex": [],
   "bluegrace-logistics": [],
@@ -102742,6 +104704,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "breaze": [],
   "brics56": [],
   "bridge-intl": [],
+  "bright-delivery-service": [],
   "bringer-parcel": ["bringer-parcel-1"],
   "brink-transport": [],
   "brunei-post": ["brunei-post-s10"],
@@ -102754,6 +104717,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "buffalo-ex": ["buffalo-ex-1"],
   "buho-logistics": [],
   "bulgarian-posts": ["bulgarian-posts-1","bulgarian-posts-s10"],
+  "bullet-courier": [],
   "bulongguoji": [],
   "burd-delivery": [],
   "burundi-post": [],
@@ -102776,6 +104740,8 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "campos-cadilhe": [],
   "campost": [],
   "canada-air-express": [],
+  "capitol-express-and-warehousing": [],
+  "cardinal-messenger": [],
   "cargo-expreso": [],
   "cargo-express-mk": [],
   "cargo-international": [],
@@ -102837,6 +104803,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "chenxi-international": [],
   "chenyu-freight": [],
   "chic-express": [],
+  "chicago-messenger-service": [],
   "chilexpress": [],
   "china-airlines-cargo": [],
   "china-railway-express": [],
@@ -102926,8 +104893,10 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "courier-connection": [],
   "courier-express-malta": [],
   "courier-it": [],
+  "courier-now": [],
   "courier-plus-ng": [],
   "courierit-nz": [],
+  "couriernet": [],
   "couriersplease": ["couriersplease-1"],
   "courrier-slr": [],
   "cps-lastmile": [],
@@ -102938,6 +104907,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "crh-transportation": [],
   "cristao-shipping": [],
   "crossflight": [],
+  "crosstown-courier-service": [],
   "crosswin": [],
   "crowley": [],
   "crst": [],
@@ -102997,6 +104967,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "de-sousa-logistics": [],
   "dealersend": ["dealersend-1"],
   "dedicated-delivery-professionals": [],
+  "dedicated-logistic-solutions": [],
   "dekun-logistics": [],
   "deleo": [],
   "delibox": [],
@@ -103011,6 +104982,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "deprisa": [],
   "der-kurier": [],
   "der-kurier-sk": [],
+  "derochers-trucking-and-courier-services": [],
   "designer-transport": [],
   "dex-i": [],
   "dex-pk": ["dex-pk-1"],
@@ -103033,14 +105005,18 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dingju": [],
   "direct-courier-gr": [],
   "direct-couriers": [],
+  "direct-couriers-inc": [],
   "direct-freight-express": [],
+  "direct-rush": [],
   "direx": [],
+  "distribution-solution": [],
   "disu-logistics": [],
   "diversified-transfer-storage": [],
   "dixin-international": [],
   "dk-express-gr": [],
   "dk-logistics-ee": [],
   "dm-express-me": [],
+  "dmc-logistics": [],
   "dnipro-llc": [],
   "dnx-cargo": [],
   "dobropost": ["dobropost-1"],
@@ -103109,6 +105085,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "eac-cn": [],
   "eagle-air-freight": [],
   "early-bird": ["early-bird-1"],
+  "eastern-medical-courier": [],
   "easy-mail": [],
   "easycourier": [],
   "easyship": ["easyship-1"],
@@ -103167,6 +105144,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "epost-global": ["epost-global-1"],
   "eps-cross-border": [],
   "equick": ["equick-eqk"],
+  "erc-delivery-service": [],
   "ermis-gr": [],
   "esbjerg-gods": [],
   "esm-logistica": [],
@@ -103190,18 +105168,23 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "eurosender": [],
   "eushipments": [],
   "evdemo-lojistik": [],
+  "eveready-express": [],
   "evergreen-line": [],
   "everts-air-cargo": [],
   "evri-uk": ["evri-uk-domestic","evri-uk-1","evri-uk-2","evri-uk-3"],
   "evropat": [],
   "ewe": [],
+  "ews-logistics": [],
   "exelot": ["exelot-1"],
   "exigent-express": [],
   "exline-kz": [],
   "exmate": ["exmate-1"],
+  "expak-logistics": [],
   "expedico": [],
+  "expedient-logistics": [],
   "expedite-delivery-system": [],
   "expeditors": [],
+  "expert-delivery-services": [],
   "explus-logistics": [],
   "express-freight-ni": [],
   "express-one": ["express-one-1"],
@@ -103210,6 +105193,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "express-ru": ["express-ru-1"],
   "express2global": ["express2global-1"],
   "expressgodo": [],
+  "expressit-delivery": [],
   "expvia": [],
   "extrans": [],
   "ezship": [],
@@ -103266,6 +105250,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fiege-netherlands": [],
   "fillo": [],
   "fimile": [],
+  "first-delivery-and-logistics": [],
   "first-delivery-tn": [],
   "first-flight-me": [],
   "first-fly-express": [],
@@ -103315,6 +105300,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fsqh": ["fsqh-1"],
   "fst-express": ["fst-express-job"],
   "ftd-nz": [],
+  "ftl-express": [],
   "fudu-logistics": [],
   "fujie": [],
   "fukuyama": [],
@@ -103323,6 +105309,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fuliyuan": [],
   "furdeco": [],
   "furniture-logis": [],
+  "fusion-logistics": [],
   "futa-express": [],
   "fux-international": [],
   "fuyuantong": [],
@@ -103413,6 +105400,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gofo-it": ["gofo-it-1","gofo-it-unchecked"],
   "gofo-nl": ["gofo-nl-1","gofo-nl-unchecked"],
   "gogo-xpress": ["gogo-xpress-1"],
+  "gold-cross-courier": [],
   "gold-star-line": [],
   "golilla": [],
   "gollog": ["gollog-1"],
@@ -103426,6 +105414,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gox": [],
   "gpl-logistics": [],
   "grand-slam-express": [],
+  "granite-state-shuttle-service": [],
   "greenposta": [],
   "greenway-vn": [],
   "groupe-guilbault": [],
@@ -103534,6 +105523,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hopexpress": [],
   "horoz": [],
   "hosto": [],
+  "hotline-delivery-systems": [],
   "hotwms": [],
   "hound-express": [],
   "houng-ah-loun": [],
@@ -103603,6 +105593,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "indah-logistik": ["indah-logistik-1"],
   "indigo-cargo": [],
   "indopaket": [],
+  "indy-stealth-logistics": [],
   "infotec-servizi": [],
   "inntralog": [],
   "inposdom": [],
@@ -103625,6 +105616,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "interparcel-au": [],
   "interparcel-uk": ["interparcel-uk-1"],
   "interrapidisimo": [],
+  "interstate-express-messenger-service": [],
   "intertown-transport": [],
   "intex-courier": [],
   "intex-paketdienst": [],
@@ -104034,6 +106026,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mensajeria-las-rozas": [],
   "mensajeros-urbanos": [],
   "mercury-express-zm": [],
+  "mercury-service": [],
   "meso-global": ["meso-global-1"],
   "messenger-cz": [],
   "messenger-de": [],
@@ -104054,6 +106047,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mira-transportes": [],
   "mixpakk": [],
   "mm-cargo-services": [],
+  "mms-courier": [],
   "mng-kargo": [],
   "mnpost-mn": [],
   "mobel-services": [],
@@ -104091,6 +106085,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "myles-transportation": [],
   "myline": [],
   "mzz-briefdienst": [],
+  "nale-logistics-and-expedite": [],
   "nanbei-express": [],
   "nanbotu": [],
   "naqel": [],
@@ -104110,6 +106105,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "netpost-vn": [],
   "new-post-vn": [],
   "neway-transport": [],
+  "next-day-express": [],
   "next-level-delivery": [],
   "next-smart-ship": ["next-smart-ship-1"],
   "ng-network": [],
@@ -104159,6 +106155,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "omg-express": [],
   "omgo": ["omgo-1"],
   "omniva": ["omniva-1","omniva-2","omniva-own","omniva-s10"],
+  "on-time-messenger-service": [],
   "ondot-courier": [],
   "one-world-express": ["one-world-express-1"],
   "onewhale": [],
@@ -104266,6 +106263,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pengyou": ["pengyou-1","pengyou-2","pengyou-3"],
   "pengyuntong": [],
   "peninsula-truck-lines": [],
+  "penn-star-transport": [],
   "penta-express": [],
   "peqasus-az": [],
   "peregrine-ship": [],
@@ -104334,15 +106332,20 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "postnet-za": ["postnet-za-1"],
   "postplus": [],
   "posturinn": ["posturinn-s10"],
+  "power-house-courier": [],
   "ppex": [],
   "ppl": ["ppl-1"],
   "prd": ["prd-1"],
   "precision-deliveries": ["precision-deliveries-1"],
   "premier-deliveries-uk": [],
   "premo": [],
+  "prestige-delivery-service": [],
+  "prestige-expeditors": [],
+  "primetime-delivery-and-warehouse": [],
   "primetime-express": [],
   "primewell": [],
   "princesa-dos-campos": [],
+  "priority-dispatch": [],
   "prisma-courier": [],
   "pro-carrier": ["pro-carrier-1"],
   "procon-express-lines": [],
@@ -104423,6 +106426,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "reinke-courier-services": [],
   "relay-express": [],
   "relaytech": ["relaytech-1"],
+  "reliable-delivery": [],
   "reliable-logistics": [],
   "rensu56": [],
   "renyuanwuliu": [],
@@ -104438,6 +106442,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "rincos": [],
   "rishenghui": [],
   "rist-transport": [],
+  "river-city-rush": [],
   "rivigo": [],
   "rixinda": [],
   "riyu-logistics": [],
@@ -104458,6 +106463,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ronin-envios": [],
   "rosalia-express": [],
   "ross-express": [],
+  "route-messengers-of-pennsylvania": [],
   "route1-fulfilment": [],
   "royal-express-mm": [],
   "royale-international": [],
@@ -104474,6 +106480,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "runbail": [],
   "runforint": [],
   "runner-express": [],
+  "rush-247-courier": [],
   "russian-post": ["russian-post-1","russian-post-own","russian-post-s10"],
   "rxo": [],
   "ryder-last-mile": [],
@@ -104706,6 +106713,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "super-parcel-track": ["super-parcel-track-1"],
   "superb-express": [],
   "supership": [],
+  "supreme-systems": [],
   "surat-kargo": [],
   "suteng-express": [],
   "suto-logistics": [],
@@ -104862,6 +106870,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "transport-rdl": [],
   "transportami": [],
   "transporte-urgente-jaen": [],
+  "transporters-logistics": [],
   "transportes-bertolini": [],
   "transportes-chevalier": [],
   "transportes-condesa": [],
@@ -104955,6 +106964,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "velocite": [],
   "velocity-express-in": [],
   "velokurier-st-gallen": [],
+  "velox-express": [],
   "vemo-logistik": [],
   "venipak": ["venipak-1"],
   "veoy": [],
@@ -104991,6 +107001,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "walker-logistics": [],
   "walkers-transport": [],
   "wallenius-wilhelmsen": [],
+  "waltco": [],
   "wan-hai": [],
   "wanbexpress": ["wanbexpress-1"],
   "wangjing-3cq": [],
@@ -105002,6 +107013,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "wanxiangyi": [],
   "ward-trucking": [],
   "warp": [],
+  "washington-express": [],
   "wassel": [],
   "way-services": [],
   "wcs-distribution": [],
