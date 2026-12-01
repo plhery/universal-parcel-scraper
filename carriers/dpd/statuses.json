@@ -398,6 +398,13 @@
       "note": "ENA's data exchange under another code, worded alike, seen after the parcel was moving; not a scan, it keeps the stage of the scan before it."
     },
     {
+      "code": "ENZ",
+      "wording": "We are exchanging data internally",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "ENA's data exchange under a third code, worded alike, seen before and after the parcel was moving; not a scan, it keeps the stage of the scan before it."
+    },
+    {
       "code": "CNP",
       "wording": "We received your labelling information",
       "language": "en",

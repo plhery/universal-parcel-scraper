@@ -432,11 +432,12 @@ describe('DPD verified guest payload', () => {
         scan('09:00:00', 'PKY', 'We have collected your parcel'),
         scan('09:30:00', 'ENA', 'We are exchanging data internally'),
         scan('09:40:00', 'ENV', 'We are exchanging data internally'),
+        scan('09:50:00', 'ENZ', 'We are exchanging data internally'),
       ],
     }, TRACKING_NUMBER, true);
     expect(collected.last_status_text).toBe('We have collected your parcel');
     expect(collected.events?.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
-      ['ENV', 'accepted', 'none'], ['ENA', 'accepted', 'none'], ['PKY', 'accepted', undefined],
+      ['ENZ', 'accepted', 'none'], ['ENV', 'accepted', 'none'], ['ENA', 'accepted', 'none'], ['PKY', 'accepted', undefined],
     ]);
 
     // A notification DPD sent the recipient after the sender's hand-in at a pickup point moves nothing either.
