@@ -25,6 +25,10 @@ the page did not sign gets another refusal, which stays inconclusive.
 - The rows are staged by the shared wording rules; a row they do not read has no stage.
 - The reply names the delivery carrier and its number. DPD Germany (`DEDPD`) is read as a hand-over;
   a delivery carrier the adapter does not know yet is left out.
+- The rows listed above the hand-over row ("Delivered to local carrier") are the delivery carrier's
+  scans, relayed with that carrier's wall clock but stamped as if it were Shanghai's: DPD Germany's
+  scans come seven hours early in winter. With DPD Germany named, they are read again on Berlin
+  time, so they match DPD's own scans.
 - The weekly canary probes the detail page.
 
 ## Limitations

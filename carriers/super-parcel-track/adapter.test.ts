@@ -14,6 +14,8 @@ const history = JSON.parse(fixture('tracking-found.json')) as { finalRes: Record
 const missing = fixture('config-not-found.json');
 const NUMBER = 'SP9999999999999980';
 const READ_AT = Date.parse('2026-12-01T00:00:00Z');
+// The fixture's DPD parcel number, which the tracker names as is.
+const DPD_NUMBER = (history.finalRes.lastMileDetail as { num: string }).num;
 
 const json = (body: unknown) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { headers: { 'content-type': 'text/html; charset=UTF-8' } });
 const tracker = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
@@ -21,9 +23,10 @@ const tracker = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_REC
 describe('Super Parcel Track', () => {
   it('reads the rows in order, staged by the shared wording rules, with the delivery carrier', () => {
     const result = parseSuperParcelTracking(history, NUMBER, found.returnedConfig, READ_AT);
+    // DPD's scans above the hand-over carry DPD's wall clock stamped as Shanghai's, and are read on Berlin's.
     expect(result.events?.slice(0, 3).map(({ time, description, stage }) => [time, description, stage])).toEqual([
-      ['2026-11-28T18:57:00Z', 'At parcel delivery centre.', 'in_transit'],
-      ['2026-11-28T07:05:00Z', 'In transit.', 'in_transit'],
+      ['2026-11-29T02:57:00+01:00', 'At parcel delivery centre.', 'in_transit'],
+      ['2026-11-28T15:05:00+01:00', 'In transit.', 'in_transit'],
       ['2026-11-27T14:40:00Z', 'Delivered to local carrier', 'in_transit'],
     ]);
     // The rows come newest first but for a slip, which is put back in order.
@@ -34,11 +37,18 @@ describe('Super Parcel Track', () => {
       ['Shipment information received', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'At parcel delivery centre.',
-      last_update: '2026-11-28T18:57:00Z', delivery_carrier: 'dpd-de', delivery_tracking_number: '01505533685981', destination_country: 'DE' });
+      last_update: '2026-11-29T02:57:00+01:00', delivery_carrier: 'dpd-de', delivery_tracking_number: DPD_NUMBER, destination_country: 'DE' });
     expect(result.canonical_tracking_number).toBeUndefined();
     expect(JSON.stringify(result)).not.toMatch(/YT9999|NL/);
     // A row dated after the read is not a scan yet.
-    expect(parseSuperParcelTracking(history, NUMBER, found.returnedConfig, Date.parse('2026-11-28T12:00:00Z')).last_status_text).toBe('In transit.');
+    expect(parseSuperParcelTracking(history, NUMBER, found.returnedConfig, Date.parse('2026-11-28T20:00:00Z')).last_status_text).toBe('In transit.');
+  });
+
+  it('keeps the tracker\'s instants without a delivery carrier it knows the zone of', () => {
+    const unknown = { ...history, finalRes: { ...history.finalRes, lastMileDetail: { carrier: 'XXPOST', num: 'AB1234' } } };
+    const result = parseSuperParcelTracking(unknown, NUMBER, found.returnedConfig, READ_AT);
+    expect(result.events?.slice(0, 2).map(({ time }) => time)).toEqual(['2026-11-28T18:57:00Z', '2026-11-28T07:05:00Z']);
+    expect(result.delivery_carrier).toBeUndefined();
   });
 
   it('asks the detail page, the config lookup and the history lookup, posting what the page signed', async () => {

@@ -11,6 +11,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { isoTime } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 
@@ -33,6 +34,10 @@ export const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 
 /** The delivery carriers the tracker names in `lastMileDetail.carrier`, by the catalog id that tracks them. */
 export const SUPER_PARCEL_PARTNERS: Readonly<Record<string, string>> = { DEDPD: 'dpd-de' };
+/** The zone of each delivery carrier's scans, which the tracker relays on its wall clock. */
+const PARTNER_ZONES: Readonly<Record<string, string>> = { 'dpd-de': 'Europe/Berlin' };
+const HANDOVER = /^delivered to local carrier$/i;
+const SHANGHAI_OFFSET_MS = 8 * 3_600_000;
 
 /** A Super Parcel Track number; anything else is a number its tracker is not asked for. */
 export function normalizeSuperParcelNumber(raw: string): string {
@@ -125,14 +130,21 @@ export function parseSuperParcelTracking(payload: unknown, number: string, confi
   if (!isRecord(result) || !Array.isArray(result.trackingList)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid history`);
   if (result.trackingList.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an oversized history`);
   const partner = handoff(result.lastMileDetail);
+  // The delivery carrier's scans, listed above the hand-over row, keep that carrier's wall clock but are stamped
+  // as if it were Shanghai's: DPD Germany's round at eight in the morning comes as eight in Shanghai, seven hours
+  // early in winter. They are read again in the delivery carrier's zone.
+  const zone = partner ? PARTNER_ZONES[partner.delivery_carrier] : undefined;
+  const relayed = zone ? result.trackingList.findIndex((row) => isRecord(row) && typeof row.msg === 'string' && HANDOVER.test(row.msg.trim())) : -1;
 
   const seen = new Set<string>();
   const rows: { at: number; event: CarrierEvent }[] = [];
-  for (const row of result.trackingList) {
+  for (const [index, row] of result.trackingList.entries()) {
     if (!isRecord(row) || !Number.isSafeInteger(row.timeint) || (row.timeint as number) <= 0) {
       throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
     }
-    const at = (row.timeint as number) * 1000;
+    const stamped = (row.timeint as number) * 1000;
+    const rezoned = index < relayed ? isoTime(new Date(stamped + SHANGHAI_OFFSET_MS).toISOString().slice(0, 19), zone!) : null;
+    const at = rezoned?.timestamp ?? stamped;
     const description = text(row.msg);
     // A row dated after the read is not a scan yet.
     if (!description || at > readAt) continue;
@@ -141,7 +153,7 @@ export function parseSuperParcelTracking(payload: unknown, number: string, confi
     seen.add(key);
     const worded = classifyWording(description, 'in_transit');
     rows.push({ at, event: {
-      time: new Date(at).toISOString().replace('.000Z', 'Z'),
+      time: rezoned?.iso ?? new Date(at).toISOString().replace('.000Z', 'Z'),
       description,
       ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}),
     } });
