@@ -378,6 +378,14 @@ describe('normalization', () => {
     expect(normalizeTrackingNumber('CIO00000001NL')).toBe('CIO00000001NL');
   });
 
+  it('reads a zero typed for an S10 number’s second letter as the letter O its check digit asks for', () => {
+    expect(normalizeTrackingNumber('r0 000 000 005 at')).toBe('RO000000005AT');
+    expect(detectCarrierMatch('R0000000005AT')).toEqual(detectCarrierMatch('RO000000005AT'));
+    expect(detectCarrierMatch('R0000000005AT')).toMatchObject({ carrier: 'austrian-post', confidence: 'high' });
+    // Nine digits whose check digit fails, or another zero, stay as typed.
+    for (const typed of ['R0000000001AT', 'R1000000005AT', '00000000005AT']) expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+  });
+
   it('reads a letter O typed after JD as the zero of a DHL Express piece', () => {
     for (const typed of ['jdo 146 12345678901234', 'JJDO14612345678901234', 'JDO14612345678901234J']) {
       expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'dhl-express', confidence: 'high' });

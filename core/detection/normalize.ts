@@ -47,7 +47,10 @@ function hasCheckedShape(number: string): boolean {
  * An Australia Post label's linear barcode, (01), a GTIN, (91) and the article
  * ID, reads as the article ID, which Australia Post's tracker knows.
  * An S10 serial holds only digits, so a letter O in it ("CIO…NL") is a zero
- * typed as a letter when the check digit then holds. No carrier issues "JDO1"
+ * typed as a letter when the check digit then holds. The other way round, a zero
+ * typed for the second letter ("R0…AT") leaves a letter, ten digits and two
+ * letters, a shape no carrier issues: it is the letter O when the nine digits
+ * after it hold the check digit. No carrier issues "JDO1"
  * and sixteen digits either: it is a DHL Express piece, JD01, with its zero
  * typed as a letter. Nor does any carrier issue "JRTO", ten digits and MM: it
  * is a JRT number with a letter O typed after its prefix, and JRT's tracker
@@ -104,6 +107,8 @@ export function normalizeTrackingNumber(raw: string): string {
   if (wanb?.[2]!.includes('O')) return `${wanb[1]}${wanb[2]!.replace(/O/g, '0')}YQ`;
   const spxBrazil = /^BR([\dO]{12})([0-9A-Z])$/.exec(value);
   if (spxBrazil?.[1]!.includes('O')) return `BR${spxBrazil[1]!.replace(/O/g, '0')}${spxBrazil[2]}`;
+  const letterTypedAsZero = /^([A-Z])0(\d{9})([A-Z]{2})$/.exec(value);
+  if (letterTypedAsZero && hasS10CheckDigit(letterTypedAsZero[2]!)) return `${letterTypedAsZero[1]}O${letterTypedAsZero[2]}${letterTypedAsZero[3]}`;
   const serial = /^([A-Z]{2})([\dO]{9})([A-Z]{2})$/.exec(value);
   if (!serial?.[2]!.includes('O')) return value;
   const digits = serial[2]!.replace(/O/g, '0');
