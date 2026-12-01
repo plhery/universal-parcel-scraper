@@ -111,8 +111,7 @@
           "gls-ch",
           "gls-fr",
           "gls-de",
-          "gls-nl",
-          "loggi"
+          "gls-nl"
         ]
       },
       "note": "Jeebly's API reference gives it as the order_id of its example reply to an express shipment tracking request."
@@ -135,8 +134,7 @@
           "gls-ch",
           "gls-fr",
           "gls-de",
-          "gls-nl",
-          "loggi"
+          "gls-nl"
         ]
       },
       "note": "Jeebly's API reference gives it as the reference_number of its example reply to a scheduled shipment tracking request."
@@ -159,8 +157,7 @@
           "gls-ch",
           "gls-fr",
           "gls-de",
-          "gls-nl",
-          "loggi"
+          "gls-nl"
         ]
       },
       "note": "Jeebly's API reference gives it as the AWB No of its example reply to a scheduled order creation."

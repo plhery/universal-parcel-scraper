@@ -41,8 +41,7 @@
           "gls-ch",
           "gls-fr",
           "gls-de",
-          "gls-nl",
-          "loggi"
+          "gls-nl"
         ]
       },
       "note": "Invented placeholder for a freight bill number, one letter and seven digits. Its serial sits far beyond the range in use."

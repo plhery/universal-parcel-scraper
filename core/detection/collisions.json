@@ -1472,16 +1472,25 @@
     "reason": "The GLS networks share one 8-character Track ID format, letters alone included; the number stays a low-confidence suggestion. Loggi also suggests this shape at low confidence."
   },
   {
-    "shape": "eight characters mixing letters and digits",
+    "shape": "eight characters with a run of five digits",
     "carriers": [
       "gls-ch",
       "gls-de",
       "gls-fr",
-      "loggi",
+      "gls-nl"
+    ],
+    "reason": "The GLS networks share one 8-character Track ID format; the number stays a low-confidence suggestion. Loggi's codes hold no run of five digits, so its rule leaves the shape."
+  },
+  {
+    "shape": "eight characters mixing letters and digits, with a run of five digits",
+    "carriers": [
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
       "flecha-amarilla",
       "gls-nl"
     ],
-    "reason": "The three GLS countries share one 8-character format; the number stays a low-confidence suggestion. Loggi also suggests this shape at low confidence. Paquetería Flecha Amarilla's lettered guías share the shape and are suggested at low confidence too."
+    "reason": "The three GLS countries share one 8-character format; the number stays a low-confidence suggestion. Paquetería Flecha Amarilla's lettered guías share the shape and are suggested at low confidence too. Loggi's codes hold no run of five digits, so its rule leaves the shape."
   },
   {
     "shape": "Eleven digits starting 2 to 9 that pass the mod 7 check, passing DHL eCommerce Poland's check",
@@ -5776,10 +5785,9 @@
       "gls-ch",
       "gls-de",
       "gls-fr",
-      "loggi",
       "gls-nl"
     ],
-    "reason": "DX's letter and seven digits share the eight-character format of the three GLS networks; the number stays a low-confidence suggestion. Loggi also suggests this shape at low confidence."
+    "reason": "DX's letter and seven digits share the eight-character format of the three GLS networks; the number stays a low-confidence suggestion. Loggi's codes hold no run of five digits, so its rule leaves the shape."
   },
   {
     "shape": "C, L or W followed by seven digits",
@@ -5788,11 +5796,10 @@
       "gls-ch",
       "gls-de",
       "gls-fr",
-      "loggi",
       "flecha-amarilla",
       "gls-nl"
     ],
-    "reason": "DX's letter and seven digits share the eight-character format of the three GLS networks; the number stays a low-confidence suggestion. Loggi also suggests this shape at low confidence. Paquetería Flecha Amarilla's lettered guías share the shape and are suggested at low confidence too."
+    "reason": "DX's letter and seven digits share the eight-character format of the three GLS networks; the number stays a low-confidence suggestion. Paquetería Flecha Amarilla's lettered guías share the shape and are suggested at low confidence too. Loggi's codes hold no run of five digits, so its rule leaves the shape."
   },
   {
     "shape": "Two digits, A and nine digits",
@@ -7327,12 +7334,11 @@
       "gls-ch",
       "gls-de",
       "gls-fr",
-      "loggi",
       "polaris-transport",
       "flecha-amarilla",
       "gls-nl"
     ],
-    "reason": "Polaris PRO numbers are P and seven digits, which GLS's and Loggi's low-confidence rules for eight letters and digits also take; no rule decides, so recognition asks each carrier. Paquetería Flecha Amarilla's lettered guías share the shape and are suggested at low confidence too."
+    "reason": "Polaris PRO numbers are P and seven digits, which GLS's low-confidence rule for eight letters and digits also takes; no rule decides, so recognition asks each carrier. Paquetería Flecha Amarilla's lettered guías share the shape and are suggested at low confidence too. Loggi's codes hold no run of five digits, so its rule leaves the shape."
   },
   {
     "shape": "Twelve digits starting 1100",
@@ -7447,10 +7453,9 @@
       "gls-ch",
       "gls-de",
       "gls-fr",
-      "loggi",
       "gls-nl"
     ],
-    "reason": "Forza guías with six digits share the eight-character format of the three GLS networks and Loggi; all rules are low-confidence, so recognition asks each carrier."
+    "reason": "Forza guías with six digits share the eight-character format of the three GLS networks; all rules are low-confidence, so recognition asks each carrier. Loggi's codes hold no run of five digits, so its rule leaves the shape."
   },
   {
     "shape": "^[A-Z]{1}\\d{9}$",
@@ -7912,10 +7917,9 @@
       "gls-ch",
       "gls-de",
       "gls-fr",
-      "loggi",
       "gls-nl"
     ],
-    "reason": "The GLS and Loggi low rules accept any eight-character code mixing letters and digits; copa-courier-1 adds Copa Courier for an H followed by seven digits."
+    "reason": "The GLS low rules accept any eight-character code mixing letters and digits; copa-courier-1 adds Copa Courier for an H followed by seven digits. Loggi's codes hold no run of five digits, so its rule leaves the shape."
   },
   {
     "shape": "MN and six digits",
@@ -7924,10 +7928,9 @@
       "gls-ch",
       "gls-de",
       "gls-fr",
-      "loggi",
       "gls-nl"
     ],
-    "reason": "City Air Express waybills of MN and six digits share the eight-character format of the three GLS networks and Loggi; all rules are low-confidence, so the number stays a suggestion."
+    "reason": "City Air Express waybills of MN and six digits share the eight-character format of the three GLS networks; all rules are low-confidence, so the number stays a suggestion. Loggi's codes hold no run of five digits, so its rule leaves the shape."
   },
   {
     "shape": "B followed by eleven digits",

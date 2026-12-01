@@ -21,8 +21,7 @@
           "gls-ch",
           "gls-fr",
           "gls-de",
-          "gls-nl",
-          "loggi"
+          "gls-nl"
         ]
       },
       "note": "Danske Fragtmænd's Track & Trace integration guide gives it as the example consignment note number in its tracker link."
@@ -66,8 +65,7 @@
           "gls-ch",
           "gls-fr",
           "gls-de",
-          "gls-nl",
-          "loggi"
+          "gls-nl"
         ]
       },
       "note": "An archived reply of the tracker's own API on trace.fragt.dk; it shows the consignment's pickup, delivery attempts and events."
@@ -111,8 +109,7 @@
           "gls-ch",
           "gls-fr",
           "gls-de",
-          "gls-nl",
-          "loggi"
+          "gls-nl"
         ]
       },
       "note": "An archived reply of the tracker's own API on trace.fragt.dk; it shows the consignment's events."

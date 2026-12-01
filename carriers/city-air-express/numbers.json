@@ -23,8 +23,7 @@
           "gls-fr",
           "gls-de",
           "city-air-express",
-          "gls-nl",
-          "loggi"
+          "gls-nl"
         ]
       },
       "note": "An archived lookup on City Air Express' tracker. The tracker still answers it with the delivery's history."

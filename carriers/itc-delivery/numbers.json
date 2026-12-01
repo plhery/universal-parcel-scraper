@@ -23,8 +23,7 @@
           "gls-ch",
           "gls-fr",
           "gls-de",
-          "gls-nl",
-          "loggi"
+          "gls-nl"
         ]
       },
       "note": "The carrier's archived tracking page displays the exact uppercase invoice number. The current widget requires the delivery ZIP and verification, so no live lookup was submitted."
@@ -51,8 +50,7 @@
           "gls-ch",
           "gls-fr",
           "gls-de",
-          "gls-nl",
-          "loggi"
+          "gls-nl"
         ]
       },
       "note": "The carrier's archived tracking page displays the exact uppercase invoice number. The current widget requires the delivery ZIP and verification, so no live lookup was submitted."

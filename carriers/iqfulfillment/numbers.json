@@ -59,8 +59,7 @@
           "gls-ch",
           "gls-fr",
           "gls-de",
-          "gls-nl",
-          "loggi"
+          "gls-nl"
         ]
       },
       "note": "An archived link to IQ Fulfillment's tracking page, a reference with a suffix after a hyphen; its tracker answers it as a cancelled order, and the same reference without the hyphen as no order."

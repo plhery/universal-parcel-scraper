@@ -43,8 +43,7 @@
           "gls-ch",
           "gls-fr",
           "gls-de",
-          "gls-nl",
-          "loggi"
+          "gls-nl"
         ]
       },
       "note": "Sendle's tracking page gives it as the example order number from the booking e-mail; the tracker names it as the order of the example tracking number."

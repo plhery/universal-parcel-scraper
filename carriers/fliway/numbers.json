@@ -63,8 +63,7 @@
           "gls-ch",
           "gls-fr",
           "gls-de",
-          "gls-nl",
-          "loggi"
+          "gls-nl"
         ]
       },
       "note": "Archived lookup on Fliway's own consignment tracker; the opened capture shows only the empty result template, so the history was not visible. Fliway's consignment lookup now answers that it does not know it."
