@@ -69044,6 +69044,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "shenglixin": {
+    "displayName": "Shenglixin",
+    "color": "#0b5394",
+    "aliases": [
+      "盛立信",
+      "盛立信国际物流",
+      "深圳市盛立信货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shenglixin",
+      "localClocks": true
+    },
+    "canaryUrl": "https://slx.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://slx.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://slx.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "slx.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "shengtongscm": {
     "displayName": "Shengtong International",
     "color": "#1f5fa8",
@@ -90616,6 +90650,7 @@ export const CARRIER_IDS = [
   "shengfeng-logistics",
   "shenghang",
   "shenglitong",
+  "shenglixin",
   "shengtongscm",
   "shengtu",
   "shengyu",
@@ -93185,6 +93220,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shengfeng-logistics": [],
   "shenghang": [],
   "shenglitong": [],
+  "shenglixin": [],
   "shengtongscm": [],
   "shengtu": ["shengtu-1"],
   "shengyu": [],
