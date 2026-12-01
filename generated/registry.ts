@@ -1755,6 +1755,7 @@ import { adapter as yinghui } from '../carriers/yinghui/adapter.js';
 import { adapter as yingshun } from '../carriers/yingshun/adapter.js';
 import { adapter as yingtaiCrossBorder } from '../carriers/yingtai-cross-border/adapter.js';
 import { adapter as yingtu } from '../carriers/yingtu/adapter.js';
+import { adapter as yinruiFreight } from '../carriers/yinrui-freight/adapter.js';
 import { adapter as yinuoda } from '../carriers/yinuoda/adapter.js';
 import { adapter as yitaiSupplyChain } from '../carriers/yitai-supply-chain/adapter.js';
 import { adapter as yitongLogistics } from '../carriers/yitong-logistics/adapter.js';
@@ -1774,6 +1775,7 @@ import { adapter as youyisu } from '../carriers/youyisu/adapter.js';
 import { adapter as yqs } from '../carriers/yqs/adapter.js';
 import { adapter as yto } from '../carriers/yto/adapter.js';
 import { adapter as yuanchuan } from '../carriers/yuanchuan/adapter.js';
+import { adapter as yuanfeixing } from '../carriers/yuanfeixing/adapter.js';
 import { adapter as yuanpeng } from '../carriers/yuanpeng/adapter.js';
 import { adapter as yuansuhy } from '../carriers/yuansuhy/adapter.js';
 import { adapter as yuantengYuntong } from '../carriers/yuanteng-yuntong/adapter.js';
@@ -1783,6 +1785,7 @@ import { adapter as yuetu } from '../carriers/yuetu/adapter.js';
 import { adapter as yuex } from '../carriers/yuex/adapter.js';
 import { adapter as yulongwuliu } from '../carriers/yulongwuliu/adapter.js';
 import { adapter as yunda } from '../carriers/yunda/adapter.js';
+import { adapter as yundatongTruck } from '../carriers/yundatong-truck/adapter.js';
 import { adapter as yunexpress } from '../carriers/yunexpress/adapter.js';
 import { adapter as yunhangtong } from '../carriers/yunhangtong/adapter.js';
 import { adapter as yuntuo } from '../carriers/yuntuo/adapter.js';
@@ -3590,6 +3593,7 @@ export const REGISTRY: RegistryDefinition = {
     "yingshun": yingshun,
     "yingtai-cross-border": yingtaiCrossBorder,
     "yingtu": yingtu,
+    "yinrui-freight": yinruiFreight,
     "yinuoda": yinuoda,
     "yitai-supply-chain": yitaiSupplyChain,
     "yitong-logistics": yitongLogistics,
@@ -3609,6 +3613,7 @@ export const REGISTRY: RegistryDefinition = {
     "yqs": yqs,
     "yto": yto,
     "yuanchuan": yuanchuan,
+    "yuanfeixing": yuanfeixing,
     "yuanpeng": yuanpeng,
     "yuansuhy": yuansuhy,
     "yuanteng-yuntong": yuantengYuntong,
@@ -3618,6 +3623,7 @@ export const REGISTRY: RegistryDefinition = {
     "yuex": yuex,
     "yulongwuliu": yulongwuliu,
     "yunda": yunda,
+    "yundatong-truck": yundatongTruck,
     "yunexpress": yunexpress,
     "yunhangtong": yunhangtong,
     "yuntuo": yuntuo,
@@ -6328,6 +6334,7 @@ export const REGISTRY: RegistryDefinition = {
     "yingshun": "yingshun",
     "yingtai-cross-border": "yingtai-cross-border",
     "yingtu": "yingtu",
+    "yinrui-freight": "yinrui-freight",
     "yinuoda": "yinuoda",
     "yitai-supply-chain": "yitai-supply-chain",
     "yitong-logistics": "yitong-logistics",
@@ -6351,6 +6358,7 @@ export const REGISTRY: RegistryDefinition = {
     "yto": "yto",
     "yto-ph": "universal",
     "yuanchuan": "yuanchuan",
+    "yuanfeixing": "yuanfeixing",
     "yuanpeng": "yuanpeng",
     "yuansuhy": "yuansuhy",
     "yuanteng-yuntong": "yuanteng-yuntong",
@@ -6362,6 +6370,7 @@ export const REGISTRY: RegistryDefinition = {
     "yulongwuliu": "yulongwuliu",
     "yunant": "universal",
     "yunda": "yunda",
+    "yundatong-truck": "yundatong-truck",
     "yunexpress": "yunexpress",
     "yunhangtong": "yunhangtong",
     "yuntuo": "yuntuo",

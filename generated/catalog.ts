@@ -90895,6 +90895,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yinrui-freight": {
+    "displayName": "Yinrui International Freight",
+    "color": "#333333",
+    "aliases": [
+      "银瑞国际",
+      "银瑞国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yinrui-freight",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yinrui.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://yinrui.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yinuoda": {
     "displayName": "Yinuoda Import and Export",
     "color": "#333333",
@@ -91527,6 +91549,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yuanfeixing": {
+    "displayName": "Yuanfeixing Express",
+    "color": "#333333",
+    "aliases": [
+      "源飞行速递",
+      "源飞行"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yuanfeixing",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yfxexp.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://yfxexp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yuanpeng": {
     "displayName": "Yuanpeng Supply Chain",
     "color": "#0472be",
@@ -91848,6 +91892,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "yundatong-truck": {
+    "displayName": "Yundatong Truck Freight",
+    "color": "#333333",
+    "aliases": [
+      "运达通卡航",
+      "运达通"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yundatong-truck",
+      "localClocks": true
+    },
+    "canaryUrl": "https://smtgyl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://smtgyl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "yunhangtong": {
@@ -96392,6 +96458,7 @@ export const CARRIER_IDS = [
   "yingshun",
   "yingtai-cross-border",
   "yingtu",
+  "yinrui-freight",
   "yinuoda",
   "yitai-supply-chain",
   "yitong-logistics",
@@ -96414,6 +96481,7 @@ export const CARRIER_IDS = [
   "yqs",
   "yto-ph",
   "yuanchuan",
+  "yuanfeixing",
   "yuanpeng",
   "yuansuhy",
   "yuanteng-yuntong",
@@ -96424,6 +96492,7 @@ export const CARRIER_IDS = [
   "yuexi-logistics",
   "yulongwuliu",
   "yunant",
+  "yundatong-truck",
   "yunhangtong",
   "yuntuo",
   "yunyi-scm",
@@ -99150,6 +99219,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yingshun": [],
   "yingtai-cross-border": [],
   "yingtu": [],
+  "yinrui-freight": [],
   "yinuoda": [],
   "yitai-supply-chain": [],
   "yitong-logistics": [],
@@ -99172,6 +99242,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yqs": [],
   "yto-ph": [],
   "yuanchuan": [],
+  "yuanfeixing": [],
   "yuanpeng": [],
   "yuansuhy": [],
   "yuanteng-yuntong": [],
@@ -99182,6 +99253,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yuexi-logistics": [],
   "yulongwuliu": [],
   "yunant": [],
+  "yundatong-truck": [],
   "yunhangtong": [],
   "yuntuo": [],
   "yunyi-scm": [],

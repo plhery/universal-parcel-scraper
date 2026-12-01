@@ -10,10 +10,11 @@ export const NEXTSLS_CARRIERS: ReadonlySet<string> = new Set([
   'kuaduobang', 'kunyuan', 'kya-kenya-shipping', 'lanjing', 'lantuotianxia', 'letong-cross-border',
   'lianyeint', 'licheng-international', 'meijia-cross-border', 'menghui-freight', 'onewhale', 'ouchi-scm',
   'ougu', 'ouke-cross-border', 'ppex', 'qianhai-gongxiang', 'qifly-logistics', 'qihang-cross-border',
-  'saijing', 'saiyascm', 'senyu', 'shandianmao', 'shengda-cross-border', 'shenzhen-xinsu', 'shunsu', 'tenghui',
-  'wanmeng', 'xiangtai', 'xinghuo-scm', 'xinguofeng', 'xuanfeng', 'xxz365', 'yiheng-international',
-  'yingtai-cross-border', 'yinuoda', 'yitong-logistics', 'yiwu-jieda', 'yongshengda', 'youlaiyouwang', 'yqs',
-  'yuanteng-yuntong', 'yuntuo', 'yunyi-scm', 'zhixuan-yuncang', 'zhiye-scm', 'zhongnan-tongda',
+  'saijing', 'saiyascm', 'senyu', 'shandianmao', 'shengda-cross-border', 'shenzhen-xinsu', 'shunsu',
+  'tenghui', 'wanmeng', 'xiangtai', 'xinghuo-scm', 'xinguofeng', 'xuanfeng', 'xxz365', 'yiheng-international',
+  'yingtai-cross-border', 'yinrui-freight', 'yinuoda', 'yitong-logistics', 'yiwu-jieda', 'yongshengda',
+  'youlaiyouwang', 'yqs', 'yuanfeixing', 'yuanteng-yuntong', 'yundatong-truck', 'yuntuo', 'yunyi-scm',
+  'zhixuan-yuncang', 'zhiye-scm', 'zhongnan-tongda',
 ]);
 
 /** A shipment id or a client's reference as the tracking form takes it: 3 to 40 letters, digits, hyphens and underscores, with a digit. */
