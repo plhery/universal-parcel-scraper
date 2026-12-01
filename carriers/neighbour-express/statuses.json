@@ -53,6 +53,24 @@
       "note": "Neighbour Express's hub has the parcel and sends it on to the local warehouse."
     },
     {
+      "code": "405",
+      "wording": "The shipment is in transit",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "Written again each time the parcel moves on after the hub."
+    },
+    {
+      "code": "520",
+      "wording": "the shipment is out for delivery",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "With the courier for delivery, after the transit rows."
+    },
+    {
       "code": "203",
       "stage": "delivered",
       "language": "en",

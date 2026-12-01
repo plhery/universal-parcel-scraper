@@ -55,6 +55,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['in transit, picked up | einrollung', 'in_transit'],
   ['in transit, scanned by dpd at parcel delivery centre.', 'in_transit'],
   ['in transit, at parcel delivery centre.', 'in_transit'],
+  // The destination carrier's departure from its first depot, days after its receipt.
+  ['in transit - departure', 'in_transit'],
   ['the courier will deliver the parcel soon. additional details are available in the sameday app, email or sms.', 'out_for_delivery'],
   // The same line's central and local warehouses, and a locker too busy to take the parcel, which goes to another
   // pickup point at the recipient's request before it arrives there: on the way, not an attempt.

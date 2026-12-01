@@ -58,6 +58,14 @@
       "firstSeen": "2026-09-28"
     },
     {
+      "wording": "Item Received",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The UK last mile's intake after the local carrier's pickup at the destination port, an hour before its depot's acceptance."
+    },
+    {
       "wording": "Custom Clearance in process - Import",
       "language": "en",
       "stage": "customs",

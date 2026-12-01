@@ -17,6 +17,8 @@
     { "wording": "Parcel picked up from customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "Written after the clearance rows: the parcel left customs' hands. The shared rules read it as a customs step." },
     { "wording": "Arrived at distribution center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "At one of GFS's delivery centres." },
     { "wording": "Departed from distribution center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "Left one of GFS's delivery centres." },
+    { "wording": "Arrived at delivery station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "At the station that sends the courier out, after the distribution centre." },
+    { "wording": "Delivery Failed - Wrong District", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The courier's round did not deliver: the address lies outside the station's district." },
     { "wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "With a courier for delivery." },
     { "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "Delivered." }
   ]

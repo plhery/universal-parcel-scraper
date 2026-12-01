@@ -59,6 +59,10 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^inspection documents are being submitted\.?$/, 'customs'],
   [/^the customs clearance is in good condition\.?$/, 'customs'],
   [/^clearance in the destination country has been completed\.?$/, 'in_transit'],
+  // The import's clearance stopped for missing documents, after the inspection it waited for: held in customs.
+  [/^import clearance failed: insufficient documentation submitted\.?$/, 'customs'],
+  // The UK last mile's round, with its town, postcode and county, then the country, after the words.
+  [/^out for delivery in [^,]{1,60}(?:,[^,]{1,60}){1,3}\.?$/, 'out_for_delivery'],
 ];
 
 /** The stage JETSPEED's map gives a row, by its `normalizeStatusWording` wording. */

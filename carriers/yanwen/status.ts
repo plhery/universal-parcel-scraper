@@ -16,6 +16,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Received.', { status: 'in_transit', stage: 'in_transit' }],
   ['Batch delivery to carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Pick up by local carrier at destination port', { status: 'in_transit', stage: 'in_transit' }],
+  // The UK last mile's intake after that pickup, an hour before its depot's own acceptance: on the way, not Yanwen's.
+  ['Item Received', { status: 'in_transit', stage: 'in_transit' }],
   ['Custom Clearance in process - Import', { status: 'in_transit', stage: 'customs' }],
   ['International shipment release - Import', { status: 'in_transit', stage: 'in_transit' }],
   // DHL eCommerce's hand-over to the US last mile, relayed in its own capitals; DHL eCommerce's map reads it the same.

@@ -148,6 +148,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['item inbound in sorting center.', 'accepted'],
   ['item outbound in sorting center.', 'in_transit'],
   ['picked up at destination airport', 'in_transit'],
+  // The last-mile carrier's sorting centre, days after the hand-over to it.
+  ['arrived at sorting center', 'in_transit'],
+  ['the package left sorting center', 'in_transit'],
   // After the pickup at the destination airport, the consolidation broken down for import clearance: a delay at
   // that step holds the parcel in customs, while the pallets' breakdown itself is handling before clearance.
   ['customs deconsolidation delay', 'customs'],

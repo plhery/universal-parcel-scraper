@@ -241,6 +241,22 @@
       "note": "The import cleared."
     },
     {
+      "wording": "Import clearance failed: insufficient documentation submitted.",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The import's clearance stopped for missing documents, a day after the parcel waited for its inspection: held in customs, not returned."
+    },
+    {
+      "wording": "Out for delivery in Example Town,AA1 1AA Example County,UNITED KINGDOM",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The UK last mile's round, named by its town, postcode and county, then the country."
+    },
+    {
       "wording": "About to be sent to the [France] warehouse",
       "stage": "in_transit",
       "language": "en",
