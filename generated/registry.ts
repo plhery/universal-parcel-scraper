@@ -363,6 +363,7 @@ import { adapter as danx } from '../carriers/danx/adapter.js';
 import { adapter as dao } from '../carriers/dao/adapter.js';
 import { adapter as daoyiInternational } from '../carriers/daoyi-international/adapter.js';
 import { adapter as daraii } from '../carriers/daraii/adapter.js';
+import { adapter as dashuInternational } from '../carriers/dashu-international/adapter.js';
 import { adapter as datianLogistics } from '../carriers/datian-logistics/adapter.js';
 import { adapter as dayRoss } from '../carriers/day-ross/adapter.js';
 import { adapter as daylightTransport } from '../carriers/daylight-transport/adapter.js';
@@ -1110,6 +1111,7 @@ import { adapter as meisheng } from '../carriers/meisheng/adapter.js';
 import { adapter as meitongda } from '../carriers/meitongda/adapter.js';
 import { adapter as meixi } from '../carriers/meixi/adapter.js';
 import { adapter as meiyi } from '../carriers/meiyi/adapter.js';
+import { adapter as meiyoutong } from '../carriers/meiyoutong/adapter.js';
 import { adapter as memphisCourier } from '../carriers/memphis-courier/adapter.js';
 import { adapter as menghuiFreight } from '../carriers/menghui-freight/adapter.js';
 import { adapter as mengtuSupplyChain } from '../carriers/mengtu-supply-chain/adapter.js';
@@ -1861,6 +1863,7 @@ import { adapter as yqs } from '../carriers/yqs/adapter.js';
 import { adapter as yto } from '../carriers/yto/adapter.js';
 import { adapter as yuanchuan } from '../carriers/yuanchuan/adapter.js';
 import { adapter as yuanfeixing } from '../carriers/yuanfeixing/adapter.js';
+import { adapter as yuanfengInternational } from '../carriers/yuanfeng-international/adapter.js';
 import { adapter as yuanpeng } from '../carriers/yuanpeng/adapter.js';
 import { adapter as yuanshengAncheng } from '../carriers/yuansheng-ancheng/adapter.js';
 import { adapter as yuansuhy } from '../carriers/yuansuhy/adapter.js';
@@ -2295,6 +2298,7 @@ export const REGISTRY: RegistryDefinition = {
     "dao": dao,
     "daoyi-international": daoyiInternational,
     "daraii": daraii,
+    "dashu-international": dashuInternational,
     "datian-logistics": datianLogistics,
     "day-ross": dayRoss,
     "daylight-transport": daylightTransport,
@@ -3042,6 +3046,7 @@ export const REGISTRY: RegistryDefinition = {
     "meitongda": meitongda,
     "meixi": meixi,
     "meiyi": meiyi,
+    "meiyoutong": meiyoutong,
     "memphis-courier": memphisCourier,
     "menghui-freight": menghuiFreight,
     "mengtu-supply-chain": mengtuSupplyChain,
@@ -3793,6 +3798,7 @@ export const REGISTRY: RegistryDefinition = {
     "yto": yto,
     "yuanchuan": yuanchuan,
     "yuanfeixing": yuanfeixing,
+    "yuanfeng-international": yuanfengInternational,
     "yuanpeng": yuanpeng,
     "yuansheng-ancheng": yuanshengAncheng,
     "yuansuhy": yuansuhy,
@@ -4432,6 +4438,7 @@ export const REGISTRY: RegistryDefinition = {
     "daoyi-international": "daoyi-international",
     "daraii": "daraii",
     "darna-express": "universal",
+    "dashu-international": "dashu-international",
     "datian-logistics": "datian-logistics",
     "day-ross": "day-ross",
     "daylight-transport": "daylight-transport",
@@ -5483,6 +5490,7 @@ export const REGISTRY: RegistryDefinition = {
     "meitongda": "meitongda",
     "meixi": "meixi",
     "meiyi": "meiyi",
+    "meiyoutong": "meiyoutong",
     "memphis-courier": "memphis-courier",
     "menghui-freight": "menghui-freight",
     "mengtu-supply-chain": "mengtu-supply-chain",
@@ -6631,6 +6639,7 @@ export const REGISTRY: RegistryDefinition = {
     "yto-ph": "universal",
     "yuanchuan": "yuanchuan",
     "yuanfeixing": "yuanfeixing",
+    "yuanfeng-international": "yuanfeng-international",
     "yuanpeng": "yuanpeng",
     "yuansheng-ancheng": "yuansheng-ancheng",
     "yuansuhy": "yuansuhy",

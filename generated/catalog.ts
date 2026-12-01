@@ -23863,6 +23863,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "dashu-international": {
+    "displayName": "Dashu International",
+    "color": "#2e7d32",
+    "aliases": [
+      "大树国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dashu-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://43.139.209.17:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://43.139.209.17:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "43.139.209.17"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "datian-logistics": {
     "displayName": "DTW Logistics",
     "color": "#f39626",
@@ -58057,6 +58088,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track/?$",
         "params": [
           "waybillnumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "meiyoutong": {
+    "displayName": "Meiyoutong",
+    "color": "#d81b60",
+    "aliases": [
+      "美邮通"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "meiyoutong",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://123.207.29.195:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://123.207.29.195:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "123.207.29.195"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
         ]
       }
     ],
@@ -94387,6 +94449,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "yuanfeng-international": {
+    "displayName": "Yuanfeng International",
+    "color": "#ec407a",
+    "aliases": [
+      "元丰国际",
+      "元丰"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yuanfeng-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://43.136.106.103:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://43.136.106.103:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "43.136.106.103"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yuanpeng": {
     "displayName": "Yuanpeng Supply Chain",
     "color": "#0472be",
@@ -97558,6 +97652,7 @@ export const CARRIER_IDS = [
   "daoyi-international",
   "daraii",
   "darna-express",
+  "dashu-international",
   "datian-logistics",
   "day-ross",
   "daylight-transport",
@@ -98578,6 +98673,7 @@ export const CARRIER_IDS = [
   "meitongda",
   "meixi",
   "meiyi",
+  "meiyoutong",
   "memphis-courier",
   "menghui-freight",
   "mengtu-supply-chain",
@@ -99682,6 +99778,7 @@ export const CARRIER_IDS = [
   "yto-ph",
   "yuanchuan",
   "yuanfeixing",
+  "yuanfeng-international",
   "yuanpeng",
   "yuansheng-ancheng",
   "yuansuhy",
@@ -100412,6 +100509,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "daoyi-international": [],
   "daraii": [],
   "darna-express": [],
+  "dashu-international": [],
   "datian-logistics": ["datian-logistics-1"],
   "day-ross": ["day-ross-1"],
   "daylight-transport": [],
@@ -101432,6 +101530,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "meitongda": [],
   "meixi": [],
   "meiyi": [],
+  "meiyoutong": [],
   "memphis-courier": ["memphis-courier-1"],
   "menghui-freight": [],
   "mengtu-supply-chain": [],
@@ -102536,6 +102635,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yto-ph": [],
   "yuanchuan": [],
   "yuanfeixing": [],
+  "yuanfeng-international": [],
   "yuanpeng": [],
   "yuansheng-ancheng": [],
   "yuansuhy": [],
