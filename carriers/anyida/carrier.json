@@ -1,0 +1,74 @@
+{
+  "id": "anyida",
+  "displayName": "Anyida International Freight",
+  "aliases": [
+    "深圳市安逸达国际货运代理有限公司",
+    "安逸达国际货运代理",
+    "安逸达"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "anyida",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://ayd131419.ollogistic.com/tracking?code={trackingNumber}",
+    "searchUrl": "https://ayd131419.ollogistic.com/tracking",
+    "canaryUrl": "https://ayd131419.ollogistic.com/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "related_tracking_numbers",
+      "destination_country",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "related_tracking_numbers",
+      "destination_country",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "ayd131419.ollogistic.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "code"
+      ]
+    }
+  ],
+  "detection": []
+}

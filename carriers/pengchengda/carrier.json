@@ -1,0 +1,74 @@
+{
+  "id": "pengchengda",
+  "displayName": "Pengchengda Supply Chain",
+  "aliases": [
+    "深圳市鹏承达供应链有限公司",
+    "鹏承达供应链",
+    "鹏承达"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "pengchengda",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://pcdexp.ollogistic.com/tracking?code={trackingNumber}",
+    "searchUrl": "https://pcdexp.ollogistic.com/tracking",
+    "canaryUrl": "https://pcdexp.ollogistic.com/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "related_tracking_numbers",
+      "destination_country",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "related_tracking_numbers",
+      "destination_country",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "pcdexp.ollogistic.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "code"
+      ]
+    }
+  ],
+  "detection": []
+}
