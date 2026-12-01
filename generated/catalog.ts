@@ -68874,7 +68874,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "senyu",
+      "localClocks": true
     },
     "canaryUrl": "https://senyugg.cn/",
     "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=6ac6efd5743c40077e4616ff",
@@ -83169,7 +83170,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "wanmeng",
+      "localClocks": true
     },
     "canaryUrl": "https://www.wmengscm.com/",
     "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=6682886a73f0425df76f636d",
@@ -87291,7 +87293,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "yqs",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.nextsls.com/trace",
     "trackingUrlTemplate": "https://tracking.nextsls.com/trace?app=686f63bc81cc2241b447ab39&numbers={trackingNumber}",

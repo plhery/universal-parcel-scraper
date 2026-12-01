@@ -378,6 +378,9 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   ppex: ['TEST0000000001'],
   saiyascm: ['TEST0000000001'],
   xxz365: ['TEST0000000001'],
+  senyu: ['TEST0000000001'],
+  wanmeng: ['TEST0000000001'],
+  yqs: ['TEST0000000001'],
   zhiteng: ['TEST0000000001'],
   'wynn-express': ['WYNNEX99000025'],
 };

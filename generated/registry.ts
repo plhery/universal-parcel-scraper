@@ -1238,6 +1238,7 @@ import { adapter as sendle } from '../carriers/sendle/adapter.js';
 import { adapter as sendyExpress } from '../carriers/sendy-express/adapter.js';
 import { adapter as sengiExpress } from '../carriers/sengi-express/adapter.js';
 import { adapter as sentralCargo } from '../carriers/sentral-cargo/adapter.js';
+import { adapter as senyu } from '../carriers/senyu/adapter.js';
 import { adapter as serpost } from '../carriers/serpost/adapter.js';
 import { adapter as servientrega } from '../carriers/servientrega/adapter.js';
 import { adapter as seur } from '../carriers/seur/adapter.js';
@@ -1522,6 +1523,7 @@ import { adapter as wanbexpress } from '../carriers/wanbexpress/adapter.js';
 import { adapter as wangjing3cq } from '../carriers/wangjing-3cq/adapter.js';
 import { adapter as wanjiaLogistics } from '../carriers/wanjia-logistics/adapter.js';
 import { adapter as wanjingda } from '../carriers/wanjingda/adapter.js';
+import { adapter as wanmeng } from '../carriers/wanmeng/adapter.js';
 import { adapter as wanxiangyi } from '../carriers/wanxiangyi/adapter.js';
 import { adapter as wardTrucking } from '../carriers/ward-trucking/adapter.js';
 import { adapter as warp } from '../carriers/warp/adapter.js';
@@ -1614,6 +1616,7 @@ import { adapter as yjsChina } from '../carriers/yjs-china/adapter.js';
 import { adapter as ylexp } from '../carriers/ylexp/adapter.js';
 import { adapter as yolKargo } from '../carriers/yol-kargo/adapter.js';
 import { adapter as youbangExpress } from '../carriers/youbang-express/adapter.js';
+import { adapter as yqs } from '../carriers/yqs/adapter.js';
 import { adapter as yto } from '../carriers/yto/adapter.js';
 import { adapter as yuanchuan } from '../carriers/yuanchuan/adapter.js';
 import { adapter as yuanpeng } from '../carriers/yuanpeng/adapter.js';
@@ -2905,6 +2908,7 @@ export const REGISTRY: RegistryDefinition = {
     "sendy-express": sendyExpress,
     "sengi-express": sengiExpress,
     "sentral-cargo": sentralCargo,
+    "senyu": senyu,
     "serpost": serpost,
     "servientrega": servientrega,
     "seur": seur,
@@ -3189,6 +3193,7 @@ export const REGISTRY: RegistryDefinition = {
     "wangjing-3cq": wangjing3cq,
     "wanjia-logistics": wanjiaLogistics,
     "wanjingda": wanjingda,
+    "wanmeng": wanmeng,
     "wanxiangyi": wanxiangyi,
     "ward-trucking": wardTrucking,
     "warp": warp,
@@ -3281,6 +3286,7 @@ export const REGISTRY: RegistryDefinition = {
     "ylexp": ylexp,
     "yol-kargo": yolKargo,
     "youbang-express": youbangExpress,
+    "yqs": yqs,
     "yto": yto,
     "yuanchuan": yuanchuan,
     "yuanpeng": yuanpeng,
@@ -5275,7 +5281,7 @@ export const REGISTRY: RegistryDefinition = {
     "sengi-express": "sengi-express",
     "senpex": "universal",
     "sentral-cargo": "sentral-cargo",
-    "senyu": "universal",
+    "senyu": "senyu",
     "serpost": "serpost",
     "servex": "universal",
     "servientrega": "servientrega",
@@ -5723,7 +5729,7 @@ export const REGISTRY: RegistryDefinition = {
     "wangjing-3cq": "wangjing-3cq",
     "wanjia-logistics": "wanjia-logistics",
     "wanjingda": "wanjingda",
-    "wanmeng": "universal",
+    "wanmeng": "wanmeng",
     "wanxiangyi": "wanxiangyi",
     "ward-trucking": "ward-trucking",
     "warp": "warp",
@@ -5853,7 +5859,7 @@ export const REGISTRY: RegistryDefinition = {
     "yongma-logis": "universal",
     "yoseus": "universal",
     "youbang-express": "youbang-express",
-    "yqs": "universal",
+    "yqs": "yqs",
     "yto": "yto",
     "yto-ph": "universal",
     "yuanchuan": "yuanchuan",

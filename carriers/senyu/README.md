@@ -1,19 +1,44 @@
 # Senyu International
 
-Senyu International parcels use enabled universal providers. There is no dedicated adapter.
-
 Senyu International (森屿国际, Swift Span in its logo) is a Shenzhen freight forwarder for air,
 sea, land and express shipments, with sister companies in the United States. Its site is
 senyugg.cn.
 
+## How it works
+
+Its tracker is its page on NextSLS's shared trace tracker (`tracking.nextsls.com/trace?app=6ac6efd5743c40077e4616ff`), over
+HTTPS, read by the shared client in [nextsls.ts](../hosto/nextsls.ts) with this carrier's `app` id:
+
+1. `direct`: the page's lookup, `GET /rest/trace/tracking/lists?app=6ac6efd5743c40077e4616ff&number=<number>`, which
+   answers JSON for a shipment id, the client's reference or the delivery carrier's number. No account,
+   key, CAPTCHA or browser is needed.
+2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
+
+The tracker answers a number this `app` id does not know with the same generic failure
+("抱歉！操作失败，请重新操作。") as a lookup that fails, so that answer is inconclusive, never a missing
+parcel. Another forwarder's shipment on the same host gets that failure too.
+
+## Notes
+
+- Rows keep their wall clocks with no instant, as the platform gives no zone; a row the forwarder
+  dates at 00:00:00 keeps its day alone. The platform's own rows (the order booked, a hub taking the
+  goods in or sending them on, the shipment leaving) are staged by their wording; the rows the
+  forwarder's staff type are staged by the shared wording rules, and a row they do not read has no
+  stage.
+- The weekly canary probes its site.
+
+## Limitations
+
+- No Senyu International parcel has been seen found, and its own wordings have not been seen: the found reply is
+  read in the layout another forwarder's page on the shared tracker gives in a public archived reply.
+  The live check covers the lookup and the generic failure.
+- The result names no delivery carrier, and the destination is not read: the platform gives the
+  country's Chinese name.
+
 ## Numbers
 
-No public page shows one of its tracking numbers, so there is no rule.
-
-## Why there is no adapter
-
-Its tracking page is its own page on the NextSLS forwarder platform. No public number has been
-found to check a found reply with.
+No public page shows one of its tracking numbers, so there is no rule and detection never offers
+the carrier: parcels reach it by an explicit carrier or a universal provider's carrier name.
 
 ## Links
 
@@ -22,5 +47,5 @@ read.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `SENYU_TRACKING_NUMBER` (and `SENYU_UNKNOWN_NUMBER` for the generic failure) outside the
+repository and run `npm run test:carriers:live -- carriers/senyu`.

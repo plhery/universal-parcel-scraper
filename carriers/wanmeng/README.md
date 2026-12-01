@@ -1,19 +1,43 @@
 # Wanmeng Supply Chain
 
-Wanmeng Supply Chain parcels use enabled universal providers. There is no dedicated adapter.
-
 Wanmeng Supply Chain (万盟供应链) is a Shenzhen forwarder selling international express, FBA freight
 and warehousing. Its site is wmengscm.com.
 
+## How it works
+
+Its tracker is its page on NextSLS's shared trace tracker (`tracking.nextsls.com/trace?app=6682886a73f0425df76f636d`), over
+HTTPS, read by the shared client in [nextsls.ts](../hosto/nextsls.ts) with this carrier's `app` id:
+
+1. `direct`: the page's lookup, `GET /rest/trace/tracking/lists?app=6682886a73f0425df76f636d&number=<number>`, which
+   answers JSON for a shipment id, the client's reference or the delivery carrier's number. No account,
+   key, CAPTCHA or browser is needed.
+2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
+
+The tracker answers a number this `app` id does not know with the same generic failure
+("抱歉！操作失败，请重新操作。") as a lookup that fails, so that answer is inconclusive, never a missing
+parcel. Another forwarder's shipment on the same host gets that failure too.
+
+## Notes
+
+- Rows keep their wall clocks with no instant, as the platform gives no zone; a row the forwarder
+  dates at 00:00:00 keeps its day alone. The platform's own rows (the order booked, a hub taking the
+  goods in or sending them on, the shipment leaving) are staged by their wording; the rows the
+  forwarder's staff type are staged by the shared wording rules, and a row they do not read has no
+  stage.
+- The weekly canary probes its site.
+
+## Limitations
+
+- No Wanmeng Supply Chain parcel has been seen found, and its own wordings have not been seen: the found reply is
+  read in the layout another forwarder's page on the shared tracker gives in a public archived reply.
+  The live check covers the lookup and the generic failure.
+- The result names no delivery carrier, and the destination is not read: the platform gives the
+  country's Chinese name.
+
 ## Numbers
 
-No public page shows a Wanmeng number, so there is no rule.
-
-## Why there is no adapter
-
-Its tracking page is its own page on NextSLS's shared tracker, which asks
-`GET tracking.nextsls.com/rest/trace/tracking/lists?app=6682886a73f0425df76f636d&number=` and gets JSON; a
-made-up number gets a generic failure, and no public number is known to see a found reply.
+No public page shows a Wanmeng number, so there is no rule and detection never offers the carrier:
+parcels reach it by an explicit carrier or a universal provider's carrier name.
 
 ## Links
 
@@ -21,5 +45,5 @@ The NextSLS tracking page takes the number in its form, so no address is used as
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `WANMENG_TRACKING_NUMBER` (and `WANMENG_UNKNOWN_NUMBER` for the generic failure) outside the
+repository and run `npm run test:carriers:live -- carriers/wanmeng`.

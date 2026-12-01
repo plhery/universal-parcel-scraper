@@ -6,6 +6,9 @@ import { normalizeNextSlsNumber, parseNextSlsReply, readNextSls, type NextSlsTen
 // The reply a NextSLS tenant gave for a client's reference, archived at
 // https://web.archive.org/web/20260403190709/https://gzxtgs.nextsls.com/tracking/app?inajax=1&tracking_number=XTSE2601-552
 const found = readFileSync(new URL('./fixtures/found.json', import.meta.url), 'utf8');
+// The reply a tenant's page on the shared trace tracker gave for the delivery carrier's number, archived at
+// https://web.archive.org/web/20261122153310/https://tracking.nextsls.com/rest/trace/tracking/lists?app=642e7f7573f04222943d090e&number=1ZH870646813349738
+const traced = readFileSync(new URL('./fixtures/trace-found.json', import.meta.url), 'utf8');
 // The platform's answer for a made-up number.
 const failure = readFileSync(new URL('./fixtures/generic-failure.json', import.meta.url), 'utf8');
 const tenant: NextSlsTenant = {
@@ -36,6 +39,37 @@ describe('NextSLS tracker', () => {
     expect(result.events?.every((event) => event.time === undefined)).toBe(true);
     expect(JSON.stringify(result)).not.toContain('67120');
     expect(parseNextSlsReply(found, 'XT10009908', tenant).canonical_tracking_number).toBeUndefined();
+  });
+
+  it('reads the shared trace tracker\'s reply by the delivery carrier\'s number, the reference or the id', async () => {
+    const result = parseNextSlsReply(traced, '1ZH870646813349738', tenant);
+    expect(result.events?.slice(0, 2).map(({ local_time, description, location }) => [local_time, description, location])).toEqual([
+      ['2026-11-18T18:35:02', '阿拉山口', undefined],
+      ['2026-11-16T18:30:59', '天山', undefined],
+    ]);
+    expect(result.events?.slice(-3).map(({ local_time, description, location }) => [local_time, description, location])).toEqual([
+      ['2026-10-29T17:42:36', '深圳集散中心 已收货', 'CN'],
+      ['2026-10-29T11:55:38', 'Shipper created a label, UPS has not received the package yet.', 'BE'],
+      ['2026-10-29T09:45:11', '已下单', undefined],
+    ]);
+    // The platform's own rows give the stage the forwarder's typed ones do not: shipped, not the delivery carrier's label.
+    expect(result.events?.filter((event) => event.stage_source === 'carrier_map').map(({ description, stage }) => [description, stage])).toEqual([
+      ['已发运', 'in_transit'], ['深圳集散中心 发往 重庆', 'in_transit'], ['深圳集散中心 已收货', 'accepted'], ['已下单', 'registered'],
+    ]);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      last_update_local: '2026-11-18T18:35:02', canonical_tracking_number: '26282420' });
+    expect(JSON.stringify(result)).not.toContain('92150');
+    expect(parseNextSlsReply(traced, '2806414450', tenant).canonical_tracking_number).toBe('26282420');
+    expect(parseNextSlsReply(traced, '26282420', tenant).canonical_tracking_number).toBeUndefined();
+    expect(() => parseNextSlsReply(traced, 'UPS1ZH870646813349738', tenant)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(traced, { headers: { 'content-type': 'application/json' } }));
+    const shared = { ...tenant, origin: 'https://tracking.nextsls.com', app: '642e7f7573f04222943d090e' };
+    await expect(readNextSls('1ZH870646813349738', shared, { fetcher }, new AbortController().signal, 5000)).resolves.toMatchObject({ status: 'in_transit' });
+    expect(fetcher.mock.calls.map(([url, init]) => [String(url), (init?.headers as Record<string, string>).Referer])).toEqual([[
+      'https://tracking.nextsls.com/rest/trace/tracking/lists?app=642e7f7573f04222943d090e&number=1ZH870646813349738',
+      'https://tracking.nextsls.com/trace?app=642e7f7573f04222943d090e',
+    ]]);
   });
 
   it('leaves the platform\'s generic failure and an answer about another shipment inconclusive', () => {

@@ -18,8 +18,10 @@ as a lookup that fails, so that answer is inconclusive, never a missing parcel.
 ## Notes
 
 - Rows keep their wall clocks with no instant, as the platform gives no zone; a row the forwarder
-  dates at 00:00:00 keeps its day alone. Rows are staged by the shared wording rules; a row they do
-  not read has no stage.
+  dates at 00:00:00 keeps its day alone. The platform's own rows (the order booked, a hub taking the
+  goods in or sending them on, the shipment leaving) are staged by their wording; the rows the
+  forwarder's staff type are staged by the shared wording rules, and a row they do not read has no
+  stage.
 - The weekly canary probes the tracker page.
 - The site also links a Kingtrans tracker, which serves plain HTTP only and another host's certificate over HTTPS.
 
