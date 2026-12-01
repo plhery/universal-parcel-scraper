@@ -6700,6 +6700,35 @@
     ],
     "detectionRules": []
   },
+  "a-1-delivery": {
+    "displayName": "A-1 Delivery",
+    "color": "#162eaa",
+    "aliases": [
+      "A-1 Delivery Services, Inc.",
+      "A1 Delivery"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "a-1-delivery"
+    },
+    "canaryUrl": "https://a1delivery.com/",
+    "trackingUrlTemplate": "https://a1delivery.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://a1delivery.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "a1delivery.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "a-duie-pyle": {
     "displayName": "A. Duie Pyle",
     "color": "#f27629",
@@ -7763,6 +7792,35 @@
     ],
     "detectionRules": []
   },
+  "adl-delivery": {
+    "displayName": "ADL Delivery",
+    "color": "#1c1c58",
+    "aliases": [
+      "ADL Final Mile",
+      "Advantage Delivery & Logistics"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "adl-delivery"
+    },
+    "canaryUrl": "https://www.adldelivery.com/",
+    "trackingUrlTemplate": "https://adlfinalmile.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://adlfinalmile.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "adlfinalmile.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "ads-intl": {
     "displayName": "ADS International",
     "color": "#dd333a",
@@ -8604,6 +8662,34 @@
         "params": [
           "cn"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "airport-courier-service": {
+    "displayName": "Airport Courier Service",
+    "color": "#013b8d",
+    "aliases": [
+      "ACS Airport Courier Service"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "airport-courier-service"
+    },
+    "canaryUrl": "https://airportcourierservice.com/",
+    "trackingUrlTemplate": "https://acs.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://acs.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "acs.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
       }
     ],
     "detectionRules": []
@@ -10002,6 +10088,38 @@
           "ameex.com"
         ],
         "path": "^/(?:en|fr|ar)/(?:tracking|suivi-colis)/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "american-expediting": {
+    "displayName": "American Expediting",
+    "color": "#73c7e0",
+    "aliases": [
+      "AMX",
+      "Apple Logistics",
+      "Crosstown",
+      "Delivery Express",
+      "Fleet Couriers"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "american-expediting"
+    },
+    "canaryUrl": "https://americanexpediting.com/",
+    "trackingUrlTemplate": "https://amexpediting.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://amexpediting.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "amexpediting.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
       }
     ],
     "detectionRules": []
@@ -12320,6 +12438,31 @@
     "trackingSearchUrl": "https://ativalog.com.br/",
     "helpUrl": "https://ativalog.com.br/contato/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "atl-courier": {
+    "displayName": "ATL Courier",
+    "color": "#024083",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "atl-courier"
+    },
+    "canaryUrl": "https://atlcourier.com/",
+    "trackingUrlTemplate": "https://atlcourier.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://atlcourier.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "atlcourier.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
     "detectionRules": []
   },
   "atlantic-container-line": {
@@ -14691,6 +14834,35 @@
     "canaryUrl": "https://www.freight.aero/tracking.asp",
     "trackingSearchUrl": "https://www.freight.aero/tracking.asp",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "biotrans": {
+    "displayName": "Biotrans",
+    "color": "#f7a539",
+    "aliases": [
+      "Biotrans Logistics",
+      "Biotrans LLC"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "biotrans"
+    },
+    "canaryUrl": "https://biotranslogistics.com/",
+    "trackingUrlTemplate": "https://biotrans.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://biotrans.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "biotrans.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
     "detectionRules": []
   },
   "bir-gunde-kargo": {
@@ -17160,6 +17332,34 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "caduceus-medical-logistics": {
+    "displayName": "Caduceus Medical Logistics",
+    "color": "#0b3d91",
+    "aliases": [
+      "Caduceus"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "caduceus-medical-logistics"
+    },
+    "canaryUrl": "https://www.caduceusml.com/",
+    "trackingUrlTemplate": "https://caduceusml.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://caduceusml.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "caduceusml.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "caifengwl": {
     "displayName": "Caifeng Logistics",
     "color": "#FF3A3A",
@@ -18925,6 +19125,34 @@
     "canaryUrl": "https://charkexpress.com/",
     "trackingSearchUrl": "https://charkexpress.com/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "charlie-courier": {
+    "displayName": "Charlie Courier Service",
+    "color": "#000000",
+    "aliases": [
+      "Charlie Courier"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "charlie-courier"
+    },
+    "canaryUrl": "https://www.charliecourier.com/",
+    "trackingUrlTemplate": "https://charliecourier.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://charliecourier.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "charliecourier.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
     "detectionRules": []
   },
   "chazki": {
@@ -22331,6 +22559,34 @@
       }
     ]
   },
+  "courrier-slr": {
+    "displayName": "Courrier SLR",
+    "color": "#303030",
+    "aliases": [
+      "SLR"
+    ],
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "courrier-slr"
+    },
+    "canaryUrl": "https://courrierslr.ca/",
+    "trackingUrlTemplate": "https://courrierslr.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://courrierslr.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "courrierslr.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "cps-lastmile": {
     "displayName": "CPS Last Mile",
     "color": "#f88f1c",
@@ -23995,6 +24251,34 @@
     ],
     "detectionRules": []
   },
+  "data-rush": {
+    "displayName": "Data Rush",
+    "color": "#256f30",
+    "aliases": [
+      "Data Rush Couriers"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "data-rush"
+    },
+    "canaryUrl": "https://datarush.com/",
+    "trackingUrlTemplate": "https://datarush.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://datarush.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "datarush.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "datian-logistics": {
     "displayName": "DTW Logistics",
     "color": "#f39626",
@@ -24224,6 +24508,35 @@
     ],
     "detectionRules": []
   },
+  "dc-courrier": {
+    "displayName": "DC Courrier",
+    "color": "#1b3ad5",
+    "aliases": [
+      "DC Courrier Transport Logistique",
+      "DC Transport et Logistique"
+    ],
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dc-courrier"
+    },
+    "canaryUrl": "https://dccourrier.com/",
+    "trackingUrlTemplate": "https://dccourriers.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://dccourriers.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "dccourriers.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "dd-express": {
     "displayName": "DD Express",
     "color": "#4ec1ea",
@@ -24287,6 +24600,34 @@
         "params": [
           "trackno"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "de-sousa-logistics": {
+    "displayName": "De Sousa Logistics",
+    "color": "#009cdc",
+    "aliases": [
+      "De Sousa"
+    ],
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "de-sousa-logistics"
+    },
+    "canaryUrl": "https://desousalogistics.com/",
+    "trackingUrlTemplate": "https://desousalogistics.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://desousalogistics.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "desousalogistics.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
       }
     ],
     "detectionRules": []
@@ -31612,6 +31953,34 @@
     ],
     "detectionRules": []
   },
+  "expedite-delivery-system": {
+    "displayName": "Expedite Delivery System",
+    "color": "#14039e",
+    "aliases": [
+      "Expedite Delivery System LLC"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "expedite-delivery-system"
+    },
+    "canaryUrl": "https://expeditedelivers.com/",
+    "trackingUrlTemplate": "https://expeditedelivers.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://expeditedelivers.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "expeditedelivers.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "expeditors": {
     "displayName": "Expeditors",
     "color": "#EB0028",
@@ -31972,6 +32341,34 @@
     "trackingSearchUrl": "https://www.ezship.com.tw/receiver_query/ezship_query_shipstatus_2017.jsp",
     "helpUrl": "https://www.ezship.com.tw/service_message/service_message_main.jsp",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "f-and-g-truck-and-crane": {
+    "displayName": "F&G Truck & Crane",
+    "color": "#ec3034",
+    "aliases": [
+      "F&G Delivery Ltd."
+    ],
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Vancouver",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "f-and-g-truck-and-crane"
+    },
+    "canaryUrl": "https://fgdelivery.com/",
+    "trackingUrlTemplate": "https://fgdelivery.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://fgdelivery.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "fgdelivery.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
     "detectionRules": []
   },
   "f2-logistics": {
@@ -45178,6 +45575,36 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "intermountain-express": {
+    "displayName": "InterMountain Express",
+    "color": "#312d80",
+    "aliases": [
+      "InterMountain Express Transport, Inc.",
+      "Intermountain Express Transport",
+      "INTEX"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Denver",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "intermountain-express"
+    },
+    "canaryUrl": "https://intermountainexpresstransport.com/",
+    "trackingUrlTemplate": "https://intex.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://intex.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "intex.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "international-bridge": {
     "displayName": "International Bridge",
     "color": "#002e5d",
@@ -54747,6 +55174,34 @@
     ],
     "detectionRules": []
   },
+  "local-transports": {
+    "displayName": "Local Transports",
+    "color": "#1d40b6",
+    "aliases": [
+      "Local Transports LLC"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "local-transports"
+    },
+    "canaryUrl": "https://localtransportsllc.com/",
+    "trackingUrlTemplate": "https://localtransports.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://localtransports.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "localtransports.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "locqar": {
     "displayName": "LocQar",
     "color": "#e53845",
@@ -56562,6 +57017,31 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "mailpak": {
+    "displayName": "MailPak",
+    "color": "#051936",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mailpak"
+    },
+    "canaryUrl": "https://www.mailpak.com/",
+    "trackingUrlTemplate": "https://mailpak.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://mailpak.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "mailpak.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "mailplus-au": {
     "displayName": "MailPlus",
     "color": "#025d7c",
@@ -57904,6 +58384,31 @@
         "params": [
           "waybillNo"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "meadowlark-logistics": {
+    "displayName": "Meadowlark Logistics",
+    "color": "#fba900",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "meadowlark-logistics"
+    },
+    "canaryUrl": "https://www.mdolark.com/",
+    "trackingUrlTemplate": "https://mdolark.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://mdolark.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "mdolark.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
       }
     ],
     "detectionRules": []
@@ -61585,6 +62090,35 @@
       }
     ]
   },
+  "novaxpress": {
+    "displayName": "NovaXpress",
+    "color": "#e64948",
+    "aliases": [
+      "NovaXpress Courier Services",
+      "NXP"
+    ],
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Halifax",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "novaxpress"
+    },
+    "canaryUrl": "https://novaxpress.ca/",
+    "trackingUrlTemplate": "https://nxp.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://nxp.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "nxp.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "now-courier-us": {
     "displayName": "NOW Courier",
     "color": "#03aeda",
@@ -63610,6 +64144,63 @@
       }
     ]
   },
+  "pace-usa": {
+    "displayName": "Pace",
+    "color": "#f05624",
+    "aliases": [
+      "Pace USA",
+      "Pace Runners, Inc."
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "pace-usa"
+    },
+    "canaryUrl": "https://pace-usa.com/",
+    "trackingUrlTemplate": "https://paceusa.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://paceusa.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "paceusa.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "pacex": {
+    "displayName": "PACEX",
+    "color": "#144aa7",
+    "aliases": [
+      "PacEx Transportation Solutions"
+    ],
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "pacex"
+    },
+    "canaryUrl": "https://www.pacex.com/",
+    "trackingUrlTemplate": "https://pacex.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://pacex.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "pacex.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "pacific-international-lines": {
     "displayName": "Pacific International Lines",
     "color": "#d41925",
@@ -63715,6 +64306,34 @@
         "params": [
           "r18p01"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "package-express": {
+    "displayName": "Package Express",
+    "color": "#0c78c5",
+    "aliases": [
+      "Package Express, LLC"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "package-express"
+    },
+    "canaryUrl": "https://www.packageexpress.net/",
+    "trackingUrlTemplate": "https://packageexpress.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://packageexpress.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "packageexpress.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
       }
     ],
     "detectionRules": []
@@ -66135,6 +66754,34 @@
         "params": [
           "pronum"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "personal-touch-courier": {
+    "displayName": "Personal Touch Courier",
+    "color": "#065607",
+    "aliases": [
+      "PTC"
+    ],
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "personal-touch-courier"
+    },
+    "canaryUrl": "https://www.personaltouchcourier.com/",
+    "trackingUrlTemplate": "https://personaltouchcourier.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://personaltouchcourier.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "personaltouchcourier.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
       }
     ],
     "detectionRules": []
@@ -68983,6 +69630,34 @@
       }
     ]
   },
+  "pronto-delivery": {
+    "displayName": "Pronto Delivery",
+    "color": "#091a33",
+    "aliases": [
+      "Pronto Delivery, Courier and Logistics"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "pronto-delivery"
+    },
+    "canaryUrl": "https://www.pronto-delivery.com/",
+    "trackingUrlTemplate": "https://pronto.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://pronto.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "pronto.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "pronto-envios": {
     "displayName": "Pronto Envíos",
     "color": "#e37724",
@@ -70180,6 +70855,35 @@
       }
     ]
   },
+  "quick-messenger-service": {
+    "displayName": "Quick Messenger Service",
+    "color": "#4eafe7",
+    "aliases": [
+      "QMS",
+      "QMS Toronto"
+    ],
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "quick-messenger-service"
+    },
+    "canaryUrl": "https://qms.dsapp.io/customer",
+    "trackingUrlTemplate": "https://qms.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://qms.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "qms.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "quick-rabbit": {
     "displayName": "Quick Rabbit",
     "color": "#f6851f",
@@ -71104,6 +71808,34 @@
         "confidence": "high"
       }
     ]
+  },
+  "reinke-courier-services": {
+    "displayName": "Reinke Courier Services",
+    "color": "#f40707",
+    "aliases": [
+      "Reinke Services LLC"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "reinke-courier-services"
+    },
+    "canaryUrl": "https://www.reinkecourierservices.com/",
+    "trackingUrlTemplate": "https://reinkecourier.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://reinkecourier.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "reinkecourier.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
   },
   "relay-express": {
     "displayName": "Relay Express",
@@ -72522,6 +73254,36 @@
     "trackingSearchUrl": "https://www.rrswl.com/order/searchLishi",
     "helpUrl": "https://www.rrswl.com/front/prob/list",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "rs-express": {
+    "displayName": "RS Express",
+    "color": "#0047ad",
+    "aliases": [
+      "RS Express Ltd.",
+      "RS Express Transportation",
+      "The RS Group"
+    ],
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Winnipeg",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rs-express"
+    },
+    "canaryUrl": "https://thersgroup.ca/",
+    "trackingUrlTemplate": "https://rsxpress.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://rsxpress.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "rsxpress.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
     "detectionRules": []
   },
   "rtt": {
@@ -81314,6 +82076,35 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "t-and-t-logistics": {
+    "displayName": "T&T Logistics",
+    "color": "#000000",
+    "aliases": [
+      "T & T Logistics LLC",
+      "Schnell Express LLC"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "t-and-t-logistics"
+    },
+    "canaryUrl": "https://www.ttlogisticsllc.com/",
+    "trackingUrlTemplate": "https://ttlogisticsllc.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://ttlogisticsllc.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "ttlogisticsllc.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "t-cat": {
     "displayName": "T-CAT",
     "color": "#009481",
@@ -82870,6 +83661,34 @@
     "trackingSearchUrl": "https://chorus.thaicargo.com/skychain/app?service=page%2Fnwp%3ATrackshipmt",
     "helpUrl": "https://www.thaicargo.com/en/contact",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "the-courier-company": {
+    "displayName": "The Courier Company",
+    "color": "#f88b1e",
+    "aliases": [
+      "Courier Gurus"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "the-courier-company"
+    },
+    "canaryUrl": "https://couriergurus.dsapp.io/customer",
+    "trackingUrlTemplate": "https://couriergurus.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://couriergurus.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "couriergurus.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
     "detectionRules": []
   },
   "the-delivery-group": {
@@ -85479,6 +86298,37 @@
     ],
     "detectionRules": []
   },
+  "transport-levasse": {
+    "displayName": "Transport Levasse",
+    "color": "#ed5c42",
+    "aliases": [
+      "Levasse Transport",
+      "Levasse",
+      "Groupe Levasse",
+      "Globco"
+    ],
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "transport-levasse"
+    },
+    "canaryUrl": "https://globco.com/",
+    "trackingUrlTemplate": "https://transportlevasse.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://transportlevasse.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "transportlevasse.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "transport-rdl": {
     "displayName": "Transport RDL",
     "color": "#0a2240",
@@ -87728,6 +88578,36 @@
     "trackingUrlTemplate": "https://tracking.urbify.com/{trackingNumber}",
     "trackingSearchUrl": "https://tracking.urbify.com/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "urgence-courrier-colis-cargo": {
+    "displayName": "Urgence Courrier Colis Cargo",
+    "color": "#ec2c24",
+    "aliases": [
+      "Urgence Courrier Colis Cargo Inc.",
+      "UCCC",
+      "Urgence Messagerie"
+    ],
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "urgence-courrier-colis-cargo"
+    },
+    "canaryUrl": "https://www.uccc.biz/",
+    "trackingUrlTemplate": "https://medexpress.dsapp.io/customer/{trackingNumber}",
+    "trackingSearchUrl": "https://medexpress.dsapp.io/customer",
+    "linkRules": [
+      {
+        "domains": [
+          "medexpress.dsapp.io"
+        ],
+        "path": "^/customer/([^/?#]+)/?$"
+      }
+    ],
     "detectionRules": []
   },
   "urvaam": {
