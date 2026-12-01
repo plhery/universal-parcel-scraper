@@ -1841,6 +1841,8 @@ describe("universal providers' answers", () => {
       ['The shipment has been held at the exit exchange point', 'in_transit'], ['Entered the exchange point of the destination country', 'in_transit'], ['Sent to the delivery point', 'in_transit'],
       // China Post's dispatch from its outward office of exchange, as ParcelsApp relays it.
       ['Dispatch from outward office of exchange', 'in_transit'],
+      // The inward office of exchange sending the item on into Swiss Post's network, as ParcelsApp relays it.
+      ['Item has left OE for domestic Example (OE)', 'in_transit'], ['Item has left OE for domestic Example Office (OE)', 'in_transit'],
       ['Virtual Manifest has been received. 发货预报已收到，正在等待货物到达我们的始发站仓库', 'registered'], ['Virtual Manifest has been received', 'registered'],
       ['Acceptance refusal', 'failed_attempt'],
       // Lietuvos paštas' acceptance, a bare receipt the shared rules leave unread.

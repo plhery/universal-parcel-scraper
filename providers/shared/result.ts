@@ -689,6 +689,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // The origin post's dispatch from its outward office of exchange (UPU's EMC), as ParcelsApp relays China Post's
   // after the export release and beside "Departed country of origin".
   if (/^dispatch from outward office of exchange[.!]?$/i.test(value)) return 'in_transit';
+  // The destination's inward office of exchange (OE) sending the item on into the domestic network, as ParcelsApp
+  // relays it for Swiss Post after the import clearance.
+  if (/^item has left oe for domestic \S+(?: \S+)? \(oe\)[.!]?$/i.test(value)) return 'in_transit';
   // BRT's TURMOIL, a public demonstration holding the parcel up (exception in its own map), as Ship24 relays it.
   if (/^turmoil[.!]?$/i.test(value)) return 'exception';
   // SPX's drop-off at a point (DOP_Received) and its confiscation (Start_Confiscation), in SPX's English as ParcelsApp

@@ -26,9 +26,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['on drivers vehicle en-route', 'out_for_delivery'],
   ['goods delivered', 'delivered'],
   ['collected by customer', 'delivered'],
-  // European transport.
+  // European transport. The driver on the way to collect the goods comes before "Picked up".
   ['order received', 'registered'],
+  ['en route for pick-up', 'registered'],
   ['shipment loaded into line haul truck', 'in_transit'],
+  ['shipment unloaded/loaded at partner', 'in_transit'],
   ['out for delivery', 'out_for_delivery'],
   // Air and ocean jobs. Cleared customs puts the cargo back in transit.
   ['booking confirmation sent', 'registered'],
@@ -57,6 +59,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
 // with its final delivery.
 const CONTAINER_LEG = /^(final )?(?:pending collection|pick up|picked up|deliver|delivery) \([^()]+\)$/;
 
+// A European line haul that names the hub it goes to: "… Loaded to hub of: distribution agent".
+const LINE_HAUL_TO_HUB = /^shipment loaded into line haul truck loaded to hub of: .{1,80}$/;
+
 // The step the older tracker offered notifications for: expected, not done.
 const EXPECTED = 'due for delivery';
 
@@ -65,6 +70,7 @@ export function mainfreightMappedStage(wording: string): Stage | undefined {
   const key = normalizeStatusWording(wording);
   const mapped = WORDINGS.get(key);
   if (mapped) return mapped;
+  if (LINE_HAUL_TO_HUB.test(key)) return 'in_transit';
   const leg = CONTAINER_LEG.exec(key);
   if (!leg) return undefined;
   return leg[1] && /delivery \(/.test(key) ? 'delivered' : 'in_transit';
