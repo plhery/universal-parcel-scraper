@@ -8,7 +8,7 @@ import catalog from './carrier.json' with { type: 'json' };
 
 // A made-up voucher in the software's letters and digits.
 const NUMBER = 'PGTEST0006';
-const SESSION = 'PHPSESSID=syntheticsession00000000000000';
+const SESSION = 'PHPSESSID=syntheticsessionabcdef';
 // TAS Courier's lists on the same software, with this courier's column titles and the voucher given.
 const list = (name: string, voucher = NUMBER) => readFileSync(new URL(`../tas-courier/fixtures/${name}`, import.meta.url), 'utf8')
   .replace(/V-\d+/g, voucher)
