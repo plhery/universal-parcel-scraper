@@ -19,6 +19,14 @@ for other tenants. That tracker has answered HTTP 502 from its nginx front to ev
 no connection at all from Europe, the Americas or Asia outside mainland China, Hong Kong included,
 so no found reply has been seen to build on.
 
+## Clocks
+
+17TRACK gives the rows wall clocks with no zone of their own and labels them `+08:00`, and they
+are read so: Hualei trackers write every row on Beijing's clock, the destination's rows too
+([GZYL](../gzyl/README.md)). The rows of a parcel bound for the US fell in Beijing's office hours,
+those placed in the US included, one every two days with generic wording, so they read as
+evening or night there. They follow that clock, not a US facility's.
+
 ## Links
 
 The portal link is the address the carrier's tracking page writes for sharing a search,
