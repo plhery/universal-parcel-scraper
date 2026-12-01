@@ -14418,6 +14418,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "best-yet-express": {
+    "displayName": "Best Yet Express",
+    "color": "#d71920",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "best-yet-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/btyt.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/btyt.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/btyt.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/btyt\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/btyt\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "bester": {
     "displayName": "Bester Express",
     "color": "#23357F",
@@ -16680,6 +16718,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/trackIndex\\.htm$",
         "params": [
           "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "bsp-trans": {
+    "displayName": "BSP Trans",
+    "color": "#2b2b6b",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bsp-trans",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/bspt.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/bspt.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/bspt.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/bspt\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/bspt\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
         ]
       }
     ],
@@ -21302,6 +21378,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "contact-cartage": {
+    "displayName": "Contact Cartage",
+    "color": "#1f4e8c",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "contact-cartage",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/cci.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/cci.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/cci.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/cci\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/cci\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "conveyor-uni-express": {
     "displayName": "Conveyor Uni Express",
     "color": "#de0e2c",
@@ -22730,6 +22844,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "tracking.credifin.com.ar"
         ],
         "path": "^/(\\d+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "crh-transportation": {
+    "displayName": "CRH Transportation",
+    "color": "#7a1f1f",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "crh-transportation",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/crh.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/crh.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/crh.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/crh\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/crh\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
       }
     ],
     "detectionRules": []
@@ -26883,6 +27035,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "double-d-express": {
+    "displayName": "Double D Express",
+    "color": "#0f4c81",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "double-d-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/dbde.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/dbde.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/dbde.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/dbde\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/dbde\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "douglas-express": {
     "displayName": "Douglas Express Delivery",
     "color": "#85329a",
@@ -28677,6 +28867,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://www.szeac.com/",
     "trackingSearchUrl": "https://www.szeac.com/track.html",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "eagle-air-freight": {
+    "displayName": "Eagle Air Freight",
+    "color": "#8b0000",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "eagle-air-freight",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/eafh.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/eafh.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/eafh.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/eafh\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/eafh\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "early-bird": {
@@ -38763,6 +38991,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "go-xpressit": {
+    "displayName": "Go Xpressit",
+    "color": "#e35205",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Phoenix",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "go-xpressit",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/expx.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/expx.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/expx.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/expx\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/expx\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "go4": {
     "displayName": "GO4",
     "color": "#ef1f23",
@@ -46126,6 +46392,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.ipostel.gob.ve/",
     "helpUrl": "https://www.ipostel.gob.ve/atencion-al-ciudadano/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "ips-logistics": {
+    "displayName": "iPS Logistics",
+    "color": "#0b6e4f",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ips-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/iliy.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/iliy.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/iliy.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/iliy\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/iliy\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "iqfulfillment": {
@@ -59561,6 +59865,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "minimax-express": {
+    "displayName": "Minimax Express",
+    "color": "#c8102e",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "minimax-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/mnme.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/mnme.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/mnme.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/mnme\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/mnme\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "mira-transportes": {
     "displayName": "Mira Transportes",
     "color": "#e60032",
@@ -60656,6 +60998,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "myles-transportation": {
+    "displayName": "Myles Transportation",
+    "color": "#003a70",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "myles-transportation",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/myle.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/myle.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/myle.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/myle\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/myle\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "myline": {
     "displayName": "Myline",
@@ -65876,6 +66256,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/Tracking\\.aspx$",
         "params": [
           "txtawbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "pavxpress": {
+    "displayName": "PavXpress",
+    "color": "#1d3c78",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "pavxpress",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/pibb.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/pibb.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/pibb.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/pibb\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/pibb\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
         ]
       }
     ],
@@ -84277,6 +84695,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "titan-freight-systems": {
+    "displayName": "Titan Freight Systems",
+    "color": "#14365d",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "titan-freight-systems",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/tfs.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/tfs.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/tfs.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/tfs\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/tfs\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "tiui": {
     "displayName": "Tiui",
     "color": "#3fa7a9",
@@ -90870,6 +91326,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "params": [
           "awb",
           "trackingNumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "way-services": {
+    "displayName": "WAY Services",
+    "color": "#00539b",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "way-services",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/waym.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/waym.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/waym.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/waym\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/waym\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
         ]
       }
     ],
@@ -98626,6 +99120,7 @@ export const CARRIER_IDS = [
   "best-freight-cn",
   "best-overnite-express",
   "best-transport",
+  "best-yet-express",
   "bester",
   "bestfulfill",
   "better-trucks",
@@ -98691,6 +99186,7 @@ export const CARRIER_IDS = [
   "brink-transport",
   "brunei-post",
   "bsb",
+  "bsp-trans",
   "btc-logistic",
   "btd",
   "bts-uz",
@@ -98831,6 +99327,7 @@ export const CARRIER_IDS = [
   "conexiones-empresariales",
   "connect-couriers",
   "consegnia",
+  "contact-cartage",
   "conveyor-uni-express",
   "conwest-logistics",
   "coordinadora",
@@ -98876,6 +99373,7 @@ export const CARRIER_IDS = [
   "crane-worldwide",
   "crc-post",
   "credifin",
+  "crh-transportation",
   "cristao-shipping",
   "crossflight",
   "crosswin",
@@ -98998,6 +99496,7 @@ export const CARRIER_IDS = [
   "doobalhero",
   "doora-logistics",
   "dora-gate",
+  "double-d-express",
   "douglas-express",
   "dpd-at",
   "dpd-be",
@@ -99043,6 +99542,7 @@ export const CARRIER_IDS = [
   "e-pick",
   "e24metro-ca",
   "eac-cn",
+  "eagle-air-freight",
   "early-bird",
   "easy-mail",
   "easycourier",
@@ -99337,6 +99837,7 @@ export const CARRIER_IDS = [
   "go-logistics-au",
   "go-rush",
   "go-world-express",
+  "go-xpressit",
   "go4",
   "gobolt",
   "gofast",
@@ -99568,6 +100069,7 @@ export const CARRIER_IDS = [
   "invete",
   "invio-home",
   "ipostel",
+  "ips-logistics",
   "iqfulfillment",
   "iran-post",
   "irs-romexpress",
@@ -99980,6 +100482,7 @@ export const CARRIER_IDS = [
   "miles-express",
   "miller-deliveries",
   "mingyang",
+  "minimax-express",
   "mira-transportes",
   "mixpakk",
   "mm-cargo-services",
@@ -100017,6 +100520,7 @@ export const CARRIER_IDS = [
   "mvp-courier",
   "myanmar-post",
   "mylerz",
+  "myles-transportation",
   "myline",
   "mzz-briefdienst",
   "nanbei-express",
@@ -100172,6 +100676,7 @@ export const CARRIER_IDS = [
   "patrus",
   "patuen",
   "pavan-courier",
+  "pavxpress",
   "paxel",
   "paxi",
   "paxy",
@@ -100717,6 +101222,7 @@ export const CARRIER_IDS = [
   "tipax",
   "tiptop",
   "tirupati-courier",
+  "titan-freight-systems",
   "tiui",
   "tjw-fragt",
   "tm-cargo-pk",
@@ -100923,6 +101429,7 @@ export const CARRIER_IDS = [
   "ward-trucking",
   "warp",
   "wassel",
+  "way-services",
   "wcxex",
   "we-logistics",
   "we-world-express",
@@ -101525,6 +102032,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "best-freight-cn": [],
   "best-overnite-express": [],
   "best-transport": [],
+  "best-yet-express": [],
   "bester": [],
   "bestfulfill": ["bestfulfill-1"],
   "better-trucks": ["better-trucks-1"],
@@ -101590,6 +102098,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "brink-transport": [],
   "brunei-post": ["brunei-post-s10"],
   "bsb": [],
+  "bsp-trans": [],
   "btc-logistic": [],
   "btd": [],
   "bts-uz": [],
@@ -101730,6 +102239,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "conexiones-empresariales": [],
   "connect-couriers": [],
   "consegnia": ["consegnia-1"],
+  "contact-cartage": [],
   "conveyor-uni-express": [],
   "conwest-logistics": [],
   "coordinadora": ["coordinadora-1"],
@@ -101775,6 +102285,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "crane-worldwide": [],
   "crc-post": [],
   "credifin": [],
+  "crh-transportation": [],
   "cristao-shipping": [],
   "crossflight": [],
   "crosswin": [],
@@ -101897,6 +102408,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "doobalhero": [],
   "doora-logistics": [],
   "dora-gate": [],
+  "double-d-express": [],
   "douglas-express": [],
   "dpd-at": ["dpd-at-1"],
   "dpd-be": ["dpd-be-1"],
@@ -101942,6 +102454,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "e-pick": [],
   "e24metro-ca": [],
   "eac-cn": [],
+  "eagle-air-freight": [],
   "early-bird": ["early-bird-1"],
   "easy-mail": [],
   "easycourier": [],
@@ -102236,6 +102749,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "go-logistics-au": [],
   "go-rush": [],
   "go-world-express": [],
+  "go-xpressit": [],
   "go4": [],
   "gobolt": [],
   "gofast": [],
@@ -102467,6 +102981,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "invete": [],
   "invio-home": [],
   "ipostel": [],
+  "ips-logistics": [],
   "iqfulfillment": [],
   "iran-post": [],
   "irs-romexpress": [],
@@ -102879,6 +103394,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "miles-express": [],
   "miller-deliveries": [],
   "mingyang": [],
+  "minimax-express": [],
   "mira-transportes": [],
   "mixpakk": [],
   "mm-cargo-services": [],
@@ -102916,6 +103432,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mvp-courier": [],
   "myanmar-post": [],
   "mylerz": ["mylerz-1"],
+  "myles-transportation": [],
   "myline": [],
   "mzz-briefdienst": [],
   "nanbei-express": [],
@@ -103071,6 +103588,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "patrus": [],
   "patuen": [],
   "pavan-courier": [],
+  "pavxpress": [],
   "paxel": ["paxel-1"],
   "paxi": [],
   "paxy": [],
@@ -103616,6 +104134,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tipax": [],
   "tiptop": ["tiptop-1"],
   "tirupati-courier": [],
+  "titan-freight-systems": [],
   "tiui": [],
   "tjw-fragt": [],
   "tm-cargo-pk": [],
@@ -103822,6 +104341,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ward-trucking": [],
   "warp": [],
   "wassel": [],
+  "way-services": [],
   "wcxex": [],
   "we-logistics": [],
   "we-world-express": ["we-world-express-1"],
