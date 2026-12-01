@@ -1,0 +1,80 @@
+{
+  "id": "abacus-express-logistics",
+  "displayName": "Abacus Express Logistics",
+  "aliases": [
+    "Abacus Express Logistics Ltd",
+    "Abacus Express"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#101010"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "abacus-express-logistics",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "provider_code",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://abacus.couriernavigator-secure.com/tracking?consign_note={trackingNumber}",
+    "searchUrl": "https://abacus.couriernavigator-secure.com/tracking",
+    "helpUrl": "https://www.abacusexpresslogistics.com/contact-us/",
+    "canaryUrl": "https://www.abacusexpresslogistics.com/",
+    "shows": [
+      "status",
+      "history",
+      "event_details",
+      "signature",
+      "recipient_address",
+      "eta_window",
+      "coordinates",
+      "delivery_tracking_number",
+      "delivery_partner"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "event_details",
+      "signature",
+      "recipient_address",
+      "eta_window",
+      "coordinates"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "service_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "abacus.couriernavigator-secure.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "consign_note"
+      ]
+    }
+  ],
+  "detection": []
+}

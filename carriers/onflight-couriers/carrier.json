@@ -1,0 +1,81 @@
+{
+  "id": "onflight-couriers",
+  "displayName": "Onflight Couriers",
+  "aliases": [
+    "Onflight Couriers Limited",
+    "Onflight"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#0050a0"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "onflight-couriers",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "provider_code",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://onflight.couriernavigator-secure.com/tracking?consign_note={trackingNumber}",
+    "searchUrl": "https://onflight.couriernavigator-secure.com/tracking",
+    "helpUrl": "https://onflight.co.uk/contacts/",
+    "canaryUrl": "https://onflight.co.uk/",
+    "shows": [
+      "status",
+      "history",
+      "event_details",
+      "signature",
+      "recipient_address",
+      "eta_window",
+      "coordinates",
+      "flight_schedule",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "event_details",
+      "signature",
+      "recipient_address",
+      "eta_window",
+      "coordinates",
+      "flight_schedule"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "service_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "onflight.couriernavigator-secure.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "consign_note"
+      ]
+    }
+  ],
+  "detection": []
+}

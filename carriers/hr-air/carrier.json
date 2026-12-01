@@ -1,0 +1,87 @@
+{
+  "id": "hr-air",
+  "displayName": "HR Air",
+  "aliases": [
+    "HR Air Limited",
+    "HR Air Ltd",
+    "Huelin Renouf Airfreight",
+    "Huelin Renouf Airfreight Limited"
+  ],
+  "region": {
+    "countries": [
+      "JE",
+      "GG",
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#001018"
+  },
+  "selectable": true,
+  "timezone": "Europe/Jersey",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "hr-air",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "provider_code",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://www.hrair.co.uk/tracking/?consign_note={trackingNumber}",
+    "searchUrl": "https://www.hrair.co.uk/tracking/",
+    "helpUrl": "https://www.hrair.co.uk/get-in-touch/",
+    "canaryUrl": "https://www.hrair.co.uk/",
+    "shows": [
+      "status",
+      "history",
+      "event_details",
+      "signature",
+      "recipient_address",
+      "eta_window",
+      "coordinates",
+      "flight_schedule",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "event_details",
+      "signature",
+      "recipient_address",
+      "eta_window",
+      "coordinates",
+      "flight_schedule"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "service_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.hrair.co.uk",
+        "hrair.co.uk",
+        "hrair.couriernavigator-secure.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "consign_note"
+      ]
+    }
+  ],
+  "detection": []
+}

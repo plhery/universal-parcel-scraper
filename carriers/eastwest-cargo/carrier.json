@@ -1,0 +1,78 @@
+{
+  "id": "eastwest-cargo",
+  "displayName": "Eastwest Cargo Services",
+  "aliases": [
+    "Eastwest Cargo Services Ltd",
+    "Eastwest Cargo",
+    "East West Cargo"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#ff5321"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "eastwest-cargo",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "provider_code",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://eastwest.couriernavigator-secure.com/tracking?consign_note={trackingNumber}",
+    "searchUrl": "https://eastwest.couriernavigator-secure.com/tracking",
+    "helpUrl": "https://www.eastwestcargo.co.uk/contact.php",
+    "canaryUrl": "https://www.eastwestcargo.co.uk/",
+    "shows": [
+      "status",
+      "history",
+      "event_details",
+      "signature",
+      "recipient_address",
+      "eta_window",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "event_details",
+      "signature",
+      "recipient_address",
+      "eta_window"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "service_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "eastwest.couriernavigator-secure.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "consign_note"
+      ]
+    }
+  ],
+  "detection": []
+}

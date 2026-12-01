@@ -1285,6 +1285,26 @@ import { statusMap as worldPackage } from '../../carriers/world-package/status.j
 import { statusMap as hart2hartExpress } from '../../carriers/hart2hart-express/status.js';
 import { statusMap as flightLogistics } from '../../carriers/flight-logistics/status.js';
 import { statusMap as ecourierUk } from '../../carriers/ecourier-uk/status.js';
+import { statusMap as abacusExpressLogistics } from '../../carriers/abacus-express-logistics/status.js';
+import { statusMap as ceCouriers } from '../../carriers/ce-couriers/status.js';
+import { statusMap as despatchPoint } from '../../carriers/despatch-point/status.js';
+import { statusMap as bnmLogistics } from '../../carriers/bnm-logistics/status.js';
+import { statusMap as eastwestCargo } from '../../carriers/eastwest-cargo/status.js';
+import { statusMap as gatewayInternationalUk } from '../../carriers/gateway-international-uk/status.js';
+import { statusMap as hrAir } from '../../carriers/hr-air/status.js';
+import { statusMap as lcaInternational } from '../../carriers/lca-international/status.js';
+import { statusMap as thinkWorldwide } from '../../carriers/think-worldwide/status.js';
+import { statusMap as mark3International } from '../../carriers/mark-3-international/status.js';
+import { statusMap as minsterWorldwide } from '../../carriers/minster-worldwide/status.js';
+import { statusMap as missionExpress } from '../../carriers/mission-express/status.js';
+import { statusMap as oneStopLogistics } from '../../carriers/one-stop-logistics/status.js';
+import { statusMap as onflightCouriers } from '../../carriers/onflight-couriers/status.js';
+import { statusMap as quickshiftUk } from '../../carriers/quickshift-uk/status.js';
+import { statusMap as rstDirect } from '../../carriers/rst-direct/status.js';
+import { statusMap as superiorLogistics } from '../../carriers/superior-logistics/status.js';
+import { statusMap as teamGlobalUk } from '../../carriers/team-global-uk/status.js';
+import { statusMap as timeDefiniteLogistics } from '../../carriers/time-definite-logistics/status.js';
+import { statusMap as velta } from '../../carriers/velta/status.js';
 import { statusMap as airwingsIndia } from '../../carriers/airwings-india/status.js';
 import { statusMap as diamondLine } from '../../carriers/diamond-line/status.js';
 import { statusMap as intimeHr } from '../../carriers/intime-hr/status.js';
@@ -1775,6 +1795,26 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'hart2hart-express': hart2hartExpress,
   'flight-logistics': flightLogistics,
   'ecourier-uk': ecourierUk,
+  'abacus-express-logistics': abacusExpressLogistics,
+  'ce-couriers': ceCouriers,
+  'despatch-point': despatchPoint,
+  'bnm-logistics': bnmLogistics,
+  'eastwest-cargo': eastwestCargo,
+  'gateway-international-uk': gatewayInternationalUk,
+  'hr-air': hrAir,
+  'lca-international': lcaInternational,
+  'think-worldwide': thinkWorldwide,
+  'mark-3-international': mark3International,
+  'minster-worldwide': minsterWorldwide,
+  'mission-express': missionExpress,
+  'one-stop-logistics': oneStopLogistics,
+  'onflight-couriers': onflightCouriers,
+  'quickshift-uk': quickshiftUk,
+  'rst-direct': rstDirect,
+  'superior-logistics': superiorLogistics,
+  'team-global-uk': teamGlobalUk,
+  'time-definite-logistics': timeDefiniteLogistics,
+  velta,
   'airwings-india': airwingsIndia,
   'diamond-line': diamondLine,
   'intime-hr': intimeHr,
