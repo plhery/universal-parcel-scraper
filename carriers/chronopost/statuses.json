@@ -394,6 +394,15 @@
       "language": "fr"
     },
     {
+      "code": "PA",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The same failed delivery as RC's, under another code.",
+      "wording": "Echec de livraison, en attente d'instructions pour nouvelle livraison",
+      "language": "fr"
+    },
+    {
       "code": "SK",
       "stage": "exception",
       "confirmedBy": "live",

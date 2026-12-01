@@ -2224,6 +2224,13 @@ describe('declared status maps', () => {
     expect(answer('jrt', null, 'Hand over to airline')).toEqual(mapped('in_transit'));
   });
 
+  it("answers Chronopost's failed delivery under PA as under RC, and leaves JS Express's preferred-place notice without a stage", () => {
+    const failed = "Echec de livraison, en attente d'instructions pour nouvelle livraison";
+    expect(answer('chronopost', 'PA', failed)).toEqual(mapped('failed_attempt'));
+    expect(answer('chronopost', 'RC', failed)).toEqual(mapped('failed_attempt'));
+    expect(answer('js-express', 'OIT', 'A preferred location was designated as a reception option for this shipment.')).toEqual(gap);
+  });
+
   it("answers Paxel by the wording its parser keeps, not by its help page's stages", () => {
     expect(answer('paxel', null, 'Paketmu telah berhasil diantar oleh Hero')).toEqual(mapped('delivered'));
     expect(answer('paxel', null, 'Hero akan mengantar paketmu!')).toEqual(mapped('pending'));
