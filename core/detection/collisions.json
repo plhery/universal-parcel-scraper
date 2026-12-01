@@ -6892,6 +6892,14 @@
     "reason": "Janio delivers these AliExpress parcels and Cainiao tracks them too; both rules are low confidence and only suggest the carriers."
   },
   {
+    "shape": "MGR, two letters, ten digits and YQ",
+    "carriers": [
+      "aliexpress",
+      "meest"
+    ],
+    "reason": "Meest registers these waybills for delivery in Ukraine, and Cainiao's tracker follows them from its sorting center in China, often before Meest has them. Both rules are low confidence and only suggest the carriers; once both know a number it is filed under AliExpress, which hands the parcel on to Meest in Ukraine."
+  },
+  {
     "shape": "GFUS followed by fourteen digits",
     "carriers": [
       "aliexpress",

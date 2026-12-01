@@ -183,6 +183,11 @@
       "confidence": "low"
     },
     {
+      "id": "aliexpress-mgr",
+      "pattern": "^MGR[A-Z]{2}\\d{10}YQ$",
+      "confidence": "low"
+    },
+    {
       "id": "aliexpress-ecsc-aaro",
       "pattern": "^ECSC00AARO\\d{8}$",
       "confidence": "low"

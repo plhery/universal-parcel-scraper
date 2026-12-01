@@ -286,7 +286,8 @@ describe('Meest HTTP adapter', () => {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('meest');
     }
     // In the shape of a parcel the app tracked that Meest's tracker answered: MGR, two letters, ten digits and YQ.
-    expect(detectCarrierMatch('MGRAE8000000046YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['meest'] });
+    // Cainiao follows them from China too, and an AliExpress answer hands the parcel on to Meest.
+    expect(detectCarrierMatch('MGRAE8000000046YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['aliexpress', 'meest'] });
     expect(recognitionAskedCarriers('MGRAE8000000046YQ')).toContain('meest');
     for (const number of ['MGRAE800000046YQ', 'MGRAE80000000046YQ', 'MGRAE8000000046YX', 'MGSAE8000000046YQ']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('meest');

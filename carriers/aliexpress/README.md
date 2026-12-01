@@ -38,6 +38,9 @@ So is `SH`, twelve digits and `PE`: Cainiao's tracker followed such a number fro
 in China to Peru.
 So is `AENM` and ten digits: Cainiao's tracker followed such a number through export customs in
 China.
+So is `MGR`, two letters, ten digits and `YQ`, beside Meest: Cainiao's tracker followed such a
+waybill from its sorting center in China as Meest registered it for delivery in Ukraine, so the
+answer hands the parcel on to Meest there.
 Sixteen digits opening with `694788` are suggested too: Cainiao's tracker followed such numbers
 from its warehouse in China to Pakistan and the United States. So are Ecoscooting's 18-digit
 labels for Las Palmas, from `35`: Ecoscooting lists them without scans while Cainiao's tracker

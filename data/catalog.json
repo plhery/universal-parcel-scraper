@@ -337,6 +337,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^MGR[A-Z]{2}\\d{10}YQ$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^ECSC00AARO\\d{8}$",
         "confidence": "low"
       },

@@ -33,7 +33,8 @@ settles which one has the parcel.
 Meest's tracker also answers numbers of `ANS`, thirteen digits and `UA` for parcels posted in
 Poland, and a low-confidence rule offers Meest for them. A low-confidence rule also offers Meest
 for numbers of `MGR`, two letters, ten digits and `YQ`, a consolidator's waybill whose parcels
-its tracker answers from their registration in China.
+its tracker answers from their registration in China. AliExpress is offered beside it, since
+Cainiao follows the same waybill, and an AliExpress answer hands the parcel on to Meest.
 The tracker also knows the S10 numbers other posts and senders give the parcels Meest carries,
 which stay with the postal routing, and partners' references of many shapes. The adapter takes
 six to forty letters and digits with at least one digit; anything else is invalid without a

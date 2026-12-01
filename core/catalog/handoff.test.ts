@@ -238,6 +238,13 @@ describe('an origin that follows the parcel under its delivery carrier\'s number
       expect(deliveryHandoff('aliexpress', number, { destination_country: 'IT' })).toBeNull();
     }
   });
+  it('proposes Meest for the waybills it registers for Ukraine', () => {
+    // Cainiao follows these from its sorting center in China while Meest registers them for delivery.
+    const waybill = 'MGRAE8000000053YQ';
+    expect(deliveryHandoff('aliexpress', waybill, { destination_country_name: 'Ukraine' }))
+      .toEqual({ carrier: 'meest', number: waybill, basis: 'reference' });
+    expect(deliveryHandoff('aliexpress', waybill, { destination_country: 'PL' })).toBeNull();
+  });
   it('proposes the carrier that alone issues the number, where it delivers', () => {
     // Cainiao also follows Ecoscooting's Portuguese references before Ecoscooting has the parcel.
     const reference = 'CNPRT00000001234000000001';
