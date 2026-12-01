@@ -1,0 +1,81 @@
+{
+  "id": "longmao-international",
+  "displayName": "Longmao International",
+  "aliases": [
+    "龙猫国际",
+    "深圳市龙猫国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#3949ab"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "longmao-international",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "service_name",
+    "destination_country",
+    "canonical_tracking_number"
+  ],
+  "portal": {
+    "url": "http://159.75.54.38:8888/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "searchUrl": "http://159.75.54.38:8888/WebTrack",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "service_name",
+      "destination_country",
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "customer_reference",
+      "weight",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "service_name",
+      "destination_country",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "delivery_tracking_number",
+      "customer_reference",
+      "weight",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "delivered_at",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "159.75.54.38"
+      ],
+      "pathPattern": "^/WebTrack$",
+      "params": [
+        "bills"
+      ]
+    }
+  ],
+  "detection": []
+}
