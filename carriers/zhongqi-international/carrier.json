@@ -1,0 +1,80 @@
+{
+  "id": "zhongqi-international",
+  "displayName": "Zhongqi International Freight",
+  "aliases": [
+    "深圳市中启国际货运代理有限公司",
+    "中启国际货运代理",
+    "中启国际货运"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "zhongqi-international",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "canonical_tracking_number",
+    "delivery_carrier",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "http://szzq.jiyunamei.com:5903/track/ViewTrack?NOS={trackingNumber}",
+    "searchUrl": "http://szzq.jiyunamei.com:5903/track/ViewTrack",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "customer_reference",
+      "destination_country",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "customer_reference",
+      "destination_country",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "szzq.jiyunamei.com"
+      ],
+      "pathPattern": "^/track/ViewTrack/?$",
+      "params": [
+        "NOS"
+      ]
+    }
+  ],
+  "detection": []
+}

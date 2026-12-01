@@ -102705,6 +102705,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "zhongqi-international": {
+    "displayName": "Zhongqi International Freight",
+    "color": "#333333",
+    "aliases": [
+      "深圳市中启国际货运代理有限公司",
+      "中启国际货运代理",
+      "中启国际货运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhongqi-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szzq.jiyunamei.com:5903/track/ViewTrack?NOS={trackingNumber}",
+    "trackingSearchUrl": "http://szzq.jiyunamei.com:5903/track/ViewTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "szzq.jiyunamei.com"
+        ],
+        "pathPattern": "^/track/ViewTrack/?$",
+        "params": [
+          "NOS"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "zhongsheng-international": {
     "displayName": "Zhongsheng International",
     "color": "#0f7c4a",
@@ -106593,6 +106626,7 @@ export const CARRIER_IDS = [
   "zhonghang-jieyun",
   "zhongnan-tongda",
   "zhongnanxing",
+  "zhongqi-international",
   "zhongsheng-international",
   "zhongxianlian",
   "zhongya-tongda",
@@ -109656,6 +109690,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zhonghang-jieyun": [],
   "zhongnan-tongda": [],
   "zhongnanxing": [],
+  "zhongqi-international": [],
   "zhongsheng-international": [],
   "zhongxianlian": [],
   "zhongya-tongda": [],

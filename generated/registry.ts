@@ -2127,6 +2127,7 @@ import { adapter as zhongbang } from '../carriers/zhongbang/adapter.js';
 import { adapter as zhonghangJieyun } from '../carriers/zhonghang-jieyun/adapter.js';
 import { adapter as zhongnanTongda } from '../carriers/zhongnan-tongda/adapter.js';
 import { adapter as zhongnanxing } from '../carriers/zhongnanxing/adapter.js';
+import { adapter as zhongqiInternational } from '../carriers/zhongqi-international/adapter.js';
 import { adapter as zhongshengInternational } from '../carriers/zhongsheng-international/adapter.js';
 import { adapter as zhongxianlian } from '../carriers/zhongxianlian/adapter.js';
 import { adapter as zhongyaTongda } from '../carriers/zhongya-tongda/adapter.js';
@@ -4278,6 +4279,7 @@ export const REGISTRY: RegistryDefinition = {
     "zhonghang-jieyun": zhonghangJieyun,
     "zhongnan-tongda": zhongnanTongda,
     "zhongnanxing": zhongnanxing,
+    "zhongqi-international": zhongqiInternational,
     "zhongsheng-international": zhongshengInternational,
     "zhongxianlian": zhongxianlian,
     "zhongya-tongda": zhongyaTongda,
@@ -7333,6 +7335,7 @@ export const REGISTRY: RegistryDefinition = {
     "zhonghang-jieyun": "zhonghang-jieyun",
     "zhongnan-tongda": "zhongnan-tongda",
     "zhongnanxing": "zhongnanxing",
+    "zhongqi-international": "zhongqi-international",
     "zhongsheng-international": "zhongsheng-international",
     "zhongxianlian": "zhongxianlian",
     "zhongya-tongda": "zhongya-tongda",
