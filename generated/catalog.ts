@@ -5917,6 +5917,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "17exp": {
+    "displayName": "17 Exp",
+    "color": "#e8380d",
+    "aliases": [
+      "17EXP",
+      "17-exp",
+      "壹启物流",
+      "壹启电商物流",
+      "深圳市壹启电商物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "17exp",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://17exp.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "http://17exp.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "17exp.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "17feia": {
     "displayName": "17FEIA",
     "color": "#00a9e4",
@@ -86825,6 +86860,7 @@ export const CARRIER_IDS = [
   "j-and-t",
   "ems",
   "139express",
+  "17exp",
   "17feia",
   "21-express-id",
   "247express",
@@ -89332,6 +89368,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "j-and-t": ["j-and-t-1","j-and-t-2","j-and-t-3","j-and-t-4","j-and-t-5","j-and-t-6"],
   "ems": [],
   "139express": [],
+  "17exp": [],
   "17feia": ["17feia-1","17feia-2"],
   "21-express-id": [],
   "247express": [],

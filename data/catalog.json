@@ -5912,6 +5912,41 @@
     ],
     "detectionRules": []
   },
+  "17exp": {
+    "displayName": "17 Exp",
+    "color": "#e8380d",
+    "aliases": [
+      "17EXP",
+      "17-exp",
+      "壹启物流",
+      "壹启电商物流",
+      "深圳市壹启电商物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "17exp",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://17exp.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "http://17exp.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "17exp.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "17feia": {
     "displayName": "17FEIA",
     "color": "#00a9e4",

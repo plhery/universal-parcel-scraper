@@ -7,6 +7,7 @@
  * @type {Record<string, string>}
  */
 export const plainHttpFrontDoors = {
+  '17exp': 'its tracker is a Kingtrans tenant on 17exp.kingtrans.cn, served over plain HTTP only',
   airmia: 'its tracker is a Hualei tenant on www.airmia.cn:8082, served over plain HTTP only',
   'anhua-international': 'its tracker is a Hualei tenant on www.ahgjgyl.com:8082, served over plain HTTP only',
   beiyi: 'its tracker is a Hualei tenant on www.beiyiguoji56.com:8082, served over plain HTTP only',
