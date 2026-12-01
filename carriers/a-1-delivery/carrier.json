@@ -1,0 +1,88 @@
+{
+  "id": "a-1-delivery",
+  "displayName": "A-1 Delivery",
+  "aliases": [
+    "A-1 Delivery Services, Inc.",
+    "A1 Delivery"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#162eaa"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "a-1-delivery",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "offset_timestamps",
+    "delivered_at",
+    "eta",
+    "eta_window"
+  ],
+  "portal": {
+    "url": "https://a1delivery.dsapp.io/customer/{trackingNumber}",
+    "searchUrl": "https://a1delivery.dsapp.io/customer",
+    "canaryUrl": "https://a1delivery.com/",
+    "shows": [
+      "status",
+      "history",
+      "offset_timestamps",
+      "progress_rail",
+      "delivered_at",
+      "eta",
+      "eta_window",
+      "origin",
+      "destination",
+      "event_details",
+      "office_contact_details",
+      "coordinates",
+      "signature"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "offset_timestamps",
+      "progress_rail",
+      "delivered_at",
+      "eta",
+      "eta_window"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "event_details",
+      "office_contact_details",
+      "coordinates",
+      "signature"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "service_name",
+      "delivery_partner"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "a1delivery.dsapp.io"
+      ],
+      "path": "^/customer/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

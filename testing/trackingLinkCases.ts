@@ -4362,6 +4362,118 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'tinikaa', number: 'TIN-PD-00000000',
     route: /^https:\/\/tinikaa\.com\/track\?ref=TIN-PD-00000000$/,
     marker: /Enter a Pick & Drop reference|Delivery reference or order number/ },
+  // A-1 Delivery's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'a-1-delivery', number: 'DSTEST0101',
+    route: /^https:\/\/a1delivery\.dsapp\.io\/customer\/DSTEST0101$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // Airport Courier Service's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'airport-courier-service', number: 'DSTEST0102',
+    route: /^https:\/\/acs\.dsapp\.io\/customer\/DSTEST0102$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // ATL Courier's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'atl-courier', number: 'DSTEST0103',
+    route: /^https:\/\/atlcourier\.dsapp\.io\/customer\/DSTEST0103$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // Charlie Courier Service's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'charlie-courier', number: 'DSTEST0104',
+    route: /^https:\/\/charliecourier\.dsapp\.io\/customer\/DSTEST0104$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // The Courier Company's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'the-courier-company', number: 'DSTEST0105',
+    route: /^https:\/\/couriergurus\.dsapp\.io\/customer\/DSTEST0105$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // Courrier SLR's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'courrier-slr', number: 'DSTEST0106',
+    route: /^https:\/\/courrierslr\.dsapp\.io\/customer\/DSTEST0106$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // DC Courrier's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'dc-courrier', number: 'DSTEST0107',
+    route: /^https:\/\/dccourriers\.dsapp\.io\/customer\/DSTEST0107$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // De Sousa Logistics's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'de-sousa-logistics', number: 'DSTEST0108',
+    route: /^https:\/\/desousalogistics\.dsapp\.io\/customer\/DSTEST0108$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // Expedite Delivery System's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'expedite-delivery-system', number: 'DSTEST0109',
+    route: /^https:\/\/expeditedelivers\.dsapp\.io\/customer\/DSTEST0109$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // InterMountain Express's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'intermountain-express', number: 'DSTEST0110',
+    route: /^https:\/\/intex\.dsapp\.io\/customer\/DSTEST0110$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // MailPak's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'mailpak', number: 'DSTEST0111',
+    route: /^https:\/\/mailpak\.dsapp\.io\/customer\/DSTEST0111$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // Meadowlark Logistics's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'meadowlark-logistics', number: 'DSTEST0112',
+    route: /^https:\/\/mdolark\.dsapp\.io\/customer\/DSTEST0112$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // Urgence Courrier Colis Cargo's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'urgence-courrier-colis-cargo', number: 'DSTEST0113',
+    route: /^https:\/\/medexpress\.dsapp\.io\/customer\/DSTEST0113$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // NovaXpress's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'novaxpress', number: 'DSTEST0114',
+    route: /^https:\/\/nxp\.dsapp\.io\/customer\/DSTEST0114$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // PACEX's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'pacex', number: 'DSTEST0115',
+    route: /^https:\/\/pacex\.dsapp\.io\/customer\/DSTEST0115$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // Package Express's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'package-express', number: 'DSTEST0116',
+    route: /^https:\/\/packageexpress\.dsapp\.io\/customer\/DSTEST0116$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // Personal Touch Courier's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'personal-touch-courier', number: 'DSTEST0117',
+    route: /^https:\/\/personaltouchcourier\.dsapp\.io\/customer\/DSTEST0117$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // Pronto Delivery's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'pronto-delivery', number: 'DSTEST0118',
+    route: /^https:\/\/pronto\.dsapp\.io\/customer\/DSTEST0118$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // RS Express's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'rs-express', number: 'DSTEST0119',
+    route: /^https:\/\/rsxpress\.dsapp\.io\/customer\/DSTEST0119$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // Pace's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  // Its host takes up to about twenty seconds to say it holds nothing for the id.
+  { carrier: 'pace-usa', number: 'DSTEST0120',
+    route: /^https:\/\/paceusa\.dsapp\.io\/customer\/DSTEST0120$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 30_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // American Expediting's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  { carrier: 'american-expediting', number: 'DSTEST0121',
+    route: /^https:\/\/amexpediting\.dsapp\.io\/customer\/DSTEST0121$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 20_000,
+    forwarding: { notFound: /Unable to find order/ } },
+  // ADL Delivery's Dispatch Science page, the platform's as Délivro's, drops an unknown order id and shows a notice.
+  // Its host takes up to about twenty seconds to say it holds nothing for the id.
+  { carrier: 'adl-delivery', number: 'DSTEST0122',
+    route: /^https:\/\/adlfinalmile\.dsapp\.io\/customer\/DSTEST0122$/,
+    marker: /Unable to find order|Track an order/, renderTimeoutMs: 30_000,
+    forwarding: { notFound: /Unable to find order/ } },
 ];
 
 /**
