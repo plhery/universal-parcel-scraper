@@ -662,8 +662,10 @@ describe('Chronopost direct tracking', () => {
     expect(normalizeChronopostNumber('xn 99999 99999 017')).toBe('XN9999999999017');
     expect(normalizeChronopostNumber('xr 99999 99999 980')).toBe('XR9999999999980');
     expect(normalizeChronopostNumber('xr 99999 99999 97a')).toBe('XR999999999997A');
+    expect(normalizeChronopostNumber('xw 99999 99999 960')).toBe('XW9999999999960');
     for (const invalid of ['12345678901234A', '6A00000000000', '1234567890123', 'XN24681357902', 'XN99999999999999', 'XM246813579024',
-      'XR999999999998', 'XR99999999999980', 'XR99999999999A', 'XR99999999999AB', 'XR9999999999A7A', 'XN99999999999A', number + '<tag>']) {
+      'XR999999999998', 'XR99999999999980', 'XR99999999999A', 'XR99999999999AB', 'XR9999999999A7A', 'XN99999999999A', 'XW999999999996',
+      'XW99999999999960', number + '<tag>']) {
       expect(() => normalizeChronopostNumber(invalid)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'chronopost', confidence: 'high' });
@@ -677,6 +679,10 @@ describe('Chronopost direct tracking', () => {
     // The XR check character can be a letter.
     expect(detectCarrierMatch('XR999999999997A')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
     expect(recognitionAskedCarriers('XR999999999997A')[0]).toBe('chronopost');
+    // XW too: Chronopost's tracker answered such a parcel with its own scans.
+    expect(detectCarrierMatch('XW9999999999960')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
+    expect(recognitionAskedCarriers('XW9999999999960')[0]).toBe('chronopost');
+    for (const other of ['XW999999999996', 'XW99999999999960', 'XV9999999999960']) expect(detectCarrierMatch(other).candidates ?? []).not.toContain('chronopost');
     for (const other of ['XN24681357902', 'XN99999999999999', 'XM246813579024', 'XR99999999999A', 'XR99999999999AB', 'XR9999999999A7A', 'XN99999999999A']) {
       expect(detectCarrierMatch(other).candidates ?? []).not.toContain('chronopost');
     }
