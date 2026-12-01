@@ -87335,6 +87335,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "xinshi-tongda": {
+    "displayName": "Xinshi Tongda International",
+    "color": "#6a1b9a",
+    "aliases": [
+      "新时通达",
+      "新时通达国际物流",
+      "深圳市新时通达国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xinshi-tongda",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://xstd.hailei2018.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://xstd.hailei2018.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "xstd.hailei2018.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "xinsu": {
     "displayName": "Xinsu International",
     "color": "#0045e7",
@@ -88916,6 +88949,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/usercenter/goods/?$",
         "params": [
           "params"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "yingfengda-supply-chain": {
+    "displayName": "Yingfengda Supply Chain",
+    "color": "#00838f",
+    "aliases": [
+      "盈风达",
+      "盈风达供应链",
+      "深圳盈风达供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yingfengda-supply-chain",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szyfd.hailei2018.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://szyfd.hailei2018.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "szyfd.hailei2018.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
         ]
       }
     ],
@@ -94269,6 +94335,7 @@ export const CARRIER_IDS = [
   "xingyao-lianchang",
   "xingyou",
   "xingyunyi",
+  "xinshi-tongda",
   "xinsu",
   "xinyan",
   "xiongda",
@@ -94319,6 +94386,7 @@ export const CARRIER_IDS = [
   "yilong-logistics",
   "yiluyz",
   "yimidida",
+  "yingfengda-supply-chain",
   "yinghui",
   "yingshun",
   "yingtai-cross-border",
@@ -96951,6 +97019,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xingyao-lianchang": [],
   "xingyou": [],
   "xingyunyi": [],
+  "xinshi-tongda": [],
   "xinsu": [],
   "xinyan": [],
   "xiongda": [],
@@ -97001,6 +97070,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yilong-logistics": ["yilong-logistics-1"],
   "yiluyz": [],
   "yimidida": [],
+  "yingfengda-supply-chain": [],
   "yinghui": ["yinghui-1"],
   "yingshun": [],
   "yingtai-cross-border": [],

@@ -1635,6 +1635,7 @@ import { adapter as xinguofeng } from '../carriers/xinguofeng/adapter.js';
 import { adapter as xingyaoLianchang } from '../carriers/xingyao-lianchang/adapter.js';
 import { adapter as xingyou } from '../carriers/xingyou/adapter.js';
 import { adapter as xingyunyi } from '../carriers/xingyunyi/adapter.js';
+import { adapter as xinshiTongda } from '../carriers/xinshi-tongda/adapter.js';
 import { adapter as xinsu } from '../carriers/xinsu/adapter.js';
 import { adapter as xinyan } from '../carriers/xinyan/adapter.js';
 import { adapter as xiongda } from '../carriers/xiongda/adapter.js';
@@ -1673,6 +1674,7 @@ import { adapter as yifei } from '../carriers/yifei/adapter.js';
 import { adapter as yijiangky } from '../carriers/yijiangky/adapter.js';
 import { adapter as yilongLogistics } from '../carriers/yilong-logistics/adapter.js';
 import { adapter as yiluyz } from '../carriers/yiluyz/adapter.js';
+import { adapter as yingfengdaSupplyChain } from '../carriers/yingfengda-supply-chain/adapter.js';
 import { adapter as yinghui } from '../carriers/yinghui/adapter.js';
 import { adapter as yingshun } from '../carriers/yingshun/adapter.js';
 import { adapter as yingtaiCrossBorder } from '../carriers/yingtai-cross-border/adapter.js';
@@ -3386,6 +3388,7 @@ export const REGISTRY: RegistryDefinition = {
     "xingyao-lianchang": xingyaoLianchang,
     "xingyou": xingyou,
     "xingyunyi": xingyunyi,
+    "xinshi-tongda": xinshiTongda,
     "xinsu": xinsu,
     "xinyan": xinyan,
     "xiongda": xiongda,
@@ -3424,6 +3427,7 @@ export const REGISTRY: RegistryDefinition = {
     "yijiangky": yijiangky,
     "yilong-logistics": yilongLogistics,
     "yiluyz": yiluyz,
+    "yingfengda-supply-chain": yingfengdaSupplyChain,
     "yinghui": yinghui,
     "yingshun": yingshun,
     "yingtai-cross-border": yingtaiCrossBorder,
@@ -6034,6 +6038,7 @@ export const REGISTRY: RegistryDefinition = {
     "xingyao-lianchang": "xingyao-lianchang",
     "xingyou": "xingyou",
     "xingyunyi": "xingyunyi",
+    "xinshi-tongda": "xinshi-tongda",
     "xinsu": "xinsu",
     "xinyan": "xinyan",
     "xiongda": "xiongda",
@@ -6086,6 +6091,7 @@ export const REGISTRY: RegistryDefinition = {
     "yilong-logistics": "yilong-logistics",
     "yiluyz": "yiluyz",
     "yimidida": "universal",
+    "yingfengda-supply-chain": "yingfengda-supply-chain",
     "yinghui": "yinghui",
     "yingshun": "yingshun",
     "yingtai-cross-border": "yingtai-cross-border",
