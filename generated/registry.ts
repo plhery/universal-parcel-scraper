@@ -537,6 +537,7 @@ import { adapter as fliway } from '../carriers/fliway/adapter.js';
 import { adapter as flowProgressiveLogistics } from '../carriers/flow-progressive-logistics/adapter.js';
 import { adapter as flyingparcel } from '../carriers/flyingparcel/adapter.js';
 import { adapter as fmTransportes } from '../carriers/fm-transportes/adapter.js';
+import { adapter as fmdDistribution } from '../carriers/fmd-distribution/adapter.js';
 import { adapter as fmx } from '../carriers/fmx/adapter.js';
 import { adapter as followmont } from '../carriers/followmont/adapter.js';
 import { adapter as forwardAir } from '../carriers/forward-air/adapter.js';
@@ -1137,6 +1138,7 @@ import { adapter as peddler } from '../carriers/peddler/adapter.js';
 import { adapter as pengyou } from '../carriers/pengyou/adapter.js';
 import { adapter as pengyuntong } from '../carriers/pengyuntong/adapter.js';
 import { adapter as peninsulaTruckLines } from '../carriers/peninsula-truck-lines/adapter.js';
+import { adapter as performanceFreight } from '../carriers/performance-freight/adapter.js';
 import { adapter as pfcExpress } from '../carriers/pfc-express/adapter.js';
 import { adapter as pflogistics } from '../carriers/pflogistics/adapter.js';
 import { adapter as phantomCouriers } from '../carriers/phantom-couriers/adapter.js';
@@ -1400,6 +1402,7 @@ import { adapter as stallionExpress } from '../carriers/stallion-express/adapter
 import { adapter as starexAz } from '../carriers/starex-az/adapter.js';
 import { adapter as starken } from '../carriers/starken/adapter.js';
 import { adapter as starlinksGlobal } from '../carriers/starlinks-global/adapter.js';
+import { adapter as stgLtl } from '../carriers/stg-ltl/adapter.js';
 import { adapter as sto } from '../carriers/sto/adapter.js';
 import { adapter as stone3pl } from '../carriers/stone3pl/adapter.js';
 import { adapter as stonewzealand } from '../carriers/stonewzealand/adapter.js';
@@ -2291,6 +2294,7 @@ export const REGISTRY: RegistryDefinition = {
     "flow-progressive-logistics": flowProgressiveLogistics,
     "flyingparcel": flyingparcel,
     "fm-transportes": fmTransportes,
+    "fmd-distribution": fmdDistribution,
     "fmx": fmx,
     "followmont": followmont,
     "forward-air": forwardAir,
@@ -2891,6 +2895,7 @@ export const REGISTRY: RegistryDefinition = {
     "pengyou": pengyou,
     "pengyuntong": pengyuntong,
     "peninsula-truck-lines": peninsulaTruckLines,
+    "performance-freight": performanceFreight,
     "pfc-express": pfcExpress,
     "pflogistics": pflogistics,
     "phantom-couriers": phantomCouriers,
@@ -3154,6 +3159,7 @@ export const REGISTRY: RegistryDefinition = {
     "starex-az": starexAz,
     "starken": starken,
     "starlinks-global": starlinksGlobal,
+    "stg-ltl": stgLtl,
     "sto": sto,
     "stone3pl": stone3pl,
     "stonewzealand": stonewzealand,
@@ -4352,7 +4358,7 @@ export const REGISTRY: RegistryDefinition = {
     "flyking": "universal",
     "flyt-express": "universal",
     "fm-transportes": "fm-transportes",
-    "fmd-distribution": "universal",
+    "fmd-distribution": "fmd-distribution",
     "fmx": "fmx",
     "focus-logistics-il": "universal",
     "fofr": "universal",
@@ -5262,7 +5268,7 @@ export const REGISTRY: RegistryDefinition = {
     "penta-express": "universal",
     "peqasus-az": "universal",
     "peregrine-ship": "universal",
-    "performance-freight": "universal",
+    "performance-freight": "performance-freight",
     "peru-box-air": "universal",
     "peshkariki": "universal",
     "pfc-express": "pfc-express",
@@ -5670,7 +5676,7 @@ export const REGISTRY: RegistryDefinition = {
     "starlinks": "universal",
     "starlinks-global": "starlinks-global",
     "steadfast": "universal",
-    "stg-ltl": "universal",
+    "stg-ltl": "stg-ltl",
     "sto": "sto",
     "stone3pl": "stone3pl",
     "stonewzealand": "stonewzealand",

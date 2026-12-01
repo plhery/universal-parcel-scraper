@@ -33353,7 +33353,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "fmd-distribution",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.carrierlogistics.com/scripts/fmd.pol/facts.htm",
     "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/fmd.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
@@ -62495,7 +62496,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Chicago",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "performance-freight",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.carrierlogistics.com/scripts/pfeg.pol/facts.htm",
     "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/pfeg.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
@@ -75788,7 +75790,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Los_Angeles",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "stg-ltl",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.carrierlogistics.com/scripts/fro.pol/facts.htm",
     "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/fro.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
