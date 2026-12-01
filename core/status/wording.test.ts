@@ -19,7 +19,8 @@ describe('classifyWording', () => {
     'Cannot be returned to sender', 'Will not be returned to sender', "Hasn't been returned to sender",
     'Hasn’t yet been returned to the sender', "Won't be returned to sender", "Wasn't returned to sender",
     'May be returned to sender', 'Should be returned to sender', 'Might have been returned to sender',
-    'Will have been returned to sender', 'Could already have been returned to sender'])(
+    'Will have been returned to sender', 'Could already have been returned to sender',
+    'Back to sender in transit', 'Back to sender: on its way'])(
     'keeps %s nonterminal', wording => {
       expect(wordingStage(wording)).toBe('exception');
     },
