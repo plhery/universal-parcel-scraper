@@ -1,0 +1,59 @@
+{
+  "id": "fengchi-jiyun",
+  "displayName": "Fengchi Consolidation",
+  "aliases": [
+    "风驰集运",
+    "FCJY"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#0060B0"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "fengchi-jiyun",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "offset_timestamps",
+    "destination_country"
+  ],
+  "portal": {
+    "searchUrl": "https://www.fcgjwl.com/",
+    "canaryUrl": "https://www.fcgjwl.com/",
+    "shows": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

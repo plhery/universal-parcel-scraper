@@ -5,6 +5,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { postdhForm } from './postdh.js';
 import { CARRIER, isChallenge, normalizeZsda56Number, parseZsda56, PROVIDER, ZSDA56_MAX_BYTES } from './parser.js';
 
 export { normalizeZsda56Number, parseZsda56 } from './parser.js';
@@ -15,9 +16,7 @@ const REDIRECTS = [301, 302, 303, 307, 308];
 const DEFAULT_BUDGET_MS = 15_000;
 
 /** The form for one parcel number abroad: `prid=2` picks the form's tab for parcels sent abroad. */
-export function zsda56Form(number: string): string {
-  return new URLSearchParams({ keyword: number, prid: '2', act: 'searchs' }).toString();
-}
+export const zsda56Form = postdhForm;
 
 export class Zsda56Tracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}

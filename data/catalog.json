@@ -31149,6 +31149,29 @@
       }
     ]
   },
+  "fengchi-jiyun": {
+    "displayName": "Fengchi Consolidation",
+    "color": "#0060B0",
+    "aliases": [
+      "风驰集运",
+      "FCJY"
+    ],
+    "countries": [
+      "CN",
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fengchi-jiyun",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.fcgjwl.com/",
+    "trackingSearchUrl": "https://www.fcgjwl.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "fennoroad": {
     "displayName": "FennoRoad",
     "color": "#ba3733",

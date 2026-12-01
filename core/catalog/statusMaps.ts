@@ -1437,6 +1437,7 @@ import { statusMap as haokangwl } from '../../carriers/haokangwl/status.js';
 import { statusMap as tongyhang } from '../../carriers/tongyhang/status.js';
 import { statusMap as ltexp } from '../../carriers/ltexp/status.js';
 import { statusMap as meiyi } from '../../carriers/meiyi/status.js';
+import { statusMap as fengchiJiyun } from '../../carriers/fengchi-jiyun/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -1907,6 +1908,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   tongyhang,
   ltexp,
   meiyi,
+  'fengchi-jiyun': fengchiJiyun,
 };
 
 /** The carrier the app files the universal providers' scans under. */

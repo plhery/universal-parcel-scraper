@@ -31154,6 +31154,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "fengchi-jiyun": {
+    "displayName": "Fengchi Consolidation",
+    "color": "#0060B0",
+    "aliases": [
+      "风驰集运",
+      "FCJY"
+    ],
+    "countries": [
+      "CN",
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fengchi-jiyun",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.fcgjwl.com/",
+    "trackingSearchUrl": "https://www.fcgjwl.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "fennoroad": {
     "displayName": "FennoRoad",
     "color": "#ba3733",
@@ -87957,6 +87980,7 @@ export const CARRIER_IDS = [
   "feibao-logistics",
   "feijiang",
   "feima",
+  "fengchi-jiyun",
   "fennoroad",
   "fercam",
   "fermopoint",
@@ -90476,6 +90500,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "feibao-logistics": [],
   "feijiang": [],
   "feima": ["feima-1","feima-2"],
+  "fengchi-jiyun": [],
   "fennoroad": [],
   "fercam": ["fercam-1"],
   "fermopoint": ["fermopoint-1"],

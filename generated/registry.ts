@@ -482,6 +482,7 @@ import { adapter as fedexPl } from '../carriers/fedex-pl/adapter.js';
 import { adapter as feibaoLogistics } from '../carriers/feibao-logistics/adapter.js';
 import { adapter as feijiang } from '../carriers/feijiang/adapter.js';
 import { adapter as feima } from '../carriers/feima/adapter.js';
+import { adapter as fengchiJiyun } from '../carriers/fengchi-jiyun/adapter.js';
 import { adapter as fermopoint } from '../carriers/fermopoint/adapter.js';
 import { adapter as fezDelivery } from '../carriers/fez-delivery/adapter.js';
 import { adapter as fgDelivery } from '../carriers/fg-delivery/adapter.js';
@@ -2088,6 +2089,7 @@ export const REGISTRY: RegistryDefinition = {
     "feibao-logistics": feibaoLogistics,
     "feijiang": feijiang,
     "feima": feima,
+    "fengchi-jiyun": fengchiJiyun,
     "fermopoint": fermopoint,
     "fez-delivery": fezDelivery,
     "fg-delivery": fgDelivery,
@@ -3985,6 +3987,7 @@ export const REGISTRY: RegistryDefinition = {
     "feibao-logistics": "feibao-logistics",
     "feijiang": "feijiang",
     "feima": "feima",
+    "fengchi-jiyun": "fengchi-jiyun",
     "fennoroad": "universal",
     "fercam": "universal",
     "fermopoint": "fermopoint",

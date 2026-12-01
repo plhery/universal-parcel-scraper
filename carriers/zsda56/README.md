@@ -12,6 +12,9 @@ Taiwan. Tracked through the tracking page on zsda56.com.
 2. `retry`: one more request when the first fails to reach the site or hangs. The first gets half of the budget,
    so the retry fits in the rest.
 
+The page is read by `postdh.ts`, shared with the other firms on the same consolidation site software, such as
+[Fengchi Consolidation](../fengchi-jiyun/README.md).
+
 - The list item, `for_<number>`, must name the number; a parcel of another number is refused.
 - The row 查无此单号 under a title naming the number, as `快件跟踪查询_<number>_…`, is the answer for a number the
   firm holds nothing under, which is not found. A page with neither, or without the form, is a browser check or a
