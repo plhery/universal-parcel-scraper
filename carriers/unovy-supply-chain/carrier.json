@@ -1,0 +1,80 @@
+{
+  "id": "unovy-supply-chain",
+  "displayName": "Unovy International Supply Chain",
+  "aliases": [
+    "深圳市优诺维国际供应链有限公司",
+    "优诺维国际供应链",
+    "Unovy"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "unovy-supply-chain",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "canonical_tracking_number",
+    "delivery_carrier",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "http://unovy56.jiyunamei.com:5903/track/ViewTrack?NOS={trackingNumber}",
+    "searchUrl": "http://unovy56.jiyunamei.com:5903/track/ViewTrack",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "customer_reference",
+      "destination_country",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "customer_reference",
+      "destination_country",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "unovy56.jiyunamei.com"
+      ],
+      "pathPattern": "^/track/ViewTrack/?$",
+      "params": [
+        "NOS"
+      ]
+    }
+  ],
+  "detection": []
+}
