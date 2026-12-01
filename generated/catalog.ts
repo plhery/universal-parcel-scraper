@@ -48532,6 +48532,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "lf-express": {
+    "displayName": "LF Express",
+    "color": "#c4161c",
+    "aliases": [
+      "龙枫速递",
+      "加拿大龙枫速递"
+    ],
+    "countries": [
+      "CA",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lf-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.lf-express.com/",
+    "trackingUrlTemplate": "https://www.lf-express.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "https://www.lf-express.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.lf-express.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "lhtex": {
     "displayName": "LHT Express",
     "color": "#004da1",
@@ -89013,6 +89047,7 @@ export const CARRIER_IDS = [
   "lex-vn",
   "lexship",
   "lezhong",
+  "lf-express",
   "lhtex",
   "lianhang",
   "libang-logistics",
@@ -91548,6 +91583,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lex-vn": ["lex-vn-1","lex-vn-2"],
   "lexship": [],
   "lezhong": [],
+  "lf-express": [],
   "lhtex": [],
   "lianhang": [],
   "libang-logistics": [],

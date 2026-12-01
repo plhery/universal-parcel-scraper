@@ -1,0 +1,76 @@
+{
+  "id": "lf-express",
+  "displayName": "LF Express",
+  "aliases": [
+    "龙枫速递",
+    "加拿大龙枫速递"
+  ],
+  "region": {
+    "countries": [
+      "CA",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#c4161c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "lf-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "weight"
+  ],
+  "portal": {
+    "url": "https://www.lf-express.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "searchUrl": "https://www.lf-express.com/",
+    "canaryUrl": "https://www.lf-express.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "parcel_count",
+      "order_reference"
+    ],
+    "scraped": [
+      "history",
+      "location",
+      "destination_country",
+      "weight"
+    ],
+    "discarded": [
+      "status",
+      "parcel_count",
+      "order_reference",
+      "sender_address"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "delivery_tracking_number"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.lf-express.com"
+      ],
+      "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+      "params": [
+        "cno"
+      ]
+    }
+  ],
+  "detection": []
+}

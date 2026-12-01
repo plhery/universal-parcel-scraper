@@ -192,6 +192,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   zhijieda: ['TEST0000000001'],
   'ujd-logistics': ['TEST0000000001'],
   'shanghai-quanna': ['QUANNA99000025'],
+  'lf-express': ['LFEXPR99000025'],
   chunhong: ['TEST0000000001'],
   jinyangcheng: ['TEST0000000001'],
   'leiyi-international': ['TEST0000000001'],

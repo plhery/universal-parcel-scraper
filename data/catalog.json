@@ -48527,6 +48527,40 @@
     ],
     "detectionRules": []
   },
+  "lf-express": {
+    "displayName": "LF Express",
+    "color": "#c4161c",
+    "aliases": [
+      "龙枫速递",
+      "加拿大龙枫速递"
+    ],
+    "countries": [
+      "CA",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lf-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.lf-express.com/",
+    "trackingUrlTemplate": "https://www.lf-express.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "https://www.lf-express.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.lf-express.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "lhtex": {
     "displayName": "LHT Express",
     "color": "#004da1",

@@ -27,7 +27,7 @@ No account, key, cookie, CAPTCHA or browser is needed. Recognition asks the same
 
 ## Limitations
 
-- No number shape is known, so any waybill of eight to thirty letters and digits with a digit is
+- No number shape is known, so any waybill of seven to thirty letters and digits with a digit is
   asked, and no delivery carrier is named.
 - No delivery estimate.
 

@@ -851,6 +851,7 @@ import { adapter as lexId } from '../carriers/lex-id/adapter.js';
 import { adapter as lexMy } from '../carriers/lex-my/adapter.js';
 import { adapter as lexTh } from '../carriers/lex-th/adapter.js';
 import { adapter as lexship } from '../carriers/lexship/adapter.js';
+import { adapter as lfExpress } from '../carriers/lf-express/adapter.js';
 import { adapter as lhtex } from '../carriers/lhtex/adapter.js';
 import { adapter as lianhang } from '../carriers/lianhang/adapter.js';
 import { adapter as libanpost } from '../carriers/libanpost/adapter.js';
@@ -2473,6 +2474,7 @@ export const REGISTRY: RegistryDefinition = {
     "lex-my": lexMy,
     "lex-th": lexTh,
     "lexship": lexship,
+    "lf-express": lfExpress,
     "lhtex": lhtex,
     "lianhang": lianhang,
     "libanpost": libanpost,
@@ -4556,6 +4558,7 @@ export const REGISTRY: RegistryDefinition = {
     "lex-vn": "universal",
     "lexship": "lexship",
     "lezhong": "universal",
+    "lf-express": "lf-express",
     "lhtex": "lhtex",
     "lianhang": "lianhang",
     "libang-logistics": "universal",
