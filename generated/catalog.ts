@@ -30895,16 +30895,16 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "faster-shipe"
     },
-    "canaryUrl": "https://fastershipe.com/track.html",
-    "trackingUrlTemplate": "https://fastershipe.com/track.html?id={trackingNumber}",
-    "trackingSearchUrl": "https://fastershipe.com/track.html",
+    "canaryUrl": "https://fastershipe.com/track.php",
+    "trackingUrlTemplate": "https://fastershipe.com/track.php?id={trackingNumber}",
+    "trackingSearchUrl": "https://fastershipe.com/track.php",
     "linkRules": [
       {
         "domains": [
           "fastershipe.com",
           "www.fastershipe.com"
         ],
-        "pathPattern": "^/track\\.html$",
+        "pathPattern": "^/track\\.(?:php|html)$",
         "params": [
           "id"
         ]

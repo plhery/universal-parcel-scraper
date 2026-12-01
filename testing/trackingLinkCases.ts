@@ -379,7 +379,7 @@ const firstCases: TrackingLinkCase[] = [
     route: /^https:\/\/gapakisexpress\.com\/track-your-packages\/\?tracking_num=OUTSIDE0S6TEST$/,
     marker: /Track\s+your\s+shipments/i },
   { carrier: 'faster-shipe', number: 'FS000000000',
-    route: /^https:\/\/fastershipe\.com\/track\.html\?id=FS000000000$/,
+    route: /^https:\/\/fastershipe\.com\/track\.php\?id=FS000000000$/,
     marker: /تتبع شحنتك/ },
   { carrier: 'tusk-logistics', number: 'TUSKZZZZZZZZZZZZ',
     route: /^https:\/\/shipmenttracking\.tusklogistics\.com\/\?trackingNumber=TUSKZZZZZZZZZZZZ$/,
