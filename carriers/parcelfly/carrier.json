@@ -1,0 +1,79 @@
+{
+  "id": "parcelfly",
+  "displayName": "ParcelFly",
+  "aliases": [
+    "广州派速快货运代理有限公司",
+    "派速快"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "parcelfly",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "canonical_tracking_number",
+    "delivery_carrier",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "http://parcelfly.jiyunamei.com:5903/track/ViewTrack?NOS={trackingNumber}",
+    "searchUrl": "http://parcelfly.jiyunamei.com:5903/track/ViewTrack",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "customer_reference",
+      "destination_country",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "customer_reference",
+      "destination_country",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "parcelfly.jiyunamei.com"
+      ],
+      "pathPattern": "^/track/ViewTrack/?$",
+      "params": [
+        "NOS"
+      ]
+    }
+  ],
+  "detection": []
+}
