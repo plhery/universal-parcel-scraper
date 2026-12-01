@@ -31,7 +31,15 @@
       "language": "bs",
       "confirmedBy": "live",
       "firstSeen": "2026-11-12",
-      "note": "An imported item at the office of exchange; providers also relay it without the háček."
+      "note": "An imported item at the office of exchange."
+    },
+    {
+      "wording": "Prispijeće pošiljke u izmjenicnu poštu - Uvoz",
+      "stage": "in_transit",
+      "language": "bs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The same arrival as providers relay it, without the háček."
     },
     {
       "wording": "Otprema paketa na carinu - Uvoz",
@@ -40,6 +48,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-12",
       "note": "An imported parcel sent to customs."
+    },
+    {
+      "wording": "Otprema pošiljke na carinu - Uvoz",
+      "stage": "customs",
+      "language": "bs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "An imported item sent to customs, worded for any item rather than a parcel."
     },
     {
       "wording": "Vraćanje pošiljke sa carine - Uvoz",

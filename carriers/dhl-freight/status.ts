@@ -29,6 +29,8 @@ const EXACT: ReadonlyMap<string, Stage> = new Map([
   ['shipment in warehouse - ready for self collection by consignee', 'ready_for_pickup'],
   // Nothing moves until the consignee pays.
   ['shipment in warehouse - waiting for consignee payment', 'exception'],
+  // Readied at the terminal for its leg abroad.
+  ['shipment in warehouse - shipment prepared for export', 'in_transit'],
   // Sent straight from the shipper's terminal to the consignee, which can take days abroad.
   ['direct delivery', 'in_transit'],
   ['out for delivery', 'out_for_delivery'],

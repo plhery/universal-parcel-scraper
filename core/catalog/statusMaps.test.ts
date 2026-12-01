@@ -2217,6 +2217,13 @@ describe('declared status maps', () => {
     }
   });
 
+  it("answers BH Pošta's item and háček-less import rows, DHL Freight's export preparation and JRT's airline hand-over by their own maps", () => {
+    expect(answer('bh-posta', null, 'Otprema pošiljke na carinu - Uvoz')).toEqual(mapped('customs'));
+    expect(answer('bh-posta', null, 'Prispijeće pošiljke u izmjenicnu poštu - Uvoz')).toEqual(mapped('in_transit'));
+    expect(answer('dhl-freight', null, 'Shipment in warehouse - shipment prepared for export')).toEqual(mapped('in_transit'));
+    expect(answer('jrt', null, 'Hand over to airline')).toEqual(mapped('in_transit'));
+  });
+
   it("answers Paxel by the wording its parser keeps, not by its help page's stages", () => {
     expect(answer('paxel', null, 'Paketmu telah berhasil diantar oleh Hero')).toEqual(mapped('delivered'));
     expect(answer('paxel', null, 'Hero akan mengantar paketmu!')).toEqual(mapped('pending'));

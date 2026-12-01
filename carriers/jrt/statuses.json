@@ -9,6 +9,14 @@
       "note": "The parcel was collected from the airline."
     },
     {
+      "wording": "Hand over to airline",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "Handed to the airline for the flight."
+    },
+    {
       "wording": "货物电子信息已经收到",
       "language": "zh",
       "english": "The electronic cargo information has been received",
