@@ -1,0 +1,81 @@
+{
+  "id": "inter-company-despatch",
+  "displayName": "Inter Company Despatch",
+  "aliases": [
+    "ICD Couriers",
+    "Inter-Company Despatch",
+    "Inter-Company Despatch Limited"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#ca090e"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "inter-company-despatch",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "provider_code",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://icd.couriernavigator-secure.com/tracking?consign_note={trackingNumber}",
+    "searchUrl": "https://icd.couriernavigator-secure.com/tracking",
+    "helpUrl": "https://www.blairconsular.com/en-gb/contact-us/",
+    "canaryUrl": "https://www.blairconsular.com/en-gb/online/icd-international-courier-tracking/",
+    "shows": [
+      "status",
+      "history",
+      "event_details",
+      "signature",
+      "recipient_address",
+      "eta_window",
+      "coordinates",
+      "delivery_tracking_number",
+      "delivery_partner"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "event_details",
+      "signature",
+      "recipient_address",
+      "eta_window",
+      "coordinates"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "service_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "icd.couriernavigator-secure.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "consign_note"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -1305,6 +1305,24 @@ import { statusMap as superiorLogistics } from '../../carriers/superior-logistic
 import { statusMap as teamGlobalUk } from '../../carriers/team-global-uk/status.js';
 import { statusMap as timeDefiniteLogistics } from '../../carriers/time-definite-logistics/status.js';
 import { statusMap as velta } from '../../carriers/velta/status.js';
+import { statusMap as rapidDespatch } from '../../carriers/rapid-despatch/status.js';
+import { statusMap as nationwideCourierService } from '../../carriers/nationwide-courier-service/status.js';
+import { statusMap as impactExpressUk } from '../../carriers/impact-express-uk/status.js';
+import { statusMap as performWorldwide } from '../../carriers/perform-worldwide/status.js';
+import { statusMap as icrWorldwide } from '../../carriers/icr-worldwide/status.js';
+import { statusMap as associatedAirServices } from '../../carriers/associated-air-services/status.js';
+import { statusMap as pearlCouriers } from '../../carriers/pearl-couriers/status.js';
+import { statusMap as axisGlobalFreight } from '../../carriers/axis-global-freight/status.js';
+import { statusMap as expressair } from '../../carriers/expressair/status.js';
+import { statusMap as teamAirExpress } from '../../carriers/team-air-express/status.js';
+import { statusMap as miracleInternational } from '../../carriers/miracle-international/status.js';
+import { statusMap as logixCouriers } from '../../carriers/logix-couriers/status.js';
+import { statusMap as deadlineCouriers } from '../../carriers/deadline-couriers/status.js';
+import { statusMap as surespeedCouriers } from '../../carriers/surespeed-couriers/status.js';
+import { statusMap as ictGb } from '../../carriers/ict-gb/status.js';
+import { statusMap as dxPartners } from '../../carriers/dx-partners/status.js';
+import { statusMap as zedcarz } from '../../carriers/zedcarz/status.js';
+import { statusMap as interCompanyDespatch } from '../../carriers/inter-company-despatch/status.js';
 import { statusMap as airwingsIndia } from '../../carriers/airwings-india/status.js';
 import { statusMap as diamondLine } from '../../carriers/diamond-line/status.js';
 import { statusMap as intimeHr } from '../../carriers/intime-hr/status.js';
@@ -1815,6 +1833,24 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'team-global-uk': teamGlobalUk,
   'time-definite-logistics': timeDefiniteLogistics,
   velta,
+  'rapid-despatch': rapidDespatch,
+  'nationwide-courier-service': nationwideCourierService,
+  'impact-express-uk': impactExpressUk,
+  'perform-worldwide': performWorldwide,
+  'icr-worldwide': icrWorldwide,
+  'associated-air-services': associatedAirServices,
+  'pearl-couriers': pearlCouriers,
+  'axis-global-freight': axisGlobalFreight,
+  expressair,
+  'team-air-express': teamAirExpress,
+  'miracle-international': miracleInternational,
+  'logix-couriers': logixCouriers,
+  'deadline-couriers': deadlineCouriers,
+  'surespeed-couriers': surespeedCouriers,
+  'ict-gb': ictGb,
+  'dx-partners': dxPartners,
+  zedcarz,
+  'inter-company-despatch': interCompanyDespatch,
   'airwings-india': airwingsIndia,
   'diamond-line': diamondLine,
   'intime-hr': intimeHr,
