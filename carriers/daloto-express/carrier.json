@@ -1,0 +1,58 @@
+{
+  "id": "daloto-express",
+  "displayName": "Daloto Express",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "ES"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "daloto-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://daloto.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "searchUrl": "https://daloto.factapp.es/IRIS/Seguimiento",
+    "canaryUrl": "https://daloto.factapp.es/IRIS/Seguimiento",
+    "shows": [
+      "history",
+      "provider_code"
+    ],
+    "scraped": [
+      "history",
+      "provider_code"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "offset_timestamps",
+      "eta"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "daloto.factapp.es"
+      ],
+      "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+      "params": [
+        "s"
+      ]
+    }
+  ],
+  "detection": []
+}

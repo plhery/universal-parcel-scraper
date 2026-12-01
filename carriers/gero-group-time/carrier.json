@@ -1,0 +1,58 @@
+{
+  "id": "gero-group-time",
+  "displayName": "Gero Group Time",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "ES"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "gero-group-time",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://mensallera91.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "searchUrl": "https://mensallera91.factapp.es/IRIS/Seguimiento",
+    "canaryUrl": "https://mensallera91.factapp.es/IRIS/Seguimiento",
+    "shows": [
+      "history",
+      "provider_code"
+    ],
+    "scraped": [
+      "history",
+      "provider_code"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "offset_timestamps",
+      "eta"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "mensallera91.factapp.es"
+      ],
+      "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+      "params": [
+        "s"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -1,0 +1,60 @@
+{
+  "id": "ronin-envios",
+  "displayName": "Ronin Envíos",
+  "aliases": [
+    "Ronin Envios"
+  ],
+  "region": {
+    "countries": [
+      "ES"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ronin-envios",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://ronin.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "searchUrl": "https://ronin.factapp.es/IRIS/Seguimiento",
+    "canaryUrl": "https://ronin.factapp.es/IRIS/Seguimiento",
+    "shows": [
+      "history",
+      "provider_code"
+    ],
+    "scraped": [
+      "history",
+      "provider_code"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "offset_timestamps",
+      "eta"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "ronin.factapp.es"
+      ],
+      "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+      "params": [
+        "s"
+      ]
+    }
+  ],
+  "detection": []
+}

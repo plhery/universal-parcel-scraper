@@ -1,0 +1,60 @@
+{
+  "id": "mensajeria-las-rozas",
+  "displayName": "Mensajería Las Rozas",
+  "aliases": [
+    "Mensajeria las Rosas"
+  ],
+  "region": {
+    "countries": [
+      "ES"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "mensajeria-las-rozas",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://express360.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "searchUrl": "https://express360.factapp.es/IRIS/Seguimiento",
+    "canaryUrl": "https://express360.factapp.es/IRIS/Seguimiento",
+    "shows": [
+      "history",
+      "provider_code"
+    ],
+    "scraped": [
+      "history",
+      "provider_code"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "offset_timestamps",
+      "eta"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "express360.factapp.es"
+      ],
+      "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+      "params": [
+        "s"
+      ]
+    }
+  ],
+  "detection": []
+}

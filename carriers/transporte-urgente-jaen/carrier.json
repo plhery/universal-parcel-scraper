@@ -1,0 +1,60 @@
+{
+  "id": "transporte-urgente-jaen",
+  "displayName": "Transporte Urgente Jaén",
+  "aliases": [
+    "Transporte Urgente Jaen"
+  ],
+  "region": {
+    "countries": [
+      "ES"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "transporte-urgente-jaen",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://jaen.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "searchUrl": "https://jaen.factapp.es/IRIS/Seguimiento",
+    "canaryUrl": "https://jaen.factapp.es/IRIS/Seguimiento",
+    "shows": [
+      "history",
+      "provider_code"
+    ],
+    "scraped": [
+      "history",
+      "provider_code"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "offset_timestamps",
+      "eta"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "jaen.factapp.es"
+      ],
+      "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+      "params": [
+        "s"
+      ]
+    }
+  ],
+  "detection": []
+}

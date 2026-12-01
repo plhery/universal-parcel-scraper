@@ -12679,6 +12679,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "azucourier": {
+    "displayName": "Azucourier",
+    "color": "#000000",
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "azucourier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://azucourier.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://azucourier.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://azucourier.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "azucourier.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "azul-cargo": {
     "displayName": "Azul Cargo Express",
     "color": "#011e40",
@@ -20019,6 +20048,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "cli-express": {
+    "displayName": "Cli Express",
+    "color": "#000000",
+    "aliases": [
+      "CLIEXPRESS"
+    ],
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cli-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cliexpress.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://cliexpress.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://cliexpress.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "cliexpress.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "closer-logistics": {
     "displayName": "Closer Logistics",
     "color": "#7bb4b8",
@@ -23057,6 +23118,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://dalli-service.com/tracking/",
     "helpUrl": "https://dalli-service.com/support/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "daloto-express": {
+    "displayName": "Daloto Express",
+    "color": "#000000",
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "daloto-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://daloto.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://daloto.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://daloto.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "daloto.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "danniao": {
@@ -34348,6 +34438,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "fwl-cargo": {
+    "displayName": "FWL Cargo",
+    "color": "#000000",
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fwl-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://fwlcargo.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://fwlcargo.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://fwlcargo.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "fwlcargo.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "fxdc-post": {
     "displayName": "FXDC Post",
     "color": "#0077c1",
@@ -34998,6 +35117,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "geacargo": {
+    "displayName": "Geacargo",
+    "color": "#000000",
+    "aliases": [
+      "Geacargo, S.L."
+    ],
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "geacargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://geacargo.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://geacargo.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://geacargo.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "geacargo.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "gebrueder-weiss": {
     "displayName": "Gebrüder Weiss",
     "color": "#ff6600",
@@ -35324,6 +35475,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.gpost.ge/",
     "helpUrl": "https://www.gpost.ge/info/contact-us",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "gero-group-time": {
+    "displayName": "Gero Group Time",
+    "color": "#000000",
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gero-group-time",
+      "localClocks": true
+    },
+    "canaryUrl": "https://mensallera91.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://mensallera91.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://mensallera91.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "mensallera91.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "ges-dongfang-huanqiu": {
@@ -50005,6 +50185,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "lastmille-express": {
+    "displayName": "Lastmille Express",
+    "color": "#000000",
+    "aliases": [
+      "Lastmille Express Logística y Transporte"
+    ],
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lastmille-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://empaqueta2.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://empaqueta2.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://empaqueta2.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "empaqueta2.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "latam-cargo": {
     "displayName": "LATAM Cargo",
     "color": "#070b64",
@@ -51699,6 +51911,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "lm-logistica": {
+    "displayName": "LM Logística",
+    "color": "#000000",
+    "aliases": [
+      "LM Logistica"
+    ],
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lm-logistica",
+      "localClocks": true
+    },
+    "canaryUrl": "https://milladoiro.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://milladoiro.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://milladoiro.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "milladoiro.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "lm-parcel": {
     "displayName": "LM Parcel",
     "color": "#955b99",
@@ -51979,6 +52223,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "domains": [
           "logisticaalatec.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "logistica-valdeorras": {
+    "displayName": "Logística Valdeorras",
+    "color": "#000000",
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "logistica-valdeorras",
+      "localClocks": true
+    },
+    "canaryUrl": "https://obarco.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://obarco.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://obarco.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "obarco.factapp.es"
         ],
         "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
         "params": [
@@ -53777,6 +54050,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "mandalop": {
+    "displayName": "Mandalop",
+    "color": "#000000",
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mandalop",
+      "localClocks": true
+    },
+    "canaryUrl": "https://mandalop.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://mandalop.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://mandalop.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "mandalop.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "manila-forwarder": {
     "displayName": "Manila Forwarder",
     "color": "#2a92ce",
@@ -54602,6 +54904,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "mcm-courier": {
+    "displayName": "MCM Courier",
+    "color": "#000000",
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mcm-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://mcmcourier.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://mcmcourier.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://mcmcourier.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "mcmcourier.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "mds-collivery": {
     "displayName": "MDS Collivery",
     "color": "#00823d",
@@ -55122,6 +55453,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ],
         "pathPattern": "^/wx/waybillquery/?$",
         "fragment": "^/(?:waybillquery/orderDetail)?\\?(?=(?:.*&)?companyid=shU7Eab0eKhHUXNJPh/oYg==(?:&|$))(?:.*&)?(?:unit|seek)=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
+  "mensajeria-las-rozas": {
+    "displayName": "Mensajería Las Rozas",
+    "color": "#000000",
+    "aliases": [
+      "Mensajeria las Rosas"
+    ],
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mensajeria-las-rozas",
+      "localClocks": true
+    },
+    "canaryUrl": "https://express360.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://express360.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://express360.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "express360.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
       }
     ],
     "detectionRules": []
@@ -60167,6 +60530,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "pack-done": {
+    "displayName": "PackDone",
+    "color": "#000000",
+    "aliases": [
+      "Pack Done"
+    ],
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "pack-done",
+      "localClocks": true
+    },
+    "canaryUrl": "https://packdone.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://packdone.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://packdone.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "packdone.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "pack-man": {
     "displayName": "Pack-Man",
     "color": "#06377b",
@@ -61054,11 +61449,23 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "paquexpress-urgente",
+      "localClocks": true
     },
-    "canaryUrl": "https://www.paquexpressurgente.com/go/seguimiento",
-    "trackingSearchUrl": "https://www.paquexpressurgente.com/go/seguimiento",
-    "linkRules": [],
+    "canaryUrl": "https://paquexpressurgente.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://paquexpressurgente.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://paquexpressurgente.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "paquexpressurgente.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "parcel-one": {
@@ -67560,6 +67967,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "repack-sierra": {
+    "displayName": "Repack Sierra",
+    "color": "#000000",
+    "aliases": [
+      "REPACKSIERRA"
+    ],
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "repack-sierra",
+      "localClocks": true
+    },
+    "canaryUrl": "https://sierra.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://sierra.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://sierra.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "sierra.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "reunidas-cargas": {
     "displayName": "Reunidas Cargas",
     "color": "#273e74",
@@ -68343,6 +68782,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "ronin-envios": {
+    "displayName": "Ronin Envíos",
+    "color": "#000000",
+    "aliases": [
+      "Ronin Envios"
+    ],
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ronin-envios",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ronin.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://ronin.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://ronin.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "ronin.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "rosalia-express": {
     "displayName": "Rosalia Express",
@@ -77254,6 +77725,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "tamarindo-express": {
+    "displayName": "Tamarindo Express",
+    "color": "#000000",
+    "aliases": [
+      "TamarindoExpress"
+    ],
+    "countries": [
+      "ES",
+      "CO",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tamarindo-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tamarindo.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://tamarindo.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://tamarindo.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "tamarindo.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "tamdis": {
     "displayName": "Tamdis",
     "color": "#0c2d6b",
@@ -78277,6 +78782,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "ten-mensajeria": {
+    "displayName": "TEN Mensajería Integral",
+    "color": "#000000",
+    "aliases": [
+      "TEN Mensajería",
+      "Grupo TEN"
+    ],
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ten-mensajeria",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tenmensajeria.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://tenmensajeria.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://tenmensajeria.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "tenmensajeria.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "tenghui": {
     "displayName": "Tenghui International Freight",
     "color": "#0808e8",
@@ -79262,6 +79800,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.tmacompanies.com/Tracking/default.aspx",
     "helpUrl": "https://www.tmacompanies.com/ContactUs.aspx",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "tme-logistics-innovation": {
+    "displayName": "TME Logistics Innovation",
+    "color": "#000000",
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tme-logistics-innovation",
+      "localClocks": true
+    },
+    "canaryUrl": "https://eibar.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://eibar.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://eibar.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "eibar.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "tmg-jp": {
@@ -81115,6 +81682,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://transportami.com/sendung-verfolgen",
     "trackingSearchUrl": "https://transportami.com/sendung-verfolgen",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "transporte-urgente-jaen": {
+    "displayName": "Transporte Urgente Jaén",
+    "color": "#000000",
+    "aliases": [
+      "Transporte Urgente Jaen"
+    ],
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "transporte-urgente-jaen",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jaen.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://jaen.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://jaen.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "jaen.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "transportes-bertolini": {
@@ -83701,6 +84300,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "variney-logistica": {
+    "displayName": "Variney Logística",
+    "color": "#000000",
+    "aliases": [
+      "Variney Logística y Servicios"
+    ],
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "variney-logistica",
+      "localClocks": true
+    },
+    "canaryUrl": "https://variney.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://variney.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://variney.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "variney.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "varubud": {
     "displayName": "Varubud",
     "color": "#e40520",
@@ -84437,6 +85068,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "vilaolimpica": {
+    "displayName": "Vilaolimpica",
+    "color": "#000000",
+    "aliases": [
+      "Vila Olímpica"
+    ],
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "vilaolimpica",
+      "localClocks": true
+    },
+    "canaryUrl": "https://vilanova.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://vilanova.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://vilanova.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "vilanova.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "vimenpaq": {
     "displayName": "Vimenpaq",
     "color": "#013ca6",
@@ -84509,6 +85172,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "preferred": true
       }
     ]
+  },
+  "vip-courier": {
+    "displayName": "Vip Courier",
+    "color": "#000000",
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "vip-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://vipcourier.factapp.es/IRIS/Seguimiento",
+    "trackingUrlTemplate": "https://vipcourier.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "trackingSearchUrl": "https://vipcourier.factapp.es/IRIS/Seguimiento",
+    "linkRules": [
+      {
+        "domains": [
+          "vipcourier.factapp.es"
+        ],
+        "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+        "params": [
+          "s"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "vip-posta": {
     "displayName": "VIP Posta",
@@ -92142,6 +92834,7 @@ export const CARRIER_IDS = [
   "aymakan",
   "azems",
   "azerpost",
+  "azucourier",
   "azul-cargo",
   "babyxpress",
   "bahao-international",
@@ -92361,6 +93054,7 @@ export const CARRIER_IDS = [
   "ck-line",
   "ckeex",
   "class-package",
+  "cli-express",
   "closer-logistics",
   "cloudlogistics365",
   "cmt-express",
@@ -92455,6 +93149,7 @@ export const CARRIER_IDS = [
   "dajuxing",
   "dakota-cargo",
   "dalli-service",
+  "daloto-express",
   "danniao",
   "danske-fragtmaend",
   "danx",
@@ -92775,6 +93470,7 @@ export const CARRIER_IDS = [
   "furniture-logis",
   "futa-express",
   "fux-international",
+  "fwl-cargo",
   "fxdc-post",
   "fynex",
   "g2-ocean",
@@ -92796,6 +93492,7 @@ export const CARRIER_IDS = [
   "gdjida56",
   "gdkl",
   "gdqwwl",
+  "geacargo",
   "gebrueder-weiss",
   "geis",
   "geis-pl",
@@ -92804,6 +93501,7 @@ export const CARRIER_IDS = [
   "geniki-taxydromiki",
   "geodis-pl",
   "georgian-post",
+  "gero-group-time",
   "ges-dongfang-huanqiu",
   "geswl",
   "gf-logistikk",
@@ -93247,6 +93945,7 @@ export const CARRIER_IDS = [
   "lao-post",
   "laser-logistics",
   "last-one-mile-coop",
+  "lastmille-express",
   "latam-cargo",
   "latam-global-express",
   "latam-you",
@@ -93299,6 +93998,7 @@ export const CARRIER_IDS = [
   "liuchen",
   "ljs",
   "ljx-express",
+  "lm-logistica",
   "lm-parcel",
   "loadmaster-no",
   "locqar",
@@ -93307,6 +94007,7 @@ export const CARRIER_IDS = [
   "logisimple",
   "logista-parcel",
   "logistica-alatec",
+  "logistica-valdeorras",
   "logistics-solution",
   "logistiq",
   "logoix",
@@ -93360,6 +94061,7 @@ export const CARRIER_IDS = [
   "maldives-post",
   "maltapost",
   "mandae",
+  "mandalop",
   "manila-forwarder",
   "maohong",
   "maple-logistics",
@@ -93387,6 +94089,7 @@ export const CARRIER_IDS = [
   "mbe-es",
   "mbe-it",
   "mc-express",
+  "mcm-courier",
   "mds-collivery",
   "mebel-taxi",
   "meest",
@@ -93403,6 +94106,7 @@ export const CARRIER_IDS = [
   "meiyi",
   "memphis-courier",
   "mengxiangtong",
+  "mensajeria-las-rozas",
   "mensajeros-urbanos",
   "mercury-express-zm",
   "meso-global",
@@ -93557,6 +94261,7 @@ export const CARRIER_IDS = [
   "ozon-express-ma",
   "ozon-logistics",
   "pacific-international-lines",
+  "pack-done",
   "pack-man",
   "packli-punkt",
   "packlink",
@@ -93775,6 +94480,7 @@ export const CARRIER_IDS = [
   "reliable-logistics",
   "rensu56",
   "renyuanwuliu",
+  "repack-sierra",
   "reunidas-cargas",
   "rex-indonesia",
   "rgw-express",
@@ -93799,6 +94505,7 @@ export const CARRIER_IDS = [
   "rolling-cargo",
   "romocean",
   "rongding",
+  "ronin-envios",
   "rosalia-express",
   "ross-express",
   "route1-fulfilment",
@@ -94061,6 +94768,7 @@ export const CARRIER_IDS = [
   "t-group",
   "tailwind-shipping-lines",
   "takesend",
+  "tamarindo-express",
   "tamdis",
   "tamex",
   "tanto-intim-line",
@@ -94092,6 +94800,7 @@ export const CARRIER_IDS = [
   "tej-couriers",
   "teleport",
   "teleship",
+  "ten-mensajeria",
   "tenghui",
   "tengyun",
   "tfm-express",
@@ -94121,6 +94830,7 @@ export const CARRIER_IDS = [
   "tjw-fragt",
   "tm-cargo-pk",
   "tma-companies",
+  "tme-logistics-innovation",
   "tmg-jp",
   "tmm-express",
   "tmw-express",
@@ -94176,6 +94886,7 @@ export const CARRIER_IDS = [
   "transnet-couriers",
   "transport-rdl",
   "transportami",
+  "transporte-urgente-jaen",
   "transportes-bertolini",
   "transportes-chevalier",
   "transportes-condesa",
@@ -94257,6 +94968,7 @@ export const CARRIER_IDS = [
   "valmo",
   "value-logistics",
   "valueway",
+  "variney-logistica",
   "varubud",
   "vasco-maritime",
   "vasp-expresso",
@@ -94281,8 +94993,10 @@ export const CARRIER_IDS = [
   "victorian-freight-specialists",
   "viet-an-express",
   "viettel-post",
+  "vilaolimpica",
   "vimenpaq",
   "vinted-go",
+  "vip-courier",
   "vip-posta",
   "vipex",
   "vitran-express",
@@ -94827,6 +95541,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "aymakan": ["aymakan-1"],
   "azems": [],
   "azerpost": [],
+  "azucourier": [],
   "azul-cargo": [],
   "babyxpress": [],
   "bahao-international": [],
@@ -95046,6 +95761,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ck-line": [],
   "ckeex": [],
   "class-package": [],
+  "cli-express": [],
   "closer-logistics": [],
   "cloudlogistics365": [],
   "cmt-express": ["cmt-express-1"],
@@ -95140,6 +95856,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dajuxing": [],
   "dakota-cargo": ["dakota-cargo-1"],
   "dalli-service": [],
+  "daloto-express": [],
   "danniao": [],
   "danske-fragtmaend": ["danske-fragtmaend-1"],
   "danx": [],
@@ -95460,6 +96177,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "furniture-logis": [],
   "futa-express": [],
   "fux-international": [],
+  "fwl-cargo": [],
   "fxdc-post": [],
   "fynex": [],
   "g2-ocean": [],
@@ -95481,6 +96199,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gdjida56": [],
   "gdkl": [],
   "gdqwwl": [],
+  "geacargo": [],
   "gebrueder-weiss": [],
   "geis": [],
   "geis-pl": [],
@@ -95489,6 +96208,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "geniki-taxydromiki": ["geniki-taxydromiki-1"],
   "geodis-pl": ["geodis-pl-1"],
   "georgian-post": [],
+  "gero-group-time": [],
   "ges-dongfang-huanqiu": [],
   "geswl": [],
   "gf-logistikk": [],
@@ -95932,6 +96652,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lao-post": [],
   "laser-logistics": [],
   "last-one-mile-coop": [],
+  "lastmille-express": [],
   "latam-cargo": [],
   "latam-global-express": [],
   "latam-you": ["latam-you-1"],
@@ -95984,6 +96705,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "liuchen": ["liuchen-1"],
   "ljs": [],
   "ljx-express": [],
+  "lm-logistica": [],
   "lm-parcel": ["lm-parcel-1"],
   "loadmaster-no": [],
   "locqar": [],
@@ -95992,6 +96714,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "logisimple": [],
   "logista-parcel": [],
   "logistica-alatec": [],
+  "logistica-valdeorras": [],
   "logistics-solution": [],
   "logistiq": [],
   "logoix": ["logoix-1"],
@@ -96045,6 +96768,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "maldives-post": [],
   "maltapost": ["maltapost-s10","maltapost-sengi"],
   "mandae": [],
+  "mandalop": [],
   "manila-forwarder": [],
   "maohong": [],
   "maple-logistics": [],
@@ -96072,6 +96796,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mbe-es": [],
   "mbe-it": [],
   "mc-express": [],
+  "mcm-courier": [],
   "mds-collivery": [],
   "mebel-taxi": [],
   "meest": ["meest-1","meest-2","meest-3","meest-4"],
@@ -96088,6 +96813,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "meiyi": [],
   "memphis-courier": ["memphis-courier-1"],
   "mengxiangtong": [],
+  "mensajeria-las-rozas": [],
   "mensajeros-urbanos": [],
   "mercury-express-zm": [],
   "meso-global": ["meso-global-1"],
@@ -96242,6 +96968,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ozon-express-ma": [],
   "ozon-logistics": ["ozon-logistics-1","ozon-logistics-2","ozon-logistics-3"],
   "pacific-international-lines": [],
+  "pack-done": [],
   "pack-man": [],
   "packli-punkt": [],
   "packlink": ["packlink-1"],
@@ -96460,6 +97187,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "reliable-logistics": [],
   "rensu56": [],
   "renyuanwuliu": [],
+  "repack-sierra": [],
   "reunidas-cargas": [],
   "rex-indonesia": ["rex-indonesia-1"],
   "rgw-express": [],
@@ -96484,6 +97212,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "rolling-cargo": [],
   "romocean": [],
   "rongding": ["rongding-1"],
+  "ronin-envios": [],
   "rosalia-express": [],
   "ross-express": [],
   "route1-fulfilment": [],
@@ -96746,6 +97475,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "t-group": ["t-group-1"],
   "tailwind-shipping-lines": [],
   "takesend": ["takesend-1"],
+  "tamarindo-express": [],
   "tamdis": [],
   "tamex": [],
   "tanto-intim-line": [],
@@ -96777,6 +97507,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tej-couriers": [],
   "teleport": [],
   "teleship": ["teleship-ts"],
+  "ten-mensajeria": [],
   "tenghui": [],
   "tengyun": ["tengyun-1"],
   "tfm-express": [],
@@ -96806,6 +97537,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tjw-fragt": [],
   "tm-cargo-pk": [],
   "tma-companies": [],
+  "tme-logistics-innovation": [],
   "tmg-jp": [],
   "tmm-express": [],
   "tmw-express": [],
@@ -96861,6 +97593,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "transnet-couriers": [],
   "transport-rdl": [],
   "transportami": [],
+  "transporte-urgente-jaen": [],
   "transportes-bertolini": [],
   "transportes-chevalier": [],
   "transportes-condesa": [],
@@ -96942,6 +97675,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "valmo": ["valmo-1"],
   "value-logistics": [],
   "valueway": ["valueway-1"],
+  "variney-logistica": [],
   "varubud": [],
   "vasco-maritime": [],
   "vasp-expresso": [],
@@ -96966,8 +97700,10 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "victorian-freight-specialists": [],
   "viet-an-express": [],
   "viettel-post": ["viettel-post-1"],
+  "vilaolimpica": [],
   "vimenpaq": [],
   "vinted-go": ["vinted-go-1","vinted-go-vgs","vinted-go-uw"],
+  "vip-courier": [],
   "vip-posta": [],
   "vipex": [],
   "vitran-express": [],

@@ -13,11 +13,15 @@
  */
 import { load, type Cheerio, type CheerioAPI } from 'cheerio';
 import type { Element } from 'domhandler';
+import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
+import { runSteps } from '../../core/runner/index.js';
+import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
 import { irisStage, statusMap } from './status.js';
@@ -160,3 +164,39 @@ export async function readIris(number: string, tenant: IrisTenant, options: Iris
   if (response.status !== 200) throw new TransportError(provider, `${provider} tracking page is unavailable`, { status: response.status });
   return parseIrisPage(decodeText(bytes, 'utf-8'), number, tenant);
 }
+
+const DEFAULT_BUDGET_MS = 15_000;
+
+/** A courier's tracker on the platform, read once, and once more after a request fails to reach it or hangs. */
+export class IrisTracker {
+  constructor(readonly tenant: IrisTenant, private readonly options: IrisOptions & { recorder?: StepRecorder } = {}) {}
+
+  private read(number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
+    return readIris(number, this.tenant, { fetcher: this.options.fetcher, userAgent: this.options.userAgent }, signal, timeoutMs);
+  }
+
+  async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    context.signal?.throwIfAborted();
+    const number = normalizeIrisNumber(raw, this.tenant.provider);
+    // The first try gets half of the budget.
+    return runSteps({ carrier: this.tenant.carrier, budgetMs: context.budgetMs ?? DEFAULT_BUDGET_MS, signal: context.signal,
+      recorder: this.options.recorder ?? NOOP_RECORDER }, [
+      { id: 'direct', run: ({ signal, remainingMs }) => this.read(number, signal, firstAttemptMs(remainingMs)) },
+      networkRetryStep(({ signal, remainingMs }) => this.read(number, signal, remainingMs)),
+    ]);
+  }
+
+  recognize(number: string, context: TrackingContext = {}) {
+    return recognizeFromLookup(() => this.fetch(number, context), () => accepted(() => normalizeIrisNumber(number, this.tenant.provider)));
+  }
+}
+
+/** The adapter of a courier that tracks its shipments on its own tenant only. */
+export const irisAdapter = (tenant: IrisTenant): AdapterFactory => (environment) => {
+  const tracker = new IrisTracker(tenant, { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
+  return {
+    id: tenant.carrier, recordsSteps: true, steps: ['direct', 'retry'],
+    track: (input, context) => tracker.fetch(input.number, context),
+    recognize: (number, context) => tracker.recognize(number, context),
+  };
+};

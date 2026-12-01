@@ -17,18 +17,45 @@
   "timezone": "Europe/Madrid",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "paquexpress-urgente",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
-    "searchUrl": "https://www.paquexpressurgente.com/go/seguimiento",
-    "canaryUrl": "https://www.paquexpressurgente.com/go/seguimiento",
-    "shows": [],
-    "scraped": [],
+    "url": "https://paquexpressurgente.factapp.es/IRIS/Seguimiento?s={trackingNumber}",
+    "searchUrl": "https://paquexpressurgente.factapp.es/IRIS/Seguimiento",
+    "canaryUrl": "https://paquexpressurgente.factapp.es/IRIS/Seguimiento",
+    "shows": [
+      "history",
+      "provider_code"
+    ],
+    "scraped": [
+      "history",
+      "provider_code"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "location",
+      "offset_timestamps",
+      "eta"
+    ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "paquexpressurgente.factapp.es"
+      ],
+      "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
+      "params": [
+        "s"
+      ]
+    }
+  ],
   "detection": []
 }
