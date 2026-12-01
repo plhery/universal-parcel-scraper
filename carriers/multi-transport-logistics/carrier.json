@@ -1,0 +1,93 @@
+{
+  "id": "multi-transport-logistics",
+  "displayName": "Multi Transport & Logistics",
+  "aliases": [
+    "Multi Transport Services",
+    "Multi Transport Services Pty Ltd"
+  ],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#f87850"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "multi-transport-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps",
+    "delivered_at",
+    "eta",
+    "weight"
+  ],
+  "portal": {
+    "url": "https://portal.transvirtual.com/Track/313217/{trackingNumber}",
+    "searchUrl": "https://multitransport.com.au/trackjob/",
+    "helpUrl": "https://multitransport.com.au/contact-us/",
+    "canaryUrl": "https://portal.transvirtual.com/Track/313217",
+    "shows": [
+      "status",
+      "progress_rail",
+      "history",
+      "location",
+      "offset_timestamps",
+      "eta",
+      "weight",
+      "parcel_count",
+      "parcel_scans",
+      "destination",
+      "postcodes",
+      "signatory",
+      "delivered_at"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "eta",
+      "weight",
+      "delivered_at"
+    ],
+    "discarded": [
+      "progress_rail",
+      "parcel_count",
+      "parcel_scans",
+      "destination",
+      "postcodes",
+      "signatory"
+    ],
+    "unavailable": [
+      "provider_code",
+      "service_name",
+      "sender_name",
+      "pickup_point",
+      "proof_of_delivery",
+      "delivery_partner"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "portal.transvirtual.com",
+        "portal.transvirtual.co",
+        "portal.transvirtual.com.au",
+        "mydel.info"
+      ],
+      "path": "^/[Tt]rack/313217/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

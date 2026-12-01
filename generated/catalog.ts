@@ -18839,6 +18839,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "casella-express": {
+    "displayName": "Casella Express",
+    "color": "#402868",
+    "countries": [
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Australia/Sydney",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "casella-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://portal.transvirtual.com/Track/31418",
+    "trackingUrlTemplate": "https://portal.transvirtual.com/Track/31418/{trackingNumber}",
+    "trackingSearchUrl": "https://portal.transvirtual.com/Track/31418",
+    "helpUrl": "https://casellaexpress.com.au/contact/",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.transvirtual.com",
+          "portal.transvirtual.co",
+          "portal.transvirtual.com.au",
+          "mydel.info"
+        ],
+        "path": "^/[Tt]rack/31418/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "castle-parcels": {
     "displayName": "Castle Parcels",
     "color": "#154434",
@@ -21895,6 +21925,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "code-transport": {
+    "displayName": "Code Transport",
+    "color": "#080838",
+    "countries": [
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Australia/Melbourne",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "code-transport",
+      "localClocks": true
+    },
+    "canaryUrl": "https://portal.transvirtual.com/Track/764469",
+    "trackingUrlTemplate": "https://portal.transvirtual.com/Track/764469/{trackingNumber}",
+    "trackingSearchUrl": "https://mydel.info/Track/764469/",
+    "helpUrl": "https://codetransport.com.au/contact",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.transvirtual.com",
+          "portal.transvirtual.co",
+          "portal.transvirtual.com.au",
+          "mydel.info"
+        ],
+        "path": "^/[Tt]rack/764469/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
   },
   "codexpress": {
     "displayName": "CODExpress",
@@ -27701,6 +27761,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://dnxerp.in/NewPages/Tracking/Website_Tracking_New.aspx",
     "helpUrl": "https://dnxindia.com/contact/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "doble-express-transport": {
+    "displayName": "Doble Express Transport",
+    "color": "#f07020",
+    "aliases": [
+      "DXT"
+    ],
+    "countries": [
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Australia/Sydney",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "doble-express-transport",
+      "localClocks": true
+    },
+    "canaryUrl": "https://portal.transvirtual.com/Track/10654",
+    "trackingUrlTemplate": "https://portal.transvirtual.com/Track/10654/{trackingNumber}",
+    "trackingSearchUrl": "https://dxt.com.au/",
+    "helpUrl": "https://dxt.com.au/contact-us-2/",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.transvirtual.com",
+          "portal.transvirtual.co",
+          "portal.transvirtual.com.au",
+          "mydel.info"
+        ],
+        "path": "^/[Tt]rack/10654/([^/?#]+)/?$"
+      }
+    ],
     "detectionRules": []
   },
   "dobropost": {
@@ -35865,6 +35958,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "fftm": {
+    "displayName": "FFTM",
+    "color": "#e7ac3c",
+    "aliases": [
+      "FFTM Pty Ltd"
+    ],
+    "countries": [
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Australia/Brisbane",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fftm",
+      "localClocks": true
+    },
+    "canaryUrl": "https://portal.transvirtual.com/Track/766545",
+    "trackingUrlTemplate": "https://portal.transvirtual.com/Track/766545/{trackingNumber}",
+    "trackingSearchUrl": "https://portal.transvirtual.com/Track/766545",
+    "helpUrl": "https://www.fftm.com.au/",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.transvirtual.com",
+          "portal.transvirtual.co",
+          "portal.transvirtual.com.au",
+          "mydel.info"
+        ],
+        "path": "^/[Tt]rack/766545/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
   },
   "fg-delivery": {
     "displayName": "FG Delivery",
@@ -57576,6 +57702,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "local-freight": {
+    "displayName": "Local Freight",
+    "color": "#e02028",
+    "countries": [
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Australia/Brisbane",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "local-freight",
+      "localClocks": true
+    },
+    "canaryUrl": "https://portal.transvirtual.com/Track/562313",
+    "trackingUrlTemplate": "https://portal.transvirtual.com/Track/562313/{trackingNumber}",
+    "trackingSearchUrl": "https://localfreight.com.au/support/track-and-trace",
+    "helpUrl": "https://localfreight.com.au/contact-us",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.transvirtual.com",
+          "portal.transvirtual.co",
+          "portal.transvirtual.com.au",
+          "mydel.info"
+        ],
+        "path": "^/[Tt]rack/562313/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "local-transports": {
     "displayName": "Local Transports",
     "color": "#1d40b6",
@@ -62963,6 +63119,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "multi-transport-logistics": {
+    "displayName": "Multi Transport & Logistics",
+    "color": "#f87850",
+    "aliases": [
+      "Multi Transport Services",
+      "Multi Transport Services Pty Ltd"
+    ],
+    "countries": [
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Australia/Sydney",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "multi-transport-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://portal.transvirtual.com/Track/313217",
+    "trackingUrlTemplate": "https://portal.transvirtual.com/Track/313217/{trackingNumber}",
+    "trackingSearchUrl": "https://multitransport.com.au/trackjob/",
+    "helpUrl": "https://multitransport.com.au/contact-us/",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.transvirtual.com",
+          "portal.transvirtual.co",
+          "portal.transvirtual.com.au",
+          "mydel.info"
+        ],
+        "path": "^/[Tt]rack/313217/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
   },
   "multidrop": {
     "displayName": "Multidrop",
@@ -78163,6 +78353,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "params": [
           "documentCode"
         ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "se-national-transport": {
+    "displayName": "SE National Transport",
+    "color": "#0078c0",
+    "aliases": [
+      "SE National"
+    ],
+    "countries": [
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Australia/Melbourne",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "se-national-transport",
+      "localClocks": true
+    },
+    "canaryUrl": "https://portal.transvirtual.com/Track/79569",
+    "trackingUrlTemplate": "https://portal.transvirtual.com/Track/79569/{trackingNumber}",
+    "trackingSearchUrl": "https://www.senational.com.au/track-and-trace",
+    "helpUrl": "https://www.senational.com.au/",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.transvirtual.com",
+          "portal.transvirtual.co",
+          "portal.transvirtual.com.au",
+          "mydel.info"
+        ],
+        "path": "^/[Tt]rack/79569/([^/?#]+)/?$"
       }
     ],
     "detectionRules": []
@@ -95773,6 +95996,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "wpe-freight-services": {
+    "displayName": "WPE Freight Services",
+    "color": "#2050a8",
+    "aliases": [
+      "WPE"
+    ],
+    "countries": [
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Australia/Sydney",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wpe-freight-services",
+      "localClocks": true
+    },
+    "canaryUrl": "https://portal.transvirtual.com/Track/67960",
+    "trackingUrlTemplate": "https://portal.transvirtual.com/Track/67960/{trackingNumber}",
+    "trackingSearchUrl": "https://www.wpe.com.au/",
+    "helpUrl": "https://www.wpe.com.au/contact",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.transvirtual.com",
+          "portal.transvirtual.co",
+          "portal.transvirtual.com.au",
+          "mydel.info"
+        ],
+        "path": "^/[Tt]rack/67960/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "wpx": {
     "displayName": "WPX Delivery Solutions",
     "color": "#1b1b69",
@@ -102536,6 +102792,7 @@ export const CARRIER_IDS = [
   "caribe-pack",
   "carry-flap",
   "carrybee",
+  "casella-express",
   "castle-parcels",
   "castores",
   "cathedis",
@@ -102626,6 +102883,7 @@ export const CARRIER_IDS = [
   "cmt-express",
   "cn-express-za",
   "cne",
+  "code-transport",
   "codexpress",
   "colis-gros-volume",
   "collicare",
@@ -102801,6 +103059,7 @@ export const CARRIER_IDS = [
   "dmc-logistics",
   "dnipro-llc",
   "dnx-cargo",
+  "doble-express-transport",
   "dobropost",
   "dohrn-transfer",
   "domain-logistics",
@@ -103031,6 +103290,7 @@ export const CARRIER_IDS = [
   "fermopoint",
   "ferryboat-logistics",
   "fez-delivery",
+  "fftm",
   "fg-delivery",
   "fiege-netherlands",
   "fillo",
@@ -103695,6 +103955,7 @@ export const CARRIER_IDS = [
   "lm-logistica",
   "lm-parcel",
   "loadmaster-no",
+  "local-freight",
   "local-transports",
   "locqar",
   "logen",
@@ -103865,6 +104126,7 @@ export const CARRIER_IDS = [
   "msg-post",
   "mte-xpress",
   "mtscn",
+  "multi-transport-logistics",
   "multidrop",
   "multientrega",
   "mundi-express",
@@ -104318,6 +104580,7 @@ export const CARRIER_IDS = [
   "scic",
   "sdh-express",
   "sdk-express",
+  "se-national-transport",
   "sea-legend-line",
   "seaboard-marine",
   "seabourne-logistics",
@@ -104850,6 +105113,7 @@ export const CARRIER_IDS = [
   "world-courier",
   "world-package",
   "wp-ground",
+  "wpe-freight-services",
   "wpx",
   "wse-logistics",
   "wyngs",
@@ -105553,6 +105817,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "caribe-pack": [],
   "carry-flap": [],
   "carrybee": [],
+  "casella-express": [],
   "castle-parcels": [],
   "castores": [],
   "cathedis": [],
@@ -105643,6 +105908,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "cmt-express": ["cmt-express-1"],
   "cn-express-za": [],
   "cne": ["cne-1"],
+  "code-transport": [],
   "codexpress": [],
   "colis-gros-volume": [],
   "collicare": [],
@@ -105818,6 +106084,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dmc-logistics": [],
   "dnipro-llc": [],
   "dnx-cargo": [],
+  "doble-express-transport": [],
   "dobropost": ["dobropost-1"],
   "dohrn-transfer": [],
   "domain-logistics": [],
@@ -106048,6 +106315,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fermopoint": ["fermopoint-1"],
   "ferryboat-logistics": [],
   "fez-delivery": ["fez-delivery-1"],
+  "fftm": [],
   "fg-delivery": ["fg-delivery-fgd","fg-delivery-1"],
   "fiege-netherlands": [],
   "fillo": [],
@@ -106712,6 +106980,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lm-logistica": [],
   "lm-parcel": ["lm-parcel-1"],
   "loadmaster-no": [],
+  "local-freight": [],
   "local-transports": [],
   "locqar": [],
   "logen": [],
@@ -106882,6 +107151,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "msg-post": [],
   "mte-xpress": [],
   "mtscn": ["mtscn-1","mtscn-2"],
+  "multi-transport-logistics": [],
   "multidrop": [],
   "multientrega": [],
   "mundi-express": [],
@@ -107335,6 +107605,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "scic": [],
   "sdh-express": [],
   "sdk-express": [],
+  "se-national-transport": [],
   "sea-legend-line": [],
   "seaboard-marine": [],
   "seabourne-logistics": [],
@@ -107867,6 +108138,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "world-courier": [],
   "world-package": [],
   "wp-ground": [],
+  "wpe-freight-services": [],
   "wpx": [],
   "wse-logistics": [],
   "wyngs": [],

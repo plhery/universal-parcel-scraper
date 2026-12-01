@@ -1,0 +1,92 @@
+{
+  "id": "wpe-freight-services",
+  "displayName": "WPE Freight Services",
+  "aliases": [
+    "WPE"
+  ],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#2050a8"
+  },
+  "selectable": true,
+  "timezone": "Australia/Sydney",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "wpe-freight-services",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps",
+    "delivered_at",
+    "eta",
+    "weight"
+  ],
+  "portal": {
+    "url": "https://portal.transvirtual.com/Track/67960/{trackingNumber}",
+    "searchUrl": "https://www.wpe.com.au/",
+    "helpUrl": "https://www.wpe.com.au/contact",
+    "canaryUrl": "https://portal.transvirtual.com/Track/67960",
+    "shows": [
+      "status",
+      "progress_rail",
+      "history",
+      "location",
+      "offset_timestamps",
+      "eta",
+      "weight",
+      "parcel_count",
+      "parcel_scans",
+      "destination",
+      "postcodes",
+      "signatory",
+      "delivered_at"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "eta",
+      "weight",
+      "delivered_at"
+    ],
+    "discarded": [
+      "progress_rail",
+      "parcel_count",
+      "parcel_scans",
+      "destination",
+      "postcodes",
+      "signatory"
+    ],
+    "unavailable": [
+      "provider_code",
+      "service_name",
+      "sender_name",
+      "pickup_point",
+      "proof_of_delivery",
+      "delivery_partner"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "portal.transvirtual.com",
+        "portal.transvirtual.co",
+        "portal.transvirtual.com.au",
+        "mydel.info"
+      ],
+      "path": "^/[Tt]rack/67960/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

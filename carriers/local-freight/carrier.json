@@ -1,0 +1,90 @@
+{
+  "id": "local-freight",
+  "displayName": "Local Freight",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#e02028"
+  },
+  "selectable": true,
+  "timezone": "Australia/Brisbane",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "local-freight",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps",
+    "delivered_at",
+    "eta",
+    "weight"
+  ],
+  "portal": {
+    "url": "https://portal.transvirtual.com/Track/562313/{trackingNumber}",
+    "searchUrl": "https://localfreight.com.au/support/track-and-trace",
+    "helpUrl": "https://localfreight.com.au/contact-us",
+    "canaryUrl": "https://portal.transvirtual.com/Track/562313",
+    "shows": [
+      "status",
+      "progress_rail",
+      "history",
+      "location",
+      "offset_timestamps",
+      "eta",
+      "weight",
+      "parcel_count",
+      "parcel_scans",
+      "destination",
+      "postcodes",
+      "signatory",
+      "delivered_at"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "eta",
+      "weight",
+      "delivered_at"
+    ],
+    "discarded": [
+      "progress_rail",
+      "parcel_count",
+      "parcel_scans",
+      "destination",
+      "postcodes",
+      "signatory"
+    ],
+    "unavailable": [
+      "provider_code",
+      "service_name",
+      "sender_name",
+      "pickup_point",
+      "proof_of_delivery",
+      "delivery_partner"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "portal.transvirtual.com",
+        "portal.transvirtual.co",
+        "portal.transvirtual.com.au",
+        "mydel.info"
+      ],
+      "path": "^/[Tt]rack/562313/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

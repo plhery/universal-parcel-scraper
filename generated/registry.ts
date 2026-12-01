@@ -265,6 +265,7 @@ import { adapter as cargomini } from '../carriers/cargomini/adapter.js';
 import { adapter as cargox } from '../carriers/cargox/adapter.js';
 import { adapter as cargus } from '../carriers/cargus/adapter.js';
 import { adapter as carrybee } from '../carriers/carrybee/adapter.js';
+import { adapter as casellaExpress } from '../carriers/casella-express/adapter.js';
 import { adapter as castleParcels } from '../carriers/castle-parcels/adapter.js';
 import { adapter as castores } from '../carriers/castores/adapter.js';
 import { adapter as cautcurier } from '../carriers/cautcurier/adapter.js';
@@ -339,6 +340,7 @@ import { adapter as cloudlogistics365 } from '../carriers/cloudlogistics365/adap
 import { adapter as cmForwarding } from '../carriers/cm-forwarding/adapter.js';
 import { adapter as cmtExpress } from '../carriers/cmt-express/adapter.js';
 import { adapter as cne } from '../carriers/cne/adapter.js';
+import { adapter as codeTransport } from '../carriers/code-transport/adapter.js';
 import { adapter as codexpress } from '../carriers/codexpress/adapter.js';
 import { adapter as colisPrive } from '../carriers/colis-prive/adapter.js';
 import { adapter as colisweb } from '../carriers/colisweb/adapter.js';
@@ -465,6 +467,7 @@ import { adapter as diversifiedTransferStorage } from '../carriers/diversified-t
 import { adapter as dixinInternational } from '../carriers/dixin-international/adapter.js';
 import { adapter as dmcLogistics } from '../carriers/dmc-logistics/adapter.js';
 import { adapter as dniproLlc } from '../carriers/dnipro-llc/adapter.js';
+import { adapter as dobleExpressTransport } from '../carriers/doble-express-transport/adapter.js';
 import { adapter as dobropost } from '../carriers/dobropost/adapter.js';
 import { adapter as dohrnTransfer } from '../carriers/dohrn-transfer/adapter.js';
 import { adapter as domainLogistics } from '../carriers/domain-logistics/adapter.js';
@@ -635,6 +638,7 @@ import { adapter as fengxingFreight } from '../carriers/fengxing-freight/adapter
 import { adapter as fermopoint } from '../carriers/fermopoint/adapter.js';
 import { adapter as ferryboatLogistics } from '../carriers/ferryboat-logistics/adapter.js';
 import { adapter as fezDelivery } from '../carriers/fez-delivery/adapter.js';
+import { adapter as fftm } from '../carriers/fftm/adapter.js';
 import { adapter as fgDelivery } from '../carriers/fg-delivery/adapter.js';
 import { adapter as firstDeliveryAndLogistics } from '../carriers/first-delivery-and-logistics/adapter.js';
 import { adapter as firstFlightMe } from '../carriers/first-flight-me/adapter.js';
@@ -1143,6 +1147,7 @@ import { adapter as lklExpress } from '../carriers/lkl-express/adapter.js';
 import { adapter as lmLogistica } from '../carriers/lm-logistica/adapter.js';
 import { adapter as lmParcel } from '../carriers/lm-parcel/adapter.js';
 import { adapter as loadmasterNo } from '../carriers/loadmaster-no/adapter.js';
+import { adapter as localFreight } from '../carriers/local-freight/adapter.js';
 import { adapter as localTransports } from '../carriers/local-transports/adapter.js';
 import { adapter as logen } from '../carriers/logen/adapter.js';
 import { adapter as loggi } from '../carriers/loggi/adapter.js';
@@ -1248,6 +1253,7 @@ import { adapter as mrw } from '../carriers/mrw/adapter.js';
 import { adapter as msc } from '../carriers/msc/adapter.js';
 import { adapter as mteXpress } from '../carriers/mte-xpress/adapter.js';
 import { adapter as mtscn } from '../carriers/mtscn/adapter.js';
+import { adapter as multiTransportLogistics } from '../carriers/multi-transport-logistics/adapter.js';
 import { adapter as mundiExpress } from '../carriers/mundi-express/adapter.js';
 import { adapter as muser } from '../carriers/muser/adapter.js';
 import { adapter as mylerz } from '../carriers/mylerz/adapter.js';
@@ -1557,6 +1563,7 @@ import { adapter as saudiPost } from '../carriers/saudi-post/adapter.js';
 import { adapter as scic } from '../carriers/scic/adapter.js';
 import { adapter as sdhExpress } from '../carriers/sdh-express/adapter.js';
 import { adapter as sdkExpress } from '../carriers/sdk-express/adapter.js';
+import { adapter as seNationalTransport } from '../carriers/se-national-transport/adapter.js';
 import { adapter as seaLegendLine } from '../carriers/sea-legend-line/adapter.js';
 import { adapter as seaboardMarine } from '../carriers/seaboard-marine/adapter.js';
 import { adapter as secaInternational } from '../carriers/seca-international/adapter.js';
@@ -1931,6 +1938,7 @@ import { adapter as wooliiporter } from '../carriers/wooliiporter/adapter.js';
 import { adapter as wooriTaekbae } from '../carriers/woori-taekbae/adapter.js';
 import { adapter as worldPackage } from '../carriers/world-package/adapter.js';
 import { adapter as wpGround } from '../carriers/wp-ground/adapter.js';
+import { adapter as wpeFreightServices } from '../carriers/wpe-freight-services/adapter.js';
 import { adapter as wynnExpress } from '../carriers/wynn-express/adapter.js';
 import { adapter as xExpressRs } from '../carriers/x-express-rs/adapter.js';
 import { adapter as xcargo } from '../carriers/xcargo/adapter.js';
@@ -2368,6 +2376,7 @@ export const REGISTRY: RegistryDefinition = {
     "cargox": cargox,
     "cargus": cargus,
     "carrybee": carrybee,
+    "casella-express": casellaExpress,
     "castle-parcels": castleParcels,
     "castores": castores,
     "cautcurier": cautcurier,
@@ -2442,6 +2451,7 @@ export const REGISTRY: RegistryDefinition = {
     "cm-forwarding": cmForwarding,
     "cmt-express": cmtExpress,
     "cne": cne,
+    "code-transport": codeTransport,
     "codexpress": codexpress,
     "colis-prive": colisPrive,
     "colisweb": colisweb,
@@ -2568,6 +2578,7 @@ export const REGISTRY: RegistryDefinition = {
     "dixin-international": dixinInternational,
     "dmc-logistics": dmcLogistics,
     "dnipro-llc": dniproLlc,
+    "doble-express-transport": dobleExpressTransport,
     "dobropost": dobropost,
     "dohrn-transfer": dohrnTransfer,
     "domain-logistics": domainLogistics,
@@ -2738,6 +2749,7 @@ export const REGISTRY: RegistryDefinition = {
     "fermopoint": fermopoint,
     "ferryboat-logistics": ferryboatLogistics,
     "fez-delivery": fezDelivery,
+    "fftm": fftm,
     "fg-delivery": fgDelivery,
     "first-delivery-and-logistics": firstDeliveryAndLogistics,
     "first-flight-me": firstFlightMe,
@@ -3246,6 +3258,7 @@ export const REGISTRY: RegistryDefinition = {
     "lm-logistica": lmLogistica,
     "lm-parcel": lmParcel,
     "loadmaster-no": loadmasterNo,
+    "local-freight": localFreight,
     "local-transports": localTransports,
     "logen": logen,
     "loggi": loggi,
@@ -3351,6 +3364,7 @@ export const REGISTRY: RegistryDefinition = {
     "msc": msc,
     "mte-xpress": mteXpress,
     "mtscn": mtscn,
+    "multi-transport-logistics": multiTransportLogistics,
     "mundi-express": mundiExpress,
     "muser": muser,
     "mylerz": mylerz,
@@ -3660,6 +3674,7 @@ export const REGISTRY: RegistryDefinition = {
     "scic": scic,
     "sdh-express": sdhExpress,
     "sdk-express": sdkExpress,
+    "se-national-transport": seNationalTransport,
     "sea-legend-line": seaLegendLine,
     "seaboard-marine": seaboardMarine,
     "seca-international": secaInternational,
@@ -4034,6 +4049,7 @@ export const REGISTRY: RegistryDefinition = {
     "woori-taekbae": wooriTaekbae,
     "world-package": worldPackage,
     "wp-ground": wpGround,
+    "wpe-freight-services": wpeFreightServices,
     "wynn-express": wynnExpress,
     "x-express-rs": xExpressRs,
     "xcargo": xcargo,
@@ -4613,6 +4629,7 @@ export const REGISTRY: RegistryDefinition = {
     "caribe-pack": "universal",
     "carry-flap": "universal",
     "carrybee": "carrybee",
+    "casella-express": "casella-express",
     "castle-parcels": "castle-parcels",
     "castores": "castores",
     "cathedis": "universal",
@@ -4706,6 +4723,7 @@ export const REGISTRY: RegistryDefinition = {
     "cmt-express": "cmt-express",
     "cn-express-za": "universal",
     "cne": "cne",
+    "code-transport": "code-transport",
     "codexpress": "codexpress",
     "colis-gros-volume": "universal",
     "colis-prive": "colis-prive",
@@ -4894,6 +4912,7 @@ export const REGISTRY: RegistryDefinition = {
     "dmc-logistics": "dmc-logistics",
     "dnipro-llc": "dnipro-llc",
     "dnx-cargo": "universal",
+    "doble-express-transport": "doble-express-transport",
     "dobropost": "dobropost",
     "dohrn-transfer": "dohrn-transfer",
     "domain-logistics": "domain-logistics",
@@ -5132,6 +5151,7 @@ export const REGISTRY: RegistryDefinition = {
     "fermopoint": "fermopoint",
     "ferryboat-logistics": "ferryboat-logistics",
     "fez-delivery": "fez-delivery",
+    "fftm": "fftm",
     "fg-delivery": "fg-delivery",
     "fiege-netherlands": "universal",
     "fillo": "universal",
@@ -5815,6 +5835,7 @@ export const REGISTRY: RegistryDefinition = {
     "lm-logistica": "lm-logistica",
     "lm-parcel": "lm-parcel",
     "loadmaster-no": "loadmaster-no",
+    "local-freight": "local-freight",
     "local-transports": "local-transports",
     "locqar": "universal",
     "logen": "logen",
@@ -5987,6 +6008,7 @@ export const REGISTRY: RegistryDefinition = {
     "msg-post": "universal",
     "mte-xpress": "mte-xpress",
     "mtscn": "mtscn",
+    "multi-transport-logistics": "multi-transport-logistics",
     "multidrop": "universal",
     "multientrega": "universal",
     "mundi-express": "mundi-express",
@@ -6459,6 +6481,7 @@ export const REGISTRY: RegistryDefinition = {
     "scic": "scic",
     "sdh-express": "sdh-express",
     "sdk-express": "sdk-express",
+    "se-national-transport": "se-national-transport",
     "sea-legend-line": "sea-legend-line",
     "seaboard-marine": "seaboard-marine",
     "seabourne-logistics": "universal",
@@ -7011,6 +7034,7 @@ export const REGISTRY: RegistryDefinition = {
     "world-courier": "universal",
     "world-package": "world-package",
     "wp-ground": "wp-ground",
+    "wpe-freight-services": "wpe-freight-services",
     "wpx": "universal",
     "wse-logistics": "universal",
     "wyngs": "universal",
