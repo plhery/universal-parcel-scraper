@@ -1,6 +1,7 @@
 /**
- * The courier portal Logisimple runs, a Laravel site that Intercourier's
- * tracking page also runs on, each on its own host. Its tracking page,
+ * The courier portal Logisimple runs, ENOVO TMS's customer portal, a Laravel
+ * site that Intercourier's tracking page and other Portuguese couriers' also
+ * run on, each on its own host. Its tracking page,
  * `/{locale}/tracking?tracking={number}`, renders on the server. The form takes
  * several numbers separated by commas and shows a card for each one it finds,
  * headed `TRK#{number}`, with the sender's reference, the expected delivery and
@@ -14,7 +15,7 @@
  */
 import { load, type Cheerio, type CheerioAPI } from 'cheerio';
 import type { AnyNode } from 'domhandler';
-import type { TrackingContext } from '../../core/adapter/index.js';
+import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError,
@@ -22,7 +23,7 @@ import {
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
-import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { classifyWording, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -233,4 +234,27 @@ export class CourierPortalTracker {
       networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
     ]);
   }
+}
+
+/**
+ * A scan's stage by the shared wording rules, for its state's name and then for the sentence that
+ * explains the state, or none: the stage of a tenant whose own state names have not been seen.
+ */
+export function courierPortalWordingStage(state: string, detail: string): ClassifiedWording | null {
+  for (const wording of [state, detail]) {
+    const worded = wording ? classifyWording(wording, 'in_transit') : null;
+    if (worded && worded.source !== 'none') return worded;
+  }
+  return null;
+}
+
+/** The adapter of a tenant that needs nothing of its own beyond its host, route, layout and stages. */
+export function courierPortalAdapter(tenant: CourierPortalTenant): AdapterFactory {
+  return (environment) => {
+    const tracker = new CourierPortalTracker(tenant, { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
+    return {
+      id: tenant.carrier, recordsSteps: true, steps: ['direct', 'retry'],
+      track: (input, context) => tracker.fetch(input.number, context),
+    };
+  };
 }

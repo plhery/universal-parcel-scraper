@@ -22,9 +22,11 @@ customer portal.
 
 ## Notes
 
-- The page is a customer portal Intercourier's and Transportes Rapex's tracking pages also run
-  on, and Activos24's in an older version, so the request and parser live in
-  [portal.ts](portal.ts), with the host, path, number layout and status map passed in.
+- The page is ENOVO TMS's customer portal, which many Portuguese couriers' tracking pages also
+  run on, Intercourier's and Transportes Rapex's among them and Activos24's in an older version,
+  so the request and parser live in [portal.ts](portal.ts), with the host, path, number layout
+  and status map passed in. A tenant with no state names of its own takes
+  `courierPortalAdapter`, which stages its scans by the shared wording rules.
 - Portuguese is asked for because the English page leaves some states blank and drops their
   explanations.
 - A scan has a day, a minute, a state, a warehouse, the state's explanation and remarks. The
