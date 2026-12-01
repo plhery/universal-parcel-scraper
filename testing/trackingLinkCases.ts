@@ -33,7 +33,8 @@ export interface TrackingLinkCase {
 // trackingLinks.live.test.ts. Routes and markers were read from the live pages,
 // independently of the generated link templates, so a template that drifts
 // fails here instead of passing against itself.
-export const trackingLinkCases: TrackingLinkCase[] = [
+// Two literals: one literal of every case is a union TypeScript cannot represent.
+const firstCases: TrackingLinkCase[] = [
   // Courier Navigator trackers search the consignment note from the link and answer an unknown one in the page.
   { carrier: 'ubx-uk', number: 'UBX0000000199',
     route: /^https:\/\/www\.ubx\.uk\.net\/tracking\/\?consign_note=UBX0000000199$/,
@@ -1879,6 +1880,9 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'cj-logistics', number: '000000000000',
     route: /^https:\/\/www\.cjlogistics\.com\/ko\/tool\/parcel\/newTracking\?gnbInvcNo=000000000000$/,
     marker: /운송장이 등록되지 않았거나 보내는 분이 상품을 준비 중입니다|운송장번호를 입력하세요/ },
+];
+
+const moreCases: TrackingLinkCase[] = [
   // The tracker keeps the number from its address in its form and looks it up on load.
   { carrier: 'shadowfax', number: 'SF000000001ZZZ',
     route: /^https:\/\/tracker\.shadowfax\.in\/#\/(?:awb\/SF000000001ZZZ|track\/)/,
@@ -3768,6 +3772,31 @@ export const trackingLinkCases: TrackingLinkCase[] = [
   { carrier: 'tianzheng', number: 'TZTEU0000000000YQ',
     route: /^https:\/\/zstz\.kingtrans\.cn\/WebTrack\?action=list&language=en&istrack=false&bills=TZTEU0000000000YQ$/,
     marker: /Please enter the number \(up to 10\) alone/ },
+  { carrier: 'eps-cross-border', number: 'TEST0000000199',
+    route: /^http:\/\/www\.eps56\.com:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
+    marker: /运单信息/ },
+  { carrier: 'hong-hai-chain', number: 'TEST0000000199',
+    route: /^http:\/\/www\.gzbtygj\.com:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
+    marker: /运单信息/ },
+  { carrier: 'skuare', number: 'TEST0000000199',
+    route: /^http:\/\/www\.skuare\.com\.cn:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
+    marker: /运单信息/ },
+  { carrier: 'yatatong', number: 'TEST0000000199',
+    route: /^http:\/\/www\.yttgj\.com:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
+    marker: /运单信息/ },
+  { carrier: 'jiazhi', number: 'TEST0000000199',
+    route: /^http:\/\/1\.14\.254\.247:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
+    marker: /运单信息/ },
+  { carrier: 'haoyu', number: 'TEST0000000199',
+    route: /^http:\/\/www\.haoyuwms\.com:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
+    marker: /运单信息/ },
+  { carrier: 'ada-international', number: 'TEST0000000199',
+    route: /^http:\/\/hzada\.rtb56\.com\/track_query\.aspx$/,
+    marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
+  // Meiyi's T6 tracker renders the number into its search field from the address and looks it up on load.
+  { carrier: 'meiyi', number: 'ZQ58301746XK',
+    route: /^http:\/\/8\.129\.30\.247:9999\/track\?waybillnumber=ZQ58301746XK$/,
+    marker: /可输入多个单号查询/ },
 ];
 
 /**
@@ -4064,3 +4093,5 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   bovo: 'Bovo\'s ten-digit shipment numbers run densely, so a synthetic one can open a stranger\'s parcel; only a known shipment verifies the link',
   'purolator-freight': 'Purolator Freight\'s ten-digit PROs run densely, so a synthetic one can open another shipper\'s shipment; only a known PRO verifies the link',
 };
+
+export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases];

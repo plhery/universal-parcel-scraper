@@ -310,6 +310,14 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'flight-logistics': ['FLG0000000001'],
   'ecourier-uk': ['10000001'],
   'airwings-india': ['AW0000000001'],
+  'eps-cross-border': ['EPSCRO99000025'],
+  'hong-hai-chain': ['HONGHA99000025'],
+  skuare: ['SKUARE99000025'],
+  yatatong: ['YATATO99000025'],
+  jiazhi: ['JIAZHI99000025'],
+  haoyu: ['HAOYU99000025'],
+  'ada-international': ['ADAI9900000025'],
+  meiyi: ['MEIYI9900000025'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {
