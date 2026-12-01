@@ -198,6 +198,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'zhejiang-yitong': ['ZJYITO9900000025'],
   'aoying-international': ['AOYING9900000025'],
   'fux-international': ['FUXINT9900000025'],
+  'domain-wide': ['SHYQD9900000025'],
   chunhong: ['TEST0000000001'],
   jinyangcheng: ['TEST0000000001'],
   'leiyi-international': ['TEST0000000001'],

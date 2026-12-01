@@ -3936,6 +3936,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   gofast: 'The Hualei page draws a record on the server, and no public GoFast waybill is known to check the page against.',
   'hy-express': 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public HY Express waybill is known to check the page against.',
   changjun: 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public Changjun waybill is known to check the page against.',
+  'domain-wide': 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public Domain-wide waybill is known to check the page against.',
   xwwt: 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public XWWT waybill is known to check the page against.',
   xiangcheng: 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public Xiangcheng waybill is known to check the page against.',
   'topex-logistics': 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public Topex Logistics waybill is known to check the page against.',

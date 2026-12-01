@@ -356,6 +356,7 @@ import { adapter as dniproLlc } from '../carriers/dnipro-llc/adapter.js';
 import { adapter as dobropost } from '../carriers/dobropost/adapter.js';
 import { adapter as dohrnTransfer } from '../carriers/dohrn-transfer/adapter.js';
 import { adapter as domainLogistics } from '../carriers/domain-logistics/adapter.js';
+import { adapter as domainWide } from '../carriers/domain-wide/adapter.js';
 import { adapter as domex } from '../carriers/domex/adapter.js';
 import { adapter as domexDo } from '../carriers/domex-do/adapter.js';
 import { adapter as dongdu } from '../carriers/dongdu/adapter.js';
@@ -1984,6 +1985,7 @@ export const REGISTRY: RegistryDefinition = {
     "dobropost": dobropost,
     "dohrn-transfer": dohrnTransfer,
     "domain-logistics": domainLogistics,
+    "domain-wide": domainWide,
     "domex": domex,
     "domex-do": domexDo,
     "dongdu": dongdu,
@@ -3837,6 +3839,7 @@ export const REGISTRY: RegistryDefinition = {
     "dobropost": "dobropost",
     "dohrn-transfer": "dohrn-transfer",
     "domain-logistics": "domain-logistics",
+    "domain-wide": "domain-wide",
     "domesa": "universal",
     "domex": "domex",
     "domex-do": "domex-do",

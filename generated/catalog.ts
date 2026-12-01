@@ -24444,6 +24444,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "domain-wide": {
+    "displayName": "Domain-wide",
+    "color": "#1565c0",
+    "aliases": [
+      "域全达",
+      "域全达国际",
+      "上海域全达"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "domain-wide",
+      "localClocks": true
+    },
+    "canaryUrl": "https://shyqd.rtb56.com/track_query.aspx",
+    "trackingUrlTemplate": "https://shyqd.rtb56.com/track_query.aspx?track_number={trackingNumber}",
+    "trackingSearchUrl": "https://shyqd.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "shyqd.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "domesa": {
     "displayName": "Domesa",
     "color": "#003ca6",
@@ -88505,6 +88539,7 @@ export const CARRIER_IDS = [
   "dobropost",
   "dohrn-transfer",
   "domain-logistics",
+  "domain-wide",
   "domesa",
   "domex",
   "domex-do",
@@ -91046,6 +91081,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dobropost": ["dobropost-1"],
   "dohrn-transfer": [],
   "domain-logistics": [],
+  "domain-wide": [],
   "domesa": [],
   "domex": [],
   "domex-do": [],
