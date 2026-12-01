@@ -78,10 +78,10 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Shipper created a label; UPS does not have the parcel yet.
   ['MP', 'registered'],
   // Drop-off at an access point, the access point readying it for UPS, a
-  // pickup scan, the RFID-confirmed collection from the access point, the
+  // pickup scan, the RFID-confirmed collection from the access point or the sender, the
   // parcel on its way to its first UPS facility, and the origin scan there.
   // The adapter reads these as transit after a facility scan or the parcel's delivery leg.
-  ['XD', 'accepted'], ['ZO', 'accepted'], ['PU', 'accepted'], ['PC', 'accepted'], ['AG', 'accepted'], ['OR', 'accepted'],
+  ['XD', 'accepted'], ['ZO', 'accepted'], ['PU', 'accepted'], ['PC', 'accepted'], ['PT', 'accepted'], ['AG', 'accepted'], ['OR', 'accepted'],
   // Facility scans, export and import scans. OC is worded "Arrived at Facility" too.
   ['AR', 'in_transit'], ['OC', 'in_transit'], ['DP', 'in_transit'], ['DS', 'in_transit'], ['YP', 'in_transit'], ['HL', 'in_transit'],
   ['EP', 'in_transit'], ['IP', 'in_transit'],

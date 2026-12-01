@@ -353,6 +353,8 @@ describe('UPS structured response', () => {
     expect(readLateRegistrations(late).events?.[1]).toMatchObject({ stage: 'accepted', stage_source: 'none' });
     expect(upgraded([scan('MP', 'Shipper created a label, UPS has not received the package yet. ', '20261114 17:30:00', 'United States'),
       scan('PU', 'Pickup Scan', '20261114 14:00:00')])).toMatchObject({ current_stage: 'accepted', last_status_text: 'Pickup Scan' });
+    expect(upgraded([scan('PT', 'RFID Confirmed Pickup', '20261114 18:00:00'), label]).events?.[0])
+      .toMatchObject({ provider_code: 'PT', stage: 'accepted', stage_source: 'carrier_map' });
     // Once UPS has the parcel, the request keeps it in transit.
     expect(upgraded([request, scan('AR', 'Arrived at Facility', '20261114 10:00:00')]).events?.[0])
       .toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
