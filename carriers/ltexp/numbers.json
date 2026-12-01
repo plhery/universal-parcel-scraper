@@ -1,0 +1,24 @@
+{
+  "carrier": "ltexp",
+  "records": [
+    {
+      "number": "LTEXP8945682906YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260720004451/https://www.parcelpanel.com/couriers/ltexp/",
+        "date": "2026-07-20",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ltexp",
+        "confidence": "high"
+      },
+      "note": "ParcelPanel's Ltexp page offered it to try, as this capture shows. Letian's tracker answers it as a parcel flown from Shanghai and delivered in California."
+    }
+  ]
+}

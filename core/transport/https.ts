@@ -10,12 +10,19 @@ const EMPTY = new Set([204, 205, 304]);
  * given intermediates, for a server that sends its certificate without the
  * intermediate. Browsers fetch a missing intermediate themselves; Node refuses
  * the connection. The intermediates apply to this fetch only, never to the
- * process. It sends text bodies only, asks for no compression and follows no
- * redirect: a redirect is answered only to `redirect: 'manual'`. `maxHeaderSize`
- * reads replies whose headers pass Node's 16 KB limit.
+ * process. It reads as {@link fetchThrough} does.
  */
 export function fetchTrusting(intermediates: readonly string[], options: { maxHeaderSize?: number } = {}): typeof fetch {
-  const agent = new Agent({ ca: [...rootCertificates, ...intermediates] });
+  return fetchThrough(new Agent({ ca: [...rootCertificates, ...intermediates] }), options);
+}
+
+/**
+ * A fetch over Node's HTTPS client through the given agent, which decides how
+ * the connection is verified. It sends text bodies only, asks for no compression
+ * and follows no redirect: a redirect is answered only to `redirect: 'manual'`.
+ * `maxHeaderSize` reads replies whose headers pass Node's 16 KB limit.
+ */
+export function fetchThrough(agent: Agent, options: { maxHeaderSize?: number } = {}): typeof fetch {
   return (input, init = {}) => new Promise<Response>((resolve, reject) => {
     const url = input instanceof Request ? input.url : String(input);
     const sent = init.body ?? undefined;

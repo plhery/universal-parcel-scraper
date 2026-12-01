@@ -10,8 +10,9 @@ import type { CarrierId } from '../generated/catalog.js';
 
 /**
  * Automatic carriers whose front door the probe skips, and why: each was seen
- * answering networks other than the runner's, or its carrier no longer runs a
- * site. The probe lists them in its summary instead of probing them.
+ * answering networks other than the runner's, its carrier no longer runs a
+ * site, or it sends a certificate only its adapter trusts. The probe lists them
+ * in its summary instead of probing them.
  */
 export const unreachableFrontDoors: Partial<Record<CarrierId, string>> = {
   'aaa-cooper': 'www.aaacooper.com drops connections from outside the Americas and from the runner\'s network; other networks in the United States get its home page',
@@ -32,6 +33,7 @@ export const unreachableFrontDoors: Partial<Record<CarrierId, string>> = {
   'kerry-tj': 'www.kerrytj.com answers only Taiwanese networks',
   'kyrgyz-post': 'post.kg answers only Kyrgyz networks',
   'la-poste-tunisienne': 'www.poste.tn answers only Tunisian networks',
+  ltexp: 'www.ltexp.com.cn still sends a certificate that has expired, which its adapter trusts by its fingerprint and the probe does not',
   'makati-express': 'makati-express.com answers no network, and Philippine Customs has revoked the company\'s registration',
   pakettipiste: 'pakettipisteseuranta.r2web.fi does not answer connections from the United States; European networks get its tracking page',
   'pavan-courier': 'pavancourierservice.com refuses connections from the United States and France; Indian and German networks get its tracking page',

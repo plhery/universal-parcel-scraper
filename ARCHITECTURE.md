@@ -147,6 +147,13 @@ keeps: over the global fetch through Node's HTTPS client, and through a host's o
 a dispatcher on each request that trusts Node's roots and that intermediate. A fetcher that
 routes the host through a dispatcher of its own, such as a proxy, uses that one instead. The
 process's trusted certificates never change.
+A server that still sends a certificate that has expired is read through
+[trustingExpiredCertificate](core/transport/expiredCertificate.ts) with the host and the
+certificate's SHA-256 fingerprint, the same two ways. A chain Node verifies is used as usual.
+Otherwise the expiry must be the only fault: the certificate is the pinned one, names the host
+and serves a server, and each issuer up to one of Node's roots is a current authority that signs
+the certificate below it. Any other fault refuses the connection before a request is sent, as a
+transport failure. TLS sessions are not resumed, so every connection shows its certificate.
 A direct step that a check only a browser passes refuses, such as Correios's Turnstile page,
 can rest through [DirectRest](core/runner/directRest.ts): the carrier's lookups with a browser
 service then skip it for a few hours, and the next one after that asks it again. Only that

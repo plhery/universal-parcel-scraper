@@ -860,6 +860,7 @@ import { adapter as longtengus } from '../carriers/longtengus/adapter.js';
 import { adapter as loomisExpress } from '../carriers/loomis-express/adapter.js';
 import { adapter as lotCargo } from '../carriers/lot-cargo/adapter.js';
 import { adapter as lotteGlobal } from '../carriers/lotte-global/adapter.js';
+import { adapter as ltexp } from '../carriers/ltexp/adapter.js';
 import { adapter as lufthansaCargo } from '../carriers/lufthansa-cargo/adapter.js';
 import { adapter as luluExpress } from '../carriers/lulu-express/adapter.js';
 import { adapter as lxPantos } from '../carriers/lx-pantos/adapter.js';
@@ -2438,6 +2439,7 @@ export const REGISTRY: RegistryDefinition = {
     "loomis-express": loomisExpress,
     "lot-cargo": lotCargo,
     "lotte-global": lotteGlobal,
+    "ltexp": ltexp,
     "lufthansa-cargo": lufthansaCargo,
     "lulu-express": luluExpress,
     "lx-pantos": lxPantos,
@@ -4488,6 +4490,7 @@ export const REGISTRY: RegistryDefinition = {
     "lot-cargo": "lot-cargo",
     "lotte-global": "lotte-global",
     "lso": "universal",
+    "ltexp": "ltexp",
     "ltl-kr": "universal",
     "lucky-fast-express": "universal",
     "lufthansa-cargo": "lufthansa-cargo",

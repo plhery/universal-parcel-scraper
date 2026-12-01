@@ -49274,6 +49274,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "ltexp": {
+    "displayName": "Letian Express",
+    "color": "#c9151d",
+    "aliases": [
+      "Ltexp",
+      "LTEXP",
+      "L-Tian Exp",
+      "乐天国际速递",
+      "乐天速递"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ltexp",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.ltexp.com.cn/",
+    "trackingSearchUrl": "https://www.ltexp.com.cn/",
+    "linkRules": [],
+    "detectionRules": [
+      {
+        "pattern": "^LTEXP\\d{10}YQ$",
+        "confidence": "high"
+      }
+    ]
+  },
   "ltl-kr": {
     "displayName": "LTL KR",
     "color": "#1b97d5",
@@ -87570,6 +87600,7 @@ export const CARRIER_IDS = [
   "lot-cargo",
   "lotte-global",
   "lso",
+  "ltexp",
   "ltl-kr",
   "lucky-fast-express",
   "lufthansa-cargo",
@@ -90061,6 +90092,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lot-cargo": [],
   "lotte-global": [],
   "lso": ["lso-1"],
+  "ltexp": ["ltexp-1"],
   "ltl-kr": [],
   "lucky-fast-express": [],
   "lufthansa-cargo": [],

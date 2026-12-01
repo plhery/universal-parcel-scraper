@@ -1,0 +1,66 @@
+{
+  "id": "ltexp",
+  "displayName": "Letian Express",
+  "aliases": [
+    "Ltexp",
+    "LTEXP",
+    "L-Tian Exp",
+    "乐天国际速递",
+    "乐天速递"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#c9151d"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ltexp",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "searchUrl": "https://www.ltexp.com.cn/",
+    "canaryUrl": "https://www.ltexp.com.cn/",
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "offset_timestamps",
+      "proof_of_delivery",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": [
+    {
+      "id": "ltexp-1",
+      "pattern": "^LTEXP\\d{10}YQ$",
+      "confidence": "high"
+    }
+  ]
+}

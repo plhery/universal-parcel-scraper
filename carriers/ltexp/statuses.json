@@ -1,0 +1,15 @@
+{
+  "carrier": "ltexp",
+  "entries": [
+    {"wording": "已上网：物流商收到下单信息，等待上门取件", "english": "Order received, awaiting collection", "language": "zh", "stage": "registered", "confirmedBy": "live", "note": "The shop's order data, before Letian collects the parcel. The row names the destination country as its place."},
+    {"wording": "收到包裹信息", "english": "Parcel information received", "language": "zh", "stage": "registered", "confirmedBy": "live", "note": "The parcel's data at the Shanghai operation centre, before the parcel is scanned in."},
+    {"wording": "包裹接收", "english": "Parcel received", "language": "zh", "stage": "accepted", "confirmedBy": "live", "note": "Letian's first scan of the parcel, at its Shanghai operation centre."},
+    {"wording": "包裹从分拣中心发出", "english": "Parcel left the sorting centre", "language": "zh", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "包裹到达机场，等待发运", "english": "Parcel arrived at the airport, awaiting departure", "language": "zh", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "包裹离开始发地", "english": "Parcel left the origin", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "The flight leaving China."},
+    {"wording": "到达目的国：包裹已经到达目的国家，正经海关检验或者转运中", "english": "Arrived in the destination country, in customs inspection or transfer", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "The arrival in the destination country, the same wording whether customs or the hand-over to the last-mile carrier follows: not a hold."},
+    {"wording": "运输途中：包裹正在转运中", "english": "In transit", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "The last-mile carrier's scans between its facilities, in one wording, some without a place."},
+    {"wording": "派送途中", "english": "Out for delivery", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live"},
+    {"wording": "签收成功：包裹已成功派送", "english": "Delivered", "language": "zh", "stage": "delivered", "confirmedBy": "live"}
+  ]
+}
