@@ -3831,6 +3831,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'tianzheng', number: 'TZTEU0000000000YQ',
     route: /^https:\/\/zstz\.kingtrans\.cn\/WebTrack\?action=list&language=en&istrack=false&bills=TZTEU0000000000YQ$/,
     marker: /Please enter the number \(up to 10\) alone/ },
+  // The NextSLS trace page looks up the numbers of its `numbers` parameter with its `app` id as it opens.
+  { carrier: 'yqs', number: 'TEST0000000199',
+    route: /^https:\/\/tracking\.nextsls\.com\/trace\?app=686f63bc81cc2241b447ab39&numbers=TEST0000000199$/,
+    marker: /系统中暂无该单号|查件系统/ },
   { carrier: 'eps-cross-border', number: 'TEST0000000199',
     route: /^http:\/\/www\.eps56\.com:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
     marker: /运单信息/ },
