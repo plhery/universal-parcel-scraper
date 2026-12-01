@@ -3931,6 +3931,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'yw-supply-chain': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   shennuo: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   '17post': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  shenfengxue: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   'krexi-international': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   qianliniao: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   gofast: 'The Hualei page draws a record on the server, and no public GoFast waybill is known to check the page against.',

@@ -68269,6 +68269,39 @@
     ],
     "detectionRules": []
   },
+  "shenfengxue": {
+    "displayName": "Shenfengxue",
+    "color": "#b8202e",
+    "aliases": [
+      "SFX",
+      "燊丰雪"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shenfengxue",
+      "localClocks": true
+    },
+    "canaryUrl": "https://sfx.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://sfx.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://sfx.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "sfx.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "shengao": {
     "displayName": "SHENGAO",
     "color": "#084485",

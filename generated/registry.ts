@@ -1218,6 +1218,7 @@ import { adapter as shadowfax } from '../carriers/shadowfax/adapter.js';
 import { adapter as shanggeng } from '../carriers/shanggeng/adapter.js';
 import { adapter as shanghaiQuanna } from '../carriers/shanghai-quanna/adapter.js';
 import { adapter as sheensync } from '../carriers/sheensync/adapter.js';
+import { adapter as shenfengxue } from '../carriers/shenfengxue/adapter.js';
 import { adapter as shengao } from '../carriers/shengao/adapter.js';
 import { adapter as shengfengLogistics } from '../carriers/shengfeng-logistics/adapter.js';
 import { adapter as shenglitong } from '../carriers/shenglitong/adapter.js';
@@ -2847,6 +2848,7 @@ export const REGISTRY: RegistryDefinition = {
     "shanggeng": shanggeng,
     "shanghai-quanna": shanghaiQuanna,
     "sheensync": sheensync,
+    "shenfengxue": shenfengxue,
     "shengao": shengao,
     "shengfeng-logistics": shengfengLogistics,
     "shenglitong": shenglitong,
@@ -5182,6 +5184,7 @@ export const REGISTRY: RegistryDefinition = {
     "shanghai-quanna": "shanghai-quanna",
     "sharf": "universal",
     "sheensync": "sheensync",
+    "shenfengxue": "shenfengxue",
     "shengao": "shengao",
     "shengfeng-logistics": "shengfeng-logistics",
     "shenghang": "universal",

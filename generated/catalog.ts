@@ -68274,6 +68274,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "shenfengxue": {
+    "displayName": "Shenfengxue",
+    "color": "#b8202e",
+    "aliases": [
+      "SFX",
+      "燊丰雪"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shenfengxue",
+      "localClocks": true
+    },
+    "canaryUrl": "https://sfx.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://sfx.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://sfx.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "sfx.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "shengao": {
     "displayName": "SHENGAO",
     "color": "#084485",
@@ -89832,6 +89865,7 @@ export const CARRIER_IDS = [
   "shanghai-quanna",
   "sharf",
   "sheensync",
+  "shenfengxue",
   "shengao",
   "shengfeng-logistics",
   "shenghang",
@@ -92374,6 +92408,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shanghai-quanna": [],
   "sharf": [],
   "sheensync": [],
+  "shenfengxue": [],
   "shengao": ["shengao-1"],
   "shengfeng-logistics": [],
   "shenghang": [],
