@@ -9858,6 +9858,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "altimax-courier": {
+    "displayName": "AltiMax Courier",
+    "color": "#26337a",
+    "countries": [
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "America/Moncton",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "altimax-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/altm.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/altm.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/altm.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/altm\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/altm\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "am-home-delivery": {
     "displayName": "AM Home Delivery",
     "color": "#013e81",
@@ -20985,6 +21023,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://t.17track.net/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "cm-forwarding": {
+    "displayName": "C&M Forwarding",
+    "color": "#1f3a68",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cm-forwarding",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/cm.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/cm.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/cm.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/cm\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/cm\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "cmt-express": {
@@ -47249,6 +47325,47 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "ja-frate": {
+    "displayName": "JA Frate",
+    "color": "#1c3f88",
+    "aliases": [
+      "JA Companies"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ja-frate",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/jaf.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/jaf.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/jaf.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/jaf\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/jaf\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "jadlog": {
     "displayName": "Jadlog",
     "color": "#dc0032",
@@ -59869,7 +59986,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "displayName": "Minimax Express",
     "color": "#c8102e",
     "countries": [
-      "US"
+      "CA"
     ],
     "selectable": true,
     "timezone": "America/Toronto",
@@ -64528,6 +64645,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "pace-motor-lines": {
+    "displayName": "Pace Motor Lines",
+    "color": "#ff6600",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "pace-motor-lines",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/pac.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/pac.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/pac.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/pac\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/pac\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "pace-usa": {
     "displayName": "Pace",
@@ -72757,6 +72912,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "rist-transport": {
+    "displayName": "RIST Transport",
+    "color": "#92012e",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rist-transport",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/hwep.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/hwep.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/hwep.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/hwep\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/hwep\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "rivigo": {
     "displayName": "Rivigo",
     "color": "#f4162d",
@@ -79655,6 +79848,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "specialized-freight-carriers": {
+    "displayName": "Specialized Freight Carriers",
+    "color": "#002a5c",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "specialized-freight-carriers",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/sfc.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/sfc.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/sfc.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/sfc\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/sfc\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "sped-trans": {
     "displayName": "Sped Trans",
     "color": "#f47216",
@@ -83029,6 +83260,47 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "tax-air": {
+    "displayName": "Tax-Air",
+    "color": "#1f3a68",
+    "aliases": [
+      "Tax Airfreight"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tax-air",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/taxa.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/taxa.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/taxa.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/taxa\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/taxa\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "taxydema": {
     "displayName": "Taxydema",
     "color": "#fe5000",
@@ -86280,6 +86552,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/rastreo\\.html$",
         "params": [
           "guia"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "trans-cal": {
+    "displayName": "Trans-Cal",
+    "color": "#1f3a68",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "trans-cal",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/tcav.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/tcav.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/tcav.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/tcav\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/tcav\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
         ]
       }
     ],
@@ -98986,6 +99296,7 @@ export const CARRIER_IDS = [
   "alphastline",
   "altcamp-express",
   "altex-curier",
+  "altimax-courier",
   "am-home-delivery",
   "amalgamated-distribution",
   "amass",
@@ -99316,6 +99627,7 @@ export const CARRIER_IDS = [
   "cli-express",
   "closer-logistics",
   "cloudlogistics365",
+  "cm-forwarding",
   "cmt-express",
   "cn-express-za",
   "cne",
@@ -100091,6 +100403,7 @@ export const CARRIER_IDS = [
   "j-and-t-mx",
   "j-and-t-sg",
   "j-and-t-uk",
+  "ja-frate",
   "jadlog",
   "jakeluyhtio-suomi",
   "jamaica-post",
@@ -100623,6 +100936,7 @@ export const CARRIER_IDS = [
   "oxperta-express",
   "ozon-express-ma",
   "ozon-logistics",
+  "pace-motor-lines",
   "pace-usa",
   "pacex",
   "pacific-international-lines",
@@ -100868,6 +101182,7 @@ export const CARRIER_IDS = [
   "rika-express",
   "rincos",
   "rishenghui",
+  "rist-transport",
   "rivigo",
   "rixinda",
   "riyu-logistics",
@@ -101075,6 +101390,7 @@ export const CARRIER_IDS = [
   "span-alaska",
   "spark-kz",
   "spc-worldwide-express",
+  "specialized-freight-carriers",
   "sped-trans",
   "spediamo",
   "spedire",
@@ -101174,6 +101490,7 @@ export const CARRIER_IDS = [
   "tarom-cargo",
   "tas-courier",
   "tawssil",
+  "tax-air",
   "taxydema",
   "tayari-courier",
   "tcc-co",
@@ -101269,6 +101586,7 @@ export const CARRIER_IDS = [
   "tracx-logis",
   "trailer-bridge",
   "tramaco",
+  "trans-cal",
   "trans-express-lk",
   "trans-o-flex",
   "trans-ontario",
@@ -101898,6 +102216,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "alphastline": ["alphastline-1"],
   "altcamp-express": [],
   "altex-curier": [],
+  "altimax-courier": [],
   "am-home-delivery": [],
   "amalgamated-distribution": [],
   "amass": [],
@@ -102228,6 +102547,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "cli-express": [],
   "closer-logistics": [],
   "cloudlogistics365": [],
+  "cm-forwarding": [],
   "cmt-express": ["cmt-express-1"],
   "cn-express-za": [],
   "cne": ["cne-1"],
@@ -103003,6 +103323,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "j-and-t-mx": ["j-and-t-mx-1"],
   "j-and-t-sg": ["j-and-t-sg-1"],
   "j-and-t-uk": ["j-and-t-uk-1"],
+  "ja-frate": [],
   "jadlog": ["jadlog-1","jadlog-collection"],
   "jakeluyhtio-suomi": [],
   "jamaica-post": [],
@@ -103535,6 +103856,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "oxperta-express": [],
   "ozon-express-ma": [],
   "ozon-logistics": ["ozon-logistics-1","ozon-logistics-2","ozon-logistics-3"],
+  "pace-motor-lines": [],
   "pace-usa": [],
   "pacex": [],
   "pacific-international-lines": [],
@@ -103780,6 +104102,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "rika-express": [],
   "rincos": [],
   "rishenghui": [],
+  "rist-transport": [],
   "rivigo": [],
   "rixinda": [],
   "riyu-logistics": [],
@@ -103987,6 +104310,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "span-alaska": [],
   "spark-kz": [],
   "spc-worldwide-express": [],
+  "specialized-freight-carriers": [],
   "sped-trans": [],
   "spediamo": [],
   "spedire": [],
@@ -104086,6 +104410,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tarom-cargo": [],
   "tas-courier": [],
   "tawssil": [],
+  "tax-air": [],
   "taxydema": [],
   "tayari-courier": [],
   "tcc-co": [],
@@ -104181,6 +104506,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tracx-logis": ["tracx-logis-1"],
   "trailer-bridge": [],
   "tramaco": [],
+  "trans-cal": [],
   "trans-express-lk": [],
   "trans-o-flex": [],
   "trans-ontario": [],
