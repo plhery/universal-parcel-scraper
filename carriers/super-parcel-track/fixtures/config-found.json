@@ -1,0 +1,20 @@
+{
+ "error": 0,
+ "msg": "",
+ "returnedConfig": {
+  "order_id": 9999999999901,
+  "fulfillment_timeint": 1794700000,
+  "way_bill_number": "YT9999999999999980",
+  "njrm": "8c1f0a6b2d3e4f5a6b7c8d9e0f1a2b3c",
+  "logistics_type_id": 3080,
+  "logistics_id": 1,
+  "tracking_status": 1,
+  "tracking_message": "",
+  "last_tracking_timeint": 1,
+  "carrier_selected": "",
+  "force_in_transit": 0,
+  "country_destination": "DE",
+  "ao_sp0_waybillnumber": "SP9999999999999980",
+  "lan_detected": ""
+ }
+}

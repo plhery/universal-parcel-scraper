@@ -1408,6 +1408,7 @@ import { adapter as sunson } from '../carriers/sunson/adapter.js';
 import { adapter as sunspeedy } from '../carriers/sunspeedy/adapter.js';
 import { adapter as sunyou } from '../carriers/sunyou/adapter.js';
 import { adapter as suocang } from '../carriers/suocang/adapter.js';
+import { adapter as superParcelTrack } from '../carriers/super-parcel-track/adapter.js';
 import { adapter as suratKargo } from '../carriers/surat-kargo/adapter.js';
 import { adapter as sutengExpress } from '../carriers/suteng-express/adapter.js';
 import { adapter as sutongst } from '../carriers/sutongst/adapter.js';
@@ -3153,6 +3154,7 @@ export const REGISTRY: RegistryDefinition = {
     "sunspeedy": sunspeedy,
     "sunyou": sunyou,
     "suocang": suocang,
+    "super-parcel-track": superParcelTrack,
     "surat-kargo": suratKargo,
     "suteng-express": sutengExpress,
     "sutongst": sutongst,
@@ -5665,7 +5667,7 @@ export const REGISTRY: RegistryDefinition = {
     "sunspeedy": "sunspeedy",
     "sunyou": "sunyou",
     "suocang": "suocang",
-    "super-parcel-track": "universal",
+    "super-parcel-track": "super-parcel-track",
     "superb-express": "universal",
     "supership": "universal",
     "surat-kargo": "surat-kargo",

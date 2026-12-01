@@ -1,0 +1,115 @@
+{
+ "error": 0,
+ "msg": "",
+ "finalRes": {
+  "statusCode": "Transit",
+  "status": "Transit",
+  "lastMileDetail": {
+   "num": "01505533685981",
+   "website": "",
+   "link": "",
+   "carrier": "DEDPD",
+   "en_name": "DEDPD"
+  },
+  "country_destination": "DE",
+  "country_origin": "NL",
+  "tracking_status_id": 1,
+  "trackingList": [
+   {
+    "timeint": 1795892220,
+    "msg": "At parcel delivery centre.",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795849500,
+    "msg": "In transit.",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795790400,
+    "msg": "Delivered to local carrier",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795701600,
+    "msg": "Departed from facility",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795689000,
+    "msg": "Arrived at sort facility",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795530000,
+    "msg": "Clearance processing completed - Import",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795458000,
+    "msg": "Start Customs Clearence",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795450800,
+    "msg": "Arrived at sort facility",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795444200,
+    "msg": "NOA received",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795430400,
+    "msg": "International flight has arrived",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795377600,
+    "msg": "International flight has departed",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795269600,
+    "msg": "Clearence processing completed - Export",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795262400,
+    "msg": "Arrived at the origin international airport",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795251600,
+    "msg": "The country of origin commences customs declaration.",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795222800,
+    "msg": "Shipment is in transit to next facility",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795170000,
+    "msg": "Departed from sort facility",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795176000,
+    "msg": "Sender goods issue",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795140000,
+    "msg": "Arrived at origin facility",
+    "msg_trans": ""
+   },
+   {
+    "timeint": 1795107600,
+    "msg": "Shipment information received",
+    "msg_trans": ""
+   }
+  ]
+ }
+}

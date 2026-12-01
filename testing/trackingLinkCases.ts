@@ -3903,6 +3903,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'tianzheng', number: 'TZTEU0000000000YQ',
     route: /^https:\/\/zstz\.kingtrans\.cn\/WebTrack\?action=list&language=en&istrack=false&bills=TZTEU0000000000YQ$/,
     marker: /Please enter the number \(up to 10\) alone/ },
+  // Super Parcel Track's detail page looks up its `tracking_num` parameter as it opens and writes Not Found for a made-up number.
+  { carrier: 'super-parcel-track', number: 'SP0000000000000001',
+    route: /^https:\/\/track-sp\.com\/tracking\/detail\?tracking_num=SP0000000000000001$/,
+    marker: /Not Found/ },
   // The NextSLS trace page looks up the numbers of its `numbers` parameter with its `app` id as it opens.
   { carrier: 'yqs', number: 'TEST0000000199',
     route: /^https:\/\/tracking\.nextsls\.com\/trace\?app=686f63bc81cc2241b447ab39&numbers=TEST0000000199$/,

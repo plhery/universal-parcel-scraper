@@ -76176,7 +76176,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "super-parcel-track"
     },
     "canaryUrl": "https://track-sp.com/tracking/detail",
     "trackingUrlTemplate": "https://track-sp.com/tracking/detail?tracking_num={trackingNumber}",

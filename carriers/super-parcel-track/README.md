@@ -1,20 +1,42 @@
 # Super Parcel Track
 
-Super Parcel Track parcels use enabled universal providers. There is no dedicated adapter.
-
 Super Parcel Track is a Chinese parcel line shipping web shop orders from China to Europe, duties unpaid.
 Its tracker is track-sp.com; Ant Parcel, at ant-parcel.com, is the same line under another name
 and reads the same tracker.
 
+## How it works
+
+The tracker's detail page, `GET /tracking/detail?tracking_num=<number>`, embeds the query it signs for the
+number: the number, the visitor's address and the page's hash. The page posts that query back, and the
+adapter does the same, over HTTPS:
+
+1. `direct`: the detail page, then `POST /tracking/detail/from_us_site_need_config.html` with the query,
+   which answers the order's config, then `POST /tracking/detail/ajaxTracking.html` with that config,
+   which answers the rows. No account, session, CAPTCHA or browser is needed.
+2. `retry`: the same three requests once more after one fails to reach the tracker or hangs.
+
+The config lookup answers a number the tracker does not hold with `Not Found`, a missing parcel. A query
+the page did not sign gets another refusal, which stays inconclusive.
+
+## Notes
+
+- Rows carry a Unix time and English words, without a place. They come newest first but for an
+  occasional slip, so they are put back in order.
+- The rows are staged by the shared wording rules; a row they do not read has no stage.
+- The reply names the delivery carrier and its number. DPD Germany (`DEDPD`) is read as a hand-over;
+  a delivery carrier the adapter does not know yet is left out.
+- The weekly canary probes the detail page.
+
+## Limitations
+
+- The fixtures are synthetic, in the layout of the tracker's replies: no public page shows a found
+  Super Parcel Track parcel.
+- The origin is not read: the reply gives the country the line flies from, not the sender's.
+
 ## Numbers
 
-Detection claims `SP` and sixteen digits, the shape of parcels its tracker holds. No public page
-shows a Super Parcel Track number, so the sample is made up.
-
-## Why there is no adapter
-
-Its tracker reads a number in three form posts carrying a per-page hash, without a session or CAPTCHA, and
-answers an unknown number with not found. No public number is known to see a found reply.
+Detection claims `SP` and sixteen digits, the shape of parcels its tracker holds. No public page shows
+a Super Parcel Track number, so the sample is made up.
 
 ## Links
 
@@ -23,5 +45,5 @@ the same parameter or from its path.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `SUPER_PARCEL_TRACK_TRACKING_NUMBER` (and optionally `SUPER_PARCEL_TRACK_UNKNOWN_NUMBER`) outside
+the repository and run `npm run test:carriers:live -- carriers/super-parcel-track`.
