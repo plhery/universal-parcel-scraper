@@ -1,0 +1,62 @@
+{
+  "id": "tongtu-international",
+  "displayName": "Tongtu International Supply Chain",
+  "aliases": [
+    "通途国际",
+    "深圳市通途国际供应链服务有限公司",
+    "Shenzhen Tongtu International Supply Chain Service"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "tongtu-international",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "searchUrl": "https://szttgj.itdida.com/",
+    "canaryUrl": "https://szttgj.itdida.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_tracking_number",
+      "customer_reference"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "customer_reference"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

@@ -60817,6 +60817,29 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "oujing-yuncang": {
+    "displayName": "Oujing Yuncang International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "OJYC",
+      "欧境云仓",
+      "深圳市欧境云仓国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "oujing-yuncang",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ojyc.itdida.com/",
+    "trackingSearchUrl": "https://ojyc.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ouke-cross-border": {
     "displayName": "Ouke Cross-Border Supply Chain",
     "color": "#333333",
@@ -81055,6 +81078,29 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "tongtu-international": {
+    "displayName": "Tongtu International Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "通途国际",
+      "深圳市通途国际供应链服务有限公司",
+      "Shenzhen Tongtu International Supply Chain Service"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tongtu-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://szttgj.itdida.com/",
+    "trackingSearchUrl": "https://szttgj.itdida.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "tongxi": {

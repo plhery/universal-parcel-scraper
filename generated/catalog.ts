@@ -60822,6 +60822,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "oujing-yuncang": {
+    "displayName": "Oujing Yuncang International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "OJYC",
+      "欧境云仓",
+      "深圳市欧境云仓国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "oujing-yuncang",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ojyc.itdida.com/",
+    "trackingSearchUrl": "https://ojyc.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ouke-cross-border": {
     "displayName": "Ouke Cross-Border Supply Chain",
     "color": "#333333",
@@ -81062,6 +81085,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "tongtu-international": {
+    "displayName": "Tongtu International Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "通途国际",
+      "深圳市通途国际供应链服务有限公司",
+      "Shenzhen Tongtu International Supply Chain Service"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tongtu-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://szttgj.itdida.com/",
+    "trackingSearchUrl": "https://szttgj.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "tongxi": {
     "displayName": "Tongxi Supply Chain",
     "color": "#0096AB",
@@ -95308,6 +95354,7 @@ export const CARRIER_IDS = [
   "ots-chile",
   "ouchi-scm",
   "ougu",
+  "oujing-yuncang",
   "ouke-cross-border",
   "overnite",
   "overseaex",
@@ -95907,6 +95954,7 @@ export const CARRIER_IDS = [
   "tonami",
   "tonda-global",
   "tongda-supply-chain",
+  "tongtu-international",
   "tongxi",
   "tongyhang",
   "too-express",
@@ -98060,6 +98108,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ots-chile": [],
   "ouchi-scm": [],
   "ougu": [],
+  "oujing-yuncang": [],
   "ouke-cross-border": [],
   "overnite": [],
   "overseaex": [],
@@ -98659,6 +98708,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tonami": [],
   "tonda-global": [],
   "tongda-supply-chain": [],
+  "tongtu-international": [],
   "tongxi": ["tongxi-1"],
   "tongyhang": ["tongyhang-1"],
   "too-express": [],

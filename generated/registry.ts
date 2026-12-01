@@ -1131,6 +1131,7 @@ import { adapter as osmWorldwide } from '../carriers/osm-worldwide/adapter.js';
 import { adapter as otsAstracon } from '../carriers/ots-astracon/adapter.js';
 import { adapter as ouchiScm } from '../carriers/ouchi-scm/adapter.js';
 import { adapter as ougu } from '../carriers/ougu/adapter.js';
+import { adapter as oujingYuncang } from '../carriers/oujing-yuncang/adapter.js';
 import { adapter as oukeCrossBorder } from '../carriers/ouke-cross-border/adapter.js';
 import { adapter as overseaex } from '../carriers/overseaex/adapter.js';
 import { adapter as overseasExpress } from '../carriers/overseas-express/adapter.js';
@@ -1546,6 +1547,7 @@ import { adapter as tobkk } from '../carriers/tobkk/adapter.js';
 import { adapter as todayKr } from '../carriers/today-kr/adapter.js';
 import { adapter as tonami } from '../carriers/tonami/adapter.js';
 import { adapter as tongdaSupplyChain } from '../carriers/tongda-supply-chain/adapter.js';
+import { adapter as tongtuInternational } from '../carriers/tongtu-international/adapter.js';
 import { adapter as tongxi } from '../carriers/tongxi/adapter.js';
 import { adapter as tongyhang } from '../carriers/tongyhang/adapter.js';
 import { adapter as topLogisticsAu } from '../carriers/top-logistics-au/adapter.js';
@@ -2959,6 +2961,7 @@ export const REGISTRY: RegistryDefinition = {
     "ots-astracon": otsAstracon,
     "ouchi-scm": ouchiScm,
     "ougu": ougu,
+    "oujing-yuncang": oujingYuncang,
     "ouke-cross-border": oukeCrossBorder,
     "overseaex": overseaex,
     "overseas-express": overseasExpress,
@@ -3374,6 +3377,7 @@ export const REGISTRY: RegistryDefinition = {
     "today-kr": todayKr,
     "tonami": tonami,
     "tongda-supply-chain": tongdaSupplyChain,
+    "tongtu-international": tongtuInternational,
     "tongxi": tongxi,
     "tongyhang": tongyhang,
     "top-logistics-au": topLogisticsAu,
@@ -5369,6 +5373,7 @@ export const REGISTRY: RegistryDefinition = {
     "ots-chile": "universal",
     "ouchi-scm": "ouchi-scm",
     "ougu": "ougu",
+    "oujing-yuncang": "oujing-yuncang",
     "ouke-cross-border": "ouke-cross-border",
     "overnite": "universal",
     "overseaex": "overseaex",
@@ -5997,6 +6002,7 @@ export const REGISTRY: RegistryDefinition = {
     "tonami": "tonami",
     "tonda-global": "universal",
     "tongda-supply-chain": "tongda-supply-chain",
+    "tongtu-international": "tongtu-international",
     "tongxi": "tongxi",
     "tongyhang": "tongyhang",
     "too-express": "universal",
