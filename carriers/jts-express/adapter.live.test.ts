@@ -15,8 +15,15 @@ describe('JTS Express live retrieval', () => {
     expect(answer.attempts[0]).toMatchObject({ source: 'jts-express', kind: 'ok' });
     const { events } = answer.result;
     expect(events.length).toBeGreaterThan(0);
-    // Days, or a day and the driver's clock, never an instant the trace does not give.
-    expect(events.every((event) => /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:00)?$/.test(event.local_time ?? ''))).toBe(true);
+    // Every scan has its wording and a clock: an instant with its offset, a wall clock or a day.
+    expect(events.every((event) => event.description
+      && (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/.test(String(event.time))
+        || /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2})?$/.test(String(event.local_time))))).toBe(true);
+    expect(JSON.stringify(answer.result)).not.toMatch(/objConsignee|objShipper|collHistories/);
+  }, 30_000);
+
+  it('recognizes the requested PRO number', async () => {
+    await expect(direct().recognize!(NUMBER)).resolves.toMatchObject({ known: true });
   }, 30_000);
 
   it('reads an unknown PRO number as not found', async () => {

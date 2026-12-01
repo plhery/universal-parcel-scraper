@@ -16,7 +16,7 @@ Goodyear, Arizona. Its site is wcsdistribution.com.
 
 - The trace is `wbprotrk`, the PRO trace of the TGIF freight system, read by
   [wbprotrk.ts](../numark-transportation/wbprotrk.ts), which [NuMark Transportation](../numark-transportation/README.md)
-  and [JTS Express](../jts-express/README.md) also use.
+  also uses.
 - A PRO number without a bill is HTTP 200 with "Error: Bill not found" and the number back in the
   form. "Invalid Pro number" refuses a number shorter than five or longer than nine digits; the
   adapter sends only five to nine digits.

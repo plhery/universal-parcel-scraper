@@ -1,7 +1,8 @@
 /**
  * `wbprotrk`, the PRO trace of the TGIF ("The Great Information Factory") LTL freight system,
- * which each carrier runs on its own host: NuMark Transportation, JTS Express, Dedicated Delivery
- * Professionals, Concept Freight and WCS Distribution among others. A GET with the PRO number in `wbfb` answers a server page: the
+ * which each carrier runs on its own host: NuMark Transportation, Dedicated Delivery Professionals,
+ * Concept Freight and WCS Distribution among others. JTS Express runs one too, but is read through
+ * its tracking widget. A GET with the PRO number in `wbfb` answers a server page: the
  * PRO number, the shipper, consignee and debtor, then one row per status, oldest first. Each
  * carrier keeps its own tracker address, number rule and status map; this module holds the
  * request and the reader they share.

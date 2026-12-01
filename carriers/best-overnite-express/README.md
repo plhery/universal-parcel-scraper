@@ -22,6 +22,8 @@ lookup its tracking page's widget makes.
   The adapter sends only eight or nine digits, padded to the nine the service gives a PRO number,
   and keeps a reply only when its `proNum` is the number asked.
 - Recognition makes the same request.
+- [trackingprod.ts](trackingprod.ts) reads the service; [JTS Express](../jts-express/README.md)'s
+  tracking page loads the same widget and is read by it too.
 
 ## Notes
 

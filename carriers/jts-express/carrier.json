@@ -19,12 +19,17 @@
       "direct",
       "retry"
     ],
-    "localClocks": true,
-    "dateOnlyScans": true
+    "recognition": {
+      "rank": 552
+    },
+    "localClocks": true
   },
   "capabilities": [
     "history",
     "location",
+    "delivered_at",
+    "eta",
+    "offset_timestamps",
     "receiver_address"
   ],
   "portal": {
@@ -35,38 +40,37 @@
       "status",
       "history",
       "location",
-      "scan_times",
+      "delivered_at",
       "signatory",
       "sender_name",
       "sender_address",
       "recipient_name",
       "recipient_address",
-      "postcodes",
-      "customer_reference",
-      "payment_details"
+      "postcodes"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "scan_times",
+      "delivered_at",
+      "eta",
+      "offset_timestamps",
+      "signatory",
+      "recipient_name",
       "recipient_address"
     ],
     "discarded": [
-      "signatory",
       "sender_name",
       "sender_address",
-      "recipient_name",
-      "postcodes",
-      "customer_reference",
-      "payment_details"
+      "postcodes"
     ],
     "unavailable": [
-      "eta",
-      "weight",
+      "provider_code",
       "service_name",
+      "weight",
       "proof_of_delivery",
-      "offset_timestamps"
+      "delivery_partner",
+      "delivery_tracking_number"
     ]
   },
   "links": [

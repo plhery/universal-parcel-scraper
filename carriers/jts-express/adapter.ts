@@ -1,17 +1,15 @@
 import type { CarrierResult } from '../../core/result/index.js';
-import { parseWbprotrk, wbprotrkAdapter, type WbprotrkTenant } from '../numark-transportation/wbprotrk.js';
+import { parseTrackingprod, trackingprodAdapter, type TrackingprodTenant } from '../best-overnite-express/trackingprod.js';
 import { jtsStage } from './status.js';
 
-export const PROVIDER = 'jts-express';
+/** The lookup the tracking widget on jtsexpress.com makes for a PRO number. */
+export const JTS_API = 'https://trackingprod.jtsexpress.com/api/Tracking/GetTrackingDetails';
 
-/** The classic PRO trace JTS Express's site links. It answers plain HTTP only. */
-export const JTS_TRACKER = 'http://tgif.jtsexpress.com/cgi-bin/wbprotrk';
-
-export const JTS_TENANT: WbprotrkTenant = {
-  provider: PROVIDER, name: 'JTS Express', tracker: JTS_TRACKER, stage: jtsStage,
+export const JTS_TENANT: TrackingprodTenant = {
+  id: 'jts-express', provider: 'jts-express', name: 'JTS Express', api: JTS_API, stage: jtsStage,
 };
 
-/** Reads the trace's page for one PRO number. */
-export const parseJts = (html: string, pro: string): CarrierResult => parseWbprotrk(html, pro, JTS_TENANT);
+/** The reply of the widget's lookup for one PRO number. */
+export const parseJts = (payload: unknown, raw: string): CarrierResult => parseTrackingprod(JTS_TENANT, payload, raw);
 
-export const adapter = wbprotrkAdapter(JTS_TENANT);
+export const adapter = trackingprodAdapter(JTS_TENANT);

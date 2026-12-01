@@ -7005,9 +7005,9 @@
   },
   {
     "carrier": "jts-express",
-    "pattern": "^\\d{5,9}$",
+    "pattern": "^\\d{8,9}$",
     "kind": "by_design",
-    "reason": "JTS Express's PRO numbers of five to nine digits share their shape with many carriers' numbers, and nothing in the number points to JTS Express."
+    "reason": "JTS Express's PRO numbers of eight or nine digits share their shape with many carriers' numbers, and nothing in the number points to JTS Express."
   },
   {
     "carrier": "zto-freight",

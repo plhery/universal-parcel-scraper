@@ -1,0 +1,50 @@
+{
+  "objConsignee": {
+    "addresS1": "100 SAMPLE AVE",
+    "addresS2": "",
+    "city": "MIAMI",
+    "name": "SAMPLE CONSIGNEE",
+    "state": "FL",
+    "zip": "33100"
+  },
+  "collHistories": [
+    {
+      "date": "Jun 10 2004",
+      "description": "PICK UP MADE",
+      "location": "CARSON, CA.",
+      "time": "00:00"
+    },
+    {
+      "date": "Jun 10 2004",
+      "description": "PICKED UP (CLEAR)",
+      "location": "PICK UP",
+      "time": "00:00"
+    },
+    {
+      "date": "Jun 15 2004",
+      "description": "DELIVERED (CLEAR)",
+      "location": "A.SAMPLE",
+      "time": "08:00"
+    }
+  ],
+  "objShipper": {
+    "addresS1": "200 SAMPLE ST",
+    "addresS2": "",
+    "city": "CARSON",
+    "name": "JTS EXPRESS",
+    "state": "CA",
+    "zip": "90700"
+  },
+  "blNum": "NS",
+  "deliveryDate": "06/15/2004",
+  "errorCode": "",
+  "estDeliveryDate": "",
+  "historyCount": 3,
+  "palletCount": 0,
+  "pickNum": "",
+  "poNum": "NS",
+  "proNum": "020006501",
+  "shipDate": "06/10/2004",
+  "signedBy": "A.SAMPLE",
+  "status": "Delivered on 6/15/2004 at 8:00 signed by A.SAMPLE"
+}

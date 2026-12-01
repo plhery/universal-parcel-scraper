@@ -1,9 +1,8 @@
 {
   "carrier": "jts-express",
   "entries": [
-    {"wording": "PICKED UP", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The first row, without a terminal and with PICK UP in the column other rows give a manifest number: the pickup on the bill, before the row that says it was made."},
-    {"wording": "PICK UP MADE", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Picked up from the shipper, at the terminal that collected it."},
-    {"wording": "LINE", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The linehaul from the origin terminal to the destination terminal; the row names both."},
-    {"wording": "DELIVERED", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Its row gives the driver's clock in and out at the consignee, and who signed."}
+    {"wording": "PICK UP MADE", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Picked up from the shipper; its place is the terminal that collected it."},
+    {"wording": "PICKED UP (CLEAR)", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The pickup recorded without an exception, on the pickup's day without a time; its place is the classic trace's signature column, PICK UP."},
+    {"wording": "DELIVERED (CLEAR)", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A delivery signed for without exceptions; its place is who signed."}
   ]
 }

@@ -16,10 +16,9 @@ describe('Best Overnite Express live retrieval', () => {
     expect(answer.result.events.every((event) => event.description
       && (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/.test(String(event.time))
         || /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2})?$/.test(String(event.local_time))))).toBe(true);
-    // Nobody is named: a delivery's place is who signed, and the status line names them too.
-    expect(answer.result.receiver_name ?? null).toBeNull();
+    // A delivery's place is who signed, so it is not kept as a place.
     expect(answer.result.events.filter((event) => /^DELIVERED\b/i.test(String(event.description))).every((event) => !event.location)).toBe(true);
-    expect(JSON.stringify(answer.result)).not.toMatch(/signed by|objConsignee|objShipper|addresS/i);
+    expect(JSON.stringify(answer.result)).not.toMatch(/objConsignee|objShipper|collHistories/);
   }, 45_000);
 
   it.skipIf(!process.env.BEST_OVERNITE_EXPRESS_TRACKING_NUMBER)('recognizes the requested PRO number', async () => {

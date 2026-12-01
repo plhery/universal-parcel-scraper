@@ -50325,8 +50325,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "tracking": {
       "mode": "automatic",
       "adapter": "jts-express",
-      "localClocks": true,
-      "dateOnlyScans": true
+      "recognitionRank": 552,
+      "localClocks": true
     },
     "canaryUrl": "https://www.jtsexpress.com/",
     "trackingSearchUrl": "https://www.jtsexpress.com/shipment-tracking/",

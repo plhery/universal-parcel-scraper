@@ -295,6 +295,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "jordan-post": 881,
   "jrt": 984,
   "js-express": 916,
+  "jts-express": 552,
   "jumppoint": 586,
   "kazpost": 931,
   "kex": 959,
