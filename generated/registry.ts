@@ -1361,6 +1361,7 @@ import { adapter as proCarrier } from '../carriers/pro-carrier/adapter.js';
 import { adapter as proconExpressLines } from '../carriers/procon-express-lines/adapter.js';
 import { adapter as professionalCouriers } from '../carriers/professional-couriers/adapter.js';
 import { adapter as profitFields } from '../carriers/profit-fields/adapter.js';
+import { adapter as promedDelivery } from '../carriers/promed-delivery/adapter.js';
 import { adapter as promptXpress } from '../carriers/prompt-xpress/adapter.js';
 import { adapter as prontoDelivery } from '../carriers/pronto-delivery/adapter.js';
 import { adapter as prontoEnvios } from '../carriers/pronto-envios/adapter.js';
@@ -3375,6 +3376,7 @@ export const REGISTRY: RegistryDefinition = {
     "procon-express-lines": proconExpressLines,
     "professional-couriers": professionalCouriers,
     "profit-fields": profitFields,
+    "promed-delivery": promedDelivery,
     "prompt-xpress": promptXpress,
     "pronto-delivery": prontoDelivery,
     "pronto-envios": prontoEnvios,
@@ -6031,7 +6033,7 @@ export const REGISTRY: RegistryDefinition = {
     "product-care-group": "universal",
     "professional-couriers": "professional-couriers",
     "profit-fields": "profit-fields",
-    "promed-delivery": "universal",
+    "promed-delivery": "promed-delivery",
     "prompt-xpress": "prompt-xpress",
     "pronto-delivery": "pronto-delivery",
     "pronto-envios": "pronto-envios",

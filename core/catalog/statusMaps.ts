@@ -898,6 +898,7 @@ import { statusMap as tGroup } from '../../carriers/t-group/status.js';
 import { statusMap as takesend } from '../../carriers/takesend/status.js';
 import { statusMap as tanzaniaPosts } from '../../carriers/tanzania-posts/status.js';
 import { statusMap as tasCourier } from '../../carriers/tas-courier/status.js';
+import { statusMap as promedDelivery } from '../../carriers/promed-delivery/status.js';
 import { statusMap as taxydema } from '../../carriers/taxydema/status.js';
 import { statusMap as tccCo } from '../../carriers/tcc-co/status.js';
 import { statusMap as taqbinHk } from '../../carriers/taqbin-hk/status.js';
@@ -1889,6 +1890,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'athens-one-courier': tasCourier,
   'ermis-gr': tasCourier,
   'nikolas-express': tasCourier,
+  'promed-delivery': promedDelivery,
   'paquexpress-urgente': mundiExpress,
   'maam-envios': maamEnvios,
   'rojas-express': rojasExpress,

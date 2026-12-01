@@ -4625,6 +4625,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'athens-one-courier': 'The Pegasus Hermes search takes the voucher from its r18p01 parameter and loads the list the adapter reads, and no public voucher finds a shipment.',
   'ermis-gr': 'The Pegasus Hermes search takes the voucher from its r18p01 parameter and loads the list the adapter reads, and no public voucher finds a shipment.',
   'nikolas-express': 'The Pegasus Hermes search takes the voucher from its r18p01 parameter and loads the list the adapter reads, and no public voucher finds a shipment.',
+  'promed-delivery': 'The e-Courier tracker takes the order from its Tracking parameter and shows the details the adapter reads, and no public order number finds a shipment.',
   aiya: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   knl: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   'yingnuo-supply-chain': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',

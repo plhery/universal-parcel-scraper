@@ -1,4 +1,15 @@
 {
   "carrier": "promed-delivery",
-  "entries": []
+  "entries": [
+    {"wording": "Ordered", "stage": "registered", "language": "en", "confirmedBy": "fixture", "note": "The order was placed with the courier."},
+    {"wording": "Ready", "stage": "registered", "language": "en", "confirmedBy": "fixture", "note": "The time the sender has the shipment ready for collection."},
+    {"wording": "Dispatched", "stage": "registered", "language": "en", "confirmedBy": "fixture", "note": "A driver is assigned to the order, before collection."},
+    {"wording": "Dispatch", "stage": "registered", "language": "en", "confirmedBy": "fixture", "note": "A driver is assigned to the order, before collection."},
+    {"wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "fixture", "note": "The driver collected the shipment."},
+    {"wording": "PickedUp", "stage": "accepted", "language": "en", "confirmedBy": "fixture", "note": "The driver collected the shipment."},
+    {"wording": "Arrive Hub", "stage": "in_transit", "language": "en", "confirmedBy": "fixture", "note": "The shipment reached one of the courier's terminals."},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "fixture", "note": "Delivered."},
+    {"wording": "PodSign", "language": "en", "confirmedBy": "fixture", "note": "A signature was taken at one of the order's stops, the collection's or the delivery's, so it has no stage."},
+    {"wording": "Suplemental POD", "language": "en", "confirmedBy": "fixture", "note": "A further proof of delivery or collection, such as a photo or a note, so it has no stage."}
+  ]
 }

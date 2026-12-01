@@ -70402,12 +70402,24 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Detroit",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "promed-delivery",
+      "localClocks": true
     },
     "canaryUrl": "https://promeddel.e-courier.com/promeddel/home/wizard_tracking.asp",
+    "trackingUrlTemplate": "https://promeddel.e-courier.com/promeddel/home/Wizard_tracking.asp?UserGUID=&Tracking={trackingNumber}",
     "trackingSearchUrl": "https://promeddel.e-courier.com/promeddel/home/wizard_tracking.asp",
     "helpUrl": "https://promeddel.e-courier.com/promeddel/home/AboutTemplate.asp?SubMenuID=0",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "promeddel.e-courier.com"
+        ],
+        "pathPattern": "^/promeddel/home/[Ww]izard_[Tt]racking\\.asp$",
+        "params": [
+          "Tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "prompt-xpress": {

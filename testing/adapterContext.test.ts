@@ -407,6 +407,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'athens-one-courier': ['PGTEST0007'],
   'ermis-gr': ['PGTEST0008'],
   'nikolas-express': ['PGTEST0009'],
+  'promed-delivery': ['ZZ40404'],
   'ran-express': ['000000000306'],
   'exigent-express': ['000000000405'],
   'class-package': ['000000000504'],

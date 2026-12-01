@@ -1,0 +1,110 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import { detectCarrierMatch } from '../../core/detection/index.js';
+import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { adapter, TENANT } from './adapter.js';
+import { ecourierUrl, ecourierWallClock, readEcourierPage } from './ecourier.js';
+
+// The order number of the archived page, and a made-up one in the software's letters and digits.
+const ORDER = '4041977';
+const NUMBER = 'ZZ40404';
+const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'latin1');
+const reply = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'text/html' } });
+const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+// The page a tracking link opens, then the Quick Track form's answer.
+const site = (linked: string, answered: string) => vi.fn<typeof fetch>(async (_input, init) =>
+  reply(init?.method === 'POST' ? answered : linked));
+
+describe('ProMed Delivery on e-Courier', () => {
+  it('claims no shape', () => {
+    expect(detectCarrierMatch(ORDER).candidates ?? []).not.toContain('promed-delivery');
+  });
+
+  it('reads the order a tracking link opens, its activity newest first on the courier\'s wall clocks', async () => {
+    const fetcher = site(fixture('delivered.html'), '');
+    const result = await adapter(environment(fetcher)).track({ number: ` ${ORDER} ` });
+    expect(result).toMatchObject({
+      status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
+      last_update: null, last_update_local: '2020-10-22T12:51:36',
+    });
+    expect(result.events!.map((event) => [event.local_time, event.description, event.stage])).toEqual([
+      ['2020-10-22T12:51:36', 'PodSign', undefined],
+      ['2020-10-22T12:51:36', 'Delivered', 'delivered'],
+      ['2020-10-22T12:51:31', 'Suplemental POD', undefined],
+      ['2020-10-22T12:50:56', 'PodSign', undefined],
+      ['2020-10-22T08:35:16', 'PickedUp', 'accepted'],
+      ['2020-10-22T08:35:16', 'Dispatch', 'registered'],
+      ['2020-10-19T21:33:06', 'Arrive Hub', 'in_transit'],
+    ]);
+    // Notes name drivers, manifests and how the proof was taken; none is read.
+    expect(JSON.stringify(result)).not.toMatch(/Manifest|Driver|Left At Door|Sample City/);
+    expect(fetcher.mock.calls.map(([url, init]) => [String(url), init?.method])).toEqual([
+      [`https://promeddel.e-courier.com/promeddel/home/Wizard_tracking.asp?UserGUID=&Tracking=${ORDER}`, 'GET'],
+    ]);
+  });
+
+  it('reads the milestones when the order lists no activity', () => {
+    const page = fixture('delivered.html').replace(/<table[^>]*>\s*<tr class=TrackingColor1>\s*<td colspan=5><font class=standard><big><b>Shipment Activity[\s\S]*?<\/table>/, '');
+    const read = readEcourierPage(page, ORDER, TENANT);
+    expect(read.kind).toBe('order');
+    if (read.kind !== 'order') return;
+    expect(read.result.events!.map((event) => [event.local_time, event.description])).toEqual([
+      ['2020-10-22T12:51:00', 'Delivered'],
+      ['2020-10-22T08:35:00', 'Dispatched'],
+      ['2020-10-22T08:35:00', 'Picked Up'],
+      ['2020-10-18T18:02:00', 'Ordered'],
+      ['2020-10-18T18:02:00', 'Ready'],
+    ]);
+    expect(read.result.current_stage).toBe('delivered');
+  });
+
+  it('asks the form when the link shows nothing or another order, and reads its answer', async () => {
+    const fetcher = site(fixture('silent.html'), fixture('not-found.html'));
+    await expect(adapter(environment(fetcher)).track({ number: NUMBER }))
+      .rejects.toMatchObject({ kind: 'not_found', message: 'ProMed Delivery has no order under this number' });
+    expect(fetcher.mock.calls.map(([url, init]) => [String(url), init?.method, String(init?.body ?? '')])).toEqual([
+      [ecourierUrl(TENANT, NUMBER), 'GET', ''],
+      ['https://promeddel.e-courier.com/promeddel/home/Wizard_tracking.asp?UserGUID=', 'POST', `Type=BTrack&Tracking=${NUMBER}`],
+    ]);
+    expect((fetcher.mock.calls[1]![1]!.headers as Record<string, string>)['Content-Type']).toBe('application/x-www-form-urlencoded');
+
+    await expect(adapter(environment(site(fixture('delivered.html'), fixture('not-found.html')))).track({ number: NUMBER }))
+      .rejects.toMatchObject({ kind: 'not_found' });
+    await expect(adapter(environment(site(fixture('silent.html'), fixture('delivered.html').replace(`<b>${ORDER}</b>`, `<b>${NUMBER}</b>`))))
+      .track({ number: NUMBER })).resolves.toMatchObject({ current_stage: 'delivered' });
+  });
+
+  it('leaves another order, a list or silence unread', async () => {
+    await expect(adapter(environment(site(fixture('delivered.html'), fixture('delivered.html')))).track({ number: NUMBER }))
+      .rejects.toMatchObject({ kind: 'indeterminate', message: 'ProMed Delivery showed another order for this number' });
+    await expect(adapter(environment(site(fixture('silent.html'), fixture('silent.html')))).track({ number: NUMBER }))
+      .rejects.toMatchObject({ kind: 'indeterminate', message: 'ProMed Delivery answered without a result' });
+  });
+
+  it('reads a browser check as a challenge and other pages or statuses as failures', async () => {
+    await expect(adapter(environment(site('<html><head><title>Just a moment...</title></head></html>', ''))).track({ number: NUMBER }))
+      .rejects.toMatchObject({ kind: 'challenge' });
+    await expect(adapter(environment(site('<html><body>Maintenance</body></html>', ''))).track({ number: NUMBER }))
+      .rejects.toMatchObject({ kind: 'schema' });
+    await expect(adapter(environment(site(fixture('delivered.html').slice(0, 9000), ''))).track({ number: ORDER }))
+      .rejects.toMatchObject({ kind: 'schema' });
+    const broken = vi.fn<typeof fetch>(async () => reply('<html>Server Error</html>', 500));
+    await expect(adapter(environment(broken)).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'transport' });
+  });
+
+  it('reads the page\'s clocks as wall clocks', () => {
+    expect(ecourierWallClock('10/22/2020 12:51:36 PM', 'x')).toBe('2020-10-22T12:51:36');
+    expect(ecourierWallClock('1/2/2021 12:05AM PST', 'x')).toBe('2021-01-02T00:05:00');
+    for (const value of ['13/01/2020 1:00 PM', '2/30/2020 1:00 PM', '2/3/2020 13:00 PM', '2020-01-01 10:00']) {
+      expect(() => ecourierWallClock(value, 'x'), value).toThrow();
+    }
+  });
+
+  it('sends nothing for a number the tracker cannot be asked for', async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    for (const number of ['ABCDEFGH', 'A1', 'A1'.padEnd(31, 'B')]) {
+      await expect(adapter(environment(fetcher)).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+});
