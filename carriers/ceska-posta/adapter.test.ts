@@ -139,7 +139,7 @@ describe('Česká pošta tracking adapter', () => {
       item.states.state.push({ id: 'Hz', date: '2026-03-05', text: 'The consignment was deposited at the delivering post office in the destination country.' });
     }), COLLECTED);
     expect(lower.current_stage).toBe('delivered');
-    expect(lower.events!.filter(event => event.provider_code === 'Hz')).toHaveLength(1);
+    expect(lower.events!.filter(event => event.provider_code === 'Hz')).toEqual([expect.objectContaining({ stage: 'ready_for_pickup', stage_source: 'carrier_map' })]);
     const long = parseCeskaPosta(edited('collected', item => {
       item.states.state.unshift(...Array.from({ length: 120 }, (_, index) => ({ id: '-F', date: '2026-03-03', text: `The consignment is transported ${index}.` })));
     }), COLLECTED);

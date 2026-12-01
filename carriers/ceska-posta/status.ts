@@ -28,10 +28,12 @@ const CODES: Readonly<Record<string, Stage>> = {
   '8U': 'in_transit',
   '8Z': 'in_transit',
   '53': 'out_for_delivery',
-  // Waits at a post office, after a failed attempt or as addressed.
+  // Waits at a post office, after a failed attempt or as addressed, at home or abroad as the destination post reports it.
   '81': 'ready_for_pickup',
   '82': 'ready_for_pickup',
   'P2': 'ready_for_pickup',
+  'Hz': 'ready_for_pickup',
+  'G3': 'ready_for_pickup',
   '91': 'delivered',
   '9V': 'returned',
   // A return under way, for the reason the code gives: not delivered and not back yet.

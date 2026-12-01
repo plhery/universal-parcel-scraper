@@ -12,6 +12,8 @@
     {"code": "FB", "wording": "The customs clearance in the destination country has been completed.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "F1", "wording": "The consignment has been received for transportation in the destination country.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "G1", "wording": "The consignment is being prepared for delivery in the destination country.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "Hz", "wording": "The consignment was deposited at the delivering post office in the destination country.", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "Left at the destination post's delivering office for collection, as after a failed delivery attempt there; deposited is the word 82 and P2 use too."},
+    {"code": "G3", "wording": "The consignment is ready for pickup in the destination country.", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live"},
     {"code": "-B", "wording": "The consignment is being transported to the delivering post office.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "51", "wording": "The consignment is being prepared for delivery.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Reached the delivery office or depot. Also seen at the sender's depot on the way back."},
     {"code": "53", "wording": "The consignment is being delivered.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
