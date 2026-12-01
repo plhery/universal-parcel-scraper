@@ -323,10 +323,9 @@ describe('standalone tracker', () => {
   it('returns the carriers that answered when others have not by the budget', async () => {
     const waiting = vi.fn<NonNullable<CarrierAdapter['recognize']>>().mockImplementation(hung);
     const tracker = createTracker({ providers: [], registry: recognizers({
-      dpd: async () => ({ known: true }), seur: waiting, brt: async () => ({ known: false }),
-      ciblex: async () => { throw new SchemaError('Ciblex'); },
+      dpd: async () => ({ known: true }), seur: waiting, brt: async () => { throw new SchemaError('BRT'); },
     }) });
-    const answer = { carrier: 'dpd', choices: [], asked: ['dpd', 'seur', 'brt', 'ciblex'], unanswered: ['seur', 'ciblex'] };
+    const answer = { carrier: 'dpd', choices: [], asked: ['dpd', 'seur', 'brt'], unanswered: ['seur', 'brt'] };
     await expect(tracker.recognize(ambiguous, { budgetMs: 30 })).resolves.toEqual(answer);
     // The budget still cancels what was in flight, before the wait ends.
     expect(waiting.mock.calls[0]![1]!.signal!.reason).toMatchObject({ name: 'TimeoutError' });
@@ -369,7 +368,7 @@ describe('standalone tracker', () => {
   });
 
   it('asks a carrier outside its countries in a round of its own, once every other carrier has missed the number', async () => {
-    // Delhivery's fourteen digits are DPD's and Hermes's elsewhere: asked after the six, never beside them.
+    // Delhivery's and Ciblex's fourteen digits are DPD's and Hermes's elsewhere: asked after the five, never beside them.
     const number = '12340678901250';
     const carriers = ['hermes-de', 'dpd', 'dpd-de', 'seur', 'brt', 'ciblex'];
     const unknown = async () => ({ known: false });
@@ -381,9 +380,9 @@ describe('standalone tracker', () => {
     await expect(tracker.recognize(number)).resolves.toEqual({ carrier: 'delhivery', choices: [], asked: [...carriers, 'delhivery'], unanswered: [] });
     delhivery.mockClear();
     tracker = createTracker({ providers: [], registry: recognizers({
-      ...Object.fromEntries(carriers.map(id => [id, unknown])), ciblex: knows, delhivery,
+      ...Object.fromEntries(carriers.map(id => [id, unknown])), brt: knows, delhivery,
     }) });
-    await expect(tracker.recognize(number)).resolves.toEqual({ carrier: 'ciblex', choices: [], asked: carriers, unanswered: [] });
+    await expect(tracker.recognize(number)).resolves.toEqual({ carrier: 'brt', choices: [], asked: carriers.slice(0, 5), unanswered: [] });
     expect(delhivery).not.toHaveBeenCalled();
   });
 
