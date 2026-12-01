@@ -143,6 +143,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "delivered": ["delivered","en"],
       "handed over for delivery": ["out_for_delivery","en"],
       "on the way": ["on_the_way","en"],
+      "out for delivery": ["out_for_delivery","en"],
       "ready for collection": ["ready_for_pickup","en"],
     },
   },

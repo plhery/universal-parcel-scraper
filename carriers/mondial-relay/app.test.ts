@@ -7,6 +7,8 @@ import { TrawlClient } from '../../core/transport/index.js';
 import { sendsThrough } from '../../core/transport/transportOf.js';
 import { MondialRelayTracker } from './adapter.js';
 import { MONDIAL_RELAY_APP_API, MondialRelayAppClient, parseMondialRelayApp } from './app.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { statusMap } from './status.js';
 
 // The app client's own HTTP/1.1 transport; no test here reaches the network through it.
 vi.mock('node:https', async (importOriginal) => ({ ...await importOriginal<typeof import('node:https')>(), request: vi.fn() }));
@@ -372,12 +374,15 @@ describe('Mondial Relay app step', () => {
   });
 
   it('asks the app for a label barcode without the stored postcode', async () => {
-    // The checksummed public sample barcode from adapter.test.ts: brand 12, shipment 12399999.
+    // The checksummed public sample barcode from adapter.test.ts, of brand 12.
     const barcode = '12123999999999999999999987';
     const uid = '1212399999';
     const { calls, client } = service({ search: [() => json({ list: [{ expedition: expedition(uid), delivery: {} }] })], detail: [() => json(detail(uid))] });
-    await expect(new MondialRelayTracker({ app: client, trawl: null }).fetch(barcode, POSTCODE))
+    // InPost's hub, asked for a parcel on its way, is not reached here; its failure leaves the app's answer.
+    const hub = vi.fn<typeof fetch>(() => Promise.reject(new Error('offline')));
+    await expect(new MondialRelayTracker({ app: client, trawl: null, fetcher: hub }).fetch(barcode, POSTCODE))
       .resolves.toMatchObject({ status: 'out_for_delivery', tracking_source: 'mobile-app-response' });
+    expect(hub).toHaveBeenCalledOnce();
     const search = calls.find(call => call.url.pathname.endsWith('search'))!;
     expect(Object.fromEntries(search.url.searchParams)).toEqual({ shipmentUid: uid });
   });
@@ -414,5 +419,78 @@ describe('Mondial Relay app step', () => {
       await expect(new MondialRelayTracker({ app: client, trawl: new TrawlClient(trawlServiceUrl, browser), fetcher: browser }).fetch(SHIPMENT, POSTCODE)).rejects.toThrow();
       expect(reached).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('InPost last mile', () => {
+  // The checksummed public sample barcode from adapter.test.ts, of brand 12.
+  const barcode = `12123${'9'.repeat(19)}87`;
+  const uid = barcode.slice(0, 10);
+  const label = barcode.slice(0, 12);
+  const NEWEST = '2026-01-03T08:53:24.524+01:00';
+
+  /** A parcel InPost's network delivers: the app stops at the hub before the last mile. */
+  function abroad(hint = 'Colis en route vers votre Point de retrait') {
+    return [{ expedition: expedition(uid, hint), delivery: { code: '', country: '', agencyCode: 0 }, detail: {
+      currentStep: 2, steps: [
+        { number: 2, status: 'Colis en transit', date: '2026-01-01T16:31:46Z', events: [
+          { label: 'Prise en charge de votre colis sur notre site logistique de .', date: '2026-01-02T03:28:51.079Z' },
+          { label: 'Colis expédié depuis le site MI3 - EXAMPLE TOWN', date: '2026-01-01T17:31:46.001Z' },
+        ] },
+      ],
+    } }];
+  }
+
+  function hubReply(trackingNumber = label, country = 'IT') {
+    return { trackingNumber, updatedAt: NEWEST, status: 'LMD.1001', statusTitle: 'Out for delivery', statusDescription: 'We will deliver your parcel soon',
+      origin: { countryCode: 'ES' }, destination: { countryCode: country }, trackingDetails: [
+        { status: 'MMD.1004', statusTitle: 'Tracked parcel progress', statusDescription: 'Your parcel is moving', datetime: '2026-01-01T18:31:46.001+01:00', place: 'null (IT)' },
+        { status: 'MMD.1001', statusTitle: 'Parcel at our warehouse', statusDescription: 'Your parcel is with us', datetime: '2026-01-02T04:28:51.079+01:00', place: 'null (IT)' },
+        { status: 'LMD.1001', statusTitle: 'Out for delivery', statusDescription: 'We will deliver your parcel soon', datetime: NEWEST, place: 'null (IT)' },
+      ] };
+  }
+
+  async function track(hub: (url: string) => Promise<Response>, reply = abroad()) {
+    const { client } = service({ search: [() => json({ list: [{ expedition: expedition(uid), delivery: {} }] })], detail: [() => json(reply)] });
+    const urls: string[] = [];
+    const fetcher = ((input: string | URL) => { urls.push(String(input)); return hub(String(input)); }) as typeof fetch;
+    const result = await new MondialRelayTracker({ app: client, trawl: null, fetcher }).fetch(barcode);
+    return { result, urls };
+  }
+
+  it('adds the scans InPost\'s hub has after the app\'s newest, for a parcel bound outside Mondial Relay\'s network', async () => {
+    const { result, urls } = await track(() => Promise.resolve(json(hubReply())));
+    expect(urls).toEqual([`https://inposteasy.com/api/tracking/${label}?language=en`]);
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Out for delivery',
+      last_update: NEWEST, destination_country: 'IT', tracking_source: 'mobile-app-response' });
+    expect(result.events).toEqual([
+      { time: NEWEST, location: '', description: 'Out for delivery', stage: 'out_for_delivery' },
+      { time: '2026-01-02T04:28:51.079+01:00', location: '', description: 'Prise en charge de votre colis sur notre site logistique.', stage: 'in_transit' },
+      { time: '2026-01-01T18:31:46.001+01:00', location: 'MI3 - EXAMPLE TOWN', description: 'Colis expédié depuis le site MI3 - EXAMPLE TOWN', stage: 'in_transit' },
+    ]);
+    // The parcel app's review reads the hub's wording through InPost's map.
+    expect(statusMap.stage(null, normalizeStatusWording('Out for delivery'))).toBe('out_for_delivery');
+    expect(statusMap.stage(null, normalizeStatusWording('Colis en route vers votre Point de retrait'))).toBeUndefined();
+  });
+
+  it('keeps the app\'s answer when the hub delivers in Mondial Relay\'s network, does not know the parcel, names another or fails', async () => {
+    const { result: alone } = await track(() => Promise.reject(new Error('offline')));
+    expect(alone).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-01-02T04:28:51.079+01:00' });
+    expect(alone.events).toHaveLength(2);
+    for (const hub of [
+      () => Promise.resolve(json(hubReply(label, 'FR'))),
+      () => Promise.resolve(json({ type: '/errors/external/not-found', title: 'NOT_FOUND', status: 404 }, 404)),
+      () => Promise.resolve(json(hubReply(`${label.slice(0, 11)}8`))),
+      () => Promise.resolve(new Response('<html></html>', { status: 200 })),
+    ]) {
+      const { result, urls } = await track(hub);
+      expect(urls).toHaveLength(1);
+      expect(result).toEqual(alone);
+    }
+  });
+
+  it('does not ask the hub for a delivered parcel', async () => {
+    const { urls } = await track(() => Promise.reject(new Error('hub asked')), abroad('Colis livré au destinataire'));
+    expect(urls).toEqual([]);
   });
 });

@@ -914,11 +914,14 @@ describe('documented Mondial Relay 26-digit label barcode', () => {
         url: apiUrl('121239999999', ''),
         html: VUE_PAGE,
         body: numericByteObject(JSON.stringify(syntheticSuccessFixture('12399999'))),
-      }), { headers: { 'Content-Type': 'application/json' } }));
+      }), { headers: { 'Content-Type': 'application/json' } }))
+      // InPost's hub, asked for a parcel waiting at its relay: its failure leaves the website's answer.
+      .mockRejectedValueOnce(new Error('offline'));
     const result = await new MondialRelayTracker({
       trawl: new TrawlClient('http://trawl.internal:8191/scrape'),
     }).fetch(barcode);
     expect(String(fetcher.mock.calls[1]![0])).toBe('http://trawl.internal:8191/scrape');
+    expect(String(fetcher.mock.calls[2]![0])).toBe(`https://inposteasy.com/api/tracking/${barcode.slice(0, 12)}?language=en`);
     expect(JSON.parse(String(fetcher.mock.calls[1]![1]?.body))).toMatchObject({
       url: apiUrl('121239999999', ''),
     });

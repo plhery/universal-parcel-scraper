@@ -15,6 +15,7 @@
  */
 import { classifyWording, type ClassifiedStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { statusMap as inpostStatusMap } from '../inpost/status.js';
 
 /** Fold a French label to the form the phrase lists are written in. */
 export function comparableText(value: string): string {
@@ -162,12 +163,13 @@ export function classifyScan(description: string, timestamp: number, outForDeliv
 /**
  * The logistics site a scan names, the only place a scan states: "Prise en
  * charge de votre colis sur notre site logistique de METZ.", "Colis en cours
- * de traitement sur le site METZ", "Colis expédié depuis le site METZ". A site
- * the parcel is sent towards is not where the scan happened, and "le site
- * logistique" without "de" names none.
+ * de traitement sur le site METZ", "Colis expédié depuis le site METZ". A
+ * site's name can start with its code ("MI3 - …"). A site the parcel is sent
+ * towards is not where the scan happened, and "le site logistique" without
+ * "de" names none.
  */
 export function scanSite(description: string): string {
-  const site = /\b(?:sur notre|sur le|depuis le) site (?:logistique de )?(\p{L}[\p{L}\p{M} '’-]{1,58}?)\s*\.?$/iu
+  const site = /\b(?:sur notre|sur le|depuis le) site (?:logistique de )?(\p{L}[\p{L}\p{M}\p{N} '’-]{1,58}?)\s*\.?$/iu
     .exec(description)?.[1]?.trim() ?? '';
   return /^logistique\b/i.test(site) ? '' : site;
 }
@@ -242,14 +244,16 @@ export function inpostSpainHeadlineStage(milestone: string): Stage | undefined {
  * What the map says about one scan. Mondial Relay's own scans carry no code, so their French
  * wording stages them; the last leg is out for delivery only when a milestone is dated at it,
  * which the stored scan does not keep. InPost Spain's scans carry their code, staged as its
- * page's parser stages them, save by the milestone the stored scan does not keep either.
+ * page's parser stages them, save by the milestone the stored scan does not keep either. The
+ * last mile InPost's hub adds keeps its English wording without the code, read as InPost's map
+ * reads it.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     if (code) return inpostSpainStage(code, wording, '')?.stage;
     if (comparableText(wording) === LAST_LEG) return undefined;
     const classified = classifyStatus(wording);
-    return classified.status === 'unknown' ? undefined : classified.stage;
+    return classified.status === 'unknown' ? inpostStatusMap.stage('', wording) : classified.stage;
   },
   gaps: [{
     wording: LAST_LEG,

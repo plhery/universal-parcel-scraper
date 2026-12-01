@@ -14,6 +14,7 @@
     { "code": "MMD.1003", "language": "en", "wording": "Dispatched from the Logistics Centre", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-08-31", "note": "Middle mile." },
     { "code": "MMD.1004", "language": "en", "wording": "On the way", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-08-31", "note": "Middle mile.", "template": "on_the_way" },
     { "code": "LMD.1001", "language": "en", "wording": "Handed over for delivery", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-08-31", "note": "Handed to the courier for delivery, to the door or to a locker.", "template": "out_for_delivery" },
+    { "code": "LMD.1001", "language": "en", "wording": "Out for delivery", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The hub's title for a Mondial Relay parcel InPost Italy delivers.", "template": "out_for_delivery" },
     { "code": "LMD.1002", "language": "en", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-08-31", "note": "Last mile." },
     { "code": "LMD.3006", "language": "en", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-08-31", "note": "Last mile redirect." },
     { "code": "LMD.3014", "language": "pl", "wording": "Paczka przekierowana", "confirmedBy": "live", "firstSeen": "2026-08-31", "note": "Redirected to another pickup point like LMD.3013, mostly before the first scan: not a movement, so the parcel keeps the stage it had." },

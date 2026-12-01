@@ -55,6 +55,10 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   the app keys on its time, place and wording.
 - Timestamps are kept exactly as sent with their offset. An offset-less value is dropped,
   not stamped with `Europe/Warsaw`, because four countries share this endpoint.
+- The hub also knows Mondial Relay's parcels by their label's first twelve digits, and
+  delivers some of them, such as those for Italy. [Mondial Relay](../mondial-relay/README.md)
+  asks it for that last mile through `parseInpostHubReply`; this adapter does not take those
+  numbers.
 - The hub words every parcel's scans in Polish, whatever its country or the
   `Accept-Language` header, unless `language` is set. A lookup whose `language` is Polish
   gets that; any other asks for English. Codes, clocks and places are the same in every

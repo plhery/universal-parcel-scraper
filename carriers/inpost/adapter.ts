@@ -136,7 +136,14 @@ function stageInpostScans(scans: readonly InpostScan[], code: string, wording: s
 }
 
 export function parseInpostTrackingResponse(payload: unknown, trackingNumber: string): CarrierResult {
-  const requested = normalizeInpostTrackingNumber(trackingNumber);
+  return parseInpostHubReply(payload, normalizeInpostTrackingNumber(trackingNumber));
+}
+
+/**
+ * The hub's reply to an identifier asked as it is, such as the first twelve digits of a Mondial
+ * Relay label, which the hub also knows: the reply must echo that identifier.
+ */
+export function parseInpostHubReply(payload: unknown, requested: string): CarrierResult {
   if (!isRecord(payload)) throw new SchemaError('InPost', 'InPost returned an invalid tracking response');
   const returned = clean(payload.trackingNumber, 64).toLocaleUpperCase('en-US').replace(/[\s.-]/g, '');
   if (!returned) throw new SchemaError('InPost', 'InPost did not return a shipment identifier');

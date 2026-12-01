@@ -13,10 +13,11 @@ import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { firstOccurrence, isoTime, zonedTime, type ParsedTime } from '../../core/time/index.js';
-import { cleanScalar, TRAWL_TRANSPORT_ALLOWANCE_MS, trawlBody, type TrawlClient, type TrawlScrapeRequest, type TrawlScrapeResponse } from '../../core/transport/index.js';
+import { cleanScalar, TRAWL_TRANSPORT_ALLOWANCE_MS, trawlBody, userAgentOf, type TrawlClient, type TrawlScrapeRequest, type TrawlScrapeResponse } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { MondialRelayAppClient } from './app.js';
 import { inpostSpainTrackingUrl, isInpostSpainNumber, readInpostSpain } from './inpostSpain.js';
+import { mayHaveInpostLastMile, readInpostHub, withInpostLastMile } from './lastMile.js';
 import { classifyScan, classifyStatus, headlineStatus, isRequestReceipt, milestoneNumberStatus, scanSite, scanWording } from './status.js';
 
 // Protocol provenance (inspected 2026-08-30):
@@ -41,6 +42,8 @@ const APP_RESERVE_MS = 500;
  * for the rest of the budget.
  */
 const DEFAULT_ESTIMATE_TIMEOUT_MS = 15_000;
+/** How long InPost's hub may take to add the last mile it delivers; it answers within a second. */
+const HUB_TIMEOUT_MS = 5_000;
 /**
  * How long a page's request token serves later lookups. The browser service replays the site's saved
  * session in each request and the token stays good with it: the tracking call alone takes about a
@@ -516,10 +519,12 @@ export class MondialRelayTracker {
         'Mondial Relay challenged direct tracking; configure FLARESOLVERR_URL for browser fallback',
       );
     }
-    return runSteps<CarrierResult>({
-      // Without a caller's budget the lookup leaves the service its own time and
-      // the request the allowance to bring the answer back.
-      carrier: 'mondial-relay', budgetMs: context.budgetMs ?? this.timeoutMs + TRAWL_TRANSPORT_ALLOWANCE_MS, signal: context.signal,
+    // Without a caller's budget the lookup leaves the service its own time and
+    // the request the allowance to bring the answer back.
+    const budgetMs = context.budgetMs ?? this.timeoutMs + TRAWL_TRANSPORT_ALLOWANCE_MS;
+    const deadline = performance.now() + budgetMs;
+    const result = await runSteps<CarrierResult>({
+      carrier: 'mondial-relay', budgetMs, signal: context.signal,
       recorder: this.#recorder,
     }, [
       {
@@ -558,6 +563,26 @@ export class MondialRelayTracker {
         run: ({ remainingMs, signal }) => this.#trawlResult(trawl!, credential, performance.now() + remainingMs, signal),
       },
     ]);
+    return this.#lastMile(result, credential, deadline, context.signal);
+  }
+
+  /**
+   * A parcel another network delivers, as InPost's does in Italy, gains from InPost's hub the scans
+   * Mondial Relay's sources stop short of. The hub is asked by the label's first twelve digits, for a
+   * parcel neither delivered nor returned and not bound for Mondial Relay's own last mile. A hub that
+   * fails, hangs or does not know the parcel leaves Mondial Relay's answer as it is.
+   */
+  async #lastMile(result: CarrierResult, credential: MondialRelayCredential, deadline: number, signal?: AbortSignal): Promise<CarrierResult> {
+    const timeoutMs = Math.floor(Math.min(HUB_TIMEOUT_MS, deadline - performance.now()));
+    if (credential.shipment.length !== 12 || !mayHaveInpostLastMile(result) || timeoutMs < 500) return result;
+    const hubSignal = signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs);
+    const hub = await readInpostHub(credential.shipment, {
+      signal: hubSignal, timeoutMs, userAgent: userAgentOf(this.#userAgent), ...(this.#fetcher ? { fetcher: this.#fetcher } : {}),
+    }).catch(() => {
+      signal?.throwIfAborted();
+      return null;
+    });
+    return hub ? withInpostLastMile(result, hub) : result;
   }
 
   #inpostSpain(number: string, context: TrackingContext): Promise<CarrierResult> {

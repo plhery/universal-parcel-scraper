@@ -58,6 +58,18 @@ An InPost Spain number (`FV` and eight digits) takes neither step:
    must be the number asked.
 2. `retry`: one more read when the page cannot be reached or hangs.
 
+A parcel Mondial Relay hands to another network has its last mile in InPost's
+[tracking hub](../inpost/README.md), which Mondial Relay's app and website stop short of: a
+parcel from Spain for Italy, delivered by InPost there, shows its out-for-delivery scan only in
+the hub. After either step, a label (26 digits, its 14-digit head or the 12-digit form) whose
+parcel is neither delivered nor returned is asked of the hub by its first twelve digits, which
+the hub echoes, within five seconds. The hub lists Mondial Relay's scans at the same instants in
+its own words. When it names a destination outside Mondial Relay's own last mile (FR, BE, LU, ES,
+PT, NL), its scans after Mondial Relay's newest are added and set the status. They keep the hub's
+English wording without its code, since InPost Spain's page gives the same codes other meanings;
+the parcel app's review reads that wording through InPost's map. A hub that fails, hangs or does
+not know the parcel leaves the answer as it is.
+
 A customer-reported association between references does not override this
 identity check. Outbound and return legs keep separate tracking identities;
 references with an unresolved prefix remain corpus evidence.
@@ -140,8 +152,8 @@ shipment → `SchemaError`.
   exception. App timestamps are UTC instants, shown on Paris clocks.
 - Neither source has a place field for a scan. A scan at a logistics site names
   it in its wording ("sur notre site logistique de METZ", "sur le site METZ",
-  "depuis le site METZ"), and that name becomes the scan's location, without a
-  country. Both sources word scans alike, so a scan keeps one identity whichever
+  "depuis le site METZ"), and that name, which can start with the site's code ("MI3 - …"),
+  becomes the scan's location, without a country. Both sources word scans alike, so a scan keeps one identity whichever
   answers; a scan stored without its site gains it in place. Without a site name the carrier
   writes "… sur notre site logistique de .", read as "… sur notre site logistique.".
 - While the parcel waits at a relay or locker, that point becomes the pickup
