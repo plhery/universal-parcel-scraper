@@ -80015,6 +80015,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "rico-cargo": {
+    "displayName": "Rico Cargo",
+    "color": "#333333",
+    "aliases": [
+      "广州瑞科国际货运代理有限公司",
+      "瑞科国际货运",
+      "瑞科南美专线",
+      "RICO"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rico-cargo",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://ricocargo.jiyunamei.com:5903/track/ViewTrack?NOS={trackingNumber}",
+    "trackingSearchUrl": "http://ricocargo.jiyunamei.com:5903/track/ViewTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "ricocargo.jiyunamei.com"
+        ],
+        "pathPattern": "^/track/ViewTrack/?$",
+        "params": [
+          "NOS"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "riders-express": {
     "displayName": "Riders Express",
     "color": "#042b55",
@@ -112390,6 +112424,7 @@ export const CARRIER_IDS = [
   "rhenus-it",
   "rhenus-za",
   "rheymah",
+  "rico-cargo",
   "riders-express",
   "rika-express",
   "rincos",
@@ -115652,6 +115687,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "rhenus-it": [],
   "rhenus-za": [],
   "rheymah": [],
+  "rico-cargo": [],
   "riders-express": [],
   "rika-express": [],
   "rincos": [],

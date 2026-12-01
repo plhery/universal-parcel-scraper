@@ -229,6 +229,7 @@ export const plainHttpFrontDoors = {
   qyun: 'its tracker is a Hualei tenant on 106.52.192.65:8082, served over plain HTTP only',
   'renan-logistics': 'its tracker is a jiyunamei tenant on renaex.jiyunamei.com:5902, served over plain HTTP only',
   rheymah: 'its tracker is a Hualei tenant on 49.232.81.9:8082, served over plain HTTP only',
+  'rico-cargo': 'its tracker is a jiyunamei tenant on ricocargo.jiyunamei.com:5903, served over plain HTTP only',
   'rm-logistics': 'its tracker is a Hualei tenant on 129.211.2.64:8082, served over plain HTTP only',
   roh56: 'its tracker is a GInfo server on www.roh56.com, served over plain HTTP only',
   'rongbang-international': 'its tracker is a Kingtrans tenant on rbgj.kingtrans.cn, served over plain HTTP only',

@@ -1641,6 +1641,7 @@ import { adapter as rhenusDe } from '../carriers/rhenus-de/adapter.js';
 import { adapter as rhenusIt } from '../carriers/rhenus-it/adapter.js';
 import { adapter as rhenusZa } from '../carriers/rhenus-za/adapter.js';
 import { adapter as rheymah } from '../carriers/rheymah/adapter.js';
+import { adapter as ricoCargo } from '../carriers/rico-cargo/adapter.js';
 import { adapter as rincos } from '../carriers/rincos/adapter.js';
 import { adapter as rishenghui } from '../carriers/rishenghui/adapter.js';
 import { adapter as ristTransport } from '../carriers/rist-transport/adapter.js';
@@ -3991,6 +3992,7 @@ export const REGISTRY: RegistryDefinition = {
     "rhenus-it": rhenusIt,
     "rhenus-za": rhenusZa,
     "rheymah": rheymah,
+    "rico-cargo": ricoCargo,
     "rincos": rincos,
     "rishenghui": rishenghui,
     "rist-transport": ristTransport,
@@ -7008,6 +7010,7 @@ export const REGISTRY: RegistryDefinition = {
     "rhenus-it": "rhenus-it",
     "rhenus-za": "rhenus-za",
     "rheymah": "rheymah",
+    "rico-cargo": "rico-cargo",
     "riders-express": "universal",
     "rika-express": "universal",
     "rincos": "rincos",
