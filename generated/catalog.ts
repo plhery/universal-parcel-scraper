@@ -22764,6 +22764,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "dafang-international": {
+    "displayName": "Dafang International Express",
+    "color": "#c62828",
+    "aliases": [
+      "达方国际快递",
+      "达方国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dafang-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://df.hlsz56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://df.hlsz56.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "df.hlsz56.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "dage-zhihui": {
     "displayName": "Dage Zhihui",
     "color": "#b71c1c",
@@ -92409,6 +92441,7 @@ export const CARRIER_IDS = [
   "d-express",
   "dac-uy",
   "daewoo-fastex",
+  "dafang-international",
   "dage-zhihui",
   "dago-express",
   "dai-post",
@@ -95093,6 +95126,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "d-express": [],
   "dac-uy": [],
   "daewoo-fastex": [],
+  "dafang-international": [],
   "dage-zhihui": [],
   "dago-express": [],
   "dai-post": ["dai-post-1","dai-post-2"],

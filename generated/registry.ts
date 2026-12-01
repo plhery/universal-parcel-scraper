@@ -335,6 +335,7 @@ import { adapter as cyprusPost } from '../carriers/cyprus-post/adapter.js';
 import { adapter as cyxfx } from '../carriers/cyxfx/adapter.js';
 import { adapter as dExpress } from '../carriers/d-express/adapter.js';
 import { adapter as dachser } from '../carriers/dachser/adapter.js';
+import { adapter as dafangInternational } from '../carriers/dafang-international/adapter.js';
 import { adapter as dageZhihui } from '../carriers/dage-zhihui/adapter.js';
 import { adapter as daiPost } from '../carriers/dai-post/adapter.js';
 import { adapter as dajuxing } from '../carriers/dajuxing/adapter.js';
@@ -2088,6 +2089,7 @@ export const REGISTRY: RegistryDefinition = {
     "cyxfx": cyxfx,
     "d-express": dExpress,
     "dachser": dachser,
+    "dafang-international": dafangInternational,
     "dage-zhihui": dageZhihui,
     "dai-post": daiPost,
     "dajuxing": dajuxing,
@@ -4040,6 +4042,7 @@ export const REGISTRY: RegistryDefinition = {
     "dac-uy": "universal",
     "dachser": "dachser",
     "daewoo-fastex": "universal",
+    "dafang-international": "dafang-international",
     "dage-zhihui": "dage-zhihui",
     "dago-express": "universal",
     "dai-post": "dai-post",

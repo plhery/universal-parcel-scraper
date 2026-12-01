@@ -30,6 +30,7 @@ export const plainHttpFrontDoors = {
   chengxian: 'its tracker is a Kingtrans tenant on chengxian.kingtrans.net, served over plain HTTP only',
   'chenxi-international': 'its tracker is an rtb56 tenant on zjcx.rtb56.com, served over plain HTTP only',
   chunhong: 'its tracker is a Hualei tenant on www.chunhonggyl.com:8082, served over plain HTTP only',
+  'dafang-international': 'its tracker is a Hualei tenant on df.hlsz56.com:8082, served over plain HTTP only',
   'dage-zhihui': 'its tracker is a Hualei tenant on 159.75.219.78:8082, served over plain HTTP only',
   dajuxing: 'its tracker is a Hualei tenant on 175.178.206.162:8082, served over plain HTTP only',
   dingju: 'its tracker is a Hualei tenant on 118.25.195.193:8082, served over plain HTTP only',
