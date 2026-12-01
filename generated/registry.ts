@@ -1130,6 +1130,7 @@ import { adapter as jifan } from '../carriers/jifan/adapter.js';
 import { adapter as jifeiLogistics } from '../carriers/jifei-logistics/adapter.js';
 import { adapter as jimiCrossBorder } from '../carriers/jimi-cross-border/adapter.js';
 import { adapter as jinchiSupplyChain } from '../carriers/jinchi-supply-chain/adapter.js';
+import { adapter as jindouyun } from '../carriers/jindouyun/adapter.js';
 import { adapter as jingchenen } from '../carriers/jingchenen/adapter.js';
 import { adapter as jingguangLogistics } from '../carriers/jingguang-logistics/adapter.js';
 import { adapter as jinghangSupplyChain } from '../carriers/jinghang-supply-chain/adapter.js';
@@ -1359,6 +1360,7 @@ import { adapter as mOne } from '../carriers/m-one/adapter.js';
 import { adapter as m24Logistics } from '../carriers/m24-logistics/adapter.js';
 import { adapter as maamEnvios } from '../carriers/maam-envios/adapter.js';
 import { adapter as madhurCourier } from '../carriers/madhur-courier/adapter.js';
+import { adapter as madrooex } from '../carriers/madrooex/adapter.js';
 import { adapter as maersk } from '../carriers/maersk/adapter.js';
 import { adapter as maerskEcommerce } from '../carriers/maersk-ecommerce/adapter.js';
 import { adapter as magicTrans } from '../carriers/magic-trans/adapter.js';
@@ -3622,6 +3624,7 @@ export const REGISTRY: RegistryDefinition = {
     "jifei-logistics": jifeiLogistics,
     "jimi-cross-border": jimiCrossBorder,
     "jinchi-supply-chain": jinchiSupplyChain,
+    "jindouyun": jindouyun,
     "jingchenen": jingchenen,
     "jingguang-logistics": jingguangLogistics,
     "jinghang-supply-chain": jinghangSupplyChain,
@@ -3851,6 +3854,7 @@ export const REGISTRY: RegistryDefinition = {
     "m24-logistics": m24Logistics,
     "maam-envios": maamEnvios,
     "madhur-courier": madhurCourier,
+    "madrooex": madrooex,
     "maersk": maersk,
     "maersk-ecommerce": maerskEcommerce,
     "magic-trans": magicTrans,
@@ -6532,6 +6536,7 @@ export const REGISTRY: RegistryDefinition = {
     "jikuaida": "universal",
     "jimi-cross-border": "jimi-cross-border",
     "jinchi-supply-chain": "jinchi-supply-chain",
+    "jindouyun": "jindouyun",
     "jingchenen": "jingchenen",
     "jingguang-logistics": "jingguang-logistics",
     "jinghang-supply-chain": "jinghang-supply-chain",
@@ -6821,6 +6826,7 @@ export const REGISTRY: RegistryDefinition = {
     "macau-post": "universal",
     "macspeedys": "universal",
     "madhur-courier": "madhur-courier",
+    "madrooex": "madrooex",
     "maersk": "maersk",
     "maersk-ecommerce": "maersk-ecommerce",
     "magic-trans": "magic-trans",

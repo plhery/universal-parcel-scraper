@@ -55773,6 +55773,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "jindouyun": {
+    "displayName": "Jindouyun International",
+    "color": "#7a3e9d",
+    "aliases": [
+      "筋斗云国际物流",
+      "浙江筋斗云供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jindouyun",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://ywjdy.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://ywjdy.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ywjdy.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "jingchenen": {
     "displayName": "Jingchenen International Logistics",
     "color": "#184888",
@@ -65062,6 +65094,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/madhurnet/cnsgtracking_2\\.aspx$",
         "params": [
           "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "madrooex": {
+    "displayName": "Madrooex",
+    "color": "#7a3e9d",
+    "aliases": [
+      "疯狂小袋",
+      "上海翼瀚货物运输代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "madrooex",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://121.196.228.3:8086/track_query.aspx",
+    "trackingSearchUrl": "http://121.196.228.3:8086/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "121.196.228.3"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
         ]
       }
     ],
@@ -116331,6 +116395,7 @@ export const CARRIER_IDS = [
   "jikuaida",
   "jimi-cross-border",
   "jinchi-supply-chain",
+  "jindouyun",
   "jingchenen",
   "jingguang-logistics",
   "jinghang-supply-chain",
@@ -116617,6 +116682,7 @@ export const CARRIER_IDS = [
   "macau-post",
   "macspeedys",
   "madhur-courier",
+  "madrooex",
   "maersk",
   "maersk-ecommerce",
   "magic-trans",
@@ -119735,6 +119801,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jikuaida": [],
   "jimi-cross-border": [],
   "jinchi-supply-chain": [],
+  "jindouyun": [],
   "jingchenen": [],
   "jingguang-logistics": [],
   "jinghang-supply-chain": [],
@@ -120021,6 +120088,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "macau-post": [],
   "macspeedys": [],
   "madhur-courier": [],
+  "madrooex": [],
   "maersk": [],
   "maersk-ecommerce": ["maersk-ecommerce-1"],
   "magic-trans": [],
