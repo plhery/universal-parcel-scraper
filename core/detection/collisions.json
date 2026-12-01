@@ -8630,6 +8630,24 @@
     "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. DPD Romania joins them for eleven digits starting with 8, asked only for lookups in Romania."
   },
   {
+    "shape": "9{11} starting 8 that fails the mod 7 check and passes the Luhn check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "dpd-ro",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "old-dominion",
+      "postlogistics",
+      "ppl",
+      "hainan-airlines-cargo"
+    ],
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. DPD Romania joins them for eleven digits starting with 8, asked only for lookups in Romania. Hainan Airlines Cargo comes first as a suggestion when the eleven digits open with its air waybill prefix 880."
+  },
+  {
     "shape": "9{11} starting 8 that fails the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",

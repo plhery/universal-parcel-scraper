@@ -42630,6 +42630,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^880[A-Z]{3}\\d{8}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^880\\d{8}$",
+        "confidence": "low",
+        "preferred": true
       }
     ]
   },
@@ -106613,7 +106618,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "haibeitong": [],
   "haichengda": [],
   "hailify": [],
-  "hainan-airlines-cargo": ["hainan-airlines-cargo-1","hainan-airlines-cargo-2"],
+  "hainan-airlines-cargo": ["hainan-airlines-cargo-1","hainan-airlines-cargo-2","hainan-airlines-cargo-3"],
   "haixin-express": [],
   "hanbang": [],
   "hanghui-logistics": [],

@@ -44,11 +44,15 @@ describe('Hainan Airlines Cargo air waybills', () => {
     }
   });
 
-  it('names Hainan Airlines Cargo for a dashed air waybill or one with its airport, not for eleven bare digits', () => {
+  it('names Hainan Airlines Cargo for a dashed air waybill or one with its airport, and suggests it first for eleven bare digits', () => {
     for (const written of ['880-12345675', '880-1234 5675', '880PEK12345675', '880-PEK-12345675']) {
       expect(detectCarrierMatch(written)).toMatchObject({ carrier: 'hainan-airlines-cargo', confidence: 'high' });
     }
-    expect(detectCarrierMatch(NUMBER).candidates).not.toContain('hainan-airlines-cargo');
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['hainan-airlines-cargo'] });
+    expect(detectCarrierMatch(NUMBER).candidates?.[0]).toBe('hainan-airlines-cargo');
+    for (const other of ['8801234567', '880123456750', '88112345675', '08012345675']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('hainan-airlines-cargo');
+    }
     expect(detectCarrierMatch('810-12345675').carrier).toBe('amerijet');
     expect(detectCarrierMatch('880PE12345675').candidates).not.toContain('hainan-airlines-cargo');
   });

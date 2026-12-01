@@ -69,6 +69,12 @@
       "id": "hainan-airlines-cargo-2",
       "pattern": "^880[A-Z]{3}\\d{8}$",
       "confidence": "high"
+    },
+    {
+      "id": "hainan-airlines-cargo-3",
+      "pattern": "^880\\d{8}$",
+      "confidence": "low",
+      "preferred": true
     }
   ]
 }

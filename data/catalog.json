@@ -42625,6 +42625,11 @@
       {
         "pattern": "^880[A-Z]{3}\\d{8}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^880\\d{8}$",
+        "confidence": "low",
+        "preferred": true
       }
     ]
   },

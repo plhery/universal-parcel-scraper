@@ -22,8 +22,9 @@ The tracking box on `www.hnacargo.com` posts the air waybill and a four-letter v
 ## Notes
 
 - Some forwarders write the origin airport between the prefix and the serial (`880-PEK-…`). Detection
-  names Hainan Airlines Cargo for that form and for the dashed air waybill; eleven bare digits are
-  left to the carriers whose numbers share the shape. The adapter checks the serial's IATA check digit.
+  names Hainan Airlines Cargo for that form and for the dashed air waybill. Readers also type the
+  eleven digits bare, a shape other carriers' numbers share, so there it is suggested first among
+  them. The adapter checks the serial's IATA check digit.
 - Each scan's time is the station's wall clock with no zone, under the heading "local time". One
   history crosses several zones, so the clocks stay `local_time`.
 - The location is the station's IATA code. The operation (`已制单`, or a Cargo-IMP code with its
