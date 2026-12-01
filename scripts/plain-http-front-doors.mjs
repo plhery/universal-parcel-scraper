@@ -113,6 +113,7 @@ export const plainHttpFrontDoors = {
   'leiyi-international': 'its tracker is a Hualei tenant on www.ly-b2c.com:8082, served over plain HTTP only',
   'lianke-supply-chain': 'its tracker is a Hualei tenant on www.sz-linkexpress.com:8082, served over plain HTTP only',
   lianpaida: 'its tracker is a Hualei tenant on 159.75.235.87:8082, served over plain HTTP only',
+  'lide-international': 'its tracker is a Hualei tenant on 129.204.214.77:8082, served over plain HTTP only',
   lingdong: 'its tracker is a Hualei tenant on tms.lingdong56.com:8082, served over plain HTTP only',
   'lingyun-supply-chain': 'its tracker is a Hualei tenant on 139.224.228.168:8082, served over plain HTTP only',
   logtt: 'its tracker is an rtb56 tenant on order.logtt.com, served over plain HTTP only',

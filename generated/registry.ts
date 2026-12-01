@@ -895,6 +895,7 @@ import { adapter as lianpaida } from '../carriers/lianpaida/adapter.js';
 import { adapter as libanpost } from '../carriers/libanpost/adapter.js';
 import { adapter as libertyExpress } from '../carriers/liberty-express/adapter.js';
 import { adapter as liccardi } from '../carriers/liccardi/adapter.js';
+import { adapter as lideInternational } from '../carriers/lide-international/adapter.js';
 import { adapter as lietuvosPastas } from '../carriers/lietuvos-pastas/adapter.js';
 import { adapter as lightningExpress } from '../carriers/lightning-express/adapter.js';
 import { adapter as lillebil } from '../carriers/lillebil/adapter.js';
@@ -2576,6 +2577,7 @@ export const REGISTRY: RegistryDefinition = {
     "libanpost": libanpost,
     "liberty-express": libertyExpress,
     "liccardi": liccardi,
+    "lide-international": lideInternational,
     "lietuvos-pastas": lietuvosPastas,
     "lightning-express": lightningExpress,
     "lillebil": lillebil,
@@ -4726,6 +4728,7 @@ export const REGISTRY: RegistryDefinition = {
     "liberty-express": "liberty-express",
     "libya-post": "universal",
     "liccardi": "liccardi",
+    "lide-international": "lide-international",
     "lietuvos-pastas": "lietuvos-pastas",
     "liftit": "universal",
     "lightning-express": "lightning-express",

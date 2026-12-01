@@ -50176,6 +50176,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "lide-international": {
+    "displayName": "Lide International",
+    "color": "#b3261e",
+    "aliases": [
+      "立德国际物流",
+      "广州立德国际物流有限公司"
+    ],
+    "countries": [
+      "CN",
+      "RU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lide-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://129.204.214.77:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://129.204.214.77:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "129.204.214.77"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "lietuvos-pastas": {
     "displayName": "Lietuvos paštas",
     "color": "#fedd00",
@@ -91397,6 +91430,7 @@ export const CARRIER_IDS = [
   "liberty-express",
   "libya-post",
   "liccardi",
+  "lide-international",
   "lietuvos-pastas",
   "liftit",
   "lightning-express",
@@ -94007,6 +94041,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "liberty-express": [],
   "libya-post": [],
   "liccardi": ["liccardi-1"],
+  "lide-international": [],
   "lietuvos-pastas": ["lietuvos-pastas-own","lietuvos-pastas-1","lietuvos-pastas-s10"],
   "liftit": [],
   "lightning-express": [],
