@@ -1,6 +1,7 @@
 import type { AdapterFactory, TrackingContext, TrackingInput } from '../../core/adapter/index.js';
-import { BudgetExceededError, ChallengeError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
+import { BudgetExceededError, ChallengeError, InputRequiredError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { HoldKind, serviceTag } from '../../core/runner/holds.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient, type TrawlScrapeResponse } from '../../core/transport/trawl.js';
@@ -87,6 +88,32 @@ export async function swiftxBrowser(trawl: TrawlClient, raw: string, signal: Abo
   return parseSwiftxCapture(page, number, Date.now(), Boolean(digits));
 }
 
+/** How long a number SwiftX asked phone digits for goes without a browser session while no digits come. */
+const DIGITS_REST_MS = 7 * 24 * 3_600_000;
+/** The most numbers kept; the oldest goes first. */
+const DIGITS_RESTS_KEPT = 10_000;
+
+/**
+ * Until when each number SwiftX showed only its summary for, asking the recipient's phone digits,
+ * gets that answer again without a browser session when a lookup brings no digits: SwiftX's answer
+ * stays the same until they come, and each read costs a session through Cloudflare's check. A
+ * lookup with digits reads the page. A restart forgets the numbers unless the host keeps adapters'
+ * holds (`keepAdapterHolds`); a saved hold names its number by `serviceTag` only (`#tag`), so the
+ * host's store keeps no tracking number, and a number that shares a saved tag waits its rest out.
+ */
+const digitsAsked = new Map<string, number>();
+const digitsHolds = new HoldKind('swiftx-digits-asked', (tag, until) => rest(`#${tag}`, until));
+
+function rest(key: string, until: number): void {
+  digitsAsked.delete(key);
+  digitsAsked.set(key, Math.min(until, Date.now() + DIGITS_REST_MS));
+  if (digitsAsked.size > DIGITS_RESTS_KEPT) digitsAsked.delete(digitsAsked.keys().next().value!);
+}
+
+function resting(number: string, now = Date.now()): boolean {
+  return Math.max(digitsAsked.get(number) ?? 0, digitsAsked.get(`#${serviceTag(number)}`) ?? 0) > now;
+}
+
 export class SwiftxTracker {
   constructor(private readonly options: { trawl?: TrawlClient | null; fetcher?: typeof fetch; recorder?: StepRecorder } = {}) {}
 
@@ -96,10 +123,31 @@ export class SwiftxTracker {
     const trawl = this.options.trawl;
     // Cloudflare challenges the tracker and its API for other clients, and the query needs the page's verification.
     if (!trawl) throw new ChallengeError(PROVIDER, 'SwiftX requires the browser tracking service');
-    return runSteps({ carrier: 'swiftx', budgetMs: context.budgetMs ?? SERVICE_MS + TRAWL_TRANSPORT_ALLOWANCE_MS,
-      signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'trawl', run: ({ signal, remainingMs }) => swiftxBrowser(trawl, number, signal, remainingMs, this.options.fetcher, digits) },
-    ]);
+    if (!digits && resting(number)) {
+      throw new InputRequiredError(PROVIDER, 'phoneDigits', 'SwiftX showed only its summary for this number and asks the last four digits of the recipient\'s phone',
+        { reason: 'parcel_found' });
+    }
+    try {
+      const result = await runSteps({ carrier: 'swiftx', budgetMs: context.budgetMs ?? SERVICE_MS + TRAWL_TRANSPORT_ALLOWANCE_MS,
+        signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER }, [
+        { id: 'trawl', run: ({ signal, remainingMs }) => swiftxBrowser(trawl, number, signal, remainingMs, this.options.fetcher, digits) },
+      ]);
+      if (resting(number)) {
+        // The digits unlocked the scans: lookups read the page again, after a restart too.
+        digitsAsked.delete(number);
+        digitsAsked.delete(`#${serviceTag(number)}`);
+        digitsHolds.save(serviceTag(number), Date.now());
+      }
+      return result;
+    } catch (error) {
+      // Refused digits leave the summary too: a lookup without them would get it again.
+      if (error instanceof InputRequiredError && error.field === 'phoneDigits') {
+        const until = Date.now() + DIGITS_REST_MS;
+        rest(number, until);
+        digitsHolds.save(serviceTag(number), until);
+      }
+      throw error;
+    }
   }
 }
 

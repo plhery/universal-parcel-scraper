@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { keepAdapterHolds, resetAdapterHolds, serviceTag, type AdapterHold } from '../../core/runner/holds.js';
 import { TrawlClient, type TrawlScrapeResponse } from '../../core/transport/trawl.js';
 import { adapter, normalizeSwiftxNumber, parseSwiftx, parseSwiftxCapture, swiftxPhoneDigits, swiftxTrackingUrl, SwiftxTracker, swiftxWording } from './adapter.js';
 import { SWIFTX_API } from './parser.js';
@@ -281,6 +282,47 @@ describe('SwiftX browser capture', () => {
     ] as const) {
       await expect(new SwiftxTracker({ trawl: service(body, status) }).fetch(DELIVERED, { budgetMs: 40_000 }), body)
         .rejects.toMatchObject({ kind: 'indeterminate', status });
+    }
+  });
+
+  it('answers a number SwiftX asked phone digits for without a browser session until digits come, and keeps the rest by tag', async () => {
+    const saved: AdapterHold[] = [];
+    await keepAdapterHolds({ load: async () => [], save: async (hold) => { saved.push(hold); } });
+    try {
+      const basic = fixture('delivered');
+      Object.assign(answer(basic), { trackingNo: MOVING, unlockStatus: 'BASIC', trackingEventList: [] });
+      const summary = reply({ body: JSON.stringify(basic) });
+      const scrape = vi.fn().mockResolvedValue(page([summary]));
+      const tracker = new SwiftxTracker({ trawl: { scrape } as unknown as TrawlClient });
+      await expect(tracker.fetch(MOVING, { budgetMs: 40_000 })).rejects.toMatchObject({ kind: 'input_required', field: 'phoneDigits', reason: 'parcel_found' });
+      expect(saved).toEqual([{ key: `swiftx-digits-asked/${serviceTag(MOVING)}`, until: expect.any(Number) }]);
+      expect(JSON.stringify(saved)).not.toContain(MOVING);
+      // Another lookup without digits, a delivery partner's ask included, gets the same answer without a session.
+      await expect(new SwiftxTracker({ trawl: { scrape } as unknown as TrawlClient }).fetch(MOVING, { budgetMs: 40_000 }))
+        .rejects.toMatchObject({ kind: 'input_required', field: 'phoneDigits', reason: 'parcel_found' });
+      expect(scrape).toHaveBeenCalledOnce();
+      // Other numbers are read.
+      scrape.mockResolvedValueOnce(page([reply()]));
+      await expect(tracker.fetch(DELIVERED, { budgetMs: 40_000 })).resolves.toMatchObject({ status: 'delivered' });
+      expect(scrape).toHaveBeenCalledTimes(2);
+      // A process that starts within the week takes a rest up from the host's store.
+      await keepAdapterHolds({ load: async () => [{ key: `swiftx-digits-asked/${serviceTag(FAILED)}`, until: Date.now() + 60_000 }],
+        save: async (hold) => { saved.push(hold); } });
+      await expect(tracker.fetch(FAILED, { budgetMs: 40_000 })).rejects.toMatchObject({ kind: 'input_required' });
+      expect(scrape).toHaveBeenCalledTimes(2);
+      // Digits are read, and once they unlock the scans the number is read again without them.
+      const unlocked = fixture('delivered');
+      answer(unlocked).trackingNo = MOVING;
+      scrape.mockResolvedValue(page([summary, reply({ body: JSON.stringify(unlocked), phoneDigitsSubmitted: true })]));
+      await expect(tracker.fetch(MOVING, { budgetMs: 40_000 }, '0042')).resolves.toMatchObject({ status: 'delivered' });
+      expect(scrape).toHaveBeenCalledTimes(3);
+      expect(saved.at(-1)).toEqual({ key: `swiftx-digits-asked/${serviceTag(MOVING)}`, until: expect.any(Number) });
+      expect(saved.at(-1)!.until).toBeLessThanOrEqual(Date.now());
+      scrape.mockResolvedValue(page([reply({ body: JSON.stringify(unlocked) })]));
+      await expect(tracker.fetch(MOVING, { budgetMs: 40_000 })).resolves.toMatchObject({ status: 'delivered' });
+      expect(scrape).toHaveBeenCalledTimes(4);
+    } finally {
+      resetAdapterHolds();
     }
   });
 

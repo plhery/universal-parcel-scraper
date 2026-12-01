@@ -46,7 +46,10 @@ challenged too, also when the deadline ran out while the next tier was still try
 page in place of the reply, rate limits and incomplete captures keep their own failure kinds.
 
 A BASIC summary without scans asks for `phoneDigits`, so a consumer can ask the reader while
-providers supply history; it is not a CAPTCHA failure or a missing parcel. BASIC replies with
+providers supply history; it is not a CAPTCHA failure or a missing parcel. That answer stays the
+same until the digits come, and each read costs a browser session, so for a week a lookup of that
+number without digits gets it again without one, as when a carrier that hands parcels to SwiftX
+asks it as the delivery partner. BASIC replies with
 scans stay partial. A BASIC reply to the digits means SwiftX did not accept them and asks for them
 again, unless SwiftX says its phone check failed, which is inconclusive. Given digits the page never
 took, the lookup fails as transport. A parcel SwiftX holds no phone for shows only the summary,
