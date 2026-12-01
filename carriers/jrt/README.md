@@ -31,7 +31,9 @@ is needed.
   rows: once the parcel has left, JRT's receipt and departure can go, leaving that row and the
   flight booked. The record's status still reads 转运中 (`TS`), so a record with it whose rows
   show nothing past the registration is in transit, unless a row is held back as written ahead.
-- JRT's own rows mix Chinese and an English translation, and the map reads each one whole. The
+- JRT writes many of its own rows in Chinese then English, or English then Chinese, after a
+  space, a slash, a comma or in brackets. The row shows its English half and keeps the stage of
+  the whole row, which the map reads whole or, when it lists only the half, by the half. The
   airport row books a flight on a day it names in both halves; [status.ts](status.ts) reads the
   day as an ellipsis, and the row shows its English without the flight, which is still to come.
   A row that only books, expects or delays a flight is a forecast: the map lists it without a
@@ -42,7 +44,8 @@ is needed.
 - JRT words its arrival, its departure and the platform's own row only in Chinese. They show the
   English the platform's other tenants give them, the `english` of their entries in
   [statuses.json](statuses.json), and the map stages them by either wording. A row stored in
-  Chinese is taken over by its English at the same instant and place ([identity.ts](identity.ts)).
+  Chinese, or in both languages, is taken over by its English at the same instant and place
+  ([identity.ts](identity.ts)).
 - Lines into Europe end with DHL. After the hand-off the tracker copies DHL's rows into its own
   history, in lower case English, and the record's tracking number is DHL's. It names no
   channel, so the parcel goes to DHL when DHL's own rule claims the number whole. The line into

@@ -88,22 +88,60 @@ const uspsSentenceStage = (key: string): Stage | undefined => {
   return status ? WORDINGS.stage(jrtScanKey(status)) : undefined;
 };
 
+// A row JRT writes in Chinese then English, after a space, a slash, a comma or in brackets: "航班落地，拆板中 Flight
+// landing, dismantling board in progress", "航班已起飞（The flight has taken off）"; or English then Chinese after a
+// slash. The English half has three words at least, so a Chinese row naming a company ("货件信息已发送给 FedEx") stays whole.
+const CHINESE_FIRST = /^[^a-z]*\p{Script=Han}[^a-z]*?(?:\s+|\s*[/,，]\s*|\s*（)([a-z][^\p{Script=Han}]*?)）?$/iu;
+const ENGLISH_FIRST = /^([a-z][^\p{Script=Han}/]*?)\s*\/\s*[^a-z]*\p{Script=Han}[^a-z]*$/iu;
+const SENTENCE = /^[a-z]+(?:[^a-z]+[a-z]+){2}/i;
+
+/** The English half of a row JRT writes in both languages, as it is written. */
+export function jrtEnglishHalf(wording: string): string | undefined {
+  const trimmed = wording.trim();
+  const half = (CHINESE_FIRST.exec(trimmed) ?? ENGLISH_FIRST.exec(trimmed))?.[1]?.trim();
+  return half && SENTENCE.test(half) ? half : undefined;
+}
+
+// The day an English half names becomes an ellipsis: "of the 27th", "on Nov 1.", "on Oct.24.", "(ETD:November 25)".
+const HALF_DAY = /(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]{0,6}[ .?]{1,2})?\d{1,2}(?:st|nd|rd|th)?\.?(\)?)$/;
+const halfKey = (half: string): string => normalizeStatusWording(half).replace(HALF_DAY, '…$1');
+
+// The stage of each listed bilingual row, by its English half, so that the half the adapter shows maps as the whole row.
+const HALVES = new Map<string, Stage | null>();
+for (const entry of statuses.entries) {
+  const half = jrtEnglishHalf(entry.wording);
+  if (half) HALVES.set(halfKey(half), entry.stage as Stage | null);
+}
+
 /**
  * The stage JRT's map gives a row, by its whole `normalizeStatusWording` wording:
  * JRT's own, or the English the adapter shows for it.
  * A row's kind code, when it has one, groups many wordings and decides nothing.
  */
 export function jrtStage(_code: string | null, wording: string): Stage | undefined {
+  return listedStage(wording) ?? HALVES.get(halfKey(wording)) ?? halfStage(wording);
+}
+
+const listedStage = (wording: string): Stage | undefined => {
   const key = jrtScanKey(wording);
   return WORDINGS.stage(key) ?? uspsSentenceStage(key);
-}
+};
+
+// A bilingual row the map does not list whole takes the stage of its English half when the map lists that:
+// "航班已起飞（The flight has taken off）".
+const halfStage = (wording: string): Stage | undefined => {
+  const half = jrtEnglishHalf(wording);
+  return half ? listedStage(normalizeStatusWording(half)) : undefined;
+};
 
 /**
  * The English the adapter shows, by a row's `normalizeStatusWording` wording,
  * for a row JRT words only in Chinese, and for the airport row without the
- * flight it books, which is still to come.
+ * flight it books, which is still to come; for a row in both languages, its
+ * English half, as written (`shown`) when the caller has it.
  */
-export const jrtEnglish = (_code: string | null, wording: string): string | undefined => WORDINGS.english(jrtScanKey(wording));
+export const jrtEnglish = (_code: string | null, wording: string, shown: string = wording): string | undefined =>
+  WORDINGS.english(jrtScanKey(wording)) ?? jrtEnglishHalf(shown);
 
 // UPS's rows, which the tracker copies in Chinese on UPS's wall clock on the lines UPS delivers: its label, its note
 // that the parcel goes to an access point, its scans and its delivery.
@@ -140,7 +178,8 @@ export const isJrtDhlGermanRow = (wording: string): boolean => DHL_GERMAN_ROW.te
  * Whether a row, by its `normalizeStatusWording` wording, is one the map lists without a stage: a flight booked,
  * expected or delayed, before it flies. A forecast, not a movement, so it keeps the stage of the scan before it.
  */
-export const isJrtFlightNotice = (wording: string): boolean => WORDINGS.unstaged(jrtScanKey(wording));
+export const isJrtFlightNotice = (wording: string): boolean => WORDINGS.unstaged(jrtScanKey(wording))
+  || (WORDINGS.stage(jrtScanKey(wording)) === undefined && HALVES.get(halfKey(wording)) === null);
 
 const FLIGHT_NOTE = 'A flight booked, expected or delayed, before it flies: a forecast, so the parcel keeps the stage of the scan before it.';
 

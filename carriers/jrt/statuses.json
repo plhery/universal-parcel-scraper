@@ -197,6 +197,23 @@
       "note": "Handed to the airport to wait for a flight. It is not a delivery to the recipient, though the translation reads \"delivered\"."
     },
     {
+      "wording": "货物已交机场,等待航班安排中",
+      "language": "zh",
+      "english": "Cargo delivered to airport, pending flight arrangement",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The Chinese half of JRT's live bilingual airport row, mapped alike for a row written without its English. The English is JRT's own half."
+    },
+    {
+      "wording": "航站发起提货通知",
+      "language": "zh",
+      "english": "The airport terminal issued a pickup notice",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The destination airport's cargo terminal tells the forwarder the goods can be collected, after the flight lands."
+    },
+    {
       "wording": "货物已交机场,预计…号的航班 Goods delivered to airport, scheduled on flight of the …",
       "english": "Goods delivered to airport",
       "language": "zh",
@@ -664,6 +681,7 @@
     {
       "wording": "国内清关完成",
       "language": "zh",
+      "english": "Export customs clearance completed in China",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-27",

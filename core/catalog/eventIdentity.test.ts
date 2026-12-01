@@ -1019,6 +1019,10 @@ describe('same-instant identity policies', () => {
     // A row in Chinese and then in English, shown as its English half.
     ['lingdong', 'in_transit', '航班抵达【Flight arrival】', 'Flight arrival', ''],
     ['lingdong', 'in_transit', '预计11.9航班/Scheduled flight on November 9st', 'Scheduled flight on November 9st', ''],
+    ['jrt', 'in_transit', '货物已交机场,等待航班安排中 Cargo delivered to airport, pending flight arrangement', 'Cargo delivered to airport, pending flight arrangement', ''],
+    ['jrt', 'in_transit', '报关已放行等待27号航班起飞 Customs released,Awaiting departure on flight of the 27th', 'Customs released,Awaiting departure on flight of the 27th', ''],
+    ['jrt', 'in_transit', '航班已起飞（The flight has taken off）', 'The flight has taken off', ''],
+    ['jrt', 'in_transit', 'Arriving at the airport - arranging flights/到达机场-安排航班中', 'Arriving at the airport - arranging flights', ''],
   ])('lets a %s row shown in English take over the row stored in the carrier’s Chinese, by place and code', (source, stage, chinese, english, code) => {
     expect(sameInstantIdentityPolicy(source)).toBeUndefined();
     const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true });

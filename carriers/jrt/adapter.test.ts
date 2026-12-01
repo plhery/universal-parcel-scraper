@@ -77,15 +77,16 @@ describe('JRT tracking adapter', () => {
       ['loaded to movement / tour vehicle', 'in_transit', 'carrier_map'],
       ['unloaded from movement / tour vehicle', 'in_transit', 'carrier_map'],
       ['the shipment has been processed in the parcel center of origin', 'in_transit', 'carrier_map'],
-      ['已交服务商 Delivered to service provider', 'in_transit', 'carrier_map'],
-      ['清关完成，卡车发运 Customs clearance completed; truck dispatched.', 'in_transit', 'carrier_map'],
-      ['已提货，清关中 The goods have been picked up and are currently undergoing customs clearance', 'customs', 'carrier_map'],
-      ['机场内等待提货，等待清关 Waiting for cargo pickup and customs clearance at the airport.', 'customs', 'carrier_map'],
-      ['航班落地，拆板中 Flight landing, dismantling board in progress', 'in_transit', 'carrier_map'],
-      ['航班起飞，以实际抵达为准 Flight departure subject to actual arrival time', 'in_transit', 'carrier_map'],
+      // A row JRT writes in Chinese then English shows its English half, staged as the whole row.
+      ['Delivered to service provider', 'in_transit', 'carrier_map'],
+      ['Customs clearance completed; truck dispatched.', 'in_transit', 'carrier_map'],
+      ['The goods have been picked up and are currently undergoing customs clearance', 'customs', 'carrier_map'],
+      ['Waiting for cargo pickup and customs clearance at the airport.', 'customs', 'carrier_map'],
+      ['Flight landing, dismantling board in progress', 'in_transit', 'carrier_map'],
+      ['Flight departure subject to actual arrival time', 'in_transit', 'carrier_map'],
       // The flight the airport row books is still to come.
       ['Goods delivered to airport', 'in_transit', 'carrier_map'],
-      ['货物已交机场,等待航班安排中 Cargo delivered to airport, pending flight arrangement', 'in_transit', 'carrier_map'],
+      ['Cargo delivered to airport, pending flight arrangement', 'in_transit', 'carrier_map'],
       ['the instruction data for this shipment have been provided by the sender to dhl electronically', 'registered', 'carrier_map'],
       // The rows JRT words only in Chinese show the English of the platform's other tenants.
       ['Goods leave the operation center', 'in_transit', 'carrier_map'],
@@ -293,9 +294,9 @@ describe('JRT tracking adapter', () => {
     };
     const moving = rewritten('TS');
     expect(moving).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: '预计2.6航班/Scheduled flight on February 6st' });
+      last_status_text: 'Scheduled flight on February 6st' });
     expect(moving.events?.map(({ description, stage, stage_source }) => [description, stage, stage_source])).toEqual([
-      ['预计2.6航班/Scheduled flight on February 6st', 'registered', 'none'],
+      ['Scheduled flight on February 6st', 'registered', 'none'],
       ['The electronic cargo information has been received', 'registered', 'carrier_map'],
     ]);
     // Another status, or a row held back as written ahead of its clock, leaves the rows to decide.
@@ -312,10 +313,10 @@ describe('JRT tracking adapter', () => {
     const expected = [
       ['2026-02-14T05:12:40-06:00', 'America/Chicago', 'place', 'Arrived at GOFO Regional Hub', 'in_transit'],
       // JRT's own rows stay on the platform's clock.
-      ['2026-02-14T02:30:00+08:00', undefined, undefined, '包裹交接给本地物流商处理/Received by local delivery company', 'in_transit'],
-      ['2026-02-13T01:40:00+08:00', undefined, undefined, '货物已清关完成/Import customs clearance complete', 'in_transit'],
-      ['2026-02-07T09:10:00+08:00', undefined, undefined, '航班已落地，拆板中/Package arrived at destination country', 'in_transit'],
-      ['2026-02-06T23:20:00+08:00', undefined, undefined, '航班已启运/Package in transit to destination country', 'in_transit'],
+      ['2026-02-14T02:30:00+08:00', undefined, undefined, 'Received by local delivery company', 'in_transit'],
+      ['2026-02-13T01:40:00+08:00', undefined, undefined, 'Import customs clearance complete', 'in_transit'],
+      ['2026-02-07T09:10:00+08:00', undefined, undefined, 'Package arrived at destination country', 'in_transit'],
+      ['2026-02-06T23:20:00+08:00', undefined, undefined, 'Package in transit to destination country', 'in_transit'],
       ['2026-02-03T15:05:11+08:00', undefined, undefined, 'The electronic cargo information has been received', 'registered'],
       ['2026-02-03T00:44:09-08:00', 'America/Los_Angeles', 'carrier', 'Shipping Label Created', 'registered'],
     ];
@@ -827,6 +828,34 @@ describe('JRT tracking adapter', () => {
       '货物到达口岸，预计2026/11/17号航班起飞 CA000',
       'Se espera que el vuelo salga hacia México',
     ]) expect(answer(description), description).toEqual({ kind: 'unknown' });
+  });
+
+  it('shows the English half of a row written in both languages, mapped as the whole row, and the English of its Chinese-only rows', () => {
+    const answer = (description: string) => statusMapAnswer({ carrier: 'jrt', providerCode: null, description });
+    const notice = { kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) };
+    for (const [row, half, expected] of [
+      ['报关已放行等待27号航班起飞 Customs released,Awaiting departure on flight of the 27th', 'Customs released,Awaiting departure on flight of the 27th', 'in_transit'],
+      ['Arriving at the airport - arranging flights/到达机场-安排航班中', 'Arriving at the airport - arranging flights', 'in_transit'],
+      ['货物已清关完成，Import customs clearance complete', 'Import customs clearance complete', 'in_transit'],
+      ['机场内等待提货，等待清关 Waiting for cargo pickup and customs clearance at the airport.', 'Waiting for cargo pickup and customs clearance at the airport.', 'customs'],
+      // The bracketed row takes the stage its English half has.
+      ['航班已起飞（The flight has taken off）', 'The flight has taken off', 'in_transit'],
+      ['航班延误，预计10/24号飞出 Flight delayed, estimated departure on Oct.24.', 'Flight delayed, estimated departure on Oct.24.', null],
+      ['预计配载1-3航班（Estimated flight departure time (ETD:January 3)）', 'Estimated flight departure time (ETD:January 3)', null],
+    ] as const) {
+      expect(jrtEnglish(null, normalizeStatusWording(row), row), row).toBe(half);
+      for (const description of [row, half]) {
+        expect(answer(description), description).toEqual(expected ? { kind: 'mapped', stage: expected } : notice);
+      }
+    }
+    // A Chinese row naming a company, or an English row naming a station in Chinese, is not two halves.
+    expect(jrtEnglish(null, normalizeStatusWording('货件信息已发送给 FedEx'), '货件信息已发送给 FedEx')).toBeUndefined();
+    expect(jrtEnglish(null, normalizeStatusWording('Delivery, Your order has arrived at 【示例站】'))).toBeUndefined();
+    for (const [row, english] of [['货物已交机场,等待航班安排中', 'Cargo delivered to airport, pending flight arrangement'],
+      ['航站发起提货通知', 'The airport terminal issued a pickup notice'], ['国内清关完成', 'Export customs clearance completed in China']]) {
+      expect(answer(row!), row).toEqual({ kind: 'mapped', stage: 'in_transit' });
+      expect(jrtEnglish(null, normalizeStatusWording(row!)), row).toBe(english);
+    }
   });
 
   it('maps the platform’s own row in Chinese and in the English shown for it, and links its plain-HTTP tracker', () => {
