@@ -1,0 +1,16 @@
+{
+  "status": "success",
+  "data": [
+    {
+      "order": { "waybillNum": "SHY0000000017", "status": 1, "expressModelCode": "EXAMPLE-LINE", "des": "美国", "transferNum": "TRK0000000017" },
+      "tracks": [
+        { "time": 1795248000000, "standardLocation": "Shenzhen", "location": null, "standardInfo": "Departed from origin airport", "info": "航班已起飞" },
+        { "time": 1795595400000, "standardLocation": null, "location": "Los Angeles", "standardInfo": null, "info": "Arrived at destination airport" },
+        { "time": 1795140000000, "standardLocation": null, "location": "深圳", "standardInfo": null, "info": "货物已入库" },
+        { "time": 1795140000000, "standardLocation": null, "location": "深圳", "standardInfo": null, "info": "货物已入库" },
+        { "time": null, "standardLocation": null, "location": null, "standardInfo": null, "info": "订单已预报" }
+      ]
+    }
+  ],
+  "message": null
+}

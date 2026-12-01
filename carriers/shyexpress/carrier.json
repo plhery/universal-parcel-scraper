@@ -1,0 +1,72 @@
+{
+  "id": "shyexpress",
+  "displayName": "ShyExpress",
+  "aliases": [
+    "速航易",
+    "速航易物流",
+    "Suhangyi",
+    "SHY Express"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "shyexpress",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://tms.shyexpress.com/service/track/list?waybillNum={trackingNumber}",
+    "searchUrl": "https://tms.shyexpress.com/service/track/list",
+    "canaryUrl": "https://tms.shyexpress.com/service/track/list",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "related_tracking_numbers",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "related_tracking_numbers",
+      "destination_country"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "tms.shyexpress.com"
+      ],
+      "pathPattern": "^/service/track/list/?$",
+      "params": [
+        "waybillNum"
+      ]
+    }
+  ],
+  "detection": []
+}

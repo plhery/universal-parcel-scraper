@@ -1637,6 +1637,7 @@ import { adapter as shunhengSupplyChain } from '../carriers/shunheng-supply-chai
 import { adapter as shunjie } from '../carriers/shunjie/adapter.js';
 import { adapter as shunsu } from '../carriers/shunsu/adapter.js';
 import { adapter as shuojia } from '../carriers/shuojia/adapter.js';
+import { adapter as shyexpress } from '../carriers/shyexpress/adapter.js';
 import { adapter as sicepat } from '../carriers/sicepat/adapter.js';
 import { adapter as sijiInternational } from '../carriers/siji-international/adapter.js';
 import { adapter as sinapseria } from '../carriers/sinapseria/adapter.js';
@@ -3764,6 +3765,7 @@ export const REGISTRY: RegistryDefinition = {
     "shunjie": shunjie,
     "shunsu": shunsu,
     "shuojia": shuojia,
+    "shyexpress": shyexpress,
     "sicepat": sicepat,
     "siji-international": sijiInternational,
     "sinapseria": sinapseria,
@@ -6608,6 +6610,7 @@ export const REGISTRY: RegistryDefinition = {
     "shunjie": "shunjie",
     "shunsu": "shunsu",
     "shuojia": "shuojia",
+    "shyexpress": "shyexpress",
     "sicepat": "sicepat",
     "sicilposte": "universal",
     "siji-international": "siji-international",

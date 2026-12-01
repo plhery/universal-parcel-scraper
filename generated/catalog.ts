@@ -81412,6 +81412,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "shyexpress": {
+    "displayName": "ShyExpress",
+    "color": "#333333",
+    "aliases": [
+      "速航易",
+      "速航易物流",
+      "Suhangyi",
+      "SHY Express"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shyexpress",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tms.shyexpress.com/service/track/list",
+    "trackingUrlTemplate": "https://tms.shyexpress.com/service/track/list?waybillNum={trackingNumber}",
+    "trackingSearchUrl": "https://tms.shyexpress.com/service/track/list",
+    "linkRules": [
+      {
+        "domains": [
+          "tms.shyexpress.com"
+        ],
+        "pathPattern": "^/service/track/list/?$",
+        "params": [
+          "waybillNum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "sicepat": {
     "displayName": "SiCepat Ekspres",
     "color": "#af272c",
@@ -105148,6 +105183,7 @@ export const CARRIER_IDS = [
   "shunjie",
   "shunsu",
   "shuojia",
+  "shyexpress",
   "sicepat",
   "sicilposte",
   "siji-international",
@@ -108187,6 +108223,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shunjie": [],
   "shunsu": [],
   "shuojia": [],
+  "shyexpress": [],
   "sicepat": [],
   "sicilposte": [],
   "siji-international": [],

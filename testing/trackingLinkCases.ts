@@ -4101,6 +4101,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'shina-international', number: 'TEST0000000001',
     route: /^https:\/\/shina\.ollogistic\.com\/tracking\?code=TEST0000000001$/,
     marker: /查询轨迹|轨迹查询/ },
+  // ShyExpress's tracking page fills its search field from the address and looks the number up on load.
+  { carrier: 'shyexpress', number: 'TEST0000000001',
+    route: /^https:\/\/tms\.shyexpress\.com\/service\/track\/list\?waybillNum=TEST0000000001$/,
+    marker: /运输渠道|轨迹查询/ },
   // BlueGrace's tracking page reads the number and its kind from its address and looks it up on load;
   // an unknown one gets a notice with the number in its search field.
   { carrier: 'bluegrace-logistics', number: 'BG000417203',
