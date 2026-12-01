@@ -23,6 +23,8 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   and the map reads both. Between and after them the tracker copies the line's rows, from its
   Shenzhen sorting centre through the flights and customs, and the last-mile partner's in the
   destination country, all without a kind code.
+- Another line writes its rows in Chinese and English. Its domestic warehouse's receipt follows
+  SHENGAO's own receipt and departure, so it is in transit, not a second acceptance.
 - Every row is read on the platform's Beijing clock, the partner's copied rows too: the platform
   writes them hours after their clock, which on the destination's clock would still be ahead of
   the writing.

@@ -123,6 +123,11 @@ describe('SHENGAO tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'shengao', providerCode: 'ARRIVAL', description: 'Arrived at the receiving point' }))
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'shengao', description: 'Shipment Received in Depot' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // The bilingual line's warehouse in China takes the parcel on after SHENGAO's own receipt: no second acceptance.
+    expect(statusMapAnswer({ carrier: 'shengao', description: "Package received & scanned at carrier's domestic warehouse." }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'shengao', description: '货物在目的地港清关中: The cargo is currently under customs clearance at the destination port' }))
+      .toEqual({ kind: 'mapped', stage: 'customs' });
     expect(statusMapAnswer({ carrier: 'shengao', description: 'Out for Delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'shengao', description: 'Delivered' })).toEqual({ kind: 'mapped', stage: 'delivered' });
   });
