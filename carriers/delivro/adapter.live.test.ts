@@ -20,9 +20,9 @@ describe('Délivro live retrieval', () => {
     expect(result.events!.some((event) => event.stage_source === 'carrier_map' && /^Order /.test(event.description!))).toBe(true);
     expect(result).not.toHaveProperty('receiver_name');
     expect(result).not.toHaveProperty('receiver_address');
-  }, 45_000);
+  }, 60_000);
 
   it('reads a synthetic order id of Délivro\'s shape as not found', async () => {
     await expect(direct().track({ number: process.env.DELIVRO_UNKNOWN_NUMBER ?? 'DEL9640731' })).rejects.toMatchObject({ kind: 'not_found' });
-  }, 45_000);
+  }, 60_000);
 });

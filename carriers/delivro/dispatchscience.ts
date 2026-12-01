@@ -37,7 +37,9 @@ export interface DispatchScienceOptions { fetcher?: typeof fetch; recorder?: Ste
 // An order with five checkpoints is about 3 kB.
 const MAX_BYTES = 256 * 1024;
 const MAX_SCANS = 300;
-const DEFAULT_BUDGET_MS = 15_000;
+// A busy host can take about twenty seconds to say it holds nothing for an order id, so the first
+// try, which gets half of the budget, has time for that answer.
+const DEFAULT_BUDGET_MS = 45_000;
 const REDIRECTS = [301, 302, 303, 307, 308];
 const JSON_TYPE = /^application\/(?:problem\+)?json\b/i;
 // The platform's order ids are a courier's own: letters and digits, with at least one digit.

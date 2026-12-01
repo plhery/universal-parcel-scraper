@@ -19,7 +19,8 @@ in [`numbers.json`](numbers.json).
    tracking page's script makes. It needs no session, token or cookie. The adapter sends the
    page's `Accept` and JSON content type, and `Accept-Language: en`.
 2. `retry`: a read that fails to reach the tracker, or hangs, is sent once more within the budget.
-   The first try gets half of it.
+   The first try gets half of it. A busy host on the platform can take about twenty seconds to say
+   it holds nothing for an order id, so the default budget is 45 s.
 
 The tracker words the checkpoints in the language asked, English for `en` and French for `fr`.
 The adapter asks in English; the map stages both.
