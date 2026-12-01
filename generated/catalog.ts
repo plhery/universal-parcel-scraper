@@ -7973,38 +7973,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
-  "afrex-express": {
-    "displayName": "Afrex Express",
-    "color": "#f50a2d",
-    "aliases": [
-      "Afrex Group Ltd"
-    ],
-    "countries": [
-      "TZ"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Dar_es_Salaam",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "universal"
-    },
-    "canaryUrl": "https://afrex.co.tz/track",
-    "trackingUrlTemplate": "https://afrex.co.tz/track?tracking={trackingNumber}",
-    "trackingSearchUrl": "https://afrex.co.tz/book?section=track",
-    "linkRules": [
-      {
-        "domains": [
-          "afrex.co.tz"
-        ],
-        "pathPattern": "^/track/?$",
-        "params": [
-          "tracking",
-          "t"
-        ]
-      }
-    ],
-    "detectionRules": []
-  },
   "agt-kurye": {
     "displayName": "AGT Kurye",
     "color": "#2e2d2d",
@@ -8146,38 +8114,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/tracking/?$",
         "params": [
           "tracking_number"
-        ]
-      }
-    ],
-    "detectionRules": []
-  },
-  "aifola-express": {
-    "displayName": "Aifola Express",
-    "color": "#d42029",
-    "aliases": [
-      "Aifola Express Ltd",
-      "Aifola Express Cargo"
-    ],
-    "countries": [
-      "TZ"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Dar_es_Salaam",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "universal"
-    },
-    "canaryUrl": "https://aifolaexpress.co.tz/track",
-    "trackingUrlTemplate": "https://aifolaexpress.co.tz/track?ref={trackingNumber}",
-    "trackingSearchUrl": "https://aifolaexpress.co.tz/track",
-    "linkRules": [
-      {
-        "domains": [
-          "aifolaexpress.co.tz"
-        ],
-        "pathPattern": "^/track/?$",
-        "params": [
-          "ref"
         ]
       }
     ],
@@ -10047,45 +9983,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
-  "amezam": {
-    "displayName": "AmeZam",
-    "color": "#4c923a",
-    "aliases": [
-      "AmeZam Shipping"
-    ],
-    "countries": [
-      "US",
-      "CA",
-      "ZM",
-      "MW",
-      "BW",
-      "CD",
-      "ZW",
-      "NA",
-      "ZA"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Lusaka",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "universal"
-    },
-    "canaryUrl": "https://amezam.com/tracking/",
-    "trackingUrlTemplate": "https://amezam.com/tracking/?tracking_number={trackingNumber}",
-    "trackingSearchUrl": "https://amezam.com/tracking/",
-    "linkRules": [
-      {
-        "domains": [
-          "amezam.com"
-        ],
-        "pathPattern": "^/tracking/?$",
-        "params": [
-          "tracking_number"
-        ]
-      }
-    ],
-    "detectionRules": []
-  },
   "ampm": {
     "displayName": "Grupo ampm",
     "color": "#0d298e",
@@ -10671,6 +10568,73 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "anyida-international": {
+    "displayName": "Anyida International",
+    "color": "#0277bd",
+    "aliases": [
+      "安易达",
+      "安易达国际",
+      "广州安易达国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "anyida-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.ayd66.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.ayd66.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.ayd66.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "aolin-international": {
+    "displayName": "Aolin International",
+    "color": "#283593",
+    "aliases": [
+      "傲林国际",
+      "鑫傲林",
+      "鑫傲林国际",
+      "深圳市鑫傲林国际货运有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aolin-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.allinlogistics.com.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.allinlogistics.com.cn:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.allinlogistics.com.cn"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "aoying-international": {
     "displayName": "Aoying International",
@@ -12216,30 +12180,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
-  "auhawk": {
-    "displayName": "Auhawk Logistics",
-    "color": "#c49658",
-    "aliases": [
-      "AU Hawk",
-      "澳鹰物流",
-      "澳鹰国际物流",
-      "澳鹰（深圳）国际物流有限公司"
-    ],
-    "countries": [
-      "CN"
-    ],
-    "selectable": true,
-    "timezone": "Asia/Shanghai",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "auhawk",
-      "localClocks": true
-    },
-    "canaryUrl": "https://tracking.nextsls.com/trace",
-    "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=63f6cfef73f0426c075494d3",
-    "linkRules": [],
-    "detectionRules": []
-  },
   "auod": {
     "displayName": "AUOD",
     "color": "#2178f1",
@@ -12300,6 +12240,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/WebTrack$",
         "params": [
           "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "ausen-international": {
+    "displayName": "Ausen International",
+    "color": "#00796b",
+    "aliases": [
+      "澳森国际",
+      "泉州澳森国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ausen-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.au-sen.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.au-sen.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.au-sen.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
         ]
       }
     ],
@@ -12603,6 +12575,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "bahao-international": {
+    "displayName": "Bahao International",
+    "color": "#ad1457",
+    "aliases": [
+      "八好国际",
+      "广州八好国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bahao-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.bahaovip.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.bahaovip.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.bahaovip.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "baikal-service": {
     "displayName": "Baikal Service",
     "color": "#00a0de",
@@ -12687,6 +12691,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/WebTrack$",
         "params": [
           "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "baiyunda": {
+    "displayName": "Baiyunda",
+    "color": "#e65100",
+    "aliases": [
+      "佰运达",
+      "深圳市佰运达国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "baiyunda",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.bydexpress.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.bydexpress.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.bydexpress.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
         ]
       }
     ],
@@ -18002,6 +18038,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "chaoji-baoguo": {
+    "displayName": "Chaoji Baoguo",
+    "color": "#d84315",
+    "aliases": [
+      "超级包裹",
+      "超级包裹(深圳)国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chaoji-baoguo",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.cjbg-ex.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.cjbg-ex.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.cjbg-ex.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "chapar": {
     "displayName": "Chapar",
     "color": "#034694",
@@ -22370,6 +22438,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "dage-zhihui": {
+    "displayName": "Dage Zhihui",
+    "color": "#b71c1c",
+    "aliases": [
+      "大戈智慧"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dage-zhihui",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://159.75.219.78:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://159.75.219.78:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "159.75.219.78"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "dago-express": {
     "displayName": "DAGO Express",
     "color": "#ed1c24",
@@ -24981,6 +25080,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://tracking.domina.com.co/",
     "helpUrl": "https://domina.com.co/contactanos/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "dongdi-international": {
+    "displayName": "Dongdi International",
+    "color": "#1f4e9a",
+    "aliases": [
+      "东帝国际",
+      "东帝国际货运有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dongdi-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.ddgj.hailei2018.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.ddgj.hailei2018.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.ddgj.hailei2018.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "dongdu": {
@@ -35311,38 +35442,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
-  "global-express-tz": {
-    "displayName": "Global Express Logistics",
-    "color": "#d6202b",
-    "aliases": [
-      "Global Emergency Medical Services Ltd",
-      "Global Express Logistics Tanzania"
-    ],
-    "countries": [
-      "TZ"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Dar_es_Salaam",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "universal"
-    },
-    "canaryUrl": "https://globalexpress.co.tz/tracking",
-    "trackingUrlTemplate": "https://globalexpress.co.tz/tracking?number={trackingNumber}",
-    "trackingSearchUrl": "https://globalexpress.co.tz/tracking",
-    "linkRules": [
-      {
-        "domains": [
-          "globalexpress.co.tz"
-        ],
-        "pathPattern": "^/tracking/?$",
-        "params": [
-          "number"
-        ]
-      }
-    ],
-    "detectionRules": []
-  },
   "global-parcel-service": {
     "displayName": "Global Parcel Service",
     "color": "#556aa1",
@@ -37050,8 +37149,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "gorto",
-      "localClocks": true
+      "adapter": "universal"
     },
     "canaryUrl": "https://www.china-grt.com/",
     "trackingSearchUrl": "https://grtexp.nextsls.com/tracking/app#/tracking",
@@ -38051,6 +38149,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "domains": [
           "www.haoyuwms.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "haoyun-international": {
+    "displayName": "Haoyun International",
+    "color": "#c62828",
+    "aliases": [
+      "好运国际",
+      "好运国际供应链",
+      "好运（广州）国际供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "haoyun-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://81.71.31.92:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://81.71.31.92:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "81.71.31.92"
         ],
         "pathPattern": "^/trackIndex\\.htm$",
         "params": [
@@ -39805,8 +39936,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "hosto",
-      "localClocks": true
+      "adapter": "universal"
     },
     "canaryUrl": "https://hasuto.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://hasuto.nextsls.com/tracking/app#/tracking",
@@ -39919,23 +40049,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "path": "^/track/([^/?#]+)/?$"
       }
     ],
-    "detectionRules": []
-  },
-  "hozac-logistics": {
-    "displayName": "Hozac Logistics",
-    "color": "#faa41a",
-    "countries": [
-      "TZ"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Dar_es_Salaam",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "universal"
-    },
-    "canaryUrl": "https://www.hozac.co.tz/ts/track-status.php",
-    "trackingSearchUrl": "https://www.hozac.co.tz/ts/track-status.php",
-    "linkRules": [],
     "detectionRules": []
   },
   "hp-mostar": {
@@ -41100,27 +41213,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://www.hyeship.com/",
     "trackingSearchUrl": "https://www.hyeship.com/track/#/trackForm",
-    "linkRules": [],
-    "detectionRules": []
-  },
-  "hygiene-courier": {
-    "displayName": "Hygiene Courier",
-    "color": "#ec3824",
-    "aliases": [
-      "Hygiene Couriers Ltd",
-      "Hygiene Couriers"
-    ],
-    "countries": [
-      "UG"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Kampala",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "universal"
-    },
-    "canaryUrl": "https://www.hygienecourier.com/Track.html",
-    "trackingSearchUrl": "https://www.hygienecourier.com/Track.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -44941,29 +45033,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
-  "jialin56": {
-    "displayName": "Jialin Supply Chain",
-    "color": "#6d1bc5",
-    "aliases": [
-      "佳琳供应链",
-      "佳林寰球供应链",
-      "深圳市佳林寰球供应链有限公司"
-    ],
-    "countries": [
-      "CN"
-    ],
-    "selectable": true,
-    "timezone": "Asia/Shanghai",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "jialin56",
-      "localClocks": true
-    },
-    "canaryUrl": "https://www.jialin56.com/",
-    "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=683e505681cc226aa02ac42b",
-    "linkRules": [],
-    "detectionRules": []
-  },
   "jianzhan": {
     "displayName": "Jianzhan Logistics",
     "color": "#cc0000",
@@ -45454,6 +45523,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "domains": [
           "www.1hhz.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "jitong-express": {
+    "displayName": "Jitong Express",
+    "color": "#1565c0",
+    "aliases": [
+      "际通国际速递",
+      "际通(宁波)物流服务有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jitong-express",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://43.139.151.118:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://43.139.151.118:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "43.139.151.118"
         ],
         "pathPattern": "^/trackIndex\\.htm$",
         "params": [
@@ -46279,8 +46380,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "jy-express",
-      "localClocks": true
+      "adapter": "universal"
     },
     "canaryUrl": "https://jieyou.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://jieyou.nextsls.com/tracking/app#/tracking",
@@ -47336,6 +47436,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "kle-express": {
+    "displayName": "KLE Express",
+    "color": "#203f7a",
+    "aliases": [
+      "昆仑速达",
+      "昆仑速达供应链管理（深圳）有限公司"
+    ],
+    "countries": [
+      "CN",
+      "US",
+      "CA"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kle-express",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://8.129.10.210:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://8.129.10.210:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "8.129.10.210"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "kleine-spedition": {
     "displayName": "Kleine Spedition",
     "color": "#001950",
@@ -47769,6 +47903,102 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "kuaichuan-international": {
+    "displayName": "Kuaichuan International",
+    "color": "#0a4f8f",
+    "aliases": [
+      "快船国际",
+      "广东快船国际供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kuaichuan-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.gdkc56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.gdkc56.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.gdkc56.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "kuaikai-international": {
+    "displayName": "Kuaikai International",
+    "color": "#d62f2f",
+    "aliases": [
+      "快凯国际",
+      "广州快凯国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kuaikai-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://kk-trans.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://kk-trans.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "kk-trans.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "kuaimei-logistics": {
+    "displayName": "Kuaimei Logistics",
+    "color": "#2b8a3e",
+    "aliases": [
+      "快美物流",
+      "深圳市快美物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kuaimei-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.qpe56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.qpe56.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.qpe56.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "kuaiyan": {
     "displayName": "Kuaiyan International Logistics",
@@ -48840,8 +49070,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "lanjing",
-      "localClocks": true
+      "adapter": "universal"
     },
     "canaryUrl": "https://lanjex.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://lanjex.nextsls.com/tracking/app#/tracking",
@@ -49675,13 +49904,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
-  "lianyeint": {
-    "displayName": "Lianye International",
-    "color": "#2c2c2c",
+  "lianke-supply-chain": {
+    "displayName": "Lianke Supply Chain",
+    "color": "#0c58a6",
     "aliases": [
-      "联烨国际",
-      "联烨国际供应链",
-      "联烨国际供应链管理（深圳）有限公司"
+      "链客供应链",
+      "链客供应链管理（深圳）有限公司"
     ],
     "countries": [
       "CN"
@@ -49690,12 +49918,55 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "lianyeint",
+      "adapter": "lianke-supply-chain",
       "localClocks": true
     },
-    "canaryUrl": "https://tracking.nextsls.com/trace",
-    "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=682c2ed981cc225f364b6001",
-    "linkRules": [],
+    "trackingUrlTemplate": "http://www.sz-linkexpress.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.sz-linkexpress.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.sz-linkexpress.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "lianpaida": {
+    "displayName": "Lianpaida",
+    "color": "#c0392b",
+    "aliases": [
+      "联派达",
+      "佛山联派达国际供应链有限公司",
+      "佛山市联派达国际供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lianpaida",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://159.75.235.87:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://159.75.235.87:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "159.75.235.87"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "libang-logistics": {
@@ -50235,6 +50506,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "lingyun-supply-chain": {
+    "displayName": "Lingyun Supply Chain",
+    "color": "#5b3f99",
+    "aliases": [
+      "灵韵",
+      "灵韵供应链",
+      "江苏灵韵供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lingyun-supply-chain",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://139.224.228.168:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://139.224.228.168:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "139.224.228.168"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "linhan": {
     "displayName": "LinHan International",
@@ -51694,28 +51998,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
-  "macspeedys": {
-    "displayName": "MacSpeedy's",
-    "color": "#92b62e",
-    "aliases": [
-      "MacSpeedy's Messengers Ltd",
-      "MacSpeedys",
-      "Mac Speedys"
-    ],
-    "countries": [
-      "ZM"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Lusaka",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "universal"
-    },
-    "canaryUrl": "https://www.macspeedys.com/",
-    "trackingSearchUrl": "https://www.macspeedys.com/",
-    "linkRules": [],
-    "detectionRules": []
-  },
   "madhur-courier": {
     "displayName": "Madhur Courier Services",
     "color": "#e31e24",
@@ -52414,37 +52696,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "params": [
           "t"
         ]
-      }
-    ],
-    "detectionRules": []
-  },
-  "makizto": {
-    "displayName": "Makizto",
-    "color": "#f02830",
-    "aliases": [
-      "Makizto Uganda Limited",
-      "Makizto Courier and Logistics Ltd",
-      "Makizto Courier"
-    ],
-    "countries": [
-      "UG"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Kampala",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "universal"
-    },
-    "canaryUrl": "https://makizto-track-and-tr-bbgb.bolt.host/",
-    "trackingUrlTemplate": "https://makizto-track-and-tr-bbgb.bolt.host/#/track/{trackingNumber}",
-    "trackingSearchUrl": "https://makizto-track-and-tr-bbgb.bolt.host/",
-    "linkRules": [
-      {
-        "domains": [
-          "makizto-track-and-tr-bbgb.bolt.host"
-        ],
-        "pathPattern": "^/?$",
-        "fragment": "^/track/(\\d{6})$"
       }
     ],
     "detectionRules": []
@@ -53527,6 +53778,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "mega-swift": {
+    "displayName": "Mega Swift",
+    "color": "#e4572e",
+    "aliases": [
+      "极速鸟",
+      "极速鸟（深圳）供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mega-swift",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.mega-swiftsz.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.mega-swiftsz.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.mega-swiftsz.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "megacity-courier": {
     "displayName": "Megacity Courier",
     "color": "#2b2a88",
@@ -53571,6 +53854,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "meihuan-international": {
+    "displayName": "Meihuan International",
+    "color": "#6a1b9a",
+    "aliases": [
+      "美幻国际",
+      "美幻国际仓储物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "meihuan-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://meihuan.iextrans.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://meihuan.iextrans.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "meihuan.iextrans.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "meijie": {
     "displayName": "Meijie Supply Chain",
@@ -53852,38 +54167,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "plataforma.mensajerosurbanos.com"
         ],
         "path": "^/ext/seguimiento-domicilios/([^/]+)/?$"
-      }
-    ],
-    "detectionRules": []
-  },
-  "mercury-express-zm": {
-    "displayName": "Mercury Express Logistics",
-    "color": "#0001fa",
-    "aliases": [
-      "Mecury Express Logistics",
-      "Mercury Express Zambia"
-    ],
-    "countries": [
-      "ZM"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Lusaka",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "universal"
-    },
-    "canaryUrl": "https://www.mercury.co.zm/mes/index/trackshipment/",
-    "trackingUrlTemplate": "https://www.mercury.co.zm/mes/index/trackshipment/?barcode=&waybill={trackingNumber}",
-    "trackingSearchUrl": "https://www.mercury.co.zm/mes/index/trackshipment/",
-    "linkRules": [
-      {
-        "domains": [
-          "mercury.co.zm"
-        ],
-        "pathPattern": "^/mes/index/trackshipment/?$",
-        "params": [
-          "waybill"
-        ]
       }
     ],
     "detectionRules": []
@@ -55533,6 +55816,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://www.kuaidi100.com/all/nbky.shtml",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "nanbotu": {
+    "displayName": "Nanbotu",
+    "color": "#f08300",
+    "aliases": [
+      "南波兔",
+      "南波兔国际物流",
+      "深圳南波兔国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "nanbotu",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://sznbt.hailei2018.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://sznbt.hailei2018.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "sznbt.hailei2018.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "naqel": {
@@ -58230,40 +58546,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/tracking/?$",
         "params": [
           "awb_nr"
-        ]
-      }
-    ],
-    "detectionRules": []
-  },
-  "option-couriers": {
-    "displayName": "Option Couriers",
-    "color": "#1b3663",
-    "aliases": [
-      "Almko Investment Ltd",
-      "Option Couriers Tanzania"
-    ],
-    "countries": [
-      "TZ"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Dar_es_Salaam",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "option-couriers",
-      "localClocks": true
-    },
-    "canaryUrl": "https://optioncouriers.pperfect.com/",
-    "trackingUrlTemplate": "https://optioncouriers.pperfect.com/?w={trackingNumber}",
-    "trackingSearchUrl": "https://optioncouriers.pperfect.com/",
-    "helpUrl": "https://optioncouriers.co.tz/#contact-us",
-    "linkRules": [
-      {
-        "domains": [
-          "optioncouriers.pperfect.com"
-        ],
-        "pathPattern": "^/?$",
-        "params": [
-          "w"
         ]
       }
     ],
@@ -61913,38 +62195,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
-  "platinum-courier": {
-    "displayName": "Platinum Courier Services",
-    "color": "#450a0a",
-    "aliases": [
-      "Platinum Motors and Courier Services",
-      "Platinum Courier"
-    ],
-    "countries": [
-      "ZM"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Lusaka",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "universal"
-    },
-    "canaryUrl": "https://platinumcourier.co.zm/tracking",
-    "trackingUrlTemplate": "https://platinumcourier.co.zm/tracking?code={trackingNumber}",
-    "trackingSearchUrl": "https://platinumcourier.co.zm/tracking",
-    "linkRules": [
-      {
-        "domains": [
-          "platinumcourier.co.zm"
-        ],
-        "pathPattern": "^/tracking/?$",
-        "params": [
-          "code"
-        ]
-      }
-    ],
-    "detectionRules": []
-  },
   "plus-cargo": {
     "displayName": "Plus Cargo",
     "color": "#005b38",
@@ -63444,8 +63694,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "ppex",
-      "localClocks": true
+      "adapter": "universal"
     },
     "canaryUrl": "https://www.pyt56.com/",
     "trackingSearchUrl": "https://szppyt.nextsls.com/tracking/app#/tracking",
@@ -67920,8 +68169,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "saiyascm",
-      "localClocks": true
+      "adapter": "universal"
     },
     "canaryUrl": "https://www.syascm.com/",
     "trackingSearchUrl": "https://saiyax.nextsls.com/tracking/app#/tracking",
@@ -68339,37 +68587,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/tracking/?$",
         "params": [
           "number"
-        ]
-      }
-    ],
-    "detectionRules": []
-  },
-  "satco-express": {
-    "displayName": "SATCO Express",
-    "color": "#ff7101",
-    "aliases": [
-      "SATCO"
-    ],
-    "countries": [
-      "TZ"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Dar_es_Salaam",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "universal"
-    },
-    "canaryUrl": "https://satcoexpress.co.tz/track",
-    "trackingUrlTemplate": "https://satcoexpress.co.tz/track?ref={trackingNumber}",
-    "trackingSearchUrl": "https://satcoexpress.co.tz/track",
-    "linkRules": [
-      {
-        "domains": [
-          "satcoexpress.co.tz"
-        ],
-        "pathPattern": "^/track/?$",
-        "params": [
-          "ref"
         ]
       }
     ],
@@ -69299,8 +69516,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "senyu",
-      "localClocks": true
+      "adapter": "universal"
     },
     "canaryUrl": "https://senyugg.cn/",
     "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=6ac6efd5743c40077e4616ff",
@@ -77381,37 +77597,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
-  "tinikaa": {
-    "displayName": "Tinikaa",
-    "color": "#0b0d10",
-    "aliases": [
-      "Tinikaa Pick & Drop"
-    ],
-    "countries": [
-      "ZM"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Lusaka",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "universal"
-    },
-    "canaryUrl": "https://tinikaa.com/track",
-    "trackingUrlTemplate": "https://tinikaa.com/track?ref={trackingNumber}",
-    "trackingSearchUrl": "https://tinikaa.com/track",
-    "linkRules": [
-      {
-        "domains": [
-          "tinikaa.com"
-        ],
-        "pathPattern": "^/track/?$",
-        "params": [
-          "ref"
-        ]
-      }
-    ],
-    "detectionRules": []
-  },
   "tinypack": {
     "displayName": "TinyPack",
     "color": "#3dae2b",
@@ -83626,8 +83811,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "wanmeng",
-      "localClocks": true
+      "adapter": "universal"
     },
     "canaryUrl": "https://www.wmengscm.com/",
     "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=6682886a73f0425df76f636d",
@@ -86408,8 +86592,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "xxz365",
-      "localClocks": true
+      "adapter": "universal"
     },
     "canaryUrl": "https://xxz365.com/",
     "trackingSearchUrl": "https://szpene.nextsls.com/tracking/app#/tracking",
@@ -87749,8 +87932,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "yqs",
-      "localClocks": true
+      "adapter": "universal"
     },
     "canaryUrl": "https://tracking.nextsls.com/trace",
     "trackingUrlTemplate": "https://tracking.nextsls.com/trace?app=686f63bc81cc2241b447ab39&numbers={trackingNumber}",
@@ -88536,27 +88718,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
-  },
-  "zampost": {
-    "displayName": "Zampost",
-    "color": "#da251c",
-    "aliases": [
-      "Zambia Postal Services Corporation",
-      "Zambia Post",
-      "Zambia Postal Services"
-    ],
-    "countries": [
-      "ZM"
-    ],
-    "selectable": true,
-    "timezone": "Africa/Lusaka",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "universal"
-    },
-    "trackingSearchUrl": "http://www.postglobalonline.com/postglobal/zambia/vpo/Track.aspx",
-    "linkRules": [],
     "detectionRules": []
   },
   "zd-express": {
@@ -89958,13 +90119,11 @@ export const CARRIER_IDS = [
   "aex-paraguay",
   "afghan-post",
   "afimex",
-  "afrex-express",
   "agt-kurye",
   "ahamove",
   "ahgbwl",
   "ahl-courier",
   "aics",
-  "aifola-express",
   "aiolos-courier",
   "air-algerie-cargo",
   "air-arabia-cargo",
@@ -90024,7 +90183,6 @@ export const CARRIER_IDS = [
   "american-west-express",
   "amerijet",
   "ameriship",
-  "amezam",
   "ampm",
   "ams-egroup",
   "anc-delivers",
@@ -90041,6 +90199,8 @@ export const CARRIER_IDS = [
   "ant-courier",
   "antaria",
   "anteraja",
+  "anyida-international",
+  "aolin-international",
   "aoying-international",
   "ap-cargo",
   "aparcels",
@@ -90086,9 +90246,9 @@ export const CARRIER_IDS = [
   "ats-healthcare",
   "atual-cargas",
   "auexpress",
-  "auhawk",
   "auod",
   "ausdirect",
+  "ausen-international",
   "austway",
   "averitt",
   "avis-logistics",
@@ -90097,9 +90257,11 @@ export const CARRIER_IDS = [
   "azerpost",
   "azul-cargo",
   "babyxpress",
+  "bahao-international",
   "baikal-service",
   "bainian-yuntong",
   "baiyanda",
+  "baiyunda",
   "bangladesh-post",
   "banling",
   "barid-al-maghrib",
@@ -90257,6 +90419,7 @@ export const CARRIER_IDS = [
   "changjiang-express",
   "changjun",
   "changwooair",
+  "chaoji-baoguo",
   "chapar",
   "chark-express",
   "chazki",
@@ -90390,6 +90553,7 @@ export const CARRIER_IDS = [
   "d-express",
   "dac-uy",
   "daewoo-fastex",
+  "dage-zhihui",
   "dago-express",
   "dai-post",
   "daiichi",
@@ -90464,6 +90628,7 @@ export const CARRIER_IDS = [
   "domex",
   "domex-do",
   "domina",
+  "dongdi-international",
   "dongdu",
   "dongjin-shipping",
   "doobalhero",
@@ -90760,7 +90925,6 @@ export const CARRIER_IDS = [
   "glex",
   "global-business-tw",
   "global-delivery-network",
-  "global-express-tz",
   "global-parcel-service",
   "global99",
   "globalexp",
@@ -90835,6 +90999,7 @@ export const CARRIER_IDS = [
   "hanrun-logistics",
   "haokangwl",
   "haoyu",
+  "haoyun-international",
   "hapag-lloyd",
   "hapdong",
   "happy-courier-gr",
@@ -90899,7 +91064,6 @@ export const CARRIER_IDS = [
   "hound-express",
   "houng-ah-loun",
   "hovership",
-  "hozac-logistics",
   "hp-mostar",
   "hpexpress",
   "hr-parcel",
@@ -90935,7 +91099,6 @@ export const CARRIER_IDS = [
   "hy-express",
   "hye",
   "hyeship",
-  "hygiene-courier",
   "hytd",
   "hywl",
   "hzt",
@@ -91046,7 +91209,6 @@ export const CARRIER_IDS = [
   "jiachi56",
   "jiahao",
   "jiajisong",
-  "jialin56",
   "jianzhan",
   "jiashenghong",
   "jiashida",
@@ -91062,6 +91224,7 @@ export const CARRIER_IDS = [
   "jingguang-logistics",
   "jintaida",
   "jinyangcheng",
+  "jitong-express",
   "jitsu",
   "jiufang",
   "jkj-express",
@@ -91118,6 +91281,7 @@ export const CARRIER_IDS = [
   "king-solutions",
   "kit-tk",
   "kiwi-express",
+  "kle-express",
   "kleine-spedition",
   "kmtc",
   "knl",
@@ -91132,6 +91296,9 @@ export const CARRIER_IDS = [
   "kronos-express",
   "ks2home",
   "ktd",
+  "kuaichuan-international",
+  "kuaikai-international",
+  "kuaimei-logistics",
   "kuaiyan",
   "kuaiyitong",
   "kuashisu",
@@ -91189,7 +91356,8 @@ export const CARRIER_IDS = [
   "lf-express",
   "lhtex",
   "lianhang",
-  "lianyeint",
+  "lianke-supply-chain",
+  "lianpaida",
   "libang-logistics",
   "libanpost",
   "liberty-express",
@@ -91205,6 +91373,7 @@ export const CARRIER_IDS = [
   "linear-logistics",
   "lingdong",
   "lingxun-logistics",
+  "lingyun-supply-chain",
   "linhan",
   "lion-parcel",
   "lion-queen",
@@ -91249,7 +91418,6 @@ export const CARRIER_IDS = [
   "m5-continent",
   "maam-envios",
   "macau-post",
-  "macspeedys",
   "madhur-courier",
   "maersk",
   "maersk-ecommerce",
@@ -91270,7 +91438,6 @@ export const CARRIER_IDS = [
   "makati-express",
   "make-fly",
   "makesend",
-  "makizto",
   "maldives-post",
   "maltapost",
   "mandae",
@@ -91304,8 +91471,10 @@ export const CARRIER_IDS = [
   "mds-collivery",
   "mebel-taxi",
   "meest",
+  "mega-swift",
   "megacity-courier",
   "meihoo-pegasus",
+  "meihuan-international",
   "meijie",
   "meisheng",
   "meitetsu-unyu",
@@ -91315,7 +91484,6 @@ export const CARRIER_IDS = [
   "memphis-courier",
   "mengxiangtong",
   "mensajeros-urbanos",
-  "mercury-express-zm",
   "meso-global",
   "messenger-cz",
   "messenger-de",
@@ -91372,6 +91540,7 @@ export const CARRIER_IDS = [
   "myline",
   "mzz-briefdienst",
   "nanbei-express",
+  "nanbotu",
   "naqel",
   "nas-express",
   "nasco-express",
@@ -91449,7 +91618,6 @@ export const CARRIER_IDS = [
   "opt-nc",
   "optima-overnight",
   "optimus-courier",
-  "option-couriers",
   "optispeed-logistics",
   "orian",
   "orlen-paczka",
@@ -91554,7 +91722,6 @@ export const CARRIER_IDS = [
   "pitney-bowes",
   "pitt-ohio",
   "planete-courrier",
-  "platinum-courier",
   "plus-cargo",
   "plycon",
   "pml-tw",
@@ -91746,7 +91913,6 @@ export const CARRIER_IDS = [
   "sapx-express",
   "sarjak-container-lines",
   "sat-ukraine",
-  "satco-express",
   "saudi-post",
   "savar-express",
   "savino-del-bene",
@@ -92009,7 +92175,6 @@ export const CARRIER_IDS = [
   "time-critical-line",
   "time-matters",
   "timely-titan",
-  "tinikaa",
   "tinypack",
   "tipax",
   "tiptop",
@@ -92356,7 +92521,6 @@ export const CARRIER_IDS = [
   "zadbano",
   "zajel",
   "zajil",
-  "zampost",
   "zd-express",
   "zecheng",
   "zeleris",
@@ -92564,13 +92728,11 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "aex-paraguay": [],
   "afghan-post": [],
   "afimex": [],
-  "afrex-express": [],
   "agt-kurye": [],
   "ahamove": [],
   "ahgbwl": [],
   "ahl-courier": [],
   "aics": [],
-  "aifola-express": [],
   "aiolos-courier": [],
   "air-algerie-cargo": [],
   "air-arabia-cargo": [],
@@ -92630,7 +92792,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "american-west-express": [],
   "amerijet": ["amerijet-1"],
   "ameriship": [],
-  "amezam": [],
   "ampm": [],
   "ams-egroup": [],
   "anc-delivers": ["anc-delivers-1"],
@@ -92647,6 +92808,8 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ant-courier": [],
   "antaria": [],
   "anteraja": ["anteraja-1"],
+  "anyida-international": [],
+  "aolin-international": [],
   "aoying-international": [],
   "ap-cargo": [],
   "aparcels": [],
@@ -92692,9 +92855,9 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ats-healthcare": [],
   "atual-cargas": [],
   "auexpress": [],
-  "auhawk": [],
   "auod": [],
   "ausdirect": [],
+  "ausen-international": [],
   "austway": [],
   "averitt": [],
   "avis-logistics": [],
@@ -92703,9 +92866,11 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "azerpost": [],
   "azul-cargo": [],
   "babyxpress": [],
+  "bahao-international": [],
   "baikal-service": [],
   "bainian-yuntong": [],
   "baiyanda": [],
+  "baiyunda": [],
   "bangladesh-post": ["bangladesh-post-s10"],
   "banling": [],
   "barid-al-maghrib": ["barid-al-maghrib-s10"],
@@ -92863,6 +93028,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "changjiang-express": [],
   "changjun": [],
   "changwooair": [],
+  "chaoji-baoguo": [],
   "chapar": [],
   "chark-express": [],
   "chazki": [],
@@ -92996,6 +93162,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "d-express": [],
   "dac-uy": [],
   "daewoo-fastex": [],
+  "dage-zhihui": [],
   "dago-express": [],
   "dai-post": ["dai-post-1","dai-post-2"],
   "daiichi": [],
@@ -93070,6 +93237,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "domex": [],
   "domex-do": [],
   "domina": [],
+  "dongdi-international": [],
   "dongdu": ["dongdu-1"],
   "dongjin-shipping": [],
   "doobalhero": [],
@@ -93366,7 +93534,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "glex": [],
   "global-business-tw": [],
   "global-delivery-network": [],
-  "global-express-tz": [],
   "global-parcel-service": [],
   "global99": ["global99-1"],
   "globalexp": ["globalexp-1"],
@@ -93441,6 +93608,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hanrun-logistics": [],
   "haokangwl": [],
   "haoyu": [],
+  "haoyun-international": [],
   "hapag-lloyd": [],
   "hapdong": [],
   "happy-courier-gr": [],
@@ -93505,7 +93673,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hound-express": [],
   "houng-ah-loun": [],
   "hovership": [],
-  "hozac-logistics": [],
   "hp-mostar": [],
   "hpexpress": [],
   "hr-parcel": ["hr-parcel-1"],
@@ -93541,7 +93708,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hy-express": [],
   "hye": [],
   "hyeship": [],
-  "hygiene-courier": [],
   "hytd": [],
   "hywl": ["hywl-1","hywl-2"],
   "hzt": [],
@@ -93652,7 +93818,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jiachi56": [],
   "jiahao": [],
   "jiajisong": [],
-  "jialin56": [],
   "jianzhan": [],
   "jiashenghong": [],
   "jiashida": [],
@@ -93668,6 +93833,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jingguang-logistics": [],
   "jintaida": [],
   "jinyangcheng": [],
+  "jitong-express": [],
   "jitsu": [],
   "jiufang": [],
   "jkj-express": [],
@@ -93724,6 +93890,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "king-solutions": [],
   "kit-tk": [],
   "kiwi-express": [],
+  "kle-express": [],
   "kleine-spedition": [],
   "kmtc": [],
   "knl": [],
@@ -93738,6 +93905,9 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kronos-express": [],
   "ks2home": [],
   "ktd": ["ktd-1"],
+  "kuaichuan-international": [],
+  "kuaikai-international": [],
+  "kuaimei-logistics": [],
   "kuaiyan": [],
   "kuaiyitong": [],
   "kuashisu": [],
@@ -93795,7 +93965,8 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lf-express": [],
   "lhtex": [],
   "lianhang": [],
-  "lianyeint": [],
+  "lianke-supply-chain": [],
+  "lianpaida": [],
   "libang-logistics": [],
   "libanpost": [],
   "liberty-express": [],
@@ -93811,6 +93982,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "linear-logistics": [],
   "lingdong": ["lingdong-1"],
   "lingxun-logistics": ["lingxun-logistics-1"],
+  "lingyun-supply-chain": [],
   "linhan": ["linhan-1"],
   "lion-parcel": ["lion-parcel-1"],
   "lion-queen": [],
@@ -93855,7 +94027,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "m5-continent": [],
   "maam-envios": [],
   "macau-post": [],
-  "macspeedys": [],
   "madhur-courier": [],
   "maersk": [],
   "maersk-ecommerce": ["maersk-ecommerce-1"],
@@ -93876,7 +94047,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "makati-express": ["makati-express-1"],
   "make-fly": [],
   "makesend": [],
-  "makizto": [],
   "maldives-post": [],
   "maltapost": ["maltapost-s10","maltapost-sengi"],
   "mandae": [],
@@ -93910,8 +94080,10 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mds-collivery": [],
   "mebel-taxi": [],
   "meest": ["meest-1","meest-2","meest-3","meest-4"],
+  "mega-swift": [],
   "megacity-courier": [],
   "meihoo-pegasus": ["meihoo-pegasus-1"],
+  "meihuan-international": [],
   "meijie": [],
   "meisheng": [],
   "meitetsu-unyu": [],
@@ -93921,7 +94093,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "memphis-courier": ["memphis-courier-1"],
   "mengxiangtong": [],
   "mensajeros-urbanos": [],
-  "mercury-express-zm": [],
   "meso-global": ["meso-global-1"],
   "messenger-cz": [],
   "messenger-de": [],
@@ -93978,6 +94149,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "myline": [],
   "mzz-briefdienst": [],
   "nanbei-express": [],
+  "nanbotu": [],
   "naqel": [],
   "nas-express": [],
   "nasco-express": [],
@@ -94055,7 +94227,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "opt-nc": [],
   "optima-overnight": ["optima-overnight-1"],
   "optimus-courier": [],
-  "option-couriers": [],
   "optispeed-logistics": [],
   "orian": [],
   "orlen-paczka": ["orlen-paczka-1"],
@@ -94160,7 +94331,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pitney-bowes": ["pitney-bowes-1","pitney-bowes-2","pitney-bowes-3"],
   "pitt-ohio": [],
   "planete-courrier": [],
-  "platinum-courier": [],
   "plus-cargo": [],
   "plycon": [],
   "pml-tw": [],
@@ -94352,7 +94522,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sapx-express": [],
   "sarjak-container-lines": [],
   "sat-ukraine": [],
-  "satco-express": [],
   "saudi-post": ["saudi-post-1","saudi-post-s10"],
   "savar-express": [],
   "savino-del-bene": [],
@@ -94615,7 +94784,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "time-critical-line": [],
   "time-matters": [],
   "timely-titan": ["timely-titan-1"],
-  "tinikaa": [],
   "tinypack": [],
   "tipax": [],
   "tiptop": ["tiptop-1"],
@@ -94962,7 +95130,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zadbano": [],
   "zajel": [],
   "zajil": [],
-  "zampost": [],
   "zd-express": [],
   "zecheng": ["zecheng-1"],
   "zeleris": ["zeleris-1"],
