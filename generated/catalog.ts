@@ -31291,6 +31291,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "fengcai": {
+    "displayName": "Fengcai Supply Chain",
+    "color": "#d9480f",
+    "aliases": [
+      "枫彩",
+      "枫彩供应链",
+      "枫彩（上海）供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fengcai",
+      "localClocks": true
+    },
+    "canaryUrl": "https://xygji.rtb56.com/track_query.aspx",
+    "trackingUrlTemplate": "https://xygji.rtb56.com/track_query.aspx?track_number={trackingNumber}",
+    "trackingSearchUrl": "https://xygji.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "xygji.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "fengchi-jiyun": {
     "displayName": "Fengchi Consolidation",
     "color": "#0060B0",
@@ -33599,6 +33633,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://gaintlogistic.com/track",
     "helpUrl": "https://gaintlogistic.com/contact",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "gande": {
+    "displayName": "Gande",
+    "color": "#c8102e",
+    "aliases": [
+      "赣德",
+      "赣德国际物流",
+      "赣德（深圳）国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gande",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.cngood56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.cngood56.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.cngood56.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "gaohangda": {
@@ -51886,6 +51953,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/TrackAndTrace/tnt/?$",
         "query": "^(?=(?:.*&)?orderid=[1-9]\\d{0,11}(?:&|$))(?:.*&)?tracecode=(MXTT[0-9A-F]{8,32})(?=&|$)",
         "keepsCapabilityUrl": true
+      }
+    ],
+    "detectionRules": []
+  },
+  "maxway": {
+    "displayName": "Maxway",
+    "color": "#00539f",
+    "aliases": [
+      "华路物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "maxway",
+      "localClocks": true
+    },
+    "canaryUrl": "https://maxway.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://maxway.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://maxway.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "maxway.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
       }
     ],
     "detectionRules": []
@@ -88760,6 +88859,7 @@ export const CARRIER_IDS = [
   "feibao-logistics",
   "feijiang",
   "feima",
+  "fengcai",
   "fengchi-jiyun",
   "fennoroad",
   "fercam",
@@ -88833,6 +88933,7 @@ export const CARRIER_IDS = [
   "gaash",
   "gaaubesi",
   "gaint-logistic",
+  "gande",
   "gaohangda",
   "gaoxiang-logistics",
   "garantpost",
@@ -89376,6 +89477,7 @@ export const CARRIER_IDS = [
   "mauritius-post",
   "max-express-ae",
   "max-pakket",
+  "maxway",
   "maxzeego",
   "may-courier",
   "mayiyinfu",
@@ -91303,6 +91405,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "feibao-logistics": [],
   "feijiang": [],
   "feima": ["feima-1","feima-2"],
+  "fengcai": [],
   "fengchi-jiyun": [],
   "fennoroad": [],
   "fercam": ["fercam-1"],
@@ -91376,6 +91479,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gaash": [],
   "gaaubesi": [],
   "gaint-logistic": [],
+  "gande": [],
   "gaohangda": [],
   "gaoxiang-logistics": [],
   "garantpost": [],
@@ -91919,6 +92023,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mauritius-post": [],
   "max-express-ae": [],
   "max-pakket": [],
+  "maxway": [],
   "maxzeego": [],
   "may-courier": [],
   "mayiyinfu": ["mayiyinfu-1","mayiyinfu-2"],

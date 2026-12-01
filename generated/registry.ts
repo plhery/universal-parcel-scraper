@@ -486,6 +486,7 @@ import { adapter as fedexPl } from '../carriers/fedex-pl/adapter.js';
 import { adapter as feibaoLogistics } from '../carriers/feibao-logistics/adapter.js';
 import { adapter as feijiang } from '../carriers/feijiang/adapter.js';
 import { adapter as feima } from '../carriers/feima/adapter.js';
+import { adapter as fengcai } from '../carriers/fengcai/adapter.js';
 import { adapter as fengchiJiyun } from '../carriers/fengchi-jiyun/adapter.js';
 import { adapter as fermopoint } from '../carriers/fermopoint/adapter.js';
 import { adapter as fezDelivery } from '../carriers/fez-delivery/adapter.js';
@@ -533,6 +534,7 @@ import { adapter as fynex } from '../carriers/fynex/adapter.js';
 import { adapter as g2Ocean } from '../carriers/g2-ocean/adapter.js';
 import { adapter as gaash } from '../carriers/gaash/adapter.js';
 import { adapter as gaintLogistic } from '../carriers/gaint-logistic/adapter.js';
+import { adapter as gande } from '../carriers/gande/adapter.js';
 import { adapter as gaohangda } from '../carriers/gaohangda/adapter.js';
 import { adapter as gaoxiangLogistics } from '../carriers/gaoxiang-logistics/adapter.js';
 import { adapter as garudaIndonesiaCargo } from '../carriers/garuda-indonesia-cargo/adapter.js';
@@ -917,6 +919,7 @@ import { adapter as matkahuolto } from '../carriers/matkahuolto/adapter.js';
 import { adapter as matson } from '../carriers/matson/adapter.js';
 import { adapter as mauritiusPost } from '../carriers/mauritius-post/adapter.js';
 import { adapter as maxPakket } from '../carriers/max-pakket/adapter.js';
+import { adapter as maxway } from '../carriers/maxway/adapter.js';
 import { adapter as mayiyinfu } from '../carriers/mayiyinfu/adapter.js';
 import { adapter as mbeEs } from '../carriers/mbe-es/adapter.js';
 import { adapter as mbeIt } from '../carriers/mbe-it/adapter.js';
@@ -2116,6 +2119,7 @@ export const REGISTRY: RegistryDefinition = {
     "feibao-logistics": feibaoLogistics,
     "feijiang": feijiang,
     "feima": feima,
+    "fengcai": fengcai,
     "fengchi-jiyun": fengchiJiyun,
     "fermopoint": fermopoint,
     "fez-delivery": fezDelivery,
@@ -2163,6 +2167,7 @@ export const REGISTRY: RegistryDefinition = {
     "g2-ocean": g2Ocean,
     "gaash": gaash,
     "gaint-logistic": gaintLogistic,
+    "gande": gande,
     "gaohangda": gaohangda,
     "gaoxiang-logistics": gaoxiangLogistics,
     "garuda-indonesia-cargo": garudaIndonesiaCargo,
@@ -2547,6 +2552,7 @@ export const REGISTRY: RegistryDefinition = {
     "matson": matson,
     "mauritius-post": mauritiusPost,
     "max-pakket": maxPakket,
+    "maxway": maxway,
     "mayiyinfu": mayiyinfu,
     "mbe-es": mbeEs,
     "mbe-it": mbeIt,
@@ -4037,6 +4043,7 @@ export const REGISTRY: RegistryDefinition = {
     "feibao-logistics": "feibao-logistics",
     "feijiang": "feijiang",
     "feima": "feima",
+    "fengcai": "fengcai",
     "fengchi-jiyun": "fengchi-jiyun",
     "fennoroad": "universal",
     "fercam": "universal",
@@ -4111,6 +4118,7 @@ export const REGISTRY: RegistryDefinition = {
     "gaash": "gaash",
     "gaaubesi": "universal",
     "gaint-logistic": "gaint-logistic",
+    "gande": "gande",
     "gaohangda": "gaohangda",
     "gaoxiang-logistics": "gaoxiang-logistics",
     "garantpost": "universal",
@@ -4672,6 +4680,7 @@ export const REGISTRY: RegistryDefinition = {
     "mauritius-post": "mauritius-post",
     "max-express-ae": "universal",
     "max-pakket": "max-pakket",
+    "maxway": "maxway",
     "maxzeego": "universal",
     "may-courier": "universal",
     "mayiyinfu": "mayiyinfu",

@@ -34,6 +34,7 @@ export const plainHttpFrontDoors = {
   fulai: 'its tracker is a Hualei tenant on www.fly-cnexp.com:8082, served over plain HTTP only',
   fuliyuan: "its tracker is Keppon's tracking page on se.keppon.cn:8057, served over plain HTTP only",
   'fux-international': 'its tracker is an rtb56 tenant on szfx.rtb56.com, served over plain HTTP only',
+  gande: 'its tracker is a Hualei tenant on www.cngood56.com:8082, served over plain HTTP only',
   gaohangda: 'its tracker is a Hualei tenant on 120.24.208.92:8082, served over plain HTTP only',
   'gaoxiang-logistics': 'its tracker is a Hualei tenant on 121.32.135.93:8082, served over plain HTTP only',
   gdkl: 'www.gdkuailong.com serves its waybill query over plain HTTP and resets HTTPS connections',
