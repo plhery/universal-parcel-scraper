@@ -82169,6 +82169,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "romfour": {
+    "displayName": "Romfour",
+    "color": "#603085",
+    "aliases": [
+      "Romfour Tur"
+    ],
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "romfour",
+      "localClocks": true
+    },
+    "canaryUrl": "https://romfour.com/urmarire-colet",
+    "trackingUrlTemplate": "https://romfour.com/urmarire-colet?awb={trackingNumber}",
+    "trackingSearchUrl": "https://romfour.com/urmarire-colet",
+    "linkRules": [
+      {
+        "domains": [
+          "romfour.com",
+          "www.romfour.com"
+        ],
+        "pathPattern": "^/urmarire-colet/?$",
+        "params": [
+          "awb"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "romocean": {
     "displayName": "Romocean",
     "color": "#30336d",
@@ -114944,6 +114977,7 @@ export const CARRIER_IDS = [
   "rohlig-suus",
   "rojas-express",
   "rolling-cargo",
+  "romfour",
   "romocean",
   "rongbang-international",
   "rongding",
@@ -118282,6 +118316,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "rohlig-suus": [],
   "rojas-express": [],
   "rolling-cargo": [],
+  "romfour": [],
   "romocean": [],
   "rongbang-international": [],
   "rongding": ["rongding-1"],

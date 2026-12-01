@@ -5389,7 +5389,10 @@ const moreCases: TrackingLinkCase[] = [
   // TFWW's Hyperion TMS page looks the load number up from its query and lists no load for an unknown one.
   { carrier: 'tfww', number: 'TEST0000000001',
     route: /^https:\/\/tfww\.hyperiontms\.com\/shipmenttracking\?loadnumber=TEST0000000001$/,
-    marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },
+    marker: /Enter your shipment tracking numbers/, renderTimeoutMs: 20_000 },  // Romfour's tracker looks the AWB up from its query and names an unknown one in its message.
+  { carrier: 'romfour', number: 'RFTEST0042',
+    route: /^https:\/\/romfour\.com\/urmarire-colet\?awb=RFTEST0042$/,
+    marker: /Nu am găsit niciun colet cu numărul/ },
 ];
 
 /**

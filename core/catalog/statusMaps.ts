@@ -1407,6 +1407,7 @@ import { statusMap as syd } from '../../carriers/syd/status.js';
 import { statusMap as xinsu } from '../../carriers/xinsu/status.js';
 import { statusMap as tusou } from '../../carriers/tusou/status.js';
 import { statusMap as twentyFourCurier } from '../../carriers/24curier/status.js';
+import { statusMap as romfour } from '../../carriers/romfour/status.js';
 import { statusMap as bestCourierRo } from '../../carriers/best-courier-ro/status.js';
 import { statusMap as sinapseria } from '../../carriers/sinapseria/status.js';
 import { statusMap as intelligentLogistik } from '../../carriers/intelligent-logistik/status.js';
@@ -1945,6 +1946,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'stack-curier': twentyFourCurier,
   strongo: twentyFourCurier,
   'eco-courier': twentyFourCurier,
+  romfour,
   'intelligent-logistik': intelligentLogistik,
   curiera,
   'fan-courier-md': fanCourierMd,

@@ -82164,6 +82164,39 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "romfour": {
+    "displayName": "Romfour",
+    "color": "#603085",
+    "aliases": [
+      "Romfour Tur"
+    ],
+    "countries": [
+      "RO"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Bucharest",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "romfour",
+      "localClocks": true
+    },
+    "canaryUrl": "https://romfour.com/urmarire-colet",
+    "trackingUrlTemplate": "https://romfour.com/urmarire-colet?awb={trackingNumber}",
+    "trackingSearchUrl": "https://romfour.com/urmarire-colet",
+    "linkRules": [
+      {
+        "domains": [
+          "romfour.com",
+          "www.romfour.com"
+        ],
+        "pathPattern": "^/urmarire-colet/?$",
+        "params": [
+          "awb"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "romocean": {
     "displayName": "Romocean",
     "color": "#30336d",

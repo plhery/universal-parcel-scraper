@@ -1,0 +1,60 @@
+{
+  "id": "romfour",
+  "displayName": "Romfour",
+  "aliases": [
+    "Romfour Tur"
+  ],
+  "region": {
+    "countries": [
+      "RO"
+    ]
+  },
+  "brand": {
+    "color": "#603085"
+  },
+  "selectable": true,
+  "timezone": "Europe/Bucharest",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "romfour",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://romfour.com/urmarire-colet?awb={trackingNumber}",
+    "searchUrl": "https://romfour.com/urmarire-colet",
+    "canaryUrl": "https://romfour.com/urmarire-colet",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "romfour.com",
+        "www.romfour.com"
+      ],
+      "pathPattern": "^/urmarire-colet/?$",
+      "params": [
+        "awb"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -4062,6 +4062,12 @@
     "reason": "The tracker confirms Romocean's bills; only Colis Privé's generic twelve-character rule offers itself for their shape, at low confidence. Select Romocean explicitly."
   },
   {
+    "carrier": "romfour",
+    "pattern": "^\\d{11}$",
+    "kind": "by_design",
+    "reason": "Romfour's AWBs are eleven bare digits, a length several carriers share, and nothing in the number points to Romfour."
+  },
+  {
     "kind": "open",
     "carrier": "rosalia-express",
     "reason": "The native tracker confirms a public twelve-digit receipt with its leading zero. Explicit selection is available while numeric overlaps remain open."

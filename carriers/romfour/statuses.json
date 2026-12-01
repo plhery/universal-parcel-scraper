@@ -1,0 +1,7 @@
+{
+  "carrier": "romfour",
+  "entries": [
+    {"wording": "Înregistrată", "stage": "registered", "language": "ro", "confirmedBy": "live", "note": "The parcel's first row: its AWB was issued, before it is collected."},
+    {"wording": "În așteptare", "language": "ro", "confirmedBy": "live", "unmapped": true, "note": "A wait the tracker gives no reason for, after the registration: it moves nothing and keeps the stage of the row before it."}
+  ]
+}

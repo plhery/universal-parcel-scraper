@@ -1703,6 +1703,7 @@ import { adapter as rodonaves } from '../carriers/rodonaves/adapter.js';
 import { adapter as roh56 } from '../carriers/roh56/adapter.js';
 import { adapter as rohligSuus } from '../carriers/rohlig-suus/adapter.js';
 import { adapter as rojasExpress } from '../carriers/rojas-express/adapter.js';
+import { adapter as romfour } from '../carriers/romfour/adapter.js';
 import { adapter as romocean } from '../carriers/romocean/adapter.js';
 import { adapter as rongbangInternational } from '../carriers/rongbang-international/adapter.js';
 import { adapter as rongding } from '../carriers/rongding/adapter.js';
@@ -4129,6 +4130,7 @@ export const REGISTRY: RegistryDefinition = {
     "roh56": roh56,
     "rohlig-suus": rohligSuus,
     "rojas-express": rojasExpress,
+    "romfour": romfour,
     "romocean": romocean,
     "rongbang-international": rongbangInternational,
     "rongding": rongding,
@@ -7226,6 +7228,7 @@ export const REGISTRY: RegistryDefinition = {
     "rohlig-suus": "rohlig-suus",
     "rojas-express": "rojas-express",
     "rolling-cargo": "universal",
+    "romfour": "romfour",
     "romocean": "romocean",
     "rongbang-international": "rongbang-international",
     "rongding": "rongding",
