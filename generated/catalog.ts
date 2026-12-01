@@ -73290,6 +73290,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "panstar-express": {
+    "displayName": "PanStar International Express",
+    "color": "#F67404",
+    "aliases": [
+      "PIEX",
+      "PanStar Express",
+      "PanStar",
+      "팬스타국제특송"
+    ],
+    "countries": [
+      "KR"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Seoul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "panstar-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.panstar.co.kr/business/express/tracking",
+    "trackingSearchUrl": "https://www.panstar.co.kr/business/express/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "expressweb.co.kr",
+          "www.expressweb.co.kr"
+        ],
+        "pathPattern": "^/member/loginTracing\\.do$",
+        "query": "^(?=(?:.*&)?fwdCode=PANE(?:&|$))(?:.*&)?HBLNO=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "paositra-malagasy": {
     "displayName": "Paositra Malagasy",
     "color": "#ffd600",
@@ -114747,6 +114780,7 @@ export const CARRIER_IDS = [
   "pandu-logistics",
   "panex-wd",
   "pannon-xp",
+  "panstar-express",
   "paositra-malagasy",
   "paperfly",
   "paps",
@@ -118087,6 +118121,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pandu-logistics": [],
   "panex-wd": [],
   "pannon-xp": ["pannon-xp-1"],
+  "panstar-express": [],
   "paositra-malagasy": [],
   "paperfly": ["paperfly-1","paperfly-2","paperfly-3"],
   "paps": [],

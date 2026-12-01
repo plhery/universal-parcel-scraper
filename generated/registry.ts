@@ -1515,6 +1515,7 @@ import { adapter as palletonline } from '../carriers/palletonline/adapter.js';
 import { adapter as palletways } from '../carriers/palletways/adapter.js';
 import { adapter as panduLogistics } from '../carriers/pandu-logistics/adapter.js';
 import { adapter as panexWd } from '../carriers/panex-wd/adapter.js';
+import { adapter as panstarExpress } from '../carriers/panstar-express/adapter.js';
 import { adapter as paperfly } from '../carriers/paperfly/adapter.js';
 import { adapter as paqline } from '../carriers/paqline/adapter.js';
 import { adapter as paqmex } from '../carriers/paqmex/adapter.js';
@@ -3943,6 +3944,7 @@ export const REGISTRY: RegistryDefinition = {
     "palletways": palletways,
     "pandu-logistics": panduLogistics,
     "panex-wd": panexWd,
+    "panstar-express": panstarExpress,
     "paperfly": paperfly,
     "paqline": paqline,
     "paqmex": paqmex,
@@ -6955,6 +6957,7 @@ export const REGISTRY: RegistryDefinition = {
     "pandu-logistics": "pandu-logistics",
     "panex-wd": "panex-wd",
     "pannon-xp": "universal",
+    "panstar-express": "panstar-express",
     "paositra-malagasy": "universal",
     "paperfly": "paperfly",
     "paps": "universal",

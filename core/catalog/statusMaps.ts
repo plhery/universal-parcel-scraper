@@ -1949,6 +1949,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'eco-courier': twentyFourCurier,
   romfour,
   'tce-courier': tceCourier,
+  'panstar-express': gsmNton,
   'intelligent-logistik': intelligentLogistik,
   curiera,
   'fan-courier-md': fanCourierMd,
