@@ -6055,6 +6055,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "displayName": "218 International Logistics",
     "color": "#0b5fa5",
     "aliases": [
+      "218 Logistics",
       "218物流",
       "二一八国际物流",
       "218国际物流",
