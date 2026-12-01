@@ -3,14 +3,15 @@
  * reference whole, hyphens included ("XTSE2601-552"): without them the same characters name no shipment.
  */
 export const NEXTSLS_CARRIERS: ReadonlySet<string> = new Set([
-  '1j1log', 'anyangda', 'auhawk', 'baijing-logistics', 'baishun', 'baisiyu', 'changfu-freight',
+  '1j1log', 'anyangda', 'auhawk', 'baijing-logistics', 'baishun', 'baisiyu', 'cbs-express', 'changfu-freight',
   'fanou-lianyun', 'feitu', 'ges-dongfang-huanqiu', 'gorto', 'haohui-logistics', 'heiliu',
-  'hexing-international', 'hongchen-lianyun', 'hosto', 'huanqiudi', 'jialin56', 'jiede-scm',
-  'jimi-cross-border', 'jingchenen', 'jiyuan-scm', 'jy-express', 'kunyuan', 'lanjing', 'letong-cross-border',
-  'lianyeint', 'meijia-cross-border', 'onewhale', 'ouchi-scm', 'ougu', 'ouke-cross-border', 'ppex',
-  'qianhai-gongxiang', 'saijing', 'saiyascm', 'senyu', 'shandianmao', 'shengda-cross-border', 'shunsu',
-  'tenghui', 'wanmeng', 'xiangtai', 'xinghuo-scm', 'xinguofeng', 'xuanfeng', 'xxz365', 'yingtai-cross-border',
-  'yinuoda', 'yiwu-jieda', 'yongshengda', 'youlaiyouwang', 'yqs', 'yuanteng-yuntong', 'yuntuo', 'yunyi-scm',
+  'hexing-international', 'hongchen-lianyun', 'hongjie-logistics', 'hosto', 'huanqiudi', 'jialin56',
+  'jiede-scm', 'jimi-cross-border', 'jingchenen', 'jiyuan-scm', 'jy-express', 'kunyuan', 'lanjing',
+  'letong-cross-border', 'lianyeint', 'meijia-cross-border', 'onewhale', 'ouchi-scm', 'ougu',
+  'ouke-cross-border', 'ppex', 'qianhai-gongxiang', 'qifly-logistics', 'qihang-cross-border', 'saijing',
+  'saiyascm', 'senyu', 'shandianmao', 'shengda-cross-border', 'shunsu', 'tenghui', 'wanmeng', 'xiangtai',
+  'xinghuo-scm', 'xinguofeng', 'xuanfeng', 'xxz365', 'yingtai-cross-border', 'yinuoda', 'yitong-logistics',
+  'yiwu-jieda', 'yongshengda', 'youlaiyouwang', 'yqs', 'yuanteng-yuntong', 'yuntuo', 'yunyi-scm',
   'zhixuan-yuncang', 'zhiye-scm', 'zhongnan-tongda',
 ]);
 

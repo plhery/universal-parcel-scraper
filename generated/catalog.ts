@@ -17684,6 +17684,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "cbs-express": {
+    "displayName": "CBS Express",
+    "color": "#333333",
+    "aliases": [
+      "CBS-EXPRESS"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cbs-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cbsexp.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://cbsexp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ccfs": {
     "displayName": "CrossCountry Freight Solutions",
     "color": "#ae2326",
@@ -40222,6 +40243,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://hclygj.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://hclygj.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "hongjie-logistics": {
+    "displayName": "Hongjie Logistics",
+    "color": "#284898",
+    "aliases": [
+      "鸿捷物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hongjie-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://gdhjex.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://gdhjex.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -65902,6 +65944,48 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "qifly-logistics": {
+    "displayName": "QIFLY Logistics",
+    "color": "#0848a8",
+    "aliases": [
+      "QIFLY"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qifly-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://dzsqif.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://dzsqif.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "qihang-cross-border": {
+    "displayName": "Qihang Cross-Border Logistics",
+    "color": "#0878c8",
+    "aliases": [
+      "启航跨境物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qihang-cross-border",
+      "localClocks": true
+    },
+    "canaryUrl": "https://qhkjwl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://qhkjwl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "qingbei": {
     "displayName": "Qingbei Supply Chain",
     "color": "#1a4f9c",
@@ -88998,6 +89082,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yitong-logistics": {
+    "displayName": "Yitong Logistics",
+    "color": "#084898",
+    "aliases": [
+      "YTL",
+      "益通物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yitong-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yitong1.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://yitong1.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yitu": {
     "displayName": "YITU",
     "color": "#ff613e",
@@ -92067,6 +92173,7 @@ export const CARRIER_IDS = [
   "cathedis",
   "cautcurier",
   "cbl-logistica",
+  "cbs-express",
   "ccfs",
   "cdek",
   "cdl",
@@ -92727,6 +92834,7 @@ export const CARRIER_IDS = [
   "honducor",
   "hong-hai-chain",
   "hongchen-lianyun",
+  "hongjie-logistics",
   "hongshu-express",
   "hongsuda",
   "hongtai-logistics",
@@ -93497,6 +93605,8 @@ export const CARRIER_IDS = [
   "qianhai-gongxiang",
   "qianliniao",
   "qiantong-hk",
+  "qifly-logistics",
+  "qihang-cross-border",
   "qingbei",
   "qingewuliu",
   "qinhang-transportation",
@@ -94199,6 +94309,7 @@ export const CARRIER_IDS = [
   "yingtu",
   "yinuoda",
   "yitai-supply-chain",
+  "yitong-logistics",
   "yitu",
   "yiwu-jieda",
   "yiwu-pengyuan",
@@ -94744,6 +94855,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "cathedis": [],
   "cautcurier": [],
   "cbl-logistica": [],
+  "cbs-express": [],
   "ccfs": [],
   "cdek": ["cdek-1"],
   "cdl": ["cdl-1","cdl-2"],
@@ -95404,6 +95516,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "honducor": [],
   "hong-hai-chain": [],
   "hongchen-lianyun": [],
+  "hongjie-logistics": [],
   "hongshu-express": [],
   "hongsuda": [],
   "hongtai-logistics": [],
@@ -96174,6 +96287,8 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "qianhai-gongxiang": [],
   "qianliniao": [],
   "qiantong-hk": [],
+  "qifly-logistics": [],
+  "qihang-cross-border": [],
   "qingbei": [],
   "qingewuliu": [],
   "qinhang-transportation": [],
@@ -96876,6 +96991,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yingtu": [],
   "yinuoda": [],
   "yitai-supply-chain": [],
+  "yitong-logistics": [],
   "yitu": [],
   "yiwu-jieda": [],
   "yiwu-pengyuan": [],

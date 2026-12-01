@@ -17679,6 +17679,27 @@
     ],
     "detectionRules": []
   },
+  "cbs-express": {
+    "displayName": "CBS Express",
+    "color": "#333333",
+    "aliases": [
+      "CBS-EXPRESS"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cbs-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cbsexp.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://cbsexp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ccfs": {
     "displayName": "CrossCountry Freight Solutions",
     "color": "#ae2326",
@@ -40217,6 +40238,27 @@
     },
     "canaryUrl": "https://hclygj.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://hclygj.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "hongjie-logistics": {
+    "displayName": "Hongjie Logistics",
+    "color": "#284898",
+    "aliases": [
+      "鸿捷物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hongjie-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://gdhjex.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://gdhjex.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -65897,6 +65939,48 @@
     ],
     "detectionRules": []
   },
+  "qifly-logistics": {
+    "displayName": "QIFLY Logistics",
+    "color": "#0848a8",
+    "aliases": [
+      "QIFLY"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qifly-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://dzsqif.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://dzsqif.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "qihang-cross-border": {
+    "displayName": "Qihang Cross-Border Logistics",
+    "color": "#0878c8",
+    "aliases": [
+      "启航跨境物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qihang-cross-border",
+      "localClocks": true
+    },
+    "canaryUrl": "https://qhkjwl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://qhkjwl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "qingbei": {
     "displayName": "Qingbei Supply Chain",
     "color": "#1a4f9c",
@@ -88991,6 +89075,28 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "yitong-logistics": {
+    "displayName": "Yitong Logistics",
+    "color": "#084898",
+    "aliases": [
+      "YTL",
+      "益通物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yitong-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yitong1.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://yitong1.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "yitu": {

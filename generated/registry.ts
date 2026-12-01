@@ -223,6 +223,7 @@ import { adapter as castleParcels } from '../carriers/castle-parcels/adapter.js'
 import { adapter as castores } from '../carriers/castores/adapter.js';
 import { adapter as cautcurier } from '../carriers/cautcurier/adapter.js';
 import { adapter as cblLogistica } from '../carriers/cbl-logistica/adapter.js';
+import { adapter as cbsExpress } from '../carriers/cbs-express/adapter.js';
 import { adapter as ccfs } from '../carriers/ccfs/adapter.js';
 import { adapter as cdek } from '../carriers/cdek/adapter.js';
 import { adapter as cdl } from '../carriers/cdl/adapter.js';
@@ -692,6 +693,7 @@ import { adapter as homexpress } from '../carriers/homexpress/adapter.js';
 import { adapter as honducor } from '../carriers/honducor/adapter.js';
 import { adapter as hongHaiChain } from '../carriers/hong-hai-chain/adapter.js';
 import { adapter as hongchenLianyun } from '../carriers/hongchen-lianyun/adapter.js';
+import { adapter as hongjieLogistics } from '../carriers/hongjie-logistics/adapter.js';
 import { adapter as hongkongPost } from '../carriers/hongkong-post/adapter.js';
 import { adapter as hongshuExpress } from '../carriers/hongshu-express/adapter.js';
 import { adapter as hongtaiLogistics } from '../carriers/hongtai-logistics/adapter.js';
@@ -1199,6 +1201,8 @@ import { adapter as qatarPost } from '../carriers/qatar-post/adapter.js';
 import { adapter as qiangyan } from '../carriers/qiangyan/adapter.js';
 import { adapter as qianhaiGongxiang } from '../carriers/qianhai-gongxiang/adapter.js';
 import { adapter as qianliniao } from '../carriers/qianliniao/adapter.js';
+import { adapter as qiflyLogistics } from '../carriers/qifly-logistics/adapter.js';
+import { adapter as qihangCrossBorder } from '../carriers/qihang-cross-border/adapter.js';
 import { adapter as qingbei } from '../carriers/qingbei/adapter.js';
 import { adapter as qingewuliu } from '../carriers/qingewuliu/adapter.js';
 import { adapter as qinhangTransportation } from '../carriers/qinhang-transportation/adapter.js';
@@ -1675,6 +1679,7 @@ import { adapter as yingtaiCrossBorder } from '../carriers/yingtai-cross-border/
 import { adapter as yingtu } from '../carriers/yingtu/adapter.js';
 import { adapter as yinuoda } from '../carriers/yinuoda/adapter.js';
 import { adapter as yitaiSupplyChain } from '../carriers/yitai-supply-chain/adapter.js';
+import { adapter as yitongLogistics } from '../carriers/yitong-logistics/adapter.js';
 import { adapter as yitu } from '../carriers/yitu/adapter.js';
 import { adapter as yiwuJieda } from '../carriers/yiwu-jieda/adapter.js';
 import { adapter as yiwuPengyuan } from '../carriers/yiwu-pengyuan/adapter.js';
@@ -1969,6 +1974,7 @@ export const REGISTRY: RegistryDefinition = {
     "castores": castores,
     "cautcurier": cautcurier,
     "cbl-logistica": cblLogistica,
+    "cbs-express": cbsExpress,
     "ccfs": ccfs,
     "cdek": cdek,
     "cdl": cdl,
@@ -2438,6 +2444,7 @@ export const REGISTRY: RegistryDefinition = {
     "honducor": honducor,
     "hong-hai-chain": hongHaiChain,
     "hongchen-lianyun": hongchenLianyun,
+    "hongjie-logistics": hongjieLogistics,
     "hongkong-post": hongkongPost,
     "hongshu-express": hongshuExpress,
     "hongtai-logistics": hongtaiLogistics,
@@ -2945,6 +2952,8 @@ export const REGISTRY: RegistryDefinition = {
     "qiangyan": qiangyan,
     "qianhai-gongxiang": qianhaiGongxiang,
     "qianliniao": qianliniao,
+    "qifly-logistics": qiflyLogistics,
+    "qihang-cross-border": qihangCrossBorder,
     "qingbei": qingbei,
     "qingewuliu": qingewuliu,
     "qinhang-transportation": qinhangTransportation,
@@ -3421,6 +3430,7 @@ export const REGISTRY: RegistryDefinition = {
     "yingtu": yingtu,
     "yinuoda": yinuoda,
     "yitai-supply-chain": yitaiSupplyChain,
+    "yitong-logistics": yitongLogistics,
     "yitu": yitu,
     "yiwu-jieda": yiwuJieda,
     "yiwu-pengyuan": yiwuPengyuan,
@@ -3860,6 +3870,7 @@ export const REGISTRY: RegistryDefinition = {
     "cathedis": "universal",
     "cautcurier": "cautcurier",
     "cbl-logistica": "cbl-logistica",
+    "cbs-express": "cbs-express",
     "ccfs": "ccfs",
     "cdek": "cdek",
     "cdl": "cdl",
@@ -4553,6 +4564,7 @@ export const REGISTRY: RegistryDefinition = {
     "honducor": "honducor",
     "hong-hai-chain": "hong-hai-chain",
     "hongchen-lianyun": "hongchen-lianyun",
+    "hongjie-logistics": "hongjie-logistics",
     "hongkong-post": "hongkong-post",
     "hongshu-express": "hongshu-express",
     "hongsuda": "universal",
@@ -5351,6 +5363,8 @@ export const REGISTRY: RegistryDefinition = {
     "qianhai-gongxiang": "qianhai-gongxiang",
     "qianliniao": "qianliniao",
     "qiantong-hk": "universal",
+    "qifly-logistics": "qifly-logistics",
+    "qihang-cross-border": "qihang-cross-border",
     "qingbei": "qingbei",
     "qingewuliu": "qingewuliu",
     "qinhang-transportation": "qinhang-transportation",
@@ -6078,6 +6092,7 @@ export const REGISTRY: RegistryDefinition = {
     "yingtu": "yingtu",
     "yinuoda": "yinuoda",
     "yitai-supply-chain": "yitai-supply-chain",
+    "yitong-logistics": "yitong-logistics",
     "yitu": "yitu",
     "yiwu-jieda": "yiwu-jieda",
     "yiwu-pengyuan": "yiwu-pengyuan",
