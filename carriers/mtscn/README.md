@@ -54,6 +54,7 @@ a private shipping agent called MTS, and Meiteshun's tracker answers every one o
 `mtscn-1` claims the shape. The tracker also accepts the shipper's reference. Shippers' references
 of N, the order's date and time and seven digits, which the app tracked, came back as Meiteshun's
 own waybills, so `mtscn-2` suggests Meiteshun for that shape and preflight asks its tracker.
+A waybill typed with a letter O among its digits is read with a zero, which the tracker knows.
 
 ## Testing
 

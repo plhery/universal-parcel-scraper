@@ -497,6 +497,17 @@ describe('normalization', () => {
     }
   });
 
+  it('reads a letter O among a Meiteshun waybill\'s digits as a zero', () => {
+    for (const [typed, waybill] of [['AMTSO99999999FS', 'AMTS099999999FS'], ['amts o9999 999o fs', 'AMTS099999990FS']] as const) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(waybill);
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'mtscn', confidence: 'high' });
+    }
+    // The prefix keeps its letters, and anything off Meiteshun's length or ending stays as typed.
+    for (const typed of ['AMTSO9999999FS', 'AMTSO999999999FS', 'AMTSO99999999FX', 'AMTXO99999999FS']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads QY after five letters and ten digits as the YQ such waybills end with', () => {
     for (const typed of ['JSEAA9999999999QY', 'jseaa 99999 99999 qy']) {
       expect(normalizeTrackingNumber(typed), typed).toBe('JSEAA9999999999YQ');

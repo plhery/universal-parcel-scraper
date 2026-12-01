@@ -495,6 +495,18 @@
         ]
       },
       "note": "Made-up shipper's reference in the shape of two the app tracked, N then the order's date and time and seven digits, which Meiteshun's tracker resolved to its own AMTS waybills. Its date sits far beyond any order."
+    },
+    {
+      "number": "AMTSO99999999FS",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-01",
+      "expect": {
+        "carrier": "mtscn",
+        "confidence": "high"
+      },
+      "note": "Made-up waybill typed as a reader typed one, with a letter O for the zero after AMTS. Meiteshun's tracker knew that reader's waybill with the zero. Its serial sits far beyond the range in use."
     }
   ]
 }
