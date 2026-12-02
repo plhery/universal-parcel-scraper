@@ -189,6 +189,7 @@ import { adapter as baijiade } from '../carriers/baijiade/adapter.js';
 import { adapter as baijingLogistics } from '../carriers/baijing-logistics/adapter.js';
 import { adapter as bailiyang } from '../carriers/bailiyang/adapter.js';
 import { adapter as bainianYuntong } from '../carriers/bainian-yuntong/adapter.js';
+import { adapter as baishengInternational } from '../carriers/baisheng-international/adapter.js';
 import { adapter as baishidaTong } from '../carriers/baishida-tong/adapter.js';
 import { adapter as baishun } from '../carriers/baishun/adapter.js';
 import { adapter as baisiyu } from '../carriers/baisiyu/adapter.js';
@@ -1760,6 +1761,7 @@ import { adapter as qingyuanInternational } from '../carriers/qingyuan-internati
 import { adapter as qinhangTransportation } from '../carriers/qinhang-transportation/adapter.js';
 import { adapter as qinjieyou } from '../carriers/qinjieyou/adapter.js';
 import { adapter as qinshunInternational } from '../carriers/qinshun-international/adapter.js';
+import { adapter as qiruidaInternational } from '../carriers/qiruida-international/adapter.js';
 import { adapter as qlgj } from '../carriers/qlgj/adapter.js';
 import { adapter as qqwy } from '../carriers/qqwy/adapter.js';
 import { adapter as qsexp } from '../carriers/qsexp/adapter.js';
@@ -2826,6 +2828,7 @@ export const REGISTRY: RegistryDefinition = {
     "baijing-logistics": baijingLogistics,
     "bailiyang": bailiyang,
     "bainian-yuntong": bainianYuntong,
+    "baisheng-international": baishengInternational,
     "baishida-tong": baishidaTong,
     "baishun": baishun,
     "baisiyu": baisiyu,
@@ -4397,6 +4400,7 @@ export const REGISTRY: RegistryDefinition = {
     "qinhang-transportation": qinhangTransportation,
     "qinjieyou": qinjieyou,
     "qinshun-international": qinshunInternational,
+    "qiruida-international": qiruidaInternational,
     "qlgj": qlgj,
     "qqwy": qqwy,
     "qsexp": qsexp,
@@ -5549,6 +5553,7 @@ export const REGISTRY: RegistryDefinition = {
     "baikal-service": "universal",
     "bailiyang": "bailiyang",
     "bainian-yuntong": "bainian-yuntong",
+    "baisheng-international": "baisheng-international",
     "baishida-tong": "baishida-tong",
     "baishun": "baishun",
     "baisiyu": "baisiyu",
@@ -7678,6 +7683,7 @@ export const REGISTRY: RegistryDefinition = {
     "qinhang-transportation": "qinhang-transportation",
     "qinjieyou": "qinjieyou",
     "qinshun-international": "qinshun-international",
+    "qiruida-international": "qiruida-international",
     "qlgj": "qlgj",
     "qls-quince": "universal",
     "qqwy": "qqwy",

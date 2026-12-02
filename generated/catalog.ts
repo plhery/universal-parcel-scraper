@@ -14709,6 +14709,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "baisheng-international": {
+    "displayName": "Baisheng International",
+    "color": "#333333",
+    "aliases": [
+      "百盛国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "baisheng-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bsgjhy.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://bsgjhy.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "baishida-tong": {
     "displayName": "BSI International",
     "color": "#ef6c00",
@@ -83022,6 +83043,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "qiruida-international": {
+    "displayName": "Qiruida International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "麒瑞达国际物流",
+      "深圳麒瑞达国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qiruida-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://szjmwl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://szjmwl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "qlgj": {
     "displayName": "Qilin International",
     "color": "#1F6BD6",
@@ -119366,6 +119409,7 @@ export const CARRIER_IDS = [
   "baikal-service",
   "bailiyang",
   "bainian-yuntong",
+  "baisheng-international",
   "baishida-tong",
   "baishun",
   "baisiyu",
@@ -121427,6 +121471,7 @@ export const CARRIER_IDS = [
   "qinhang-transportation",
   "qinjieyou",
   "qinshun-international",
+  "qiruida-international",
   "qlgj",
   "qls-quince",
   "qqwy",
@@ -122918,6 +122963,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "baikal-service": [],
   "bailiyang": [],
   "bainian-yuntong": [],
+  "baisheng-international": [],
   "baishida-tong": [],
   "baishun": [],
   "baisiyu": [],
@@ -124979,6 +125025,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "qinhang-transportation": [],
   "qinjieyou": [],
   "qinshun-international": [],
+  "qiruida-international": [],
   "qlgj": ["qlgj-1"],
   "qls-quince": [],
   "qqwy": [],

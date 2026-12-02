@@ -4,7 +4,7 @@
  */
 export const NEXTSLS_CARRIERS: ReadonlySet<string> = new Set([
   '1j1log', 'anyangda', 'aohai-international', 'auhawk', 'baicheng-international', 'baijing-logistics',
-  'baishun', 'baisiyu', 'bocheng-cross-border', 'bondex', 'cbs-express', 'changfu-freight',
+  'baisheng-international', 'baishun', 'baisiyu', 'bocheng-cross-border', 'bondex', 'cbs-express', 'changfu-freight',
   'chaoju-international', 'chenda-supply-chain', 'chuanqi-international',
   'damuzhi', 'deshao-international', 'fanou-lianyun', 'feitu', 'ges-dongfang-huanqiu', 'gorto',
   'haohui-logistics', 'heiliu', 'hengchuang-gonghang', 'hengpai-international', 'hengxin-freight',
@@ -17,7 +17,7 @@ export const NEXTSLS_CARRIERS: ReadonlySet<string> = new Set([
   'licheng-international', 'meichang-international', 'meijia-cross-border', 'menghui-freight', 'onewhale',
   'ouchi-scm', 'ougu',
   'ouke-cross-border', 'ppex', 'qianhai-gongxiang', 'qifly-logistics', 'qihang-cross-border',
-  'qingyuan-international', 'saijing',
+  'qingyuan-international', 'qiruida-international', 'saijing',
   'saiyascm', 'senyu', 'shandianmao', 'shengchang-tongda', 'shengda-cross-border', 'shenzhen-xinsu',
   'shenzhen-yitong', 'shunsu',
   'telai-freight', 'tenghui', 'tongyang-dahai', 'tuobao-freight', 'wanmeng', 'weiyida', 'xiangtai',
