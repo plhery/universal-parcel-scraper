@@ -1,0 +1,9 @@
+{
+  "carrier": "huanyi-international",
+  "entries": [
+    {"code": "AF", "wording": "already online", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The platform's status list in the tracker's reply names the code so."},
+    {"code": "CC", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The platform's status list in the tracker's reply names the code so."},
+    {"code": "CF", "wording": "Failed to deliver", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "The platform's status list in the tracker's reply names the code so."},
+    {"code": "UE", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "The platform's status list in the tracker's reply names the code so."}
+  ]
+}

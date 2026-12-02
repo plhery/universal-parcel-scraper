@@ -1042,6 +1042,7 @@ import { adapter as huanqiudi } from '../carriers/huanqiudi/adapter.js';
 import { adapter as huanshi } from '../carriers/huanshi/adapter.js';
 import { adapter as huanxingSuda } from '../carriers/huanxing-suda/adapter.js';
 import { adapter as huanyaBaishi } from '../carriers/huanya-baishi/adapter.js';
+import { adapter as huanyiInternational } from '../carriers/huanyi-international/adapter.js';
 import { adapter as huanyuJiamei } from '../carriers/huanyu-jiamei/adapter.js';
 import { adapter as huaqiExpress } from '../carriers/huaqi-express/adapter.js';
 import { adapter as huaruiFreight } from '../carriers/huarui-freight/adapter.js';
@@ -2183,6 +2184,7 @@ import { adapter as tnt } from '../carriers/tnt/adapter.js';
 import { adapter as tntAu } from '../carriers/tnt-au/adapter.js';
 import { adapter as tntIt } from '../carriers/tnt-it/adapter.js';
 import { adapter as tobkk } from '../carriers/tobkk/adapter.js';
+import { adapter as tocinda } from '../carriers/tocinda/adapter.js';
 import { adapter as todayKr } from '../carriers/today-kr/adapter.js';
 import { adapter as tonami } from '../carriers/tonami/adapter.js';
 import { adapter as tongdaSupplyChain } from '../carriers/tongda-supply-chain/adapter.js';
@@ -3698,6 +3700,7 @@ export const REGISTRY: RegistryDefinition = {
     "huanshi": huanshi,
     "huanxing-suda": huanxingSuda,
     "huanya-baishi": huanyaBaishi,
+    "huanyi-international": huanyiInternational,
     "huanyu-jiamei": huanyuJiamei,
     "huaqi-express": huaqiExpress,
     "huarui-freight": huaruiFreight,
@@ -4839,6 +4842,7 @@ export const REGISTRY: RegistryDefinition = {
     "tnt-au": tntAu,
     "tnt-it": tntIt,
     "tobkk": tobkk,
+    "tocinda": tocinda,
     "today-kr": todayKr,
     "tonami": tonami,
     "tongda-supply-chain": tongdaSupplyChain,
@@ -6719,6 +6723,7 @@ export const REGISTRY: RegistryDefinition = {
     "huanshi": "huanshi",
     "huanxing-suda": "huanxing-suda",
     "huanya-baishi": "huanya-baishi",
+    "huanyi-international": "huanyi-international",
     "huanyu-jiamei": "huanyu-jiamei",
     "huaqi-express": "huaqi-express",
     "huarui-freight": "huarui-freight",
@@ -8274,6 +8279,7 @@ export const REGISTRY: RegistryDefinition = {
     "tnt-au": "tnt-au",
     "tnt-it": "tnt-it",
     "tobkk": "tobkk",
+    "tocinda": "tocinda",
     "today-kr": "today-kr",
     "togo-post": "universal",
     "tolos": "universal",

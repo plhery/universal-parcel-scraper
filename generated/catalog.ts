@@ -50971,6 +50971,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "huanyi-international": {
+    "displayName": "Huanyi International",
+    "color": "#1f5fa8",
+    "aliases": [
+      "Huanyi",
+      "HUANYIGUOJI",
+      "环易国际",
+      "环易国际物流",
+      "深圳市环易国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "huanyi-international",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://39.108.229.155/#/baseData/TrackQuery",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "huanyu-jiamei": {
     "displayName": "Huanyu Jiamei",
     "color": "#ff7e00",
@@ -100770,6 +100794,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "tocinda": {
+    "displayName": "Tocinda",
+    "color": "#db0f31",
+    "aliases": [
+      "至信达",
+      "至信达国际物流",
+      "深圳至信达国际物流",
+      "深圳市至信达国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tocinda",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://120.78.152.35/#/baseData/TrackQuery",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "today-kr": {
     "displayName": "To-Day",
     "color": "#000000",
@@ -120820,6 +120867,7 @@ export const CARRIER_IDS = [
   "huanshi",
   "huanxing-suda",
   "huanya-baishi",
+  "huanyi-international",
   "huanyu-jiamei",
   "huaqi-express",
   "huarui-freight",
@@ -122330,6 +122378,7 @@ export const CARRIER_IDS = [
   "tnt-au",
   "tnt-it",
   "tobkk",
+  "tocinda",
   "today-kr",
   "togo-post",
   "tolos",
@@ -124387,6 +124436,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "huanshi": [],
   "huanxing-suda": [],
   "huanya-baishi": [],
+  "huanyi-international": [],
   "huanyu-jiamei": [],
   "huaqi-express": [],
   "huarui-freight": [],
@@ -125897,6 +125947,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tnt-au": ["tnt-au-1"],
   "tnt-it": ["tnt-it-1","tnt-it-check"],
   "tobkk": [],
+  "tocinda": [],
   "today-kr": [],
   "togo-post": [],
   "tolos": [],

@@ -35,7 +35,7 @@ export interface RetomsTenant {
   readonly carrier: string;
   /** The name errors carry. */
   readonly provider: string;
-  /** The endpoint the tenant's page posts to, `https://<host>/api/re-toms/v1`. */
+  /** The endpoint the tenant's page posts to, `<origin>/api/re-toms/v1`: HTTPS, or plain HTTP for a tenant on a bare address. */
   readonly api: string;
   /** The page that sends the lookup, which the request names as its origin and referrer. */
   readonly page: string;
@@ -47,7 +47,11 @@ export interface RetomsTenant {
    * The token the page sends: the same one for every request, or one signed
    * per request with the key the page's script gives every visitor.
    */
-  readonly auth: { readonly token: string } | { readonly signingKey: string };
+  readonly auth: { readonly token: string } | {
+    readonly signingKey: string;
+    /** The build whose script leaves the guest's missing login key out of the signed text instead of writing "undefined". */
+    readonly withoutLoginKey?: true;
+  };
   /** The message of an `ask: 0` entry that says the tenant does not hold the number it names. */
   readonly notFound: RegExp;
   /**
@@ -95,12 +99,13 @@ export function normalizeRetomsNumber(raw: string, tenant: RetomsTenant): string
  * The token the tenant's page sends with a request made at `timestamp`. A
  * signed one is twenty hex digits from the MD5 of the method, the timestamp,
  * the key and the customer code and login key a guest does not have, which the
- * script writes as "undefined".
+ * script writes as "undefined"; one build leaves the login key out.
  */
 export function retomsToken(tenant: RetomsTenant, timestamp: number): string {
   const { auth } = tenant;
   if ('token' in auth) return auth.token;
-  return createHash('md5').update(`${RETOMS_METHOD}${timestamp}undefined${auth.signingKey}undefined`).digest('hex').slice(8, 28);
+  const login = auth.withoutLoginKey ? '' : 'undefined';
+  return createHash('md5').update(`${RETOMS_METHOD}${timestamp}undefined${auth.signingKey}${login}`).digest('hex').slice(8, 28);
 }
 
 /** An optional text field; anything but a string is a changed reply. */

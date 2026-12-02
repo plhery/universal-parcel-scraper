@@ -1350,6 +1350,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'reinke-courier-services': ['DSTEST0129'],
   'caduceus-medical-logistics': ['DSTEST0130'],
   't-and-t-logistics': ['DSTEST0131'],
+  'huanyi-international': ['TEST0000000001'],
+  tocinda: ['TEST0000000001'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

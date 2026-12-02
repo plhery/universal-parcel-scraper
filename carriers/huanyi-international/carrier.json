@@ -1,0 +1,78 @@
+{
+  "id": "huanyi-international",
+  "displayName": "Huanyi International",
+  "aliases": [
+    "Huanyi",
+    "HUANYIGUOJI",
+    "环易国际",
+    "环易国际物流",
+    "深圳市环易国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1f5fa8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "huanyi-international",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "searchUrl": "http://39.108.229.155/#/baseData/TrackQuery",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "origin_country",
+      "delivery_tracking_number",
+      "related_tracking_numbers",
+      "recipient_name",
+      "recipient_address"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "origin_country",
+      "related_tracking_numbers",
+      "recipient_name",
+      "recipient_address"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "delivered_at",
+      "offset_timestamps",
+      "service_name",
+      "pickup_point",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

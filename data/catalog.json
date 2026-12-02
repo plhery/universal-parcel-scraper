@@ -50966,6 +50966,30 @@
     ],
     "detectionRules": []
   },
+  "huanyi-international": {
+    "displayName": "Huanyi International",
+    "color": "#1f5fa8",
+    "aliases": [
+      "Huanyi",
+      "HUANYIGUOJI",
+      "环易国际",
+      "环易国际物流",
+      "深圳市环易国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "huanyi-international",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://39.108.229.155/#/baseData/TrackQuery",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "huanyu-jiamei": {
     "displayName": "Huanyu Jiamei",
     "color": "#ff7e00",
@@ -100763,6 +100787,29 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "tocinda": {
+    "displayName": "Tocinda",
+    "color": "#db0f31",
+    "aliases": [
+      "至信达",
+      "至信达国际物流",
+      "深圳至信达国际物流",
+      "深圳市至信达国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tocinda",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://120.78.152.35/#/baseData/TrackQuery",
+    "linkRules": [],
     "detectionRules": []
   },
   "today-kr": {

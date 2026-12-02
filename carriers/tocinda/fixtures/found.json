@@ -1,0 +1,165 @@
+{
+  "code": 200,
+  "message": "OK",
+  "error": [],
+  "data": {
+    "status": {
+      "": {
+        "status": "",
+        "status_name": "All",
+        "count": 1
+      },
+      "AF": {
+        "status": "AF",
+        "status_name": "already online",
+        "count": 0
+      },
+      "ND": {
+        "status": "ND",
+        "status_name": "in transit",
+        "count": 0
+      },
+      "CC": {
+        "status": "CC",
+        "status_name": "Delivered",
+        "count": 1
+      },
+      "CF": {
+        "status": "CF",
+        "status_name": "Failed to deliver",
+        "count": 0
+      },
+      "UE": {
+        "status": "UE",
+        "status_name": "Returned",
+        "count": 0
+      }
+    },
+    "detail": {
+      "": [
+        {
+          "ask": 1,
+          "code": "ZXD2026030200001",
+          "message": "Success",
+          "data": {
+            "track_sign": {
+              "title": "Delivered",
+              "icon": "icon-yiqianshou"
+            },
+            "shipper_hawbcode": "ZXD2026030200001",
+            "refer_hawbcode": "REF000001",
+            "server_hawbcode": "9400100000000000000001",
+            "country_code": "GB",
+            "country_name": "EXAMPLE",
+            "create_date": "2026-03-02 09:00:00",
+            "newest_track_date": "2026-03-14 10:32:05",
+            "newest_track_location": "Example Delivery Office|Example City",
+            "newest_track_content": "Delivered, in or at mailbox",
+            "consignee_name": "Example Recipient",
+            "shipp_to_location": "Example City",
+            "track_detail_list": [
+              {
+                "track_date": "2026-03-14 10:32:05",
+                "track_location": "Example Delivery Office|Example City",
+                "track_content": "Delivered, in or at mailbox",
+                "track_code": "CC"
+              },
+              {
+                "track_date": "2026-03-13 07:15:00",
+                "track_location": "Example Delivery Office|Example City",
+                "track_content": "Out for delivery",
+                "track_code": "ND"
+              },
+              {
+                "track_date": "2026-03-08 21:40:12",
+                "track_location": "",
+                "track_content": "Departed from the origin airport",
+                "track_code": "ND"
+              },
+              {
+                "track_date": "2026-03-08 21:40:12",
+                "track_location": "",
+                "track_content": "Departed from the origin airport",
+                "track_code": "ND"
+              },
+              {
+                "track_date": "2026-03-03 16:02:44",
+                "track_location": "Shenzhen",
+                "track_content": "Express Arrive at The Job Center",
+                "track_code": "AF"
+              }
+            ],
+            "shipping_location": "Shenzhen",
+            "shipping_country_code": "CN",
+            "shipping_country_code_name": "CHINA",
+            "child_track_info": []
+          }
+        }
+      ],
+      "AF": [],
+      "ND": [],
+      "CC": [
+        {
+          "ask": 1,
+          "code": "ZXD2026030200001",
+          "message": "Success",
+          "data": {
+            "track_sign": {
+              "title": "Delivered",
+              "icon": "icon-yiqianshou"
+            },
+            "shipper_hawbcode": "ZXD2026030200001",
+            "refer_hawbcode": "REF000001",
+            "server_hawbcode": "9400100000000000000001",
+            "country_code": "GB",
+            "country_name": "EXAMPLE",
+            "create_date": "2026-03-02 09:00:00",
+            "newest_track_date": "2026-03-14 10:32:05",
+            "newest_track_location": "Example Delivery Office|Example City",
+            "newest_track_content": "Delivered, in or at mailbox",
+            "consignee_name": "Example Recipient",
+            "shipp_to_location": "Example City",
+            "track_detail_list": [
+              {
+                "track_date": "2026-03-14 10:32:05",
+                "track_location": "Example Delivery Office|Example City",
+                "track_content": "Delivered, in or at mailbox",
+                "track_code": "CC"
+              },
+              {
+                "track_date": "2026-03-13 07:15:00",
+                "track_location": "Example Delivery Office|Example City",
+                "track_content": "Out for delivery",
+                "track_code": "ND"
+              },
+              {
+                "track_date": "2026-03-08 21:40:12",
+                "track_location": "",
+                "track_content": "Departed from the origin airport",
+                "track_code": "ND"
+              },
+              {
+                "track_date": "2026-03-08 21:40:12",
+                "track_location": "",
+                "track_content": "Departed from the origin airport",
+                "track_code": "ND"
+              },
+              {
+                "track_date": "2026-03-03 16:02:44",
+                "track_location": "Shenzhen",
+                "track_content": "Express Arrive at The Job Center",
+                "track_code": "AF"
+              }
+            ],
+            "shipping_location": "Shenzhen",
+            "shipping_country_code": "CN",
+            "shipping_country_code_name": "CHINA",
+            "child_track_info": []
+          }
+        }
+      ],
+      "CF": [],
+      "UE": []
+    }
+  }
+}
