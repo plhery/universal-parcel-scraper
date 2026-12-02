@@ -96186,6 +96186,29 @@
     ],
     "detectionRules": []
   },
+  "szkj": {
+    "displayName": "Suzhen Technology",
+    "color": "#0099ff",
+    "aliases": [
+      "速臻科技",
+      "速臻",
+      "SJKJ",
+      "SZKJ"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "szkj",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.szkj18.com/hwc_track.php",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "szst": {
     "displayName": "SZST",
     "color": "#ff6900",
@@ -113458,6 +113481,32 @@
         "query": "^(?=(?:.*&)?app=686f63bc81cc2241b447ab39(?:&|$))(?:.*&)?numbers=([^&]+)(?=&|$)"
       }
     ],
+    "detectionRules": []
+  },
+  "ysf": {
+    "displayName": "YSF",
+    "color": "#0056ef",
+    "aliases": [
+      "易斯福",
+      "YSF Advanced Logistics",
+      "YSF (Shenzhen) Scm",
+      "YSF (Shenzhen) Scm Co.,Ltd."
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ysf",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.ysf56.com/track/",
+    "trackingUrlTemplate": "https://www.ysf56.com/track/?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://www.ysf56.com/track/",
+    "helpUrl": "https://www.ysf56.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "yto-ph": {

@@ -4510,6 +4510,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'tclogx', number: 'TEST0000000001',
     route: /^https:\/\/track\.tclogx\.com\/tracking\.html\?track=TEST0000000001$/,
     marker: /没有查询到单号/, renderTimeoutMs: 30_000 },
+  // The tracking page reads the number from its address, looks it up on load and badges the empty record.
+  { carrier: 'ysf', number: 'TEST0000000001',
+    route: /^https:\/\/www\.ysf56\.com\/track\/\?tracking=TEST0000000001$/,
+    marker: /Query failed/, renderTimeoutMs: 30_000 },
   // The tracker reads the number from its address, looks it up on load and shows the service's answer.
   { carrier: 'ecparcel', number: 'YOTN20991231900000017',
     route: /^https:\/\/track\.ec-parcel\.com\/track\?trackingNumber=YOTN20991231900000017$/,

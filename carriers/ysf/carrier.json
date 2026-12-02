@@ -1,0 +1,66 @@
+{
+  "id": "ysf",
+  "displayName": "YSF",
+  "aliases": [
+    "易斯福",
+    "YSF Advanced Logistics",
+    "YSF (Shenzhen) Scm",
+    "YSF (Shenzhen) Scm Co.,Ltd."
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0056ef"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ysf",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://www.ysf56.com/track/?tracking={trackingNumber}",
+    "searchUrl": "https://www.ysf56.com/track/",
+    "helpUrl": "https://www.ysf56.com/",
+    "canaryUrl": "https://www.ysf56.com/track/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination",
+      "delivery_tracking_number",
+      "delivered_at",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivery_tracking_number",
+      "signatory"
+    ],
+    "discarded": [
+      "destination",
+      "delivered_at"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

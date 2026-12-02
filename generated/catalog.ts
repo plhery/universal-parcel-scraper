@@ -96191,6 +96191,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "szkj": {
+    "displayName": "Suzhen Technology",
+    "color": "#0099ff",
+    "aliases": [
+      "速臻科技",
+      "速臻",
+      "SJKJ",
+      "SZKJ"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "szkj",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.szkj18.com/hwc_track.php",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "szst": {
     "displayName": "SZST",
     "color": "#ff6900",
@@ -113465,6 +113488,32 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "ysf": {
+    "displayName": "YSF",
+    "color": "#0056ef",
+    "aliases": [
+      "易斯福",
+      "YSF Advanced Logistics",
+      "YSF (Shenzhen) Scm",
+      "YSF (Shenzhen) Scm Co.,Ltd."
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ysf",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.ysf56.com/track/",
+    "trackingUrlTemplate": "https://www.ysf56.com/track/?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://www.ysf56.com/track/",
+    "helpUrl": "https://www.ysf56.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yto-ph": {
     "displayName": "YTO Express Philippines",
     "color": "#47086c",
@@ -120144,6 +120193,7 @@ export const CARRIER_IDS = [
   "szctc",
   "szendex",
   "szhst56",
+  "szkj",
   "szst",
   "szxpwl",
   "t-and-t-logistics",
@@ -120684,6 +120734,7 @@ export const CARRIER_IDS = [
   "youyiex",
   "youyisu",
   "yqs",
+  "ysf",
   "yto-ph",
   "yuanchuan",
   "yuanfeixing",
@@ -123638,6 +123689,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "szctc": [],
   "szendex": [],
   "szhst56": [],
+  "szkj": [],
   "szst": ["szst-1"],
   "szxpwl": [],
   "t-and-t-logistics": [],
@@ -124178,6 +124230,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "youyiex": [],
   "youyisu": [],
   "yqs": [],
+  "ysf": [],
   "yto-ph": [],
   "yuanchuan": [],
   "yuanfeixing": [],

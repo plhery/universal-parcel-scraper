@@ -1,0 +1,54 @@
+{
+  "id": "szkj",
+  "displayName": "Suzhen Technology",
+  "aliases": [
+    "速臻科技",
+    "速臻",
+    "SJKJ",
+    "SZKJ"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0099ff"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "szkj",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "http://www.szkj18.com/hwc_track.php",
+    "shows": [
+      "status",
+      "history",
+      "customer_reference"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "customer_reference"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

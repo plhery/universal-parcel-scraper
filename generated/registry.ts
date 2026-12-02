@@ -2054,6 +2054,7 @@ import { adapter as syd } from '../carriers/syd/adapter.js';
 import { adapter as szctc } from '../carriers/szctc/adapter.js';
 import { adapter as szendex } from '../carriers/szendex/adapter.js';
 import { adapter as szhst56 } from '../carriers/szhst56/adapter.js';
+import { adapter as szkj } from '../carriers/szkj/adapter.js';
 import { adapter as szst } from '../carriers/szst/adapter.js';
 import { adapter as szxpwl } from '../carriers/szxpwl/adapter.js';
 import { adapter as tAndTLogistics } from '../carriers/t-and-t-logistics/adapter.js';
@@ -2465,6 +2466,7 @@ import { adapter as youyiIndustrial } from '../carriers/youyi-industrial/adapter
 import { adapter as youyiex } from '../carriers/youyiex/adapter.js';
 import { adapter as youyisu } from '../carriers/youyisu/adapter.js';
 import { adapter as yqs } from '../carriers/yqs/adapter.js';
+import { adapter as ysf } from '../carriers/ysf/adapter.js';
 import { adapter as yto } from '../carriers/yto/adapter.js';
 import { adapter as yuanchuan } from '../carriers/yuanchuan/adapter.js';
 import { adapter as yuanfeixing } from '../carriers/yuanfeixing/adapter.js';
@@ -4633,6 +4635,7 @@ export const REGISTRY: RegistryDefinition = {
     "szctc": szctc,
     "szendex": szendex,
     "szhst56": szhst56,
+    "szkj": szkj,
     "szst": szst,
     "szxpwl": szxpwl,
     "t-and-t-logistics": tAndTLogistics,
@@ -5044,6 +5047,7 @@ export const REGISTRY: RegistryDefinition = {
     "youyiex": youyiex,
     "youyisu": youyisu,
     "yqs": yqs,
+    "ysf": ysf,
     "yto": yto,
     "yuanchuan": yuanchuan,
     "yuanfeixing": yuanfeixing,
@@ -7970,6 +7974,7 @@ export const REGISTRY: RegistryDefinition = {
     "szctc": "szctc",
     "szendex": "szendex",
     "szhst56": "szhst56",
+    "szkj": "szkj",
     "szst": "szst",
     "szxpwl": "szxpwl",
     "t-and-t-logistics": "t-and-t-logistics",
@@ -8521,6 +8526,7 @@ export const REGISTRY: RegistryDefinition = {
     "youyiex": "youyiex",
     "youyisu": "youyisu",
     "yqs": "yqs",
+    "ysf": "ysf",
     "yto": "yto",
     "yto-ph": "universal",
     "yuanchuan": "yuanchuan",
