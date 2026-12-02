@@ -32,6 +32,7 @@
     {"wording": "No parcel", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "The parcel was not where a scan expected it; later scans can find it again."},
     {"wording": "Parcel has been lost", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Later scans can find the parcel again."},
     {"wording": "Parcel has been returned to the sender", "language": "en", "stage": "returned", "confirmedBy": "live", "note": "The parcel is sent back; the parser reads a return under way while later scans still move it."},
+    {"wording": "Uncollected parcel returned back to the sender", "language": "en", "stage": "returned", "confirmedBy": "live", "note": "A parcel nobody collected, back with its sender: seen after the return trip's sorting, branch and delivery scans."},
     {"wording": "Parcel has been delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "Also when the recipient collects the parcel from a locker or point."},
     {"wording": "Przesyłka została przygotowana przez nadawcę", "language": "pl", "stage": "registered", "confirmedBy": "live", "note": "The Polish of \"Parcel has been prepared by the sender\"."},
     {"wording": "Przesyłka została nadana", "language": "pl", "stage": "accepted", "confirmedBy": "live", "note": "The Polish of \"Parcel has been dispatched\"."},

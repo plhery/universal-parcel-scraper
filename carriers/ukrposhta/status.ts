@@ -15,6 +15,8 @@ const CODES: Record<string, ClassifiedStatus> = {
   '29200': { status: 'in_transit', stage: 'in_transit' },
   '29500': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   '31200': { status: 'exception', stage: 'exception' },
+  // Sent on to another branch at the recipient's request, between logistics centres.
+  '31300': { status: 'in_transit', stage: 'in_transit' },
   '4006': { status: 'in_transit', stage: 'in_transit' },
   '4014': { status: 'in_transit', stage: 'in_transit' },
   '4021': { status: 'in_transit', stage: 'in_transit' },

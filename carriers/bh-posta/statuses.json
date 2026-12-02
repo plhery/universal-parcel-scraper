@@ -58,6 +58,13 @@
       "note": "An imported item sent to customs, worded for any item rather than a parcel."
     },
     {
+      "wording": "Record item customs information (Inb)",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The destination post recording the item's customs information on import, a day after it sent the item to customs."
+    },
+    {
       "wording": "Vraćanje pošiljke sa carine - Uvoz",
       "stage": "in_transit",
       "language": "bs",

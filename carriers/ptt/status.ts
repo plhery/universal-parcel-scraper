@@ -64,10 +64,18 @@ export function pttStage(wording: string): ClassifiedWording | null {
 // printed for it. They move nothing.
 const INSTRUCTION = /^talimat (?:verildi|etiketi uretildi)\b/;
 const INSTRUCTION_NOTE = 'An instruction given for the item, such as a new holding period at the office that keeps it: the item does not move.';
+// "Depodan Gönderi Çıkartıldı": the office taking the item out of its store, at the same minute as its wait at
+// the office ("PTT İşyerinde Bekliyor"). The item stays at the office.
+const OUT_OF_STORE = /^depodan gonderi cikartildi$/;
+const OUT_OF_STORE_NOTE = 'The office taking the item out of its store, beside its wait at the office: it keeps the stage of the scan before it.';
 
 /** The scans carry wording only. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? undefined : pttScanStage(wording)),
   gaps: [],
-  gapNote: (code, wording) => (!code && INSTRUCTION.test(foldPttWording(wording)) ? INSTRUCTION_NOTE : undefined),
+  gapNote: (code, wording) => {
+    if (code) return undefined;
+    const key = foldPttWording(wording);
+    return INSTRUCTION.test(key) ? INSTRUCTION_NOTE : OUT_OF_STORE.test(key) ? OUT_OF_STORE_NOTE : undefined;
+  },
 };

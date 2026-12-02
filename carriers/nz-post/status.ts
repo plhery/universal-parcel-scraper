@@ -44,4 +44,10 @@ export function classifyNzPostStatus(code: string): ClassifiedStatus | undefined
 }
 
 /** What the map says about one scan: its EDIFACT code, which alone stages it. */
-export const statusMap: CarrierStatusMap = { stage: (code) => (code ? classifyNzPostStatus(code)?.stage : undefined), gaps: [] };
+export const statusMap: CarrierStatusMap = {
+  stage: (code) => (code ? classifyNzPostStatus(code)?.stage : undefined),
+  gaps: [{
+    code: '203',
+    note: "The receiver's authority to leave the parcel without a signature, a notice and no scan: it keeps the stage of the scan before it.",
+  }],
+};

@@ -9,7 +9,7 @@
  * classifies and records it for review.
  */
 import type { CarrierStatus } from '../../core/result/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { cleanScalar } from '../../core/transport/text.js';
 import type { Stage } from '../../generated/catalog.js';
 
@@ -84,12 +84,22 @@ export function glsFranceStatus(value: unknown): CarrierStatus {
   return glsFranceStatusMetadata(value)?.status ?? 'unknown';
 }
 
+/** Each description of ours with the one stage its codes give, left out where codes it describes differ. */
+const DESCRIPTION_STAGES = new Map<string, Stage | undefined>();
+for (const { description, stage } of [...GLS_FRANCE_STATUSES.values(), FAILED_DELAYED_DELIVERY]) {
+  const key = normalizeStatusWording(description);
+  DESCRIPTION_STAGES.set(key, DESCRIPTION_STAGES.has(key) && DESCRIPTION_STAGES.get(key) !== stage ? undefined : stage);
+}
+
 /**
  * What the map says about one event: its code, as the adapter writes it, since GLS sends no
  * wording. A delay is a failed attempt when its event type is a delivery, which the stored row
- * does not keep.
+ * does not keep. A copy of the adapter's event without its code reads by the description the
+ * adapter gave it, where that description stands for one stage.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => (code && code !== 'DEL' ? GLS_FRANCE_STATUSES.get(code)?.stage : undefined),
+  stage: (code, wording) => (code
+    ? (code !== 'DEL' ? GLS_FRANCE_STATUSES.get(code)?.stage : undefined)
+    : DESCRIPTION_STAGES.get(wording)),
   gaps: [{ code: 'DEL', note: 'A delivery delay, or a failed attempt when its event type is a delivery (LIV): the stored row does not keep the type.' }],
 };

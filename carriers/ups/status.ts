@@ -96,11 +96,13 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // or for a labor dispute outside UPS, a delivery a business day later than expected, and
   // a delay for events outside UPS's control, one UPS's operating conditions may cause (3C, and UK with the same
   // wording), a business day's delay given without a reason (08, C6), a late UPS trailer's arrival delaying the delivery (17),
-  // delays in transit (DU), a package that did not reach the next UPS facility as expected (6E) and a delivery
-  // rescheduled for holiday closures (AZ), which can end a round without an attempt.
+  // delays in transit (DU), a package that did not reach the next UPS facility as expected (6E), a delivery
+  // rescheduled for holiday closures (AZ), which can end a round without an attempt, and a trailer UPS could not
+  // dispatch on time (4K), its departure scan next.
   ['18', 'in_transit'], ['Q5', 'in_transit'], ['E3', 'in_transit'], ['2U', 'in_transit'], ['RF', 'in_transit'],
   ['DJ', 'in_transit'], ['RY', 'in_transit'], ['8Y', 'in_transit'], ['C5', 'in_transit'], ['3C', 'in_transit'], ['UK', 'in_transit'],
   ['08', 'in_transit'], ['C6', 'in_transit'], ['17', 'in_transit'], ['DU', 'in_transit'], ['6E', 'in_transit'], ['AZ', 'in_transit'],
+  ['4K', 'in_transit'],
   // Address corrections, redirects and receiver requests, including a
   // delivery to an access point that is still pending or only confirmed, and
   // one to the receiver's address instead of the access point, the receiver's request for another day, and the parcel
@@ -115,20 +117,23 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Collected back from an access point, or moved off one that is closing.
   ['3P', 'in_transit'], ['6B', 'in_transit'],
   // Prepared for clearance, duties or taxes due, the parcel held until the
-  // receiver pays them, the importer's identification number awaited for clearance, and a government agency's hold
-  // pending its release (ER, which unlike VK has not been seen releasing).
-  ['Z1', 'customs'], ['7F', 'customs'], ['OQ', 'customs'], ['B5', 'customs'], ['ER', 'customs'],
+  // receiver pays them, the importer's identification number awaited for clearance, a government agency's hold
+  // pending its release (ER, which unlike VK has not been seen releasing), and the sender's commodity classification
+  // awaited for the international documents (XV).
+  ['Z1', 'customs'], ['7F', 'customs'], ['OQ', 'customs'], ['B5', 'customs'], ['ER', 'customs'], ['XV', 'customs'],
   // The import charges collected from the receiver at the door instead, seconds after 7F: the parcel
   // goes on, and nothing is asked of the receiver before it moves. Those charges paid or billed: the parcel goes on.
   ['1C', 'in_transit'], ['1D', 'in_transit'],
-  // Loaded on the delivery vehicle, and out for delivery.
-  ['OF', 'out_for_delivery'], ['OT', 'out_for_delivery'],
-  // Receiver absent, absent again at the final attempt, business closed, or
-  // diverted to an access point after a failed attempt.
-  ['48', 'failed_attempt'], ['49', 'failed_attempt'], ['G3', 'failed_attempt'], ['5R', 'failed_attempt'],
+  // Loaded on the delivery vehicle (OF, and OD before OT), and out for delivery.
+  ['OF', 'out_for_delivery'], ['OD', 'out_for_delivery'], ['OT', 'out_for_delivery'],
+  // Receiver absent, absent again at the final attempt, business closed, the payment due at the door not
+  // received (51, a second attempt the next business day), or diverted to an access point after a failed attempt.
+  ['48', 'failed_attempt'], ['49', 'failed_attempt'], ['G3', 'failed_attempt'], ['51', 'failed_attempt'], ['5R', 'failed_attempt'],
   // The receiver's or company's name is wrong, or the receiver has moved, which holds the delivery until
   // UPS has the right name or the new address (A7's later wording, once it has it, is in transit).
   ['AD', 'exception'], ['A7', 'exception'],
+  // The receiver refused the parcel, which goes back to the sender.
+  ['KR', 'exception'],
   // UPS's search for a package it cannot find, opened here the day after a delivered scan: the delivery is in doubt.
   ['UP', 'exception'],
   // Delivered to an access point, held there, and UPS's reminder to collect a parcel it holds
@@ -141,7 +146,7 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // Delivered, including collection from an access point and delivery by the
   // post office after a hand-off.
   ['9E', 'delivered'], ['FS', 'delivered'], ['KB', 'delivered'], ['KD', 'delivered'], ['KE', 'delivered'],
-  ['KM', 'delivered'], ['2W', 'delivered'], ['YC', 'delivered'], ['8Q', 'delivered'],
+  ['KM', 'delivered'], ['2W', 'delivered'], ['YC', 'delivered'], ['8Q', 'delivered'], ['F4', 'delivered'],
 ]);
 
 /** Duties or taxes due and the parcel held until the receiver pays them, and the importer's identification number awaited. */
@@ -257,7 +262,7 @@ export const statusMap: CarrierStatusMap = {
   gaps: [
     ...['L0', 'L8'].map((code) => ({ code, note: "The receiver's delivery instructions, a notice and no scan: it keeps the stage of the scan before it, and the newest other scan decides the parcel's." })),
     { code: 'WH', note: "A warehouse scan, minutes after a customs hold: the held parcel goes into UPS's warehouse and moves nothing, so it keeps the stage of the scan before it, and the newest other scan decides the parcel's." },
-    { code: 'VK', note: "A government agency holding the parcel, or releasing it: the code says neither, so the shared rules read the wording, a hold as customs and a release as in transit." },
+    ...['VK', '1U'].map((code) => ({ code, note: "A government agency holding the parcel, or releasing it: the code says neither, so the shared rules read the wording, a hold as customs and a release as in transit." })),
     { code: 'DB', note: "UPS preparing the parcel for clearance, or a hold resolved: the code says neither, so the shared rules read the wording, the preparation as customs and the resolved hold as in transit." },
     { code: 'EU', note: "Customs waiting for the customer's documents, or a hold resolved: the code says neither, so the shared rules read the wording, the wait as customs and the resolved hold as in transit." },
   ],

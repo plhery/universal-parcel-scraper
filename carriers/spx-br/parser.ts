@@ -210,11 +210,12 @@ function summarize(scans: readonly Scan[]): CarrierResult {
   // among later scans; newest first by the clock, the order stays stable.
   events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   // A pickup that collected nothing after the parcel was posted at a drop-off point leaves it
-  // there, as the point's pickup on hold does: accepted, not a registration after a movement.
+  // there, as the point's pickup on hold does: accepted, not a registration after a movement. So
+  // does a sorting centre's pickup on hold (SOC_Pickup_Onhold) in the fleet feed.
   // One that found the sender had not prepared the parcel says SPX does not have it, posting or
   // not: it stays registered, and so do the postings before it, back to a scan that moved it.
   events.forEach((event, index) => {
-    if (event.provider_code !== 'F001') return;
+    if (event.provider_code !== 'F001' && event.provider_code !== 'SOC_Pickup_Onhold') return;
     const older = events.slice(index + 1);
     if (UNPREPARED.test(event.description ?? '')) {
       for (const scan of older) {

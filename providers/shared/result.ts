@@ -738,8 +738,18 @@ function providerWordingStage(description: string): Stage | undefined {
   // scans, as ParcelsApp relays it: the parcel goes on. So does a parcel the centre moves onto another of Cainiao's
   // lines, a minute before its inbound scan.
   if (/^restricted item - battery item[.!]?$|^cross-solution reroute[.!]?$/i.test(value)) return 'in_transit';
-  // FedEx's customs release, which its own map reads as a completed clearance, and a forwarder's in FedEx's words.
-  if (/^international shipment release - (?:import|export)[.!]?$/i.test(value)) return 'in_transit';
+  // FedEx's customs release, which its own map reads as a completed clearance, and a forwarder's in FedEx's words,
+  // also without the side it names, as Ship24 relays FedEx's between two of its facilities' scans.
+  if (/^international shipment release(?: - (?:import|export))?[.!]?$/i.test(value)) return 'in_transit';
+  // DHL Express's delivery scheduled after a hold (AD) and DTDC's label for a processing centre's receipt, as providers
+  // relay them without the code or the centre, and as those carriers' own maps read them.
+  if (/^shipment is scheduled for delivery[.!]?$|^at processing centre[.!]?$/i.test(value)) return 'in_transit';
+  // Cainiao's inspection of an import, as ParcelsApp relays it days after the import clearance started.
+  if (/^we['’]re inspecting your order[.!]?$/i.test(value)) return 'customs';
+  // A forwarder's collection at a store, after the order's data and before its warehouse weighs the parcel, as
+  // 17TRACK relays it with the store as its place. JS Express's own "Quick Pickup" is a leg in transit, so only this
+  // spelling.
+  if (/^quick pick-up[.!]?$/i.test(value)) return 'accepted';
   // Straightship's shipper data, then its first scan in Canada and its stations, the town and province in brackets.
   if (/^package information is created in the system[.!]?$/i.test(value)) return 'registered';
   if (/^package received with origin scan warehouse(?: \([^()\d@]+\))?$/i.test(value)) return 'accepted';

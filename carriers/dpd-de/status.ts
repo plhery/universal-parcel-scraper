@@ -2,6 +2,7 @@ import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { statusMap as dpd } from '../dpd/status.js';
 import { statusMap as dpdAt } from '../dpd-at/status.js';
+import { statusMap as dpdPl } from '../dpd-pl/status.js';
 import { isDpdPtNotice, statusMap as dpdPt } from '../dpd-pt/status.js';
 import dpdPtStatuses from '../dpd-pt/statuses.json' with { type: 'json' };
 
@@ -94,6 +95,9 @@ const portugueseScanStage = (code: string, wording: string): Stage | undefined =
 const austrianScanStage = (code: string, wording: string): Stage | undefined => dpdAt.stage(code, wording) ?? undefined;
 const AUSTRIAN_GAPS = dpdAt.gaps.map((gap) => ({ ...gap, note: `DPD Austria's scan: ${gap.note}` }));
 
+// DPD Poland's messages to the recipient on the parcels it delivers, which the German lookup relays without a code.
+const POLISH_NOTICES = dpdPl.gaps.filter((gap) => gap.code === undefined).map((gap) => ({ ...gap, note: `DPD Poland's notice: ${gap.note}` }));
+
 // DPD's newer English recorded without its code: the sender's drop-off at a Pickup point, after the data exchange and
 // before the depot's first scan.
 const UNCODED_SCANS: Readonly<Record<string, Stage>> = { 'Your parcel has been dropped off in the retrieval point': 'accepted' };
@@ -119,5 +123,6 @@ export const statusMap: CarrierStatusMap = {
     { wording: normalizeStatusWording(DELIVERY_CHANGE), note: DELIVERY_CHANGE_NOTE },
     { wording: normalizeStatusWording(DATA_EXCHANGE), note: DATA_EXCHANGE_NOTE },
     ...PORTUGUESE_NOTICES,
+    ...POLISH_NOTICES,
   ],
 };

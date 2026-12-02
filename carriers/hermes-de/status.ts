@@ -66,6 +66,7 @@ export const STATUSES: Record<string, Milestone> = {
   COLLECTED: milestone('delivered', 'delivered', 'Collected by the recipient'),
   PARCELSHOP_COLLECTED_BY_CUSTOMER: milestone('delivered', 'delivered', 'Collected at the ParcelShop'),
   INTERNATIONAL_DELIVERED: milestone('delivered', 'delivered', 'Delivered'),
+  INTERNATIONAL_DELIVERED_SAFEPLACE: milestone('delivered', 'delivered', 'Delivered to a safe place'),
   // A Hermes Box is a pickup locker: the recipient takes the parcel out with
   // a pickup code within 72 hours, or it goes back to the sender.
   DELIVERED_PARCELBOX: milestone('ready_for_pickup', 'out_for_delivery', 'Ready for collection from the Hermes Box'),
@@ -76,6 +77,9 @@ export const STATUSES: Record<string, Milestone> = {
   // The round ran out of time before the parcel: nobody tried the recipient, and the next working day's round
   // carries it again.
   DELIVERY_ABORTED_LACK_OF_TIME: milestone('in_transit', 'in_transit', 'Not delivered today; another attempt follows on the next working day'),
+  // Misrouted during the round and sent on again, "Das Gepäck wurde leider fehlgeleitet …": no attempt, the
+  // delivery is delayed, and a sort follows.
+  DELIVERY_FAILED_MISROUTED: milestone('in_transit', 'in_transit', 'Misrouted; on its way again, delivery delayed'),
   DELIVERY_FAILED: milestone('failed_attempt', 'exception', 'Delivery attempt unsuccessful'),
   DELIVERY_FAILED_ADDRESS_PROBLEM: milestone('failed_attempt', 'exception', 'Delivery address not found'),
   DELIVERY_FAILED_NOT_MET_1X: milestone('failed_attempt', 'exception', 'Recipient not met; another attempt follows'),
@@ -105,9 +109,9 @@ export const STATUSES: Record<string, Milestone> = {
   RETOURE_IN_DELIVERY: milestone('out_for_delivery', 'out_for_delivery', 'Return out for delivery to the sender'),
 };
 
-// Delivery preference bookings (a safe place, a ParcelShop, a delivery day) record the
+// Delivery preference bookings (a safe place, a ParcelShop, a delivery day, another address) record the
 // recipient's wish, not a movement, and must never move the parcel backwards.
-export const IGNORED_BOOKING_STATUS = new Set(['EDL_BOOKED_DROPOFF', 'EDL_BOOKED_PARCELSHOP', 'EDL_BOOKED_DAY']);
+export const IGNORED_BOOKING_STATUS = new Set(['EDL_BOOKED_DROPOFF', 'EDL_BOOKED_PARCELSHOP', 'EDL_BOOKED_DAY', 'EDL_BOOKED_NEW_ADDRESS']);
 
 /**
  * A parcel abroad its recipient did not collect from the parcel shop goes back: a later

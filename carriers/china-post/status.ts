@@ -243,6 +243,8 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   // received】").
   [/^(?:干线中转|中转站转运中|邮件在该国内转运中|目的地转运(?:【(?:[^【】]|【[^【】]*】)+】)?)$/u, 'in_transit'],
   [/^(?:承运商接收|抵达)$/u, 'in_transit'],
+  // Leaving the border port, after the dispatch to the carrier.
+  [/^离开口岸$/u, 'in_transit'],
   // The departure from the office of posting, after the acceptance, as Track123 relays it with the office in brackets.
   [/^离开收寄点(?:【[^【】]+】)?$/u, 'in_transit'],
   // The round, as Track123 relays it with its own code, the English and the place after the label, the outer bracket

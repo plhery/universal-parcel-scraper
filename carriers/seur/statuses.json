@@ -288,6 +288,14 @@
       "note": "Recorded hours after each day's delivery round, which starts again the next day: an attempt the address held up."
     },
     {
+      "code": "LI507",
+      "wording": "EL ENVÍO NO SE HA ENTREGADO PORQUE LA DIRECCIÓN DE ENTREGA ESTÁ INCOMPLETA.",
+      "language": "es",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "note": "Recorded hours after a delivery round: an attempt the incomplete address held up, as LI521."
+    },
+    {
       "code": "LI523",
       "wording": "EL ENVÍO NO SE HA ENTREGADO POR AUSENCIA O CIERRE. SE PUEDE REPROGRAMAR UNA NUEVA ENTREGA.",
       "language": "es",
@@ -352,6 +360,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-06",
       "note": "In the ENTREGA EN TIENDA group, the shop's notice that the parcel can soon be collected, its details still to come: LI574 releases it."
+    },
+    {
+      "code": "LI577",
+      "wording": "EN BREVE PODRÁS RECOGER TU ENVÍO. RECIBIRÁS UNA NOTIFICACIÓN CON LOS DETALLES",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "LI569's notice under another code, in the ENTREGA EN TIENDA group: seen hours after a delivery round, the parcel sent on to a shop whose details are still to come."
     },
     {
       "code": "LI574",

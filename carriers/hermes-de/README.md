@@ -100,10 +100,10 @@ tracking page shows them in the visitor's zone like Hermes's own.
   of that carrier's own links, they become `delivery_carrier` and
   `delivery_tracking_number`. A number's shape alone names no partner, since
   any host can carry one. The link is never followed.
-- `EDL_BOOKED_DROPOFF`, `EDL_BOOKED_PARCELSHOP` and `EDL_BOOKED_DAY` are
-  dropped: they are the recipient's delivery preference (a safe place, a
-  ParcelShop, a delivery day), not a movement, and as the newest row they would
-  move the parcel backwards.
+- `EDL_BOOKED_DROPOFF`, `EDL_BOOKED_PARCELSHOP`, `EDL_BOOKED_DAY` and
+  `EDL_BOOKED_NEW_ADDRESS` are dropped: they are the recipient's delivery
+  preference (a safe place, a ParcelShop, a delivery day, another address), not
+  a movement, and as the newest row they would move the parcel backwards.
 - `DELIVERY_ABORTED_LACK_OF_TIME`, a round that ran out of time before the
   parcel, is in transit: nobody tried the recipient, and the next working day's
   round carries the parcel again.

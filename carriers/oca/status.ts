@@ -8,6 +8,8 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
  */
 const STATES: readonly (readonly [RegExp, Stage])[] = [
   [/^en proceso de retiro\b/, 'registered'], // OCA is to pick the parcel up from the sender.
+  [/^pendiente de ingreso a oca\b/, 'registered'], // At a branch, before OCA admits it there.
+  [/^admitido en oca\b/, 'accepted'], // Admitted at the branch, before the plant processes it.
   [/^retirado\b/, 'accepted'], // Picked up from the sender; the tracker's summary says only "Retirado".
   [/^(?:en proceso|procesado) en oca\b/, 'in_transit'],
   [/^en viaje a (?:centro de distribución|sucursal) de destino\b/, 'in_transit'],
@@ -16,6 +18,7 @@ const STATES: readonly (readonly [RegExp, Stage])[] = [
   [/^llegó a nuestra sucursal\b/, 'in_transit'],
   [/^(?:programado para visita|visita) a domicilio\b/, 'out_for_delivery'],
   [/^estado de visita online \(entregado\)/, 'delivered'], // The courier's handset reports the delivery.
+  [/^estado de visita online \(no entregado\)/, 'failed_attempt'], // Or a visit that did not deliver, with the reason.
   [/^no entregado\b/, 'failed_attempt'], // The reason follows in brackets.
   [/^reprogramado para nueva visita\b/, 'failed_attempt'],
   [/^(?:en espera de retiro por sucursal|disponible para que lo retires)\b/, 'ready_for_pickup'],

@@ -18,6 +18,8 @@ const CODES: Readonly<Record<string, Stage>> = {
   IZ: 'ready_for_pickup',
   // Assigned for handover at that office's counter ("Zadužena za isporuku").
   ZI: 'ready_for_pickup',
+  // Assigned to a postman for home delivery ("Zadužena za dostavu"): the delivery follows that day.
+  ZD: 'out_for_delivery',
   VR: 'failed_attempt',
   UR: 'delivered',
   // Delivered back to the sender.

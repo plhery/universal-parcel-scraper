@@ -84,6 +84,8 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'L03D320R': { status: 'exception', stage: 'returned' },
   // The sender left the parcel in a Citypaq locker; Correos admits it later.
   'A170000V': { status: 'pending', stage: 'registered' },
+  // The sender left the parcel at a drop-off point (PUDO); Correos admits it later.
+  'ZPUDO00V': { status: 'pending', stage: 'registered' },
   // Collected from the address a pickup request gave, before admission.
   'HI10002V': { status: 'in_transit', stage: 'accepted' },
   // Observed live on public certified letters in the number corpus.

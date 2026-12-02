@@ -26,6 +26,7 @@ const observed: Record<string, { group: string; wording: string; mapped: Classif
   // Recorded after the day's delivery round, which starts again the next day.
   LI521: { group: 'EN INCIDENCIA', wording: 'EL ENVÍO NO SE HA ENTREGADO PORQUE LA DIRECCIÓN DE ENTREGA ESTÁ INCOMPLETA O ERRÓNEA.', mapped: { status: 'exception', stage: 'failed_attempt' } },
   LI508: { group: 'EN INCIDENCIA', wording: 'EL ENVÍO NO SE HA ENTREGADO PORQUE LA DIRECCIÓN DE ENTREGA ES INCORRECTA.', mapped: { status: 'exception', stage: 'failed_attempt' } },
+  LI507: { group: 'EN INCIDENCIA', wording: 'EL ENVÍO NO SE HA ENTREGADO PORQUE LA DIRECCIÓN DE ENTREGA ESTÁ INCOMPLETA.', mapped: { status: 'exception', stage: 'failed_attempt' } },
   LI523: { group: 'EN INCIDENCIA', wording: 'EL ENVÍO NO SE HA ENTREGADO POR AUSENCIA O CIERRE. SE PUEDE REPROGRAMAR UNA NUEVA ENTREGA.', mapped: { status: 'exception', stage: 'failed_attempt' } },
   // During the round to a SEUR Pickup point, the point could not take the parcel; SEUR names another point a minute later.
   LI503: { group: 'EN INCIDENCIA', wording: 'NO SE HA PODIDO DEPOSITAR EL ENVÍO EN EL PUNTO SOLICITADO', mapped: { status: 'exception', stage: 'failed_attempt' } },
@@ -38,6 +39,8 @@ const observed: Record<string, { group: string; wording: string; mapped: Classif
   LI530: { group: 'ENTREGA EN TIENDA', wording: 'EL ENVÍO ESTÁ DISPONIBLE PARA RECOGER EN EL PUNTO SEUR PICKUP.', mapped: { status: 'in_transit', stage: 'ready_for_pickup' } },
   // The shop's notice that the parcel can soon be collected, its details still to come, then its release, worded as LI530.
   LI569: { group: 'ENTREGA EN TIENDA', wording: 'EN BREVE PODRÁS RECOGER TU ENVÍO. RECIBIRÁS UNA NOTIFICACIÓN CON LOS DETALLES', mapped: inTransit },
+  // The same notice under another code, after a round, the parcel sent on to the shop.
+  LI577: { group: 'ENTREGA EN TIENDA', wording: 'EN BREVE PODRÁS RECOGER TU ENVÍO. RECIBIRÁS UNA NOTIFICACIÓN CON LOS DETALLES', mapped: inTransit },
   LI574: { group: 'ENTREGA EN TIENDA', wording: 'EL ENVÍO ESTÁ DISPONIBLE PARA RECOGER EN EL PUNTO SEUR PICKUP.', mapped: { status: 'in_transit', stage: 'ready_for_pickup' } },
   // Pending arrival at the destination's facility: in the delay group, but it says where the parcel is.
   LI511: { group: 'EN DEMORA', wording: 'EL ENVÍO ESTÁ PENDIENTE DE LLEGAR A DESTINO. EN CUANTO SE RECIBA, ACTUALIZAREMOS LA SITUACIÓN.', mapped: inTransit },

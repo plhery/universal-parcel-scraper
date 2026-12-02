@@ -362,6 +362,14 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live"
+    },
+    {
+      "code": "203",
+      "wording": "Authority to Leave Parcel",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "note": "The receiver's authority to leave the parcel without a signature, given between the tracking number's allocation and the shipment data: a notice that keeps the stage of the scan before it."
     }
   ]
 }

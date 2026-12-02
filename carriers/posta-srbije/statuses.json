@@ -7,6 +7,7 @@
     { "code": "PS", "wording": "Arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Arrived at an office, in Serbia or abroad." },
     { "code": "IZ", "wording": "Notified", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "Izveštena: the addressee is notified; the place is the office that holds the item." },
     { "code": "ZI", "wording": "In charge of delivery at post office", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "Zadužena za isporuku: assigned for handover at the counter of the office that notified the addressee." },
+    { "code": "ZD", "wording": "In charge of home delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "Zadužena za dostavu: assigned to a postman for home delivery at the delivering office, after the dispatch from the sorting centre; the delivery followed hours later." },
     { "code": "VR", "wording": "Neuspešan pokušaj uručenja", "language": "sr", "stage": "failed_attempt", "confirmedBy": "live", "note": "A foreign post's failed delivery, relayed in Serbian even in English answers." },
     { "code": "UR", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "Also a foreign post's delivery of an item sent abroad." },
     { "code": "UO", "wording": "Delivered (to the sender)", "language": "en", "stage": "returned", "confirmedBy": "live", "note": "Delivered back to the sender; the service's own code for it is UR, flagged as a return." }

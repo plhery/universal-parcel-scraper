@@ -61,6 +61,8 @@ const OBSERVED: ReadonlyArray<readonly [code: string, label: string, stage: Chro
   ['N', "Colis non livré : changement d'adresse nécessaire", 'failed_attempt'],
   ['N', 'Colis non livré : entreprise fermée', 'failed_attempt'],
   ['N', 'Colis non livré : destinataire en congés', 'failed_attempt'],
+  // The recipient refused the parcel at the pickup point: the return to the sender (R) follows.
+  ['N', 'Colis refusé par le destinataire en point de retrait', 'exception'],
   // The round, the courier on the way to a pickup point and its arrival there. They come
   // within two minutes of the delivering partner's own scans, and La Poste's feed stages the
   // same scans alike as MD1, ET1 and AG1. After the round, the drop-off keeps its stage (see

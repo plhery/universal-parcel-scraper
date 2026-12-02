@@ -13,7 +13,7 @@
  */
 import { CHRONOPOST_NOTIFICATION } from '../carriers/chronopost/status.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../core/status/statusMap.js';
-import { returnLeg, subStatusStage } from './seventeentrack/status.js';
+import { returnLeg, roundCodeOnLineHaul, subStatusStage } from './seventeentrack/status.js';
 import { classifyEvent, eventStage, relayedRowLeftOut } from './shared/result.js';
 
 /** Relayed wording that names no step of its own, and why: the app's review closes it as left out. */
@@ -58,6 +58,9 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   // Scans whose wording alone cannot settle the step: who received the parcel, which side shipped or
   // released it, whether a driver collects or delivers, or which forwarder's warehouse scanned it.
   ['item received', 'A bare receipt that names no receiver: ParcelsApp reads it by its place, the wording alone cannot.'],
+  ['received by carrier', "A carrier's receipt that names neither the carrier nor the leg: Postal Ninja reads a line's first, the parcel in hand, as the acceptance, and the providers a line carrier's from a warehouse as transit. Its stage depends on the scans before it."],
+  ['import cancelled', "An import stopped, as Ship24 relays UPU's EDX: the destination's refusal, as Omniva's and Kazpost's maps read it, or CTT's voiding of an arrival scan recorded a second earlier. The wording alone does not say which."],
+  ['import terminated', "UPU's EDX in its own words, as Ship24 relays it: the destination's refusal, as Omniva's and Kazpost's maps read it, or CTT's voiding of an arrival scan recorded a second earlier. The wording alone does not say which."],
   ['received.', 'A bare receipt that names no receiver: a store, a centre or a carrier.'],
   ['received', 'A bare receipt that names no receiver: a store, a centre or a carrier.'],
   ['package received', 'A bare receipt that names no receiver: a store, a centre or a carrier.'],
@@ -89,11 +92,17 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['udostępnienie epo', "Poczta Polska making its electronic proof of delivery available, beside the delivery scan: not a scan of its own."],
 ];
 
+// A carrier's receipt without a code (NO_STEP), which the providers read by the scans before it.
+const RECEIVED_BY_CARRIER = /^received by carrier[.!]?$/;
+
 /** Why a leg of a return is a gap (`returnLegsInTransit`). */
 const RETURN_LEG = "A leg of a return 17TRACK files under the return's code, such as DHL's arrival at a parcel centre on the way back: in transit once a scan of the answer told the return, else the return itself, so its stage depends on the rest of the answer.";
 
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
+    if (!code && RECEIVED_BY_CARRIER.test(wording)) return undefined;
+    // A leg between offices 17TRACK files under the delivery round's code, as its own reading of the history does.
+    if (code && roundCodeOnLineHaul(code, wording)) return 'in_transit';
     const worded = eventStage(wording);
     if (code && returnLeg(code, worded)) return undefined;
     return (code ? subStatusStage(code, classifyEvent(wording).stage, wording) : undefined) ?? worded;

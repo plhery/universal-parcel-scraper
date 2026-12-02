@@ -211,6 +211,13 @@
       "note": "The patron saint's holiday where the parcel is going holds it for the day, before it reaches the delivery depot; no delivery is tried, and the next scans move it on."
     },
     {
+      "wording": "RE-ROUTED",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Sent on by another route at the depot, between the shipping information and the departure from that depot."
+    },
+    {
       "wording": "Meteorological event",
       "language": "en",
       "stage": "in_transit",

@@ -56,6 +56,8 @@ export const ALLEGRO_ONE_SCANS: Readonly<Record<string, Stage>> = {
   'Parcel has been lost': 'exception',
   // The parcel is sent back; the parser reads a return under way while later scans still move it.
   'Parcel has been returned to the sender': 'returned',
+  // A parcel nobody collected, back with its sender at the end of the return trip.
+  'Uncollected parcel returned back to the sender': 'returned',
   'Parcel has been delivered': 'delivered',
 };
 

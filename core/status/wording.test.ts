@@ -613,6 +613,9 @@ describe('classifyWording', () => {
       'The UPS Access Point™ location has prepared the package for return to UPS or pickup by UPS.',
       'Die Sendung wurde vom Absender im PaketShop Beispielkiosk, Musterstraße 1, Musterstadt abgegeben.',
       'Die Sendung wurde vom Absender im Hermes PaketShop abgegeben',
+      'Das Gepäck wurde vom Absender im PaketShop Beispielkiosk, Musterstraße 1, 00000 Musterstadt abgegeben.',
+      // Hermes collecting it from the shop.
+      'Die Sendung wurde von Hermes aus dem PaketShop abgeholt.', 'Das Gepäck wurde von Hermes aus dem PaketShop abgeholt.',
       'The package was dropped off by the sender at the PaketShop Example Kiosk, Example Street 1, 01234 Exampletown',
       'The parcel has been dropped off by the sender at the Hermes ParcelShop.',
       // Hermes's luggage service, as Postal Ninja relays it.
@@ -634,6 +637,11 @@ describe('classifyWording', () => {
     // Nor is a parcel the courier left at a shop for the recipient, or a drop-off still to come.
     expect(wordingStage('Die Sendung wurde im PaketShop abgegeben')).not.toBe('accepted');
     expect(wordingStage('Die Sendung wurde vom Absender im PaketShop noch nicht abgegeben')).not.toBe('accepted');
+    // A Hermes hub preparing the parcel to go on, with the hub or the country, is transit; a return's is not this rule's.
+    for (const wording of ['Das Gepäck wurde in Musterstadt (Musterkreis) für den Weiterversand vorbereitet.',
+      'Die Sendung wurde für den Weiterversand vorbereitet (Musterland).', 'Die Sendung wurde in Musterstadt für den Weiterversand vorbereitet']) {
+      expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'in_transit', source: 'wording:language' });
+    }
     expect(wordingStage('The package was dropped off by the driver at the PaketShop Example Kiosk')).not.toBe('accepted');
   });
 

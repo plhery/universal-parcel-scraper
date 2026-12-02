@@ -425,6 +425,13 @@
       "note": "Earlier trace pages, written with an apostrophe or a spacing accent."
     },
     {
+      "wording": "poursuit son acheminement",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Substring match on the accent-free wording: a parcel over the size limit, at a sort centre beside its transit scan, which goes on."
+    },
+    {
       "wording": "colis en agence",
       "language": "fr",
       "stage": "in_transit",

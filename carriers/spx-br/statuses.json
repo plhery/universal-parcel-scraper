@@ -514,6 +514,14 @@
       "note": "Fleet feed: the pickup at the drop-off point, as FMHub_Pickup_Done, when a sorting centre collects the parcel; between DOP_Received and the centre's SOC_Received."
     },
     {
+      "code": "SOC_Pickup_Onhold",
+      "wording": "Coleta do pacote em espera. Motivo:[…]",
+      "language": "pt",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "Fleet feed: a sorting centre's pickup that waits, for the reason in brackets, here after the order's creation alone and before SOC_Pickup_Done. As F001, the parser reads one after a posting as accepted."
+    },
+    {
       "code": "FMHub_Received",
       "wording": "Seu pacote foi recebido pelo hub de coleta",
       "language": "pt",

@@ -25,6 +25,8 @@ const labels: Record<string, ClassifiedStatus> = {
   // After a missed delivery, the parcel sent on to a BRT-fermopoint for its recipient to collect: its round there
   // and its arrival follow.
   'REDIRECT TO BRT-FERMOPOINT': { status: 'in_transit', stage: 'in_transit' },
+  // Sent on by another route at the depot, between the shipping information and the departure.
+  'RE-ROUTED': { status: 'in_transit', stage: 'in_transit' },
   // The partner abroad found no one in on its round; the next round or a return follows.
   'ABSENT AFTER ATTEMPT.DELIVERY': { status: 'exception', stage: 'failed_attempt' },
   // A public demonstration holds the parcel up.

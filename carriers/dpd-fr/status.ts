@@ -193,6 +193,8 @@ export function classifyStatus(description: string): ClassifiedStatus {
     'prochaine agence',
     'centre de tri',
     'en cours d acheminement',
+    // "Votre colis dépasse les dimensions maximales autorisées, il poursuit son acheminement": oversized, it goes on.
+    'poursuit son acheminement',
     'colis en agence',
     // The recipient booked a later day: the parcel waits in the network. The booking names the day, which the
     // adapter reads as the expected delivery.

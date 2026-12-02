@@ -44,6 +44,14 @@
       "confirmedBy": "live"
     },
     {
+      "code": "31300",
+      "wording": "Redirected to Branch at Recipient's Request",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Sent on to another branch at the recipient's request, between a logistics centre's departure scan and the next centre's arrival."
+    },
+    {
       "code": "21700",
       "wording": "Arrived to the Branch",
       "language": "en",

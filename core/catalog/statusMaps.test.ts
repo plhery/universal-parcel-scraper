@@ -569,7 +569,8 @@ describe('status map answers', () => {
     expect(answer('gls-fr', 'LIV', 'Delivered')).toEqual(mapped('delivered'));
     expect(answer('gls-fr', 'DEL', 'Delivery delayed')).toEqual(gap);
     expect(answer('gls-fr', 'ZZZ', 'GLS France tracking update')).toEqual(unknown);
-    expect(answer('gls-fr', null, 'Delivered')).toEqual(unknown);
+    // A copy without the code reads by the description the adapter gave the code, where that description has one stage.
+    expect(answer('gls-fr', null, 'Delivered')).toEqual(mapped('delivered'));
   });
 
   it("answers Poczta Polska and CTT Express by their scan codes", () => {
@@ -2053,7 +2054,6 @@ describe("universal providers' answers", () => {
       ['Objeto postado', 'accepted'], ['Objeto em transferência - por favor aguarde', 'in_transit'], ['Seu produto já está com a Jadlog.', 'accepted'],
       ['Seu produto foi entregue em um ponto Jadlog.', 'accepted'], ['Seu produto foi coletado no ponto de apoio e já está com a Jadlog.', 'accepted'],
       ['Objeto recebido pelos Correios do Brasil', 'in_transit'], ['Necessidade de informar CPF/CNPJ do destinatário', 'customs'],
-      ['Received by carrier', 'in_transit'],
       ['Cambio disposizioni di consegna', 'in_transit'],
       // Poste Italiane's intake and delivery round in an aggregator's English.
       ['The shipment was taken care of at the post office', 'accepted'], ['The shipment is on delivery', 'out_for_delivery'],
@@ -2412,6 +2412,76 @@ describe('declared status maps', () => {
     expect(answer('landmark-global', null, 'Grouped when pallet scanned to crossing (EXAMPLE Z1 #8)')).toEqual(mapped('in_transit'));
     expect(answer('maersk-ecommerce', '77531', 'Lastmile Notice: Parcel data updated')).toEqual(gap);
     expect(answer('gfs-express', null, 'Hub operation-Scheduled delivery')).toEqual(mapped('in_transit'));
+  });
+
+  it("answers the national carriers' scans Peek recorded unmapped by their own maps, and their notices as gaps", () => {
+    for (const [carrier, code, wording, stage] of [
+      ['ups', '4K', 'We were unable to dispatch the trailer on time. This may cause a delay.', 'in_transit'],
+      ['ups', 'XV', "Your shipment's international documents are needing commodity classification. If you are the sender, please submit valid documents to resume the transit journey.", 'customs'],
+      ['ups', 'KR', 'The receiver does not want the product and refused the delivery.', 'exception'],
+      ['ups', '51', 'We tried to deliver the package, but were unable to receive payment. A second attempt will be made the next business day', 'failed_attempt'],
+      ['ups', 'OD', 'Loaded on Delivery Vehicle', 'out_for_delivery'],
+      ['ups', 'F4', 'DELIVERED', 'delivered'],
+      ['correios-br', 'LDI/14', 'Objeto encaminhado para retirada no endereço indicado', 'in_transit'],
+      ['correios-br', 'BDI/39', 'Objeto não entregue', 'failed_attempt'],
+      ['correios-br', 'BDR/70', 'Objeto entregue ao destinatário', 'delivered'],
+      ['correios-br', 'BDE/46', 'Tentativa de entrega não efetuada', 'failed_attempt'],
+      ['hermes-de', 'DELIVERY_FAILED_MISROUTED', 'Das Gepäck wurde leider fehlgeleitet, wir bringen sie bereits wieder auf den richtigen Weg. Leider verzögert sich dadurch die Zustellung.', 'in_transit'],
+      ['hermes-de', 'INTERNATIONAL_DELIVERED_SAFEPLACE', 'Die Sendung wurde an einem Ablageort zugestellt.', 'delivered'],
+      ['allegro-one', null, 'Uncollected parcel returned back to the sender', 'returned'],
+      ['bh-posta', null, 'Record item customs information (Inb)', 'customs'],
+      ['oca', null, 'Pendiente de Ingreso a OCA', 'registered'],
+      ['oca', null, 'Admitido en OCA', 'accepted'],
+      ['oca', null, 'Estado de Visita ONLINE (NO Entregado) (No Visitado)', 'failed_attempt'],
+      ['poste-italiane', null, 'Consegnata', 'delivered'],
+      ['seur', 'LI577', 'EN BREVE PODRÁS RECOGER TU ENVÍO. RECIBIRÁS UNA NOTIFICACIÓN CON LOS DETALLES', 'in_transit'],
+      ['seur', 'LI507', 'EL ENVÍO NO SE HA ENTREGADO PORQUE LA DIRECCIÓN DE ENTREGA ESTÁ INCOMPLETA.', 'failed_attempt'],
+      ['ukrposhta', '31300', "Redirected to Branch at Recipient's Request", 'in_transit'],
+      ['correos-spain', 'ZPUDO00V', 'Depositado para admisión', 'registered'],
+      ['chronopost', 'N', 'Colis refusé par le destinataire en point de retrait', 'exception'],
+      ['brt', null, 'RE-ROUTED', 'in_transit'],
+      ['spx-br', 'SOC_Pickup_Onhold', 'Coleta do pacote em espera. Motivo:[Motivo sintético]', 'registered'],
+      ['dpd-uk', null, "We're preparing to return your parcel to the sender", 'exception'],
+      ['dpd-fr', null, 'Votre colis dépasse les dimensions maximales autorisées, il poursuit son acheminement', 'in_transit'],
+      ['mandae', null, 'Encomenda em análise fiscal', 'in_transit'],
+      // A copy of GLS France's event without its code, by the description the adapter gave it.
+      ['gls-fr', null, 'ParcelShop delivery unsuccessful', 'failed_attempt'],
+      ['posta-srbije', 'ZD', 'In charge of home delivery', 'out_for_delivery'],
+    ] as const) expect(answer(carrier, code, wording), `${carrier} ${code}`).toEqual(mapped(stage));
+    for (const [carrier, code, wording] of [
+      // A government agency's hold or release under one code, read by the shared rules.
+      ['ups', '1U', 'Your package has been released by the government agency and is on the way.'],
+      ['hermes-de', 'EDL_BOOKED_NEW_ADDRESS', 'Für die Lieferung wurde die Zustellung an eine Wunschadresse gebucht. Das Gepäck wird dorthin umgeleitet.'],
+      ['nz-post', '203', 'Authority to Leave Parcel'],
+      ['poste-italiane', null, "Per circostanze indipendenti dall'operatività di Poste Italiane si stanno registrando rallentamenti nella gestione di alcune spedizioni."],
+      ['ptt', null, 'Depodan Gönderi Çıkartıldı'],
+      // DPD Poland's notice, as the German lookup relays it.
+      ['dpd-de', null, 'Sent notification'],
+    ] as const) expect(answer(carrier, code, wording), `${carrier} ${code}`).toEqual(gap);
+    // A delay GLS France's codes give two stages stays unread without its code.
+    expect(answer('gls-fr', null, 'Delivery delayed')).toEqual(unknown);
+  });
+
+  it('answers the wording universal providers relay for Hermes, Cainiao, DHL Express, FedEx, DTDC, China Post and a forwarder, and leaves the rest open with a reason', () => {
+    for (const [code, wording, stage] of [
+      [null, 'Das Gepäck wurde vom Absender im PaketShop EXAMPLE SHOP, Example Street 1, 00000 Example City abgegeben', 'accepted'],
+      [null, 'Das Gepäck wurde von Hermes aus dem PaketShop abgeholt', 'accepted'],
+      [null, 'Das Gepäck wurde in Example City (Example District) für den Weiterversand vorbereitet', 'in_transit'],
+      [null, "We're inspecting your order", 'customs'],
+      [null, 'Shipment is scheduled for delivery', 'in_transit'],
+      [null, 'International shipment release', 'in_transit'],
+      [null, 'At Processing Centre', 'in_transit'],
+      [null, 'Quick Pick-up', 'accepted'],
+      [null, '离开口岸', 'in_transit'],
+      // A leg between stops that 17TRACK files under the delivery round's code.
+      ['OutForDelivery_Other', 'Send it to the next stop', 'in_transit'],
+    ] as const) expect(answer('unknown', code, wording), wording).toEqual(mapped(stage));
+    for (const wording of ['Received by carrier', 'Import cancelled', 'Import terminated',
+      'Für die Lieferung wurde die Zustellung an eine Wunschadresse gebucht. Das Gepäck wird dorthin umgeleitet']) {
+      expect(answer('unknown', null, wording), wording).toEqual(gap);
+    }
+    // The receipt's stage depends on the scans before it, so the note does not keep the stage before it.
+    expect(universal.gaps.find((entry) => entry.wording === 'received by carrier')?.note).not.toMatch(/keeps? the stage/);
   });
 
   it("answers Paxel by the wording its parser keeps, not by its help page's stages", () => {

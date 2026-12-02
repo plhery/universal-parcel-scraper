@@ -63,7 +63,8 @@ label's first fifteen characters.
 - A pickup that collected nothing (F001) leaves the parcel with its seller, so it is registered.
   One after the parcel was posted at a drop-off point leaves it at the point and reads accepted,
   as the point's pickup on hold does; read as a registration after the posting, it would put
-  the parcel in transit. One that found the sender had not prepared the parcel ("Remetente não
+  the parcel in transit. A sorting centre's pickup on hold in the fleet feed
+  (`SOC_Pickup_Onhold`) reads the same way. One that found the sender had not prepared the parcel ("Remetente não
   preparou o pedido") says SPX does not have it, posting or not: it stays registered, and the
   posting before it reads registered too, until a collection.
 - The fleet feed sends a bare "Delivering", with no hub, the day the order is created: the order

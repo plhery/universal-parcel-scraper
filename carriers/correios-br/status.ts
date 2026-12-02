@@ -7,6 +7,7 @@ import statuses from './statuses.json' with { type: 'json' };
 const codes: Record<string, ClassifiedStatus> = {
   'BDE/01': { status: 'delivered', stage: 'delivered' },
   'BDI/01': { status: 'delivered', stage: 'delivered' },
+  'BDR/70': { status: 'delivered', stage: 'delivered' },
   'BDE/10': { status: 'exception', stage: 'failed_attempt' },
   'BDE/20': { status: 'exception', stage: 'failed_attempt' },
   // The postman found nobody to take the item on the delivery run ("carteiro não atendido").
@@ -17,6 +18,9 @@ const codes: Record<string, ClassifiedStatus> = {
   'BDR/98': { status: 'exception', stage: 'failed_attempt' },
   // Nobody at the address knew the recipient on the delivery run.
   'BDE/06': { status: 'exception', stage: 'failed_attempt' },
+  // An attempt that did not deliver, without a reason (BDE/46), and the bare "Objeto não entregue" (BDI/39).
+  'BDE/46': { status: 'exception', stage: 'failed_attempt' },
+  'BDI/39': { status: 'exception', stage: 'failed_attempt' },
   'BDE/23': { status: 'exception', stage: 'returned' },
   'BDE/34': { status: 'exception', stage: 'exception' },
   'BDE/47': { status: 'exception', stage: 'exception' },
@@ -38,6 +42,8 @@ const codes: Record<string, ClassifiedStatus> = {
   'FC/52': { status: 'in_transit', stage: 'in_transit' },
   // Sent on to a Correios unit to be collected there, as the recipient asked: collection follows (LDI).
   'FC/63': { status: 'in_transit', stage: 'in_transit' },
+  // Sent on to be collected at the address the scan gives, before it waits there (LDI/01).
+  'LDI/14': { status: 'in_transit', stage: 'in_transit' },
   'DO/01': { status: 'in_transit', stage: 'in_transit' },
   'RO/01': { status: 'in_transit', stage: 'in_transit' },
   // In transit between units, worded "Objeto em trânsito", as after a change of route for content that cannot fly (FC/52).

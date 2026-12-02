@@ -359,6 +359,14 @@
       "language": "fr"
     },
     {
+      "code": "N",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The recipient refused the parcel at the pickup point it waited in; the point hands it back to the driver and the return to the sender (R) follows.",
+      "wording": "Colis refusé par le destinataire en point de retrait",
+      "language": "fr"
+    },
+    {
       "code": "TA",
       "stage": "out_for_delivery",
       "confirmedBy": "live",

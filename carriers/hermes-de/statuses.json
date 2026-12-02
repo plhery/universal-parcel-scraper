@@ -243,6 +243,14 @@
       "note": "The round ran out of time before the parcel, after it started: nobody tried the recipient, and the next working day's round carries the parcel again"
     },
     {
+      "code": "DELIVERY_FAILED_MISROUTED",
+      "wording": "Das Gepäck wurde leider fehlgeleitet, wir bringen sie bereits wieder auf den richtigen Weg. Leider verzögert sich dadurch die Zustellung.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Misrouted during a delivery round, with no attempt: the parcel is sent on again and a sort follows days later. The delivery is delayed, not failed."
+    },
+    {
       "code": "DELIVERY_FAILED",
       "stage": "failed_attempt",
       "confirmedBy": "fixture",
@@ -477,6 +485,14 @@
       "template": "delivered"
     },
     {
+      "code": "INTERNATIONAL_DELIVERED_SAFEPLACE",
+      "wording": "Die Sendung wurde an einem Ablageort zugestellt.",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "Delivered abroad to a safe place, hours after the round started."
+    },
+    {
       "code": "DELIVERY_FAILED_ADDRESS_PROBLEM",
       "wording": "Die Zustelladresse wurde nicht gefunden. Mögliche Gründe: Fehler in der Adressübermittlung. Bitte PaketShop buchen oder Kundenservice kontaktieren.",
       "language": "de",
@@ -500,6 +516,13 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-03",
       "note": "The recipient booked a delivery day, like EDL_BOOKED_DROPOFF; deliberately not mapped and dropped from the history, so it is not read as out for delivery and cannot move the parcel backwards."
+    },
+    {
+      "code": "EDL_BOOKED_NEW_ADDRESS",
+      "wording": "Für die Lieferung wurde die Zustellung an eine Wunschadresse gebucht. Das Gepäck wird dorthin umgeleitet.",
+      "language": "de",
+      "confirmedBy": "live",
+      "note": "The recipient booked delivery to another address, like EDL_BOOKED_DROPOFF; deliberately not mapped and dropped from the history. The round to that address follows."
     }
   ]
 }

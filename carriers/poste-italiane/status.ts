@@ -68,7 +68,7 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
   if (value === 'in transito' || value === 'in transito presso il paese estero'
     || value === 'in transito all’estero' || value === 'in transito all\'estero') return { status: 'in_transit', stage: 'in_transit' };
   if (value === 'in consegna') return { status: 'out_for_delivery', stage: 'out_for_delivery' };
-  if (value === 'consegnata con successo') return { status: 'delivered', stage: 'delivered' };
+  if (value === 'consegnata con successo' || value === 'consegnata') return { status: 'delivered', stage: 'delivered' };
   if (value.startsWith('la spedizione è in transito')
     || value.startsWith('completata la fase di verifica per lo svincolo')
     || value.startsWith('consegna non andata a buon fine')) {
@@ -135,13 +135,19 @@ export function posteItalianeUncollected(wording: string, waited: boolean): Clas
 const KEEPERS = new Map([['cambio disposizioni di consegna',
   'A change to the delivery instructions. It moves nothing: the scan keeps the stage of the one before it.']]);
 
+// Poste Italiane's notice of slowdowns outside its control, here for parcels from outside the EU: it moves nothing.
+const DELAY = /^per circostanze indipendenti dall['’]operatività di poste italiane si stanno registrando rallentamenti\b/u;
+const DELAY_NOTE = 'A notice of slowdowns outside Poste Italiane\'s control. It moves nothing: the scan keeps the stage of the one before it.';
+
 /** Whether a scan is a notice that keeps the stage the parcel had. */
 export function keepsPosteItalianeStage(wording: unknown): boolean {
-  return KEEPERS.has(normalizePosteItalianeWording(wording));
+  const value = normalizePosteItalianeWording(wording);
+  return KEEPERS.has(value) || DELAY.test(value);
 }
 
 /** What the map says about one scan: DoveQuando's wording carries no code. */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => classifyPosteItalianeStatus(wording)?.stage,
   gaps: [...KEEPERS].map(([wording, note]) => ({ wording, note })),
+  gapNote: (_code, wording) => (DELAY.test(normalizePosteItalianeWording(wording)) ? DELAY_NOTE : undefined),
 };

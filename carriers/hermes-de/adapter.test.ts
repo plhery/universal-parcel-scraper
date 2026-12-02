@@ -377,6 +377,8 @@ describe('Hermes Germany', () => {
     ['INTERNATIONAL_PUDO_NOT_COLLECTED', 'exception', 'exception'],
     ['INTERNATIONAL_UNDELIVERABLE', 'exception', 'exception'],
     ['DELIVERY_ABORTED_LACK_OF_TIME', 'in_transit', 'in_transit'],
+    ['DELIVERY_FAILED_MISROUTED', 'in_transit', 'in_transit'],
+    ['INTERNATIONAL_DELIVERED_SAFEPLACE', 'delivered', 'delivered'],
     ['DELIVERY_FAILED_ADDRESS_PROBLEM', 'failed_attempt', 'exception'],
     ['DELIVERY_FAILED_NOT_MET_1X', 'failed_attempt', 'exception'],
     ['DELIVERY_FAILED_NOT_MET_2X', 'failed_attempt', 'exception'],
@@ -402,11 +404,12 @@ describe('Hermes Germany', () => {
     expect(result.events?.[0]).not.toHaveProperty('stage');
   });
 
-  it('drops a booked ParcelShop or delivery day like a booked safe place', () => {
+  it('drops a booked ParcelShop, delivery day or address like a booked safe place', () => {
     for (const [parcelStatus, historyText] of [
       ['EDL_BOOKED_PARCELSHOP', 'Für die Sendung wurde ein WunschPaketShop gebucht.'],
       // Its wording names the delivery, which the wording fallback would read as out for delivery.
       ['EDL_BOOKED_DAY', 'Ein WunschTag für die Zustellung wurde gebucht.'],
+      ['EDL_BOOKED_NEW_ADDRESS', 'Für die Lieferung wurde die Zustellung an eine Wunschadresse gebucht. Das Gepäck wird dorthin umgeleitet.'],
     ]) {
       const payload = [{ barcode: NUMBER, parcelProgress: [
         { parcelStatus: 'SORTED', timestamp: '2026-09-02T09:00:00Z' },
