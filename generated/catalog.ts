@@ -4491,7 +4491,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#d8291c",
     "aliases": [
       "New Zealand Post",
-      "NZ Post (New Zealand Post)"
+      "NZ Post (New Zealand Post)",
+      "CourierPost"
     ],
     "countries": [
       "NZ"
