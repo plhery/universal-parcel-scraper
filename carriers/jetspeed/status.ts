@@ -10,6 +10,7 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^parcel received at the processing facility .+\.$/, 'in_transit'],
   [/^parcel sorted and ready for international dispatch .+\.$/, 'in_transit'],
   [/^parcel departed the processing facility .+\.$/, 'in_transit'],
+  [/^parcel departed the [a-z][a-z ]{0,40} processing facility\.$/, 'in_transit'],
   [/^origin processing completed \[.+\]\.$/, 'in_transit'],
   [/^shipment is ready for transfer to the departure airport\.$/, 'in_transit'],
   [/^shipment arrived at the departure airport cargo facility\.$/, 'in_transit'],
@@ -21,15 +22,14 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^arrival processing is in progress\.$/, 'in_transit'],
   [/^destination processing completed\.$/, 'in_transit'],
   [/^shipment transferred to the carrier\.$/, 'in_transit'],
-  [/^shipment arrived at the local warehouse; inbound processing is in progress\.$/, 'in_transit'],
+  // The warehouse may follow with its town and postcode.
+  [/^shipment arrived at the local warehouse(?: [^;]{1,60})?; inbound processing is in progress\.$/, 'in_transit'],
   [/^shipment entered the local delivery network\.$/, 'in_transit'],
   [/^parcel arrived at the local delivery station, serving .+\.$/, 'in_transit'],
   [/^delivery has been scheduled with the carrier\.$/, 'in_transit'],
   // Another line's rows, shorter, with the origin hub or town, or the destination's country, in brackets before or after
   // the fixed words. Its first scan is at the hub, after the order's data.
   [/^\[[^\]]{1,60}\] the order information has been sent\.?$/, 'registered'],
-  // A line within the United States writes the same order data after the town, state, postcode and country.
-  [/^(?:[^,]{1,60},){1,4}the order information has been sent\.?$/, 'registered'],
   [/^\[[^\]]{1,60}\] consignment received at transit point\.?$/, 'accepted'],
   [/^[a-z][a-z ]{0,40} processing center has received it \[[^\]]{1,60}\]\.?$/, 'in_transit'],
   [/^package has been sorted and is ready to be sent \[[^\]]{1,60}\]\.?$/, 'in_transit'],
@@ -63,6 +63,16 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^import clearance failed: insufficient documentation submitted\.?$/, 'customs'],
   // The UK last mile's round, with its town, postcode and county, then the country, after the words.
   [/^out for delivery in [^,]{1,60}(?:,[^,]{1,60}){1,3}\.?$/, 'out_for_delivery'],
+  // A line within the United States writes the same order data after the town, state, postcode and country.
+  [/^(?:[^,]{1,60},){1,4}the order information has been sent\.?$/, 'registered'],
+  // Its facilities' scans, after the town, state and postcode or the state alone. The first, at the town that sent the
+  // order data, can come again at a later facility, so it is not the acceptance.
+  [/^(?:[^,]{1,60},){1,3}(?:processing at facility|departed from facility|arrived regional origin facility|in transit to next facility)\.?$/, 'in_transit'],
+  // Its line haul from the state's sorting centre, then a transfer warehouse's check-in, written without a place.
+  [/^shipment scan [^;]{1,60}; long distance transportation will begin soon\.?$/, 'in_transit'],
+  [/^goods are undergoing warehousing registration\.?$/, 'in_transit'],
+  [/^warehousing registration completed\.?$/, 'in_transit'],
+  [/^in long-distance transportation\.?$/, 'in_transit'],
 ];
 
 /** The stage JETSPEED's map gives a row, by its `normalizeStatusWording` wording. */

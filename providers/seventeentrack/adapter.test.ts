@@ -174,6 +174,16 @@ describe('17TRACK result parsing', () => {
       current_stage: 'out_for_delivery', events: [{ stage: 'out_for_delivery', provider_code: 'InTransit_Other' }] });
   });
 
+  it("reads J&T China's courier collecting the parcel for an outlet, filed under generic transit, as the acceptance", () => {
+    // Synthetic, in the shape of J&T China's line: the outlet, the courier's name, then its phone.
+    const description = '【示例网点】的示例已取件,物流问题请联系：0000-0000000为您解决';
+    expect(parse17TrackResponse(postalHistory([postalScan('InTransit_Other', description)]), number)).toMatchObject({
+      current_stage: 'accepted', events: [{ stage: 'accepted', provider_code: 'InTransit_Other' }] });
+    // A parcel waiting at a point for its recipient to collect is not the courier's collection.
+    expect(parse17TrackResponse(postalHistory([postalScan('InTransit_Other', '您的快件已存放至【示例驿站】，请及时取件')]), number)
+      .current_stage).not.toBe('accepted');
+  });
+
   it("reads a Chinese parcel kept at a station or locker, filed under the round's or the delivery's code, as waiting for collection", () => {
     // Synthetic: J&T China's wording when its courier's round ends at a Cainiao station.
     const description = '快件已由示例快递员送达菜鸟驿站暂存，取件地址：示例路1号，请及时取件。';

@@ -114,9 +114,18 @@ describe('JETSPEED tracking adapter', () => {
     ]);
   });
 
-  it('reads the order data a line within the United States writes after its place as registered', () => {
+  it('reads the order data a line within the United States writes after its place as registered, and its facilities as in transit', () => {
     expect(jetspeedStage(normalizeStatusWording('Example Town,EX,00000,USA,THE ORDER INFORMATION HAS BEEN SENT'))).toBe('registered');
-    expect(jetspeedStage(normalizeStatusWording('Example Town,EX,00000,Processing at Facility'))).toBeUndefined();
+    expect(jetspeedStage(normalizeStatusWording('Example Town,EX,00000,Processing at Facility'))).toBe('in_transit');
+    expect(jetspeedStage(normalizeStatusWording('EX,In Transit to Next Facility'))).toBe('in_transit');
+    expect(jetspeedStage(normalizeStatusWording('Example Town,EX,00000,Synthetic wording'))).toBeUndefined();
+    // The destination's warehouse, with or without its town and postcode.
+    for (const wording of ['Shipment arrived at the local warehouse; inbound processing is in progress.',
+      'Shipment arrived at the local warehouse example town 00000; inbound processing is in progress.']) {
+      expect(jetspeedStage(normalizeStatusWording(wording)), wording).toBe('in_transit');
+    }
+    // The state alone names no place: 'CA' would read as a country.
+    expect(jetspeedPlace('EX,Arrived Regional Origin Facility')).toBeUndefined();
   });
 
   it('reads the last mile\'s round and delivery after their town, area and postcode', () => {

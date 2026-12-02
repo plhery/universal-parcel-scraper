@@ -319,6 +319,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // Deppon's handing to the courier who delivers it today, with the courier's contact, which 17TRACK files under its
   // generic transit code: out for delivery, as Deppon's own map reads its delivery scan (SENT_SCAN).
   if (/^快件交[给給][^，,。]{1,60}[，,] ?今日将?[为為]您派送(?:[，,。]|$)/.test(description)) return 'out_for_delivery';
+  // J&T Express China's courier collecting the parcel for an outlet ("【…网点】的<courier>已取件,物流问题请联系：…"), which
+  // 17TRACK files under its generic transit code: the acceptance, as J&T China's own status 已揽件 reads it.
+  if (/^【[^【】]{1,40}(?:网点|網點)】的[^，,。；;【】]{0,20}已取件(?:[，,。；;]|$)/.test(description)) return 'accepted';
   // A Chinese parcel kept at a station, locker or pickup point for the recipient ("快件已由…快递员…送达菜鸟驿站暂存，取件地址：
   // …"), which aggregators file under their delivery round's or delivery's code: waiting for collection, as the shared
   // rules read it for the Chinese carriers' own trackers.
@@ -614,6 +617,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // carrier's Spanish notice of the data. ParcelsApp also relays the last caption alone, as Venipak words a parcel its
   // sender still has.
   if (/^carrier pre-?alert\. (?:generated|sin recepcion|at sender)[.!]?$|^at sender[.!]?$/i.test(value)) return 'registered';
+  // Venipak's scan at one of its terminals, as its own map reads it, as ParcelsApp relays it with the terminal's town
+  // after a comma: "At terminal, VILNIUS".
+  if (/^at terminal(?:, [^,]{2,40})?[.!]?$/i.test(value)) return 'in_transit';
   // Pitney Bowes's Global Shipping Program steps as aggregators relay them, as its own map reads them: the shipper's data,
   // then its hub measuring, labelling and loading the parcel and sending it abroad. Interpost, which carries it on, requests
   // the final-mile label at the hub's processing scan and hands the parcel to the destination's postal company.

@@ -163,6 +163,15 @@ it('leaves a relayed sentence the map has not seen to the shared wording rules',
   expect(parseShouwu(payload, DELIVERED).events?.[0]?.stage_source).not.toBe('carrier_map');
 });
 
+it('reads a wording the map knows after an airport\'s code or a town and country', () => {
+  expect(['HKG, Flight departure', 'China-Example, Parcel departed from facility', 'Example, China, Export customs declaration completed',
+    'China-Example, parcel arrived at facility'].map((wording) => shouwuStage(wording)))
+    .toEqual(Array(4).fill({ stage: 'in_transit', source: 'carrier_map' }));
+  // The forwarder's first scan, after the order data, at the airport's code.
+  expect(shouwuStage('SZX, Shipment arrived at facility')).toEqual({ stage: 'accepted', source: 'carrier_map' });
+  expect(shouwuStage('HKG, Synthetic wording')?.source).not.toBe('carrier_map');
+});
+
 describe('Shouwu International HTTP adapter', () => {
   it('asks the tracking page’s lookup for the whole number through the supplied transport', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(text('delivered')));

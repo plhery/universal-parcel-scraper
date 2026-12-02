@@ -193,6 +193,18 @@ describe('ePost Global HTTP adapter', () => {
     expect(newest).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Electronic manifest received' });
   });
 
+  it('keeps USPS’s relayed label data, after the hand-over to USPS, on the stage before it', () => {
+    const label = { ECode: 'MA', Event: 'Pre-Shipment Info Sent to USPS', EventDT: '2026-07-14T00:00:00', Loc: '' };
+    const result = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
+      details.Events.splice(0, 0, { ...details.Events[0]!, ...label });
+    }), ROYAL);
+    const before = result.events![1]!.stage;
+    expect(result.events![0]).toMatchObject({ description: 'Pre-Shipment Info Sent to USPS', stage: before, stage_source: 'none' });
+    expect(result).toMatchObject({ current_stage: before, last_status_text: 'Pre-Shipment Info Sent to USPS' });
+    expect(statusMap.stage('MA', normalizeStatusWording('Pre-Shipment Info Sent to USPS'))).toBeUndefined();
+    expect(statusMap.gaps.map((gap) => gap.wording)).toContain('pre-shipment info sent to usps');
+  });
+
   it('reads the rows it relays from OSM Worldwide by OSM’s codes, in the stages OSM’s own tracker gives them', () => {
     const osm = (ECode: string, Event: string, EventDT: string, Loc = '') => ({ ParcelID: 12345678, ECategory: '', ECategoryID: 0, ECode, Event, EventDT, Loc, Zip: '' });
     const result = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {

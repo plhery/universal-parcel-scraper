@@ -13,7 +13,7 @@ const WORDINGS = statusWordings(statuses.entries);
  */
 export function sxwStage(_code: string | null, wording: string): Stage | undefined {
   return WORDINGS.stage(wording) ?? WORDINGS.stage(jtMexicoKey(wording)) ?? WORDINGS.stage(wording.replace(SITE, '【…】'))
-    ?? (ARRIVAL_NOTICE.test(wording) ? 'in_transit' : undefined);
+    ?? (ARRIVAL_NOTICE.test(wording) || DEPOTS.test(wording) ? 'in_transit' : undefined);
 }
 
 // A last-mile partner's site in brackets, as the platform copies iMile's "【iMile … DC Center】Received." or J&T
@@ -23,6 +23,10 @@ const SITE = /【[^【】]{1,80}】/g;
 // The partner's notice that a flight brought the parcel, naming the airports or carriers by their codes:
 // "XXX-Notification of arrival from XXX". The map holds it as "…-Notification of arrival from …".
 const ARRIVAL_NOTICE = /^[a-z0-9]{2,4}-notification of arrival from [a-z0-9]{2,4}$/;
+
+// Aramex New Zealand's line haul between two of its depots, named by town or code: "… in transit between our Auckland and
+// HLZ depots.". The map holds it with each depot as an ellipsis.
+const DEPOTS = /^your parcel is currently in transit between our [a-z][a-z .'-]{0,40} and [a-z][a-z .'-]{0,40} depots\.?$/;
 
 /** The English the adapter shows for a row the platform words only in Chinese, by its `normalizeStatusWording` wording. */
 export const sxwEnglish = (_code: string | null, wording: string): string | undefined => WORDINGS.english(wording);

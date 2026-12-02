@@ -283,6 +283,82 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "The last mile's delivery station, named by its town, area and postcode, hours after the parcel moved on to the branch."
+    },
+    {
+      "wording": "Example Town,EX,00000,Processing at Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-22",
+      "note": "A line within the United States: the origin facility's scan after the order data, at the same town. Facilities later on the route write it too."
+    },
+    {
+      "wording": "Example Town,EX,00000,Departed from Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-22"
+    },
+    {
+      "wording": "EX,Arrived Regional Origin Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-22",
+      "note": "The state's sorting centre, named by the state alone."
+    },
+    {
+      "wording": "EX,In Transit to Next Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-22"
+    },
+    {
+      "wording": "Parcel departed the EX processing facility.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-23",
+      "note": "The state's sorting centre, named by the state alone."
+    },
+    {
+      "wording": "Shipment scan EX EX; Long distance transportation will begin soon",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-23",
+      "note": "The line haul out of the state's sorting centre."
+    },
+    {
+      "wording": "Goods are undergoing warehousing registration.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-24",
+      "note": "A transfer warehouse checking the parcel in on the line haul, without a place."
+    },
+    {
+      "wording": "Warehousing registration completed",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-24"
+    },
+    {
+      "wording": "In long-distance transportation",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-26"
+    },
+    {
+      "wording": "Shipment arrived at the local warehouse example town 00000; inbound processing is in progress.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-27",
+      "note": "The destination's warehouse, named by its town and postcode; the same row comes without them too."
     }
   ]
 }

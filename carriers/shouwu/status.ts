@@ -97,9 +97,15 @@ const CARRIER_NOTE = /, carrier note: .*$/;
 // label: "FR, Votre envoi a été distribué dans la boîte à lettres.,签收…". The sentence alone is in the map.
 const RELAYED_SENTENCE = /^[a-z]{2}, (.+?)(?:,[^,]*)?$/;
 
+// Another line writes its place before the map's wording: the airport's code ("HKG, Flight departure"), or the town and
+// country either way round ("China-Shenzhen, …", "Shenzhen, China, …").
+const PLACE_BEFORE = /^(?:[a-z]{3}|[a-z]+-[a-z]+|[a-z]+, [a-z]+), (.+)$/;
+
 function relayedSentence(wording: string): Stage | undefined {
   const sentence = RELAYED_SENTENCE.exec(wording)?.[1];
-  return sentence === undefined ? undefined : WORDINGS.get(unstopped(sentence));
+  const known = sentence === undefined ? undefined : WORDINGS.get(unstopped(sentence));
+  const placed = PLACE_BEFORE.exec(wording)?.[1];
+  return known ?? (placed === undefined ? undefined : WORDINGS.get(unstopped(placed)));
 }
 
 // Rows that send the parcel back to its sender: DHL's "Shipment will be returned to origin-Bad address" and the

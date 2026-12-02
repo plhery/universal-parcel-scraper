@@ -636,6 +636,14 @@ describe('shared provider result', () => {
     }
   });
 
+  it("reads Venipak's terminal, with its town after a comma, as ParcelsApp relays it, as transit", () => {
+    for (const wording of ['At terminal', 'At terminal, EXAMPLETOWN']) {
+      expect(event('2026-01-07T10:02:00+02:00', wording)).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
+    }
+    // A parcel terminal, the Baltic carriers' word for a locker, is another row.
+    expect(classifyEvent('Delivered to parcel terminal').stage).not.toBe('in_transit');
+  });
+
   it("reads Pro Carrier's hub putting the parcel on a pallet, as ParcelsApp relays it, as transit", () => {
     for (const wording of ['Parcel added to pallet/group. Scanned to pallet/load', 'parcel added to pallet/group']) {
       expect(event('2026-01-07T10:02:00+00:00', wording)).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });

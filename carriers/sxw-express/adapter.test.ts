@@ -323,6 +323,7 @@ it.each([
   'Shipment in transit to DHL', '【iMile Sample DC Center】Received.', '【iMile Sample DC Center】Shipment dispatched.', '【SMP Z】Arrived.',
   'Delivered to Hub', 'Package is received by J&T', 'Package is departing from 【Drop Point Sample Town 001】',
   'Package is arrived to 【Transit Center Sample_Gateway】',
+  'Your parcel is currently in transit between our Example and EXA depots.', 'International inbound accepted', 'Your parcel has cleared customs.',
 ])('reads the flight, arrival, import and handover scan %s as transit', (wording) => {
   const payload = JSON.parse(own('track.json'));
   const shipment = payload[0].data[0];

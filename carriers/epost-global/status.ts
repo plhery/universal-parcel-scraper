@@ -120,9 +120,15 @@ export function epostGlobalCopyZone(wording: string, feed: readonly string[]): s
   return rows.some((row) => ROYAL_MAIL_HANDED_OVER.test(row)) ? EPOST_GLOBAL_ROYAL_MAIL_ZONE : null;
 }
 
-// ECMS Express's record of the sender's manifest, relayed minutes after ePost Global's own receipt and hours before the
-// parcel ships: data reaching ECMS's station, not a scan, so it keeps the stage before it and names no place.
-const NOTICES = new Set(['electronic manifest received']);
+// Partners' records of data, not scans: each keeps the stage before it and names no place.
+const NOTICES: ReadonlyMap<string, string> = new Map([
+  // ECMS Express's record of the sender's manifest, relayed minutes after ePost Global's own receipt and hours before
+  // the parcel ships, placed at ECMS's station.
+  ['electronic manifest received', "ECMS Express's record of the sender's manifest, relayed after ePost Global's receipt: data, not a scan, so it keeps the stage of the row before it and names no place."],
+  // USPS's label data, relayed under its code MA after ePost Global handed the parcel to USPS and dated to the day:
+  // no step back to the label.
+  ['pre-shipment info sent to usps', "USPS's label data, relayed after ePost Global handed the parcel to USPS: data, not a scan, so it keeps the stage of the row before it."],
+]);
 
 /** A partner's record that moves nothing: it keeps the stage of the row before it and names no place. */
 export function epostGlobalNotice(wording: string): boolean {
@@ -148,5 +154,5 @@ export function epostGlobalStage(wording: string, code = ''): ClassifiedWording 
 /** Codes are shared with the partners' own, so only OSM Worldwide's and the wording are read. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => epostGlobalScanStage(wording, code ?? ''),
-  gaps: [...NOTICES].map((wording) => ({ wording, note: "ECMS Express's record of the sender's manifest, relayed after ePost Global's receipt: data, not a scan, so it keeps the stage of the row before it and names no place." })),
+  gaps: [...NOTICES].map(([wording, note]) => ({ wording, note })),
 };
