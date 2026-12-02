@@ -38759,6 +38759,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "feilixun-supply-chain": {
+    "displayName": "FLEX",
+    "color": "#00aef3",
+    "aliases": [
+      "Flex Supply Chain",
+      "飞利迅",
+      "飞利迅供应链",
+      "深圳市飞利迅供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "feilixun-supply-chain",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://112.74.110.252:5003/#/tracking?order={trackingNumber}",
+    "trackingSearchUrl": "http://112.74.110.252:5003/#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "feima": {
     "displayName": "Feima",
     "color": "#fe5624",
@@ -120245,6 +120269,7 @@ export const CARRIER_IDS = [
   "feihong-supply-chain",
   "feihu-logistics",
   "feijiang",
+  "feilixun-supply-chain",
   "feima",
   "feishu-supply-chain",
   "feitu",
@@ -123804,6 +123829,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "feihong-supply-chain": [],
   "feihu-logistics": [],
   "feijiang": [],
+  "feilixun-supply-chain": [],
   "feima": ["feima-1","feima-2"],
   "feishu-supply-chain": [],
   "feitu": [],

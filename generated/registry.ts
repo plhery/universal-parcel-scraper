@@ -728,6 +728,7 @@ import { adapter as feifanCrossBorder } from '../carriers/feifan-cross-border/ad
 import { adapter as feihongSupplyChain } from '../carriers/feihong-supply-chain/adapter.js';
 import { adapter as feihuLogistics } from '../carriers/feihu-logistics/adapter.js';
 import { adapter as feijiang } from '../carriers/feijiang/adapter.js';
+import { adapter as feilixunSupplyChain } from '../carriers/feilixun-supply-chain/adapter.js';
 import { adapter as feima } from '../carriers/feima/adapter.js';
 import { adapter as feishuSupplyChain } from '../carriers/feishu-supply-chain/adapter.js';
 import { adapter as feitu } from '../carriers/feitu/adapter.js';
@@ -3370,6 +3371,7 @@ export const REGISTRY: RegistryDefinition = {
     "feihong-supply-chain": feihongSupplyChain,
     "feihu-logistics": feihuLogistics,
     "feijiang": feijiang,
+    "feilixun-supply-chain": feilixunSupplyChain,
     "feima": feima,
     "feishu-supply-chain": feishuSupplyChain,
     "feitu": feitu,
@@ -6302,6 +6304,7 @@ export const REGISTRY: RegistryDefinition = {
     "feihong-supply-chain": "feihong-supply-chain",
     "feihu-logistics": "feihu-logistics",
     "feijiang": "feijiang",
+    "feilixun-supply-chain": "feilixun-supply-chain",
     "feima": "feima",
     "feishu-supply-chain": "feishu-supply-chain",
     "feitu": "feitu",

@@ -1090,6 +1090,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'lucky-sky': ['TEST0000000001'],
   'jr-international': ['TEST0000000001'],
   'europai': ['TEST0000000001'],
+  'feilixun-supply-chain': ['TEST0000000001'],
   'dpx-express': ['TEST0000000001'],
   'tian-yun': ['TEST0000000001'],
   'jet-pass': ['TEST0000000001'],
