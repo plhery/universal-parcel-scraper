@@ -1044,10 +1044,15 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^spedizione affidata a una fedex location\b/.test(text)) return 'accepted';
   // The sender's drop-off at a parcel shop in German, which names the shop and its address before the verb:
   // "Die Sendung wurde vom Absender im PaketShop <shop>, <address> abgegeben".
-  if (/^die sendung wurde vom absender (?:im|in der|in einem|in einer) (?:[\w-]+ )?(?:paketshop|parcelshop|filiale)\b(?!.*\bnicht\b).*\babgegeben$/.test(text)) return 'accepted';
+  // Hermes's luggage service words it for its luggage: "Das Gepäck wurde vom Absender im PaketShop … abgegeben".
+  if (/^(?:die sendung|das gepack) wurde vom absender (?:im|in der|in einem|in einer) (?:[\w-]+ )?(?:paketshop|parcelshop|filiale)\b(?!.*\bnicht\b).*\babgegeben$/.test(text)) return 'accepted';
   // The same row in English, as Hermes Germany's English route words it: "The package was dropped off by the
-  // sender at the PaketShop <shop>, <address>".
-  if (/^(?:the |your )?(?:package|parcel|shipment) (?:was|has been) dropped off by the sender at (?:the |a )?(?:hermes )?(?:paketshop|parcel ?shop)\b/.test(text)) return 'accepted';
+  // sender at the PaketShop <shop>, <address>", and "The luggage was dropped off …" for its luggage service.
+  if (/^(?:the |your )?(?:package|parcel|shipment|luggage) (?:was|has been) dropped off by the sender at (?:the |a )?(?:hermes )?(?:paketshop|parcel ?shop)\b/.test(text)) return 'accepted';
+  // Hermes's hub preparing a parcel, or its luggage service's luggage, for the journey on, with the hub's town, as providers
+  // relay it: "Die Sendung wurde in <town> für den Weiterversand vorbereitet", "The luggage was prepared for onward shipment
+  // in <town>". A return prepared so ("Die Retoure …") is left to the carrier's map.
+  if (/^(?:die sendung|das gepack) wurde in [^.;]{1,80} fur den weiterversand vorbereitet(?: \([^()]{1,60}\))?$|^(?:the |your )?(?:package|parcel|shipment|luggage) (?:was|has been) prepared for onward shipment in [^.;]{1,80}$/.test(text)) return 'in_transit';
   // DPD Poland's scans as ParcelsApp words them: the sender's drop-off at a pickup point, and the pickup
   // point handing the parcel to DPD's courier, not a delivery round.
   if (/^sending the (?:package|parcel) at the pick ?up point$|^handing over the (?:package|parcel) to the courier$/.test(text)) return 'accepted';

@@ -534,6 +534,12 @@ describe('status map answers', () => {
     // Relayed by a provider, the same options are notices the providers leave out.
     expect(answer('unknown', null, 'A preferred location was designated as a reception option for this shipment.')).toEqual(gap);
     expect(answer('unknown', null, 'Für diese Sendung wurde ein Ablageort als Empfangsoption vorgemerkt')).toEqual(gap);
+    // Hermes's note of a delivery address the recipient booked, for a parcel or its luggage service's luggage.
+    expect(answer('unknown', null, 'Für die Lieferung wurde die Zustellung an eine Wunschadresse gebucht. Das Gepäck wird dorthin umgeleitet'))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
+    expect(answer('unknown', null, 'For the delivery, delivery to a desired address was booked. The luggage will be redirected there'))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
+    expect(answer('unknown', null, 'The luggage was prepared for onward shipment in Exampletown (Example County).')).toEqual(mapped('in_transit'));
     expect(answer('dhl', null, 'Die Paketumleitung wurde aufgrund Produkt/Service- Kombination nicht erlaubt storniert. Die Sendung wird an die Hausadresse zugestellt.'))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
   });
@@ -2268,6 +2274,7 @@ describe('declared status maps', () => {
     for (const [carrier, wording] of [['jrt', 'Parcel scheduled for flight departure on 01-02'], ['shengao', 'Estimated departure is January 2th'],
       ['shengao', '航空排航，预计2号起飞: Flight scheduled, expected to take off on the 2th']] as const) expect(answer(carrier, null, wording), wording).toEqual(gap);
     expect(answer('techlink', 'CustomsAgent_Pickup', 'The customs clearance agent has collected the parcel.')).toEqual(mapped('customs'));
+    expect(answer('techlink', 'Customs_Cleared', 'Import customs cleared')).toEqual(mapped('in_transit'));
     expect(answer('techlink', 'InTransit_Other', 'Sorted for delivery')).toEqual(mapped('in_transit'));
     // Swiss Post's arrival at the office that delivers the parcel: the pickup code says nothing of a pickup on its own.
     expect(answer('techlink', 'AvailableForPickup', 'Arrival at the collection/delivery point')).toEqual(mapped('in_transit'));

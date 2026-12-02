@@ -175,6 +175,11 @@ export const statusMap: CarrierStatusMap = {
     if (/^package research case closed(?:, [^,]{1,60}){0,2}$/.test(wording)) {
       return "USPS's closing of a customer's missing-mail search, as ParcelsApp relays it with a place: not a scan, so it keeps the stage the parcel already had.";
     }
+    // Hermes's record that the recipient booked delivery to another address, which the parcel, or its luggage service's
+    // luggage, is redirected to, as Postal Ninja relays it in German or English.
+    if (/^für die lieferung wurde die zustellung an eine wunschadresse gebucht\. (?:die sendung|das gep(?:ä|a)ck) wird dorthin umgeleitet\.?$|^for the delivery, delivery to a desired address was booked\. the (?:shipment|parcel|package|luggage) will be redirected there\.?$/.test(wording)) {
+      return "Hermes's note of a delivery address the recipient booked, which the parcel is redirected to, as Postal Ninja relays it: not a scan, so it keeps the stage the parcel already had.";
+    }
     // A delivery booked for a date, as ParcelsApp relays it with the date after "Info:".
     if (/^information - booking \(scheduled delivery date\)\. info: ?\S.{0,80}$/.test(wording)) {
       return 'A delivery booked for a date, as ParcelsApp relays it: a booking, not a scan, so it keeps the stage the parcel already had.';

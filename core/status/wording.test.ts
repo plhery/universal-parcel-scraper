@@ -615,7 +615,17 @@ describe('classifyWording', () => {
       'Die Sendung wurde vom Absender im Hermes PaketShop abgegeben',
       'The package was dropped off by the sender at the PaketShop Example Kiosk, Example Street 1, 01234 Exampletown',
       'The parcel has been dropped off by the sender at the Hermes ParcelShop.',
+      // Hermes's luggage service, as Postal Ninja relays it.
+      'Das Gepäck wurde vom Absender im PaketShop Beispielkiosk, Musterstraße 1, 01234 Musterstadt abgegeben',
+      'The luggage was dropped off by the sender at the ParcelShop Example Kiosk, Example Street 1, 01234 Exampletown',
     ]) expect(classifyWording(wording, 'pending')).toEqual({ stage: 'accepted', source: 'wording:language' });
+    // Its hub preparing the parcel or the luggage for the journey on, with the hub's town.
+    for (const wording of ['Das Gepäck wurde in Beispielburg (Musterstadt) für den Weiterversand vorbereitet',
+      'Die Sendung wurde in EXEMPLEVILLE für den Weiterversand vorbereitet (Frankreich).',
+      'The luggage was prepared for onward shipment in Exampletown (Example County).']) {
+      expect(classifyWording(wording, 'pending')).toEqual({ stage: 'in_transit', source: 'wording:language' });
+    }
+    expect(wordingStage('Die Retoure wurde in Beispielburg für den Weiterversand vorbereitet.')).not.toBe('in_transit');
     // Recipient-side pickup wording must not be read as the carrier accepting the parcel.
     expect(wordingStage('Ready for pickup')).toBe('ready_for_pickup');
     expect(wordingStage('Drop-off point closed, delivery attempt failed')).toBe('failed_attempt');
