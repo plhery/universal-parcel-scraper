@@ -1,0 +1,52 @@
+{
+  "id": "bluebull",
+  "displayName": "BlueBull",
+  "aliases": [
+    "Blue Bull",
+    "BLUE-BULL",
+    "蓝牛国际物流",
+    "蓝牛国际物流(深圳)有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#409eff"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "bluebull",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://www.bluebullcn.com/logistics-query",
+    "canaryUrl": "https://www.bluebullcn.com/logistics-query",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

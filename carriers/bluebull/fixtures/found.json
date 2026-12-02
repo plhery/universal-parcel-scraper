@@ -1,0 +1,33 @@
+{
+  "code": 200,
+  "msg": "成功！",
+  "data": [
+    {
+      "logisticsTime": "2026-11-25 16:30:00",
+      "logisticsEng": "Arrived at destination airport",
+      "logisticsChn": "已到达目的地机场"
+    },
+    {
+      "logisticsTime": "2026-11-21 16:00:00",
+      "logisticsEng": "",
+      "logisticsChn": "航班已起飞"
+    },
+    {
+      "logisticsTime": "2026-11-20 10:00:00",
+      "logisticsEng": "Received at warehouse",
+      "logisticsChn": "货物已入库"
+    },
+    {
+      "logisticsTime": "2026-11-20 10:00:00",
+      "logisticsEng": "Received at warehouse",
+      "logisticsChn": "货物已入库"
+    },
+    {
+      "logisticsTime": "2026-11-19 09:00:00",
+      "logisticsEng": null,
+      "logisticsChn": null
+    }
+  ],
+  "status": null,
+  "succ": true
+}

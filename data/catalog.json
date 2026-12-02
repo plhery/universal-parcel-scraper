@@ -16998,6 +16998,30 @@
     ],
     "detectionRules": []
   },
+  "bluebull": {
+    "displayName": "BlueBull",
+    "color": "#409eff",
+    "aliases": [
+      "Blue Bull",
+      "BLUE-BULL",
+      "蓝牛国际物流",
+      "蓝牛国际物流(深圳)有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bluebull",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.bluebullcn.com/logistics-query",
+    "trackingSearchUrl": "https://www.bluebullcn.com/logistics-query",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "bluecare-express": {
     "displayName": "Bluecare Express",
     "color": "#2A6DD9",

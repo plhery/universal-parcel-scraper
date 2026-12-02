@@ -242,6 +242,7 @@ import { adapter as blueDart } from '../carriers/blue-dart/adapter.js';
 import { adapter as blueExpress } from '../carriers/blue-express/adapter.js';
 import { adapter as blueMarbleGlobalServices } from '../carriers/blue-marble-global-services/adapter.js';
 import { adapter as blueairLogistics } from '../carriers/blueair-logistics/adapter.js';
+import { adapter as bluebull } from '../carriers/bluebull/adapter.js';
 import { adapter as bluecareExpress } from '../carriers/bluecare-express/adapter.js';
 import { adapter as blueex } from '../carriers/blueex/adapter.js';
 import { adapter as bluegraceLogistics } from '../carriers/bluegrace-logistics/adapter.js';
@@ -2882,6 +2883,7 @@ export const REGISTRY: RegistryDefinition = {
     "blue-express": blueExpress,
     "blue-marble-global-services": blueMarbleGlobalServices,
     "blueair-logistics": blueairLogistics,
+    "bluebull": bluebull,
     "bluecare-express": bluecareExpress,
     "blueex": blueex,
     "bluegrace-logistics": bluegraceLogistics,
@@ -5625,6 +5627,7 @@ export const REGISTRY: RegistryDefinition = {
     "blue-express": "blue-express",
     "blue-marble-global-services": "blue-marble-global-services",
     "blueair-logistics": "blueair-logistics",
+    "bluebull": "bluebull",
     "bluecare-express": "bluecare-express",
     "blueex": "blueex",
     "bluegrace-logistics": "bluegrace-logistics",

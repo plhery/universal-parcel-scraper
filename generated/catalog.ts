@@ -17003,6 +17003,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "bluebull": {
+    "displayName": "BlueBull",
+    "color": "#409eff",
+    "aliases": [
+      "Blue Bull",
+      "BLUE-BULL",
+      "蓝牛国际物流",
+      "蓝牛国际物流(深圳)有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bluebull",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.bluebullcn.com/logistics-query",
+    "trackingSearchUrl": "https://www.bluebullcn.com/logistics-query",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "bluecare-express": {
     "displayName": "Bluecare Express",
     "color": "#2A6DD9",
@@ -119555,6 +119579,7 @@ export const CARRIER_IDS = [
   "blue-express",
   "blue-marble-global-services",
   "blueair-logistics",
+  "bluebull",
   "bluecare-express",
   "blueex",
   "bluegrace-logistics",
@@ -123112,6 +123137,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "blue-express": [],
   "blue-marble-global-services": [],
   "blueair-logistics": [],
+  "bluebull": [],
   "bluecare-express": ["bluecare-express-1"],
   "blueex": [],
   "bluegrace-logistics": [],
