@@ -65743,7 +65743,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#3949ab",
     "aliases": [
       "龙猫国际",
-      "深圳市龙猫国际物流有限公司"
+      "深圳市龙猫国际物流有限公司",
+      "Longmao International Logistics"
     ],
     "countries": [
       "CN"
@@ -65768,7 +65769,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^LONGM\\d{10}YQ$",
+        "confidence": "high"
+      }
+    ]
   },
   "longmo-supply-chain": {
     "displayName": "Longmo International Supply Chain",
@@ -124259,7 +124265,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "logtt": [],
   "longbiao-logistics": [],
   "longcps": [],
-  "longmao-international": [],
+  "longmao-international": ["longmao-international-1"],
   "longmo-supply-chain": [],
   "longtengus": [],
   "longxinda": [],

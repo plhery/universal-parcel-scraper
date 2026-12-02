@@ -107521,6 +107521,14 @@
     ]
   },
   {
+    "input": "LONGM9999999980YQ",
+    "carrier": "longmao-international",
+    "confidence": "high",
+    "candidates": [
+      "longmao-international"
+    ]
+  },
+  {
     "input": "LP00061214526423",
     "carrier": "unknown",
     "confidence": "low",

@@ -3,7 +3,8 @@
   "displayName": "Longmao International",
   "aliases": [
     "龙猫国际",
-    "深圳市龙猫国际物流有限公司"
+    "深圳市龙猫国际物流有限公司",
+    "Longmao International Logistics"
   ],
   "region": {
     "countries": [
@@ -77,5 +78,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "longmao-international-1",
+      "pattern": "^LONGM\\d{10}YQ$",
+      "confidence": "high"
+    }
+  ]
 }

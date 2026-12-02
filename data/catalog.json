@@ -65738,7 +65738,8 @@
     "color": "#3949ab",
     "aliases": [
       "龙猫国际",
-      "深圳市龙猫国际物流有限公司"
+      "深圳市龙猫国际物流有限公司",
+      "Longmao International Logistics"
     ],
     "countries": [
       "CN"
@@ -65763,7 +65764,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^LONGM\\d{10}YQ$",
+        "confidence": "high"
+      }
+    ]
   },
   "longmo-supply-chain": {
     "displayName": "Longmo International Supply Chain",

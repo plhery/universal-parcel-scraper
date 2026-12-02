@@ -23,15 +23,18 @@ A track without the partner's number is the tracker's answer for a waybill it do
 
 ## Limitations
 
-- No Longmao International parcel has been seen found, and its own wordings have not been seen: the found record
-  is read in the layout the platform's other tenants give. The live check covers the two requests
-  and the not-found answer.
+- A found record holds the Shenzhen transit centre's Chinese rows, then the English rows of the line
+  abroad, such as UBI Smart Parcel's to New Zealand. The shared wording rules stage them; the carrier
+  has no map of its own, so a row they do not read has no stage.
 - The result names no delivery carrier.
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and detection never offers the carrier:
-parcels reach it by an explicit carrier or a universal provider's carrier name.
+Its numbers have `LONGM`, ten digits and `YQ`: the ending and ten digits are those of the Chinese
+platform its peers' numbers share, and the five-letter prefix names the forwarder, as JS Express's
+`JSE` and FAR International's `FAR` do. Rule `longmao-international-1` claims that layout. No
+public page shows one; the sample is made up in the shape of a parcel the app tracked. ParcelsApp
+names the carrier Longmao International Logistics.
 
 ## Links
 
