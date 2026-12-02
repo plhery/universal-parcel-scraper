@@ -20,7 +20,7 @@ describe('3PE Express', () => {
 
   it('reads the shown scans newest first at their hour offsets, in English where the reply gives it, and the last-mile carrier', () => {
     const result = parseThreePeReply(found, ' 3pe0100000000017 ');
-    expect(result.events.map(({ time, location, description }) => [time, location, description])).toEqual([
+    expect(result.events!.map(({ time, location, description }) => [time, location, description])).toEqual([
       ['2026-03-12T19:21:00.000Z', 'Example City, NY', 'Delivered, in/at mailbox'],
       ['2026-03-12T12:02:00.000Z', 'Example City, NY', 'Out for delivery'],
       ['2026-03-10T14:40:00.000Z', 'New York', 'Customs clearance completed'],
@@ -30,7 +30,7 @@ describe('3PE Express', () => {
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered, in/at mailbox',
       last_update: '2026-03-12T19:21:00.000Z', expected_delivery: null, delivery_carrier: 'usps', delivery_tracking_number: '9400111201080805483016' });
-    expect(result.events[1]).toMatchObject({ stage: 'out_for_delivery' });
+    expect(result.events![1]).toMatchObject({ stage: 'out_for_delivery' });
   });
 
   it('keeps a wall clock without an offset, reads the full list when the shown one is missing, and names no carrier it cannot confirm', () => {

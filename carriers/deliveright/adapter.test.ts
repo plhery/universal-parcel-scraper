@@ -19,7 +19,7 @@ describe('Deliveright', () => {
 
   it('reads the public tracking items newest first by their event types, the order status and the scheduled day', () => {
     const result = parseDeliverightReply(found, ' TEST0000A1 ');
-    expect(result.events.map(({ time, description, provider_code, stage }) => [time, description, provider_code, stage])).toEqual([
+    expect(result.events!.map(({ time, description, provider_code, stage }) => [time, description, provider_code, stage])).toEqual([
       ['2026-03-10T12:30:00.000Z', 'Order delivery window confirmed by customer', 'event:50', undefined],
       ['2026-03-09T16:00:00.000Z', 'Request to schedule text message sent', 'event:53', undefined],
       ['2026-03-09T15:45:30.000Z', 'Item received at final-mile terminal', 'event:5', 'in_transit'],
@@ -41,7 +41,7 @@ describe('Deliveright', () => {
     const delivered = parseDeliverightReply(withOrder({ status: 5,
       tracking: [...order.tracking, { event_type_id: 44, date: '2026-03-12T15:41:00.000Z' }] }), 'TEST0000A1');
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', expected_delivery: null, last_status_text: 'Order Delivered' });
-    expect(delivered.events[0]).toMatchObject({ stage: 'delivered', stage_source: 'carrier_map' });
+    expect(delivered.events![0]).toMatchObject({ stage: 'delivered', stage_source: 'carrier_map' });
     const failed = parseDeliverightReply(withOrder({ status: 20 }), 'TEST0000A1');
     expect(failed).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: null });
   });
@@ -50,7 +50,7 @@ describe('Deliveright', () => {
     const result = parseDeliverightReply(withOrder({ status: 21,
       tracking: [{ event_type_id: 36, date: '2026-03-09 10:45:00' }, { event_type_id: 61, date: '2026-03-09 11:00:00' }] }), 'TEST0000A1');
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: null, last_update_local: '2026-03-09T11:00:00' });
-    expect(result.events[1]).toMatchObject({ local_time: '2026-03-09T10:45:00', description: 'Order received at final-mile terminal' });
+    expect(result.events![1]).toMatchObject({ local_time: '2026-03-09T10:45:00', description: 'Order received at final-mile terminal' });
   });
 
   it('reads a missing order as not found, another order as inconclusive and an order without tracking as no history', () => {

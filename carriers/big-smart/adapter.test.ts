@@ -21,7 +21,7 @@ describe('Big Smart', () => {
 
   it('reads the events newest first on their wall clocks, at their stations or the recipient’s town on the round', () => {
     const result = parseBigSmartReply(found, '0000 0000 0000 0017');
-    expect(result.events.map(({ local_time, location, description, provider_code, stage }) => [local_time, location, description, provider_code, stage])).toEqual([
+    expect(result.events!.map(({ local_time, location, description, provider_code, stage }) => [local_time, location, description, provider_code, stage])).toEqual([
       ['2025-11-23T09:20:00', 'Example Town, Example State', 'On Road', '302', 'out_for_delivery'],
       ['2025-11-23T09:05:00', 'Example Town, Example State', 'Pick up', '301', 'out_for_delivery'],
       ['2025-11-23T07:40:00', 'Example Town, Example State', 'At Station', '201', 'in_transit'],

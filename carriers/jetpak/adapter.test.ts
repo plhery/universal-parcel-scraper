@@ -19,7 +19,7 @@ describe('Jetpak', () => {
 
   it('reads the reported events newest first on their wall clocks, and the latest planned delivery', () => {
     const result = parseJetpakReply(found, ' jet000000017 ');
-    expect(result.events.map(({ local_time, location, description, stage }) => [local_time, location, description, stage])).toEqual([
+    expect(result.events!.map(({ local_time, location, description, stage }) => [local_time, location, description, stage])).toEqual([
       ['2025-11-20T13:02:00', 'Example Town Airport', 'Arrived at terminal', 'in_transit'],
       ['2025-11-20T11:40:00', 'Example City Airport', 'Departed terminal', 'in_transit'],
       ['2025-11-20T09:05:00', 'Example City', 'Picked up', 'accepted'],
@@ -37,7 +37,7 @@ describe('Jetpak', () => {
     const delivered = parseJetpakReply(withBooking({ status: 4, transportEvents: events }), 'JET000000017');
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', expected_delivery: null,
       last_status_text: 'Delivered', last_update: '2025-11-20T14:31:00.000Z' });
-    expect(delivered.events[0]).toMatchObject({ time: '2025-11-20T14:31:00.000Z', stage: 'delivered', stage_source: 'carrier_map' });
+    expect(delivered.events![0]).toMatchObject({ time: '2025-11-20T14:31:00.000Z', stage: 'delivered', stage_source: 'carrier_map' });
   });
 
   it('reads an empty body as not found, another booking as inconclusive and a plan without reported events as no history', () => {

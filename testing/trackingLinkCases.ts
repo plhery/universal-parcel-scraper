@@ -6354,6 +6354,9 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   hubologistics: 'the enquiry page\'s script fails on the empty answer for an order the service does not hold and renders nothing, so a synthetic number cannot show that the link forwards it',
   bovo: 'Bovo\'s ten-digit shipment numbers run densely, so a synthetic one can open a stranger\'s parcel; only a known shipment verifies the link',
   'purolator-freight': 'Purolator Freight\'s ten-digit PROs run densely, so a synthetic one can open another shipper\'s shipment; only a known PRO verifies the link',
+  'big-smart': 'The tracking page fills its result in the browser from the order-logs reply the adapter reads, and no public number finds an order: the archived ones are no longer kept.',
+  deliveright: 'The tracking page fills its result in the browser from the order reply the adapter reads, and no public order id finds an order.',
+  jetpak: 'The tracking app fills its result in the browser from the booking reply the adapter reads, and no public waybill finds a shipment.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];

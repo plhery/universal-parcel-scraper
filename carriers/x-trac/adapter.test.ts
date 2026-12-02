@@ -21,7 +21,7 @@ describe('X-TRAC', () => {
 
   it('reads the scans newest first on UTC, and the parcel’s stage from a newer scan than its in-transit code', () => {
     const result = parseXtracReply(found, ' extra00000000017 ');
-    expect(result.events.map(({ time, location, description, stage }) => [time, location, description, stage])).toEqual([
+    expect(result.events!.map(({ time, location, description, stage }) => [time, location, description, stage])).toEqual([
       ['2025-11-23T13:05:00.000Z', 'Example City IL', 'Out for Delivery', 'out_for_delivery'],
       ['2025-11-22T09:30:00.000Z', 'Example IL', 'Departed from Facility', 'in_transit'],
       ['2025-11-22T03:10:00.000Z', 'Example IL', 'Arrived at Facility', 'in_transit'],
