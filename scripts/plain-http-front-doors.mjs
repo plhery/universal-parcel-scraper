@@ -432,6 +432,7 @@ export const plainHttpFrontDoors = {
   'xingyu-international': 'its tracker is a jiyunamei tenant on xywl56.jiyunamei.com:5903, served over plain HTTP only',
   xinjiada: 'its tracker is a Hualei tenant on www.xjd-exp.cn:8082, served over plain HTTP only',
   'xinli-freight': 'its tracker is a jiyunamei tenant on xinli.jiyunamei.com:5903, served over plain HTTP only',
+  'xinlian-logistics': 'its tracker is a Hualei tenant on 175.178.55.159:8082, served over plain HTTP only',
   'xinshi-tongda': 'its tracker is a Hualei tenant on xstd.hailei2018.com:8082, served over plain HTTP only',
   xintianyun: 'its tracker is a Hualei tenant on www.xtygj56.com:8082, served over plain HTTP only',
   xinyan: 'its tracker is a Hualei tenant on 106.55.142.147:8082, served over plain HTTP only',

@@ -111992,6 +111992,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "xinlian-logistics": {
+    "displayName": "Xinlian Logistics",
+    "color": "#ad1457",
+    "aliases": [
+      "HMG",
+      "新联物流",
+      "福建新联物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xinlian-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://175.178.55.159:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://175.178.55.159:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "175.178.55.159"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "xinshi-tongda": {
     "displayName": "Xinshi Tongda International",
     "color": "#6a1b9a",
@@ -123601,6 +123634,7 @@ export const CARRIER_IDS = [
   "xinhongtu",
   "xinjiada",
   "xinli-freight",
+  "xinlian-logistics",
   "xinshi-tongda",
   "xinsu",
   "xintianyun",
@@ -127197,6 +127231,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xinhongtu": [],
   "xinjiada": [],
   "xinli-freight": [],
+  "xinlian-logistics": [],
   "xinshi-tongda": [],
   "xinsu": [],
   "xintianyun": [],

@@ -2443,6 +2443,7 @@ import { adapter as xinhangSupplyChain } from '../carriers/xinhang-supply-chain/
 import { adapter as xinhongtu } from '../carriers/xinhongtu/adapter.js';
 import { adapter as xinjiada } from '../carriers/xinjiada/adapter.js';
 import { adapter as xinliFreight } from '../carriers/xinli-freight/adapter.js';
+import { adapter as xinlianLogistics } from '../carriers/xinlian-logistics/adapter.js';
 import { adapter as xinshiTongda } from '../carriers/xinshi-tongda/adapter.js';
 import { adapter as xinsu } from '../carriers/xinsu/adapter.js';
 import { adapter as xintianyun } from '../carriers/xintianyun/adapter.js';
@@ -5128,6 +5129,7 @@ export const REGISTRY: RegistryDefinition = {
     "xinhongtu": xinhongtu,
     "xinjiada": xinjiada,
     "xinli-freight": xinliFreight,
+    "xinlian-logistics": xinlianLogistics,
     "xinshi-tongda": xinshiTongda,
     "xinsu": xinsu,
     "xintianyun": xintianyun,
@@ -8691,6 +8693,7 @@ export const REGISTRY: RegistryDefinition = {
     "xinhongtu": "xinhongtu",
     "xinjiada": "xinjiada",
     "xinli-freight": "xinli-freight",
+    "xinlian-logistics": "xinlian-logistics",
     "xinshi-tongda": "xinshi-tongda",
     "xinsu": "xinsu",
     "xintianyun": "xintianyun",

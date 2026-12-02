@@ -299,6 +299,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   zoship: ['TEST0000000001'],
   'duole-trade': ['TEST0000000001'],
   anbeiqi: ['TEST0000000001'],
+  'xinlian-logistics': ['TEST0000000001'],
   'dongyi-international': ['YWDY9900000025'],
   jaspost: ['TEST0000000001'],
   'yiman-supply-chain': ['TEST0000000001'],
