@@ -13,7 +13,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 
 describe('Kaisu International Logistics', () => {
   it('takes the forwarder’s names and claims no shape', () => {
-    for (const name of ['Kaisu International Logistics', '凯速国际物流', '深圳市凯速货运代理有限公司']) expect(carrierIdFromName(name), name).toBe('kaisu-international');
+    for (const name of ['Kaisu International Logistics', '凯速国际物流', '深圳市凯速货运代理有限公司', 'KSUEXP']) expect(carrierIdFromName(name), name).toBe('kaisu-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('kaisu-international');
   });
 
