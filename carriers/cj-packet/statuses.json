@@ -78,6 +78,12 @@
     {"wording": "SHIPPING INFORMATION RECEIVED", "stage": "registered", "language": "en", "confirmedBy": "source", "note": "Quoted with its timestamp from the history of a CJP number in a TrackingMore review."},
     {"wording": "item processed", "stage": "in_transit", "language": "en", "confirmedBy": "source", "note": "Quoted by a customer as the latest status of a CJP number in a TrackingMore review."},
     {"wording": "Arrived at FedEx location", "stage": "in_transit", "language": "en", "confirmedBy": "source", "note": "Quoted by a customer for a CJP number in a TrackingMore review; the last-mile carrier's scan shown in the CJ Packet history."},
-    {"wording": "delivered to customer in hand", "stage": "delivered", "language": "en", "confirmedBy": "source", "note": "Quoted by a customer as the status of a CJ Packet number in a TrackingMore review."}
+    {"wording": "delivered to customer in hand", "stage": "delivered", "language": "en", "confirmedBy": "source", "note": "Quoted by a customer as the status of a CJ Packet number in a TrackingMore review."},
+    {"wording": "Order information has been received and ready for pickup", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The Chinese express network has the order's data and waits to collect the parcel from CJ's warehouse."},
+    {"wording": "Quick Pickup", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "That network's courier collecting the parcel at CJ's warehouse, its first scan."},
+    {"wording": "【…】Shipment loaded, prepare to send to next station.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The network's business point or operation centre, named in 【】 and read as an ellipsis, sending the parcel on."},
+    {"wording": "【…】Shipment has arrived at the station and unloading.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The network's station, named in 【】 and read as an ellipsis, taking the parcel in."},
+    {"wording": "Operation center Weighing", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The network's operation centre weighing the parcel on its way to the forwarder."},
+    {"wording": "Being processed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The network's operation centre handling the parcel on its way to the forwarder."}
   ]
 }

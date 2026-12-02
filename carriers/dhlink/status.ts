@@ -80,6 +80,12 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['departed gofo regional hub', 'in_transit'],
   ['in transit to next facility', 'in_transit'],
   ['arrived at gofo delivery station', 'in_transit'],
+  ['arrived at gofo regional destination facility', 'in_transit'],
+  // The sender's order, before DHLink's warehouse has the parcel.
+  ['your package is being prepared by the sender and will be handed over to us soon', 'registered'],
+  // The trucking between hubs after the last-mile pickup, and the hand-over to the last-mile carrier after the release.
+  ['shipment in transit for trunk transfer to destination hub', 'in_transit'],
+  ['handed over to last-mile carrier', 'in_transit'],
   // A US line's trucking between its origin and destination hubs, before the last-mile carrier picks the parcel up.
   ['arrived at origin hub', 'in_transit'],
   ['departed origin hub', 'in_transit'],

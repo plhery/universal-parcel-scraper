@@ -1,20 +1,49 @@
 import type { Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { imileLabelledStage } from '../imile/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-export const ENTRIES: readonly { readonly code?: string; readonly wording: string; readonly english?: string; readonly stage: string }[] = statuses.entries;
+export const ENTRIES: readonly { readonly code?: string; readonly wording: string; readonly english?: string; readonly stage: string | null }[] = statuses.entries;
 const WORDINGS = statusWordings(ENTRIES);
+
+// The rows about the flight name its days, which the map reads as an ellipsis: the booked take-off ("航空排航，预计8号起飞:
+// Flight scheduled, expected to take off on the 8th"), the connection on the way ("航班二程中转，预计当地时间9号到达目的地：
+// The flight has a stopover … on the 9th local time.") and the estimates in English ("Estimated departure is January 8th").
+const BOOKED_TAKE_OFF = /^航空排航[，,] ?预计\d{1,2}号起飞[:：] ?flight scheduled, expected to take off on the \d{1,2}(?:st|nd|rd|th)$/;
+const STOPOVER = /^航班二程中转[，,] ?预计当地时间\d{1,2}号到达目的地[:：] ?the flight has a stopover on the second leg and is expected to arrive at the destination on the \d{1,2}(?:st|nd|rd|th) local time\.?$/;
+const ESTIMATED_DAY = /^(estimated (?:departure|arrival date) is )[a-z]+ \d{1,2}(?:st|nd|rd|th)$/;
+
+/** The key a row's `normalizeStatusWording` wording is mapped under: a day the flight's rows name becomes an ellipsis. */
+const scanKey = (wording: string): string => wording
+  .replace(BOOKED_TAKE_OFF, '航空排航，预计…号起飞: flight scheduled, expected to take off on the …')
+  .replace(STOPOVER, '航班二程中转，预计当地时间…号到达目的地：the flight has a stopover on the second leg and is expected to arrive at the destination on the … local time.')
+  .replace(ESTIMATED_DAY, '$1…');
 
 /**
  * The stage SHENGAO's map gives a row, by its `normalizeStatusWording` wording: the carrier's own,
- * or the English the adapter shows for it. A row's kind code decides nothing.
+ * or the English the adapter shows for it, then iMile's sentence after iMile's step label, as the
+ * tracker copies the last-mile partner's scans in Italy ("In Transit, Your order has arrived at 【…】").
+ * A row's kind code decides nothing.
  */
 export function shengaoStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.stage(wording);
+  return WORDINGS.stage(scanKey(wording)) ?? imileLabelledStage(wording) ?? undefined;
 }
 
 /** The English the adapter shows for a row the platform words only in Chinese, by its `normalizeStatusWording` wording. */
-export const shengaoEnglish = (_code: string | null, wording: string): string | undefined => WORDINGS.english(wording);
+export const shengaoEnglish = (_code: string | null, wording: string): string | undefined => WORDINGS.english(scanKey(wording));
 
-export const statusMap: CarrierStatusMap = { stage: shengaoStage, gaps: [] };
+/**
+ * Whether a row, by its `normalizeStatusWording` wording, is one the map lists without a stage: the flight booked or
+ * estimated before it flies. A forecast, not a movement, so it keeps the stage of the scan before it.
+ */
+export const isShengaoNotice = (wording: string): boolean => WORDINGS.unstaged(scanKey(wording));
+
+const FORECAST_NOTE = 'A flight booked or estimated before it flies: a forecast, so the parcel keeps the stage of the scan before it.';
+
+export const statusMap: CarrierStatusMap = {
+  stage: shengaoStage,
+  gaps: [],
+  gapNote: (_code, wording) => (isShengaoNotice(wording) ? FORECAST_NOTE
+    : imileLabelledStage(wording) === null ? 'A line iMile relays that moves nothing, such as a stock count: the parcel keeps the stage it had.' : undefined),
+};

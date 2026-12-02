@@ -2251,6 +2251,30 @@ describe('declared status maps', () => {
     expect(answer('sptexp', null, 'In Transit to Service Provider')).toEqual(mapped('in_transit'));
   });
 
+  it("answers the flight and clearance rows of the Hualei lines, CJ Packet's and OMGO's station rows by template, iMile's labelled rows the lines relay, Techlink's pickup code with its wording and TOPYOU's PostNL rows", () => {
+    for (const [carrier, wording, stage] of [
+      ['byt', 'MAWB Received', 'in_transit'], ['byt', 'Customs clearance in progress', 'customs'],
+      ['jrt', 'Parcel landed, awaiting customs clearance', 'customs'], ['jrt', 'Parcel handed over to warehouse, awaiting pickup & delivery', 'in_transit'],
+      ['shengao', '货物电子信息已经收到', 'registered'], ['shengao', 'Arrived at customs clearance warehouse', 'customs'],
+      ['shengao', 'Received, 【Example Center】Your order has been received.', 'in_transit'],
+      ['shengao', '航班二程中转，预计当地时间9号到达目的地：The flight has a stopover on the second leg and is expected to arrive at the destination on the 9th local time.', 'in_transit'],
+      ['cj-packet', '【Example Point,Example City,CN】Shipment loaded, prepare to send to next station.', 'in_transit'],
+      ['cj-packet', 'Order information has been received and ready for pickup', 'registered'],
+      ['omgo', 'Parcel received at Example Sorting Centre.', 'accepted'], ['omgo', 'Parcel departure in Example Sorting Centre.', 'in_transit'],
+      ['komon-express', 'Delivery, Your order has assigned delivery drvier.', 'in_transit'], ['komon-express', '快件正在清关', 'customs'],
+      ['dayone', 'Start Customs Clearence', 'customs'], ['dhlink', 'Your package is being prepared by the sender and will be handed over to us soon', 'registered'],
+      ['huahan', 'Out for Delivery, Your shipment is out for delivery', 'out_for_delivery'],
+    ] as const) expect(answer(carrier, null, wording), `${carrier}: ${wording}`).toEqual(mapped(stage));
+    for (const [carrier, wording] of [['jrt', 'Parcel scheduled for flight departure on 01-02'], ['shengao', 'Estimated departure is January 2th'],
+      ['shengao', '航空排航，预计2号起飞: Flight scheduled, expected to take off on the 2th']] as const) expect(answer(carrier, null, wording), wording).toEqual(gap);
+    expect(answer('techlink', 'CustomsAgent_Pickup', 'The customs clearance agent has collected the parcel.')).toEqual(mapped('customs'));
+    expect(answer('techlink', 'InTransit_Other', 'Sorted for delivery')).toEqual(mapped('in_transit'));
+    // Swiss Post's arrival at the office that delivers the parcel: the pickup code says nothing of a pickup on its own.
+    expect(answer('techlink', 'AvailableForPickup', 'Arrival at the collection/delivery point')).toEqual(mapped('in_transit'));
+    expect(answer('techlink', 'AvailableForPickup', 'Example wording')).toEqual(unknown);
+    expect(answer('topyou', '15', 'Consignment received at the PostNL Acceptance Centre')).toEqual(mapped('in_transit'));
+  });
+
   it("answers 4PX's relayed delivery-date notice as a gap, and J&T Mexico's problem parcel, Correios's customs selection, Passport's first leg, JS Express's courier leg and YDH's iMile row by their own maps", () => {
     expect(answer('four-px', 'FPX_O_IR', 'Expected delivery date updated')).toEqual(gap);
     expect(answer('j-and-t-mx', null, 'Paquete con problema')).toEqual(mapped('exception'));

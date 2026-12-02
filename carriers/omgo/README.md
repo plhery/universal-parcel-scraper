@@ -17,6 +17,9 @@ errors remain inconclusive because they carry no shipment identity. They and an
 empty result carry the reason `portal_not_found`, so a consumer can tell OMGO's
 answer from an outage. Invoice references are discarded.
 
+Scans are staged by their wording as recorded in [statuses.json](statuses.json). The sorting
+centre's rows name its city, which the map reads as an ellipsis.
+
 ## Limitations
 
 Detection covers the observed shipment-number shape. Facility clocks have no

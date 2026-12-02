@@ -199,6 +199,27 @@ export function imileRelayedStage(wording: string): Stage | undefined {
 }
 
 /**
+ * iMile's step labels, with the codes iMile's own tracker gives them. Lines relay iMile's scans, in Germany
+ * or Italy for instance, as the label, a comma and iMile's sentence: "Delivery, Our delivery associate is out
+ * for delivery.", "In Transit, Your order has been shipped from 【…】.".
+ */
+const STEP_LABELS: ReadonlyMap<string, string> = new Map([
+  ['order creation', '1001'], ['pick up', '2005'], ['received', '2004'],
+  ['in transit', '1002'], ['delivery', DELIVERY], ['delivered', '2060'],
+]);
+const LABELLED = /^([a-z ]{5,14}), (?=\S)/i;
+
+/**
+ * The stage iMile's sentence gives a scan a line relays after iMile's step label, under the label's code:
+ * null for one that moves nothing, undefined for any other wording, such as USPS's under a label of its own.
+ */
+export function imileLabelledStage(wording: string): Stage | null | undefined {
+  const step = LABELLED.exec(wording.trim());
+  const code = step && STEP_LABELS.get(step[1]!.toLocaleLowerCase('en-US'));
+  return code ? phraseStage(code, wording.trim().slice(step[0].length)) : undefined;
+}
+
+/**
  * Whether a scan starts the way back to the sender: Return Handling Process (`1008`), or the
  * sentence that starts the return with its reason, which follows a third failed attempt.
  */

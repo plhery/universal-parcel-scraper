@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import statuses from './statuses.json' with { type: 'json' };
 
 /** One of a shipment's summary statuses: the tracker's name for it and its stage. */
 interface CjPacketSummary {
@@ -42,38 +43,38 @@ export function cjPacketCurrentStage(summary: CjPacketSummary | undefined, scann
   return summary.stage;
 }
 
+interface Entry { readonly code?: string; readonly wording: string; readonly stage?: string | null; readonly note?: string }
+const ENTRIES: readonly Entry[] = statuses.entries;
+
+// The Chinese express network's station or business point that opens its rows, in 【】:
+// "【Example Point,Example City,Example Province,CN】Shipment loaded, prepare to send to next station.".
+// The map keys the row with an ellipsis for it.
+const STATION = /^【[^【】]{1,120}】\s*/;
+const scanKey = (wording: string): string => normalizeStatusWording(wording).replace(STATION, '【…】');
+
 /**
  * Scans carry wording only: CJ's own label line, then the lines of the
- * forwarder and of the destination's courier, relayed as each words them.
- * The ones the shared rules leave without a stage are mapped here.
+ * forwarder, of the Chinese express network that takes the parcel to it and
+ * of the destination's courier, relayed as each words them. The map is the
+ * wordings recorded in `statuses.json`, the summary statuses' codes aside.
  */
-const WORDINGS: ReadonlyMap<string, Stage> = new Map([
-  ['label created. warehouse is processing this order. please wait in patience.', 'registered'],
-  ['shipment info received', 'registered'],
-  // The line's record of the order's data, hours after the label and before any scan.
-  ['parcel electronic information received', 'registered'],
-  // The line's pickup at CJ's warehouse.
-  ['item has been collected', 'accepted'],
-  // TechLink's booking-in at its warehouse in China, as TechLink's own map reads it.
-  ['parcel has been received and processed at original facility', 'accepted'],
-  ['the flight has taken off from its origin', 'in_transit'],
-  ['item flight landing', 'in_transit'],
-  ['prepared for last mile handover', 'in_transit'],
-  ['delivery to local courier', 'in_transit'],
-]);
+const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.flatMap((entry) => (entry.code === undefined && entry.stage
+  ? [[scanKey(entry.wording), entry.stage as Stage]] : [])));
 
 // Notices that move nothing.
-const NOTICES = new Set(['expected delivery date updated']);
+const NOTICES = ENTRIES.filter((entry) => entry.code === undefined && !entry.stage)
+  .map((entry) => ({ wording: scanKey(entry.wording), note: entry.note ?? '' }));
+const NOTICE_WORDINGS = new Set(NOTICES.map(({ wording }) => wording));
 
 export function cjPacketMappedStage(wording: string): Stage | undefined {
-  return WORDINGS.get(normalizeStatusWording(wording));
+  return WORDINGS.get(scanKey(wording));
 }
 
 /** A scan's stage: the map, else the shared wording rules, else nothing. */
 export function cjPacketStage(wording: string): ClassifiedWording | null {
   const mapped = cjPacketMappedStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
-  if (NOTICES.has(normalizeStatusWording(wording))) return null;
+  if (NOTICE_WORDINGS.has(scanKey(wording))) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
@@ -82,5 +83,5 @@ export function cjPacketStage(wording: string): ClassifiedWording | null {
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => code === null ? cjPacketMappedStage(wording)
     : /^\d$/.test(code) ? SUMMARIES.get(Number(code))?.stage : undefined,
-  gaps: [...NOTICES].map((wording) => ({ wording, note: 'A new delivery estimate from the destination courier; it moves nothing.' })),
+  gaps: NOTICES,
 };

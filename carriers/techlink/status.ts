@@ -17,7 +17,11 @@ type Entry = { code?: string; wording: string; stage?: string };
 // the map does not list, whatever centre or reason it names, and the sentence decides over the family:
 // a failure's code on an out-for-delivery line is a new round.
 const FAMILY = /_Other(?:_\d{1,3})?$|^DlvFail_/;
-const key = (code: string, wording: string): string => (FAMILY.test(code) ? `${code}\n${normalizeStatusWording(wording)}` : code);
+// The pickup code is read with its wording too, without the partners' readings: Swiss Post's arrival at the office that
+// delivers the parcel comes under it, hours before a mailbox delivery.
+const WORDED = /^AvailableForPickup$/;
+const key = (code: string, wording: string): string => (FAMILY.test(code) || WORDED.test(code)
+  ? `${code}\n${normalizeStatusWording(wording)}` : code);
 
 // USPS's scan relayed with USPS's own sentence after an arrow ("Arrived at USPS Facility -> Your item arrived at …"):
 // USPS's map reads the scan before the arrow.

@@ -1,7 +1,7 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
-import { imileSentenceStage } from '../imile/status.js';
+import { imileLabelledStage } from '../imile/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
@@ -27,25 +27,11 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 const DECISIVE = new Set(['30', '40']);
 
 /**
- * iMile's step labels, with the codes iMile's own tracker gives them. TopYou
- * relays iMile's scans, in Germany for instance, as the label, a comma and
- * iMile's sentence: "Delivery, Our delivery associate is out for delivery."
+ * The stage iMile's sentences give a scan TopYou relays from iMile, in Germany for instance, after iMile's
+ * step label: "Delivery, Our delivery associate is out for delivery.". Null for one that moves nothing,
+ * undefined for any other scan, such as USPS's under a label of its own.
  */
-const IMILE_STEPS: ReadonlyMap<string, string> = new Map([
-  ['order creation', '1001'], ['pick up', '2005'], ['received', '2004'],
-  ['in transit', '1002'], ['delivery', '1003'], ['delivered', '2060'],
-]);
-const IMILE_RELAY = /^([a-z ]{5,14}), (?=\S)/i;
-
-/**
- * The stage iMile's sentences give a scan TopYou relays from iMile, null for one that moves
- * nothing, undefined for any other scan, such as USPS's under a label of its own.
- */
-function imileRelayStage(wording: string): Stage | null | undefined {
-  const step = IMILE_RELAY.exec(wording);
-  const code = step && IMILE_STEPS.get(step[1]!.toLocaleLowerCase('en-US'));
-  return code ? imileSentenceStage(code, wording.slice(step[0].length)) : undefined;
-}
+const imileRelayStage = imileLabelledStage;
 
 // A pickup point's notice that the parcel waits there for its pickup code: "Arrived, The parcel
 // has been delivered to 【…】. Please collect your parcel promptly at 【…】 using your pickup code."

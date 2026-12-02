@@ -112,6 +112,60 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live"
+    },
+    {
+      "wording": "Parcel Data Received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "The parcel's data, days before the sorting centre's receipt."
+    },
+    {
+      "wording": "Parcel received at … Sorting Centre.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "The line's sorting centre in China, its city read as an ellipsis: the first scan of the parcel, after its data."
+    },
+    {
+      "wording": "Parcel processed at … Sorting Centre.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The same sorting centre, its city read as an ellipsis."
+    },
+    {
+      "wording": "Parcel departure in … Sorting Centre.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Leaving the same sorting centre, its city read as an ellipsis, before the export declaration."
+    },
+    {
+      "wording": "Parcel departure in Transit Facility, Parcel Departure",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The linehaul agent's departure after the export declaration, before the flight."
+    },
+    {
+      "wording": "Parcel is leaving Airport, Parcel Leaving Port",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Parcel arrives at Airport, Parcel Arrival",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Custom clearance completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Released by import customs after the landing."
     }
   ]
 }

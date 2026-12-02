@@ -1,6 +1,6 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
-import { shengaoEnglish, shengaoStage } from './status.js';
+import { isShengaoNotice, shengaoEnglish, shengaoStage } from './status.js';
 
 export const PROVIDER = 'SHENGAO';
 export const SHENGAO_ORIGIN = 'http://www.shengaoguojiwuliu.com:8082';
@@ -11,6 +11,7 @@ export const SHENGAO_ORIGIN = 'http://www.shengaoguojiwuliu.com:8082';
  */
 export const SHENGAO: HualeiTenant = {
   carrier: 'shengao', provider: PROVIDER, origin: SHENGAO_ORIGIN, stage: shengaoStage, english: shengaoEnglish,
+  notice: (_code, wording) => isShengaoNotice(wording),
 };
 
 /** The track interface's reply, or null when it holds no row for the number. */

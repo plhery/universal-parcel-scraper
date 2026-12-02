@@ -27,6 +27,8 @@ ships some of its parcels on Techlink's line. Tracked through the lookup its tra
   decides over the family: a failure's code on an out-for-delivery line is a new delivery round.
   A failed delivery's code (`DlvFail_…`) is read by its sentence the same way, since the round
   after the failure comes under it too.
+  The pickup code (`AvailableForPickup`) is read with its wording as well: Swiss Post's arrival at
+  the office that delivers the parcel comes under it, hours before a mailbox delivery.
   J&T's pickup in Australia is Techlink's handover, in transit, not the parcel's acceptance.
 - Techlink's own records are on Beijing's clock: the order's electronic information, which has
   no place, and the warehouse scans in China. So is a scan abroad worded with its centre in

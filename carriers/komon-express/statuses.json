@@ -14,6 +14,13 @@
     {"code": "KM08", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The delivering network's round, in its wording after its place."},
     {"code": "KM12", "wording": "Delivered, In/At Mailbox", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The delivering network's delivery, in its wording after its place."},
     {"wording": "到达", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Arrived at a facility, abroad: the tracker's row without a code, its facility template \"【地区 城市】\" left unfilled and not read."},
-    {"wording": "离开", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Left a facility, abroad: the tracker's row without a code, its facility template \"【地区 城市】\" left unfilled and not read."}
+    {"wording": "离开", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Left a facility, abroad: the tracker's row without a code, its facility template \"【地区 城市】\" left unfilled and not read."},
+    {"wording": "快件已从发件人处提取", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "Collected from the sender (\"the parcel has been picked up from the sender\"), a row without a code."},
+    {"wording": "Depart from facility to service provider", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Komon's facility in China sending the parcel to the line that flies it, a row without a code."},
+    {"wording": "货件转运-交香港机场", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Transferred and handed to Hong Kong's airport (\"shipment transfer – handed to Hong Kong airport\"), before the flight, a row without a code."},
+    {"wording": "快件正在清关", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "Import clearance under way (\"the parcel is clearing customs\") after the landing, a row without a code."},
+    {"wording": "海关已经放行", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Released by customs (\"customs has released it\"), a row without a code."},
+    {"wording": "已经在派送途中", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "The delivering network's round (\"already on its way for delivery\"), at the minute of the post's own out-for-delivery scan, a row without a code."},
+    {"wording": "Delivery, Your order has assigned delivery drvier.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "iMile's scan abroad after its step label; the map reads iMile's sentence after any of its labels as iMile's map reads it. The misspelling is iMile's."}
   ]
 }

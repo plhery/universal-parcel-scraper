@@ -34,8 +34,9 @@ Tracked through the lookup its tracking page makes.
 - The page lists scans by wall clock, so a scan at a European offset can sit below a Chinese one
   it followed. The reply's order stands.
 - Scans carry wording only, CJ's own and the forwarder's and courier's as they word them, in
-  English or the destination's language. A small map stages the lines the shared wording rules
-  miss. The shipment's `status`, one of the tracker's eight tabs, decides the stage; while it is
+  English or the destination's language. The wordings in [statuses.json](statuses.json) stage
+  them, with the station that opens a Chinese express network's rows in 【】 read as an ellipsis;
+  the shared wording rules stage the rest. The shipment's `status`, one of the tracker's eight tabs, decides the stage; while it is
   one of the tabs before the last mile, the newest scan says which of those legs the parcel is
   on, such as customs at the destination. A delivery's time is its delivered scan's when that
   scan has an offset.

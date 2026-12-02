@@ -96,6 +96,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['shipments were sent', 'in_transit'],
   ['parcel has been collected.', 'in_transit'],
   ['parcel has been shipped out of the warehouse.', 'in_transit'],
+  ['parcel has been shipped out of the warehouse', 'in_transit'],
   // The same line's departure to the service provider, before the hand-over to the airline, and the
   // import clearance after the flight lands, relayed without a code.
   ['parcel departed from facility to service provider.', 'in_transit'],
@@ -123,6 +124,12 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['item in transit', 'in_transit'],
   // The destination carrier's round, relayed without a code.
   ['item out for delivery', 'out_for_delivery'],
+  // The French last mile's steps in AliExpress's words, its label then its sentence: its sorting centre, under IA, the
+  // day after the hand-off, then its round, without a code.
+  ['sorting center inbound, your shipment has arrived at sorting center', 'in_transit'],
+  ['out for delivery, your shipment is out for delivery', 'out_for_delivery'],
+  // USPS's delivery office taking the parcel in, under CA, the day before its delivery.
+  ['arrived at post office', 'in_transit'],
 ]);
 // Milestones in Chinese with the English after them, and lines with a day, a flight, a time or a place.
 const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [

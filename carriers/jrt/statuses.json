@@ -1623,6 +1623,83 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
       "note": "On the line into Canada, after the flight: landed, with the import clearance under way."
+    },
+    {
+      "wording": "The flight has arrived",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The landing, after the flight's take-off and before the airport terminal's pickup notice; also the English half of 航班已抵达（The flight has arrived）."
+    },
+    {
+      "wording": "已提货",
+      "language": "zh",
+      "english": "The goods have been picked up",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The goods collected at the destination airport after the terminal's pickup notice, before the delivering carrier's first scan."
+    },
+    {
+      "wording": "拉脱维亚边境办理入境手续",
+      "language": "zh",
+      "english": "At the Latvian border, completing the entry formalities",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The crossing into the European Union on JRT's road line to Europe, after Belarus: the border's formalities on the way, as at the Kazakhstan–Russia border."
+    },
+    {
+      "wording": "Parcel in domestic transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "On the road in China after the operation centre's departure, before the airline."
+    },
+    {
+      "wording": "Parcel arrived at airline, awaiting flight arrangement",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Parcel scheduled for flight departure on …",
+      "language": "en",
+      "stage": null,
+      "confirmedBy": "live",
+      "note": "The flight booked at the airline, naming its day as month-day, read as an ellipsis. A forecast, not a movement, so the parcel keeps the stage of the scan before it."
+    },
+    {
+      "wording": "Parcel landed, awaiting customs clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "Landed and waiting for the import clearance, which the next row says is under way."
+    },
+    {
+      "wording": "Parcel under customs clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Customs clearance completed, pending warehouse handover",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Released by import customs, before the hand-over to the delivering carrier's warehouse."
+    },
+    {
+      "wording": "Parcel handed over to warehouse, awaiting pickup & delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The hand-over to the delivering carrier's warehouse after the import clearance (交仓): that carrier collects and delivers the parcel. No pickup by the recipient."
+    },
+    {
+      "wording": "The Item is at the shippers warehouse",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "The sender still has the parcel, before the shipment's data and JRT's receiving point; a partner writes it again later as a record of the data, not a step back."
     }
   ]
 }

@@ -17,6 +17,17 @@
     {"wording": "The flight has landed", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Destination country customs clearance begins", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Import clearance under way at the destination."},
     {"wording": "Clearance agency picked", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
-    {"wording": "Package picked up by last-mile carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live"}
+    {"wording": "Package picked up by last-mile carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Item outbound in sorting center.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Leaving the sorting centre in China after the export release, before the bagging."},
+    {"wording": "Warehouse scanned & bagged", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Bagged for the flight at the warehouse in China."},
+    {"wording": "Warehoe scanned & bagged", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The same bagging, misspelt, written beside it at the same minute."},
+    {"wording": "MAWB Received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The master air waybill the bag flies under, before the hand-over to the airline."},
+    {"wording": "Package arrived at destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight's landing, before the airport pickup and the import clearance."},
+    {"wording": "Flight arrived, pallet breakdown in progress", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Picked up at destination airport", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Customs clearance in progress", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Import clearance under way, after the airport pickup."},
+    {"wording": "Customs released", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Released by import customs; the hand-over to the last mile follows."},
+    {"wording": "Handed over to last-mile carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's hub in the United States after the last-mile pickup, as BYT relays it."}
   ]
 }

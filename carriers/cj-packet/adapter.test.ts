@@ -79,7 +79,7 @@ describe('CJ Packet HTTP adapter', () => {
 
   it('lets the scans say whether customs still holds a parcel at the destination, in the reply’s order', () => {
     const result = parseCjPacket(fixture('in-transit'), IN_TRANSIT);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', current_stage_source: 'wording:language',
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', current_stage_source: 'carrier_map',
       last_status_text: 'Inbound to customs temporary warehouse', last_update: '2026-09-22T16:48:00+01:00', service_name: 'CJPacket Ordinary I',
       destination_country: 'ES', delivery_carrier: 'ctt-express', delivery_tracking_number: '0099990000000000000001' });
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.description, event.stage ?? null])).toEqual([

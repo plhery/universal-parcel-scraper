@@ -37,7 +37,9 @@ digits and YQ.
 - Abroad, the tracker adds rows of its own without a code or place: "到达" (arrived) or "离开"
   (left) followed by its facility template, "【地区 城市】" (region, town), left unfilled. The
   template is dropped and the rows are staged by their wording. Its flight's departure and
-  landing also come without a code, in English, and are staged by their wording too.
+  landing also come without a code, in English, and are staged by their wording too. iMile's
+  scans abroad come without a code as iMile's step label, a comma and iMile's sentence, which
+  iMile's map reads.
 - `channel_hawbcode`, the delivering network's number, becomes `delivery_tracking_number`.
   Nothing in the reply names that network.
 - The signatory is read once the parcel is delivered. The merchant's order reference and the

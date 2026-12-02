@@ -136,8 +136,8 @@ describe('SHENGAO tracking adapter', () => {
 
   it('maps every wording it lists, in Chinese and in the English it shows, and the app reads the map', () => {
     for (const entry of ENTRIES) {
-      expect(statusMap.stage(entry.code ?? null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
-      if (entry.english) expect(statusMap.stage(null, normalizeStatusWording(entry.english)), entry.english).toBe(entry.stage);
+      expect(statusMap.stage(entry.code ?? null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage ?? undefined);
+      if (entry.english) expect(statusMap.stage(null, normalizeStatusWording(entry.english)), entry.english).toBe(entry.stage ?? undefined);
     }
     expect(statusMapAnswer({ carrier: 'shengao', providerCode: 'ARRIVAL', description: '到达收货点' })).toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'shengao', providerCode: 'ARRIVAL', description: 'Arrived at the receiving point' }))
