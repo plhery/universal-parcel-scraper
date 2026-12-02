@@ -100317,7 +100317,7 @@
     "detectionRules": [
       {
         "pattern": "^YHC\\d{12}CN$",
-        "confidence": "low"
+        "confidence": "high"
       }
     ]
   },

@@ -3,14 +3,16 @@
 TipTop parcels use enabled universal providers. There is no dedicated adapter.
 
 TipTop is the trading name of 义乌壹皓国际物流有限公司, a Yiwu company running cross-border
-small-parcel lines, overseas warehouses and freight forwarding. Its site is tiptop56.com.
+small-parcel lines, overseas warehouses and freight forwarding. Its site is tiptop56.com, whose
+footer says TipTop Express has suspended service and that the site is not a courier company.
+Parcels with its numbers still move, and 17TRACK's TipTop service still answers them.
 
 ## Numbers
 
 Its tracking numbers read `YHC`, twelve digits and `CN`, as the example on a tracker's TipTop page
-shows and as 17TRACK's TipTop service answers for one an app reader tracked. TipTop publishes no
-format and no tracker of its own confirms the family, so the rule is low confidence: detection
-offers TipTop for it, and the enabled universal providers answer.
+shows. The prefix spells Yihao, the company's name, and 17TRACK's TipTop service answers numbers of
+this shape with their history from Yiwu to the destination country, so the rule is high
+confidence. The enabled universal providers answer.
 
 ## Why there is no adapter
 

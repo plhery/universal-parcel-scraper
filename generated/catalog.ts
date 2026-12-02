@@ -100322,7 +100322,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^YHC\\d{12}CN$",
-        "confidence": "low"
+        "confidence": "high"
       }
     ]
   },
