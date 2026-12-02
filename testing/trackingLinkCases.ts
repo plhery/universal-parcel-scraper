@@ -3824,6 +3824,9 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'supersonic-logistics', number: 'TEST0000000199',
     route: /^http:\/\/www\.chaoyinsu88\.com:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
     marker: /运单信息/ },
+];
+
+const laterCases: TrackingLinkCase[] = [
   { carrier: 'haizhi-express', number: 'TEST0000000199',
     route: /^http:\/\/www\.haizhiexpress\.com:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
     marker: /运单信息/ },
@@ -6115,4 +6118,4 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'purolator-freight': 'Purolator Freight\'s ten-digit PROs run densely, so a synthetic one can open another shipper\'s shipment; only a known PRO verifies the link',
 };
 
-export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases];
+export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];
