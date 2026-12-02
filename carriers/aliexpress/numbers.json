@@ -1058,7 +1058,8 @@
         "confidence": "low",
         "candidates": [
           "aliexpress",
-          "poste-italiane"
+          "poste-italiane",
+          "sengi-express"
         ]
       },
       "note": "Cainiao's tracking reply, archived by the Wayback Machine, lists its history: an AliExpress parcel to Italy."
@@ -1082,7 +1083,8 @@
         "confidence": "low",
         "candidates": [
           "aliexpress",
-          "poste-italiane"
+          "poste-italiane",
+          "sengi-express"
         ]
       },
       "note": "Cainiao's tracking reply, archived by the Wayback Machine, lists its history: an AliExpress parcel to Italy."
@@ -1106,7 +1108,8 @@
         "confidence": "low",
         "candidates": [
           "aliexpress",
-          "poste-italiane"
+          "poste-italiane",
+          "sengi-express"
         ]
       },
       "note": "Cainiao's tracking reply, archived by the Wayback Machine, lists its history: an AliExpress parcel to Italy."
@@ -1121,7 +1124,8 @@
         "confidence": "low",
         "candidates": [
           "aliexpress",
-          "poste-italiane"
+          "poste-italiane",
+          "sengi-express"
         ]
       },
       "note": "Synthetic code in SDA's layout with a J, as on AliExpress parcels to Italy whose code Cainiao's tracker answered for before Poste Italiane knew it. Its serial sits far beyond the range in use."

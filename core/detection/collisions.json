@@ -3338,6 +3338,14 @@
     "reason": "SDA numbers its parcels in this shape, and AliExpress shows the buyer such a number while the parcel is still on Cainiao's leg, before Poste Italiane knows it. Sengi Express gives parcels for Italy such a waybill, with C and F, which only its tracker knows until SDA takes the parcel; its tracker holds only the parcels Sengi carries. No rule is preferred; the one that knows the number confirms it."
   },
   {
+    "shape": "9A9{4}A9{6}",
+    "carriers": [
+      "poste-italiane",
+      "sengi-express"
+    ],
+    "reason": "SDA numbers its parcels in this shape too, and Sengi Express gives parcels for Italy such a waybill, which only its tracker knows until SDA takes the parcel; its tracker holds only the parcels Sengi carries. Neither rule is preferred; the one that knows the number confirms it."
+  },
+  {
     "shape": "Fourteen digits starting 13 and their DPD check character",
     "carriers": [
       "chronopost",

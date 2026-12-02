@@ -184,11 +184,12 @@ describe('continental shipment candidates', () => {
 
   it('sends whole SDA candidates through Poste recognition and rejects truncated families', () => {
     // AliExpress shows buyers the last shape while the parcel is on Cainiao's leg, so Cainiao is asked beside Poste.
+    // Sengi Express gives parcels for Italy C waybills, which its tracker knows before SDA does, so it is asked too.
     for (const { number, candidates, asked } of [
       { number: '990001A000001', candidates: ['poste-italiane'], asked: ['poste-italiane'] },
-      { number: '3C9900A000001', candidates: ['poste-italiane'], asked: ['poste-italiane'] },
-      { number: '1C9900A000001', candidates: ['poste-italiane'], asked: ['poste-italiane'] },
-      { number: '9C9900A000001', candidates: ['poste-italiane'], asked: ['poste-italiane'] },
+      { number: '3C9900A000001', candidates: ['poste-italiane', 'sengi-express'], asked: ['poste-italiane', 'sengi-express'] },
+      { number: '1C9900A000001', candidates: ['poste-italiane', 'sengi-express'], asked: ['poste-italiane', 'sengi-express'] },
+      { number: '9C9900A000001', candidates: ['poste-italiane', 'sengi-express'], asked: ['poste-italiane', 'sengi-express'] },
       { number: 'D99000A999980', candidates: ['poste-italiane'], asked: ['poste-italiane'] },
       { number: '990A00000001A', candidates: ['aliexpress', 'poste-italiane'], asked: ['poste-italiane', 'aliexpress'] },
     ]) {

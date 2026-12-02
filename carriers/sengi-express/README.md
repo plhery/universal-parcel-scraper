@@ -48,11 +48,12 @@ for Italy are tracked under Poste Italiane's codes, which its own rules cover. S
 answers those codes too, so when an aggregator names Sengi beside a code Poste's rule claims at
 high confidence, the hint goes to Poste Italiane (`core/catalog/partners.ts`).
 
-Other parcels for Italy carry an SDA waybill: three digits, `C`, eight digits and `F`. Until SDA
+Other parcels for Italy carry an SDA waybill: three digits, `C`, eight digits and `F`, or a
+digit, `C`, four digits, a letter and six digits. Until SDA
 takes the parcel only Sengi's tracker knows it, and universal providers relay its rows under
 Sengi's name. The waybill is SDA's and AliExpress shows its buyers SDA waybills too, so the rule
-is low confidence beside Poste Italiane's and AliExpress's. Recognition asks Sengi about this
-shape only: its tracker holds the parcels Sengi carries, so a waybill it knows is Sengi's. Sengi
+is low confidence beside Poste Italiane's and AliExpress's. Recognition asks Sengi about these
+shapes only: its tracker holds the parcels Sengi carries, so a waybill it knows is Sengi's. Sengi
 follows the parcel under that waybill as AliExpress does under its delivery carrier's number
 (`core/catalog/origins.ts`): when Sengi and Poste Italiane both know it, recognition files it under
 Sengi, whose leg comes first, and the hand-off brings Poste Italiane in for the last mile.

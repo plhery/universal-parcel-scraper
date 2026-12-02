@@ -141,7 +141,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "poste-italiane"
+          "poste-italiane",
+          "sengi-express"
         ]
       },
       "note": "Public report names this carrier; shipment identity remains unconfirmed."
@@ -533,7 +534,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "poste-italiane"
+          "poste-italiane",
+          "sengi-express"
         ]
       },
       "note": "Made-up number in the shape of an SDA Crono Express code with 1 before the C, which Poste's own tracker follows. Its serial sits far beyond the range in use."
@@ -548,7 +550,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "poste-italiane"
+          "poste-italiane",
+          "sengi-express"
         ]
       },
       "note": "Made-up number in the shape of an SDA CRONO PLUS code with 9 before the C, which Poste's own tracker follows. Its serial sits far beyond the range in use."
