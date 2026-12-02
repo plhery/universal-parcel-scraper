@@ -87146,6 +87146,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "rwanda-post": {
+    "displayName": "Rwanda Post",
+    "color": "#102e50",
+    "aliases": [
+      "Iposita",
+      "I-Posita",
+      "National Post Office of Rwanda"
+    ],
+    "countries": [
+      "RW"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Kigali",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.i-posita.rw/",
+    "trackingSearchUrl": "https://www.i-posita.rw/",
+    "helpUrl": "https://www.i-posita.rw/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "rxo": {
     "displayName": "RXO",
     "color": "#000000",
@@ -121864,6 +121887,7 @@ export const CARRIER_IDS = [
   "runner-express",
   "rush-247-courier",
   "russian-post",
+  "rwanda-post",
   "rxo",
   "ryder-last-mile",
   "s7-cargo",
@@ -125429,6 +125453,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "runner-express": [],
   "rush-247-courier": [],
   "russian-post": ["russian-post-1","russian-post-own","russian-post-s10"],
+  "rwanda-post": [],
   "rxo": [],
   "ryder-last-mile": [],
   "s7-cargo": [],

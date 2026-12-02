@@ -7834,6 +7834,7 @@ export const REGISTRY: RegistryDefinition = {
     "runner-express": "runner-express",
     "rush-247-courier": "rush-247-courier",
     "russian-post": "russian-post",
+    "rwanda-post": "universal",
     "rxo": "rxo",
     "ryder-last-mile": "ryder-last-mile",
     "s7-cargo": "universal",

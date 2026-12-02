@@ -15,7 +15,7 @@ The engine behind [Peek](https://peektracker.com) ([GitHub](https://github.com/p
 <!-- GENERATED:summary -->
 **4,500+ carriers** through **2645 dedicated adapters** and **5 universal fallbacks**
 
-<sub>3560 catalog entries · 178 countries represented</sub>
+<sub>3561 catalog entries · 178 countries represented</sub>
 <!-- /GENERATED:summary -->
 
 [Try it](#try-it) · [Ways to run it](#ways-to-run-it) · [Benchmark](#benchmark) · [Carriers](carriers/) · [Add a carrier](CONTRIBUTING.md)

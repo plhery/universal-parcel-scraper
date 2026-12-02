@@ -490,16 +490,16 @@ describe('Vanuatu, Grenada and Liberia posts', () => {
   });
 });
 
-describe('Bhutan and Saint Lucia posts', () => {
+describe('Bhutan, Saint Lucia and Rwanda posts', () => {
   it('leaves their S10 numbers to postal detection', () => {
-    for (const code of ['BT', 'LC']) {
+    for (const code of ['BT', 'LC', 'RW']) {
       expect(detectCarrierMatch(`RR000000005${code}`), code).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
     }
   });
 
   it('names them from their names', () => {
     for (const [name, carrier] of [['Bhutan Post', 'bhutan-post'], ['Bhutan Postal Corporation', 'bhutan-post'],
-      ['Saint Lucia Postal Service', 'saint-lucia-post']] as const) {
+      ['Saint Lucia Postal Service', 'saint-lucia-post'], ['Rwanda Post', 'rwanda-post'], ['Iposita', 'rwanda-post']] as const) {
       expect(carrierIdFromName(name), name).toBe(carrier);
     }
   });

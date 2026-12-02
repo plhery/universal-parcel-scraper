@@ -1,0 +1,36 @@
+{
+  "id": "rwanda-post",
+  "displayName": "Rwanda Post",
+  "aliases": [
+    "Iposita",
+    "I-Posita",
+    "National Post Office of Rwanda"
+  ],
+  "region": {
+    "countries": [
+      "RW"
+    ]
+  },
+  "brand": {
+    "color": "#102e50"
+  },
+  "selectable": true,
+  "timezone": "Africa/Kigali",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.i-posita.rw/",
+    "helpUrl": "https://www.i-posita.rw/",
+    "canaryUrl": "https://www.i-posita.rw/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
