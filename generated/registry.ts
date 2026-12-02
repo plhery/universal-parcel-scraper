@@ -646,6 +646,7 @@ import { adapter as etsExpress } from '../carriers/ets-express/adapter.js';
 import { adapter as eudore } from '../carriers/eudore/adapter.js';
 import { adapter as eurodis } from '../carriers/eurodis/adapter.js';
 import { adapter as euroexpressBa } from '../carriers/euroexpress-ba/adapter.js';
+import { adapter as europai } from '../carriers/europai/adapter.js';
 import { adapter as europochta } from '../carriers/europochta/adapter.js';
 import { adapter as eushipments } from '../carriers/eushipments/adapter.js';
 import { adapter as evdemoLojistik } from '../carriers/evdemo-lojistik/adapter.js';
@@ -3160,6 +3161,7 @@ export const REGISTRY: RegistryDefinition = {
     "eudore": eudore,
     "eurodis": eurodis,
     "euroexpress-ba": euroexpressBa,
+    "europai": europai,
     "europochta": europochta,
     "eushipments": eushipments,
     "evdemo-lojistik": evdemoLojistik,
@@ -5939,6 +5941,7 @@ export const REGISTRY: RegistryDefinition = {
     "eudore": "eudore",
     "eurodis": "eurodis",
     "euroexpress-ba": "euroexpress-ba",
+    "europai": "europai",
     "europarcel": "universal",
     "europochta": "europochta",
     "europoshta": "universal",

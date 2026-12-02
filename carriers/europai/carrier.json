@@ -1,0 +1,66 @@
+{
+  "id": "europai",
+  "displayName": "Europai",
+  "aliases": [
+    "Europai Logistic & Transport GmbH",
+    "Europai Logistic & Transport"
+  ],
+  "region": {
+    "countries": [
+      "DE",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#101a3c"
+  },
+  "selectable": true,
+  "timezone": "Europe/Berlin",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "europai",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "http://tghcms.yutengsoft.cc/#/tracking?order={trackingNumber}",
+    "searchUrl": "http://tghcms.yutengsoft.cc/#/tracking",
+    "helpUrl": "https://europai.com/",
+    "shows": [
+      "status",
+      "history",
+      "origin",
+      "destination",
+      "pieces",
+      "transit_time",
+      "related_tracking_numbers",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "pieces",
+      "transit_time",
+      "related_tracking_numbers",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

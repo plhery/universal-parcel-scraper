@@ -4454,6 +4454,11 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'xlty56', number: 'TEST0000000001',
     route: /^http:\/\/xlty56\.ytdns\.net:5656\/member\/ViewTracking\.aspx\?no=TEST0000000001$/,
     marker: /运单不存在/ },
+  // Europai's 宇腾 tracking page searches the number in its fragment's query and answers an unknown one in the page,
+  // once its many plain HTTP chunks have loaded from Hong Kong.
+  { carrier: 'europai', number: 'TEST0000000001',
+    route: /^http:\/\/tghcms\.yutengsoft\.cc\/#\/tracking\?order=TEST0000000001$/,
+    marker: /暂无数据/, renderTimeoutMs: 30_000 },
   // The tracker reads the number from its address, looks it up on load and shows the service's answer.
   { carrier: 'ecparcel', number: 'YOTN20991231900000017',
     route: /^https:\/\/track\.ec-parcel\.com\/track\?trackingNumber=YOTN20991231900000017$/,

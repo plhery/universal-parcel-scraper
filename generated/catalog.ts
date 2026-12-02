@@ -35366,6 +35366,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "europai": {
+    "displayName": "Europai",
+    "color": "#101a3c",
+    "aliases": [
+      "Europai Logistic & Transport GmbH",
+      "Europai Logistic & Transport"
+    ],
+    "countries": [
+      "DE",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Berlin",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "europai",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://tghcms.yutengsoft.cc/#/tracking?order={trackingNumber}",
+    "trackingSearchUrl": "http://tghcms.yutengsoft.cc/#/tracking",
+    "helpUrl": "https://europai.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "europarcel": {
     "displayName": "Europarcel",
     "color": "#dd3333",
@@ -116289,6 +116313,7 @@ export const CARRIER_IDS = [
   "eudore",
   "eurodis",
   "euroexpress-ba",
+  "europai",
   "europarcel",
   "europochta",
   "europoshta",
@@ -119711,6 +119736,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "eudore": [],
   "eurodis": [],
   "euroexpress-ba": [],
+  "europai": [],
   "europarcel": [],
   "europochta": ["europochta-1"],
   "europoshta": [],
