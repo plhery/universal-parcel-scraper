@@ -21158,6 +21158,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "changtong-international": {
+    "displayName": "Changtong International",
+    "color": "#7a3e9d",
+    "aliases": [
+      "ZJCTE",
+      "昶通国际",
+      "浙江昶通物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "changtong-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://ctgj.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://ctgj.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ctgj.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "changwooair": {
     "displayName": "Changwoo Air",
     "color": "#3e2b8c",
@@ -58679,7 +58712,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#333333",
     "aliases": [
       "凯速国际物流",
-      "深圳市凯速货运代理有限公司"
+      "深圳市凯速货运代理有限公司",
+      "KSUEXP"
     ],
     "countries": [
       "CN"
@@ -117570,6 +117604,7 @@ export const CARRIER_IDS = [
   "changfu-freight",
   "changjiang-express",
   "changjun",
+  "changtong-international",
   "changwooair",
   "changxing-freight",
   "changyi-logistics",
@@ -121053,6 +121088,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "changfu-freight": [],
   "changjiang-express": [],
   "changjun": [],
+  "changtong-international": [],
   "changwooair": [],
   "changxing-freight": [],
   "changyi-logistics": [],

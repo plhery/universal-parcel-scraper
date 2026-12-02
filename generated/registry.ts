@@ -330,6 +330,7 @@ import { adapter as changandaInternational } from '../carriers/changanda-interna
 import { adapter as changdaCrossBorder } from '../carriers/changda-cross-border/adapter.js';
 import { adapter as changfuFreight } from '../carriers/changfu-freight/adapter.js';
 import { adapter as changjun } from '../carriers/changjun/adapter.js';
+import { adapter as changtongInternational } from '../carriers/changtong-international/adapter.js';
 import { adapter as changwooair } from '../carriers/changwooair/adapter.js';
 import { adapter as changxingFreight } from '../carriers/changxing-freight/adapter.js';
 import { adapter as changyiLogistics } from '../carriers/changyi-logistics/adapter.js';
@@ -2898,6 +2899,7 @@ export const REGISTRY: RegistryDefinition = {
     "changda-cross-border": changdaCrossBorder,
     "changfu-freight": changfuFreight,
     "changjun": changjun,
+    "changtong-international": changtongInternational,
     "changwooair": changwooair,
     "changxing-freight": changxingFreight,
     "changyi-logistics": changyiLogistics,
@@ -5612,6 +5614,7 @@ export const REGISTRY: RegistryDefinition = {
     "changfu-freight": "changfu-freight",
     "changjiang-express": "universal",
     "changjun": "changjun",
+    "changtong-international": "changtong-international",
     "changwooair": "changwooair",
     "changxing-freight": "changxing-freight",
     "changyi-logistics": "changyi-logistics",
