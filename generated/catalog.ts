@@ -37426,6 +37426,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "fanqiangda": {
+    "displayName": "Fanqiangda",
+    "color": "#00838f",
+    "aliases": [
+      "FSDGZ",
+      "凡强达",
+      "广州凡强达货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fanqiangda",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.fqd56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.fqd56.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.fqd56.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "far-international": {
     "displayName": "FAR International",
     "color": "#003b75",
@@ -58727,6 +58760,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://apps.klineglobalroro.com/tracking/search",
     "helpUrl": "https://www.kline.co.jp/en/contact.html",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "kaishengda": {
+    "displayName": "Kaishengda International",
+    "color": "#2e7d32",
+    "aliases": [
+      "KSD",
+      "凯胜达国际",
+      "深圳市凯胜达国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kaishengda",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://106.55.103.89:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://106.55.103.89:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "106.55.103.89"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "kaisu-international": {
@@ -94670,6 +94736,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "sufan": {
+    "displayName": "Sufan International Supply Chain",
+    "color": "#7a3e9d",
+    "aliases": [
+      "SFGYL",
+      "速帆国际供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sufan",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szsf.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://szsf.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "szsf.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "suhu": {
     "displayName": "Suhu Express",
     "color": "#e8501a",
@@ -99595,6 +99693,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "tongzhi-international": {
+    "displayName": "Tongzhi International",
+    "color": "#2e7d32",
+    "aliases": [
+      "Tongzhi",
+      "同智国际",
+      "同智国际物流（深圳）集团有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tongzhi-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tongzhi.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://tongzhi.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://tongzhi.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "tongzhi.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "too-express": {
     "displayName": "Too Express",
@@ -118104,6 +118236,7 @@ export const CARRIER_IDS = [
   "fanglian",
   "fangyuan-tongda",
   "fanou-lianyun",
+  "fanqiangda",
   "far-international",
   "fardar-express-lk",
   "fare-rata",
@@ -118752,6 +118885,7 @@ export const CARRIER_IDS = [
   "jytd",
   "jytwl",
   "k-line-roro",
+  "kaishengda",
   "kaisu-international",
   "kaiyi-international",
   "kaizen-express",
@@ -119839,6 +119973,7 @@ export const CARRIER_IDS = [
   "stwles",
   "suda-international",
   "suer",
+  "sufan",
   "suhu",
   "suhui-international",
   "suketong",
@@ -119988,6 +120123,7 @@ export const CARRIER_IDS = [
   "tongxi",
   "tongyang-dahai",
   "tongyhang",
+  "tongzhi-international",
   "too-express",
   "top-logistics-au",
   "topdelivery",
@@ -121589,6 +121725,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fanglian": [],
   "fangyuan-tongda": [],
   "fanou-lianyun": [],
+  "fanqiangda": [],
   "far-international": ["far-international-1"],
   "fardar-express-lk": [],
   "fare-rata": [],
@@ -122237,6 +122374,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jytd": [],
   "jytwl": ["jytwl-1"],
   "k-line-roro": [],
+  "kaishengda": [],
   "kaisu-international": [],
   "kaiyi-international": [],
   "kaizen-express": [],
@@ -123324,6 +123462,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "stwles": [],
   "suda-international": [],
   "suer": [],
+  "sufan": [],
   "suhu": ["suhu-1"],
   "suhui-international": [],
   "suketong": [],
@@ -123473,6 +123612,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tongxi": ["tongxi-1"],
   "tongyang-dahai": [],
   "tongyhang": ["tongyhang-1"],
+  "tongzhi-international": [],
   "too-express": [],
   "top-logistics-au": [],
   "topdelivery": [],

@@ -37421,6 +37421,39 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "fanqiangda": {
+    "displayName": "Fanqiangda",
+    "color": "#00838f",
+    "aliases": [
+      "FSDGZ",
+      "凡强达",
+      "广州凡强达货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fanqiangda",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.fqd56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.fqd56.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "www.fqd56.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "far-international": {
     "displayName": "FAR International",
     "color": "#003b75",
@@ -58722,6 +58755,39 @@
     "trackingSearchUrl": "https://apps.klineglobalroro.com/tracking/search",
     "helpUrl": "https://www.kline.co.jp/en/contact.html",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "kaishengda": {
+    "displayName": "Kaishengda International",
+    "color": "#2e7d32",
+    "aliases": [
+      "KSD",
+      "凯胜达国际",
+      "深圳市凯胜达国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kaishengda",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://106.55.103.89:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://106.55.103.89:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "106.55.103.89"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "kaisu-international": {
@@ -94665,6 +94731,38 @@
     ],
     "detectionRules": []
   },
+  "sufan": {
+    "displayName": "Sufan International Supply Chain",
+    "color": "#7a3e9d",
+    "aliases": [
+      "SFGYL",
+      "速帆国际供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sufan",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szsf.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://szsf.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "szsf.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "suhu": {
     "displayName": "Suhu Express",
     "color": "#e8501a",
@@ -99590,6 +99688,40 @@
         "confidence": "high"
       }
     ]
+  },
+  "tongzhi-international": {
+    "displayName": "Tongzhi International",
+    "color": "#2e7d32",
+    "aliases": [
+      "Tongzhi",
+      "同智国际",
+      "同智国际物流（深圳）集团有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tongzhi-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tongzhi.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://tongzhi.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://tongzhi.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "tongzhi.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "too-express": {
     "displayName": "Too Express",

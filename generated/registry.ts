@@ -698,6 +698,7 @@ import { adapter as fandaguoji } from '../carriers/fandaguoji/adapter.js';
 import { adapter as fanglian } from '../carriers/fanglian/adapter.js';
 import { adapter as fangyuanTongda } from '../carriers/fangyuan-tongda/adapter.js';
 import { adapter as fanouLianyun } from '../carriers/fanou-lianyun/adapter.js';
+import { adapter as fanqiangda } from '../carriers/fanqiangda/adapter.js';
 import { adapter as farInternational } from '../carriers/far-international/adapter.js';
 import { adapter as fargoCourier } from '../carriers/fargo-courier/adapter.js';
 import { adapter as fargoUz } from '../carriers/fargo-uz/adapter.js';
@@ -1219,6 +1220,7 @@ import { adapter as jyExpress } from '../carriers/jy-express/adapter.js';
 import { adapter as jytd } from '../carriers/jytd/adapter.js';
 import { adapter as jytwl } from '../carriers/jytwl/adapter.js';
 import { adapter as kLineRoro } from '../carriers/k-line-roro/adapter.js';
+import { adapter as kaishengda } from '../carriers/kaishengda/adapter.js';
 import { adapter as kaisuInternational } from '../carriers/kaisu-international/adapter.js';
 import { adapter as kaiyiInternational } from '../carriers/kaiyi-international/adapter.js';
 import { adapter as kalittaAir } from '../carriers/kalitta-air/adapter.js';
@@ -2013,6 +2015,7 @@ import { adapter as strongo } from '../carriers/strongo/adapter.js';
 import { adapter as stwles } from '../carriers/stwles/adapter.js';
 import { adapter as sudaInternational } from '../carriers/suda-international/adapter.js';
 import { adapter as suer } from '../carriers/suer/adapter.js';
+import { adapter as sufan } from '../carriers/sufan/adapter.js';
 import { adapter as suhu } from '../carriers/suhu/adapter.js';
 import { adapter as suhuiInternational } from '../carriers/suhui-international/adapter.js';
 import { adapter as suketong } from '../carriers/suketong/adapter.js';
@@ -2132,6 +2135,7 @@ import { adapter as tongwangda } from '../carriers/tongwangda/adapter.js';
 import { adapter as tongxi } from '../carriers/tongxi/adapter.js';
 import { adapter as tongyangDahai } from '../carriers/tongyang-dahai/adapter.js';
 import { adapter as tongyhang } from '../carriers/tongyhang/adapter.js';
+import { adapter as tongzhiInternational } from '../carriers/tongzhi-international/adapter.js';
 import { adapter as topLogisticsAu } from '../carriers/top-logistics-au/adapter.js';
 import { adapter as topdelivery } from '../carriers/topdelivery/adapter.js';
 import { adapter as topest } from '../carriers/topest/adapter.js';
@@ -3268,6 +3272,7 @@ export const REGISTRY: RegistryDefinition = {
     "fanglian": fanglian,
     "fangyuan-tongda": fangyuanTongda,
     "fanou-lianyun": fanouLianyun,
+    "fanqiangda": fanqiangda,
     "far-international": farInternational,
     "fargo-courier": fargoCourier,
     "fargo-uz": fargoUz,
@@ -3789,6 +3794,7 @@ export const REGISTRY: RegistryDefinition = {
     "jytd": jytd,
     "jytwl": jytwl,
     "k-line-roro": kLineRoro,
+    "kaishengda": kaishengda,
     "kaisu-international": kaisuInternational,
     "kaiyi-international": kaiyiInternational,
     "kalitta-air": kalittaAir,
@@ -4583,6 +4589,7 @@ export const REGISTRY: RegistryDefinition = {
     "stwles": stwles,
     "suda-international": sudaInternational,
     "suer": suer,
+    "sufan": sufan,
     "suhu": suhu,
     "suhui-international": suhuiInternational,
     "suketong": suketong,
@@ -4702,6 +4709,7 @@ export const REGISTRY: RegistryDefinition = {
     "tongxi": tongxi,
     "tongyang-dahai": tongyangDahai,
     "tongyhang": tongyhang,
+    "tongzhi-international": tongzhiInternational,
     "top-logistics-au": topLogisticsAu,
     "topdelivery": topdelivery,
     "topest": topest,
@@ -6117,6 +6125,7 @@ export const REGISTRY: RegistryDefinition = {
     "fanglian": "fanglian",
     "fangyuan-tongda": "fangyuan-tongda",
     "fanou-lianyun": "fanou-lianyun",
+    "fanqiangda": "fanqiangda",
     "far-international": "far-international",
     "fardar-express-lk": "universal",
     "fare-rata": "universal",
@@ -6782,6 +6791,7 @@ export const REGISTRY: RegistryDefinition = {
     "jytd": "jytd",
     "jytwl": "jytwl",
     "k-line-roro": "k-line-roro",
+    "kaishengda": "kaishengda",
     "kaisu-international": "kaisu-international",
     "kaiyi-international": "kaiyi-international",
     "kaizen-express": "universal",
@@ -7901,6 +7911,7 @@ export const REGISTRY: RegistryDefinition = {
     "stwles": "stwles",
     "suda-international": "suda-international",
     "suer": "suer",
+    "sufan": "sufan",
     "suhu": "suhu",
     "suhui-international": "suhui-international",
     "suketong": "suketong",
@@ -8057,6 +8068,7 @@ export const REGISTRY: RegistryDefinition = {
     "tongxi": "tongxi",
     "tongyang-dahai": "tongyang-dahai",
     "tongyhang": "tongyhang",
+    "tongzhi-international": "tongzhi-international",
     "too-express": "universal",
     "top-logistics-au": "top-logistics-au",
     "topdelivery": "topdelivery",

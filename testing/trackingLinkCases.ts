@@ -3307,10 +3307,6 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'aquiline', number: 'AQUAA9900000009YQ',
     route: /^https:\/\/aq-track\.com\/app\/track\/AQUAA9900000009YQ$/,
     marker: /Tracking History|No tracking events available/ },
-];
-
-// One array literal this long is a union too complex for TypeScript (TS2590), so the cases go on here.
-const laterCases: TrackingLinkCase[] = [
   // The page looks the number up from its script and says when it holds no package under it.
   { carrier: 'consegnia', number: 'CLC999999917',
     route: /^https:\/\/clc-express\.com\/track-delivery\?awb=CLC999999917$/,
@@ -3929,6 +3925,15 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'anbeiqi', number: 'TEST0000000199',
     route: /^http:\/\/43\.139\.222\.125:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
     marker: /运单信息/ },
+  { carrier: 'kaishengda', number: 'TEST0000000199',
+    route: /^http:\/\/106\.55\.103\.89:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
+    marker: /运单信息/ },
+  { carrier: 'fanqiangda', number: 'TEST0000000199',
+    route: /^http:\/\/www\.fqd56\.com:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
+    marker: /运单信息/ },
+  { carrier: 'sufan', number: 'TEST0000000199',
+    route: /^http:\/\/szsf\.rtb56\.com\/track_query\.aspx$/,
+    marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
   { carrier: 'chitu-international', number: 'TEST0000000199',
     route: /^http:\/\/134\.175\.244\.145:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
     marker: /运单信息/ },
@@ -5748,6 +5753,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   aomeng: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   halosend: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   'zhonghong-yuntong': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  'tongzhi-international': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   'baishida-tong': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   ouyaxing: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   'changanda-international': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
