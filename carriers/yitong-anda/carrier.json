@@ -1,0 +1,65 @@
+{
+  "id": "yitong-anda",
+  "displayName": "YTAD",
+  "aliases": [
+    "Yitong Anda",
+    "易通安达",
+    "深圳市易通安达电商物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1a3263"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "yitong-anda",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "http://47.106.217.202:5010/#/tracking?order={trackingNumber}",
+    "searchUrl": "http://47.106.217.202:5010/#/tracking",
+    "shows": [
+      "status",
+      "history",
+      "origin",
+      "destination",
+      "pieces",
+      "transit_time",
+      "related_tracking_numbers",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "pieces",
+      "transit_time",
+      "related_tracking_numbers",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,65 @@
+{
+  "id": "nanpeng-international",
+  "displayName": "NPE",
+  "aliases": [
+    "Nanpeng International",
+    "南鹏国际",
+    "东莞市南鹏国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#e20214"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "nanpeng-international",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "http://47.107.103.136:5001/#/tracking?order={trackingNumber}",
+    "searchUrl": "http://47.107.103.136:5001/#/tracking",
+    "shows": [
+      "status",
+      "history",
+      "origin",
+      "destination",
+      "pieces",
+      "transit_time",
+      "related_tracking_numbers",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "pieces",
+      "transit_time",
+      "related_tracking_numbers",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

@@ -28804,6 +28804,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "devtrans": {
+    "displayName": "Devtrans",
+    "color": "#152c51",
+    "aliases": [
+      "Dihang Supply Chain",
+      "帝航供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "devtrans",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://47.96.13.186:5001/#/tracking?order={trackingNumber}",
+    "trackingSearchUrl": "http://47.96.13.186:5001/#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "dex-i": {
     "displayName": "DEX-I",
     "color": "#3b2280",
@@ -72190,6 +72212,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "nanpeng-international": {
+    "displayName": "NPE",
+    "color": "#e20214",
+    "aliases": [
+      "Nanpeng International",
+      "南鹏国际",
+      "东莞市南鹏国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "nanpeng-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://47.107.103.136:5001/#/tracking?order={trackingNumber}",
+    "trackingSearchUrl": "http://47.107.103.136:5001/#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "naqel": {
     "displayName": "Naqel Express",
     "color": "#06205c",
@@ -75484,6 +75529,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://zxjexp.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://zxjexp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "ouhua-supply-chain": {
+    "displayName": "CNOH",
+    "color": "#b02836",
+    "aliases": [
+      "Ouhua Supply Chain",
+      "欧华供应链",
+      "浙江欧华供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ouhua-supply-chain",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://47.98.120.44:5001/#/tracking?order={trackingNumber}",
+    "trackingSearchUrl": "http://47.98.120.44:5001/#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -114074,6 +114142,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yitong-anda": {
+    "displayName": "YTAD",
+    "color": "#1a3263",
+    "aliases": [
+      "Yitong Anda",
+      "易通安达",
+      "深圳市易通安达电商物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yitong-anda",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://47.106.217.202:5010/#/tracking?order={trackingNumber}",
+    "trackingSearchUrl": "http://47.106.217.202:5010/#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yitong-logistics": {
     "displayName": "Yitong Logistics",
     "color": "#084898",
@@ -120012,6 +120103,7 @@ export const CARRIER_IDS = [
   "deshao-international",
   "designer-transport",
   "despatch-point",
+  "devtrans",
   "dex-i",
   "dex-pk",
   "dg-transporte",
@@ -121326,6 +121418,7 @@ export const CARRIER_IDS = [
   "nale-logistics-and-expedite",
   "nanbei-express",
   "nanbotu",
+  "nanpeng-international",
   "naqel",
   "nas-express",
   "nasco-express",
@@ -121422,6 +121515,7 @@ export const CARRIER_IDS = [
   "ots-chile",
   "ouchi-scm",
   "ougu",
+  "ouhua-supply-chain",
   "oujing-yuncang",
   "ouke-cross-border",
   "oumeijia",
@@ -122601,6 +122695,7 @@ export const CARRIER_IDS = [
   "yipaida",
   "yisu-supply-chain",
   "yitai-supply-chain",
+  "yitong-anda",
   "yitong-logistics",
   "yitongda",
   "yitu",
@@ -123573,6 +123668,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "deshao-international": [],
   "designer-transport": [],
   "despatch-point": [],
+  "devtrans": [],
   "dex-i": [],
   "dex-pk": ["dex-pk-1"],
   "dg-transporte": [],
@@ -124887,6 +124983,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "nale-logistics-and-expedite": [],
   "nanbei-express": [],
   "nanbotu": [],
+  "nanpeng-international": [],
   "naqel": [],
   "nas-express": [],
   "nasco-express": [],
@@ -124983,6 +125080,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ots-chile": [],
   "ouchi-scm": [],
   "ougu": [],
+  "ouhua-supply-chain": [],
   "oujing-yuncang": [],
   "ouke-cross-border": [],
   "oumeijia": [],
@@ -126162,6 +126260,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yipaida": [],
   "yisu-supply-chain": [],
   "yitai-supply-chain": [],
+  "yitong-anda": [],
   "yitong-logistics": [],
   "yitongda": [],
   "yitu": [],

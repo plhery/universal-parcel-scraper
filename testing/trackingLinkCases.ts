@@ -4498,6 +4498,22 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'feilixun-supply-chain', number: 'TEST0000000001',
     route: /^http:\/\/112\.74\.110\.252:5003\/#\/tracking\?order=TEST0000000001$/,
     marker: /暂无数据/, renderTimeoutMs: 30_000 },
+  // Devtrans's 宇腾 tracking page searches the number in its fragment's query and answers an unknown one in the page.
+  { carrier: 'devtrans', number: 'TEST0000000001',
+    route: /^http:\/\/47\.96\.13\.186:5001\/#\/tracking\?order=TEST0000000001$/,
+    marker: /暂无数据/, renderTimeoutMs: 30_000 },
+  // NPE's 宇腾 tracking page searches the number in its fragment's query and answers an unknown one in the page.
+  { carrier: 'nanpeng-international', number: 'TEST0000000001',
+    route: /^http:\/\/47\.107\.103\.136:5001\/#\/tracking\?order=TEST0000000001$/,
+    marker: /暂无数据/, renderTimeoutMs: 30_000 },
+  // CNOH's 宇腾 tracking page searches the number in its fragment's query and answers an unknown one in the page.
+  { carrier: 'ouhua-supply-chain', number: 'TEST0000000001',
+    route: /^http:\/\/47\.98\.120\.44:5001\/#\/tracking\?order=TEST0000000001$/,
+    marker: /暂无数据/, renderTimeoutMs: 30_000 },
+  // YTAD's 宇腾 tracking page searches the number in its fragment's query and answers an unknown one in the page.
+  { carrier: 'yitong-anda', number: 'TEST0000000001',
+    route: /^http:\/\/47\.106\.217\.202:5010\/#\/tracking\?order=TEST0000000001$/,
+    marker: /暂无数据/, renderTimeoutMs: 30_000 },
   // Tian Yun's order tracking search renders the number's tab with the store's answer, slowly from Malaysia.
   { carrier: 'tian-yun', number: 'TEST0000000001',
     route: /^https:\/\/tianyun\.com\.my\/index\.php\?route=information\/order_tracking\/search&order_tracking_search=TEST0000000001$/,

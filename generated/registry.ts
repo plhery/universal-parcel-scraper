@@ -516,6 +516,7 @@ import { adapter as derKurier } from '../carriers/der-kurier/adapter.js';
 import { adapter as derochersTruckingAndCourierServices } from '../carriers/derochers-trucking-and-courier-services/adapter.js';
 import { adapter as deshaoInternational } from '../carriers/deshao-international/adapter.js';
 import { adapter as despatchPoint } from '../carriers/despatch-point/adapter.js';
+import { adapter as devtrans } from '../carriers/devtrans/adapter.js';
 import { adapter as dexPk } from '../carriers/dex-pk/adapter.js';
 import { adapter as dhl } from '../carriers/dhl/adapter.js';
 import { adapter as dhlEcommerce } from '../carriers/dhl-ecommerce/adapter.js';
@@ -1536,6 +1537,7 @@ import { adapter as nacex } from '../carriers/nacex/adapter.js';
 import { adapter as naleLogisticsAndExpedite } from '../carriers/nale-logistics-and-expedite/adapter.js';
 import { adapter as nanbeiExpress } from '../carriers/nanbei-express/adapter.js';
 import { adapter as nanbotu } from '../carriers/nanbotu/adapter.js';
+import { adapter as nanpengInternational } from '../carriers/nanpeng-international/adapter.js';
 import { adapter as naqel } from '../carriers/naqel/adapter.js';
 import { adapter as nationalDeliverySystems } from '../carriers/national-delivery-systems/adapter.js';
 import { adapter as nationex } from '../carriers/nationex/adapter.js';
@@ -1600,6 +1602,7 @@ import { adapter as osmWorldwide } from '../carriers/osm-worldwide/adapter.js';
 import { adapter as otsAstracon } from '../carriers/ots-astracon/adapter.js';
 import { adapter as ouchiScm } from '../carriers/ouchi-scm/adapter.js';
 import { adapter as ougu } from '../carriers/ougu/adapter.js';
+import { adapter as ouhuaSupplyChain } from '../carriers/ouhua-supply-chain/adapter.js';
 import { adapter as oujingYuncang } from '../carriers/oujing-yuncang/adapter.js';
 import { adapter as oukeCrossBorder } from '../carriers/ouke-cross-border/adapter.js';
 import { adapter as oumeijia } from '../carriers/oumeijia/adapter.js';
@@ -2491,6 +2494,7 @@ import { adapter as yinuoda } from '../carriers/yinuoda/adapter.js';
 import { adapter as yipaida } from '../carriers/yipaida/adapter.js';
 import { adapter as yisuSupplyChain } from '../carriers/yisu-supply-chain/adapter.js';
 import { adapter as yitaiSupplyChain } from '../carriers/yitai-supply-chain/adapter.js';
+import { adapter as yitongAnda } from '../carriers/yitong-anda/adapter.js';
 import { adapter as yitongLogistics } from '../carriers/yitong-logistics/adapter.js';
 import { adapter as yitongda } from '../carriers/yitongda/adapter.js';
 import { adapter as yitu } from '../carriers/yitu/adapter.js';
@@ -3160,6 +3164,7 @@ export const REGISTRY: RegistryDefinition = {
     "derochers-trucking-and-courier-services": derochersTruckingAndCourierServices,
     "deshao-international": deshaoInternational,
     "despatch-point": despatchPoint,
+    "devtrans": devtrans,
     "dex-pk": dexPk,
     "dhl": dhl,
     "dhl-ecommerce": dhlEcommerce,
@@ -4180,6 +4185,7 @@ export const REGISTRY: RegistryDefinition = {
     "nale-logistics-and-expedite": naleLogisticsAndExpedite,
     "nanbei-express": nanbeiExpress,
     "nanbotu": nanbotu,
+    "nanpeng-international": nanpengInternational,
     "naqel": naqel,
     "national-delivery-systems": nationalDeliverySystems,
     "nationex": nationex,
@@ -4244,6 +4250,7 @@ export const REGISTRY: RegistryDefinition = {
     "ots-astracon": otsAstracon,
     "ouchi-scm": ouchiScm,
     "ougu": ougu,
+    "ouhua-supply-chain": ouhuaSupplyChain,
     "oujing-yuncang": oujingYuncang,
     "ouke-cross-border": oukeCrossBorder,
     "oumeijia": oumeijia,
@@ -5135,6 +5142,7 @@ export const REGISTRY: RegistryDefinition = {
     "yipaida": yipaida,
     "yisu-supply-chain": yisuSupplyChain,
     "yitai-supply-chain": yitaiSupplyChain,
+    "yitong-anda": yitongAnda,
     "yitong-logistics": yitongLogistics,
     "yitongda": yitongda,
     "yitu": yitu,
@@ -6015,6 +6023,7 @@ export const REGISTRY: RegistryDefinition = {
     "deshao-international": "deshao-international",
     "designer-transport": "universal",
     "despatch-point": "despatch-point",
+    "devtrans": "devtrans",
     "dex-i": "universal",
     "dex-pk": "dex-pk",
     "dg-transporte": "universal",
@@ -7361,6 +7370,7 @@ export const REGISTRY: RegistryDefinition = {
     "nale-logistics-and-expedite": "nale-logistics-and-expedite",
     "nanbei-express": "nanbei-express",
     "nanbotu": "nanbotu",
+    "nanpeng-international": "nanpeng-international",
     "naqel": "naqel",
     "nas-express": "universal",
     "nasco-express": "universal",
@@ -7461,6 +7471,7 @@ export const REGISTRY: RegistryDefinition = {
     "ots-chile": "universal",
     "ouchi-scm": "ouchi-scm",
     "ougu": "ougu",
+    "ouhua-supply-chain": "ouhua-supply-chain",
     "oujing-yuncang": "oujing-yuncang",
     "ouke-cross-border": "ouke-cross-border",
     "oumeijia": "oumeijia",
@@ -8676,6 +8687,7 @@ export const REGISTRY: RegistryDefinition = {
     "yipaida": "yipaida",
     "yisu-supply-chain": "yisu-supply-chain",
     "yitai-supply-chain": "yitai-supply-chain",
+    "yitong-anda": "yitong-anda",
     "yitong-logistics": "yitong-logistics",
     "yitongda": "yitongda",
     "yitu": "yitu",

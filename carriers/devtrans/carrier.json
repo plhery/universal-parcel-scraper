@@ -1,0 +1,64 @@
+{
+  "id": "devtrans",
+  "displayName": "Devtrans",
+  "aliases": [
+    "Dihang Supply Chain",
+    "帝航供应链"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#152c51"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "devtrans",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "http://47.96.13.186:5001/#/tracking?order={trackingNumber}",
+    "searchUrl": "http://47.96.13.186:5001/#/tracking",
+    "shows": [
+      "status",
+      "history",
+      "origin",
+      "destination",
+      "pieces",
+      "transit_time",
+      "related_tracking_numbers",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "pieces",
+      "transit_time",
+      "related_tracking_numbers",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
