@@ -433,6 +433,24 @@ describe('dateLocalClocks', () => {
     expect(zones('QZXVILLE, CA', 'DENVER, CO')).toEqual(['America/Los_Angeles place', 'America/Denver place']);
   });
 
+  it('dates a US state written by its code alone between towns written with their states on the state’s clock', () => {
+    // JCEX's partner rows on a parcel to the US: "NE" is Nebraska, not Niger; "CO" Colorado, not Colombia.
+    const result = dateLocalClocks('jcex', { status: 'delivered', destination_country: 'US', events: [
+      { local_time: '2026-11-14T16:09:00', description: 'Departed from Facility', location: 'DENVER, CO' },
+      { local_time: '2026-11-14T17:28:00', description: 'In Transit to Next Facility', location: 'CO' },
+      { local_time: '2026-11-15T16:32:00', description: 'Departed from Facility', location: 'OMAHA, NE' },
+      { local_time: '2026-11-16T08:32:00', description: 'In Transit to Next Facility', location: 'NE' },
+      { local_time: '2026-11-16T16:00:00', description: 'Arrived Regional Destination Facility', location: 'IA' },
+    ] });
+    expect(result.events!.map(dated)).toEqual([
+      ['2026-11-14T16:09:00-07:00', 'America/Denver', 'place'],
+      ['2026-11-14T17:28:00-07:00', 'America/Denver', 'place'],
+      ['2026-11-15T16:32:00-06:00', 'America/Chicago', 'place'],
+      ['2026-11-16T08:32:00-06:00', 'America/Chicago', 'place'],
+      ['2026-11-16T16:00:00-06:00', 'America/Chicago', 'place'],
+    ]);
+  });
+
   it('gives a carrier’s home clock: the zone its result declares, its catalog zone, or with UTC there its first country’s', () => {
     expect(carrierHomeZone('seur')).toBe('Europe/Madrid');
     expect(carrierHomeZone('usps')).toBe('America/New_York');

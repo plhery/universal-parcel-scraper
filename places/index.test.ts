@@ -841,6 +841,27 @@ describe('placesForEvents', () => {
     // Alone, the letters stay the province of a country the carrier serves; beside "AU", "SA" stays South Australia.
     expect(placesForEvents(['NL'], { carriers: ['meest'] })[0]).toMatchObject({ country: 'CA', region: 'NL' });
     expect(placesForEvents(['AU', 'SA'], { destinationCountry: 'AU' })[1]).toMatchObject({ country: 'AU', region: 'SA' });
+    // A state's code alone among a US parcel's scans that write their towns' states is the state, whatever
+    // country its letters also name: "NE" after "OMAHA, NE" is Nebraska, not Niger.
+    const alone = placesForEvents(['OMAHA, NE', 'OMAHA, NE', 'NE', 'IA', 'DUBUQUE, IA'], { destinationCountry: 'US', carriers: ['jcex'] });
+    expect(alone[2]).toMatchObject({ country: 'US', region: 'NE' });
+    for (const [town, code, next] of [['DENVER, CO', 'CO', 'DENVER, CO'], ['DOVER, DE', 'DE', 'PHILADELPHIA, PA'], ['ATLANTA, GA', 'GA', 'MACON, GA'],
+      ['INDIANAPOLIS, IN', 'IN', 'COLUMBUS, OH'], ['BIRMINGHAM, AL', 'AL', 'ATLANTA, GA'], ['LITTLE ROCK, AR', 'AR', 'MEMPHIS, TN'],
+      ['PORTLAND, ME', 'ME', 'BOSTON, MA'], ['BOSTON, MA', 'MA', 'HARTFORD, CT'], ['PITTSBURGH, PA', 'PA', 'COLUMBUS, OH'],
+      ['COLUMBIA, SC', 'SC', 'CHARLOTTE, NC'], ['NASHVILLE, TN', 'TN', 'LOUISVILLE, KY']] as const) {
+      expect(placesForEvents([town, code, next], { destinationCountry: 'US', carriers: ['jcex'] })[1]).toMatchObject({ country: 'US', region: code });
+    }
+    // So among scans that write the state before the town.
+    expect(placesForEvents(['GA, Buford', 'GA, Buford', 'GA', 'GA', 'NY', 'NEW YORK'], { destinationCountry: 'US', carriers: ['jcex'] }).slice(2, 4))
+      .toMatchObject([{ country: 'US', region: 'GA' }, { country: 'US', region: 'GA' }]);
+    expect(placesForEvents(['NY, Elmhurst', 'NY', 'MT', 'MT, BIG SKY'], { destinationCountry: 'US', carriers: ['jcex'] })[2]).toMatchObject({ country: 'US', region: 'MT' });
+    // At the end of the history, the scan beside it must write that state; a country the parcel's
+    // scans place it in keeps its code, as does one the parcel may be in.
+    expect(placesForEvents(['MEMPHIS, TN', 'TN'], { destinationCountry: 'US', carriers: ['jcex'] })[1]).toMatchObject({ country: 'US', region: 'TN' });
+    expect(placesForEvents(['ATLANTA, GA', 'TN'], { destinationCountry: 'US', carriers: ['jcex'] })[1]).toMatchObject({ country: 'TN', precision: 'country' });
+    expect(placesForEvents(['MIAMI, FL', 'CO', 'BOGOTA, CO'], { destinationCountry: 'US', carriers: ['jcex'] })[1]).toMatchObject({ country: 'CO' });
+    expect(placesForEvents(['DENVER, CO', 'CO', 'DENVER, CO'], { destinationCountry: 'CO', carriers: ['jcex'] })[1]?.region).toBeUndefined();
+    expect(placesForEvents(['DENVER, CO', 'CO', 'DENVER, CO'], { carriers: ['jcex'] })[1]?.region).toBeUndefined();
   });
 
   it('moves every scan with the same text to a point the carrier gave for one of them', () => {

@@ -359,6 +359,27 @@ describe('JCEX HTTP adapter', () => {
     expect(parsed('FR').events!.map((event) => event.time)).toEqual(['2026-04-15T18:30:00-05:00', '2026-04-15T20:10:00+05:30', '2026-04-15T07:00:00+08:00']);
   });
 
+  it("orders and dates a US partner's row JCEX places at its state's code alone in that state", () => {
+    const parsed = parseJcex(changed('delivered', (content) => {
+      const template = content.trackDetails[0]!;
+      const row = (eventTime: string, eventDetailEn: string, location: string) => ({
+        ...template, eventTime, timeZone: '+08:00', platformEventCode: 'InTransit_Other', eventDetailEn, eventDetailCn: eventDetailEn, countryCode: 'US', location });
+      content.recipientCountryCode = 'US';
+      content.trackDetails = [
+        // Colorado's code, which is also Colombia's, twenty minutes after Denver's departure on Denver's clock, before it on Bogota's.
+        row('2026-04-14 16:30:00', 'In Transit to Next Facility', 'CO'),
+        row('2026-04-14 16:09:00', 'Departed from Facility', 'DENVER,CO,80000'),
+        row('2026-04-14 13:18:00', 'Processing at Facility', 'DENVER,CO,80000'),
+      ];
+    }), NUMBER, READ);
+    expect(parsed.events!.map((event) => event.description)).toEqual(['In Transit to Next Facility', 'Departed from Facility', 'Processing at Facility']);
+    expect(dateLocalClocks('jcex', parsed, READ).events!.map((event) => [event.time, event.time_zone])).toEqual([
+      ['2026-04-14T16:30:00-06:00', 'America/Denver'],
+      ['2026-04-14T16:09:00-06:00', 'America/Denver'],
+      ['2026-04-14T13:18:00-06:00', 'America/Denver'],
+    ]);
+  });
+
   it('keeps one order notice JCEX lists twice at one second in two wordings', () => {
     const parsed = parseJcex(changed('delivered', (content) => {
       const notice = content.trackDetails.at(-1)!;

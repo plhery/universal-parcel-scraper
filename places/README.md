@@ -123,7 +123,10 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   where another scan names a country by its code alone: Meest's "NL" beside its "US" is the
   Netherlands, not Newfoundland. A code alone for the state's own country ("AU" beside "SA")
   keeps the state. A US or Mexican state whose code is also a country's ("CA", "AZ", "DE",
-  "SO") is the state only on a parcel nothing puts outside its country.
+  "SO") is the state only on a parcel nothing puts outside its country, or on a parcel to that
+  country whose nearest scans before and after it place towns there ("NE" between "OMAHA, NE"
+  and "DUBUQUE, IA" is Nebraska, not Niger), unless a scan places the parcel in the country of
+  those letters. At either end of the history, the scan beside it must write that state.
 - Two letters after the town are a country when a town of that name is there ("MONTE CARLO
   MC"), or when the parcel is. Otherwise they may be a province or an office: "PINEROLO
   (TO)" is in the province of Turin, not Tonga, and Royal Mail's "Norwich MC" is a mail

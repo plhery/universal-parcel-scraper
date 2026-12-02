@@ -89,10 +89,13 @@ function placeOf(location: string): string {
  * The zone a row's place keeps. A bare country code is the place, even when
  * the row's country is another: JCEX files its Hong Kong hub's rows under the
  * destination with the destination's offset. A US place settles a zone
- * through its state, and so does a place written with its offset.
+ * through its state, and so does a place written with its offset, or a
+ * state's code alone on a row filed under the US: "NE" is Nebraska there,
+ * not Niger.
  */
 function placeZone(location: string, country: string, written: WrittenPlace | null): string | null {
   if (written) return usStateTimeZone(written.state);
+  if (country === 'US' && /^[A-Z]{2}$/.test(location) && usStateTimeZone(location)) return usStateTimeZone(location);
   const place = /^[A-Z]{2}$/.test(location) && countryCode(location) ? location : country;
   if (place !== 'US') return countryTimeZone(place);
   if (place === location) return null;

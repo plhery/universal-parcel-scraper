@@ -1292,6 +1292,35 @@ function stateNamesake(index: number, locations: readonly (string | null | undef
 }
 
 /**
+ * A state's code alone ("NE") among scans in its country, on a parcel to that country: the state,
+ * not the country its letters also name (Niger), when nothing puts the parcel in that country.
+ * The nearest scans before and after it that name a place of their own ("OMAHA, NE", "GA, Buford")
+ * are in the state's country; at either end of the history, the one beside it also writes that
+ * state after its town.
+ */
+function stateAlone(index: number, locations: readonly (string | null | undefined)[], found: readonly (Located | null)[], base: readonly string[],
+  destination: string | null | undefined): Located | null {
+  const code = locations[index]?.trim() ?? '';
+  const own = found[index];
+  if (!destination || !ADMIN_CODES[destination]?.[code] || base.includes(code)) return null;
+  if (own?.place.precision !== 'country' || own.place.region || own.place.country !== code) return null;
+  if (found.some((other, at) => other?.place.country === code && locations[at]?.trim() !== code)) return null;
+  const beside = (step: number): { other: Located; location: string } | null => {
+    for (let at = index + step; at >= 0 && at < found.length; at += step) {
+      const other = found[at];
+      const location = locations[at]?.trim() ?? '';
+      if (other && location && !/^[A-Z]{2,3}$/.test(location)) return { other, location };
+    }
+    return null;
+  };
+  const around = [beside(-1), beside(1)].filter((entry): entry is { other: Located; location: string } => entry !== null);
+  if (!around.length || around.some(({ other }) => other.place.country !== destination)) return null;
+  if (around.length < 2 && !around.some(({ other, location }) => commaCode(location) === code && writesState(location, other))) return null;
+  const inState = countryPlace(gazetteer(), destination, true);
+  return inState && { ...inState, place: { ...inState.place, region: code } };
+}
+
+/**
  * The country whose state a code written as a country's names, on a parcel nothing puts in the
  * country of that code: "EXAMPLE TOWN, MG" or "EXAMPLE TOWN - AM" on a parcel to Brazil is in
  * Minas Gerais or Amazonas, not Madagascar or Armenia. A town known in the country of that code
@@ -1661,9 +1690,10 @@ export function placesForEvents(
   // A carrier that writes its towns' states after them ("DENVER, CO") writes them all so: an unknown town
   // "EXAMPLE TOWN, CA" beside it is in California, though the parcel may be in Canada too.
   const statesWritten = codedPlaces.some((found, index) => writesState(locations[index], found));
-  const looked = statesWritten
+  const written = statesWritten
     ? codedPlaces.map((found, index) => writtenState(index, locations, codedPlaces, base)
       ?? stateNamesake(index, locations, codedPlaces, base, carriers) ?? found) : codedPlaces;
+  const looked = written.map((found, index) => stateAlone(index, locations, written, base, destinationCountry) ?? found);
   // A carrier can place some scans of an office and not others: they all share it.
   const pointAt = new Map<string, EventPoint>();
   locations.forEach((location, index) => {
