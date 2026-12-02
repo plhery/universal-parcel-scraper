@@ -1,0 +1,80 @@
+{
+  "id": "luchengjunda",
+  "displayName": "Luchengjunda Logistics Supply Chain",
+  "aliases": [
+    "路诚俊达",
+    "深圳市路诚俊达物流供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "luchengjunda",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country"
+  ],
+  "portal": {
+    "url": "https://lcgyl.t6soft.com/track?waybillnumber={trackingNumber}",
+    "searchUrl": "https://lcgyl.t6soft.com/track",
+    "canaryUrl": "https://lcgyl.t6soft.com/track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "progress_rail",
+      "related_tracking_numbers",
+      "customer_reference",
+      "parcel_count",
+      "postcodes",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [
+      "progress_rail",
+      "related_tracking_numbers",
+      "customer_reference",
+      "parcel_count",
+      "postcodes",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "lcgyl.t6soft.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "waybillnumber"
+      ]
+    }
+  ],
+  "detection": []
+}
