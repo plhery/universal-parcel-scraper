@@ -5185,6 +5185,9 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'wf-express', number: 'TEST0000000001',
     route: /^https:\/\/www\.wf-express\.com\.cn\/cn\/tracking\/\?no=TEST0000000001$/,
     marker: /历史单号：\s*TEST0000000001/, renderTimeoutMs: 30_000 },
+  { carrier: 'ywycgj', number: 'TEST0000000001',
+    route: /^http:\/\/www\.ywycgj\.cn:8080\/track\.html\?track_number=TEST0000000001$/,
+    marker: /查询无结果/, renderTimeoutMs: 30_000 },
   // The tracker reads the number from its address, looks it up on load and shows the service's answer.
   { carrier: 'ecparcel', number: 'YOTN20991231900000017',
     route: /^https:\/\/track\.ec-parcel\.com\/track\?trackingNumber=YOTN20991231900000017$/,

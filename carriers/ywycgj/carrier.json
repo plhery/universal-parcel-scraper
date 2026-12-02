@@ -1,0 +1,60 @@
+{
+  "id": "ywycgj",
+  "displayName": "Yicheng International",
+  "aliases": [
+    "YCGJCN",
+    "易丞国际",
+    "易丞國際",
+    "义乌市易丞国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1e5bb8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ywycgj",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "http://www.ywycgj.cn:8080/track.html?track_number={trackingNumber}",
+    "searchUrl": "http://www.ywycgj.cn:8080/track.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination",
+      "pieces",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "destination",
+      "pieces",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

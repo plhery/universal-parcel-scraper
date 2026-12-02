@@ -577,6 +577,7 @@ export const plainHttpFrontDoors = {
   'yuteng-worldwide': 'its tracker is a Hualei tenant on www.yutengguoji.com:8082, served over plain HTTP only',
   'yw-supply-chain': 'its tracker is a Kingtrans tenant on 120.79.77.94:8888, served over plain HTTP only',
   ywbz: 'its tracker is an rtb56 tenant on ywbz.rtb56.com, served over plain HTTP only',
+  ywycgj: 'its tracking page on www.ywycgj.cn:8080 and its Niumai API on 47.110.254.43:3000 are served over plain HTTP only',
   ywd: 'its tracking page on www.yiwangda.cn and its rtb56 tenant answer over plain HTTP only',
   yypost: 'its tracking page on www.yypostal.com and its rtb56 tenant answer over plain HTTP only',
   zampost: 'its tracker is the Post Global page on www.postglobalonline.com, served over plain HTTP only',
