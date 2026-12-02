@@ -112,6 +112,9 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   ['packages have been picked up （包裹已陆续提取）', 'in_transit'],
   // NZ Post's depot sending a parcel it held out again, its event code ("Redel") leading the sentence.
   ['redel item has been sent for redelivery', 'in_transit'],
+  // The destination's customs release, relayed without a code beside the delivering post's own copy ("Item was
+  // released by Customs"): the parcel goes on.
+  ['cleared customs', 'in_transit'],
 ]);
 
 // A partner's systems holding the shipment's data before the parcel reaches it, relayed without a code:

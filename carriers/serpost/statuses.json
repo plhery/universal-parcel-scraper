@@ -2,6 +2,7 @@
   "carrier": "serpost",
   "entries": [
     {"code": "012", "wording": "ENVÍO ADMITIDO EN ADMINISTRACION POSTAL LIMA", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "The office that accepted the item follows EN."},
+    {"code": "80", "wording": "ENVÍO LLEGÓ AL PERÚ", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "An item from abroad reaching Peru, before the bag's receipt and the arrival at the office of exchange."},
     {"code": "38", "wording": "ENVÍO SIN OBSERVACIÓN POR LA ADUANA DEL PERÚ", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Peruvian customs let the item through. Seen on a domestic item too."},
     {"code": "1", "wording": "ENVÍO EN PROCESAMIENTO EN SEDE CENTRAL DE SERPOST", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Sorting at Serpost's head office, on the test item the page's script names."},
     {"code": "2", "wording": "ENVÍO EN PROCESAMIENTO DE DISTRIBUCIÓN EN EL DOMICILIO DE DESTINO", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Preparing the round to the addressee's home."},

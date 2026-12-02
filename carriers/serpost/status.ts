@@ -12,6 +12,8 @@ const SERPOST_RULES: readonly (readonly [RegExp, Stage])[] = [
   [/^envio admitido\b/, 'accepted'],
   // An item from abroad handed to Serpost in Peru.
   [/^envio llego a serpost\b/, 'in_transit'],
+  // The same arrival from abroad, worded as the item reaching Peru.
+  [/^envio llego al peru\b/, 'in_transit'],
   // Peruvian customs let the item through.
   [/^envio sin observacion por la aduana\b/, 'in_transit'],
   [/^envio sujeto a tramite ante aduana\b/, 'customs'],

@@ -2261,6 +2261,14 @@ describe('declared status maps', () => {
     expect(answer('unknown', null, 'Tracking number allocated to parcel')).toEqual(mapped('registered'));
     expect(answer('unknown', null, 'The sender has allocated a tracking number to your parcel.')).toEqual(mapped('registered'));
     expect(answer('unknown', null, 'Item despatched to transshipment hub')).toEqual(mapped('in_transit'));
+    // Poste Italiane's intake and international exchange centre, the end of its sentences in a provider's English.
+    expect(answer('unknown', null, 'from one of our operators at the post office')).toEqual(mapped('accepted'));
+    expect(answer('unknown', null, 'at the international processing center')).toEqual(mapped('in_transit'));
+    expect(answer('serpost', '80', 'ENVÍO LLEGÓ AL PERÚ')).toEqual(mapped('in_transit'));
+    expect(answer('whatsship', 'G26', 'Order information has been received.')).toEqual(mapped('registered'));
+    expect(answer('whatsship', '950', 'Quick Pick-up')).toEqual(mapped('accepted'));
+    expect(answer('whatsship', '77', "Due to the Difference between the Weighing Weight and the Customer's Reporting Weight, Further Processing is Required."))
+      .toEqual(gap);
     expect(answer('unknown', null, 'Delivery instructions added')).toEqual(gap);
     expect(answer('unknown', null, 'We have received the authority to leave your parcel without a signature.')).toEqual(gap);
     expect(answer('unknown', null, 'Received Shipment')).toEqual(gap);
@@ -2287,6 +2295,7 @@ describe('declared status maps', () => {
     expect(answer('four-px', 'FPX_I_DRR', 'Customs data processed– Shipment on route to destination country')).toEqual(gap);
     expect(answer('four-px', 'FPX_I_DRR', 'Customs clearance completed')).toEqual(unknown);
     expect(answer('four-px', null, 'Common pracel status')).toEqual(gap);
+    expect(answer('four-px', null, 'Cleared customs')).toEqual(mapped('in_transit'));
     // Hualei tenants: CMT's China Post rows, ED Post's receiving point, Feima's processing in a named city, Mayi Yinfu's
     // airport and flight steps whatever day they expect, PWB's Italian partner and SPT's US rows.
     expect(answer('cmt-express', null, '中国邮政已收取邮件')).toEqual(mapped('in_transit'));

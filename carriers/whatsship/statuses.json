@@ -2,6 +2,29 @@
   "carrier": "whatsship",
   "entries": [
     {
+      "code": "G26",
+      "wording": "Order information has been received.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "The order's data, first row of a feed WhatsShip numbers G26, 950 and 77."
+    },
+    {
+      "code": "950",
+      "wording": "Quick Pick-up",
+      "language": "en",
+      "confirmedBy": "live",
+      "stage": "accepted",
+      "note": "The courier's collection from the sender, after the order's data."
+    },
+    {
+      "code": "77",
+      "wording": "Due to the Difference between the Weighing Weight and the Customer's Reporting Weight, Further Processing is Required.",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The warehouse checking the parcel's weight against the sender's declaration: a notice, the parcel keeps the stage it had."
+    },
+    {
       "code": "ORDER_CREATION",
       "wording": "Shipment information received",
       "language": "en",

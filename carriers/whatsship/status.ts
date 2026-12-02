@@ -24,11 +24,19 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
 
 // The partner feed WhatsShip relays without node codes, such as YunExpress's, by its wording. Its own status
 // number agrees: 10 for the order data, 20 for the rows that move the parcel.
-const CODELESS: ReadonlyMap<string, Stage> = new Map([
+const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['shipment information received', 'registered'],
   ['shipment arrived at facility', 'in_transit'],
   ['sent to next destination', 'in_transit'],
-]);
+  // The order rows of a feed numbered G26 and 950: the order's data, then the courier's collection from the sender.
+  ['order information has been received.', 'registered'],
+  ['quick pick-up', 'accepted'],
+] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const));
+
+// The same feed's check of the parcel's weight against the sender's declaration, at the warehouse: a notice, no step.
+const WEIGHT_CHECK = normalizeStatusWording("Due to the Difference between the Weighing Weight and the Customer's Reporting Weight, "
+  + 'Further Processing is Required.');
+const WEIGHT_CHECK_NOTE = "The warehouse checking the parcel's weight against the sender's declaration, not a movement: the parcel keeps the stage it had.";
 
 // WhatsShip's node codes are capitals. A universal provider's own code, such as 17TRACK's `InfoReceived` on the
 // partner feed's rows it relays under WhatsShip's name, names no node: the row reads by its wording, as without one.
@@ -55,4 +63,5 @@ export function whatsShipStatus(code: string | null, wording: string): Classifie
 export const statusMap: CarrierStatusMap = {
   stage: whatsShipStage,
   gaps: [],
+  gapNote: (_code, wording) => (wording === WEIGHT_CHECK ? WEIGHT_CHECK_NOTE : undefined),
 };
