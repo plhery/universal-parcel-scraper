@@ -393,6 +393,13 @@ describe('Canada Post bounded native lookup', () => {
     await expect(new CanadaPostTracker({ fetcher }).fetch(REFERENCE)).rejects.toBeInstanceOf(SchemaError);
   });
 
+  it.each(['000000000000000', '0000000000000', '999999999999999'])('does not resolve the placeholder notice or reference %s to a stranger\'s parcel', async number => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json([{ dnc: number, refNbr1: number, pin: NUMBER }]));
+    await expect(new CanadaPostTracker({ fetcher }).fetch(number))
+      .rejects.toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it('stops before a second alias request after budget expiry', async () => {
     let elapsed = 0;
     const now = vi.spyOn(performance, 'now').mockImplementation(() => elapsed);

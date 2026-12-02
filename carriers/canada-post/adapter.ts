@@ -1,5 +1,5 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { BudgetExceededError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
+import { BudgetExceededError, IndeterminateError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
@@ -69,6 +69,11 @@ export class CanadaPostTracker {
       const kind = canadaPostLookupKind(number);
       let pin = number;
       if (kind !== 'pin') {
+        // A notice card or reference keyed as one repeated digit is a placeholder: Canada Post resolves
+        // it to whichever parcel a clerk or sender left it on, which is not the caller's.
+        if (/^(\d)\1+$/.test(number)) {
+          throw new IndeterminateError('canada-post', 'Canada Post holds no history of its own for a placeholder number', { reason: 'portal_not_found' });
+        }
         const url = new URL(API_BASE);
         url.searchParams.set(kind === 'dnc' ? 'dncs' : 'refNbrs', number);
         pin = resolveCanadaPostPin(await request(url), number, kind);
