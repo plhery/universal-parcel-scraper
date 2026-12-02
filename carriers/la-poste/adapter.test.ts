@@ -952,6 +952,11 @@ describe('La Poste status vocabulary', () => {
     expect(eventStage('DISILNA', 'MD2', 'Votre point de retrait est temporairement fermé.')).toBe('exception');
     expect(statusMapAnswer({ carrier: 'la-poste', providerCode: 'DISILNA/MD2', description: unavailable })).toEqual({ kind: 'mapped', stage: 'exception' });
     expect(statusMap.stage('DISILNA', unavailable)).toBe('exception');
+    // The pickup code announcing the way to the usual point, home delivery being suspended: not there yet.
+    const routed = 'La distribution à domicile est actuellement suspendue sur votre secteur. Votre colis va être acheminé vers votre point de retrait habituel.';
+    expect(eventStage('AARIINS', 'AG1', routed)).toBe('in_transit');
+    expect(statusMapAnswer({ carrier: 'la-poste', providerCode: 'AARIINS/AG1', description: routed })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(eventStage('DISINS', 'AG1', 'Votre colis est disponible dans votre point de retrait.')).toBe('ready_for_pickup');
   });
 });
 

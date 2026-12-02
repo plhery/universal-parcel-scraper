@@ -74,6 +74,11 @@ export const CODE_STATUSES = new Map<string, CarrierStatus>([
  * point; `DO1` is the entry into customs (`DO2` is the release).
  */
 const PICKUP_CODE = 'AG1';
+/**
+ * `AG1` can also announce the way to the point: "La distribution à domicile est actuellement suspendue sur votre
+ * secteur. Votre colis va être acheminé vers votre point de retrait habituel." The parcel is not there yet.
+ */
+const ROUTED_TO_POINT = /\b(?:va|vont|sera|seront|doit|doivent) (?:etre )?achemine(?:e|s|es)? vers\b/;
 const CUSTOMS_ENTRY_CODE = 'DO1';
 const RETURN_CODE = 'RE1';
 /** The parcel back with its sender after a return, under the groups that hand it over (`DESLREXP`, `DESMDREXP`). */
@@ -169,7 +174,7 @@ export function eventStage(group: string, code: string, label: string): Stage {
   // A missed delivery announces the pickup point the parcel is sent to next.
   if (worded !== 'failed_attempt' && (
     normalizedGroup === 'DISMAD'
-    || normalizedCode === PICKUP_CODE
+    || (normalizedCode === PICKUP_CODE && !ROUTED_TO_POINT.test(value))
     || worded === 'ready_for_pickup'
     || ['disponible au point de retrait', 'disponible en point relais', 'attend au relais']
       .some((term) => value.includes(term))

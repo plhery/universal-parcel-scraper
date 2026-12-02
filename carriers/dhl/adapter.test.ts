@@ -429,6 +429,7 @@ describe('DHL public tracking normalization', () => {
     ['In Kürze in Filiale abholbereit', 'in_transit', 'in_transit'],
     // A pickup forecast after a failed round: the outlet's own notice says when the parcel is there.
     ['Ready for pickup next business day', 'in_transit', 'in_transit'],
+    ['Vsl. am nächsten Werktag in Filiale abholbereit', 'in_transit', 'in_transit'],
     ['The shipment is ready for collection', 'ready_for_pickup', 'out_for_delivery'],
     ['Die Sendung liegt zur Abholung bereit.', 'ready_for_pickup', 'out_for_delivery'],
     ['The shipment is being processed by customs', 'customs', 'in_transit'],

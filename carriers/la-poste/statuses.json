@@ -144,6 +144,14 @@
       "note": "Group: delivery failed; the result status becomes exception. Seen with code MD3."
     },
     {
+      "wording": "Votre colis va être acheminé vers votre point de retrait habituel",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-02",
+      "note": "Group AARIINS, code AG1, after \"La distribution à domicile est actuellement suspendue sur votre secteur\": the pickup code announcing the way to the point, so the wording outranks the code."
+    },
+    {
       "wording": "vous attend dans votre point de retrait",
       "language": "fr",
       "stage": "ready_for_pickup",

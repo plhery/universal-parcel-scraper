@@ -309,6 +309,15 @@
     },
     {
       "code": "LastMileWaitForCollection",
+      "wording": "Your package has been processed by the courier. We will notify you when it is ready for pickup at the point.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-02",
+      "note": "Filed as waiting for collection while the partner says it will tell when the parcel is ready at the point: on its way there."
+    },
+    {
+      "code": "LastMileWaitForCollection",
       "wording": "Out of delivery",
       "language": "en",
       "stage": "out_for_delivery",

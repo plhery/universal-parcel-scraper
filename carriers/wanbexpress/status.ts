@@ -108,9 +108,11 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
 ]);
 
 // Partners' lines WanbExpress files under a code their words contradict, by code and `normalizeStatusWording` wording:
-// a round filed as waiting for collection, hours before its delivery, and the courier's round filed as transit.
+// a round filed as waiting for collection, hours before its delivery, a parcel filed as waiting for collection while the
+// partner says it will tell when it is, and the courier's round filed as transit.
 const CODED: ReadonlyMap<string, Stage> = new Map(([
   ['LastMileWaitForCollection', 'out of delivery', 'out_for_delivery'],
+  ['LastMileWaitForCollection', 'your package has been processed by the courier. we will notify you when it is ready for pickup at the point.', 'in_transit'],
   ['LastMileInTransit', 'out for delivery, parcel is at courier, delivery expected soon.', 'out_for_delivery'],
 ] as const).map(([code, wording, stage]) => [JSON.stringify([code, wording]), stage]));
 

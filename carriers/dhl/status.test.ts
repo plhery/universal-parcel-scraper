@@ -12,6 +12,7 @@ it('keeps a conditional return pending collection', () => {
 it('reads a pickup forecast for the next business day as a forecast, and the outlet\'s own notice as ready for pickup', () => {
   expect(stageForText('Ready for pickup next business day', 'failed_attempt')).toBe('failed_attempt');
   expect(stageForText('Ready for pickup next business day', '')).toBe('');
+  expect(stageForText('Vsl. am nächsten Werktag in Filiale abholbereit', 'failed_attempt')).toBe('failed_attempt');
   expect(stageForText('The shipment is available for pick-up from the retail outlet as of now.')).toBe('ready_for_pickup');
   expect(stageForText('Ready for pickup')).toBe('ready_for_pickup');
 });

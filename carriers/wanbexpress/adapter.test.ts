@@ -219,6 +219,7 @@ describe('WanbExpress', () => {
     expect(wanbStage(null, 'Parcel handed to DPD')).toBe('in_transit');
     // A round filed as waiting for collection is the round; the code still reads other words.
     expect(wanbStage('LastMileWaitForCollection', 'Out of delivery')).toBe('out_for_delivery');
+    expect(wanbStage('LastMileWaitForCollection', 'Your package has been processed by the courier. We will notify you when it is ready for pickup at the point.')).toBe('in_transit');
     expect(wanbStage('LastMileInTransit', 'Out for Delivery, Parcel is at courier, delivery expected soon.')).toBe('out_for_delivery');
     expect(wanbStage('LastMileInTransit', 'In transit along Poste Italiane’s logistic network')).toBe('in_transit');
     expect(wanbStage('LastMileWaitForCollection', 'Placed in Parcelshop/Parcel locker')).toBe('ready_for_pickup');
