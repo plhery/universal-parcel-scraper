@@ -28376,7 +28376,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "deliveright",
+      "localClocks": true
     },
     "canaryUrl": "https://deliveright.com/track-orders/",
     "trackingUrlTemplate": "https://app.deliveright.com/gh-lite/tracking/{trackingNumber}",

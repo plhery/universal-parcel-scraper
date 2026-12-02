@@ -508,6 +508,7 @@ import { adapter as dekunLogistics } from '../carriers/dekun-logistics/adapter.j
 import { adapter as delhivery } from '../carriers/delhivery/adapter.js';
 import { adapter as delibox } from '../carriers/delibox/adapter.js';
 import { adapter as delicateCourier } from '../carriers/delicate-courier/adapter.js';
+import { adapter as deliveright } from '../carriers/deliveright/adapter.js';
 import { adapter as deliveryAuto } from '../carriers/delivery-auto/adapter.js';
 import { adapter as delivro } from '../carriers/delivro/adapter.js';
 import { adapter as dellin } from '../carriers/dellin/adapter.js';
@@ -3160,6 +3161,7 @@ export const REGISTRY: RegistryDefinition = {
     "delhivery": delhivery,
     "delibox": delibox,
     "delicate-courier": delicateCourier,
+    "deliveright": deliveright,
     "delivery-auto": deliveryAuto,
     "delivro": delivro,
     "dellin": dellin,
@@ -6017,7 +6019,7 @@ export const REGISTRY: RegistryDefinition = {
     "delicate-courier": "delicate-courier",
     "delivengo": "la-poste",
     "deliverdirect": "universal",
-    "deliveright": "universal",
+    "deliveright": "deliveright",
     "delivery-auto": "delivery-auto",
     "delivro": "delivro",
     "dellin": "dellin",

@@ -17,18 +17,56 @@
   "timezone": "America/New_York",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "deliveright",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "eta"
+  ],
   "portal": {
     "url": "https://app.deliveright.com/gh-lite/tracking/{trackingNumber}",
     "searchUrl": "https://deliveright.com/track-orders/",
     "helpUrl": "https://deliveright.com/contact-us/",
     "canaryUrl": "https://deliveright.com/track-orders/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "eta",
+      "eta_window",
+      "service_name",
+      "recipient_name",
+      "recipient_address",
+      "recipient_contact",
+      "sender_name",
+      "sender_address",
+      "customer_reference",
+      "order_contents",
+      "driver_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "eta"
+    ],
+    "discarded": [
+      "eta_window",
+      "service_name",
+      "recipient_name",
+      "recipient_address",
+      "recipient_contact",
+      "sender_name",
+      "sender_address",
+      "customer_reference",
+      "order_contents",
+      "driver_name"
+    ],
     "unavailable": []
   },
   "links": [
