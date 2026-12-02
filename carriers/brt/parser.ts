@@ -320,13 +320,15 @@ export function readBrt(html: string, raw: string, parcelList?: string): {
   const weightText = goodsRows.length === 1 ? clean(goodsRows.children('td').last().text(), 300) : '';
   const weightLabels = weightText.match(/\bPeso \(kg\):/g) ?? [];
   const weightMatch = /\bPeso \(kg\):\s*(\d+(?:[,.]\d{1,4})?)(?=\s+Volume\b|$)/.exec(weightText);
-  const weight = weightLabels.length === 1 && weightMatch ? Number(weightMatch[1]!.replace(',', '.')) : NaN;
+  const parcels = [...weightText.matchAll(/\bColli:\s*(\d+)/g)];
+  const single = parcels.length === 1 && parcels[0]![1] === '1';
+  // The declared weight is the whole shipment's: the parcel's own only when the shipment is that one parcel.
+  const weight = single && weightLabels.length === 1 && weightMatch ? Number(weightMatch[1]!.replace(',', '.')) : NaN;
   // A shipment of one parcel that BRT sent from Italy and DPD delivers abroad: the detail
   // names the parcel's DPD number. BRT's DPD import depots in Italy go by their province's letters.
-  const parcels = [...weightText.matchAll(/\bColli:\s*(\d+)/g)];
   const dpdRow = metadata.find('tr').filter((_, node) => rowLabel($, node) === 'Parcel number dpd').children('td');
   const dpdNumber = dpdRow.length === 2 ? clean(dpdRow.last().text(), 40) : '';
-  const exported = !deliveredHome && !/^DPD\b/.test(origin) && parcels.length === 1 && parcels[0]![1] === '1' && /^\d{14}$/.test(dpdNumber);
+  const exported = !deliveredHome && !/^DPD\b/.test(origin) && single && /^\d{14}$/.test(dpdNumber);
   const partner = exported ? dpdNetwork(scans[0]!.location) : undefined;
   return { result: { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,

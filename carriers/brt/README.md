@@ -28,6 +28,9 @@ parcel search, which only covers about the last two months. Its result page does
 not repeat the parcel ID, so a second request reads the shipment's own parcel
 list and the result is accepted only when that list names the requested ID.
 
+The page declares the whole shipment's weight beside its parcel count, so the
+result keeps it as the parcel's weight only for a shipment of one parcel.
+
 The same search finds a customer parcel ID ("ID collo cliente"), the barcode a
 sender applies to its parcels. The adapter takes those of `EOB` and seventeen
 digits. Because the sender chooses them, their rule is low confidence: BRT is

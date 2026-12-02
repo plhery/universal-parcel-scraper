@@ -376,12 +376,17 @@ describe('BRT direct tracking', () => {
     expect(parseBrt(many, NUMBER).events).toHaveLength(100);
   });
 
-  it('retains only positive, unambiguous explicit kilogram weights', () => {
+  it('retains only positive, unambiguous explicit kilogram weights of a single-parcel shipment', () => {
+    const goods = (text: string) => parseBrt(edit($ => $('.table_dati_spedizione tr').eq(5).children('td').last().text(text)), NUMBER);
     for (const weight of ['0', '-1', 'NaN', '100001', '1 lb', '0,2 Peso (kg): 0,3']) {
-      const result = parseBrt(edit($ => $('.table_dati_spedizione tr').eq(5).children('td').last().text(`PACCHI Peso (kg): ${weight}`)), NUMBER);
-      expect(result.weight_kg).toBeUndefined();
+      expect(goods(`PACCHI Colli: 1 Peso (kg): ${weight}`).weight_kg).toBeUndefined();
     }
-    expect(parseBrt(edit($ => $('.table_dati_spedizione tr').eq(5).children('td').last().text('PACCHI Peso (kg): 1.25 Volume m³: 0.5')), NUMBER).weight_kg).toBe(1.25);
+    expect(goods('PACCHI Colli: 1 Peso (kg): 1.25 Volume m³: 0.5').weight_kg).toBe(1.25);
+    // The declared weight is the whole shipment's: several parcels, or no count, give none.
+    for (const text of ['PACCHI Colli: 3 Peso (kg): 7,5 Volume m³: 0,2', 'PACCHI Peso (kg): 1.25 Volume m³: 0.5',
+      'PACCHI Colli: 1 Colli: 1 Peso (kg): 1.25']) {
+      expect(goods(text).weight_kg, text).toBeUndefined();
+    }
   });
 
   it('retrieves the exact linked public event page in one bounded request without credentials or postcode', async () => {
