@@ -1,0 +1,73 @@
+{
+  "id": "yuyang-international",
+  "displayName": "Yuyang International Logistics",
+  "aliases": [
+    "深圳市羽扬国际物流有限公司",
+    "羽扬国际物流"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "yuyang-international",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://yygj.ollogistic.com/tracking?code={trackingNumber}",
+    "searchUrl": "https://yygj.ollogistic.com/tracking",
+    "canaryUrl": "https://yygj.ollogistic.com/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "related_tracking_numbers",
+      "destination_country",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "related_tracking_numbers",
+      "destination_country",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "yygj.ollogistic.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "code"
+      ]
+    }
+  ],
+  "detection": []
+}

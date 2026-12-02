@@ -50588,6 +50588,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "huajing-freight": {
+    "displayName": "Huajing International Freight",
+    "color": "#333333",
+    "aliases": [
+      "深圳市华景国际货运代理有限公司",
+      "华景国际货运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "huajing-freight",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hjgj.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://hjgj.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://hjgj.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "hjgj.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "hualihang": {
     "displayName": "Hualihang Supply Chain",
     "color": "#f04e1d",
@@ -57887,6 +57920,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "tracking.axlehire.com"
         ],
         "path": "^/(?:noredirect/)?([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "jitu-freight": {
+    "displayName": "Jitu International Freight",
+    "color": "#333333",
+    "aliases": [
+      "东莞市吉兔国际货运代理有限公司",
+      "吉兔国际货运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jitu-freight",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jtexpress.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://jtexpress.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://jtexpress.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "jtexpress.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
       }
     ],
     "detectionRules": []
@@ -116081,6 +116147,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yuyang-international": {
+    "displayName": "Yuyang International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "深圳市羽扬国际物流有限公司",
+      "羽扬国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yuyang-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yygj.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://yygj.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://yygj.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "yygj.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yuze-international": {
     "displayName": "Yuze International Logistics",
     "color": "#333333",
@@ -118094,6 +118193,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track/ViewTrack/?$",
         "params": [
           "NOS"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "zhuoxun-cross-border": {
+    "displayName": "Zhuoxun Cross-border Logistics",
+    "color": "#333333",
+    "aliases": [
+      "深圳市卓迅跨境电商物流有限公司",
+      "卓迅跨境电商物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhuoxun-cross-border",
+      "localClocks": true
+    },
+    "canaryUrl": "https://zxkj56.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://zxkj56.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://zxkj56.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "zxkj56.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
         ]
       }
     ],
@@ -120311,6 +120443,7 @@ export const CARRIER_IDS = [
   "huahan",
   "huahangda-international",
   "huahongyu-supply-chain",
+  "huajing-freight",
   "hualihang",
   "hualinsheng",
   "huanfang-xingtong",
@@ -120532,6 +120665,7 @@ export const CARRIER_IDS = [
   "jisuyunda",
   "jitong-express",
   "jitsu",
+  "jitu-freight",
   "jiudingtong",
   "jiufang",
   "jiujiang-international",
@@ -122319,6 +122453,7 @@ export const CARRIER_IDS = [
   "yuxiantong",
   "yuxin-logistics",
   "yuxuanhang",
+  "yuyang-international",
   "yuze-international",
   "yw-supply-chain",
   "ywbz",
@@ -122382,6 +122517,7 @@ export const CARRIER_IDS = [
   "zhongyun-tongda",
   "zhongzhou-logistics",
   "zhuojie-international",
+  "zhuoxun-cross-border",
   "zhuoyou-cross-border",
   "zhuoyue-gaopin",
   "ziegler",
@@ -123859,6 +123995,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "huahan": ["huahan-1"],
   "huahangda-international": [],
   "huahongyu-supply-chain": [],
+  "huajing-freight": [],
   "hualihang": [],
   "hualinsheng": [],
   "huanfang-xingtong": [],
@@ -124080,6 +124217,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jisuyunda": [],
   "jitong-express": [],
   "jitsu": [],
+  "jitu-freight": [],
   "jiudingtong": [],
   "jiufang": [],
   "jiujiang-international": [],
@@ -125867,6 +126005,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yuxiantong": [],
   "yuxin-logistics": [],
   "yuxuanhang": [],
+  "yuyang-international": [],
   "yuze-international": [],
   "yw-supply-chain": [],
   "ywbz": ["ywbz-1"],
@@ -125930,6 +126069,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zhongyun-tongda": [],
   "zhongzhou-logistics": [],
   "zhuojie-international": [],
+  "zhuoxun-cross-border": [],
   "zhuoyou-cross-border": [],
   "zhuoyue-gaopin": [],
   "ziegler": [],
