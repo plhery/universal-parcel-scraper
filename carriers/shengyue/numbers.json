@@ -1,0 +1,39 @@
+{
+  "carrier": "shengyue",
+  "records": [
+    {
+      "number": "IW688698435GB",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://shengyue56.com/pages/tracking.html",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "royal-mail",
+        "confidence": "high"
+      },
+      "note": "The tracking page's own example: Royal Mail's number on Shengyue's European line, which the tracker shows delivered in Britain."
+    },
+    {
+      "number": "9200190362718811794136",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://shengyue56.com/pages/tracking.html",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "usps",
+        "confidence": "high"
+      },
+      "note": "The tracking page's own example: USPS's number on Shengyue's US line, which the tracker shows delivered in Michigan."
+    }
+  ]
+}

@@ -8073,5 +8073,11 @@
     "pattern": "^\\d{8}$",
     "kind": "by_design",
     "reason": "Haokang's waybills seen are eight bare digits, a counter many carriers' numbers share, so nothing in the number points to Haokang. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "shengyue",
+    "pattern": "^92\\d{20}$",
+    "kind": "by_design",
+    "reason": "A USPS label number that Shengyue's tracker follows for parcels its US line hands to USPS; detection names USPS."
   }
 ]

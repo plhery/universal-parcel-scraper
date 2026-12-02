@@ -1,0 +1,79 @@
+{
+  "trackingNumber": "IW688698435GB",
+  "success": true,
+  "status": "签收",
+  "destination": "GB",
+  "productName": "欧洲标准专线—服装普货",
+  "tracks": [
+    {
+      "date": "2026-03-18 13:08:09",
+      "content": "Delivered",
+      "location": "gb,milton keynes kiln farm do"
+    },
+    {
+      "date": "2026-03-18 08:46:00",
+      "content": "out for delivery",
+      "location": "gb,milton keynes kiln farm do"
+    },
+    {
+      "date": "2026-03-17 16:46:32",
+      "content": "item processed",
+      "location": "gb,south midlands mc"
+    },
+    {
+      "date": "2026-03-16 16:25:12",
+      "content": "item processed",
+      "location": "gb,princess royal parcel hub"
+    },
+    {
+      "date": "2026-03-16 13:00:54",
+      "content": "清关完成，待服务商提取",
+      "location": ""
+    },
+    {
+      "date": "2026-03-16 11:25:40",
+      "content": "清关中",
+      "location": ""
+    },
+    {
+      "date": "2026-03-15 18:10:53",
+      "content": "航班已抵达",
+      "location": ""
+    },
+    {
+      "date": "2026-03-14 10:27:34",
+      "content": "航班已离港",
+      "location": ""
+    },
+    {
+      "date": "2026-03-13 18:20:23",
+      "content": "出口报关已放行",
+      "location": ""
+    },
+    {
+      "date": "2026-03-13 09:48:33",
+      "content": "出口报关中",
+      "location": ""
+    },
+    {
+      "date": "2026-03-13 00:52:52",
+      "content": "货物离开操作中心",
+      "location": "GZ"
+    },
+    {
+      "date": "2026-03-13 00:47:55",
+      "content": "到达收货点",
+      "location": "GZ"
+    },
+    {
+      "date": "2026-03-12 13:42:29",
+      "content": "到达收货点",
+      "location": "SZ"
+    },
+    {
+      "date": "2026-03-10 10:51:44",
+      "content": "货物电子信息已经收到",
+      "location": ""
+    }
+  ]
+}

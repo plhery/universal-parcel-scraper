@@ -2033,6 +2033,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'cj-logistics', number: '000000000000',
     route: /^https:\/\/www\.cjlogistics\.com\/ko\/tool\/parcel\/newTracking\?gnbInvcNo=000000000000$/,
     marker: /운송장이 등록되지 않았거나 보내는 분이 상품을 준비 중입니다|운송장번호를 입력하세요/ },
+  // The page looks the number in its address up on load and shows an unknown one without rows.
+  { carrier: 'shengyue', number: 'SY0000000199',
+    route: /^https:\/\/shengyue56\.com\/pages\/tracking\.html\?no=SY0000000199$/,
+    marker: /暂无轨迹信息/ },
 ];
 
 const moreCases: TrackingLinkCase[] = [

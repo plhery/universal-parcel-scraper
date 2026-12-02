@@ -1,0 +1,104 @@
+{
+  "trackingNumber": "9200190362718811794136",
+  "success": true,
+  "status": "签收",
+  "destination": "US",
+  "productName": "美国虚拟仓-普货",
+  "tracks": [
+    {
+      "date": "2026-03-19 09:53:00",
+      "content": "DEARBORN, MI 48120, Delivered, In.At Mailbox -> Your item was delivered in or at the mailbox at 9:53 am on March 19, 2026 in DEARBORN, MI 48120.",
+      "location": "DEARBORN, MI 48120"
+    },
+    {
+      "date": "2026-03-19 06:10:00",
+      "content": "DEARBORN, MI 48120, Out for Delivery",
+      "location": "DEARBORN, MI 48120"
+    },
+    {
+      "date": "2026-03-19 04:41:00",
+      "content": "DEARBORN, MI 48120, Arrived at Post Office",
+      "location": "DEARBORN, MI 48120"
+    },
+    {
+      "date": "2026-03-19 02:38:00",
+      "content": "DEARBORN, MI 48120, Arrived at USPS Facility",
+      "location": "DEARBORN, MI 48120"
+    },
+    {
+      "date": "2026-03-19 01:43:00",
+      "content": "DETROIT MI DISTRIBUTION CENTER, Departed USPS Regional Facility",
+      "location": "DETROIT MI DISTRIBUTION CENTER"
+    },
+    {
+      "date": "2026-03-18 19:16:00",
+      "content": "DETROIT MI DISTRIBUTION CENTER, Arrived at USPS Regional Destination Facility -> Your item arrived at our DETROIT MI DISTRIBUTION CENTER destination facility on March 18, 2026 at 7:16 pm. The item is currently in transit to the destination.",
+      "location": "DETROIT MI DISTRIBUTION CENTER"
+    },
+    {
+      "date": "2026-03-18 01:50:00",
+      "content": "CHICAGO IL DISTRIBUTION CENTER, Departed USPS Regional Facility",
+      "location": "CHICAGO IL DISTRIBUTION CENTER"
+    },
+    {
+      "date": "2026-03-17 13:49:00",
+      "content": "CHICAGO IL DISTRIBUTION CENTER, Arrived at USPS Regional Facility",
+      "location": "CHICAGO IL DISTRIBUTION CENTER"
+    },
+    {
+      "date": "2026-03-16 17:53:15",
+      "content": "Arrived at local carrier",
+      "location": "US"
+    },
+    {
+      "date": "2026-03-16 00:00:00",
+      "content": "In Transit to Next Facility, Arriving On Time -> Your package is moving within the USPS network and is on track to be delivered by the expected delivery date. It is currently in transit to the next facility.",
+      "location": ""
+    },
+    {
+      "date": "2026-03-15 22:03:57",
+      "content": "US Custom Clearance Completed",
+      "location": "US"
+    },
+    {
+      "date": "2026-03-15 12:17:30",
+      "content": "Arrived at US Airport",
+      "location": "US"
+    },
+    {
+      "date": "2026-03-15 00:00:00",
+      "content": "In Transit to Next Facility, Arriving On Time -> Your package is moving within the USPS network and is on track to be delivered by the expected delivery date. It is currently in transit to the next facility.",
+      "location": ""
+    },
+    {
+      "date": "2026-03-14 16:27:12",
+      "content": "Departed From HK CENTER",
+      "location": "HONGKONG"
+    },
+    {
+      "date": "2026-03-13 18:02:31",
+      "content": "Arrived at HK CENTER",
+      "location": "HONGKONG"
+    },
+    {
+      "date": "2026-03-13 00:55:09",
+      "content": "Item outbound in sorting center.",
+      "location": "SHENZHEN"
+    },
+    {
+      "date": "2026-03-12 22:30:02",
+      "content": "Item inbound in sorting center.",
+      "location": "SHENZHEN"
+    },
+    {
+      "date": "2026-03-12 19:20:58",
+      "content": "到达收货点",
+      "location": "SZ"
+    },
+    {
+      "date": "2026-03-12 13:21:29",
+      "content": "货物电子信息已经收到",
+      "location": ""
+    }
+  ]
+}

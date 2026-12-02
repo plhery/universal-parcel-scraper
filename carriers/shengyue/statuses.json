@@ -1,0 +1,14 @@
+{
+  "carrier": "shengyue",
+  "entries": [
+    {"wording": "货物电子信息已经收到", "language": "zh", "english": "The electronic cargo information has been received", "stage": "registered", "confirmedBy": "live", "note": "The Hualei platform's order row: the shipment's data received, before a warehouse takes the parcel in."},
+    {"wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "live", "note": "The warehouse that takes the parcel in, named by its town's code; the shared wording rules read it."},
+    {"wording": "货物离开操作中心", "language": "zh", "english": "Goods left the operation centre", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel leaves the warehouse on its way to the export."},
+    {"wording": "出口报关中", "language": "zh", "english": "Export declaration in progress", "stage": "in_transit", "confirmedBy": "live", "note": "The export's declaration at the origin; the shared wording rules read it."},
+    {"wording": "出口报关已放行", "language": "zh", "english": "Export declaration released", "stage": "in_transit", "confirmedBy": "live", "note": "The origin's customs release the export, before the flight."},
+    {"wording": "航班已离港", "language": "zh", "english": "The flight has departed", "stage": "in_transit", "confirmedBy": "live", "note": "The line's flight leaves the origin."},
+    {"wording": "航班已抵达", "language": "zh", "english": "The flight has arrived", "stage": "in_transit", "confirmedBy": "live", "note": "The line's flight lands in the destination country."},
+    {"wording": "清关中", "language": "zh", "english": "Customs clearance in progress", "stage": "customs", "confirmedBy": "live", "note": "The import's clearance at the destination; the shared wording rules read it."},
+    {"wording": "清关完成，待服务商提取", "language": "zh", "english": "Clearance complete, awaiting collection by the delivery carrier", "stage": "in_transit", "confirmedBy": "live", "note": "The import cleared, waiting for the delivery carrier to collect it; the shared wording rules read it."}
+  ]
+}
