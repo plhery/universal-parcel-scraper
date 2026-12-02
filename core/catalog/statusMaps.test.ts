@@ -2282,6 +2282,16 @@ describe('declared status maps', () => {
     expect(answer('topyou', '15', 'Consignment received at the PostNL Acceptance Centre')).toEqual(mapped('in_transit'));
   });
 
+  it("answers GOFO's last-mile rows DHLink relays and Delnext's transit and unavailable pickup point", () => {
+    expect(answer('dhlink', null, 'Package departed from sorting center')).toEqual(mapped('in_transit'));
+    expect(answer('dhlink', null, 'Preparing for delivery')).toEqual(mapped('in_transit'));
+    expect(answer('dhlink', null, 'Delivery failed, type: Recipient absent or address unreachable. We will redeliver as soon as possible. Please be patient and keep in touch.'))
+      .toEqual(mapped('failed_attempt'));
+    expect(answer('dhlink', null, 'Delivery failed, type: Refused. We will redeliver as soon as possible.')).toEqual(mapped('failed_attempt'));
+    expect(answer('delnext', null, 'Em trânsito para o destino')).toEqual(mapped('in_transit'));
+    expect(answer('delnext', null, 'Ponto de recolha não disponível')).toEqual(mapped('exception'));
+  });
+
   it("answers 4PX's relayed delivery-date notice as a gap, and J&T Mexico's problem parcel, Correios's customs selection, Passport's first leg, JS Express's courier leg and YDH's iMile row by their own maps", () => {
     expect(answer('four-px', 'FPX_O_IR', 'Expected delivery date updated')).toEqual(gap);
     expect(answer('j-and-t-mx', null, 'Paquete con problema')).toEqual(mapped('exception'));

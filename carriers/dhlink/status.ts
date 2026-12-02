@@ -157,6 +157,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // The last-mile carrier's sorting centre, days after the hand-over to it.
   ['arrived at sorting center', 'in_transit'],
   ['the package left sorting center', 'in_transit'],
+  ['package departed from sorting center', 'in_transit'],
+  // GOFO's last mile getting the parcel ready for its round, hours or days before the round itself.
+  ['preparing for delivery', 'in_transit'],
   // After the pickup at the destination airport, the consolidation broken down for import clearance: a delay at
   // that step holds the parcel in customs, while the pallets' breakdown itself is handling before clearance.
   ['customs deconsolidation delay', 'customs'],
@@ -224,6 +227,8 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   [/已妥投$/, 'delivered'],
   // USPS's attempt, relayed after the post office's place.
   [/\bno access to delivery location$/, 'failed_attempt'],
+  // GOFO's attempt after its round, with the reason after "type:" and a promise to deliver again.
+  [/^delivery failed, type: [^.]{1,80}\./, 'failed_attempt'],
   // UniUni's sorting hub, its processing there and its transit scans, relayed with or without the hub's place first.
   [/^(?:[^,]{1,60}, )?parcel received at uniuni sorting hub\.?$/, 'in_transit'],
   [/^(?:[^,]{1,60}, )?parcel processed\.?$/, 'in_transit'],
