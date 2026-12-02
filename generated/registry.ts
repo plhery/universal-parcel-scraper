@@ -1807,6 +1807,7 @@ import { adapter as rafPh } from '../carriers/raf-ph/adapter.js';
 import { adapter as ramHandToHand } from '../carriers/ram-hand-to-hand/adapter.js';
 import { adapter as ranExpress } from '../carriers/ran-express/adapter.js';
 import { adapter as rapidDespatch } from '../carriers/rapid-despatch/adapter.js';
+import { adapter as raydoLogistics } from '../carriers/raydo-logistics/adapter.js';
 import { adapter as rayspeed } from '../carriers/rayspeed/adapter.js';
 import { adapter as recibelo } from '../carriers/recibelo/adapter.js';
 import { adapter as redecarga } from '../carriers/redecarga/adapter.js';
@@ -4481,6 +4482,7 @@ export const REGISTRY: RegistryDefinition = {
     "ram-hand-to-hand": ramHandToHand,
     "ran-express": ranExpress,
     "rapid-despatch": rapidDespatch,
+    "raydo-logistics": raydoLogistics,
     "rayspeed": rayspeed,
     "recibelo": recibelo,
     "redecarga": redecarga,
@@ -7809,6 +7811,7 @@ export const REGISTRY: RegistryDefinition = {
     "rapid-courier-gr": "universal",
     "rapid-despatch": "rapid-despatch",
     "rapido-ochoa": "universal",
+    "raydo-logistics": "raydo-logistics",
     "rayspeed": "rayspeed",
     "rds-delivery": "universal",
     "recibelo": "recibelo",

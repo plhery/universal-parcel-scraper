@@ -84751,6 +84751,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "raydo-logistics": {
+    "displayName": "Raydo Logistics",
+    "color": "#1565c0",
+    "aliases": [
+      "RayDo"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "raydo-logistics",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.raydoexp.cn/tracking.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "rayspeed": {
     "displayName": "RaySpeed Asia",
     "color": "#25266a",
@@ -122419,6 +122439,7 @@ export const CARRIER_IDS = [
   "rapid-courier-gr",
   "rapid-despatch",
   "rapido-ochoa",
+  "raydo-logistics",
   "rayspeed",
   "rds-delivery",
   "recibelo",
@@ -126004,6 +126025,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "rapid-courier-gr": [],
   "rapid-despatch": [],
   "rapido-ochoa": [],
+  "raydo-logistics": [],
   "rayspeed": ["rayspeed-1"],
   "rds-delivery": [],
   "recibelo": [],

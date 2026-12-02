@@ -84746,6 +84746,26 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "raydo-logistics": {
+    "displayName": "Raydo Logistics",
+    "color": "#1565c0",
+    "aliases": [
+      "RayDo"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "raydo-logistics",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.raydoexp.cn/tracking.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "rayspeed": {
     "displayName": "RaySpeed Asia",
     "color": "#25266a",

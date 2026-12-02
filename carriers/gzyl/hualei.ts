@@ -105,6 +105,12 @@ export interface HualeiTenant {
    */
   readonly bareUnknownPage?: true;
   /**
+   * Only the track interface can be reached, through a relay the carrier's own tracking page asks,
+   * which serves no tracking page. The interface's no-row answer is then the not-found that page
+   * shows, for an order without scans too.
+   */
+  readonly trackOnly?: true;
+  /**
    * The tenant's own numbers. Once the delivery carrier's number has taken
    * `trackingNumber`, the track interface still finds an order by its own
    * number but returns it in no field: a lone record that holds none of the
@@ -972,7 +978,7 @@ export class HualeiTracker {
     }
     // A row whose wording or place GBK lost is read from the page, which is UTF-8. A page that cannot
     // be read leaves the reply as it came; a lookup whose signal has ended stops.
-    const page = losesText(payload) ? await this.pageHtml(number, signal, left()).catch((error: unknown) => {
+    const page = losesText(payload) && !this.tenant.trackOnly ? await this.pageHtml(number, signal, left()).catch((error: unknown) => {
       if (signal.aborted) throw error;
       return undefined;
     }) : undefined;
@@ -1015,11 +1021,14 @@ export class HualeiTracker {
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeHualeiNumber(raw, this.tenant.provider);
     // The track interface first; its "no row" answer is settled by the page,
-    // which tells an unknown number from an order without scans.
+    // which tells an unknown number from an order without scans, where the tenant serves one.
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       const deadline = performance.now() + timeoutMs;
       const left = () => Math.max(1, Math.floor(deadline - performance.now()));
-      return await this.track(number, signal, left) ?? await this.page(number, signal, left());
+      const result = await this.track(number, signal, left);
+      if (result) return result;
+      if (this.tenant.trackOnly) throw new NotFoundError(this.tenant.provider);
+      return await this.page(number, signal, left());
     };
     // A request that fails to reach the tracker, or hangs, gets one more try:
     // the first gets half of the budget, so the retry fits in the rest.

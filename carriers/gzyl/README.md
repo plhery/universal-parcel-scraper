@@ -24,7 +24,9 @@ status maps.
    tracking page the tenant's site opens. The page answers an unknown number with an empty
    waybill that only echoes the number, which is the only not-found; on
    [LJS's](../ljs/README.md) older tenant, with its bare search form, no waybill and the number not
-   echoed, which is not-found there alone (`bareUnknownPage`). An order without pieces,
+   echoed, which is not-found there alone (`bareUnknownPage`). A tenant reached only through a
+   relay that passes on the track interface and serves no page, as [Raydo Logistics](../raydo-logistics/README.md)'s
+   is, takes the no-row answer as not-found itself (`trackOnly`). An order without pieces,
    destination or scans yet shows the number as its tracking or transfer number too, and has no
    history yet. It also shows the
    platform's own row for an order without scans, which some tenants' interfaces leave out.
