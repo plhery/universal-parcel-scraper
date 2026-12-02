@@ -13,6 +13,7 @@ import { adapter as carrier24curier } from '../carriers/24curier/adapter.js';
 import { adapter as carrier2660Express } from '../carriers/2660-express/adapter.js';
 import { adapter as carrier2go } from '../carriers/2go/adapter.js';
 import { adapter as carrier360lion } from '../carriers/360lion/adapter.js';
+import { adapter as carrier3peExpress } from '../carriers/3pe-express/adapter.js';
 import { adapter as carrier3plfulfill } from '../carriers/3plfulfill/adapter.js';
 import { adapter as carrier472 } from '../carriers/4-72/adapter.js';
 import { adapter as carrier4aExpress } from '../carriers/4a-express/adapter.js';
@@ -2666,6 +2667,7 @@ export const REGISTRY: RegistryDefinition = {
     "2660-express": carrier2660Express,
     "2go": carrier2go,
     "360lion": carrier360lion,
+    "3pe-express": carrier3peExpress,
     "3plfulfill": carrier3plfulfill,
     "4-72": carrier472,
     "4a-express": carrier4aExpress,
@@ -5323,7 +5325,7 @@ export const REGISTRY: RegistryDefinition = {
     "2go": "2go",
     "360lion": "360lion",
     "360zebra": "universal",
-    "3pe-express": "universal",
+    "3pe-express": "3pe-express",
     "3plfulfill": "3plfulfill",
     "4-72": "4-72",
     "4a-express": "4a-express",

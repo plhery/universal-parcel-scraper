@@ -6509,7 +6509,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "3pe-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.3peex.com/",
     "trackingSearchUrl": "https://www.3peex.com/tracking.html",

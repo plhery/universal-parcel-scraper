@@ -1,0 +1,27 @@
+{
+  "code": 200,
+  "statusCode": 200,
+  "msg": "操作成功！",
+  "data": [
+    {
+      "success": true,
+      "message": null,
+      "orderNo": "3PE0100000000017",
+      "waybillId": "W0000017",
+      "carrier": "USPS",
+      "carrierNo": "9400111201080805483016",
+      "origin": "CN",
+      "detail": { "country": "美国", "countryEn": "United States", "guoJia": "美国" },
+      "trackDetailList": [
+        { "trackTime": "2026-03-12 14:21:00", "timezone": -5, "location": "Example City, NY", "locationEn": "Example City, NY", "description": "Delivered, in/at mailbox", "descriptionEn": "Delivered, in/at mailbox", "isHide": false },
+        { "trackTime": "2026-03-12 07:02:00", "timezone": -5, "location": "Example City, NY", "description": "Out for delivery", "isHide": false },
+        { "trackTime": "2026-03-10 09:40:00", "timezone": -5, "location": "纽约", "locationEn": "New York", "description": "清关完成", "descriptionEn": "Customs clearance completed", "isHide": false },
+        { "trackTime": "2026-03-09 18:15:00", "timezone": -5, "location": "纽约", "locationEn": "New York", "description": "到达目的国", "descriptionEn": "Arrived in destination country", "isHide": false },
+        { "trackTime": "2026-03-08 23:30:00", "timezone": 8, "location": "深圳", "description": "内部备注", "isHide": true },
+        { "trackTime": "2026-03-06 16:05:00", "timezone": 8, "location": "深圳", "description": "已揽收", "isHide": false },
+        { "trackTime": "2026-03-05 10:00:00", "timezone": 8, "location": "深圳", "description": "已收到电子信息", "isHide": false }
+      ],
+      "trackAllDetailList": null
+    }
+  ]
+}
