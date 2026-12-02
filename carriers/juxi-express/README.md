@@ -49,9 +49,12 @@ Express stays on universal providers.
 and [Sumool's carrier directory](https://shipping.sumool.com/?pageIndex=17&pagesize=20)
 still name Shanghai Juxi. Sumool exposes its shipping-channel catalogue, but neither listing
 publishes a replacement guest tracking endpoint. Track718's Juxi listing points to the same
-carrier website. No official guest tracking app was found. A working merchant portal address
+carrier website. No official guest tracking app was found. No ITDIDA, rtb56, Kingtrans or T6
+tenant carries Juxi's name. 17TRACK still serves Juxi's own rows under its SHJX carrier, so
+Juxi's system answers at an address no public page gives. A working merchant portal address
 could establish the current Hualei service; a new waybill alone cannot restore the retired hosts.
-Enabled universal providers remain the usable route.
+Enabled universal providers remain the usable route, and their answer proposes the delivering
+carrier, such as GOFO or USPS, as the hand-off once it names that carrier's number.
 
 ## Testing
 
