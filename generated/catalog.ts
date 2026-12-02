@@ -33427,6 +33427,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "ecwharf": {
+    "displayName": "ECWHARF",
+    "color": "#7a3e9d",
+    "aliases": [
+      "一达通运",
+      "山东一达通运供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ecwharf",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://shandong.ydhex.com/track_query.aspx",
+    "trackingSearchUrl": "http://shandong.ydhex.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "shandong.ydhex.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ed-post": {
     "displayName": "ED POST",
     "color": "#c94c40",
@@ -117863,6 +117895,7 @@ export const CARRIER_IDS = [
   "ecourier",
   "ecourier-uk",
   "ecparcel",
+  "ecwharf",
   "ed-post",
   "edasun",
   "edi-express",
@@ -121344,6 +121377,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ecourier": ["ecourier-1"],
   "ecourier-uk": [],
   "ecparcel": ["ecparcel-1"],
+  "ecwharf": [],
   "ed-post": ["ed-post-1"],
   "edasun": [],
   "edi-express": [],

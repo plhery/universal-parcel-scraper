@@ -611,6 +611,7 @@ import { adapter as ecoscooting } from '../carriers/ecoscooting/adapter.js';
 import { adapter as ecourier } from '../carriers/ecourier/adapter.js';
 import { adapter as ecourierUk } from '../carriers/ecourier-uk/adapter.js';
 import { adapter as ecparcel } from '../carriers/ecparcel/adapter.js';
+import { adapter as ecwharf } from '../carriers/ecwharf/adapter.js';
 import { adapter as edPost } from '../carriers/ed-post/adapter.js';
 import { adapter as edasun } from '../carriers/edasun/adapter.js';
 import { adapter as ediExpress } from '../carriers/edi-express/adapter.js';
@@ -3177,6 +3178,7 @@ export const REGISTRY: RegistryDefinition = {
     "ecourier": ecourier,
     "ecourier-uk": ecourierUk,
     "ecparcel": ecparcel,
+    "ecwharf": ecwharf,
     "ed-post": edPost,
     "edasun": edasun,
     "edi-express": ediExpress,
@@ -5986,6 +5988,7 @@ export const REGISTRY: RegistryDefinition = {
     "ecourier": "ecourier",
     "ecourier-uk": "ecourier-uk",
     "ecparcel": "ecparcel",
+    "ecwharf": "ecwharf",
     "ed-post": "ed-post",
     "edasun": "edasun",
     "edi-express": "edi-express",

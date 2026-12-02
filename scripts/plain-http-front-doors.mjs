@@ -73,6 +73,7 @@ export const plainHttpFrontDoors = {
   'duole-trade': 'its tracker is a Hualei tenant on www.dlmy.net:8082, served over plain HTTP only',
   'dyj-express': 'its tracker is a Hualei tenant on 43.138.180.250:8082, served over plain HTTP only',
   eazport: 'its tracker is an rtb56 tenant on zyt.rtb56.com, served over plain HTTP only',
+  ecwharf: 'its tracker is an rtb56 tenant on shandong.ydhex.com, served over plain HTTP only',
   'ed-post': 'its tracker is a Hualei tenant on www.666post.com:8082, served over plain HTTP only',
   'ekuaiyun-supply-chain': 'its tracker is a jiyunamei tenant on eky56.jiyunamei.com:5903, served over plain HTTP only',
   'eps-cross-border': 'its tracker is a Hualei tenant on www.eps56.com:8082, served over plain HTTP only',
