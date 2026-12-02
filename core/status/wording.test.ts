@@ -1440,6 +1440,9 @@ describe('classifyWording', () => {
       // As J&T China's, Deppon's and Jumppoint's own maps read them: a collection point holding the parcel, one
       // signing for it as the recipient's signer, and a pickup point sending back a parcel nobody collected.
       ['已代收', 'ready_for_pickup'], ['包裹已代收', 'ready_for_pickup'], ['代收点签收', 'delivered'], ['代收點簽收', 'delivered'],
+      // China Post's courier leaving the parcel with a consolidation warehouse, which signs for it, and with a station.
+      ['您的快件已代收【示例仓储中心】，如有疑问请电联快递员【示例】，服务热线11183。', 'delivered'],
+      ['您的快件已代收【示例集运仓】', 'delivered'], ['您的快件已代收【示例驿站】', 'ready_for_pickup'],
       // A courier's round ending with the parcel kept at a station or locker, and the recipient collecting it with the code.
       ['快件已由示例快递员送达菜鸟驿站暂存，取件地址：示例路1号，请及时取件。', 'ready_for_pickup'],
       ['快件已暂存至示例驿站，取件地址：示例路1号', 'ready_for_pickup'], ['快件已暫存至【示例驛站】', 'ready_for_pickup'],

@@ -422,6 +422,9 @@ const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   [new RegExp(String.raw`${ZH_LEAD}(?:未能?妥投|妥投失[败敗]|(?:投[递遞]|派送|配送|派件)失[败敗]|已[试試]投)`), 'failed_attempt'],
   // A collection point signed for the parcel: the signer Deppon's map names on its delivery, "代收点签收".
   [new RegExp(String.raw`${ZH_LEAD}代收[点點][签簽]收 ?$`), 'delivered'],
+  // A warehouse signed for the parcel on the recipient's behalf, as China Post words a delivery to a consolidation
+  // warehouse ("您的快件已代收【…仓储中心】"): no pickup point keeps it for the recipient.
+  [new RegExp(String.raw`${ZH_LEAD}已[经經]?代收【[^【】]{0,40}?(?:仓|倉)[^【】]{0,20}】`), 'delivered'],
   // Held for the recipient by a collection point, as J&T China's and ZTO's maps read a bare "已代收".
   [new RegExp(String.raw`${ZH_LEAD}已[经經]?代收${ZH_END}`), 'ready_for_pickup'],
   [new RegExp(String.raw`${ZH_LEAD}已[经經]?被?取走${ZH_END}`), 'delivered'],
