@@ -24,17 +24,39 @@ export function parcelsAppTicket(html: string): string | undefined {
 // this fixed telemetry profile of Chrome on a Mac, including its documented
 // "undefined" stack fallback, when the window's inner size (third) fits inside its
 // outer size (first). It refuses a window larger inside than outside, a request
-// without Accept-Language or jQuery's JSON Accept, and a User-Agent that names no
-// browser or an outdated Chrome, with a bare NO_DATA. The checksum below binds the
-// profile to each number. The ticket (pt) comes from the tracking page; the sensor (s2)
-// and detected-carrier fields the page adds are not required.
+// without Accept-Language, jQuery's JSON Accept or Chrome's client hints, and a
+// User-Agent that names no browser or an outdated Chrome, with a bare NO_DATA. The
+// checksum below binds the profile to each number. The ticket (pt) comes from the
+// tracking page; the sensor (s2) and detected-carrier fields the page adds are not required.
 const CHROME_142_RELEASE = Date.UTC(2025, 9, 28);
 const CHROME_RELEASE_CYCLE_MS = 28 * 86_400_000;
 
+/** The major version Chrome's four-week stable releases have reached. */
+const chromeMajor = (now: number): number => 142 + Math.max(0, Math.floor((now - CHROME_142_RELEASE) / CHROME_RELEASE_CYCLE_MS));
+
 /** Desktop Chrome on a Mac, at the major version Chrome's four-week stable releases have reached. */
 export function parcelsAppUserAgent(now = Date.now()): string {
-  const major = 142 + Math.max(0, Math.floor((now - CHROME_142_RELEASE) / CHROME_RELEASE_CYCLE_MS));
-  return `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36`;
+  return `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeMajor(now)}.0.0.0 Safari/537.36`;
+}
+
+// Chrome's GREASE brand and brand order, both chosen by the major version (Chromium's user_agent_utils.cc).
+const GREASE_CHARS = [' ', '(', ':', '-', '.', '/', ')', ';', '=', '?', '_'];
+const GREASE_VERSIONS = ['8', '99', '24'];
+const BRAND_ORDERS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] as const;
+
+/**
+ * The client hints desktop Chrome on a Mac sends with each request, for the same version as
+ * `parcelsAppUserAgent`. ParcelsApp's API answers a request without them with a bare NO_DATA.
+ */
+export function parcelsAppClientHints(now = Date.now()): Record<string, string> {
+  const major = chromeMajor(now);
+  const [grease, chromium, chrome] = BRAND_ORDERS[major % BRAND_ORDERS.length]!;
+  const brands: string[] = [];
+  const char = (seed: number) => GREASE_CHARS[seed % GREASE_CHARS.length];
+  brands[grease] = `"Not${char(major)}A${char(major + 1)}Brand";v="${GREASE_VERSIONS[major % GREASE_VERSIONS.length]}"`;
+  brands[chromium] = `"Chromium";v="${major}"`;
+  brands[chrome] = `"Google Chrome";v="${major}"`;
+  return { 'Sec-CH-UA': brands.join(', '), 'Sec-CH-UA-Mobile': '?0', 'Sec-CH-UA-Platform': '"macOS"' };
 }
 
 const TELEMETRY = '1470x832,1470x832,1470x709,no,MacIntel,Gecko,Mozilla,Netscape,Google Inc.,true,true,'
@@ -99,36 +121,37 @@ export class ParcelsAppHttpClient {
     const number = numberOf(trackingNumber);
     if (!Number.isFinite(timeoutMs) || timeoutMs < 1) throw new TypeError('ParcelsApp HTTP timeout must be positive');
     const deadline = performance.now() + timeoutMs;
-    const userAgent = parcelsAppUserAgent();
+    const now = Date.now();
+    const browser = { 'User-Agent': parcelsAppUserAgent(now), ...parcelsAppClientHints(now) };
     const egress = this.pageEgresses.length ? this.pageEgresses[this.turn++ % this.pageEgresses.length] : undefined;
     if (egress) {
-      const ticket = await this.ticket(number, userAgent, egress.fetcher, Math.min(PAGE_TIMEOUT_MS, timeoutMs / 2), signal)
+      const ticket = await this.ticket(number, browser, egress.fetcher, Math.min(PAGE_TIMEOUT_MS, timeoutMs / 2), signal)
         .catch((error: unknown) => { if (signal?.aborted) throw error; return undefined; });
       if (ticket) {
-        const payload = await this.ask(number, postcode, ticket, userAgent, deadline, signal);
+        const payload = await this.ask(number, postcode, ticket, browser, deadline, signal);
         if (!ticketRefused(payload)) return payload;
       }
     }
-    const ticket = await this.ticket(number, userAgent, this.fetcher, Math.min(PAGE_TIMEOUT_MS, deadline - performance.now()), signal);
-    return this.ask(number, postcode, ticket, userAgent, deadline, signal);
+    const ticket = await this.ticket(number, browser, this.fetcher, Math.min(PAGE_TIMEOUT_MS, deadline - performance.now()), signal);
+    return this.ask(number, postcode, ticket, browser, deadline, signal);
   }
 
-  private async ticket(number: string, userAgent: string, fetcher: typeof fetch | undefined, timeoutMs: number,
+  private async ticket(number: string, browser: Record<string, string>, fetcher: typeof fetch | undefined, timeoutMs: number,
     signal?: AbortSignal): Promise<string | undefined> {
     const page = await fetchBounded(parcelsAppPage(number), {
-      signal, headers: { 'User-Agent': userAgent, 'Accept-Language': 'en-US,en;q=0.9', Accept: 'text/html,application/xhtml+xml' },
+      signal, headers: { ...browser, 'Accept-Language': 'en-US,en;q=0.9', Accept: 'text/html,application/xhtml+xml' },
     }, { provider: 'ParcelsApp', fetcher, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: 1_000_000 });
     return parcelsAppTicket(decodeText(page.bytes));
   }
 
-  private async ask(number: string, postcode: string | null | undefined, ticket: string | undefined, userAgent: string,
+  private async ask(number: string, postcode: string | null | undefined, ticket: string | undefined, browser: Record<string, string>,
     deadline: number, signal?: AbortSignal): Promise<unknown> {
     const { bytes } = await fetchBounded(PARCELSAPP_API, {
       method: 'POST', signal,
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
         Origin: 'https://parcelsapp.com', Referer: parcelsAppPage(number),
-        'User-Agent': userAgent, 'Accept-Language': 'en-US,en;q=0.9', 'X-Requested-With': 'XMLHttpRequest',
+        ...browser, 'Accept-Language': 'en-US,en;q=0.9', 'X-Requested-With': 'XMLHttpRequest',
         Accept: 'application/json, text/javascript, */*; q=0.01',
       },
       body: parcelsAppRequest(number, postcode, ticket),

@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { parcelsAppChecksum, parcelsAppPage, parcelsAppRequest, parcelsAppTicket, parcelsAppUserAgent, ParcelsAppHttpClient, PARCELSAPP_API } from './http.js';
+import {
+  parcelsAppChecksum, parcelsAppClientHints, parcelsAppPage, parcelsAppRequest, parcelsAppTicket, parcelsAppUserAgent, ParcelsAppHttpClient, PARCELSAPP_API,
+} from './http.js';
 
 describe('ParcelsApp public request protocol', () => {
   it.each([
@@ -45,6 +47,15 @@ describe('ParcelsApp public request protocol', () => {
     expect(chrome(Date.UTC(2025, 0, 1))).toBe('142');
   });
 
+  it("sends Chrome's client hints for the version the User-Agent names, since ParcelsApp refuses a request without them", () => {
+    // The brand string desktop Chrome 158 on a Mac sent, and Chrome 142's from the same rules.
+    expect(parcelsAppUserAgent(Date.UTC(2027, 0, 20))).toContain('Chrome/158.0.0.0');
+    expect(parcelsAppClientHints(Date.UTC(2027, 0, 20))).toEqual({
+      'Sec-CH-UA': '"Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"', 'Sec-CH-UA-Mobile': '?0', 'Sec-CH-UA-Platform': '"macOS"',
+    });
+    expect(parcelsAppClientHints(Date.UTC(2025, 9, 28))['Sec-CH-UA']).toBe('"Chromium";v="142", "Google Chrome";v="142", "Not_A Brand";v="99"');
+  });
+
   it('preserves leading zeros and alphanumeric postcodes, without allowing extra fields', () => {
     for (const postcode of ['01234', 'SW1A 1AA', '12-345', '01234&extra[email]=test']) {
       const form = new URLSearchParams(parcelsAppRequest('ZZ12345678900', ` ${postcode} `).toString());
@@ -68,11 +79,14 @@ describe('ParcelsApp public request protocol', () => {
     const form = new URLSearchParams(String(fetcher.mock.calls[1]![1]!.body));
     expect([form.get('pt'), form.get('ptv'), form.get('extra[zipcode]')]).toEqual([ticket, '1', '01234']);
     expect(new Headers(fetcher.mock.calls[0]![1]!.headers).get('User-Agent')).toBe(parcelsAppUserAgent());
+    expect(new Headers(fetcher.mock.calls[0]![1]!.headers).get('Sec-CH-UA')).toBe(parcelsAppClientHints()['Sec-CH-UA']);
     expect(new Headers(fetcher.mock.calls[0]![1]!.headers).has('cookie')).toBe(false);
     const headers = new Headers(fetcher.mock.calls[1]![1]!.headers);
     expect(headers.get('Content-Type')).toContain('application/x-www-form-urlencoded');
     expect(headers.get('User-Agent')).toMatch(/^Mozilla\/5\.0 \(Macintosh;.* Chrome\/\d/);
     expect(headers.get('User-Agent')).toBe(parcelsAppUserAgent());
+    for (const [name, value] of Object.entries(parcelsAppClientHints())) expect(headers.get(name)).toBe(value);
+    expect(headers.get('Sec-CH-UA')).toContain(`"Google Chrome";v="${/Chrome\/(\d+)/.exec(parcelsAppUserAgent())![1]}"`);
     expect(headers.get('Accept-Language')).toBe('en-US,en;q=0.9');
     expect(headers.get('Accept')).toBe('application/json, text/javascript, */*; q=0.01');
     expect(headers.has('cookie')).toBe(false);

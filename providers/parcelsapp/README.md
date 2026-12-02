@@ -85,8 +85,10 @@ Built from the site's tracking bundle (`packs/js/application-….js`; the
   telemetry profile, whose inner window (third field) fits inside its outer window (first
   field). Without the trailing checksum tuple the API returns `RELOAD`.
 - Headers: `Accept-Language`, jQuery's JSON `Accept`
-  (`application/json, text/javascript, */*; q=0.01`) and a desktop Chrome `User-Agent` whose
-  major version follows Chrome's four-week stable releases, counted from Chrome 142.
+  (`application/json, text/javascript, */*; q=0.01`), a desktop Chrome `User-Agent` whose
+  major version follows Chrome's four-week stable releases, counted from Chrome 142, and the
+  client hints Chrome on a Mac sends for that version (`Sec-CH-UA`, with Chrome's GREASE
+  brand and brand order, `Sec-CH-UA-Mobile` and `Sec-CH-UA-Platform`).
 - `pt`: the ticket the tracking page sets as `window.parcelsTicket`, read from a plain GET of
   that page, with `ptv=1`. ParcelsApp signs it for the requesting network and the time it
   was issued, so it is fetched for each lookup and never stored. Without it the API answers
@@ -94,9 +96,9 @@ Built from the site's tracking bundle (`packs/js/application-….js`; the
 - A stored postcode uses `extra[zipcode]`.
 
 ParcelsApp refuses, with a bare `NO_DATA`, a window larger inside than outside, a request
-without `Accept-Language` or that `Accept`, and a `User-Agent` that names no browser or an
-outdated Chrome. A fixed version would age into a refusal, so the adapter names the version
-Chrome has reached.
+without `Accept-Language`, that `Accept` or the client hints, and a `User-Agent` that names
+no browser or an outdated Chrome. A fixed version would age into a refusal, so the adapter
+names the version Chrome has reached.
 The sensor (`s2`), detected-carrier (`extra[detectedSlugs]`) and CSRF fields the page also
 sends are not required.
 
@@ -954,8 +956,8 @@ alone is enough. The browser step exists for future protocol changes.
   every lookup from that address with an instant bare `{"error":"NO_DATA"}` and HTTP 200,
   for any number, on the website too, for more than four hours. Another network got
   answers, and so did the production server, at a few lookups an hour.
-- Test with the adapter, not curl: curl's `User-Agent` names no browser, so ParcelsApp
-  refuses it.
+- Test with the adapter, not curl: curl's `User-Agent` names no browser and curl sends no
+  client hints, so ParcelsApp refuses it.
 - Email, phone, house-number, sign-in and country-selector forms are not supported.
 
 ## Rejected approaches

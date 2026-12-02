@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ParcelsAppTracker } from './adapter.js';
+import { PARCELSAPP_API } from './http.js';
 
 // Reference identifiers and any recipient data are supplied locally, never
 // committed. This file runs only with vitest.carriers-live.config.ts.
@@ -8,7 +9,8 @@ describe('ParcelsApp direct lookup', () => {
     let states: unknown[] = [];
     const fetcher: typeof fetch = async (url, init) => {
       const response = await fetch(url, init);
-      states = (await response.clone().json()).states;
+      // The tracking page comes first, for its ticket; only the API's reply is JSON.
+      if (String(url) === PARCELSAPP_API) states = (await response.clone().json()).states;
       return response;
     };
     const result = await new ParcelsAppTracker({ trawl: null, fetcher }).fetch(
