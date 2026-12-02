@@ -1149,6 +1149,7 @@ import { adapter as jetLogistic } from '../carriers/jet-logistic/adapter.js';
 import { adapter as jetPass } from '../carriers/jet-pass/adapter.js';
 import { adapter as jetizz } from '../carriers/jetizz/adapter.js';
 import { adapter as jetlineCouriers } from '../carriers/jetline-couriers/adapter.js';
+import { adapter as jetpak } from '../carriers/jetpak/adapter.js';
 import { adapter as jetspeed } from '../carriers/jetspeed/adapter.js';
 import { adapter as jgex } from '../carriers/jgex/adapter.js';
 import { adapter as jhCourier } from '../carriers/jh-courier/adapter.js';
@@ -3800,6 +3801,7 @@ export const REGISTRY: RegistryDefinition = {
     "jet-pass": jetPass,
     "jetizz": jetizz,
     "jetline-couriers": jetlineCouriers,
+    "jetpak": jetpak,
     "jetspeed": jetspeed,
     "jgex": jgex,
     "jh-courier": jhCourier,
@@ -6864,7 +6866,7 @@ export const REGISTRY: RegistryDefinition = {
     "jet-pass": "jet-pass",
     "jetizz": "jetizz",
     "jetline-couriers": "jetline-couriers",
-    "jetpak": "universal",
+    "jetpak": "jetpak",
     "jetra-express": "universal",
     "jetspeed": "jetspeed",
     "jgex": "jgex",

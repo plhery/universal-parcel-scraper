@@ -56058,7 +56058,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Stockholm",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jetpak",
+      "localClocks": true
     },
     "canaryUrl": "https://my.jetpak.com/app/en/track",
     "trackingUrlTemplate": "https://my.jetpak.com/app/en/track/awb/{trackingNumber}",

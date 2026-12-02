@@ -29,18 +29,51 @@
   "timezone": "Europe/Stockholm",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "jetpak",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "eta"
+  ],
   "portal": {
     "url": "https://my.jetpak.com/app/en/track/awb/{trackingNumber}",
     "searchUrl": "https://my.jetpak.com/app/en/track",
     "helpUrl": "https://jetpak.com/help/faqs/",
     "canaryUrl": "https://my.jetpak.com/app/en/track",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "weight",
+      "sender_address",
+      "recipient_address",
+      "recipient_name",
+      "delivery_photo",
+      "customer_reference"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta"
+    ],
+    "discarded": [
+      "weight",
+      "sender_address",
+      "recipient_address",
+      "recipient_name",
+      "delivery_photo",
+      "customer_reference"
+    ],
     "unavailable": []
   },
   "links": [
