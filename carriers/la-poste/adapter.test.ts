@@ -419,12 +419,28 @@ describe('La Poste refusal of a number it does not issue', () => {
     await expect(instance.recognize!(TRACKING_NUMBER)).resolves.toEqual({ known: false });
   });
 
+  it.each(['UT123456785NL', 'UA123456785CN'])('reads the HTTP 400 for %s, of the U series La Poste does not track, as invalid input', async (number) => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({
+      status: 400, response: { returnCode: 400, returnMessage: 'Le numéro que vous avez saisi n’est pas valide.', idShip: number,
+        technicalMessage: `Shipment build failed for idship ${number}. unable to fetch tracking data from SI` },
+    }, { status: 400 }));
+    await expect(new LaPosteTracker({ fetcher }).fetch(number)).rejects.toMatchObject({ kind: 'invalid_input', reason: 'wrong_number' });
+    expect(fetcher).toHaveBeenCalledOnce();
+    const instance = adapter({ trawl: null, browserExecutablePath: null, fetcher, recorder: recordingRecorder().recorder, env: {} });
+    await expect(instance.recognize!(number)).resolves.toEqual({ known: false });
+  });
+
   it('keeps any other HTTP 400 an HTTP failure', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => refusal(400));
     await expect(new LaPosteTracker({ fetcher }).fetch(TRACKING_NUMBER)).rejects.toMatchObject({ status: 400, kind: 'transport' });
     await expect(new LaPosteTracker({ fetcher }).fetch(TRACKING_NUMBER)).rejects.toBeInstanceOf(UpstreamHttpError);
+    // Code 400 refuses only the U series; another international number keeps the HTTP failure.
+    await expect(new LaPosteTracker({ fetcher }).fetch('RR123456785CN')).rejects.toMatchObject({ status: 400, kind: 'transport' });
+    fetcher.mockImplementation(async () => refusal(500));
+    await expect(new LaPosteTracker({ fetcher }).fetch('UT123456785NL')).rejects.toMatchObject({ status: 400, kind: 'transport' });
     fetcher.mockImplementation(async () => new Response('Bad Request', { status: 400 }));
     await expect(new LaPosteTracker({ fetcher }).fetch(TRACKING_NUMBER)).rejects.toMatchObject({ status: 400, kind: 'transport' });
+    await expect(new LaPosteTracker({ fetcher }).fetch('UT123456785NL')).rejects.toMatchObject({ status: 400, kind: 'transport' });
   });
 });
 

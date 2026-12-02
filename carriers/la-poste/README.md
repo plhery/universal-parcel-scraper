@@ -50,8 +50,14 @@ the requested number is read. `returnCode` 104 is the only positive not-found;
 any other non-zero code is inconclusive, so the router can fall back to a
 universal provider. A number outside La Poste's formats gets HTTP 400 with
 `returnCode` 412 ("numéro non postal") instead, and one with a wrong check digit
-HTTP 400 with `returnCode` 101 ("Clé de contrôle invalide"). Both are invalid
-input, so recognition reads them as unknown rather than as a transport failure.
+HTTP 400 with `returnCode` 101 ("Clé de contrôle invalide"). An international
+number of the U series (UA to UZ), whatever its country, gets HTTP 400 with
+`returnCode` 400 ("Le numéro que vous avez saisi n'est pas valide"): La Poste
+does not track that series. All three are invalid input, so recognition and
+hand-offs read them as unknown rather than as a transport failure. Any other
+400 stays an HTTP failure: the U series' refusal comes with a technical message
+("unable to fetch tracking data from SI") that a failure behind the feed could
+share.
 
 ## Notes
 

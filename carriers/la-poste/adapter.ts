@@ -27,7 +27,12 @@ import { eventStage, eventStatus, GROUP_STATUSES } from './status.js';
 // - An HTTP 400 whose `response.returnCode` is 412 ("numéro non postal") is
 //   La Poste refusing a number outside its formats, and 101 a number that fails
 //   its check digit ("Clé de contrôle invalide"), so both are invalid input.
-//   Any other 400 stays an HTTP failure.
+//   An international number of the U series (UA to UZ), whatever its country,
+//   gets an HTTP 400 with `returnCode` 400 ("Le numéro que vous avez saisi
+//   n'est pas valide"): La Poste does not track that series, so that is
+//   invalid input too. Any other 400 stays an HTTP failure, since the same
+//   code's technical message ("unable to fetch tracking data from SI") could
+//   also come from a failure behind the feed.
 // - Production HTTP 403s carried La Poste's "Site indisponible - Incident en
 //   cours" page and immediately following checks succeeded, so a 403 is
 //   retried up to three times inside the original deadline (see README.md).
@@ -60,6 +65,10 @@ const REFUSED_NUMBER_CODES = new Map([
   [101, 'La Poste rejects the check digit of this tracking number'],
   [412, 'La Poste does not issue this tracking number'],
 ]);
+/** The return code of an HTTP 400 for a number of the U series, which La Poste does not track. */
+const UNTRACKED_SERIES_CODE = 400;
+/** An international number of the U series. */
+const UNTRACKED_SERIES = /^U[A-Z]\d{9}[A-Z]{2}$/;
 
 function number(value: unknown): number | null {
   if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
@@ -414,7 +423,9 @@ export class LaPosteTracker {
         allowHttpStatuses: [400],
       });
       if (response.status === 400) {
-        const refusal = REFUSED_NUMBER_CODES.get(rejectionCode(bytes) ?? -1);
+        const code = rejectionCode(bytes) ?? -1;
+        const refusal = REFUSED_NUMBER_CODES.get(code) ?? (code === UNTRACKED_SERIES_CODE && UNTRACKED_SERIES.test(normalized)
+          ? 'La Poste does not track numbers of the U series' : undefined);
         if (refusal) throw new InvalidInputError('La Poste', refusal, { reason: 'wrong_number' });
         throw new UpstreamHttpError('La Poste tracking', 400);
       }
