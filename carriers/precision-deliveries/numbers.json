@@ -54,7 +54,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "precision-deliveries"
+        ]
       },
       "note": "An archived reply of Precision's own tracking API shows this parcel's manifest scan for a shipment handed over by Stallion Express."
     }

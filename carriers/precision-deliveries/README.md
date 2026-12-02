@@ -56,8 +56,8 @@ parcels to Precision's tracker. Tracked through the lookup its tracking page mak
 
 Archived replies of its tracking API show two layouts: ASL and ten digits, and PRE, six digits
 and five letters or digits. The ASL rule is high because the prefix is the network's former
-name and no other carrier uses the layout. The PRE layout has a single sample, so no rule
-claims it. A shipping platform's own reference on the same parcel belongs to that platform,
+name and no other carrier uses the layout. The PRE layout is low confidence, since three
+letters are a short prefix, and recognition asks Precision's tracker about it. A shipping platform's own reference on the same parcel belongs to that platform,
 such as stallion-express. The adapter takes the shape the tracking links carry: three letters,
 a digit and nine to twenty letters or digits. The samples and their sources are in
 [`numbers.json`](numbers.json).

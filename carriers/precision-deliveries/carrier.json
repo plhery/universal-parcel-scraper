@@ -94,6 +94,11 @@
       "id": "precision-deliveries-1",
       "pattern": "^ASL\\d{10}$",
       "confidence": "high"
+    },
+    {
+      "id": "precision-deliveries-2",
+      "pattern": "^PRE\\d{6}[0-9A-Z]{5}$",
+      "confidence": "low"
     }
   ]
 }

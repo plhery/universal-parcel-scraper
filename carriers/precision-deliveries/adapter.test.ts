@@ -310,9 +310,9 @@ describe('Precision Deliveries HTTP adapter', () => {
 });
 
 describe('Precision Deliveries numbers', () => {
-  it('claims ASL and ten digits, and leaves the PRE layout unclaimed', () => {
+  it('claims ASL and ten digits, and suggests the PRE layout', () => {
     expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'precision-deliveries', confidence: 'high' });
-    expect(detectCarrierMatch(IN_TRANSIT).candidates ?? []).not.toContain('precision-deliveries');
+    expect(detectCarrierMatch(IN_TRANSIT)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['precision-deliveries'] });
   });
 });
 

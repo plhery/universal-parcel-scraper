@@ -81187,6 +81187,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^ASL\\d{10}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^PRE\\d{6}[0-9A-Z]{5}$",
+        "confidence": "low"
       }
     ]
   },
@@ -124744,7 +124748,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ppex": [],
   "ppl": ["ppl-1"],
   "prd": ["prd-1"],
-  "precision-deliveries": ["precision-deliveries-1"],
+  "precision-deliveries": ["precision-deliveries-1","precision-deliveries-2"],
   "premier-deliveries-uk": [],
   "premo": [],
   "prestige-delivery-service": [],

@@ -3820,12 +3820,6 @@
     "reason": "A DPD parcel number that PostNord delivered. The shape is DPD's; PostNord's tracker also knows the parcel it delivers."
   },
   {
-    "carrier": "precision-deliveries",
-    "pattern": "^PRE\\d{6}[0-9A-Z]{5}$",
-    "kind": "by_design",
-    "reason": "One archived reply of Precision's tracking API shows PRE, six digits and five letters or digits; a single sample is too thin to claim it."
-  },
-  {
     "carrier": "premo",
     "pattern": "^00373402216\\d{9}$",
     "kind": "by_design",
