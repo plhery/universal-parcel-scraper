@@ -46205,6 +46205,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "guangzhou-hongshitong": {
+    "displayName": "Guangzhou Hongshitong",
+    "color": "#6a1b9a",
+    "aliases": [
+      "HST CN",
+      "广州宏世通",
+      "广州市宏世通国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "guangzhou-hongshitong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://gzhst.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://gzhst.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://gzhst.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "gzhst.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "guangzhou-meihuan": {
     "displayName": "Guangzhou Meihuan International",
     "color": "#cc0001",
@@ -121612,6 +121646,7 @@ export const CARRIER_IDS = [
   "gta-airskip",
   "gti",
   "gtl-goto",
+  "guangzhou-hongshitong",
   "guangzhou-meihuan",
   "guanyu-global",
   "guatex",
@@ -125209,6 +125244,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gta-airskip": ["gta-airskip-1"],
   "gti": [],
   "gtl-goto": ["gtl-goto-1","gtl-goto-2"],
+  "guangzhou-hongshitong": [],
   "guangzhou-meihuan": [],
   "guanyu-global": [],
   "guatex": [],

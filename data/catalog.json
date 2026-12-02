@@ -46200,6 +46200,40 @@
       }
     ]
   },
+  "guangzhou-hongshitong": {
+    "displayName": "Guangzhou Hongshitong",
+    "color": "#6a1b9a",
+    "aliases": [
+      "HST CN",
+      "广州宏世通",
+      "广州市宏世通国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "guangzhou-hongshitong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://gzhst.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://gzhst.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://gzhst.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "gzhst.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "guangzhou-meihuan": {
     "displayName": "Guangzhou Meihuan International",
     "color": "#cc0001",

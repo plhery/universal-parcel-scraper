@@ -904,6 +904,7 @@ import { adapter as gsmNton } from '../carriers/gsm-nton/adapter.js';
 import { adapter as gtaAirskip } from '../carriers/gta-airskip/adapter.js';
 import { adapter as gti } from '../carriers/gti/adapter.js';
 import { adapter as gtlGoto } from '../carriers/gtl-goto/adapter.js';
+import { adapter as guangzhouHongshitong } from '../carriers/guangzhou-hongshitong/adapter.js';
 import { adapter as guangzhouMeihuan } from '../carriers/guangzhou-meihuan/adapter.js';
 import { adapter as guanyuGlobal } from '../carriers/guanyu-global/adapter.js';
 import { adapter as guatex } from '../carriers/guatex/adapter.js';
@@ -3590,6 +3591,7 @@ export const REGISTRY: RegistryDefinition = {
     "gta-airskip": gtaAirskip,
     "gti": gti,
     "gtl-goto": gtlGoto,
+    "guangzhou-hongshitong": guangzhouHongshitong,
     "guangzhou-meihuan": guangzhouMeihuan,
     "guanyu-global": guanyuGlobal,
     "guatex": guatex,
@@ -6617,6 +6619,7 @@ export const REGISTRY: RegistryDefinition = {
     "gta-airskip": "gta-airskip",
     "gti": "gti",
     "gtl-goto": "gtl-goto",
+    "guangzhou-hongshitong": "guangzhou-hongshitong",
     "guangzhou-meihuan": "guangzhou-meihuan",
     "guanyu-global": "guanyu-global",
     "guatex": "guatex",
