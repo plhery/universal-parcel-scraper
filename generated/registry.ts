@@ -1733,6 +1733,7 @@ import { adapter as qinjieyou } from '../carriers/qinjieyou/adapter.js';
 import { adapter as qinshunInternational } from '../carriers/qinshun-international/adapter.js';
 import { adapter as qlgj } from '../carriers/qlgj/adapter.js';
 import { adapter as qqwy } from '../carriers/qqwy/adapter.js';
+import { adapter as qsexp } from '../carriers/qsexp/adapter.js';
 import { adapter as qtExpress } from '../carriers/qt-express/adapter.js';
 import { adapter as quanchiInternational } from '../carriers/quanchi-international/adapter.js';
 import { adapter as quanqiuda } from '../carriers/quanqiuda/adapter.js';
@@ -4316,6 +4317,7 @@ export const REGISTRY: RegistryDefinition = {
     "qinshun-international": qinshunInternational,
     "qlgj": qlgj,
     "qqwy": qqwy,
+    "qsexp": qsexp,
     "qt-express": qtExpress,
     "quanchi-international": quanchiInternational,
     "quanqiuda": quanqiuda,
@@ -7544,6 +7546,7 @@ export const REGISTRY: RegistryDefinition = {
     "qlgj": "qlgj",
     "qls-quince": "universal",
     "qqwy": "qqwy",
+    "qsexp": "qsexp",
     "qt-express": "qt-express",
     "quality-post": "universal",
     "quanchi-international": "quanchi-international",

@@ -1,0 +1,64 @@
+{
+  "id": "qsexp",
+  "displayName": "Qishen International Freight",
+  "aliases": [
+    "QSEXP",
+    "齐申国际",
+    "齊申國際",
+    "齐申国际货运",
+    "上海齐申国际货运代理有限公司",
+    "Qishen International Freight Forwarding"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0066cc"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "qsexp",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://www.qsexp.com/TrackQuery/",
+    "canaryUrl": "https://www.qsexp.com/TrackQuery/",
+    "helpUrl": "https://www.qsexp.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "service_name",
+      "destination_country",
+      "customer_reference"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "service_name",
+      "destination_country"
+    ],
+    "discarded": [
+      "customer_reference"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

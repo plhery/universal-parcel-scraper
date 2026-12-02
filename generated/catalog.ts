@@ -82279,6 +82279,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "qsexp": {
+    "displayName": "Qishen International Freight",
+    "color": "#0066cc",
+    "aliases": [
+      "QSEXP",
+      "齐申国际",
+      "齊申國際",
+      "齐申国际货运",
+      "上海齐申国际货运代理有限公司",
+      "Qishen International Freight Forwarding"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qsexp",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.qsexp.com/TrackQuery/",
+    "trackingSearchUrl": "https://www.qsexp.com/TrackQuery/",
+    "helpUrl": "https://www.qsexp.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "qt-express": {
     "displayName": "QT Express",
     "color": "#ee7e22",
@@ -119824,6 +119851,7 @@ export const CARRIER_IDS = [
   "qlgj",
   "qls-quince",
   "qqwy",
+  "qsexp",
   "qt-express",
   "quality-post",
   "quanchi-international",
@@ -123322,6 +123350,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "qlgj": ["qlgj-1"],
   "qls-quince": [],
   "qqwy": [],
+  "qsexp": [],
   "qt-express": [],
   "quality-post": [],
   "quanchi-international": [],
