@@ -40,7 +40,7 @@ jobs:
     # A push to a fork does nothing.
     if: ${{ github.event_name == 'workflow_dispatch' || github.repository == 'plhery/universal-parcel-scraper' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 105
     permissions:
       actions: read
     env:
@@ -81,7 +81,7 @@ jobs:
                     echo "::error::$workflow has not run on $GITHUB_SHA. Dispatch it on this ref, then rerun this job."; exit 1
                   fi ;;
               esac
-              if [ "$elapsed" -ge 4200 ]; then echo "::error::$workflow is still running on $GITHUB_SHA."; exit 1; fi
+              if [ "$elapsed" -ge 6000 ]; then echo "::error::$workflow is still running on $GITHUB_SHA."; exit 1; fi
               sleep 30
             done
           done
