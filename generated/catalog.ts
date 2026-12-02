@@ -16322,6 +16322,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "bhutan-post": {
+    "displayName": "Bhutan Post",
+    "color": "#dd9933",
+    "aliases": [
+      "Bhutan Postal Corporation",
+      "Bhutan Postal Corporation Limited"
+    ],
+    "countries": [
+      "BT"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Thimphu",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://bhutanpost.bt/",
+    "trackingSearchUrl": "https://bhutanpost.bt/side-slide-4/",
+    "helpUrl": "https://bhutanpost.bt/side-slide-4/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "big-smart": {
     "displayName": "Big Smart",
     "color": "#2f2f5e",
@@ -87544,6 +87566,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "saint-lucia-post": {
+    "displayName": "Saint Lucia Post",
+    "color": "#0073a8",
+    "aliases": [
+      "Saint Lucia Postal Service",
+      "St Lucia Postal Service",
+      "St. Lucia Post"
+    ],
+    "countries": [
+      "LC"
+    ],
+    "selectable": true,
+    "timezone": "America/St_Lucia",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.stluciapostal.com/",
+    "trackingSearchUrl": "https://www.stluciapostal.com/services/track-and-trace/",
+    "helpUrl": "https://www.stluciapostal.com/services/track-and-trace/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "saiyascm": {
     "displayName": "Saiya Supply Chain",
     "color": "#409eff",
@@ -119490,6 +119535,7 @@ export const CARRIER_IDS = [
   "bgy",
   "bh-posta",
   "bhs-logistics",
+  "bhutan-post",
   "big-smart",
   "big-tex-delivery-service",
   "bigexpress-au",
@@ -121642,6 +121688,7 @@ export const CARRIER_IDS = [
   "saia",
   "saijing",
   "sailpost",
+  "saint-lucia-post",
   "saiyascm",
   "salam-pacific-indonesia-lines",
   "sallaum-lines",
@@ -123045,6 +123092,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "bgy": [],
   "bh-posta": ["bh-posta-s10"],
   "bhs-logistics": [],
+  "bhutan-post": [],
   "big-smart": [],
   "big-tex-delivery-service": [],
   "bigexpress-au": [],
@@ -125197,6 +125245,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "saia": ["saia-1"],
   "saijing": [],
   "sailpost": [],
+  "saint-lucia-post": [],
   "saiyascm": [],
   "salam-pacific-indonesia-lines": [],
   "sallaum-lines": [],

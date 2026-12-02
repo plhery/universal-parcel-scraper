@@ -490,6 +490,21 @@ describe('Vanuatu, Grenada and Liberia posts', () => {
   });
 });
 
+describe('Bhutan and Saint Lucia posts', () => {
+  it('leaves their S10 numbers to postal detection', () => {
+    for (const code of ['BT', 'LC']) {
+      expect(detectCarrierMatch(`RR000000005${code}`), code).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
+    }
+  });
+
+  it('names them from their names', () => {
+    for (const [name, carrier] of [['Bhutan Post', 'bhutan-post'], ['Bhutan Postal Corporation', 'bhutan-post'],
+      ['Saint Lucia Postal Service', 'saint-lucia-post']] as const) {
+      expect(carrierIdFromName(name), name).toBe(carrier);
+    }
+  });
+});
+
 describe('La Poste thirteen-character numbers', () => {
   it('keeps a letter in the first two characters, as its tracker refuses all-digit ones as non-postal', () => {
     for (const number of ['6A00000000017', '8R00000000017', '1K00000000017', 'LA00000000017']) {

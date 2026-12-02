@@ -1,0 +1,35 @@
+{
+  "id": "bhutan-post",
+  "displayName": "Bhutan Post",
+  "aliases": [
+    "Bhutan Postal Corporation",
+    "Bhutan Postal Corporation Limited"
+  ],
+  "region": {
+    "countries": [
+      "BT"
+    ]
+  },
+  "brand": {
+    "color": "#dd9933"
+  },
+  "selectable": true,
+  "timezone": "Asia/Thimphu",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://bhutanpost.bt/side-slide-4/",
+    "helpUrl": "https://bhutanpost.bt/side-slide-4/",
+    "canaryUrl": "https://bhutanpost.bt/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

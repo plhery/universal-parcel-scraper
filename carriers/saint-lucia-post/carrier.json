@@ -1,0 +1,36 @@
+{
+  "id": "saint-lucia-post",
+  "displayName": "Saint Lucia Post",
+  "aliases": [
+    "Saint Lucia Postal Service",
+    "St Lucia Postal Service",
+    "St. Lucia Post"
+  ],
+  "region": {
+    "countries": [
+      "LC"
+    ]
+  },
+  "brand": {
+    "color": "#0073a8"
+  },
+  "selectable": true,
+  "timezone": "America/St_Lucia",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.stluciapostal.com/services/track-and-trace/",
+    "helpUrl": "https://www.stluciapostal.com/services/track-and-trace/",
+    "canaryUrl": "https://www.stluciapostal.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
