@@ -1379,6 +1379,7 @@ import { adapter as loomisExpress } from '../carriers/loomis-express/adapter.js'
 import { adapter as lotCargo } from '../carriers/lot-cargo/adapter.js';
 import { adapter as lotteGlobal } from '../carriers/lotte-global/adapter.js';
 import { adapter as loushengInternational } from '../carriers/lousheng-international/adapter.js';
+import { adapter as lszLogistics } from '../carriers/lsz-logistics/adapter.js';
 import { adapter as ltexp } from '../carriers/ltexp/adapter.js';
 import { adapter as lucksoon } from '../carriers/lucksoon/adapter.js';
 import { adapter as luckySky } from '../carriers/lucky-sky/adapter.js';
@@ -3941,6 +3942,7 @@ export const REGISTRY: RegistryDefinition = {
     "lot-cargo": lotCargo,
     "lotte-global": lotteGlobal,
     "lousheng-international": loushengInternational,
+    "lsz-logistics": lszLogistics,
     "ltexp": ltexp,
     "lucksoon": lucksoon,
     "lucky-sky": luckySky,
@@ -6969,6 +6971,7 @@ export const REGISTRY: RegistryDefinition = {
     "lotte-global": "lotte-global",
     "lousheng-international": "lousheng-international",
     "lso": "universal",
+    "lsz-logistics": "lsz-logistics",
     "ltexp": "ltexp",
     "ltl-kr": "universal",
     "lucksoon": "lucksoon",

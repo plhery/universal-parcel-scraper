@@ -65238,6 +65238,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "lsz-logistics": {
+    "displayName": "LSZ Logistics",
+    "color": "#333333",
+    "aliases": [
+      "链四洲",
+      "链四洲科技物流",
+      "链四洲科技物流（深圳）有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lsz-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cmk.itdida.com/",
+    "trackingSearchUrl": "https://cmk.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ltexp": {
     "displayName": "Letian Express",
     "color": "#c9151d",
@@ -118513,6 +118536,7 @@ export const CARRIER_IDS = [
   "lotte-global",
   "lousheng-international",
   "lso",
+  "lsz-logistics",
   "ltexp",
   "ltl-kr",
   "lucksoon",
@@ -121983,6 +122007,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lotte-global": [],
   "lousheng-international": [],
   "lso": ["lso-1"],
+  "lsz-logistics": [],
   "ltexp": ["ltexp-1"],
   "ltl-kr": [],
   "lucksoon": [],
