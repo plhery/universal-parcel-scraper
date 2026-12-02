@@ -481,7 +481,7 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
     const before = events.slice(index + 1).find((older) => older.stage && older.stage_source !== 'none')?.stage ?? 'registered';
     Object.assign(event, { stage: before, stage_source: 'none' });
   });
-  // A pending delivery after the last-mile partner's own scans is that partner's round.
+  // A pending delivery after the round keeps the round: no step back.
   events.forEach((event, index) => {
     if (event.provider_code === PENDING_DELIVERY && dhlinkRound(events.slice(index + 1))) {
       Object.assign(event, { stage: 'out_for_delivery', stage_source: 'carrier_map' });

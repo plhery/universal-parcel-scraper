@@ -72,12 +72,13 @@ page makes.
   DHLink's wordings, GOFO's relayed ones and China Post's Chinese ones, else by the shared
   rules, which read the other partners' relayed English. The hand-over to the US partner ("delivered to UPS/USPS/Fedex"),
   the last-mile partner's pickup and China Post's hand-over to the airline are transit. The
-  node after that pickup, `DE002` ("Pending delivery", worded "Out for delivery"), is the round
-  only once the partner's own scans came before it, at its local facility or delivery office.
-  Straight after the pickup it can come a day or more before the partner's first hub scan, and
-  after DHLink's own trucking and warehouse on a US line it has stood for days with nothing
-  after it: transit. The status map leaves it to the adapter, since a row does not keep the
-  scans before it.
+  node after that pickup, `DE002` ("Pending delivery", worded "Out for delivery"), is transit:
+  DHLink records it once the partner has the parcel, not when the partner's round starts. It
+  can come a day or more before the partner's first hub scan, beside the partner's scans
+  between its hubs a day or more before the round, and after DHLink's own trucking and
+  warehouse on a US line it has stood for days with nothing after it. Only the round itself
+  is out for delivery; a `DE002` after it keeps that stage. The status map leaves it to the
+  adapter, since a row does not keep the scans before it.
 - USPS's record of the label a US line makes ("USPS Awaiting Item, Shipping Label Created"),
   relayed with the label's town first while DHLink's warehouse in China still has the parcel, is a
   notice: it keeps the stage of the scan before it, with no source of its own, and has no place, so

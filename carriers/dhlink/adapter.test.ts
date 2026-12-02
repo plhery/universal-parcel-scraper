@@ -154,23 +154,26 @@ describe('DHLink HTTP adapter', () => {
     expect(timeline(result.events).map((entry) => entry[2])).toEqual(['in_transit', 'in_transit', 'accepted', 'accepted']);
   });
 
-  it('reads the pending delivery as the round only after the last-mile partner’s own scans', () => {
+  it('reads the pending delivery in transit, and as the round only after the round', () => {
     const row = (trackTime: string, info: string, nodeCode: string | null = null) =>
       ({ trackTime, createDate: null, place: null, info, nodeCode, nodeName: null });
     const read = (...rows: Row[]) => parseDhlink(changed('swiftx-at-warehouse', (parcel) => { parcel.trackinfoList.unshift(...rows); }),
       WAREHOUSE, LATER);
     const pickup = row('2026-03-03 10:00:00', 'Package picked up by last-mile carrier', 'TQ001');
     const pending = row('2026-03-05 09:00:00', 'Out for delivery', 'DE002');
-    const facility = row('2026-03-05 08:00:00', 'Parcel received by local Facility.');
     // Straight after the pickup, it can come days before the partner's first hub scan.
     expect(read(pending, pickup)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Out for delivery' });
-    // After the partner's own scan at its local facility, it is the partner's round.
-    expect(read(pending, facility, pickup)).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
-    expect(read(pending, facility, { ...pickup, nodeCode: null })).toMatchObject({ current_stage: 'out_for_delivery' });
-    // DHLink's own trucking and warehouse after the pickup are not the partner's scans, and without a pickup there is no partner.
-    expect(read(pending, row('2026-03-05 07:00:00', 'Arrived At Warehouse'), row('2026-03-04 07:00:00', 'Departed Destination Hub'), pickup))
-      .toMatchObject({ current_stage: 'in_transit' });
-    expect(read(pending, facility)).toMatchObject({ current_stage: 'in_transit' });
+    // Beside the partner's scans between its hubs, after DHLink's own trucking, and at the partner's local facility, it
+    // comes before the round.
+    for (const before of [row('2026-03-05 08:00:00', 'In Transit to Next Facility'),
+      row('2026-03-05 08:00:00', 'Shipment in transit for trunk transfer to destination hub'),
+      row('2026-03-05 08:00:00', 'Parcel received by local Facility.')]) {
+      expect(read(pending, before, pickup)).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    }
+    // The round came first: no step back.
+    const round = row('2026-03-05 08:00:00', 'Out for Delivery');
+    expect(read(pending, round, pickup)).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
+    expect(timeline(read(pending, round, pickup).events).slice(0, 2).map((entry) => entry[2])).toEqual(['out_for_delivery', 'out_for_delivery']);
   });
 
   it('shows DHLink’s own nodes in Chinese in English, and a wording in both languages in its English half', () => {
