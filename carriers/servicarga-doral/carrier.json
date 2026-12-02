@@ -1,0 +1,57 @@
+{
+  "id": "servicarga-doral",
+  "displayName": "ServiCarga Miami",
+  "aliases": [
+    "Servicarga Doral",
+    "ServiCarga",
+    "Servicarga Miami"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "CO"
+    ]
+  },
+  "brand": {
+    "color": "#2ea3f2"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "servicarga-doral",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://www.servicargamiami.com/rastreo/",
+    "helpUrl": "https://www.servicargamiami.com/",
+    "canaryUrl": "https://www.servicargamiami.com/rastreo/",
+    "shows": [
+      "status",
+      "history",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

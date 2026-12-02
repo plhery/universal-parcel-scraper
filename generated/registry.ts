@@ -1866,6 +1866,7 @@ import { adapter as sentidoDoTempo } from '../carriers/sentido-do-tempo/adapter.
 import { adapter as sentralCargo } from '../carriers/sentral-cargo/adapter.js';
 import { adapter as senyu } from '../carriers/senyu/adapter.js';
 import { adapter as serpost } from '../carriers/serpost/adapter.js';
+import { adapter as servicargaDoral } from '../carriers/servicarga-doral/adapter.js';
 import { adapter as servientrega } from '../carriers/servientrega/adapter.js';
 import { adapter as seur } from '../carriers/seur/adapter.js';
 import { adapter as sevenDaysSupplyChain } from '../carriers/seven-days-supply-chain/adapter.js';
@@ -4440,6 +4441,7 @@ export const REGISTRY: RegistryDefinition = {
     "sentral-cargo": sentralCargo,
     "senyu": senyu,
     "serpost": serpost,
+    "servicarga-doral": servicargaDoral,
     "servientrega": servientrega,
     "seur": seur,
     "seven-days-supply-chain": sevenDaysSupplyChain,
@@ -7714,6 +7716,7 @@ export const REGISTRY: RegistryDefinition = {
     "senyu": "senyu",
     "serpost": "serpost",
     "servex": "universal",
+    "servicarga-doral": "servicarga-doral",
     "servientrega": "servientrega",
     "servipost": "universal",
     "seur": "seur",

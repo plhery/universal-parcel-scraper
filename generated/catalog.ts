@@ -88289,6 +88289,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "servicarga-doral": {
+    "displayName": "ServiCarga Miami",
+    "color": "#2ea3f2",
+    "aliases": [
+      "Servicarga Doral",
+      "ServiCarga",
+      "Servicarga Miami"
+    ],
+    "countries": [
+      "US",
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "servicarga-doral",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.servicargamiami.com/rastreo/",
+    "trackingSearchUrl": "https://www.servicargamiami.com/rastreo/",
+    "helpUrl": "https://www.servicargamiami.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "servientrega": {
     "displayName": "Servientrega",
     "color": "#009a44",
@@ -119784,6 +119809,7 @@ export const CARRIER_IDS = [
   "senyu",
   "serpost",
   "servex",
+  "servicarga-doral",
   "servientrega",
   "servipost",
   "seven-days-supply-chain",
@@ -123273,6 +123299,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "senyu": [],
   "serpost": ["serpost-s10"],
   "servex": [],
+  "servicarga-doral": [],
   "servientrega": [],
   "servipost": [],
   "seven-days-supply-chain": [],
