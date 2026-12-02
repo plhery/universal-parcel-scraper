@@ -83,6 +83,12 @@ function deliveryEstimate(tracking: XmlNode, announced: string | null): WindowEs
   return { expected_delivery: day ?? announced ?? shown };
 }
 
+/** A `dd.MM.yyyy HH:mm` wall clock as `yyyy.MM.dd HH:mm`, which sorts; else empty. */
+function sortable(wall: string): string {
+  const parts = /^(\d{2})\.(\d{2})\.(\d{4}) (\d{2}:\d{2})$/.exec(wall);
+  return parts ? `${parts[3]}.${parts[2]}.${parts[1]} ${parts[4]}` : '';
+}
+
 /** A two-letter country, where the service puts a placeholder three-letter one for an unknown depot. */
 function countryOf(node: XmlNode | undefined): string {
   const country = node ? scalar(node, 'Country', 8) : '';
@@ -144,6 +150,8 @@ export function parseDpdDeApp(data: XmlNode, scans: XmlNode, number: string): { 
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   let placed = '';
+  // The newest scan's wall clock, as `yyyy.MM.dd HH:mm`.
+  let newest = '';
   let announced: string | null = null;
   let shop: ReturnType<typeof shopOf>;
   // Oldest first: whether the parcel waited at a shop for its recipient, and the stage before.
@@ -161,6 +169,7 @@ export function parseDpdDeApp(data: XmlNode, scans: XmlNode, number: string): { 
     const time = scalar(row, 'ScanTime', 16);
     const wall = paddedDate(`${day} ${time}`);
     if (!/^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}$/.test(wall)) invalid();
+    if (sortable(wall) > newest) newest = sortable(wall);
     const place = /^(.{1,120}) \(([A-Z]{2})\)$/.exec(scalar(row, 'Location'));
     if (place) placed = place[2]!;
     // German facilities keep German civil time; a clock elsewhere has no established zone.
@@ -188,9 +197,12 @@ export function parseDpdDeApp(data: XmlNode, scans: XmlNode, number: string): { 
   if (!events.length) throw new IndeterminateError('DPD Germany', 'DPD Germany returned no parcel scans');
   // The service also answers for parcels elsewhere in the group, and its recipient address reads
   // Germany for them too. Where the parcel is now, as the guest API's current country: the newest
-  // placed scan, else the depot of the last status.
-  const depot = children(tracking, 'LastStatusInfo').flatMap(info => children(info, 'DepotData')).flatMap(data => children(data, 'Address'))[0];
-  const country = placed || countryOf(depot);
+  // placed scan, else the depot of the last status. The scans can stop at the border while the last
+  // status follows the parcel on: a status newer than every scan, at a depot abroad, places it there.
+  const status = children(tracking, 'LastStatusInfo')[0];
+  const depot = status && children(status, 'DepotData').flatMap(data => children(data, 'Address'))[0];
+  const moved = countryOf(depot) !== 'DE' && sortable(paddedDate(spare(status, 'StatusDate', 32).replace(',', ''))) > newest;
+  const country = (moved && countryOf(depot)) || placed || countryOf(depot);
   if (country && country !== 'DE') {
     // The reply goes with the error: it stands when no source abroad holds the parcel.
     let answer: CarrierResult | undefined;

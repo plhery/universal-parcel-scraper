@@ -246,6 +246,18 @@ describe('DPD Germany app service', () => {
     await expect(service({ getTrackingData: [depot('DEU')], getTrackingScanList: [unplaced] }).track()).resolves.toMatchObject({ status: 'in_transit' });
   });
 
+  it('places the parcel by its last status when that status, newer than every scan, is at a depot abroad', async () => {
+    // The scans stop at the border while the last status follows the parcel on.
+    const status = (country: string, date: string) => () => xml(fixture('tracking')
+      .replace('<StatusDate>03.01.2026, 09:40</StatusDate>', `<StatusDate>${date}</StatusDate>`)
+      .replace('<City>Musterstadt</City>', `<City>Musterstadt</City><Country>${country}</Country>`));
+    const onward = service({ getTrackingData: [status('FR', '03.01.2026, 11:00')] }).track();
+    await expect(onward).rejects.toMatchObject({ reason: 'other_country', country: 'FR', reply: { status: 'in_transit', current_stage: 'failed_attempt' } });
+    // A status no newer than the newest scan, or at a German depot, leaves the parcel where its scans put it.
+    await expect(service({ getTrackingData: [status('FR', '03.01.2026, 09:40')] }).track()).resolves.toMatchObject({ current_stage: 'failed_attempt' });
+    await expect(service({ getTrackingData: [status('DE', '03.01.2026, 11:00')] }).track()).resolves.toMatchObject({ current_stage: 'failed_attempt' });
+  });
+
   it('sends a postcode on both calls and reports whether DPD verified it', async () => {
     const signal = new AbortController().signal;
     const zip = (call: Call) => /<DeliveryZipCode>(\d*)<\/DeliveryZipCode>/.exec(call.body)?.[1];
@@ -945,6 +957,24 @@ describe('DPD Germany tiers', () => {
     expect(steps).toEqual([['app', 'indeterminate'], ['abroad', 'ok']]);
     expect(result.events?.length).toBeGreaterThan(1);
     if (code) expect(result.events?.[0]).toMatchObject({ provider_code: code });
+  });
+
+  it("reads a parcel the app service places in France from Chronopost, which delivers it, when DPD France's page is challenged", async () => {
+    const scan = (code: string, date: string, label: string) => `<events><code>${code}</code><eventDate>${date}</eventDate>`
+      + `<eventLabel>${label}</eventLabel><officeLabel>EXAMPLE HUB CHRONOPOST</officeLabel></events>`;
+    const chronopost = '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>'
+      + '<ns2:trackSkybillV2Response xmlns:ns2="http://cxf.tracking.soap.chronopost.fr/"><return><errorCode>0</errorCode><listEventInfoComp>'
+      + scan('TS', '2026-01-04T03:00:00+01:00', "Colis en cours d'acheminement")
+      + scan('SC', '2026-01-04T05:10:00+01:00', "Tri effectué dans l'agence de départ")
+      + `<skybillNumber>${NUMBER}</skybillNumber></listEventInfoComp></return></ns2:trackSkybillV2Response></soap:Body></soap:Envelope>`;
+    const { app, opened, steps, tracking } = tiers([new Response('', { status: 500 })],
+      { 'trace.dpd.fr': '<html><title>Just a moment...</title></html>', 'ws.chronopost.fr': chronopost });
+    await opened();
+    app.replies.getTrackingScanList = [() => xml(fixture('scans').replaceAll('Musterstadt (DE)', 'Musterville (FR)'))];
+    const result = await tracking.track({ number: NUMBER });
+    expect(steps).toEqual([['app', 'indeterminate'], ['abroad', 'ok']]);
+    expect(result.events?.map(event => [event.provider_code, event.time])).toEqual([
+      ['SC', '2026-01-04T05:10:00+01:00'], ['TS', '2026-01-04T03:00:00+01:00']]);
   });
 
   it('keeps the Portuguese handoff HTTP-only when a browser service is configured', async () => {

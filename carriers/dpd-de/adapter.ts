@@ -4,6 +4,7 @@ import { fillPartialAnswer } from '../../core/result/partial.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { BrtTracker } from '../brt/adapter.js';
+import { ChronopostTracker } from '../chronopost/adapter.js';
 import { DPDTracker, type DPDAbroad } from '../dpd/adapter.js';
 import { adapter as dpdAt } from '../dpd-at/adapter.js';
 import { DPDFranceTracker } from '../dpd-fr/adapter.js';
@@ -20,6 +21,20 @@ const GUEST_RESERVE_MS = 20_000;
 
 /** A unit's lookup, made from the environment. None opens a browser, so a lookup here never does. */
 type Unit = (environment: AdapterEnvironment) => DpdGroupLookup;
+
+/**
+ * Two sources of one country's leg, asked together: the second's history when it holds more scans
+ * and is not behind the first's, else the first's. Either answers when the other fails; when both
+ * fail, a failure other than not-found stands.
+ */
+const together = (first: DpdGroupLookup, second: DpdGroupLookup): DpdGroupLookup => async (number, context) => {
+  const [one, other] = await Promise.allSettled([first(number, context), second(number, context)]);
+  if (one.status === 'fulfilled') {
+    return other.status === 'fulfilled' ? fillPartialAnswer('dpd-de', number, one.value, other.value) ?? one.value : one.value;
+  }
+  if (other.status === 'fulfilled') return other.value;
+  throw [one.reason, other.reason].find((error: unknown) => !(error instanceof NotFoundError)) ?? one.reason;
+};
 
 // A unit's wall clocks are dated as its own lookup dates them, not on Germany's clock.
 const adapterUnit = (factory: AdapterFactory): Unit => (environment) => {
@@ -43,10 +58,13 @@ const UNITS: Readonly<Record<string, Unit>> = {
     const tracker = new DpdPtTracker({ fetcher, userAgent });
     return async (number, context) => dateLocalClocks('dpd-pt', await tracker.fetch(number, context));
   },
-  // DPD France's page by a direct request, without the browser service its adapter can use.
-  FR: ({ fetcher }) => {
-    const tracker = new DPDFranceTracker({ fetcher });
-    return (number, context) => tracker.fetch(number, context);
+  // DPD France's page by a direct request, without the browser service its adapter can use, and
+  // Chronopost, which delivers part of the group's parcels in France and answers their DPD number.
+  // A direct request to the page usually meets a challenge.
+  FR: ({ fetcher, userAgent }) => {
+    const page = new DPDFranceTracker({ fetcher });
+    const chronopost = new ChronopostTracker({ fetcher, userAgent });
+    return together((number, context) => page.fetch(number, context), (number, context) => chronopost.fetch(number, context));
   },
   // SEUR, the group's network in Spain, whose lookup finds a parcel by its DPD number.
   ES: adapterUnit(seur),

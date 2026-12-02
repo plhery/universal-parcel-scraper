@@ -31,8 +31,11 @@ DPD parcels tracked through the German business unit. DPD Switzerland remains
    Spain and Italy the unit is the group's network there, [SEUR](../seur/README.md)
    and [BRT](../brt/README.md), whose trackers find a parcel by its DPD number.
    BRT's tracker is asked alone: the partner its adapter adds is the group's
-   service. No unit opens a browser: DPD France's and Portugal's pages use
-   direct HTTP. A unit's clocks without a zone are dated as its own lookup
+   service. In France, [Chronopost](../chronopost/README.md), which delivers
+   part of the group's parcels there and answers their DPD number, is asked
+   beside DPD France's page, which a direct request rarely passes; the fuller
+   of the two answers is the unit's. No unit opens a browser: DPD France's and
+   Portugal's pages use direct HTTP. A unit's clocks without a zone are dated as its own lookup
    dates them, so DPD Portugal's scans, which name no place, are on Lisbon's
    clock and SEUR's on Madrid's rather than Germany's. Scans an earlier release dated on Germany's clock keep their rows
    (`matchWallClock`). The status map reads DPD Portugal's scans by their code and wording, and DPD Austria's by
@@ -159,7 +162,9 @@ with [DPD Switzerland](../dpd/README.md), whose Pickup shops
 - The recipient address reads Germany for parcels delivered in other
   countries, with or without the postcode. The current country is the newest
   scan's, else the country of the last status's depot; an unknown depot has a
-  three-letter placeholder.
+  three-letter placeholder. The scans can stop at the border while the last
+  status follows the parcel on, so a last status newer than every scan, at a
+  depot in another country, places the parcel there.
 - Scans carry English wording without codes. Each known wording is mapped
   whole in [status.ts](status.ts), because the shared classifier misreads
   several of them. The app words the first depot's scan "In transit.", as it
