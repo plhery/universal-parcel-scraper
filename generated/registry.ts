@@ -2248,6 +2248,7 @@ import { adapter as roliberica } from '../carriers/roliberica/adapter.js';
 import { adapter as romfour } from '../carriers/romfour/adapter.js';
 import { adapter as romocean } from '../carriers/romocean/adapter.js';
 import { adapter as rongbangInternational } from '../carriers/rongbang-international/adapter.js';
+import { adapter as rongdaSupplyChain } from '../carriers/rongda-supply-chain/adapter.js';
 import { adapter as rongding } from '../carriers/rongding/adapter.js';
 import { adapter as rongjiada } from '../carriers/rongjiada/adapter.js';
 import { adapter as roninEnvios } from '../carriers/ronin-envios/adapter.js';
@@ -5476,6 +5477,7 @@ export const REGISTRY: RegistryDefinition = {
     "romfour": romfour,
     "romocean": romocean,
     "rongbang-international": rongbangInternational,
+    "rongda-supply-chain": rongdaSupplyChain,
     "rongding": rongding,
     "rongjiada": rongjiada,
     "ronin-envios": roninEnvios,
@@ -9256,6 +9258,7 @@ export const REGISTRY: RegistryDefinition = {
     "romfour": "romfour",
     "romocean": "romocean",
     "rongbang-international": "rongbang-international",
+    "rongda-supply-chain": "rongda-supply-chain",
     "rongding": "rongding",
     "rongjiada": "rongjiada",
     "ronin-envios": "ronin-envios",

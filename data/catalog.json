@@ -95084,6 +95084,29 @@
     ],
     "detectionRules": []
   },
+  "rongda-supply-chain": {
+    "displayName": "Rongda Supply Chain",
+    "color": "#2f63bd",
+    "aliases": [
+      "荣达供应链",
+      "荣达（义乌）供应链管理有限公司",
+      "荣达(义乌)供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rongda-supply-chain"
+    },
+    "canaryUrl": "https://www.rongdasupply.com.cn/query.html",
+    "trackingSearchUrl": "https://www.rongdasupply.com.cn/query.html",
+    "helpUrl": "https://www.rongdasupply.com.cn/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "rongding": {
     "displayName": "Rongding Supply Chain",
     "color": "#0f6e8c",
