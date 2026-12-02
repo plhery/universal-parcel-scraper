@@ -1,0 +1,90 @@
+{
+  "id": "transportes-cardoso-irmao",
+  "displayName": "Transportes Cardoso & Irmão",
+  "aliases": [
+    "TCI - Transportes Cardoso e Irmão",
+    "TCI - Cardoso & Irmão, S.A."
+  ],
+  "region": {
+    "countries": [
+      "PT"
+    ]
+  },
+  "brand": {
+    "color": "#fdbf0f"
+  },
+  "selectable": true,
+  "timezone": "Europe/Lisbon",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "transportes-cardoso-irmao",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "eta"
+  ],
+  "portal": {
+    "url": "https://cardosoirmao.com/pt/tracking?tracking={trackingNumber}",
+    "searchUrl": "https://cardosoirmao.com/pt/tracking",
+    "canaryUrl": "https://cardosoirmao.com/pt/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "eta_window",
+      "progress_rail",
+      "customer_reference",
+      "event_details",
+      "depot_code",
+      "office_contact_details",
+      "remarks",
+      "recipient_name",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta"
+    ],
+    "discarded": [
+      "eta_window",
+      "progress_rail",
+      "customer_reference",
+      "event_details",
+      "depot_code",
+      "office_contact_details",
+      "remarks",
+      "recipient_name",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "provider_code",
+      "offset_timestamps",
+      "weight",
+      "service_name",
+      "sender_name",
+      "destination",
+      "pickup_point"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "cardosoirmao.com"
+      ],
+      "pathPattern": "^/(?:(?:pt|en)/)?tracking/?$",
+      "params": [
+        "tracking"
+      ]
+    }
+  ],
+  "detection": []
+}

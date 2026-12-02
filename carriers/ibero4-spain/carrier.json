@@ -1,0 +1,89 @@
+{
+  "id": "ibero4-spain",
+  "displayName": "Ibero4 Spain",
+  "aliases": [
+    "Ibero4 Logistics, S.L."
+  ],
+  "region": {
+    "countries": [
+      "ES"
+    ]
+  },
+  "brand": {
+    "color": "#c55535"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ibero4-spain",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "eta"
+  ],
+  "portal": {
+    "url": "https://spain.ibero4.pt/pt/tracking?tracking={trackingNumber}",
+    "searchUrl": "https://spain.ibero4.pt/pt/tracking",
+    "canaryUrl": "https://spain.ibero4.pt/pt/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "eta_window",
+      "progress_rail",
+      "customer_reference",
+      "event_details",
+      "depot_code",
+      "office_contact_details",
+      "remarks",
+      "recipient_name",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta"
+    ],
+    "discarded": [
+      "eta_window",
+      "progress_rail",
+      "customer_reference",
+      "event_details",
+      "depot_code",
+      "office_contact_details",
+      "remarks",
+      "recipient_name",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "provider_code",
+      "offset_timestamps",
+      "weight",
+      "service_name",
+      "sender_name",
+      "destination",
+      "pickup_point"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "spain.ibero4.pt"
+      ],
+      "pathPattern": "^/(?:pt|en)/tracking/?$",
+      "params": [
+        "tracking"
+      ]
+    }
+  ],
+  "detection": []
+}

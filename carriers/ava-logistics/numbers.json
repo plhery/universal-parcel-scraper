@@ -1,0 +1,39 @@
+{
+  "carrier": "ava-logistics",
+  "gap": "Twelve bare digits fit many carriers' numbers.",
+  "records": [
+    {
+      "number": "091055485128",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://portaldaqueixa.com/brands/ava-transportes/complaints/ava-transportes-atraso-prolongado-na-entrega-de-encomenda-e-pedido-de-indemnizacao-163167226",
+        "date": "2026-09-24",
+        "dateKind": "comment",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A Portal da Queixa complaint about AVA Transportes gives it as the shipment sent to Madeira, and AVA Logistics' tracking page shows its scans from August and September 2026."
+    }
+  ]
+}

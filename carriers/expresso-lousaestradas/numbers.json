@@ -1,0 +1,74 @@
+{
+  "carrier": "expresso-lousaestradas",
+  "gap": "No public page shows a shipment number its tracking page knows; its tracking form's examples are the portal software's.",
+  "records": [
+    {
+      "number": "140071659975",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://portaldaqueixa.com/brands/lousaestradas/complaints/lousaestradas-perda-de-encomenda-156193826",
+        "date": "2026-05-30",
+        "dateKind": "comment",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A Portal da Queixa complaint about Lousaestradas gives it as the complainant's lost parcel. Expresso Lousaestradas' tracking page finds no shipment under it; the firm's other portal, lousaestradas.pt, was not asked.",
+      "quarantine": true
+    },
+    {
+      "number": "140078843841",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://portaldaqueixa.com/brands/lousaestradas/complaints/lousaestradas-demora-na-expedicao-de-encomenda-e-falta-de-comunicacao-158175626",
+        "date": "2026-07-03",
+        "dateKind": "comment",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A Portal da Queixa complaint about Lousaestradas gives it as the complainant's parcel. Expresso Lousaestradas' tracking page finds no shipment under it; the firm's other portal, lousaestradas.pt, was not asked.",
+      "quarantine": true
+    }
+  ]
+}

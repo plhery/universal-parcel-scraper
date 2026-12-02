@@ -8068,5 +8068,11 @@
     "pattern": "^92\\d{20}$",
     "kind": "by_design",
     "reason": "A USPS label number that Shengyue's tracker follows for parcels its US line hands to USPS; detection names USPS."
+  },
+  {
+    "carrier": "ava-logistics",
+    "pattern": "^\\d{12}$",
+    "kind": "by_design",
+    "reason": "AVA Logistics's shipment codes are twelve bare digits, a length many carriers share, so no rule claims them. The adapter answers explicit selection."
   }
 ]
