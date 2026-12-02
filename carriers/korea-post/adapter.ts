@@ -58,7 +58,8 @@ function dateKoreanLeg(events: CarrierEvent[], number: string): void {
   if (leg === events.length) leg = end;
   for (const event of events.slice(leg)) {
     const clock = firstOccurrence(DateTime.fromISO(event.local_time!, { zone: 'Asia/Seoul' }));
-    Object.assign(event, { time: clock.toUTC().toISO({ suppressMilliseconds: true })!, time_zone: 'Asia/Seoul', time_zone_basis: 'carrier' });
+    // Korea's own offset, as the facade would date the wall clock, so a scan it dated before keeps its time as written.
+    Object.assign(event, { time: clock.toISO({ suppressMilliseconds: true })!, time_zone: 'Asia/Seoul', time_zone_basis: 'carrier' });
   }
 }
 

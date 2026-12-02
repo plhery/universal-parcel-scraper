@@ -16,7 +16,7 @@ describe('Korea Post international history', () => {
     expect(result.events).toHaveLength(5);
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-03-05T11:30:00', description: 'Delivery complete' });
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'failed_attempt', 'customs', 'in_transit', 'accepted']);
-    expect(result.events?.map((event) => event.time ?? null)).toEqual([null, null, null, null, '2026-02-28T23:10:00Z']);
+    expect(result.events?.map((event) => event.time ?? null)).toEqual([null, null, null, null, '2026-03-01T08:10:00+09:00']);
     expect(JSON.stringify({ ...result, receiver_name: undefined })).not.toContain('PRIVATE');
     expect(result.signed_by).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
@@ -85,11 +85,11 @@ describe('Korea Post international history', () => {
     const seoul = (time: string) => [time, 'Asia/Seoul', 'carrier'];
     // After the departure from the airport, a transit office's scan keeps its wall clock, as does the delivering post's arrival.
     expect(clocks($.html())).toEqual([['local 2026-03-02T14:30:00', undefined, undefined], ['local 2026-03-02T06:00:00', undefined, undefined],
-      seoul('2026-03-02T00:30:00Z'), seoul('2026-03-01T14:05:00Z'), seoul('2026-03-01T09:20:00Z'), seoul('2026-03-01T02:40:00Z'),
-      seoul('2026-02-28T23:10:00Z')]);
+      seoul('2026-03-02T09:30:00+09:00'), seoul('2026-03-01T23:05:00+09:00'), seoul('2026-03-01T18:20:00+09:00'), seoul('2026-03-01T11:40:00+09:00'),
+      seoul('2026-03-01T08:10:00+09:00')]);
     // Still in Korea, its newest scan dates the item.
     body.find('tr').slice(4).remove();
-    expect(parse($.html(), NUMBER)).toMatchObject({ last_status_text: 'Received by Air carriers', last_update: '2026-03-01T14:05:00Z' });
+    expect(parse($.html(), NUMBER)).toMatchObject({ last_status_text: 'Received by Air carriers', last_update: '2026-03-01T23:05:00+09:00' });
     // An item posted abroad keeps the portal's wall clocks.
     expect(clocks($.html(), 'EE000000005CN').every(([time]) => time!.startsWith('local '))).toBe(true);
   });
