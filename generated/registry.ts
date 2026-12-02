@@ -2052,6 +2052,7 @@ import { adapter as swissconnect } from '../carriers/swissconnect/adapter.js';
 import { adapter as sxwExpress } from '../carriers/sxw-express/adapter.js';
 import { adapter as syd } from '../carriers/syd/adapter.js';
 import { adapter as szctc } from '../carriers/szctc/adapter.js';
+import { adapter as szcyex } from '../carriers/szcyex/adapter.js';
 import { adapter as szendex } from '../carriers/szendex/adapter.js';
 import { adapter as szhst56 } from '../carriers/szhst56/adapter.js';
 import { adapter as szkj } from '../carriers/szkj/adapter.js';
@@ -4634,6 +4635,7 @@ export const REGISTRY: RegistryDefinition = {
     "sxw-express": sxwExpress,
     "syd": syd,
     "szctc": szctc,
+    "szcyex": szcyex,
     "szendex": szendex,
     "szhst56": szhst56,
     "szkj": szkj,
@@ -7974,6 +7976,7 @@ export const REGISTRY: RegistryDefinition = {
     "syd": "syd",
     "szami-group": "universal",
     "szctc": "szctc",
+    "szcyex": "szcyex",
     "szendex": "szendex",
     "szhst56": "szhst56",
     "szkj": "szkj",

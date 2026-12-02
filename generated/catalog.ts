@@ -96126,6 +96126,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "szcyex": {
+    "displayName": "Chengyun International",
+    "color": "#ff8100",
+    "aliases": [
+      "SZCYEX",
+      "成运国际",
+      "成運國際",
+      "成运国际物流供应链（深圳）有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "szcyex",
+      "localClocks": true
+    },
+    "canaryUrl": "https://user.szcyex.com/trackInfo",
+    "trackingSearchUrl": "https://user.szcyex.com/trackInfo",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "szendex": {
     "displayName": "Szendex",
     "color": "#13294b",
@@ -120218,6 +120242,7 @@ export const CARRIER_IDS = [
   "syd",
   "szami-group",
   "szctc",
+  "szcyex",
   "szendex",
   "szhst56",
   "szkj",
@@ -123715,6 +123740,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "syd": [],
   "szami-group": [],
   "szctc": [],
+  "szcyex": [],
   "szendex": [],
   "szhst56": [],
   "szkj": [],

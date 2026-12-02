@@ -1,0 +1,58 @@
+{
+  "id": "szcyex",
+  "displayName": "Chengyun International",
+  "aliases": [
+    "SZCYEX",
+    "成运国际",
+    "成運國際",
+    "成运国际物流供应链（深圳）有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ff8100"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "szcyex",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://user.szcyex.com/trackInfo",
+    "canaryUrl": "https://user.szcyex.com/trackInfo",
+    "shows": [
+      "status",
+      "history",
+      "service_name",
+      "destination_country",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "service_name",
+      "destination_country",
+      "delivery_tracking_number"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
