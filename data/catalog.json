@@ -16279,6 +16279,42 @@
     ],
     "detectionRules": []
   },
+  "bee-win": {
+    "displayName": "Bee Win",
+    "color": "#ecbe41",
+    "aliases": [
+      "Beewin",
+      "翼蜂行",
+      "Bee Win Technology"
+    ],
+    "countries": [
+      "HK",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Hong_Kong",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.winbeego.com/track.html",
+    "trackingUrlTemplate": "https://www.winbeego.com/track.html?no={trackingNumber}",
+    "trackingSearchUrl": "https://www.winbeego.com/track.html",
+    "helpUrl": "https://www.winbeego.com/contact.html",
+    "linkRules": [
+      {
+        "domains": [
+          "www.winbeego.com",
+          "winbeego.com"
+        ],
+        "pathPattern": "^/track\\.html$",
+        "params": [
+          "no"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "beexprss": {
     "displayName": "BeeXprss",
     "color": "#fdb51b",

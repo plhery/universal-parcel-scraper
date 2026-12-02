@@ -6782,6 +6782,7 @@ export const REGISTRY: RegistryDefinition = {
     "bcs-courier": "bcs-courier",
     "bee-fast": "bee-fast",
     "bee-line-delivery-service": "bee-line-delivery-service",
+    "bee-win": "universal",
     "beexprss": "universal",
     "begad": "universal",
     "beijie-international": "beijie-international",

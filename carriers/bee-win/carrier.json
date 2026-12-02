@@ -1,0 +1,49 @@
+{
+  "id": "bee-win",
+  "displayName": "Bee Win",
+  "aliases": [
+    "Beewin",
+    "翼蜂行",
+    "Bee Win Technology"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ecbe41"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://www.winbeego.com/track.html?no={trackingNumber}",
+    "searchUrl": "https://www.winbeego.com/track.html",
+    "helpUrl": "https://www.winbeego.com/contact.html",
+    "canaryUrl": "https://www.winbeego.com/track.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "www.winbeego.com",
+        "winbeego.com"
+      ],
+      "pathPattern": "^/track\\.html$",
+      "params": [
+        "no"
+      ]
+    }
+  ],
+  "detection": []
+}
