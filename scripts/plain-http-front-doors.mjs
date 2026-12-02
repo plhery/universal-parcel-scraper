@@ -11,6 +11,7 @@ export const plainHttpFrontDoors = {
   '3plfulfill': 'its tracker is an rtb56 tenant on yihong.rtb56.com, served over plain HTTP only',
   'ada-international': 'its tracker is an rtb56 tenant on hzada.rtb56.com, served over plain HTTP only',
   airmia: 'its tracker is a Hualei tenant on www.airmia.cn:8082, served over plain HTTP only',
+  'ama-international': 'its tracker is an rtb56 tenant on order.express168.com, served over plain HTTP only',
   anbeiqi: 'its tracker is a Hualei tenant on 43.139.222.125:8082, served over plain HTTP only',
   anhengyou: 'its tracker is a Hualei tenant on www.szahy0818.cn:8082, served over plain HTTP only',
   'anhua-international': 'its tracker is a Hualei tenant on www.ahgjgyl.com:8082, served over plain HTTP only',

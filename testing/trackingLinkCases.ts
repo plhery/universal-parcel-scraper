@@ -3307,6 +3307,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'aquiline', number: 'AQUAA9900000009YQ',
     route: /^https:\/\/aq-track\.com\/app\/track\/AQUAA9900000009YQ$/,
     marker: /Tracking History|No tracking events available/ },
+];
+
+// One array literal this long is a union too complex for TypeScript (TS2590), so the cases go on here.
+const laterCases: TrackingLinkCase[] = [
   // The page looks the number up from its script and says when it holds no package under it.
   { carrier: 'consegnia', number: 'CLC999999917',
     route: /^https:\/\/clc-express\.com\/track-delivery\?awb=CLC999999917$/,
@@ -3925,6 +3929,9 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'anbeiqi', number: 'TEST0000000199',
     route: /^http:\/\/43\.139\.222\.125:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
     marker: /运单信息/ },
+  { carrier: 'ama-international', number: 'TEST0000000199',
+    route: /^http:\/\/order\.express168\.com\/track_query\.aspx$/,
+    marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },
   { carrier: 'madrooex', number: 'TEST0000000199',
     route: /^http:\/\/121\.196\.228\.3:8086\/track_query\.aspx$/,
     marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },

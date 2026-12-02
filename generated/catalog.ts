@@ -10356,6 +10356,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "ama-international": {
+    "displayName": "AMA International",
+    "color": "#7a3e9d",
+    "aliases": [
+      "阿玛国际物流",
+      "AMA"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ama-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://order.express168.com/track_query.aspx",
+    "trackingSearchUrl": "http://order.express168.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "order.express168.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "amalgamated-distribution": {
     "displayName": "Amalgamated Distribution",
     "color": "#006059",
@@ -117150,6 +117182,7 @@ export const CARRIER_IDS = [
   "alto-systems",
   "am-home-delivery",
   "am-plus-services",
+  "ama-international",
   "amalgamated-distribution",
   "amass",
   "amazon-order",
@@ -120630,6 +120663,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "alto-systems": [],
   "am-home-delivery": [],
   "am-plus-services": [],
+  "ama-international": [],
   "amalgamated-distribution": [],
   "amass": [],
   "amazon-order": [],

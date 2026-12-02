@@ -85,6 +85,7 @@ import { adapter as altimaxCourier } from '../carriers/altimax-courier/adapter.j
 import { adapter as altoSystems } from '../carriers/alto-systems/adapter.js';
 import { adapter as amHomeDelivery } from '../carriers/am-home-delivery/adapter.js';
 import { adapter as amPlusServices } from '../carriers/am-plus-services/adapter.js';
+import { adapter as amaInternational } from '../carriers/ama-international/adapter.js';
 import { adapter as amass } from '../carriers/amass/adapter.js';
 import { adapter as amazonOrder } from '../carriers/amazon-order/adapter.js';
 import { adapter as amazonShipping } from '../carriers/amazon-shipping/adapter.js';
@@ -2650,6 +2651,7 @@ export const REGISTRY: RegistryDefinition = {
     "alto-systems": altoSystems,
     "am-home-delivery": amHomeDelivery,
     "am-plus-services": amPlusServices,
+    "ama-international": amaInternational,
     "amass": amass,
     "amazon-order": amazonOrder,
     "amazon-shipping": amazonShipping,
@@ -5269,6 +5271,7 @@ export const REGISTRY: RegistryDefinition = {
     "alto-systems": "alto-systems",
     "am-home-delivery": "am-home-delivery",
     "am-plus-services": "am-plus-services",
+    "ama-international": "ama-international",
     "amalgamated-distribution": "universal",
     "amass": "amass",
     "amazon-logistics": null,
