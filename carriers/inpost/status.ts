@@ -55,6 +55,8 @@ const TRACKING_STATUS: Record<string, ClassifiedStatus> = {
   // Terminal outcomes.
   'EOL.1001': { status: 'delivered', stage: 'delivered' },
   'EOL.1003': { status: 'delivered', stage: 'delivered' },
+  // InPost UK's delivery to a neighbour.
+  'EOL.1004': { status: 'delivered', stage: 'delivered' },
   'EOL.9001': { status: 'exception', stage: 'failed_attempt' },
   'RTS.1001': { status: 'exception', stage: 'returned' },
   'RTS.1002': { status: 'exception', stage: 'returned' },

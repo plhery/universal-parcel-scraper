@@ -992,6 +992,8 @@ describe('status map answers', () => {
     expect(answer('inpost', null, 'Handed over for delivery')).toEqual(mapped('out_for_delivery'));
     expect(answer('inpost', null, 'Ready for collection')).toEqual(mapped('ready_for_pickup'));
     expect(answer('inpost', null, 'Returned to Sender')).toEqual(mapped('returned'));
+    expect(answer('inpost', null, 'Delivered to your neighbour')).toEqual(mapped('delivered'));
+    expect(answer('inpost', 'EOL.1004', 'Synthetic wording')).toEqual(mapped('delivered'));
     // A scan the hub sent without wording keeps its code as its wording.
     expect(answer('inpost', null, 'EOL.1001')).toEqual(mapped('delivered'));
     expect(answer('inpost', null, 'INF.9001')).toEqual(unknown);

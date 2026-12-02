@@ -33,6 +33,7 @@
     { "code": "LMD.3005", "language": "en", "wording": "Storage of the parcel has been completed", "stage": "in_transit", "confirmedBy": "live", "note": "Taken from the temporary locker back to the chosen one." },
     { "code": "EOL.1001", "language": "en", "wording": "Delivered", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-08-31", "note": "", "template": "delivered" },
     { "code": "EOL.1003", "language": "en", "stage": "delivered", "confirmedBy": "prior-art", "firstSeen": "2026-08-31", "note": "" },
+    { "code": "EOL.1004", "language": "en", "wording": "Delivered to your neighbour", "stage": "delivered", "confirmedBy": "live", "note": "InPost UK left the parcel with a neighbour." },
     { "code": "EOL.9001", "language": "en", "stage": "failed_attempt", "confirmedBy": "prior-art", "firstSeen": "2026-08-31", "note": "" },
     { "code": "RTS.1001", "language": "en", "wording": "On the way back to the Sender", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-08-31", "note": "Return to sender." },
     { "code": "RTS.1002", "language": "en", "wording": "Returned to Sender", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-08-31", "note": "Return to sender." },
