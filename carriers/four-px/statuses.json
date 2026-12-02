@@ -290,6 +290,14 @@
       "note": "iMile's order for the parcel, in iMile's spelling, relayed after 4PX measured the parcel: read as transit once a scan has moved it."
     },
     {
+      "code": "FPX_O_IR",
+      "wording": "Expected delivery date updated",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-29",
+      "note": "Canada Post's revised delivery date, relayed: a notice that moves nothing, so the scan before keeps its stage."
+    },
+    {
       "code": "FPX_O_IRI",
       "wording": "Picked up by shipping partner, usps awaiting item",
       "language": "en",

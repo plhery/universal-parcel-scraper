@@ -51,6 +51,8 @@ const codes: Record<string, ClassifiedStatus> = {
   'PO/09': { status: 'in_transit', stage: 'accepted' },
   'PAR/07': { status: 'in_transit', stage: 'in_transit' },
   'PAR/21': { status: 'in_transit', stage: 'customs' },
+  // Customs selected the item for inspection; PAR/19 or PAR/17 follows once it is done.
+  'PAR/08': { status: 'in_transit', stage: 'customs' },
   // Customs in Brazil finished its inspection, and the item goes on to delivery.
   'PAR/19': { status: 'in_transit', stage: 'in_transit' },
   // The import waits for the recipient's tax number before customs can clear it.

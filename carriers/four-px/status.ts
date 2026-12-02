@@ -66,6 +66,10 @@ const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI']);
 const WORDING: ReadonlyMap<string, Stage> = new Map([['waybill generated', 'registered'], ['order data transmitted', 'registered'],
   ['label creation', 'registered'], ['label created', 'registered'], ['shipping label created', 'registered'], ['manifest created', 'in_transit'], ['parcel arrival notified', 'registered'],
   ['shipment info received', 'registered'], ['order submited.', 'registered']]);
+// A partner's notices relayed under those codes that move nothing: the scan before keeps its stage.
+const RELAYED_NOTICES: ReadonlyMap<string, string> = new Map([
+  ['expected delivery date updated', "A partner's revised delivery date, in Canada Post's words: the parcel does not move."],
+]);
 const LABEL_FOR = /^waybill generated for [a-z0-9]+$|^order information has been transmitted to [a-z][a-z .-]{0,30}$/;
 // Scans a partner relays without a code, by `normalizeStatusWording` wording.
 // A partner's order made before it has the parcel is a label, not a receipt.
@@ -128,4 +132,5 @@ export const statusMap: CarrierStatusMap = {
     return RESTAGED.get(`${code}\u0000${wording}`) ?? CODES.get(code)?.stage ?? (WORDED.has(code) ? wordedStage(wording) : undefined);
   },
   gaps: [],
+  gapNote: (code, wording) => (code && WORDED.has(code) ? RELAYED_NOTICES.get(wording) : undefined),
 };

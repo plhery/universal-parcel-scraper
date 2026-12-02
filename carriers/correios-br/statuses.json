@@ -14,6 +14,7 @@
     { "code": "PO/01", "wording": "Objeto postado", "language": "pt", "stage": "accepted", "confirmedBy": "live" },
     { "code": "PAR/07", "wording": "Análise concluída - importação autorizada", "language": "pt", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "PAR/21", "wording": "Informações enviadas para análise da autoridade aduaneira/órgãos anuentes", "language": "pt", "stage": "customs", "confirmedBy": "live" },
+    { "code": "PAR/08", "wording": "Objeto selecionado para fiscalização pela autoridade competente", "language": "pt", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "Customs selected the import for inspection at the international centre: the item is held until the inspection ends." },
     { "code": "FC/16", "wording": "Necessidade de informar CPF/CNPJ do destinatário", "language": "pt", "stage": "customs", "confirmedBy": "live", "note": "The import waits for the recipient's tax number (CPF or CNPJ) before customs can clear it." },
     { "code": "FC/40", "wording": "Objeto em processo de identificação do código de classificação do produto", "language": "pt", "stage": "customs", "confirmedBy": "live", "note": "The import waits for customs to settle the product's classification code, after Correios received the item." },
     { "code": "PAR/12", "wording": "Informações prestadas pelo cliente em análise", "language": "pt", "stage": "customs", "confirmedBy": "live", "note": "The recipient's answer to customs, such as the tax number FC/16 asks for, under review: the import is still held." },

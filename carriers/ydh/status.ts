@@ -25,6 +25,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !
 const PARTNER: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/\bdie sendung (?:von .{1,80} )?ist unterwegs zur zustellung\b/i, 'out_for_delivery'],
   [/\[recipient not found\]\.?$/i, 'failed_attempt'],
+  // iMile's centre sending the parcel on, its name in 【】, as iMile's own map reads it.
+  [/^【imile [^【】]{1,80}】shipment dispatched\.?$/i, 'in_transit'],
 ];
 
 function partnerStage(wording: string): Stage | undefined {

@@ -24,6 +24,8 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['parcel received by uniuni', 'in_transit'],
   ['your parcel has been assigned to a delivery driver', 'in_transit'],
   ['received from prior carrier', 'in_transit'],
+  // On its way to Passport's processing centre, between the label and the centre's departure scan, with no place.
+  ['on the way to processing center', 'in_transit'],
 ]);
 
 // The page writes its apostrophes curly; a straight one reads the same.

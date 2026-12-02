@@ -42,6 +42,7 @@
     {"wording": "Delivery to local courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Handed to the destination courier.", "template": "handed_to_local_carrier"},
     {"wording": "Package Received with Origin Scan warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The destination courier's first scan; the adapter moves the place the courier appends into the location."},
     {"wording": "Package is received at a Straightship station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A Canadian courier's depot scan, with its place moved into the location."},
+    {"code": "OIT", "wording": "Package is in transit to a Straightship station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The same courier carrying the parcel to its station, before that station's receipt."},
     {"wording": "Arrived at sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "GOFO's sorting scan in the United States, after the hand-off to the local courier."},
     {"wording": "Package departed from sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Arrived at GOFO Regional Destination Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

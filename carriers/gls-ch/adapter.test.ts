@@ -303,7 +303,9 @@ describe('GLS Switzerland response normalization', () => {
     const [handedOver, entered] = history;
     const dropped = [handedOver!, { date: '2026-06-19', time: '09:40:00', evtDscr: 'The parcel has reached the Parcelshop.' }, entered!];
     expect(read('INTRANSIT', dropped)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'The parcel was handed over to GLS.' });
-    expect(read('INTRANSIT', dropped).events?.map((event) => event.stage)).toEqual(['accepted', 'accepted', 'registered']);
+    // That collection reads as transit, so the result never runs ahead of its newest scan.
+    expect(read('INTRANSIT', dropped).events?.map((event) => event.stage)).toEqual(['in_transit', 'accepted', 'registered']);
+    expect(read('', dropped)).toMatchObject({ current_stage: 'in_transit' });
   });
 
   it('reads a parcel the parcel centre keeps for its address details as that hold, through its daily rows', () => {
@@ -357,7 +359,8 @@ describe('GLS Switzerland response normalization', () => {
     expect(dropped).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
     expect(dropped.events?.map((event) => event.stage)).toEqual(['accepted', 'registered', 'registered']);
     const collected = read([{ date: '2026-06-19', time: '12:26:47', evtDscr: 'The parcel has been picked up by GLS.' }, shop, provided, entered]);
-    expect(collected.events?.map((event) => event.stage)).toEqual(['accepted', 'accepted', 'registered', 'registered']);
+    expect(collected).toMatchObject({ current_stage: 'in_transit' });
+    expect(collected.events?.map((event) => event.stage)).toEqual(['in_transit', 'accepted', 'registered', 'registered']);
     const waiting = read([shop, { date: '2026-06-18', time: '21:00:00', evtDscr: 'The parcel has left the parcel center.' }, entered]);
     expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup' });
     // The app's review leaves the arrival to the scans before it.

@@ -9,6 +9,7 @@
     {"wording": "Scanned at origin processing center", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Seen only as a row the page estimates, which is not read."},
     {"wording": "Processed and preparing for export", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Shipped from origin processing center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "On the way to processing center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-06", "note": "Between the label and the origin centre's departure scan, without a place; it can repeat on later days."},
     {"wording": "Your parcel is in the air and is heading your way.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from Parcel Right, as are the rest of its wordings here."},
     {"wording": "Touchdown! your parcel has landed.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Your parcel’s left the transfer country and is back on the move.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

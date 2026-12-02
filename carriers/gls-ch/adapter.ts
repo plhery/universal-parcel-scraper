@@ -353,6 +353,14 @@ function parseEvents(parcel: JsonObject): ParsedEvent[] {
       && (other.coded || !PARCELSHOP_SCAN.test(other.event.description ?? '')));
     if (!carried) Object.assign(entry, { status: 'in_transit', event: { ...entry.event, stage: 'accepted' } });
   }
+  // Once that drop-off accepted the parcel, GLS collecting it from the shop and handing it on is its first move.
+  const dropOff = [...parsed].reverse().find((entry) => !entry.coded && entry.event.stage === 'accepted'
+    && PARCELSHOP_SCAN.test(entry.event.description ?? ''));
+  for (const entry of parsed) {
+    if (dropOff && entry.timestamp > dropOff.timestamp && entry.event.stage === 'accepted') {
+      Object.assign(entry, { status: 'in_transit', event: { ...entry.event, stage: 'in_transit' } });
+    }
+  }
   // The parcel centre's daily rows for a parcel it keeps for its address details are that hold.
   let held = false;
   for (const entry of [...parsed].reverse()) {

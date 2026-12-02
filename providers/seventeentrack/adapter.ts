@@ -645,7 +645,7 @@ function relayedOriginZone(number: string, relay: OriginRelay): string | null {
  * A destination post's leg that relays the origin post's scans: its country, the wording that marks them, whether its
  * rows placed in the origin country are them too, and the clock of its own such scans on an item it sends.
  */
-interface OriginRelay { home: string; outward?: RegExp; placed?: true; homeZone?: string }
+interface OriginRelay { home: string; outward?: RegExp; placed?: true; homeZone?: string; inward?: RegExp }
 
 /**
  * Destination posts' legs that relay the origin post's scans on an item from abroad at that post's
@@ -663,7 +663,10 @@ interface OriginRelay { home: string; outward?: RegExp; placed?: true; homeZone?
  * origin's leg "(Otb)" and its data "(EDI-received)". On an item Argentina sends, those marked rows are
  * Correo Argentino's own scans, at its offices' wall clocks under +00:00 and placed in the destination
  * country: UPU's record of the item gives the same digits at Argentine offices. They are read on
- * Argentina's clock, as the UPU adapter reads them.
+ * Argentina's clock, as the UPU adapter reads them. The rows it marks "(Inb)" on such an item are its copies of the
+ * destination post's scans, at that post's wall clocks under the same +00:00: Australia Post's delivery office
+ * showed one hours after the lookup that found it. They are read on the clock of the country they are placed in,
+ * or the recipient's, and keep their wall clock alone in a country of several.
  */
 const ORIGIN_RELAYS = new Map<unknown, OriginRelay>([
   [JAPAN_POST, { home: 'JP', outward: OUTWARD_SCAN }],
@@ -671,7 +674,7 @@ const ORIGIN_RELAYS = new Map<unknown, OriginRelay>([
   [16011, { home: 'PK', outward: / in origin country$/, placed: true }],
   [19071, { home: 'SA', placed: true }],
   [14081, { home: 'NO', outward: /^The (?:parcel has been collected and is in transit|shipment has arrived at the export terminal|consignment is going through export customs clearance|shipment has cleared export customs|shipment has been sent from origin country)\.?$/ }],
-  [1121, { home: 'AR', outward: /\((?:Otb|EDI-received)\)$/i, homeZone: 'America/Argentina/Buenos_Aires' }],
+  [1121, { home: 'AR', outward: /\((?:Otb|EDI-received)\)$/i, homeZone: 'America/Argentina/Buenos_Aires', inward: /\(Inb\)$/i }],
 ]);
 
 /** Whether a row of a relaying post's leg is the origin post's scan, as its wording or place shows. */
@@ -936,6 +939,9 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const exchange = scanPlace || (origin && (relay ? originRelayed(relay, number.slice(-2), raw) : ORIGIN_EXCHANGE.test(text(raw.description).trim())));
       const exchangeZone = !scanPlace ? origin : scanPlace.precision === 'city' ? placeTimeZone(scanPlace) : countryTimeZone(scanPlace.country);
       const arrived = destination.has(index);
+      // The destination post's scan an origin post relays on an item it sends: that country's clock, or null for its wall clock alone.
+      const copied = relay?.inward && isValidS10TrackingNumber(number) && number.slice(-2) === relay.home && relay.inward.test(text(raw.description).trim())
+        ? countryTimeZone(locationCountry(raw.location) ?? recipientCountry(shipment)) : undefined;
       const own = !salvador ? null : OUTBOUND.test(text(raw.description)) ? sender : 'UTC';
       // The destination post's scan Swiss Post relays, its wall clock under Swiss Post's offset, or Huiyi Logistics' row in China under "+00:00".
       const relayed = bound ? swissPostDestinationZone(text(raw.description), text(raw.location), bound)
@@ -974,7 +980,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       // A facility's clock, CTT's, A1's UTC, NZ Post's, Poland Post's, FIC's partner's, Correos de El Salvador's, Correos de Chile's, Anjun Express's, Neighbour Express's, Shiprocket's, DAI Post's, Quick Rabbit's, Juxi Express's partner's abroad or an origin post's, on which 17TRACK puts one offset for the whole parcel.
       // Correios Brazil's copy of the sending post's scan, which 17TRACK labels with Brasília's offset, and Correos de México's at the tracker's digits.
       const read = facility || located !== undefined || juxiAbroad !== undefined || site || relaysFacilityClock(name) || utc || nz || abroad.has(index) || polish || handed || exchange || arrived || own || chile
-        || anjunExpress || neighbourExpress || shiprocket || daiPost || quickRabbit || sent !== undefined || sending !== undefined || mexican !== undefined;
+        || anjunExpress || neighbourExpress || shiprocket || daiPost || quickRabbit || sent !== undefined || sending !== undefined || mexican !== undefined
+        || copied !== undefined;
       // Any other row 17TRACK labelled with its zone's offset on the day it looks, not on the scan's.
       const season = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted ? null : seasonZone(raw, labelled, now);
       // A destination post's copy of the origin post's scan keeps that post's digits under whatever offset labels them, its own included.
@@ -987,7 +994,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const chosen = !wall ? null : posted ? at(countryTimeZone(office), 'place') : jsZone ? at(jsZone, 'carrier') : season ? at(season, 'carrier') : hywl ? at(relayed, 'place') : firstLineAbroad ? null
         : located !== undefined ? at(located, 'place') : juxiAbroad !== undefined ? at(juxiAbroad, 'place') : relayed ? at(relayed, 'destination')
         : scanned ? at(scanned, 'place') : site ? at(site, intake ? 'neighbour' : 'place') : own ? at(own, 'place')
-        : sent !== undefined ? at(sent, 'place') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null
+        : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null
         : exchange ? at(exchangeZone, 'place') : arrived ? at(inbound, 'destination') : utc ? at('UTC', 'carrier')
         : polish ? at(polish, left ? 'destination' : 'carrier') : handed ? at(handed, 'destination')
         : nz ? at('Pacific/Auckland', 'carrier') : quickRabbit ? at('Europe/Madrid', 'carrier')
@@ -1029,7 +1036,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         continue;
       }
       if (wall && (abroad.has(index) || shiprocket || anjunExpress || neighbourExpress || hywl || firstLineAbroad || posted || sent !== undefined || sending !== undefined || located !== undefined
-        || juxiAbroad !== undefined || mexican !== undefined) && !zone) {
+        || juxiAbroad !== undefined || mexican !== undefined || copied !== undefined) && !zone) {
         // A scan NZ Post dated abroad or India Post relays from the destination's post, a DPD China row its place does not date, or an origin post's that Correos, Correios, USPS or La Poste relays, or a
         // local carrier's that Juxi Express relays, in a country on several clocks, a Shiprocket row outside India, an Anjun Express row at a place
         // not found, a Neighbour Express row whose place names no province, a Huiyi Logistics or FIRST LINE row outside China or a Correos de México office off central time, keeps its description as a wall time.

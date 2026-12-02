@@ -1415,6 +1415,22 @@ describe('17TRACK result parsing', () => {
     expect(times('ZZ123456785AR')).toEqual(['2026-11-07T21:40:00.000Z', '2026-11-05T19:35:00.000Z', '2026-11-05T12:12:00.000Z']);
   });
 
+  it("reads the destination post's scans Correo Argentino relays on an item Argentina sends, marked (Inb), on that post's wall clock", () => {
+    const row = (date: string, time: string, description: string, location: string) => ({ time_iso: `${date}T${time}+00:00`, time_utc: null,
+      time_raw: { date, time, timezone: null }, description, location, stage: null, sub_status: 'InTransit_Other' });
+    const events = (requested: string, location: string) => parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number: requested, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key: 1121, name: 'Correo Argentino', country: 'AR' },
+        events: [
+          row('2026-11-20', '09:36:00', 'Receive item at delivery office (Inb)', location),
+          row('2026-11-19', '11:22:00', 'Receive item at office of exchange (Inb)', location),
+          row('2026-11-12', '03:26:00', 'Insert item into bag (Otb)', location),
+        ] }] } } }] }, requested).events?.map(({ time, local_time }) => time ?? local_time);
+    // Australia keeps several clocks: its post's rows keep their wall clock, and Argentina's own keeps Argentina's.
+    expect(events('ZZ123456785AR', 'Australia')).toEqual(['2026-11-20T09:36:00', '2026-11-19T11:22:00', '2026-11-12T06:26:00.000Z']);
+    // Spain keeps one on the mainland.
+    expect(events('ZZ123456785AR', 'Spain')).toEqual(['2026-11-20T08:36:00.000Z', '2026-11-19T10:22:00.000Z', '2026-11-12T06:26:00.000Z']);
+  });
+
   it("reads Mexico Post's rows at the digits Correos de México's tracker shows, which 17TRACK read as UTC", () => {
     // The tracker's digits, which 17TRACK keeps in time_utc and shows six hours earlier under -06:00.
     const row = (shown: string, description: string, location: string, timezone: string | null = null) => {

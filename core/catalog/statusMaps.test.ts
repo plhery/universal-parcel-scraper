@@ -2246,6 +2246,15 @@ describe('declared status maps', () => {
     expect(answer('sptexp', null, 'In Transit to Service Provider')).toEqual(mapped('in_transit'));
   });
 
+  it("answers 4PX's relayed delivery-date notice as a gap, and J&T Mexico's problem parcel, Correios's customs selection, Passport's first leg, JS Express's courier leg and YDH's iMile row by their own maps", () => {
+    expect(answer('four-px', 'FPX_O_IR', 'Expected delivery date updated')).toEqual(gap);
+    expect(answer('j-and-t-mx', null, 'Paquete con problema')).toEqual(mapped('exception'));
+    expect(answer('correios-br', 'PAR/08', 'Objeto selecionado para fiscalização pela autoridade competente')).toEqual(mapped('customs'));
+    expect(answer('passport', null, 'On the way to processing center')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'OIT', 'Package is in transit to a Straightship station')).toEqual(mapped('in_transit'));
+    expect(answer('ydh', null, '【iMile Example DC Center】Shipment dispatched.')).toEqual(mapped('in_transit'));
+  });
+
   it("answers Paxel by the wording its parser keeps, not by its help page's stages", () => {
     expect(answer('paxel', null, 'Paketmu telah berhasil diantar oleh Hero')).toEqual(mapped('delivered'));
     expect(answer('paxel', null, 'Hero akan mengantar paketmu!')).toEqual(mapped('pending'));
