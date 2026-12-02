@@ -70265,6 +70265,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "minghang-international": {
+    "displayName": "Minghang International Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "名航国际供应链（深圳）有限公司",
+      "名航国际",
+      "名航国际供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "minghang-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://mhgj56.ollogistic.com/tracking",
+    "trackingUrlTemplate": "https://mhgj56.ollogistic.com/tracking?code={trackingNumber}",
+    "trackingSearchUrl": "https://mhgj56.ollogistic.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "mhgj56.ollogistic.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "minghong-logistics": {
     "displayName": "Minghong Logistics",
     "color": "#6a1b9a",
@@ -120881,6 +120915,7 @@ export const CARRIER_IDS = [
   "miller-deliveries",
   "minfeihang",
   "mingchuan-international",
+  "minghang-international",
   "minghong-logistics",
   "mingyang",
   "mingyang-xingju",
@@ -124428,6 +124463,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "miller-deliveries": [],
   "minfeihang": [],
   "mingchuan-international": [],
+  "minghang-international": [],
   "minghong-logistics": [],
   "mingyang": [],
   "mingyang-xingju": [],

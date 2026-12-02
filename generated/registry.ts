@@ -1495,6 +1495,7 @@ import { adapter as midlandTransport } from '../carriers/midland-transport/adapt
 import { adapter as milaha } from '../carriers/milaha/adapter.js';
 import { adapter as minfeihang } from '../carriers/minfeihang/adapter.js';
 import { adapter as mingchuanInternational } from '../carriers/mingchuan-international/adapter.js';
+import { adapter as minghangInternational } from '../carriers/minghang-international/adapter.js';
 import { adapter as minghongLogistics } from '../carriers/minghong-logistics/adapter.js';
 import { adapter as mingyang } from '../carriers/mingyang/adapter.js';
 import { adapter as mingyangXingju } from '../carriers/mingyang-xingju/adapter.js';
@@ -4127,6 +4128,7 @@ export const REGISTRY: RegistryDefinition = {
     "milaha": milaha,
     "minfeihang": minfeihang,
     "mingchuan-international": mingchuanInternational,
+    "minghang-international": minghangInternational,
     "minghong-logistics": minghongLogistics,
     "mingyang": mingyang,
     "mingyang-xingju": mingyangXingju,
@@ -7270,6 +7272,7 @@ export const REGISTRY: RegistryDefinition = {
     "miller-deliveries": "universal",
     "minfeihang": "minfeihang",
     "mingchuan-international": "mingchuan-international",
+    "minghang-international": "minghang-international",
     "minghong-logistics": "minghong-logistics",
     "mingyang": "mingyang",
     "mingyang-xingju": "mingyang-xingju",
