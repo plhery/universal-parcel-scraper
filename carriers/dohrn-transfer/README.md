@@ -1,8 +1,8 @@
 # Dohrn Transfer
 
 Dohrn Transfer is a less-than-truckload freight carrier in the US Midwest. Since its merger with
-Sutton, one Dohrn PRO covers freight moved by either company. Tracked by PRO through the XML
-trace its API page documents.
+Sutton Transport, one Dohrn PRO covers freight moved by either company, and the Sutton name is an
+alias of Dohrn's. Tracked by PRO through the XML trace its API page documents.
 
 ## How it works
 

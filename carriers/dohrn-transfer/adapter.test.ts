@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -20,6 +21,12 @@ const rows = (result: ReturnType<typeof parseDohrn>) =>
   result.events!.map(event => [event.local_time, event.location ?? null, event.description, event.stage ?? null]);
 // The references, the shipper's ZIP code, the terminals, the delivery clock and the summary status.
 const PRIVATE = /55501|PO-7700|9010000001|BOL-0042|60000|SMP|EXV|FCV|SPF|Signed:|14:20|DOK|Manifested|En-route|LAST @/i;
+
+describe('Dohrn Transfer names', () => {
+  it('reads Sutton Transport, which merged into Dohrn, as Dohrn', () => {
+    for (const name of ['Dohrn', 'Dohrn Transfer Company', 'Sutton Transport']) expect(carrierIdFromName(name), name).toBe('dohrn-transfer');
+  });
+});
 
 describe('Dohrn Transfer tracking adapter', () => {
   it('asks the XML trace once for the whole PRO through the supplied transport and records the step', async () => {

@@ -30361,7 +30361,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#ee3631",
     "aliases": [
       "Dohrn",
-      "Dohrn Transfer Company"
+      "Dohrn Transfer Company",
+      "Sutton Transport"
     ],
     "countries": [
       "US"
