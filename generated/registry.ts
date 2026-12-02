@@ -2054,6 +2054,7 @@ import { adapter as suhu } from '../carriers/suhu/adapter.js';
 import { adapter as suhuiInternational } from '../carriers/suhui-international/adapter.js';
 import { adapter as suketong } from '../carriers/suketong/adapter.js';
 import { adapter as sulianda } from '../carriers/sulianda/adapter.js';
+import { adapter as sumtom } from '../carriers/sumtom/adapter.js';
 import { adapter as sunLogistics } from '../carriers/sun-logistics/adapter.js';
 import { adapter as sundarbanCourier } from '../carriers/sundarban-courier/adapter.js';
 import { adapter as sunlinkgo } from '../carriers/sunlinkgo/adapter.js';
@@ -4685,6 +4686,7 @@ export const REGISTRY: RegistryDefinition = {
     "suhui-international": suhuiInternational,
     "suketong": suketong,
     "sulianda": sulianda,
+    "sumtom": sumtom,
     "sun-logistics": sunLogistics,
     "sundarban-courier": sundarbanCourier,
     "sunlinkgo": sunlinkgo,
@@ -8064,6 +8066,7 @@ export const REGISTRY: RegistryDefinition = {
     "suhui-international": "suhui-international",
     "suketong": "suketong",
     "sulianda": "sulianda",
+    "sumtom": "sumtom",
     "sumxpress": "universal",
     "sun-logistics": "sun-logistics",
     "sundarban-courier": "sundarban-courier",

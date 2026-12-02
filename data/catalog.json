@@ -95833,6 +95833,28 @@
     ],
     "detectionRules": []
   },
+  "sumtom": {
+    "displayName": "Sumtom",
+    "color": "#333333",
+    "aliases": [
+      "SUMTOM",
+      "三通供应链",
+      "三通物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sumtom",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://119.23.34.110:8088/default/index/track",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "sumxpress": {
     "displayName": "Sumxpress",
     "color": "#f08300",

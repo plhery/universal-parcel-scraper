@@ -95838,6 +95838,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "sumtom": {
+    "displayName": "Sumtom",
+    "color": "#333333",
+    "aliases": [
+      "SUMTOM",
+      "三通供应链",
+      "三通物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sumtom",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://119.23.34.110:8088/default/index/track",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "sumxpress": {
     "displayName": "Sumxpress",
     "color": "#f08300",
@@ -121598,6 +121620,7 @@ export const CARRIER_IDS = [
   "suhui-international",
   "suketong",
   "sulianda",
+  "sumtom",
   "sumxpress",
   "sun-logistics",
   "sundarban-courier",
@@ -125144,6 +125167,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "suhui-international": [],
   "suketong": [],
   "sulianda": [],
+  "sumtom": [],
   "sumxpress": [],
   "sun-logistics": [],
   "sundarban-courier": [],

@@ -349,6 +349,7 @@ export const plainHttpFrontDoors = {
   'suda-international': 'its tracker is a jiyunamei tenant on gzsdexp.jiyunamei.com:5903, served over plain HTTP only',
   suer: 'its tracker is a Hualei tenant on 159.75.114.180:8082, served over plain HTTP only',
   'suhui-international': 'its tracker is a jiyunamei tenant on suhui2016.jiyunamei.com:5802, served over plain HTTP only',
+  sumtom: 'its tracker is an ECCANG order system on 119.23.34.110:8088, served over plain HTTP only',
   sunlinkgo: 'its tracker is a Hualei tenant on 175.178.192.240:8082, served over plain HTTP only',
   sunson: 'its tracker is a Hualei tenant on 111.230.206.59:8082, served over plain HTTP only',
   suocang: 'its tracker is a Hualei tenant on 42.193.237.14:8082, served over plain HTTP only',
