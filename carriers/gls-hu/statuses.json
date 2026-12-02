@@ -5,6 +5,6 @@
     { "code": "INPICKUP", "stage": "accepted", "confirmedBy": "portal", "note": "GLS collected the parcel." },
     { "code": "INTRANSIT", "stage": "in_transit", "confirmedBy": "portal", "note": "" },
     { "code": "DELIVERED", "stage": "delivered", "confirmedBy": "live", "note": "" },
-    { "code": "CANCELED", "stage": "returned", "confirmedBy": "live", "note": "The collection was cancelled; reported as status 'exception', as across GLS." }
+    { "code": "CANCELED", "stage": "exception", "confirmedBy": "live", "note": "The collection was cancelled: the parcel will not be delivered, as across GLS." }
   ]
 }

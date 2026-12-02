@@ -547,6 +547,9 @@ describe('status map answers', () => {
       expect(answer(carrier, null, 'The parcel is ready for collection at the ParcelShop.'), carrier).toEqual(mapped('ready_for_pickup'));
       expect(answer(carrier, null, 'The parcel has been delivered.'), carrier).toEqual(mapped('delivered'));
       expect(answer(carrier, null, 'Handing over the parcel to the recipient at the GLS ParcelShop.'), carrier).toEqual(mapped('delivered'));
+      expect(answer(carrier, null, 'The parcel label for the pickup has been produced.'), carrier).toEqual(mapped('registered'));
+      expect(answer(carrier, null, 'The driver has received the order to pick up the parcel during the day'), carrier).toEqual(mapped('registered'));
+      expect(answer(carrier, null, 'The pickup request has been cancelled as there were no goods to be picked up.'), carrier).toEqual(mapped('exception'));
       expect(answer(carrier, null, 'Synthetic note'), carrier).toEqual(unknown);
     }
   });

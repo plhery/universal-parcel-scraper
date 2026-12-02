@@ -57,6 +57,10 @@ upstream error.
   When an older scan, the sender's ParcelShop drop-off, already accepted the
   parcel, GLS collecting it from the shop is its first move: that scan reads as
   transit, so the heading and the newest scan agree.
+- `CANCELED` is `exception`, as other carriers file a cancellation: the parcel
+  will not be delivered. A collection order GLS calls off because the driver
+  found nothing to take never reached GLS, so nothing went back to the sender;
+  its label and driver rows before the cancellation are `registered`.
 - Codes beat wording: codes are stable across languages. Rows without a code use
   wording rules ordered negatives first, then `core/status`'s multilingual
   classifier. A row keeps its event number as `provider_code`, not its status

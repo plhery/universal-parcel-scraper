@@ -27,8 +27,10 @@ export const GLS_STATUSES = new Map<string, ClassifiedStatus>([
   ['DELIVEREDPS', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['NOTDELIVERED', { status: 'exception', stage: 'failed_attempt' }],
   ['RETURNED', { status: 'exception', stage: 'returned' }],
-  ['CANCELED', { status: 'exception', stage: 'returned' }],
-  ['CANCELLED', { status: 'exception', stage: 'returned' }],
+  // A parcel GLS called off, as a collection order for which the driver found nothing: it will not be delivered,
+  // and nothing went back to its sender.
+  ['CANCELED', { status: 'exception', stage: 'exception' }],
+  ['CANCELLED', { status: 'exception', stage: 'exception' }],
   ['FINAL', { status: 'exception', stage: 'returned' }],
   ['NORECORD', { status: 'unknown', stage: 'pending' }],
 ]);
@@ -57,6 +59,8 @@ export const ADDRESS_HOLD = /^(?:the )?parcel is stored in the parcel cent(?:er|
 /** The parcel centre's daily row for a parcel it keeps. */
 export const STORED = /^(?:the )?parcel is stored in the parcel cent(?:er|re)\.?$/i;
 
+const PICKUP_ORDER = /^(?:the )?(?:parcel label for the pickup has been produced|driver has received the order to pick up the parcel\b.*)[.!]?$/i;
+
 /** Classify a history row that carries no status code, from its wording alone. */
 export function classifyDescription(description: string): ClassifiedStatus {
   if (ADDRESS_HOLD.test(description.trim())) return { status: 'exception', stage: 'exception' };
@@ -64,6 +68,13 @@ export function classifyDescription(description: string): ClassifiedStatus {
   // GLS to collect, or has not handed it over.
   if (/^(?:the )?parcel (?:has not been handed over to gls|was provided by the sender for collection by gls)[.!]?$/i.test(description.trim())) {
     return { status: 'pending', stage: 'registered' };
+  }
+  // A collection order: GLS prints its label and books a driver before it has the parcel.
+  if (PICKUP_ORDER.test(description.trim())) return { status: 'pending', stage: 'registered' };
+  // The collection called off because the driver found nothing to take: GLS never had the parcel, and its
+  // heading reads CANCELED.
+  if (/^(?:the )?pickup request has been cancell?ed as there were no goods to be picked up[.!]?$/i.test(description.trim())) {
+    return { status: 'exception', stage: 'exception' };
   }
   // INDELIVERY's wording: the parcel is on today's round, not a forecast.
   if (/^(?:the )?parcel is expected to be delivered during the day[.!]?$/i.test(description.trim())) {

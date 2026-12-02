@@ -368,6 +368,19 @@ describe('GLS Switzerland response normalization', () => {
     expect(statusMap.stage(null, 'The parcel was provided by the sender for collection by GLS.')).toBe('registered');
   });
 
+  it('reads a collection order GLS called off for want of goods as cancelled, in its heading and its newest row alike', () => {
+    const history = [
+      { date: '2026-06-19', time: '19:41:13', evtDscr: 'The pickup request has been cancelled as there were no goods to be picked up.' },
+      { date: '2026-06-19', time: '09:14:16', evtDscr: 'The driver has received the order to pick up the parcel during the day' },
+      { date: '2026-06-19', time: '05:08:54', evtDscr: 'The parcel label for the pickup has been produced.' },
+    ];
+    const result = parseGLSSwitzerlandTrackingResponse({ tuNo: OFFICIAL_TEST_PARCEL_NUMBER, progressBar: { statusInfo: 'CANCELED' }, history },
+      OFFICIAL_TEST_PARCEL_NUMBER);
+    // GLS never had the parcel: nothing went back to the sender, and the order before it is a registration.
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(result.events?.map((event) => event.stage)).toEqual(['exception', 'registered', 'registered']);
+  });
+
   it('reads a parcel GLS has not been handed as registered when no code names the stage', () => {
     const result = parseGLSSwitzerlandTrackingResponse({
       tuNo: OFFICIAL_TEST_PARCEL_NUMBER,
