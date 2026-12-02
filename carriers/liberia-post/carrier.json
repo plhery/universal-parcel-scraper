@@ -1,0 +1,36 @@
+{
+  "id": "liberia-post",
+  "displayName": "Liberia Post",
+  "aliases": [
+    "Liberia Postal Service",
+    "Ministry of Posts and Telecommunications",
+    "MOPT Liberia"
+  ],
+  "region": {
+    "countries": [
+      "LR"
+    ]
+  },
+  "brand": {
+    "color": "#007527"
+  },
+  "selectable": true,
+  "timezone": "Africa/Monrovia",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://mopt.ndpas.cloud/our-services/mail-tracking/",
+    "helpUrl": "https://mopt.ndpas.cloud/our-services/mail-tracking/",
+    "canaryUrl": "https://mopt.ndpas.cloud/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

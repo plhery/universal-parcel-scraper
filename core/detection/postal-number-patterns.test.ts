@@ -475,6 +475,21 @@ describe('Åland, Aruba, Gibraltar, Samoa, Burundi and Paraguay posts', () => {
   });
 });
 
+describe('Vanuatu, Grenada and Liberia posts', () => {
+  it('leaves their S10 numbers to postal detection', () => {
+    for (const code of ['VU', 'GD', 'LR']) {
+      expect(detectCarrierMatch(`RR000000005${code}`), code).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
+    }
+  });
+
+  it('names them from their names', () => {
+    for (const [name, carrier] of [['Vanuatu Post', 'vanuatu-post'], ['Grenada Postal Corporation', 'grenada-post'],
+      ['Liberia Post', 'liberia-post']] as const) {
+      expect(carrierIdFromName(name), name).toBe(carrier);
+    }
+  });
+});
+
 describe('La Poste thirteen-character numbers', () => {
   it('keeps a letter in the first two characters, as its tracker refuses all-digit ones as non-postal', () => {
     for (const number of ['6A00000000017', '8R00000000017', '1K00000000017', 'LA00000000017']) {

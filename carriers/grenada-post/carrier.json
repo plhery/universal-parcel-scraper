@@ -1,0 +1,36 @@
+{
+  "id": "grenada-post",
+  "displayName": "Grenada Post",
+  "aliases": [
+    "Grenada Postal Corporation",
+    "Grenada Postal Service",
+    "GPC Grenada"
+  ],
+  "region": {
+    "countries": [
+      "GD"
+    ]
+  },
+  "brand": {
+    "color": "#ec1f27"
+  },
+  "selectable": true,
+  "timezone": "America/Grenada",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://grenadapostal.com/track-package/",
+    "helpUrl": "https://grenadapostal.com/contact-us/",
+    "canaryUrl": "https://grenadapostal.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

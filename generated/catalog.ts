@@ -45257,6 +45257,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "grenada-post": {
+    "displayName": "Grenada Post",
+    "color": "#ec1f27",
+    "aliases": [
+      "Grenada Postal Corporation",
+      "Grenada Postal Service",
+      "GPC Grenada"
+    ],
+    "countries": [
+      "GD"
+    ],
+    "selectable": true,
+    "timezone": "America/Grenada",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://grenadapostal.com/",
+    "trackingSearchUrl": "https://grenadapostal.com/track-package/",
+    "helpUrl": "https://grenadapostal.com/contact-us/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "groupe-guilbault": {
     "displayName": "Groupe Guilbault",
     "color": "#c32d30",
@@ -63045,6 +63068,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "liberia-post": {
+    "displayName": "Liberia Post",
+    "color": "#007527",
+    "aliases": [
+      "Liberia Postal Service",
+      "Ministry of Posts and Telecommunications",
+      "MOPT Liberia"
+    ],
+    "countries": [
+      "LR"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Monrovia",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://mopt.ndpas.cloud/",
+    "trackingSearchUrl": "https://mopt.ndpas.cloud/our-services/mail-tracking/",
+    "helpUrl": "https://mopt.ndpas.cloud/our-services/mail-tracking/",
+    "linkRules": [],
     "detectionRules": []
   },
   "liberty-express": {
@@ -103855,6 +103901,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "vanuatu-post": {
+    "displayName": "Vanuatu Post",
+    "color": "#0345bf",
+    "aliases": [
+      "Vanuatu Post Limited",
+      "Vanuatu Post Ltd"
+    ],
+    "countries": [
+      "VU"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Efate",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.vanuatupost.vu/",
+    "trackingSearchUrl": "https://www.vanuatupost.vu/index.php/track-and-trace",
+    "helpUrl": "https://www.vanuatupost.vu/index.php/track-and-trace",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "variney-logistica": {
     "displayName": "Variney Logística",
     "color": "#000000",
@@ -117953,6 +118021,7 @@ export const CARRIER_IDS = [
   "granite-state-shuttle-service",
   "greenposta",
   "greenway-vn",
+  "grenada-post",
   "groupe-guilbault",
   "gruber-logistics",
   "gs-postbox",
@@ -118506,6 +118575,7 @@ export const CARRIER_IDS = [
   "lianyu-international",
   "libang-logistics",
   "libanpost",
+  "liberia-post",
   "liberty-express",
   "libya-post",
   "liccardi",
@@ -119739,6 +119809,7 @@ export const CARRIER_IDS = [
   "value-logistics",
   "valueway",
   "vanj-express",
+  "vanuatu-post",
   "variney-logistica",
   "varubud",
   "vasco-maritime",
@@ -121425,6 +121496,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "granite-state-shuttle-service": [],
   "greenposta": [],
   "greenway-vn": [],
+  "grenada-post": [],
   "groupe-guilbault": [],
   "gruber-logistics": [],
   "gs-postbox": [],
@@ -121978,6 +122050,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lianyu-international": [],
   "libang-logistics": [],
   "libanpost": [],
+  "liberia-post": [],
   "liberty-express": [],
   "libya-post": [],
   "liccardi": ["liccardi-1"],
@@ -123211,6 +123284,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "value-logistics": [],
   "valueway": ["valueway-1"],
   "vanj-express": [],
+  "vanuatu-post": [],
   "variney-logistica": [],
   "varubud": [],
   "vasco-maritime": [],

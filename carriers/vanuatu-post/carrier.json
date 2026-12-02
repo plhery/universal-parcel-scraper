@@ -1,0 +1,35 @@
+{
+  "id": "vanuatu-post",
+  "displayName": "Vanuatu Post",
+  "aliases": [
+    "Vanuatu Post Limited",
+    "Vanuatu Post Ltd"
+  ],
+  "region": {
+    "countries": [
+      "VU"
+    ]
+  },
+  "brand": {
+    "color": "#0345bf"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Efate",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.vanuatupost.vu/index.php/track-and-trace",
+    "helpUrl": "https://www.vanuatupost.vu/index.php/track-and-trace",
+    "canaryUrl": "https://www.vanuatupost.vu/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
