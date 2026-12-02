@@ -12,7 +12,9 @@ Parcels with its numbers still move, and 17TRACK's TipTop service still answers 
 Its tracking numbers read `YHC`, twelve digits and `CN`, as the example on a tracker's TipTop page
 shows. The prefix spells Yihao, the company's name, and 17TRACK's TipTop service answers numbers of
 this shape with their history from Yiwu to the destination country, so the rule is high
-confidence. The enabled universal providers answer.
+confidence. 17TRACK's TipTop service also answers a number of `YH`, twelve digits and `CN`; two
+letters are a short prefix, so that rule is low confidence and only suggests TipTop. The enabled
+universal providers answer.
 
 ## Why there is no adapter
 

@@ -35,6 +35,11 @@
       "id": "tiptop-1",
       "pattern": "^YHC\\d{12}CN$",
       "confidence": "high"
+    },
+    {
+      "id": "tiptop-2",
+      "pattern": "^YH\\d{12}CN$",
+      "confidence": "low"
     }
   ]
 }

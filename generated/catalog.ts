@@ -100324,6 +100324,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^YHC\\d{12}CN$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^YH\\d{12}CN$",
+        "confidence": "low"
       }
     ]
   },
@@ -125877,7 +125881,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tinikaa": [],
   "tinypack": [],
   "tipax": [],
-  "tiptop": ["tiptop-1"],
+  "tiptop": ["tiptop-1","tiptop-2"],
   "tirupati-courier": [],
   "titan-freight-systems": [],
   "tiui": [],

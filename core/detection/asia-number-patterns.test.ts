@@ -1795,9 +1795,10 @@ describe('TipTop', () => {
   it('reads the name 17TRACK gives it and its company name', () => {
     for (const name of ['TipTop', 'tiptop', '义乌壹皓国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('tiptop');
   });
-  it('claims YHC, twelve digits and CN, and no other shape', () => {
+  it('claims YHC, twelve digits and CN, suggests it for YH, twelve digits and CN, and for no other shape', () => {
     expect(detectCarrierMatch('YHC990000000017CN')).toMatchObject({ carrier: 'tiptop', confidence: 'high' });
-    for (const number of ['YH000000000017CN', 'YHC99000000017CN', 'YHC9900000000017CN', 'TT00000017']) {
+    expect(detectCarrierMatch('YH990000000017CN')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['tiptop'] });
+    for (const number of ['YH00000000017CN', 'YHC99000000017CN', 'YHC9900000000017CN', 'TT00000017']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('tiptop');
     }
   });

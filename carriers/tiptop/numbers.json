@@ -28,6 +28,20 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel the app tracked on a line to Europe, for which 17TRACK's TipTop service returned the parcel's history: YHC, twelve digits and CN. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "YH990000000017CN",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tiptop"
+        ]
+      },
+      "note": "Made-up number in the shape of a parcel the app tracked from Yiwu to Europe, for which 17TRACK's TipTop service returned the parcel's history: YH, twelve digits and CN. Its serial sits far beyond the range in use."
     }
   ]
 }

@@ -100319,6 +100319,10 @@
       {
         "pattern": "^YHC\\d{12}CN$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^YH\\d{12}CN$",
+        "confidence": "low"
       }
     ]
   },
