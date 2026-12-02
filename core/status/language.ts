@@ -649,8 +649,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // USPS's "Shipment Received, Package Acceptance Pending": the item reached USPS before its acceptance scan, as USPS's map reads it.
   if (/^shipment received,? package acceptance pending\b/.test(text)) return 'registered';
   // SEKO's OmniParcel "Tracking number allocated & order ready", created but not dispatched, as SEKO's map reads it;
-  // ParcelsApp relays it without the ampersand.
-  if (/^tracking number allocated(?:,? (?:& |and )?order ready)?\.?$/.test(text)) return 'registered';
+  // ParcelsApp relays it without the ampersand. NZ Post's "Tracking number allocated to parcel", as its own map reads
+  // it, and the same notice as a sentence: "The sender has allocated a tracking number to your parcel.".
+  if (/^tracking number allocated(?:,? (?:& |and )?order ready| to (?:the |your )?parcel)?\.?$/.test(text)) return 'registered';
+  if (/^the sender has allocated a tracking number to (?:the |your )?parcel\.?$/.test(text)) return 'registered';
   if (/will be transported|\barrange (?:a )?(?:truck|train|rail|road) transfer\b|sera (?:transporte|achemine)|wird.*transportiert|sara trasportat/.test(text)) return 'in_transit';
   // "Available for pickup shortly", its German "In Kürze in Filiale abholbereit", "Ready for pickup next business day" and
   // "Vsl. am nächsten Werktag in Filiale abholbereit", as DHL words them: the parcel is on its way to the outlet, not waiting
@@ -672,6 +674,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^documentacion de servicios web(?: por \S.*)?$/.test(text)) return 'registered';
   // The rtb56 trackers' first line, the parcel's electronic data received, as providers relay it.
   if (/^快件电子信息已经?收到/.test(text)) return 'registered';
+  // An order made, or its data received, before any carrier has the parcel, as providers relay a Chinese seller's or
+  // forwarder's first line: "物流订单已创建", "订单信息已收到".
+  if (/^(?:物流)?[订訂]单(?:信息)?已(?:经)?(?:创建|生成|收到)[。.]?$/.test(text)) return 'registered';
   // GEODIS's notice that the sender's data reached it, as ParcelsApp relays it: "Transferred Data", and the same notice
   // worded the other way round, "Received data".
   if (/shipment (?:information|details) (?:received|sent to)|\binformation about the (?:shipment|parcel|package) (?:has been |was )?received\b|\bdata received\b|^(?:transferred|received) data$|(?:package|parcel|shipment) data (?:was |has been )?sent to|\bpre ?notification\b|informations d'expedition recues|sendungsinformationen erhalten|informazioni.*spedizione ricevute|(?:consignment|shipment|parcel|package) recorded by|envoi enregistre par|sendung.*absender.*erfasst|spedizione registrata dal/.test(text)) return 'registered';

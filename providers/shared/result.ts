@@ -786,6 +786,8 @@ function providerWordingStage(description: string): Stage | undefined {
   // and its receipt at the destination post, after the despatch from the destination transit centre: Yanwen's copy names
   // it "Arrival at Destination Post".
   if (/^shipment (?:under processing at origin hub|despatched to (?:transshipment hub|overseas)|received at (?:transshipment hub|delivery branch|post office))[.!]?$/i.test(value)) return 'in_transit';
+  // UBI Smart Parcel's despatch from its origin hub to the transshipment hub, as its own map reads it.
+  if (/^item despatched to transshipment hub[.!]?$/i.test(value)) return 'in_transit';
   // DHL eCommerce's US label awaiting the parcel, and the parcel handed to the last-mile partner, as its own map reads them.
   if (/^dhl ecommerce currently awaiting shipment\b/i.test(value)) return 'registered';
   if (/^tendered to (?:the )?delivery service provider\b/i.test(value)) return 'in_transit';

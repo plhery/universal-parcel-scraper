@@ -2255,6 +2255,20 @@ describe('declared status maps', () => {
     expect(answer('ydh', null, '【iMile Example DC Center】Shipment dispatched.')).toEqual(mapped('in_transit'));
   });
 
+  it("answers UBI Smart Parcel's and NZ Post's lines as ParcelsApp relays them, a Chinese seller's order rows and Huaya Express's USPS label", () => {
+    expect(answer('unknown', null, 'Tracking number allocated to parcel')).toEqual(mapped('registered'));
+    expect(answer('unknown', null, 'The sender has allocated a tracking number to your parcel.')).toEqual(mapped('registered'));
+    expect(answer('unknown', null, 'Item despatched to transshipment hub')).toEqual(mapped('in_transit'));
+    expect(answer('unknown', null, 'Delivery instructions added')).toEqual(gap);
+    expect(answer('unknown', null, 'We have received the authority to leave your parcel without a signature.')).toEqual(gap);
+    expect(answer('unknown', null, 'Received Shipment')).toEqual(gap);
+    expect(answer('unknown', null, '物流订单已创建')).toEqual(mapped('registered'));
+    expect(answer('unknown', null, '订单信息已收到')).toEqual(mapped('registered'));
+    expect(answer('huaya-express', null, 'USPS Awaiting Item, Shipping Label Created -> A shipping label has been prepared for your item. '
+      + 'A delivery date will be provided when USPS receives the package; contact the shipper or shipping partner with any inquiries.'))
+      .toEqual(mapped('registered'));
+  });
+
   it("answers Paxel by the wording its parser keeps, not by its help page's stages", () => {
     expect(answer('paxel', null, 'Paketmu telah berhasil diantar oleh Hero')).toEqual(mapped('delivered'));
     expect(answer('paxel', null, 'Hero akan mengantar paketmu!')).toEqual(mapped('pending'));
