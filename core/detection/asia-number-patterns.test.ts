@@ -1470,6 +1470,23 @@ describe('Holisol, and four Australian couriers', () => {
   });
 });
 
+describe('Un-line, Score Japan, Beone and PinPoint Parcels', () => {
+  it('reads Beone\'s tracking links', () => {
+    for (const url of ['https://ibeone.com/en/tracking?tracking_references=ZZ0000000000',
+      'https://ibeone.com/zh/tracking/?tracking_references=ZZ0000000000']) {
+      expect(parseTrackingInput(url), url).toMatchObject({ trackingNumber: 'ZZ0000000000', carrier: 'beone', source: 'link' });
+    }
+  });
+
+  it('names them from their names', () => {
+    expect(carrierIdFromName('Un-line（Global Un-line Express）')).toBe('un-line');
+    expect(carrierIdFromName('SCORE JAPAN')).toBe('score-japan');
+    expect(carrierIdFromName('流通王')).toBe('score-japan');
+    expect(carrierIdFromName('Beone Logistics')).toBe('beone');
+    expect(carrierIdFromName('PinPoint Parcels')).toBe('pinpoint-parcels');
+  });
+});
+
 describe('FM Transportes, Fez Delivery, LEX Vietnam, BEST Express Thailand, J&T Express Egypt, EGXPRESS and fourteen more', () => {
   it('names FM Transportes from its dated codes and suggests the others for their own layouts', () => {
     for (const number of ['010125A00000000001', '311224ZZ0000000001', '290226000000000A01']) {

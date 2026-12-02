@@ -1,0 +1,33 @@
+{
+  "id": "pinpoint-parcels",
+  "displayName": "PinPoint Parcels",
+  "aliases": [
+    "Pinpoint Parcels UK"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#00d4aa"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://pinpointparcels.co.uk/track",
+    "canaryUrl": "https://pinpointparcels.co.uk/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

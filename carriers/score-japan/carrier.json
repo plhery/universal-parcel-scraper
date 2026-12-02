@@ -1,0 +1,37 @@
+{
+  "id": "score-japan",
+  "displayName": "Score Japan",
+  "aliases": [
+    "SCORE JAPAN",
+    "Score Jp",
+    "流通王",
+    "中国流通王",
+    "スコア・ジャパン"
+  ],
+  "region": {
+    "countries": [
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#a50000"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tokyo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.shuka.scorejp.com/SCJTrace/",
+    "canaryUrl": "https://www.shuka.scorejp.com/SCJTrace/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

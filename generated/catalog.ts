@@ -15478,6 +15478,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "beone": {
+    "displayName": "Beone",
+    "color": "#363c74",
+    "aliases": [
+      "Beone Logistics",
+      "BEONE",
+      "iBeone"
+    ],
+    "countries": [
+      "AE"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Dubai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://ibeone.com/",
+    "trackingUrlTemplate": "https://ibeone.com/en/tracking?tracking_references={trackingNumber}",
+    "trackingSearchUrl": "https://ibeone.com/en/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "ibeone.com",
+          "www.ibeone.com"
+        ],
+        "pathPattern": "^/(?:en|zh)/tracking/?$",
+        "params": [
+          "tracking_references"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "bergen-transport-sentral": {
     "displayName": "Bergen Transport Sentral",
     "color": "#ff230f",
@@ -78356,6 +78390,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "pinpoint-parcels": {
+    "displayName": "PinPoint Parcels",
+    "color": "#00d4aa",
+    "aliases": [
+      "Pinpoint Parcels UK"
+    ],
+    "countries": [
+      "GB"
+    ],
+    "selectable": true,
+    "timezone": "Europe/London",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://pinpointparcels.co.uk/",
+    "trackingSearchUrl": "https://pinpointparcels.co.uk/track",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "pinsheng-international": {
     "displayName": "Pinsheng International",
     "color": "#7a3e9d",
@@ -87213,6 +87267,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "score-japan": {
+    "displayName": "Score Japan",
+    "color": "#a50000",
+    "aliases": [
+      "SCORE JAPAN",
+      "Score Jp",
+      "流通王",
+      "中国流通王",
+      "スコア・ジャパン"
+    ],
+    "countries": [
+      "JP"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Tokyo",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.shuka.scorejp.com/SCJTrace/",
+    "trackingSearchUrl": "https://www.shuka.scorejp.com/SCJTrace/",
+    "linkRules": [],
     "detectionRules": []
   },
   "sdh-express": {
@@ -102713,6 +102791,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "un-line": {
+    "displayName": "Un-line",
+    "color": "#1c3728",
+    "aliases": [
+      "Global Un-line Express",
+      "Un-line（Global Un-line Express）",
+      "Un-line Express"
+    ],
+    "countries": [
+      "HK",
+      "AE",
+      "GB"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Hong_Kong",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://www.un-line.com/NewTrack.asp",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "unicon-express-us": {
     "displayName": "UNICON Express USA",
     "color": "#00576A",
@@ -117143,6 +117244,7 @@ export const CARRIER_IDS = [
   "belpost",
   "benben",
   "benniao-express",
+  "beone",
   "bergen-transport-sentral",
   "bermuda-container-line",
   "best-courier-ro",
@@ -119038,6 +119140,7 @@ export const CARRIER_IDS = [
   "pinas-cargo",
   "pink-post",
   "pinoy24",
+  "pinpoint-parcels",
   "pinsheng-international",
   "pitney-bowes",
   "pitt-ohio",
@@ -119306,6 +119409,7 @@ export const CARRIER_IDS = [
   "schneider",
   "schoeni",
   "scic",
+  "score-japan",
   "sdh-express",
   "sdk-express",
   "se-national-transport",
@@ -119772,6 +119876,7 @@ export const CARRIER_IDS = [
   "ujd-logistics",
   "ukp-worldwide",
   "umac-cargo",
+  "un-line",
   "unicon-express-us",
   "unieuro",
   "union-express",
@@ -120618,6 +120723,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "belpost": ["belpost-s10"],
   "benben": [],
   "benniao-express": ["benniao-express-1"],
+  "beone": [],
   "bergen-transport-sentral": [],
   "bermuda-container-line": [],
   "best-courier-ro": [],
@@ -122513,6 +122619,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pinas-cargo": [],
   "pink-post": [],
   "pinoy24": [],
+  "pinpoint-parcels": [],
   "pinsheng-international": [],
   "pitney-bowes": ["pitney-bowes-1","pitney-bowes-2","pitney-bowes-3"],
   "pitt-ohio": [],
@@ -122781,6 +122888,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "schneider": [],
   "schoeni": [],
   "scic": [],
+  "score-japan": [],
   "sdh-express": [],
   "sdk-express": [],
   "se-national-transport": [],
@@ -123247,6 +123355,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ujd-logistics": [],
   "ukp-worldwide": ["ukp-worldwide-1"],
   "umac-cargo": [],
+  "un-line": [],
   "unicon-express-us": [],
   "unieuro": [],
   "union-express": [],

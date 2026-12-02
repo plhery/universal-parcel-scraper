@@ -125,6 +125,7 @@ export const plainHttpFrontDoors = {
   'taojing-express': 'its tracker is a GInfo server on www.shtjkd.com, served over plain HTTP only',
   'tengshun-supply-chain': 'its tracker is a Hualei tenant on www.gztsexp.com:8082, served over plain HTTP only',
   'tuojie-supply-chain': 'its tracker is a Hualei tenant on www.wwwgdtj168v.com:8082, served over plain HTTP only',
+  'un-line': 'its site answers HTTPS with a self-signed certificate, so its tracker on www.un-line.com is used over plain HTTP',
   'waikai-international': 'its tracker is a GInfo server on www.shwaikai88.com, served over plain HTTP only',
   wanguoda: 'its tracker is a Hualei tenant on www.wgd-ex.com:8082, served over plain HTTP only',
   'weitong-logistics': 'its tracker is an rtb56 tenant on ywwt.rtb56.com, served over plain HTTP only',

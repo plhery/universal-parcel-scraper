@@ -1,0 +1,47 @@
+{
+  "id": "beone",
+  "displayName": "Beone",
+  "aliases": [
+    "Beone Logistics",
+    "BEONE",
+    "iBeone"
+  ],
+  "region": {
+    "countries": [
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#363c74"
+  },
+  "selectable": true,
+  "timezone": "Asia/Dubai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://ibeone.com/en/tracking?tracking_references={trackingNumber}",
+    "searchUrl": "https://ibeone.com/en/tracking",
+    "canaryUrl": "https://ibeone.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "ibeone.com",
+        "www.ibeone.com"
+      ],
+      "pathPattern": "^/(?:en|zh)/tracking/?$",
+      "params": [
+        "tracking_references"
+      ]
+    }
+  ],
+  "detection": []
+}
