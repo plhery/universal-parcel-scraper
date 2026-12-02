@@ -532,7 +532,7 @@ describe('Swiss Post lookup', () => {
       };
       return { calls, tracker: new SwissPostTracker({ fetcher }) };
     };
-    const codes = (result: { events: Array<{ provider_code?: string }> }) => result.events.map((event) => event.provider_code);
+    const codes = (result: { events?: Array<{ provider_code?: string }> }) => result.events?.map((event) => event.provider_code);
 
     it('reads the records of one parcel as one history, led by the item updated last', async () => {
       const app = records([counter, journey], {
