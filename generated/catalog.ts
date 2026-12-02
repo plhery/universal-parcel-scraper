@@ -31368,6 +31368,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "dpx-express": {
+    "displayName": "DPX Express",
+    "color": "#b9203e",
+    "aliases": [
+      "地平线速运",
+      "地平线速运物流有限公司"
+    ],
+    "countries": [
+      "CN",
+      "RU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dpx-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.dpx-express.com/package-tracking.html",
+    "trackingSearchUrl": "https://www.dpx-express.com/package-tracking.html",
+    "helpUrl": "https://www.dpx-express.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "dpx-logistics": {
     "displayName": "DPX Logistics",
     "color": "#003b66",
@@ -116197,6 +116221,7 @@ export const CARRIER_IDS = [
   "dpdex",
   "dpe-express",
   "dpex",
+  "dpx-express",
   "dpx-logistics",
   "dragon-star-curier",
   "dragonfe",
@@ -119620,6 +119645,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dpdex": ["dpdex-1"],
   "dpe-express": [],
   "dpex": [],
+  "dpx-express": [],
   "dpx-logistics": [],
   "dragon-star-curier": [],
   "dragonfe": [],

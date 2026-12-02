@@ -1,0 +1,58 @@
+{
+  "id": "dpx-express",
+  "displayName": "DPX Express",
+  "aliases": [
+    "地平线速运",
+    "地平线速运物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#b9203e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "dpx-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "searchUrl": "https://www.dpx-express.com/package-tracking.html",
+    "helpUrl": "https://www.dpx-express.com/",
+    "canaryUrl": "https://www.dpx-express.com/package-tracking.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "related_tracking_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "related_tracking_numbers"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

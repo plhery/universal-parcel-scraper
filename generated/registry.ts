@@ -560,6 +560,7 @@ import { adapter as dpdUk } from '../carriers/dpd-uk/adapter.js';
 import { adapter as dpdZa } from '../carriers/dpd-za/adapter.js';
 import { adapter as dpdex } from '../carriers/dpdex/adapter.js';
 import { adapter as dpex } from '../carriers/dpex/adapter.js';
+import { adapter as dpxExpress } from '../carriers/dpx-express/adapter.js';
 import { adapter as dragonStarCurier } from '../carriers/dragon-star-curier/adapter.js';
 import { adapter as dragonfe } from '../carriers/dragonfe/adapter.js';
 import { adapter as dragonflyAu } from '../carriers/dragonfly-au/adapter.js';
@@ -3075,6 +3076,7 @@ export const REGISTRY: RegistryDefinition = {
     "dpd-za": dpdZa,
     "dpdex": dpdex,
     "dpex": dpex,
+    "dpx-express": dpxExpress,
     "dragon-star-curier": dragonStarCurier,
     "dragonfe": dragonfe,
     "dragonfly-au": dragonflyAu,
@@ -5821,6 +5823,7 @@ export const REGISTRY: RegistryDefinition = {
     "dpdex": "dpdex",
     "dpe-express": "universal",
     "dpex": "dpex",
+    "dpx-express": "dpx-express",
     "dpx-logistics": "universal",
     "dragon-star-curier": "dragon-star-curier",
     "dragonfe": "dragonfe",

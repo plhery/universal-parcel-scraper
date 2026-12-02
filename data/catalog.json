@@ -31363,6 +31363,30 @@
     ],
     "detectionRules": []
   },
+  "dpx-express": {
+    "displayName": "DPX Express",
+    "color": "#b9203e",
+    "aliases": [
+      "地平线速运",
+      "地平线速运物流有限公司"
+    ],
+    "countries": [
+      "CN",
+      "RU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dpx-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.dpx-express.com/package-tracking.html",
+    "trackingSearchUrl": "https://www.dpx-express.com/package-tracking.html",
+    "helpUrl": "https://www.dpx-express.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "dpx-logistics": {
     "displayName": "DPX Logistics",
     "color": "#003b66",
