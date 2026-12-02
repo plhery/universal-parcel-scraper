@@ -104286,6 +104286,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "udel": {
+    "displayName": "U-DEL",
+    "color": "#f0c331",
+    "aliases": [
+      "Udel",
+      "UDEL",
+      "优递"
+    ],
+    "countries": [
+      "GB"
+    ],
+    "selectable": true,
+    "timezone": "Europe/London",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "udel",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.u-del.com/tracking",
+    "trackingSearchUrl": "https://www.u-del.com/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "uello": {
     "displayName": "Uello",
     "color": "#e63c4f",
@@ -122219,6 +122242,7 @@ export const CARRIER_IDS = [
   "ubsend",
   "ubuy",
   "ubx-uk",
+  "udel",
   "uello",
   "ues-uy",
   "ujd-logistics",
@@ -125777,6 +125801,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ubsend": [],
   "ubuy": [],
   "ubx-uk": [],
+  "udel": [],
   "uello": [],
   "ues-uy": ["ues-uy-1"],
   "ujd-logistics": [],

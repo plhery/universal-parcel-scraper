@@ -2243,6 +2243,7 @@ import { adapter as uSpeedExpress } from '../carriers/u-speed-express/adapter.js
 import { adapter as ubiSmartParcel } from '../carriers/ubi-smart-parcel/adapter.js';
 import { adapter as ubuy } from '../carriers/ubuy/adapter.js';
 import { adapter as ubxUk } from '../carriers/ubx-uk/adapter.js';
+import { adapter as udel } from '../carriers/udel/adapter.js';
 import { adapter as ujdLogistics } from '../carriers/ujd-logistics/adapter.js';
 import { adapter as ukpWorldwide } from '../carriers/ukp-worldwide/adapter.js';
 import { adapter as ukrposhta } from '../carriers/ukrposhta/adapter.js';
@@ -4884,6 +4885,7 @@ export const REGISTRY: RegistryDefinition = {
     "ubi-smart-parcel": ubiSmartParcel,
     "ubuy": ubuy,
     "ubx-uk": ubxUk,
+    "udel": udel,
     "ujd-logistics": ujdLogistics,
     "ukp-worldwide": ukpWorldwide,
     "ukrposhta": ukrposhta,
@@ -8352,6 +8354,7 @@ export const REGISTRY: RegistryDefinition = {
     "ubsend": "universal",
     "ubuy": "ubuy",
     "ubx-uk": "ubx-uk",
+    "udel": "udel",
     "uello": "universal",
     "ues-uy": "universal",
     "ujd-logistics": "ujd-logistics",

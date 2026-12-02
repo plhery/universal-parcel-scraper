@@ -1,0 +1,28 @@
+{
+  "msg": "操作成功",
+  "code": 0,
+  "data": {
+    "events": [
+      {
+        "time_iso": "2026-11-25T09:30:00Z",
+        "description": "Out for delivery"
+      },
+      {
+        "time_iso": "2026-11-24T18:05:00+00:00",
+        "description": "Arrived at the delivery depot"
+      },
+      {
+        "time_iso": "2026-11-24 08:00:00",
+        "description": "Received at the UK hub"
+      },
+      {
+        "time_iso": "2026-11-24 08:00:00",
+        "description": "Received at the UK hub"
+      },
+      {
+        "time_iso": "2026-11-23 20:00:00",
+        "description": ""
+      }
+    ]
+  }
+}

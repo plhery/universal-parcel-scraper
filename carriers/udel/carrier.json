@@ -1,0 +1,51 @@
+{
+  "id": "udel",
+  "displayName": "U-DEL",
+  "aliases": [
+    "Udel",
+    "UDEL",
+    "优递"
+  ],
+  "region": {
+    "countries": [
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#f0c331"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "udel",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://www.u-del.com/tracking",
+    "canaryUrl": "https://www.u-del.com/tracking",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
