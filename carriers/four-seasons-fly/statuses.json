@@ -1,0 +1,9 @@
+{
+  "carrier": "four-seasons-fly",
+  "entries": [
+    {"code": "STORED", "wording": "已揽件", "stage": "accepted", "language": "zh", "confirmedBy": "bundle", "note": "The tracking page's script shows this code as 已揽件: the parcel was collected."},
+    {"code": "TRANSPORTING", "wording": "运输途中", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The tracking page's script shows this code as 运输途中."},
+    {"code": "DELIVERED", "wording": "成功签收", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "The tracking page's script shows this code as 成功签收 with the days from the first scan to the newest."},
+    {"code": "ERROR_TRACKING", "wording": "查询不到", "language": "zh", "confirmedBy": "live", "note": "Not a scan: the tracker's answer for a number it holds nothing for, read as not found."}
+  ]
+}

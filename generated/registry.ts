@@ -803,6 +803,7 @@ import { adapter as forestLeopard } from '../carriers/forest-leopard/adapter.js'
 import { adapter as forwardAir } from '../carriers/forward-air/adapter.js';
 import { adapter as forzaDelivery } from '../carriers/forza-delivery/adapter.js';
 import { adapter as fourPx } from '../carriers/four-px/adapter.js';
+import { adapter as fourSeasonsFly } from '../carriers/four-seasons-fly/adapter.js';
 import { adapter as fowodeInternational } from '../carriers/fowode-international/adapter.js';
 import { adapter as foxpost } from '../carriers/foxpost/adapter.js';
 import { adapter as fozPost } from '../carriers/foz-post/adapter.js';
@@ -3546,6 +3547,7 @@ export const REGISTRY: RegistryDefinition = {
     "forward-air": forwardAir,
     "forza-delivery": forzaDelivery,
     "four-px": fourPx,
+    "four-seasons-fly": fourSeasonsFly,
     "fowode-international": fowodeInternational,
     "foxpost": foxpost,
     "foz-post": fozPost,
@@ -6592,6 +6594,7 @@ export const REGISTRY: RegistryDefinition = {
     "forward-air": "forward-air",
     "forza-delivery": "forza-delivery",
     "four-px": "four-px",
+    "four-seasons-fly": "four-seasons-fly",
     "fowode-international": "fowode-international",
     "foxpost": "foxpost",
     "foz-post": "foz-post",

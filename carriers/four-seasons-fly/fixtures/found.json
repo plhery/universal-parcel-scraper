@@ -1,0 +1,26 @@
+{
+  "code": "0",
+  "content": [
+    {
+      "id": null,
+      "productId": null,
+      "customerOrderNo": "ORDER-EXAMPLE-1",
+      "trackNumber": "FSZZ2024000017",
+      "frtTrackNumber": "ZZ0000000017",
+      "originCountry": "China",
+      "destinationCountry": "Azerbaijan",
+      "status": "DELIVERED",
+      "orderTime": "2024-03-14 10:00:00",
+      "nearestNode": "Delivered",
+      "nearestNodeTime": "2024-03-20 11:05:00",
+      "frtType": "EXAMPLE",
+      "trackNodes": [
+        { "nodeTime": "2024-03-20 11:05:00", "node": "Delivered" },
+        { "nodeTime": "2024-03-18 08:30:00", "node": "Arrived at destination country" },
+        { "nodeTime": "2024-03-15 22:10:00", "node": "Departed from Shenzhen" },
+        { "nodeTime": "2024-03-15 22:10:00", "node": "Departed from Shenzhen" },
+        { "nodeTime": "2024-03-14 16:42:05", "node": "Picked up" }
+      ]
+    }
+  ]
+}

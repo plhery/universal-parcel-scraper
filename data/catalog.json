@@ -41499,6 +41499,29 @@
       }
     ]
   },
+  "four-seasons-fly": {
+    "displayName": "Four Seasons Fly",
+    "color": "#567ebb",
+    "aliases": [
+      "四季正扬",
+      "深圳四季正扬网络科技有限公司",
+      "中安电子",
+      "深圳中安电子网络科技有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "four-seasons-fly",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.fourseasonsfly.net/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "fowode-international": {
     "displayName": "Fowode International Logistics",
     "color": "#333333",

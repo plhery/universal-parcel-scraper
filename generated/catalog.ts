@@ -41504,6 +41504,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "four-seasons-fly": {
+    "displayName": "Four Seasons Fly",
+    "color": "#567ebb",
+    "aliases": [
+      "四季正扬",
+      "深圳四季正扬网络科技有限公司",
+      "中安电子",
+      "深圳中安电子网络科技有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "four-seasons-fly",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.fourseasonsfly.net/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "fowode-international": {
     "displayName": "Fowode International Logistics",
     "color": "#333333",
@@ -123289,6 +123312,7 @@ export const CARRIER_IDS = [
   "forex-cargo-au",
   "forward-air",
   "forza-delivery",
+  "four-seasons-fly",
   "fowode-international",
   "foxpost",
   "foz-post",
@@ -126943,6 +126967,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "forex-cargo-au": [],
   "forward-air": [],
   "forza-delivery": ["forza-delivery-1"],
+  "four-seasons-fly": [],
   "fowode-international": [],
   "foxpost": ["foxpost-1","foxpost-home-delivery"],
   "foz-post": [],

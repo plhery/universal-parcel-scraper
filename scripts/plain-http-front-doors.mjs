@@ -94,6 +94,7 @@ export const plainHttpFrontDoors = {
   feima: 'its tracker is a Hualei tenant on 47.111.22.87:8082, served over plain HTTP only',
   'fengda-international': 'its tracker is a Hualei tenant on www.guangzhoufengdaguoji.cn:8082, served over plain HTTP only',
   'flying-leopards-express': 'its tracker is a GInfo server on www.njfeibao.com, served over plain HTTP only',
+  'four-seasons-fly': 'www.fourseasonsfly.net, its tracker included, answers over plain HTTP only',
   fsqh: 'its tracker is a Hualei tenant on www.fsqh.hailei2018.com:8082, served over plain HTTP only',
   fujie: 'its tracker is a Hualei tenant on www.fujexp.com:8082, served over plain HTTP only',
   fulai: 'its tracker is a Hualei tenant on www.fly-cnexp.com:8082, served over plain HTTP only',
