@@ -107,12 +107,14 @@ const NAME_SISTERS: Readonly<Record<string, readonly string[]>> = {
 
 /**
  * Shapes a carrier's adapter takes that its detection rules leave to a provider's name, since
- * many carriers print them: DPD UK finds a parcel by the ten digits after its depot prefix. A
- * provider naming the carrier for such a number names it, not a network of its brand or a
- * sister company whose rule fits the number (DPD Ireland's ten digits).
+ * many carriers print them: DPD UK finds a parcel by the ten digits after its depot prefix, and
+ * GLS Spain by the customer's fourteen-digit barcode on its labels. A provider naming the carrier
+ * for such a number names it, not a network of its brand or a sister company whose rule fits the
+ * number (DPD Ireland's ten digits, GLS Netherlands' fourteen).
  */
 const NAMED_NUMBERS: Readonly<Record<string, (trackingNumber: string) => boolean>> = {
   'dpd-uk': (trackingNumber) => /^\d{10}$/.test(trackingNumber),
+  'gls-es': (trackingNumber) => /^\d{14}$/.test(trackingNumber),
 };
 
 // A carrier's name: letters with their marks (Thai, Lao and Indic scripts write vowels as marks), digits and

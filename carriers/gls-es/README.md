@@ -60,7 +60,8 @@ works too. None has a check digit, and these lengths are shared with several car
 rules suggest GLS Spain for ten digits starting `1`, among the other carriers that take ten
 digits, and for eighteen digits, which GLS Spain's tracker has answered for a parcel barcode
 the app tracked; the user picks it, since recognition cannot ask without the postcode. The
-same counter numbers GLS Portugal's shipments.
+same counter numbers GLS Portugal's shipments. A universal provider that names GLS Spain for
+fourteen digits names it, though only GLS Netherlands' rule fits that length.
 
 ## Links
 

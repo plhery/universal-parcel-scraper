@@ -171,6 +171,11 @@ describe('carrier names reported by universal providers', () => {
     expect(universalCarrierHints(['DPD UK'], '1000324679').discovered_carrier).toBe('dpd-uk');
     expect(universalCarrierHints(['DPD Local'], '1000324679').discovered_carrier).toBe('dpd-uk');
     expect(universalCarrierHints(['DPD Ireland'], '1000324679').discovered_carrier).toBe('dpd-ie');
+    // GLS Spain finds a parcel by the customer's fourteen-digit barcode, which only GLS Netherlands' rule fits:
+    // GLS Spain's name stands, and a bare GLS still names the network whose rule fits.
+    expect(universalCarrierHints(['GLS Spain'], '20001234567890').discovered_carrier).toBe('gls-es');
+    expect(universalCarrierHints(['GLS Netherlands'], '20001234567890').discovered_carrier).toBe('gls-nl');
+    expect(universalCarrierHints(['GLS'], '20001234567890').discovered_carrier).toBe('gls-nl');
   });
 
   it('names the carrier beside Cainiao for a number no rule of either fits', () => {
