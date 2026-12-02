@@ -196,7 +196,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-02",
-      "note": "At Landmark's hub the parcel joins a pallet for the crossing to the destination country, before customs and the crossing scans. The row names the crossing and the pallet's number, read as \"…\": \"(DDU #1234)\", \"(SLC INTERPOST #1)\", or a crossing named by a word and its duty terms, \"(EXAMPLE DDP #77)\"."
+      "note": "At Landmark's hub the parcel joins a pallet for the crossing to the destination country, before customs and the crossing scans. The row names the crossing and the pallet's number, read as \"…\": \"(DDU #1234)\", \"(SLC INTERPOST #1)\", or a crossing named by a word and its duty terms or a zone, \"(EXAMPLE DDP #77)\", \"(EXAMPLE Z1 #8)\"."
     },
     {
       "wording": "Departure from office of exchange",

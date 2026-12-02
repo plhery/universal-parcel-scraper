@@ -199,12 +199,13 @@ describe('Maersk eCommerce numbers', () => {
 });
 
 describe('Maersk eCommerce status vocabulary', () => {
-  it('maps every code it recorded to the stage recorded for it', () => {
+  it('maps every code it recorded to the stage recorded for it, and leaves a notice recorded without one unstaged', () => {
     for (const entry of statuses.entries) {
-      expect(statusMap.stage(entry.code, entry.wording), entry.code).toBe(entry.stage);
+      const stage = 'stage' in entry ? entry.stage : undefined;
+      expect(statusMap.stage(entry.code, entry.wording), entry.code).toBe(stage);
       expect(statusMapAnswer({ carrier: 'maersk-ecommerce', providerCode: entry.code, description: entry.wording }), entry.code)
-        .toEqual({ kind: 'mapped', stage: entry.stage });
-      expect(maerskStage(entry.code, '', false), entry.code).toEqual({ stage: entry.stage, source: 'carrier_map' });
+        .toEqual(stage ? { kind: 'mapped', stage } : { kind: 'intentional_gap', note: entry.note });
+      expect(maerskStage(entry.code, 'In Transit', false), entry.code).toEqual(stage ? { stage, source: 'carrier_map' } : null);
     }
     expect(statusMapAnswer({ carrier: 'maersk-ecommerce', providerCode: '77996', description: 'Sample Status Note' })).toEqual({ kind: 'unknown' });
     for (const code of ['constructor', 'toString', '77996']) expect(maerskStage(code, 'Sample Group', false), code).toBeNull();

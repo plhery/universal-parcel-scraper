@@ -35,8 +35,10 @@ page and a changed page keep their failure kinds.
   shown each row only once its time has come, so a row already due reads as a scan.
 - Some rows write a place before, within or after the sentence, with a region or country code and
   a postcode, which can precede the town in the same part: English rows name it after "in" or ", serving". The adapter takes it out of the
-  sentence and keeps its names and codes as the row's place, without the postcode. The English
-  delivery row ends with the recipient's street and house number, which the adapter leaves out.
+  sentence and keeps its names and codes as the row's place, without the postcode. A place with
+  neither, such as a town and "usa", stays in the sentence, and the map reads the sentence without
+  it. The English delivery row ends with the recipient's street and house number, which the
+  adapter leaves out.
 
 ## Numbers
 

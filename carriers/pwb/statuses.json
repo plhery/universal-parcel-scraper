@@ -11,6 +11,7 @@
     {"wording": "Package arrived at destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight landed."},
     {"wording": "目的港已提货 Delivery has been made at the destination port", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "Collected from the airline at the destination airport, before import clearance: not a delivery to the recipient."},
     {"wording": "Customs import clearance completed, awaiting pickup by local carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
-    {"wording": "Package picked up by last-mile carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The last-mile partner took the parcel over; its own tracking takes it from there."}
+    {"wording": "Package picked up by last-mile carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The last-mile partner took the parcel over; its own tracking takes it from there."},
+    {"wording": "In transito, La spedizione è in transito", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The Italian last-mile partner's row, relayed: the parcel is in transit."}
   ]
 }

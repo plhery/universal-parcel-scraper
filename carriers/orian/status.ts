@@ -32,6 +32,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   // Events.
   ['Data Received', 'registered'],
   ['התרה מוקדמת', 'in_transit'], // Customs released the parcel early, on its declaration.
+  ['המשלוח הגיע לישראל', 'in_transit'], // The shipment arrived in Israel.
+  ['המשלוח במרכז המיון של אוריין', 'in_transit'], // The shipment is at Orian's sorting centre.
   // The statuses page's labels.
   ['Shipment data received', 'registered'],
   ["Didn't arrive to Israel yet", 'in_transit'],
@@ -57,6 +59,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
 const EVENT_TYPES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['1-366306', 'registered'], // Data Received
   ['1-353486', 'in_transit'], // התרה מוקדמת, an early customs release
+  ['1-309584', 'in_transit'], // RSG, in the minute of the customs release
+  ['1-309631', 'in_transit'], // המשלוח הגיע לישראל, arrived in Israel
+  ['1-309585', 'in_transit'], // המשלוח במרכז המיון של אוריין, at Orian's sorting centre
 ]);
 
 /** The stage the map gives a code and wording. */

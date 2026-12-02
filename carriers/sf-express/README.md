@@ -48,8 +48,8 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   delivery failed is a failed attempt whatever the reason. Unknown
   combinations stay unclassified. Code
   `99` is read by its remark: "being returned" is a return and "being forwarded" a parcel sent on,
-  and its other remarks stay unclassified. So is `77`: a parcel "queuing up for flight resources"
-  is on its way. So is `517`: the return the customer asked for, accepted, is a return, though
+  and its other remarks stay unclassified. So is `77`: a parcel "queuing up for flight resources",
+  or slowed by public holidays, is on its way. So is `517`: the return the customer asked for, accepted, is a return, though
   scans can still follow before SF turns the parcel back.
 - Summary `expressState` `99` is broad transit, so a mapped latest scan wins over it. Other summary
   states win over the scan.
@@ -86,7 +86,7 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   arrival (305) names: SF gives no other. A Chinese name stays as SF writes it. A remark about a courier or a signature
   may name a person there, so it gets none, and neither does a delivered scan or a country code
   given twice ("AU,AU").
-- SF words customs clearance the same at origin and at destination (`605`, `16`, `18`). One before
+- SF words customs clearance the same at origin and at destination (`605`, `15`, `16`, `18`). One before
   the first flight, with a flight after it, is the export clearance and reads in transit; without a
   later flight it stays customs, since a shipment by road may be cleared on import before any flight.
 - Not used: [SF International](https://www.sf-international.com/us/en/support/querySupport/waybill)

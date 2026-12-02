@@ -29,9 +29,9 @@ CAPTCHA or browser is needed.
 - Rows name their place, "US" or a country code and town, and often repeat it at the head of the
   wording; the wording is read without it. Their clocks are on the platform's Beijing time, abroad
   too, and are read on it.
-- [status.ts](status.ts) maps the last row at the destination, "Shipping by courier": the parcel
-  goes on with a courier the tracker does not name, which is not a delivery attempt. The other
-  English rows go through the shared rules.
+- [status.ts](status.ts) maps the pick-up, the processing in the city a row names, and the last row
+  at the destination, "Shipping by courier": the parcel goes on with a courier the tracker does not
+  name, which is not a delivery attempt. The other English rows go through the shared rules.
 - The record's product name is the service name. Records name no channel or transfer number, so
   no delivering carrier is handed over.
 - 17TRACK names the forwarder FEIMA, 飞马物流 and 飛馬物流, which are kept as names.

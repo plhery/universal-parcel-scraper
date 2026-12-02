@@ -12,6 +12,8 @@
     {"wording": "The flight has taken off from the origin", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Arrived at US … Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The flight landed; the state's code and the airport stand as …."},
     {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's regional hub in the United States, the delivering partner."},
+    {"wording": "Your item customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "Import clearance in the United States done after the landing: the parcel carries on."},
+    {"wording": "Your item arrived at US … warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "SPT's warehouse in the United States after the clearance, before the partner that delivers; the state's code and the warehouse's town stand as …."},
     {"wording": "In Transit to Service Provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "On its way to the partner that delivers it: no hand-over yet."}
   ]
 }

@@ -2,6 +2,7 @@
   "carrier": "ed-post",
   "entries": [
     {"wording": "Package details received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The order's registration. The tracker writes its spaces as question marks, which the shared cleaning turns back into spaces."},
+    {"code": "ARRIVAL", "wording": "到达收货点", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The Guangzhou receiving point taking the parcel in, after the order's registration and before the operations centre sends it on: the first scan in the forwarder's hands."},
     {"code": "SHIPMENT", "wording": "货物离开操作中心", "language": "zh", "english": "Departed the operations centre", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel leaves the Shenzhen operations centre."},
     {"code": "CO_C_CR", "wording": "Out of warehouse, waiting for matching flight", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The platform's custom track row: the parcel has left the warehouse and waits for a flight. Listed as a planned step."},
     {"wording": "Estimated flight departure time (ETD: …)", "language": "en", "stage": null, "confirmedBy": "live", "note": "Names the booked flight's departure day, read as an ellipsis, before the take-off. A forecast, not a movement, so the parcel keeps the stage of the scan before it."},

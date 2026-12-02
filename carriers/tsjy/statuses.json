@@ -38,6 +38,8 @@
     {"wording": "Flight Arrived at Clearance Port.", "stage": "in_transit", "language": "en", "confirmedBy": "source", "note": "17FEIA's milestone, the landing before import customs; the shared rules would read it as customs."},
     {"wording": "Broker picked up Shipment and delivered to warehouse.", "stage": "customs", "language": "en", "confirmedBy": "source", "note": "17FEIA's milestone: the customs broker takes the shipment to its warehouse for clearance; the shared rules would read a delivery."},
     {"wording": "Customs Clearance is in progress.", "stage": "customs", "language": "en", "confirmedBy": "source", "note": "17FEIA's milestone, seen from 17FEIA's own tracker."},
-    {"wording": "Customs Clearance Completed.", "stage": "in_transit", "language": "en", "confirmedBy": "source", "note": "17FEIA's milestone, seen from 17FEIA's own tracker."}
+    {"wording": "Customs Clearance Completed.", "stage": "in_transit", "language": "en", "confirmedBy": "source", "note": "17FEIA's milestone, seen from 17FEIA's own tracker."},
+    {"wording": "航班起飞 Flight departed", "stage": "in_transit", "language": "mul", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "A line's flight leaving, in Chinese and English."},
+    {"wording": "一程航班降落 Confirm the arrival information of the connecting flight.", "stage": "in_transit", "language": "mul", "confirmedBy": "live", "note": "A line's first flight landing before the connecting one, in Chinese, with an English line about that connection."}
   ]
 }

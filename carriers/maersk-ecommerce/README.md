@@ -24,9 +24,10 @@ providers name as the carrier, asks for the delivery country and postcode beside
 ## Notes
 
 - Maersk relays the last-mile carrier's scans, coded from 77000, after its own. The map stages the
-  codes recorded in [statuses.json](statuses.json); a code it does not know is an exception when
-  Maersk flags it as one, else takes the group of the tracker's progress rail. The group alone
-  never makes a delivery.
+  codes recorded in [statuses.json](statuses.json). A notice recorded there without a stage, such
+  as a change to the parcel's data, gets none, so the scan before keeps its stage. A code the map
+  does not know is an exception when Maersk flags it as one, else takes the group of the tracker's
+  progress rail. The group alone never makes a delivery.
 - A scan with an offset is an instant, checked against the reply's UTC clock. Some partners' scans,
   such as DPD's, state none and keep their wall clocks.
 - The reply names the last-mile carrier and its number. When the catalog tracks that carrier in the

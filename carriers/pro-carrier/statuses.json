@@ -23,6 +23,7 @@
     {"wording": "email notification sent to consignee", "language": "en", "confirmedBy": "live", "note": "An email to the recipient: the parcel keeps the stage of the scan before it."},
     {"wording": "parcel delivered in mailbox", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Comment: delivered to letterbox."},
     {"wording": "parcel out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal"},
-    {"wording": "successfully delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal"}
+    {"wording": "successfully delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal"},
+    {"wording": "unloaded from transport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "Unloaded from the truck or flight at a facility on the way: a hand-over between legs."}
   ]
 }

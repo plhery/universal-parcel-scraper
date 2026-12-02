@@ -24,20 +24,24 @@ const PLACES = [
 
 // The places the parser takes out of the English rows, a postcode or a street with them, as wordings observed
 // before it did still carry them: "… local warehouse in <region>,<country>,<postcode>,<town>.", "Out for delivery in
-// <town>,<postcode>,<country>", "… delivery station, serving <town>,<postcode>.", "Delivered <street> <number>".
+// <town>,<postcode>,<country>", "… delivery station, serving <town>,<postcode>.", "Delivered <street> <number>". A
+// place it leaves, without a postcode or a two-letter code, goes too: "… local warehouse in,usa,<town>.".
 const WITHIN = [
-  /^(consignment received at the local warehouse) in [^.]+(\.?)$/,
+  /^(consignment received at the local warehouse) in[ ,][^.]+(\.?)$/,
   /^(out for delivery) in [^.]+(\.?)$/,
   /^(parcel arrived at the local delivery station), serving [^.]+(\.?)$/,
   /^(delivered) (?=.*\d).+?(\.?)$/,
 ];
 
+// A town and a three-letter country leading a row, which the parser leaves: "<town>,usa,Order information received …".
+const LEADING = /^\p{L}[\p{L}\p{M}' -]{0,39},[a-z]{3},(?=\S)/u;
+
 /**
  * The key a row's `normalizeStatusWording` wording is mapped under: a city, airport or country it names becomes an
- * ellipsis, a place the parser takes out goes, and a doubled final full stop is one.
+ * ellipsis, a place the parser takes out or leaves before or within the row goes, and a doubled final full stop is one.
  */
 export const quickFortScanKey = (wording: string): string => {
-  const key = wording.replace(/\.(?:\s*\.)+$/, '.');
+  const key = wording.replace(LEADING, '').replace(/\.(?:\s*\.)+$/, '.');
   const within = WITHIN.find((pattern) => pattern.test(key));
   if (within) return key.replace(within, '$1$2');
   const place = PLACES.find((pattern) => pattern.test(key));

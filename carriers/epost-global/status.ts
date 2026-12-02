@@ -18,6 +18,10 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['parcel shipped', 'in_transit'],
   // The handover a minute after shipping, without the service it goes to.
   ['in transit', 'in_transit'],
+  // The line haul collecting the parcel at the processing center after the handover to USPS (ShipmentPickup), and
+  // its drop-off at USPS's international service center (ShipmentDropoff), before USPS's own scans.
+  ['outbound shipment pickup', 'in_transit'],
+  ['tendered to postal service', 'in_transit'],
   // DAI Post, for New Zealand: its manifest, then its origin hub and the airline.
   ['customer information manifested', 'registered'],
   ['checked in at origin hub', 'in_transit'],
@@ -151,8 +155,12 @@ export function epostGlobalStage(wording: string, code = ''): ClassifiedWording 
   return worded.source === 'none' ? null : worded;
 }
 
-/** Codes are shared with the partners' own, so only OSM Worldwide's and the wording are read. */
+/**
+ * Codes are shared with the partners' own, so only OSM Worldwide's and the wording are read. A partner's notice
+ * keeps the stage before it with its code (USPS's MA) or without one.
+ */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => epostGlobalScanStage(wording, code ?? ''),
   gaps: [...NOTICES].map(([wording, note]) => ({ wording, note })),
+  gapNote: (_code, wording) => NOTICES.get(wording),
 };

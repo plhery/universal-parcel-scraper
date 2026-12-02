@@ -32,6 +32,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['CCH', 'in_transit'], // CUSTOMS CLEARED.
   ['TTC', 'in_transit'], // TENDERED TO LOCAL CARRIER: handed to the destination partner.
   ['TDP', 'in_transit'], // TRANSFERRED TO THIRD PARTY DELIVERY PARTNER: the destination partner hands it on.
+  // DELIVERED TO LAST MILE PROVIDER: handed to the partner that delivers, which the wording rules would read as a delivery.
+  ['DTL', 'in_transit'],
   ['PES', 'in_transit'], // PROVIDER ENTRY SCAN: the destination partner's first scan.
   ['INT', 'in_transit'], // IN TRANSIT.
   ['PRH', 'in_transit'], // PACKAGE RECEIVED AT TRANSFER HUB, which the wording rules would read as acceptance.

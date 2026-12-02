@@ -16,6 +16,33 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "note": "Cargo received from the shipper (RCS in IATA's Cargo-IMP status codes, 已接收货物 \"goods received\"): the airline has the goods at the origin station, before its flight."
+    },
+    {
+      "code": "出发",
+      "wording": "出发",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "\"Departure\": the flight leaving with the cargo, beside its IATA DEP row."
+    },
+    {
+      "code": "DEP(已离港)",
+      "wording": "DEP(已离港)",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "Departed (DEP in IATA's Cargo-IMP status codes, 已离港 \"left the port\"): the cargo is on its flight."
+    },
+    {
+      "code": "RCF(已接收货物)",
+      "wording": "RCF(已接收货物)",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "Received from a flight (RCF in IATA's Cargo-IMP status codes): the arriving station took the cargo off the aircraft; the parcel is not with the consignee yet. The tracker writes 已接收货物 \"goods received\" here as for RCS."
     }
   ]
 }

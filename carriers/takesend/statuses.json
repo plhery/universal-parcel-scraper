@@ -216,6 +216,22 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "The airline's cargo ready for the line's agent to collect at the destination airport (准备提货), before customs: not the recipient's pickup."
+    },
+    {
+      "wording": "Customs broker picked it up",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The line's customs broker collecting the cargo from the airline after the landing, before the clearance row: a hand-over, not a hold."
+    },
+    {
+      "wording": "The package has been cleared through customs",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The destination's customs released the parcel, which carries on to the partner that delivers."
     }
   ]
 }

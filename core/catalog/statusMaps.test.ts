@@ -2271,6 +2271,74 @@ describe('declared status maps', () => {
       .toEqual(mapped('registered'));
   });
 
+  it("answers the relayed and own rows Peek found unmapped on 4PX's, Hualei tenants', Orian's and other lines by their own maps", () => {
+    // 4PX: DHL's and NZ Post's rows relayed without a code, the partner's warehouse, the hand-back to the sender, a partner's
+    // number for the order, and the notices that keep the stage before them.
+    expect(answer('four-px', null, 'The shipment is in transit to DHL')).toEqual(mapped('in_transit'));
+    for (const wording of ['The instruction data for this shipment have been provided by the sender to DHL electronically.',
+      'The instruction data for this shipment have been provided by the sender to DHL electronically']) {
+      expect(answer('four-px', null, wording), wording).toEqual(mapped('registered'));
+    }
+    expect(answer('four-px', null, 'Redel Item has been sent for redelivery')).toEqual(mapped('in_transit'));
+    expect(answer('four-px', null, 'Packages have been picked up （包裹已陆续提取）')).toEqual(mapped('in_transit'));
+    expect(answer('four-px', 'FPX_D_AAD', 'Delivered to warehouse, waiting to be scanned（已交仓，待扫描）')).toEqual(mapped('in_transit'));
+    expect(answer('four-px', 'FPX_C_BTC', 'Return to customers.')).toEqual(mapped('returned'));
+    expect(answer('four-px', 'FPX_O_IR', 'Tracking number allocated & order ready')).toEqual(mapped('registered'));
+    expect(answer('four-px', 'FPX_I_DRR', 'Customs data processed– Shipment on route to destination country')).toEqual(gap);
+    expect(answer('four-px', 'FPX_I_DRR', 'Customs clearance completed')).toEqual(unknown);
+    expect(answer('four-px', null, 'Common pracel status')).toEqual(gap);
+    // Hualei tenants: CMT's China Post rows, ED Post's receiving point, Feima's processing in a named city, Mayi Yinfu's
+    // airport and flight steps whatever day they expect, PWB's Italian partner and SPT's US rows.
+    expect(answer('cmt-express', null, '中国邮政已收取邮件')).toEqual(mapped('in_transit'));
+    expect(answer('cmt-express', null, '邮件已在完成分拣，准备发出')).toEqual(mapped('in_transit'));
+    expect(answer('cmt-express', null, '邮件离开，正在发往')).toEqual(mapped('in_transit'));
+    expect(answer('ed-post', 'ARRIVAL', '到达收货点')).toEqual(mapped('accepted'));
+    expect(answer('feima', null, 'Processed at Example City')).toEqual(mapped('in_transit'));
+    expect(answer('mayiyinfu', null, '航班起飞，预计9号落地The flight has taken off and is expected to land on the 9th.')).toEqual(mapped('in_transit'));
+    expect(answer('mayiyinfu', null, '货物已安排航班，预计8号航班The goods have been arranged for shipment. The flight is scheduled for the 8th.'))
+      .toEqual(mapped('in_transit'));
+    expect(answer('mayiyinfu', null, '货物已抵达机场，等待安排航班中The goods have arrived at the airport and are awaiting the arrangement of flights.'))
+      .toEqual(mapped('in_transit'));
+    expect(answer('pwb', null, 'In transito, La spedizione è in transito')).toEqual(mapped('in_transit'));
+    expect(answer('sptexp', null, 'Your item customs clearance completed')).toEqual(mapped('in_transit'));
+    expect(answer('sptexp', null, 'Your item arrived at US ZZ Example City warehouse')).toEqual(mapped('in_transit'));
+    expect(answer('sptexp', null, 'Your item arrived at US warehouse')).toEqual(unknown);
+    // ePost Global's own pickup and hand-over to the post.
+    expect(answer('epost-global', 'ShipmentPickup', 'Outbound Shipment Pickup')).toEqual(mapped('in_transit'));
+    expect(answer('epost-global', 'ShipmentDropoff', 'Tendered to Postal Service')).toEqual(mapped('in_transit'));
+    // Orian's event types, whatever their wording.
+    expect(answer('orian', '1-309584', 'RSG')).toEqual(mapped('in_transit'));
+    expect(answer('orian', '1-309631', 'המשלוח הגיע לישראל')).toEqual(mapped('in_transit'));
+    expect(answer('orian', '1-309585', 'המשלוח במרכז המיון של אוריין')).toEqual(mapped('in_transit'));
+    // Hainan Airlines Cargo's departure and the arriving station's receipt from the flight.
+    for (const code of ['出发', 'DEP(已离港)', 'RCF(已接收货物)']) expect(answer('hainan-airlines-cargo', code, code), code).toEqual(mapped('in_transit'));
+    // Z1's copies of DHL's rows in Germany.
+    for (const wording of ['The shipment has been processed in the destination parcel center', 'Loaded to movement / tour vehicle']) {
+      expect(answer('z1-express', '转运中(尾程单号轨迹内容)', wording), wording).toEqual(mapped('in_transit'));
+    }
+    // Quick Fort's rows with a place the parser leaves before or within them.
+    expect(answer('quick-fort', null, 'Example Town,usa,Order information received by the carrier.')).toEqual(mapped('registered'));
+    expect(answer('quick-fort', null, 'Consignment received at the local warehouse in,usa,Example Town.')).toEqual(mapped('accepted'));
+    // Takesend's broker and clearance, TSJY's relayed flights, YWE's pickup and failed delivery, Pro Carrier's unloading.
+    expect(answer('takesend', null, 'Customs broker picked it up')).toEqual(mapped('in_transit'));
+    expect(answer('takesend', null, 'The package has been cleared through customs')).toEqual(mapped('in_transit'));
+    expect(answer('tsjy', null, '航班起飞 Flight departed')).toEqual(mapped('in_transit'));
+    expect(answer('tsjy', null, '一程航班降落 Confirm the arrival information of the connecting flight.')).toEqual(mapped('in_transit'));
+    expect(answer('ywe', '32', 'Parcel picked up by YWE.')).toEqual(mapped('accepted'));
+    expect(answer('ywe', '08', 'Parcel delivery abnormal [Example Reason]. Parcel will be returned to the warehouse and then redelivery will be scheduled.'))
+      .toEqual(mapped('failed_attempt'));
+    expect(answer('pro-carrier', null, 'unloaded from transport')).toEqual(mapped('in_transit'));
+    // SkyPostal's hand-over to the last mile, SF's customs inspection and holiday notice, Landmark's pallet for a zone,
+    // Maersk's relayed data notice and GFS's rescheduled delivery.
+    expect(answer('skypostal', 'DTL', 'DELIVERED TO LAST MILE PROVIDER')).toEqual(mapped('in_transit'));
+    expect(answer('sf-express', '15', 'Customs requires inspection, please wait patiently')).toEqual(mapped('customs'));
+    expect(answer('sf-express', '77', 'Due to the public holidays, reference transit time of your parcel is expected to be increased. '
+      + 'We will transit your parcel as soon as possible. Please wait patiently .Thank you for your understanding')).toEqual(mapped('in_transit'));
+    expect(answer('landmark-global', null, 'Grouped when pallet scanned to crossing (EXAMPLE Z1 #8)')).toEqual(mapped('in_transit'));
+    expect(answer('maersk-ecommerce', '77531', 'Lastmile Notice: Parcel data updated')).toEqual(gap);
+    expect(answer('gfs-express', null, 'Hub operation-Scheduled delivery')).toEqual(mapped('in_transit'));
+  });
+
   it("answers Paxel by the wording its parser keeps, not by its help page's stages", () => {
     expect(answer('paxel', null, 'Paketmu telah berhasil diantar oleh Hero')).toEqual(mapped('delivered'));
     expect(answer('paxel', null, 'Hero akan mengantar paketmu!')).toEqual(mapped('pending'));

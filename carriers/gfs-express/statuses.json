@@ -19,6 +19,7 @@
     { "wording": "Departed from distribution center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "Left one of GFS's delivery centres." },
     { "wording": "Arrived at delivery station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "At the station that sends the courier out, after the distribution centre." },
     { "wording": "Delivery Failed - Wrong District", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "The courier's round did not deliver: the address lies outside the station's district." },
+    { "wording": "Hub operation-Scheduled delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The station booking another delivery after a failed round: the parcel waits there for its next round." },
     { "wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "With a courier for delivery." },
     { "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "Delivered." }
   ]

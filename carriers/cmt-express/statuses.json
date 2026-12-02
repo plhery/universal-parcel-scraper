@@ -3,6 +3,9 @@
   "entries": [
     {"wording": "货物电子信息已经收到", "language": "zh", "english": "The electronic cargo information has been received", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "The platform's order row: the shipment's data received, before CMT Express has the parcel. The English is the platform's own, as BYHD's tenant writes it."},
     {"wording": "Order processed by shipper", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "The shipper's order, before the warehouse has the parcel, as Yanwen words it."},
-    {"code": "ARRIVAL", "wording": "Arrive at SZ warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "CMT Express's warehouse in Shenzhen takes the parcel in, the first scan in its hands."}
+    {"code": "ARRIVAL", "wording": "Arrive at SZ warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "CMT Express's warehouse in Shenzhen takes the parcel in, the first scan in its hands."},
+    {"wording": "中国邮政已收取邮件", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "China Post's receipt of the item, days after CMT Express's warehouse took the parcel in: a hand-over on the line, not the acceptance."},
+    {"wording": "邮件已在完成分拣，准备发出", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "China Post's sort, the item ready to be sent on, after its receipt."},
+    {"wording": "邮件离开，正在发往", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "China Post's departure towards its next office, written without either place."}
   ]
 }

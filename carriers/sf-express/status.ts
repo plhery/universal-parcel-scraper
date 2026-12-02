@@ -44,11 +44,12 @@ const CODES = new Map<string, ClassifiedStatus>([
   ...['10', '11', '1105', '1106'].map((code) => [code, TRANSIT] as const),
   // A distribution centre's security check passed, logged beside its loading scan (30).
   ['1635', TRANSIT],
-  ...['605', '16', '18'].map((code) => [code, { stage: 'customs', status: 'in_transit' } as const] as const),
+  // Under customs clearance, or held there for an inspection (15) before code 14's clearance completed.
+  ...['605', '15', '16', '18'].map((code) => [code, { stage: 'customs', status: 'in_transit' } as const] as const),
 ]);
 
 /** The codes that say a shipment is under customs clearance, at origin or at destination alike. */
-export const SF_CUSTOMS_CODES: ReadonlySet<string> = new Set(['605', '16', '18']);
+export const SF_CUSTOMS_CODES: ReadonlySet<string> = new Set(['605', '15', '16', '18']);
 /** The codes of a flight: taken off, at a stopover, or departed from or arrived at a transit place. */
 export const SF_FLIGHT_CODES: ReadonlySet<string> = new Set(['105', '115', '116', '10', '11', '1105', '1106']);
 
@@ -59,8 +60,10 @@ const NOTICES: readonly (readonly [RegExp, ClassifiedStatus])[] = [
   [/^The shipment is being forwarded\.?$/i, TRANSIT],
 ];
 
-// Code 77 is read by its remark: a parcel queuing for space on a flight is on its way.
-const FLIGHT_WAITS: readonly RegExp[] = [/^The shipment is queuing up for flight resources\b/i];
+// Code 77 is read by its remark: a parcel queuing for space on a flight, or slowed by public holidays between two
+// centres, is on its way.
+const FLIGHT_WAITS: readonly RegExp[] = [/^The shipment is queuing up for flight resources\b/i,
+  /^Due to the public holidays, reference transit time of your parcel is expected to be increased\b/i];
 
 // Code 517 is read by its remark: the return the customer asked for, accepted, which SF arranges at its
 // current or next hub. Scans may still follow before the parcel turns back.

@@ -19,6 +19,8 @@
     {"code": "转运中(尾程单号轨迹内容)", "wording": "Arrived at GOFO Regional Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "转运中(尾程单号轨迹内容)", "wording": "Arrived at GOFO Delivery Station", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "转运中(尾程单号轨迹内容)", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"code": "转运中(尾程单号轨迹内容)", "wording": "The shipment has been processed in the destination parcel center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "DHL's rows in Germany, copied under the same step: the destination parcel centre's sorting."},
+    {"code": "转运中(尾程单号轨迹内容)", "wording": "Loaded to movement / tour vehicle", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "Loaded on a trunk or round vehicle, in one wording for both, so not yet the delivery round."},
     {"code": "妥投", "wording": "delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"}
   ]
 }

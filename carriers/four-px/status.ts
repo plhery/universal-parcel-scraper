@@ -1,5 +1,5 @@
 import { classifyWording, languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
-import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap, type IntentionalStatusGap } from '../../core/status/statusMap.js';
 
 const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_S_OK', { status: 'delivered', stage: 'delivered' }],
@@ -14,6 +14,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_M_PRTS', { status: 'exception', stage: 'exception' }],
   // The returned parcel is back at 4PX in the country it left.
   ['FPX_O_RTOC', { status: 'exception', stage: 'returned' }],
+  // 4PX handing the parcel back to its client, the sender, at the origin after the pickup: it does not go abroad.
+  ['FPX_C_BTC', { status: 'exception', stage: 'returned' }],
   ['FPX_L_RPIF', { status: 'pending', stage: 'registered' }],
   ['FPX_L_SC', { status: 'in_transit', stage: 'accepted' }],
   ['FPX_C_SPLS', { status: 'in_transit', stage: 'accepted' }],
@@ -34,6 +36,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_D_STPP', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_D_HQ', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_D_DFD', { status: 'in_transit', stage: 'in_transit' }], // Left the destination's national sorting centre.
+  // Handed to the delivering partner's warehouse, waiting for its first scan there.
+  ['FPX_D_AAD', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_O_RR', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_M_IT', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_O_DW', { status: 'in_transit', stage: 'in_transit' }], // Left the origin sorting centre.
@@ -62,14 +66,22 @@ const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI']);
 // the shop announced the parcel is relayed as "Parcel arrival notified". A line haul's
 // "Shipment info received" and a US partner's "Label created" can follow the measuring;
 // the shared result reads such a late registration as transit. iMile's order data in
-// Italy is "Order submited.", as iMile's own map reads it.
+// Italy is "Order submited.", as iMile's own map reads it, and a partner's number given to the
+// order "Tracking number allocated & order ready", in the minute of 4PX's pickup.
 const WORDING: ReadonlyMap<string, Stage> = new Map([['waybill generated', 'registered'], ['order data transmitted', 'registered'],
   ['label creation', 'registered'], ['label created', 'registered'], ['shipping label created', 'registered'], ['manifest created', 'in_transit'], ['parcel arrival notified', 'registered'],
-  ['shipment info received', 'registered'], ['order submited.', 'registered']]);
+  ['shipment info received', 'registered'], ['order submited.', 'registered'], ['tracking number allocated & order ready', 'registered']]);
 // A partner's notices relayed under those codes that move nothing: the scan before keeps its stage.
 const RELAYED_NOTICES: ReadonlyMap<string, string> = new Map([
   ['expected delivery date updated', "A partner's revised delivery date, in Canada Post's words: the parcel does not move."],
 ]);
+// A partner's rows that move nothing, by code (none without one) and `normalizeStatusWording` wording.
+const NOTICES: readonly IntentionalStatusGap[] = [
+  { code: 'FPX_I_DRR', wording: 'customs data processed– shipment on route to destination country',
+    note: "NZ Post's customs data processed for the import, before the release: administrative, so the parcel keeps the stage of the scan before it." },
+  { wording: 'common pracel status',
+    note: "A partner's placeholder relayed without a code, which names no step: the parcel keeps the stage of the scan before it." },
+];
 const LABEL_FOR = /^waybill generated for [a-z0-9]+$|^order information has been transmitted to [a-z][a-z .-]{0,30}$/;
 // Scans a partner relays without a code, by `normalizeStatusWording` wording.
 // A partner's order made before it has the parcel is a label, not a receipt.
@@ -91,6 +103,15 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   // (612, 411) of the same scans.
   ['arrived at sorting center', 'in_transit'],
   ['departed gofo regional hub', 'in_transit'],
+  // DHL's record of the sender's data for the last leg and of the parcel on its way to DHL, as DHL's own map reads them.
+  ['the instruction data for this shipment have been provided by the sender to dhl electronically.', 'registered'],
+  ['the instruction data for this shipment have been provided by the sender to dhl electronically', 'registered'],
+  ['the shipment is in transit to dhl', 'in_transit'],
+  // After the landing: the parcels collected from the airline's terminal, then handed to the delivering partner's
+  // warehouse (FPX_D_AAD).
+  ['packages have been picked up （包裹已陆续提取）', 'in_transit'],
+  // NZ Post's depot sending a parcel it held out again, its event code ("Redel") leading the sentence.
+  ['redel item has been sent for redelivery', 'in_transit'],
 ]);
 
 // A partner's systems holding the shipment's data before the parcel reaches it, relayed without a code:
@@ -131,6 +152,6 @@ export const statusMap: CarrierStatusMap = {
     if (!code) return uncodedStage(wording);
     return RESTAGED.get(`${code}\u0000${wording}`) ?? CODES.get(code)?.stage ?? (WORDED.has(code) ? wordedStage(wording) : undefined);
   },
-  gaps: [],
+  gaps: NOTICES,
   gapNote: (code, wording) => (code && WORDED.has(code) ? RELAYED_NOTICES.get(wording) : undefined),
 };

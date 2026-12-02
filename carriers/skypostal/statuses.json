@@ -40,6 +40,7 @@
     {"code": "PLR", "wording": "PROVIDER LABEL REJECTED", "stage": "exception", "language": "en", "confirmedBy": "portal"},
     {"code": "INH", "wording": "ON HOLD", "stage": "exception", "language": "en", "confirmedBy": "portal"},
     {"code": "OTH", "wording": "RELEASED FROM HOLD", "language": "en", "confirmedBy": "live", "note": "A catch-all code, seen as the release from a hold; the scans around it give the stage."},
-    {"code": "SLH", "wording": "HOLD RESOLVED", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The parcel moves on after a hold."}
+    {"code": "SLH", "wording": "HOLD RESOLVED", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The parcel moves on after a hold."},
+    {"code": "DTL", "wording": "DELIVERED TO LAST MILE PROVIDER", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "Handed to the partner that delivers: not a delivery to the recipient."}
   ]
 }

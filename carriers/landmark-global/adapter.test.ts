@@ -137,13 +137,13 @@ describe('Landmark Global history', () => {
   it('reads the pallet row by its wording whatever pallet it names, the facility\'s outgoing scan, the export from the office of exchange and the arrival from abroad in transit', () => {
     for (const description of ['Grouped when pallet scanned to crossing (DDU #1234)', 'Grouped when pallet scanned to crossing (DDU #7)',
       'Grouped when pallet scanned to crossing (SLC INTERPOST #1)', 'Grouped when pallet scanned to crossing (EXAMPLE DDP #77)',
-      'Grouped when pallet scanned to crossing (EXAMPLE DDU #3)', 'Outgoing scan at facility', 'Departure from office of exchange', 'Arrival from abroad']) {
+      'Grouped when pallet scanned to crossing (EXAMPLE DDU #3)', 'Grouped when pallet scanned to crossing (EXAMPLE Z1 #8)', 'Outgoing scan at facility', 'Departure from office of exchange', 'Arrival from abroad']) {
       expect(landmarkStatus(description), description).toEqual({ status: 'in_transit', stage: 'in_transit' });
       expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     for (const description of ['Grouped when pallet scanned to crossing (DDU #12A)', 'Grouped when pallet scanned to crossing (DDU #)', 'Grouped when pallet scanned to crossing',
       'Grouped when pallet scanned to crossing (SALT LAKE #1)', 'Grouped when pallet scanned to crossing (EXAMPLE TOWN DDP #1)',
-      'Grouped when pallet scanned to crossing (EXAMPLE DDX #1)']) {
+      'Grouped when pallet scanned to crossing (EXAMPLE DDX #1)', 'Grouped when pallet scanned to crossing (EXAMPLE ZZ1 #1)']) {
       expect(landmarkStatus(description), description).toBeUndefined();
     }
   });

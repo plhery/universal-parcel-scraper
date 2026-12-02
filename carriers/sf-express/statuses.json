@@ -317,6 +317,13 @@
       "note": "Official Taiwan routes opCode; the remark says the shipment is under customs clearance. Before the first flight, with a flight after it, it is the export clearance and the parser reads it in transit."
     },
     {
+      "code": "15",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "Official routes opCode; the remark says customs require an inspection and asks the recipient to wait, after the arrival at the destination's service station and before code 14's clearance completed."
+    },
+    {
       "code": "16",
       "stage": "customs",
       "confirmedBy": "live",
@@ -524,6 +531,15 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "Official Taiwan routes opCode 77 with this remark, after the collection: the parcel waits for space on a flight, on its way. Other remarks of the code stay unclassified."
+    },
+    {
+      "code": "77",
+      "wording": "Due to the public holidays, reference transit time of your parcel is expected to be increased. We will transit your parcel as soon as possible. Please wait patiently .Thank you for your understanding",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "Official routes opCode 77 with this remark, between two distribution centres before the flight: the parcel is on its way, slower over public holidays."
     }
   ]
 }

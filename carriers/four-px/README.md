@@ -63,7 +63,10 @@ toward the office that delivers, days before the round, so it reads as in
 transit. 4PX's "Shipment picked up" (`FPX_C_SPLS`) is its pickup from the seller, an
 acceptance; listed after its facility sent the parcel on to the partner ("Depart from facility
 to service provider"), it is the partner collecting the parcel there, so it reads as transit.
-Other unknown codes stay unstaged. A partner's qualifier left after an
+4PX's "Return to customers." (`FPX_C_BTC`) hands the parcel back to the sender at the
+origin, a return. Notices that move nothing, such as NZ Post's customs data processed
+(`FPX_I_DRR`) or a partner's placeholder relayed without a code, get no stage, so the scan
+before keeps its stage. Other unknown codes stay unstaged. A partner's qualifier left after an
 underscore at the end of a wording, as DPD's (`…_nabn`), is dropped. A
 partner's pickup-shop record relayed in place of a wording (the shop's fields,
 then `_store_type;pudo_id;pudo_name;…`) is no scan: its shop name and town are
