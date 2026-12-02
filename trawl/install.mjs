@@ -66,8 +66,11 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
   if (carrierPage && asendiaBrowserNumber(url, capture)) return await runAsendiaBrowser(carrierRun)
   if (carrierPage && costaRicaBrowserNumber(url, capture)) return await runCostaRicaBrowser({ ...carrierRun, signal: budget.signal,
     solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) })
-  if (carrierPage && pasarexBrowserNumber(url, capture)) return await runPasarexBrowser({ ...carrierRun, signal: budget.signal,
-    solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) })
+  // Through a proxy PasarEX's helper opens its whole context there, for a checkbox the service's own address could not pass.
+  if (carrierRequest && pasarexBrowserNumber(url, capture)) return await runPasarexBrowser({ ...carrierRun, signal: budget.signal,
+    solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report), ...(proxyUrl ? {
+      openContext: () => newWanbContext(handle.browser, { proxy: proxyUrl, onCreated: handle.noteTemporaryContext,
+        requestReplacement: handle.requestBrowserReplacement }) } : {}) })
   if (carrierPage && freightAeroBrowserNumber(url, capture)) return await runFreightAeroBrowser({ ...carrierRun, signal: budget.signal,
     solveNativeCaptcha: (page, timeout, report) => solveDhlPolandNative(page, timeout, budget.signal, report) })
   if (carrierPage && kuwaitPostBrowserNumber(url, capture)) return await runKuwaitPostBrowser({ ...carrierRun, signal: budget.signal,

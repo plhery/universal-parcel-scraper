@@ -552,6 +552,7 @@ Google can ask for several challenges in a row, and refuses the service's audio 
 while the pictures still pass. Audio comes last, outside the audio pause and only when the pictures
 leave 15 seconds. The helper binds that one main-frame request to the whole number and returns the
 order's number and its status groups of rows. The token, cookies and page HTML stay in the context.
+A request's proxy carries the helper's whole fresh context, with the same steps.
 
 The reCAPTCHA picture solver finds the challenge's target with YOLOX-M, an object detector
 trained on COCO, run locally on the tiles of a screenshot of the challenge. It covers the targets

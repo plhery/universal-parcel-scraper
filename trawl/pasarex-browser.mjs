@@ -69,7 +69,7 @@ export function pasarexRequestMatches(request, page, number) {
 }
 
 /** Tick the official form's checkbox, send its GET and read the page it returns, bound to the whole number. */
-export async function runPasarexBrowser({ url, capture, handle, tier, maxTimeout, installPolicy, signal,
+export async function runPasarexBrowser({ url, capture, handle, tier, maxTimeout, installPolicy, signal, openContext,
   solveNativeCaptcha, audioBackoff = recaptchaAudioBackoff, solveImages = solveRecaptchaImages, reportImages = reportPictures }) {
   const number = pasarexBrowserNumber(url, capture);
   if (!number) return undefined;
@@ -82,7 +82,8 @@ export async function runPasarexBrowser({ url, capture, handle, tier, maxTimeout
     html: '', body: new Uint8Array(), statusCode, cookies: [], capturedResponses: entries });
   const failed = () => statusCode || entries.length ? result() : { tier, status: 'error', durationMs: Date.now() - start, reason: 'PasarEX browser retrieval failed' };
   if (!Number.isFinite(maxTimeout) || maxTimeout < 2 || signal?.aborted) return failed();
-  return withHelperContext({ handle, label: 'PasarEX', timeoutMs: remaining(), signal, installPolicy, cleanupMs,
+  // A request's proxy opens the context there (`openContext`), never falling back to the service's own address.
+  return withHelperContext({ handle, label: 'PasarEX', timeoutMs: remaining(), signal, openContext, installPolicy, cleanupMs,
     onExpire: () => { expired = true; }, onFailure: failed,
     onStop: () => {
       accepting = false; expired = true;

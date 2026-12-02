@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { pasarexBrowserNumber, pasarexHistory, pasarexRequestMatches, runPasarexBrowser, PASAREX_PAGE as PAGE, PASAREX_RESULT as RESULT } from './pasarex-browser.mjs';
 
 // Synthetic markup in the tracker's shape, with invented values.
@@ -98,4 +100,38 @@ test('ticks the checkbox and answers its pictures, leaving audio as the last res
 test('deadline and cancellation close the context and discard unfinished bodies', async () => {
   const f = fixture({ delay: 100 }); f.options.maxTimeout = 30; const r = await runPasarexBrowser(f.options); assert.equal(f.state.closed, 1); assert.equal(r.capturedResponses.at(-1)?.body ?? null, null);
   const c = new AbortController(); c.abort(); const g = fixture({ abort: c.signal }); await runPasarexBrowser(g.options); assert.equal(g.state.sent, 0);
+});
+
+test('through a request proxy, reads the page from the context opened there and never from the service\'s own', async () => {
+  const f = fixture(); let opened = 0;
+  const own = f.options.handle.browser.newContext; f.options.handle.browser.newContext = async () => { throw new Error('unproxied context'); };
+  const r = await runPasarexBrowser({ ...f.options, openContext: async () => { opened++; return own(); } });
+  assert.equal(opened, 1); assert.equal(f.state.sent, 1); assert.equal(f.state.closed, 1); assert.equal(r.capturedResponses.length, 1);
+  const g = fixture(); let unproxied = 0; g.options.handle.browser.newContext = async () => { unproxied++; throw new Error('unproxied context'); };
+  const failed = await runPasarexBrowser({ ...g.options, openContext: async () => { throw new Error('proxy unavailable'); } });
+  assert.equal(unproxied, 0); assert.equal(g.state.sent, 0); assert.equal(failed.status, 'error');
+});
+
+test('the installer runs PasarEX through a request proxy from a fresh context there, and unproxied without one', async () => {
+  const source = readFileSync(new URL('./install.mjs', import.meta.url), 'utf8');
+  const start = source.indexOf("  // Through a proxy PasarEX's helper");
+  const end = source.indexOf('\n  if (carrierPage && freightAeroBrowserNumber', start);
+  assert.ok(start >= 0 && end > start);
+  const block = vm.runInNewContext('`' + source.slice(start, end) + '`', {});
+  const opens = [], runs = [];
+  const dispatch = vm.runInNewContext(`(async function({ proxyUrl, carrierRequest = true }) {
+    const carrierRun = { url, capture, handle, tier: 3, maxTimeout: 1000 };
+    ${block}
+    return 'generic';
+  })`, { url, capture, handle: { browser: 'browser', noteTemporaryContext: 'note', requestBrowserReplacement: 'replace' },
+    budget: { signal: 'signal' }, pasarexBrowserNumber, solveDhlPolandNative: () => {},
+    runPasarexBrowser: async options => { runs.push(options); return options.openContext ? options.openContext() : 'direct'; },
+    newWanbContext: async (browser, options) => { opens.push({ browser, options }); return 'context'; } });
+  assert.equal(await dispatch({ proxyUrl: 'http://fixture:opaque@proxy.invalid:8080' }), 'context');
+  assert.deepEqual(JSON.parse(JSON.stringify(opens)), [{ browser: 'browser', options: { proxy: 'http://fixture:opaque@proxy.invalid:8080', onCreated: 'note',
+    requestReplacement: 'replace' } }]);
+  assert.equal(runs[0].signal, 'signal'); assert.equal(typeof runs[0].solveNativeCaptcha, 'function');
+  assert.equal(await dispatch({}), 'direct');
+  assert.equal(opens.length, 1);
+  assert.equal(await dispatch({ carrierRequest: false }), 'generic');
 });
