@@ -77,6 +77,30 @@ describe('Track123 public courier history', () => {
     const fedex = fixture(); fedex.data.landWaybillLists[0]!.localDetails[0]!.address = 'EXAMPLE,100-0001';
     expect(parseTrack123Response(fedex, NUMBER).events).toMatchObject([{ time: '2026-01-08T15:00:00.000Z' }]);
   });
+  it("dates Correos Spain's scans on Madrid's clock, and the origin post's on that post's, whatever offset Track123 gives", () => {
+    const item = 'RR904712385IN';
+    const correos = (...rows: [string, string, string][]) => ({ code: '00000', data: { landWaybillLists: [{ trackingNo: item,
+      localProviderCode: 'correos-spain', localProviderEnName: 'Correos Spain', querying: false, nodeStatus: 'NORMAL_QUERY',
+      localDetails: rows.map(([eventTime, eventTimeUtc, eventDetail]) => ({ trackingNo: item, eventTime, timezone: '+08:00', eventTimeUtc,
+        eventDetail, address: '' })) }] } });
+    expect(parseTrack123Response(correos(
+      ['2026-01-08 15:41:18', '2026-01-08 07:41:18', 'Shipment information has been received from the postal operator at the point of origin although the shipment has not yet arrived in Spain.'],
+      ['2026-01-06 12:43:13', '2026-01-06 04:43:13', 'Shipment has been pre-registered in the Correos systems, pending deposit'],
+      ['2026-01-05 10:00:00', '2026-01-05 02:00:00', 'In the exchange office'],
+    ), item, 'correos-spain').events).toMatchObject([
+      { time: '2026-01-08T14:41:18.000Z', local_time: '2026-01-08T15:41:18', stage: 'registered' },
+      { time: '2026-01-06T11:43:13.000Z', local_time: '2026-01-06T12:43:13', stage: 'registered' },
+      { time: '2026-01-05T04:30:00.000Z', local_time: '2026-01-05T10:00:00' },
+    ]);
+    // In summer, Madrid's clock is two hours ahead of UTC.
+    expect(parseTrack123Response(correos(['2026-07-06 12:43:13', '2026-07-06 04:43:13', 'Shipment has been pre-registered in the Correos systems, pending deposit']),
+      item, 'correos-spain').events).toMatchObject([{ time: '2026-07-06T10:43:13.000Z' }]);
+    // From a country on several clocks, the origin post's scan keeps its wall clock alone.
+    const american = correos(['2026-01-05 10:00:00', '2026-01-05 02:00:00', 'In the exchange office']);
+    american.data.landWaybillLists[0]!.trackingNo = 'RR904712385US'; american.data.landWaybillLists[0]!.localDetails[0]!.trackingNo = 'RR904712385US';
+    const [kept] = parseTrack123Response(american, 'RR904712385US', 'correos-spain').events!;
+    expect(kept).toMatchObject({ local_time: '2026-01-05T10:00:00' }); expect(kept).not.toHaveProperty('time');
+  });
   it("reads China Post's copies of the destination post's scans on the country they name, or on their wall clock alone", () => {
     const china = (...rows: [string, string, string][]) => ({ code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER,
       localProviderCode: 'china-post', localProviderEnName: 'China Post', querying: false, nodeStatus: 'NORMAL_QUERY',

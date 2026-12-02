@@ -495,6 +495,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Poczta Polska's one-word statuses, which Yanwen relays in Polish beside their English: the
   // sender's data, the posting, transport, the delivery round and the delivery.
   if (Object.hasOwn(POCZTA_POLSKA_WORDS, text)) return POCZTA_POLSKA_WORDS[text];
+  // Correos's customs record of an item from abroad, made from the origin post's data before the item reaches Spain,
+  // in its pre-admission phase, as providers relay it in Spanish or English: information only, whatever the customs
+  // and the arrival it names.
+  if (/^(?:pre admision, )?(?:generado envio aduanero[,.] )?se ha recibido la informacion del envio por parte del operador postal de origen,? aunque el envio todavia no ha (?:tenido llegada|llegado) a espana$|^shipment information has been received from the postal operator at the point of origin,? although the shipment has not yet arrived in spain$/.test(text)) return 'registered';
   // Every rule below reads only what happened, never a delivery still to come.
   const reported = deliveryForecastRemainder(text);
   if (reported !== undefined) return reported ? trackingLanguageStage(reported) : undefined;

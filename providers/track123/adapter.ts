@@ -4,6 +4,7 @@ import { ChallengeError, IndeterminateError, NoHistoryError, SchemaError, Transp
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { chinaPostCountry, chinaPostDestinationRows, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
+import { CORREOS_HOME_ZONE, correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { localEvent, numberOf, place, result, text } from '../shared/result.js';
@@ -26,9 +27,19 @@ const HOME_CLOCKS: Readonly<Record<string, { place: RegExp; zone: string }>> = {
   'japan-post': { place: /(?:^|[\s,])\d{3}-\d{4}$/, zone: 'Asia/Tokyo' },
 };
 
-function homeZone(code: string, address: unknown): string | null {
+/**
+ * The clock of a courier's scan where Track123's label is not the courier's: a zone, or null to keep the wall clock
+ * alone; undefined keeps the label. Track123 labels Correos Spain's scans +08:00 too, with no place, where 17TRACK and
+ * ParcelsApp show the same wall clocks on Madrid's: they are read as Correos's adapter reads them
+ * (carriers/correos-spain/clock.ts), the origin post's on an item from abroad on that post's clock.
+ */
+function homeZone(code: string, number: string, raw: Readonly<Record<string, unknown>>): string | null | undefined {
+  if (code === 'correos-spain') {
+    const origin = correosOriginZone(number, { wording: text(raw.eventDetail) || text(raw.desc) });
+    return origin === undefined ? CORREOS_HOME_ZONE : origin;
+  }
   const home = Object.hasOwn(HOME_CLOCKS, code) ? HOME_CLOCKS[code]! : null;
-  return home && typeof address === 'string' && home.place.test(address.trim()) ? home.zone : null;
+  return home && typeof raw.address === 'string' && home.place.test(raw.address.trim()) ? home.zone : undefined;
 }
 
 /** The zone a row's wall clock is read on, and how it was chosen (`time_zone_basis`); null keeps the wall clock alone. */
@@ -98,8 +109,9 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
       if (!utc.isValid || utc.toMillis() !== clock.toMillis()) throw new SchemaError(SOURCE, 'Conflicting event clocks');
     }
     const placed = abroad.get(index);
-    const zone = homeZone(code, raw.address) ?? placed?.zone;
-    const offset = zone ? firstOccurrence(DateTime.fromISO(wall, { zone })).toFormat('ZZ') : placed === null ? null : given;
+    const home = homeZone(code, number, raw);
+    const zone = home === undefined ? placed?.zone : home;
+    const offset = zone ? firstOccurrence(DateTime.fromISO(wall, { zone })).toFormat('ZZ') : home === null || placed === null ? null : given;
     const event = localEvent(offset ? wall + offset : wall, text(raw.eventDetail) || text(raw.desc));
     if (event) events.push({ ...event, local_time: wall, ...(placed ? { time_zone: placed.zone, time_zone_basis: placed.basis } : {}),
       ...(place(raw.address) ? { location: place(raw.address) } : {}) });

@@ -471,6 +471,17 @@ describe('status map answers', () => {
     expect(answer('correos-spain', null, 'Admitido.')).toEqual(unknown);
   });
 
+  it("reads Correos's customs record of an item not yet in Spain, as providers relay it, as information only", () => {
+    expect(answer('unknown', null, 'Shipment information has been received from the postal operator at the point of origin although the shipment has not yet arrived in Spain.'))
+      .toEqual(mapped('registered'));
+    expect(answer('unknown', null, 'Generado envío aduanero. Se ha recibido la información del envío por parte del operador postal de origen, aunque el envío todavía no ha tenido llegada a España'))
+      .toEqual(mapped('registered'));
+    expect(answer('unknown', 'InfoReceived', 'PRE-ADMISIÓN, Generado envío aduanero, Se ha recibido la información del envío por parte del operador postal de origen, aunque el envío todavía no ha tenido llegada a España'))
+      .toEqual(mapped('registered'));
+    // An arrival only negated elsewhere is still read by the broad rules.
+    expect(answer('unknown', null, 'Arrived in Spain')).toEqual(mapped('in_transit'));
+  });
+
   it("answers Thailand Post's scan codes, and leaves its call and COD payment out on purpose", () => {
     expect(answer('thailand-post', '3', 'Posting/Collection [ EXAMPLE Posting Center ]')).toEqual(mapped('accepted'));
     expect(answer('thailand-post', '31', 'Out for delivery [ EXAMPLE Post Office ]')).toEqual(mapped('out_for_delivery'));
