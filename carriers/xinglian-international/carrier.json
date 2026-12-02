@@ -1,0 +1,40 @@
+{
+  "id": "xinglian-international",
+  "displayName": "Xinglian International",
+  "aliases": [
+    "星链国际物流",
+    "广州星链国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "LA",
+      "TH",
+      "KH",
+      "MM",
+      "VN"
+    ]
+  },
+  "brand": {
+    "color": "#fa6813"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.xinglian56.com/track.php",
+    "helpUrl": "https://www.xinglian56.com/",
+    "canaryUrl": "https://www.xinglian56.com/track.php",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

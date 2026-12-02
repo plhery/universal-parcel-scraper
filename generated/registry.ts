@@ -10155,6 +10155,7 @@ export const REGISTRY: RegistryDefinition = {
     "xinghuo-scm": "xinghuo-scm",
     "xingji-hangda": "xingji-hangda",
     "xingji-tonglian": "xingji-tonglian",
+    "xinglian-international": "universal",
     "xingmu-international": "xingmu-international",
     "xingqian": "xingqian",
     "xingruitong": "xingruitong",

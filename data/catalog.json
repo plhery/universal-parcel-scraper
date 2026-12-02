@@ -123011,6 +123011,33 @@
     ],
     "detectionRules": []
   },
+  "xinglian-international": {
+    "displayName": "Xinglian International",
+    "color": "#fa6813",
+    "aliases": [
+      "星链国际物流",
+      "广州星链国际物流有限公司"
+    ],
+    "countries": [
+      "CN",
+      "LA",
+      "TH",
+      "KH",
+      "MM",
+      "VN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.xinglian56.com/track.php",
+    "trackingSearchUrl": "https://www.xinglian56.com/track.php",
+    "helpUrl": "https://www.xinglian56.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "xingmu-international": {
     "displayName": "Xingmu International",
     "color": "#333333",
