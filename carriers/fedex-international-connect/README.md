@@ -17,9 +17,12 @@ reads FIC's tracker.
 
 Recognition makes the same request.
 
-- The tracker also looks up a partner's number or a shipper's reference. The adapter asks only for
-  an FIC tracking number, and reads only a page whose heading and "FIC Tracking Number" are the
-  whole number asked.
+- The tracker also looks up a partner's number or a shipper's reference. The adapter asks for an
+  FIC tracking number, and reads only a page whose heading and "FIC Tracking Number" are the whole
+  number asked. It also asks for a partner post's number in the UPU layout, such as Royal Mail's,
+  which a parcel is often filed under while a universal provider names FIC: it reads only the FIC
+  parcel whose "Tracking Number" is that whole number. A shipper's reference is not asked.
+  Recognition asks only about FIC's own numbers.
 - The tracker says it has no record of an unknown or expired number, read as not found. Records
   last about a year. Any other page is a schema failure.
 

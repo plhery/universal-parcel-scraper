@@ -140,9 +140,29 @@ describe('FedEx International Connect HTTP adapter', () => {
     expect(ficStage(null, 'OUT FOR DELIVERY')).toBeNull();
   });
 
-  it('refuses numbers outside FIC’s layout without a request', async () => {
+  it('reads the parcel the tracker finds by its partner post’s number, only when that is the parcel’s tracking number', async () => {
+    const PARTNER = 'OJ000000014GB';
+    const value = page('delivered').replace(`Shipment Details &nbsp;# ${DELIVERED}`, `Shipment Details &nbsp;# ${PARTNER}`);
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(html(value));
+    await expect(carrier(fetcher).track({ number: ' oj 000000014 gb ' })).resolves.toMatchObject({ status: 'delivered',
+      current_stage: 'delivered', delivery_carrier: 'royal-mail', delivery_tracking_number: PARTNER });
+    expect(fetcher.mock.calls[0]![0]).toBe(`${FIC_TRACKER}?MyFICNumber=${PARTNER}`);
+    for (const other of [
+      value.replaceAll(`<td nowrap>${PARTNER}</td>`, '<td nowrap>OJ000000028GB</td>'),
+      value.replaceAll(`<td nowrap>${DELIVERED}</td>`, '<td nowrap>REF-PRIVATE-2</td>'),
+    ]) expect(() => parseFic(other, PARTNER)).toThrow(schema);
+    // The page for an FIC number stays bound to the FIC number.
+    expect(() => parseFic(page('delivered'), PARTNER)).toThrow(schema);
+    expect(() => parseFic(value, DELIVERED)).toThrow(schema);
+    // Recognition asks only about FIC's own numbers.
+    const unasked = vi.fn<typeof fetch>();
+    await expect(carrier(unasked).recognize!(PARTNER)).resolves.toEqual({ known: false });
+    expect(unasked).not.toHaveBeenCalled();
+  });
+
+  it('refuses numbers outside the layouts of FIC and its partner posts without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['ZZZ0000GB0000000001', 'ZZ00000GB00000000017', 'OJ000000014GB', `ZZZ${'0'.repeat(70)}`]) {
+    for (const number of ['ZZZ0000GB0000000001', 'ZZ00000GB00000000017', 'OJ00000014GB', 'REF-PRIVATE-1', `ZZZ${'0'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     expect(fetcher).not.toHaveBeenCalled();

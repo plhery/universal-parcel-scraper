@@ -4,7 +4,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { CARRIER, FIC_MAX_BYTES, normalizeFicNumber, parseFic, PROVIDER } from './parser.js';
+import { CARRIER, FIC_MAX_BYTES, normalizeFicNumber, normalizeFicQuery, parseFic, PROVIDER } from './parser.js';
 
 /** FIC's tracker, which opens one parcel from its query. */
 export const FIC_TRACKER = 'https://fictracking.fedex.com/';
@@ -13,7 +13,7 @@ export class FicTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
-    const number = normalizeFicNumber(raw);
+    const number = normalizeFicQuery(raw);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       const { bytes } = await fetchBounded(`${FIC_TRACKER}?MyFICNumber=${number}`, {
         headers: { Accept: 'text/html', 'User-Agent': userAgentOf(this.options.userAgent) }, signal,

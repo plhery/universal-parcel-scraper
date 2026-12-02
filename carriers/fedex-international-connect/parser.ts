@@ -16,6 +16,8 @@ export const FIC_MAX_BYTES = 512 * 1024;
 
 // Three letters for the shipper, four digits, the country it sends from and eleven digits.
 const NUMBER = /^[A-Z]{3}\d{4}[A-Z]{2}\d{11}$/;
+// A partner post's number in the UPU layout, as Royal Mail's: two letters, nine digits and its country.
+const PARTNER_NUMBER = /^[A-Z]{2}\d{9}[A-Z]{2}$/;
 const NO_RECORD = 'Sorry we have no record of your reference on file at this time';
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -24,13 +26,22 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 const CLOCK = /^(\d{1,2})(?:st|nd|rd|th) ([A-Za-z]{3}) (\d{4}) ([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/;
 const HANDOVER = /^RECEIVED BY PARTNER CARRIER$/i;
 
-/** An FIC tracking number; the tracker's other keys, a partner's number or a shipper's reference, are not asked. */
+/** An FIC tracking number, the one recognition asks about. */
 export function normalizeFicNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
   if (!NUMBER.test(number)) {
     throw new InvalidInputError(PROVIDER, 'FedEx International Connect numbers are three letters, four digits, a country code and eleven digits');
   }
   return number;
+}
+
+/**
+ * A number a lookup asks the tracker: an FIC tracking number, or the number of the partner post that delivers
+ * the parcel in the UPU layout, which the tracker finds the parcel by too. A shipper's reference is not asked.
+ */
+export function normalizeFicQuery(raw: string): string {
+  const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
+  return PARTNER_NUMBER.test(number) ? number : normalizeFicNumber(raw);
 }
 
 function wallClock(value: string): string {
@@ -95,11 +106,12 @@ function partner(fields: Map<string, Cheerio<AnyNode>>): Pick<CarrierResult, 'de
 /**
  * The tracker's page for one number: a "Shipment Details" block headed with
  * the number asked, then the parcel's "Shipment History", newest first. Only a
- * parcel whose FIC tracking number is the whole number asked is read. The
+ * parcel whose FIC tracking number is the whole number asked is read, or for a
+ * partner's number, an FIC parcel whose tracking number, the partner's, is. The
  * shipper's reference and the partner's local number are not read.
  */
 export function parseFic(html: string, raw: string): CarrierResult {
-  const number = normalizeFicNumber(raw);
+  const number = normalizeFicQuery(raw);
   const $ = load(html);
   const blocks = $('div.BodyBlock');
   const details = blocks.filter((_, block) => /^Shipment Details\b/.test(clean($(block).children('h4').first().text(), 120)));
@@ -113,7 +125,9 @@ export function parseFic(html: string, raw: string): CarrierResult {
   }
   if (table.length !== 1) throw new SchemaError(PROVIDER, 'FedEx International Connect returned ambiguous parcel details');
   const fields = detailFields($, table);
-  if (normalizeTrackingNumber(clean(fields.get('FIC Tracking Number')?.text() ?? '', 64)) !== number) {
+  const field = (label: string) => normalizeTrackingNumber(clean(fields.get(label)?.text() ?? '', 64));
+  const fic = field('FIC Tracking Number');
+  if (NUMBER.test(number) ? fic !== number : !NUMBER.test(fic) || field('Tracking Number') !== number) {
     throw new SchemaError(PROVIDER, 'FedEx International Connect returned a different parcel');
   }
   const histories = blocks.filter((_, block) => clean($(block).children('h4').first().text(), 60) === 'Shipment History');
