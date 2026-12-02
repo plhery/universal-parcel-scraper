@@ -22241,6 +22241,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "chitu-international": {
+    "displayName": "Chitu International",
+    "color": "#6a1b9a",
+    "aliases": [
+      "Chitu",
+      "赤兔国际",
+      "义乌赤兔国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chitu-international"
+    },
+    "trackingUrlTemplate": "http://134.175.244.145:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://134.175.244.145:8082/trackIndex.htm",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "choir-express": {
     "displayName": "Choir Express",
     "color": "#013780",
@@ -117639,6 +117661,7 @@ export const CARRIER_IDS = [
   "chinastarlogistics",
   "chinz-logistics",
   "chit-chats",
+  "chitu-international",
   "choir-express",
   "chrissell",
   "chronodiali",
@@ -121123,6 +121146,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "chinastarlogistics": ["chinastarlogistics-1"],
   "chinz-logistics": [],
   "chit-chats": ["chit-chats-1"],
+  "chitu-international": [],
   "choir-express": [],
   "chrissell": [],
   "chronodiali": ["chronodiali-1","chronodiali-2"],

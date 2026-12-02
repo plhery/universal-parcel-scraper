@@ -359,6 +359,7 @@ import { adapter as chinaqingguan } from '../carriers/chinaqingguan/adapter.js';
 import { adapter as chinastarlogistics } from '../carriers/chinastarlogistics/adapter.js';
 import { adapter as chinzLogistics } from '../carriers/chinz-logistics/adapter.js';
 import { adapter as chitChats } from '../carriers/chit-chats/adapter.js';
+import { adapter as chituInternational } from '../carriers/chitu-international/adapter.js';
 import { adapter as chrissell } from '../carriers/chrissell/adapter.js';
 import { adapter as chronodiali } from '../carriers/chronodiali/adapter.js';
 import { adapter as chronopost } from '../carriers/chronopost/adapter.js';
@@ -2928,6 +2929,7 @@ export const REGISTRY: RegistryDefinition = {
     "chinastarlogistics": chinastarlogistics,
     "chinz-logistics": chinzLogistics,
     "chit-chats": chitChats,
+    "chitu-international": chituInternational,
     "chrissell": chrissell,
     "chronodiali": chronodiali,
     "chronopost": chronopost,
@@ -5650,6 +5652,7 @@ export const REGISTRY: RegistryDefinition = {
     "chinastarlogistics": "chinastarlogistics",
     "chinz-logistics": "chinz-logistics",
     "chit-chats": "chit-chats",
+    "chitu-international": "chitu-international",
     "choir-express": "universal",
     "chrissell": "chrissell",
     "chronodiali": "chronodiali",
