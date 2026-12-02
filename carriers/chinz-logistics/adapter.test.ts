@@ -26,6 +26,8 @@ describe('Chinz Logistics guest tracking', () => {
 
   it('distinguishes the upstream miss from unknown envelope errors and mismatches', () => {
     expect(() => parseChinz(fixture('unknown'), NUMBER)).toThrowError(expect.objectContaining({ kind: 'not_found' }));
+    expect(() => parseChinz(fixture('query-failed'), NUMBER)).toThrowError(expect.objectContaining({ kind: 'not_found' }));
+    expect(() => parseChinz({ ...fixture('query-failed'), status: 500 }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseChinz({ ...fixture('unknown'), message: 'Something else' }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseChinz(fixture('order'), 'CR000000')).toThrowError(expect.objectContaining({ kind: 'schema' }));
   });

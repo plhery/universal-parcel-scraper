@@ -8,7 +8,9 @@ import { isRecord } from '../../core/types.js';
 import { scanStatusMap } from './status.js';
 
 export const PROVIDER = 'Chinz Logistics';
-const NO_HISTORY = '轨迹记录没找到！';
+// The API answers a number it does not hold with 查询失败 ("query failed"), and has answered with
+// 轨迹记录没找到 ("no tracking record found").
+const MISSES = new Set(['查询失败！', '轨迹记录没找到！']);
 
 export function chinzNumber(raw: string): string {
   const number = raw.trim().toUpperCase();
@@ -47,7 +49,7 @@ export function parseChinz(payload: unknown, number: string): CarrierResult {
     const message = clean(payload.message);
     if (payload.status === 429 || /频繁|限流|rate limit/i.test(message)) throw new RateLimitedError(PROVIDER);
     if (/验证码|captcha|verification/i.test(message)) throw new ChallengeError(PROVIDER);
-    if (payload.status === 400 && payload.data === '' && message === NO_HISTORY) throw new NotFoundError(PROVIDER);
+    if (payload.status === 400 && payload.data === '' && MISSES.has(message)) throw new NotFoundError(PROVIDER);
     throw new IndeterminateError(PROVIDER, 'Chinz Logistics did not complete the lookup');
   }
   const order: unknown = Array.isArray(payload.data) && payload.data.length === 1 ? (payload.data as unknown[])[0] : null;

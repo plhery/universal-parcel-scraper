@@ -7,7 +7,9 @@ Parcelmate is its consumer brand. Select Chinz Logistics explicitly and enter it
 
 The [carrier portal](https://chinzlogistics.com/en/consult) reads an open JSON endpoint at
 `nz-cn.parcelmate.vip/api/comm/order/logic`. The adapter requests one order and checks the
-whole returned order number. A body that explicitly reports no tracking records is a miss.
+whole returned order number. A number the API does not hold, another carrier's public number
+for instance, is answered with status 400 and `查询失败！` ("query failed"); that reply and the
+explicit no-records one are misses.
 
 The order history includes Chinz movements and can include scans from the next carrier.
 The adapter keeps the clocks as printed because the API provides no offsets and spans
