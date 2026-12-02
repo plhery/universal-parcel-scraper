@@ -23,7 +23,7 @@ const response = (body: string, init: ResponseInit = {}) => new Response(body,
 
 describe('Sijie Express numbers', () => {
   it('takes the forwarder’s names', () => {
-    for (const name of ['Sijie Express', '思捷快递', '义乌思捷国际快递']) {
+    for (const name of ['Sijie Express', '思捷快递', '义乌思捷国际快递', 'SJKD', '义乌思捷货运有限公司']) {
       expect(carrierIdFromName(name), name).toBe('sijie-express');
     }
   });

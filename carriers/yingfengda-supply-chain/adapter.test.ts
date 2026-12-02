@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Yingfengda Supply Chain', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Yingfengda Supply Chain', '盈风达', '盈风达供应链', '深圳盈风达供应链管理有限公司']) expect(carrierIdFromName(name), name).toBe('yingfengda-supply-chain');
+    for (const name of ['Yingfengda Supply Chain', '盈风达', '盈风达供应链', '深圳盈风达供应链管理有限公司', 'YFD']) expect(carrierIdFromName(name), name).toBe('yingfengda-supply-chain');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('yingfengda-supply-chain');
     expect(parseTrackingInput(`http://szyfd.hailei2018.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'yingfengda-supply-chain' });

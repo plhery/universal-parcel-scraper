@@ -26,7 +26,7 @@ const response = (body: string, init: ResponseInit = {}) => new Response(body,
 
 describe('Zhenna Supply Chain numbers', () => {
   it('takes the forwarder’s names', () => {
-    for (const name of ['Zhenna Supply Chain', 'Zhenna', 'ZNGYL', '臻纳']) expect(carrierIdFromName(name), name).toBe('zhenna');
+    for (const name of ['Zhenna Supply Chain', 'Zhenna', 'ZNGYL', '臻纳', 'ZN AXD']) expect(carrierIdFromName(name), name).toBe('zhenna');
   });
 
   it('offers its layout with low confidence and reads the number out of a link to its tracking page', () => {

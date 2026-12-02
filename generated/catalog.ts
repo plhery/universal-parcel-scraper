@@ -14353,7 +14353,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "aliases": [
       "八方鼎盛",
       "八方鼎盛国际物流",
-      "深圳市八方鼎盛国际物流有限公司"
+      "深圳市八方鼎盛国际物流有限公司",
+      "BFDS"
     ],
     "countries": [
       "CN"
@@ -21778,7 +21779,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#2a7f62",
     "aliases": [
       "宸汐国际",
-      "浙江宸汐国际物流有限公司"
+      "浙江宸汐国际物流有限公司",
+      "CXGJ"
     ],
     "countries": [
       "CN"
@@ -38511,7 +38513,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "aliases": [
       "枫彩",
       "枫彩供应链",
-      "枫彩（上海）供应链管理有限公司"
+      "枫彩（上海）供应链管理有限公司",
+      "FC"
     ],
     "countries": [
       "CN"
@@ -41671,7 +41674,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#d4202c",
     "aliases": [
       "高登捷诺",
-      "高登捷诺国际物流"
+      "高登捷诺国际物流",
+      "GDJN"
     ],
     "countries": [
       "CN",
@@ -45811,7 +45815,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "aliases": [
       "法斯特",
       "法斯特国际货运",
-      "广州法斯特国际货运代理有限公司"
+      "广州法斯特国际货运代理有限公司",
+      "FSTCARGO"
     ],
     "countries": [
       "CN"
@@ -48699,7 +48704,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "displayName": "Hongguang Supply Chain",
     "color": "#6a1b9a",
     "aliases": [
-      "弘光供应链"
+      "弘光供应链",
+      "Hongguang",
+      "义乌市弘光供应链有限公司"
     ],
     "countries": [
       "CN"
@@ -49839,7 +49846,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "aliases": [
       "HUAEXPRESS",
       "华联万通",
-      "华联万通国际供应链(深圳)有限公司"
+      "华联万通国际供应链(深圳)有限公司",
+      "HUA"
     ],
     "countries": [
       "CN"
@@ -50403,7 +50411,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "aliases": [
       "华威印象",
       "华威国际物流",
-      "广州华威印象网络有限公司"
+      "广州华威印象网络有限公司",
+      "HUAWEI"
     ],
     "countries": [
       "CN"
@@ -50693,7 +50702,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "HYT",
       "华羽通",
       "深圳华羽通",
-      "深圳市华羽通国际供应链有限公司"
+      "深圳市华羽通国际供应链有限公司",
+      "SZHYT"
     ],
     "countries": [
       "CN"
@@ -60453,7 +60463,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#6a1b9a",
     "aliases": [
       "跨境国际速递",
-      "深圳市跨境国际速递有限公司"
+      "深圳市跨境国际速递有限公司",
+      "KJGJSD"
     ],
     "countries": [
       "CN"
@@ -65657,7 +65668,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#00695c",
     "aliases": [
       "逻捷物流",
-      "深圳市逻捷国际物流有限公司"
+      "深圳市逻捷国际物流有限公司",
+      "LJWL"
     ],
     "countries": [
       "CN"
@@ -66387,7 +66399,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#1d4e89",
     "aliases": [
       "迈峰国际",
-      "浙江迈峰国际物流有限公司"
+      "浙江迈峰国际物流有限公司",
+      "MF"
     ],
     "countries": [
       "CN"
@@ -84429,7 +84442,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "aliases": [
       "荣贸",
       "荣贸供应链",
-      "金华市荣贸供应链管理有限公司"
+      "金华市荣贸供应链管理有限公司",
+      "Rongmao"
     ],
     "countries": [
       "CN"
@@ -90657,7 +90671,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#00695c",
     "aliases": [
       "思捷快递",
-      "义乌思捷国际快递"
+      "义乌思捷国际快递",
+      "SJKD",
+      "义乌思捷货运有限公司"
     ],
     "countries": [
       "CN"
@@ -109271,7 +109287,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "aliases": [
       "新时通达",
       "新时通达国际物流",
-      "深圳市新时通达国际物流有限公司"
+      "深圳市新时通达国际物流有限公司",
+      "XSTD"
     ],
     "countries": [
       "CN"
@@ -111710,7 +111727,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "aliases": [
       "盈风达",
       "盈风达供应链",
-      "深圳盈风达供应链管理有限公司"
+      "深圳盈风达供应链管理有限公司",
+      "YFD"
     ],
     "countries": [
       "CN"
@@ -112152,7 +112170,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "义途",
       "义途供应链",
       "义乌市义途供应链管理有限公司",
-      "Yiwu Yitu Supply Chain"
+      "Yiwu Yitu Supply Chain",
+      "YTGYL"
     ],
     "countries": [
       "CN"
@@ -113306,7 +113325,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#1808c8",
     "aliases": [
       "远腾运通",
-      "远腾运通国际物流"
+      "远腾运通国际物流",
+      "Yuanteng Logistics"
     ],
     "countries": [
       "CN"
@@ -115179,7 +115199,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "aliases": [
       "Zhenna",
       "ZNGYL",
-      "臻纳"
+      "臻纳",
+      "ZN AXD"
     ],
     "countries": [
       "CN"

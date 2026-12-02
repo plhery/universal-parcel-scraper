@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Bafang Dingsheng', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Bafang Dingsheng', '八方鼎盛', '八方鼎盛国际物流', '深圳市八方鼎盛国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('bafang-dingsheng');
+    for (const name of ['Bafang Dingsheng', '八方鼎盛', '八方鼎盛国际物流', '深圳市八方鼎盛国际物流有限公司', 'BFDS']) expect(carrierIdFromName(name), name).toBe('bafang-dingsheng');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('bafang-dingsheng');
     expect(parseTrackingInput(`https://bfsd.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'bafang-dingsheng' });

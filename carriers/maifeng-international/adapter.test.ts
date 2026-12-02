@@ -23,7 +23,7 @@ const response = (body: string, init: ResponseInit = {}) => new Response(body,
 
 describe('Maifeng International numbers', () => {
   it('takes the forwarder’s names', () => {
-    for (const name of ['Maifeng International', '迈峰国际', '浙江迈峰国际物流有限公司']) {
+    for (const name of ['Maifeng International', '迈峰国际', '浙江迈峰国际物流有限公司', 'MF']) {
       expect(carrierIdFromName(name), name).toBe('maifeng-international');
     }
   });

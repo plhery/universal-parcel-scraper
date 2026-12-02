@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Xinshi Tongda International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Xinshi Tongda International', '新时通达', '新时通达国际物流', '深圳市新时通达国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('xinshi-tongda');
+    for (const name of ['Xinshi Tongda International', '新时通达', '新时通达国际物流', '深圳市新时通达国际物流有限公司', 'XSTD']) expect(carrierIdFromName(name), name).toBe('xinshi-tongda');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('xinshi-tongda');
     expect(parseTrackingInput(`http://xstd.hailei2018.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'xinshi-tongda' });

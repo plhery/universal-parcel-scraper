@@ -23,7 +23,7 @@ const response = (body: string, init: ResponseInit = {}) => new Response(body,
 
 describe('Chenxi International numbers', () => {
   it('takes the forwarder’s names', () => {
-    for (const name of ['Chenxi International', '宸汐国际', '浙江宸汐国际物流有限公司']) {
+    for (const name of ['Chenxi International', '宸汐国际', '浙江宸汐国际物流有限公司', 'CXGJ']) {
       expect(carrierIdFromName(name), name).toBe('chenxi-international');
     }
   });

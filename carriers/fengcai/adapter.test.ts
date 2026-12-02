@@ -23,7 +23,7 @@ const response = (body: string, init: ResponseInit = {}) => new Response(body,
 
 describe('Fengcai Supply Chain numbers', () => {
   it('takes the forwarder’s names', () => {
-    for (const name of ['Fengcai Supply Chain', '枫彩', '枫彩供应链', '枫彩（上海）供应链管理有限公司']) {
+    for (const name of ['Fengcai Supply Chain', '枫彩', '枫彩供应链', '枫彩（上海）供应链管理有限公司', 'FC']) {
       expect(carrierIdFromName(name), name).toBe('fengcai');
     }
   });
