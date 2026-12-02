@@ -4502,6 +4502,14 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'jet-pass', number: 'TEST0000000001',
     route: /^https:\/\/www\.jet-pass-logistics\.com\/cservices\/tracking\?num=TEST0000000001$/,
     marker: /抱歉暂无查询记录/, renderTimeoutMs: 30_000 },
+  // The results page reads the number from its address and shows the lookup's answer for it.
+  { carrier: 'youyiex', number: 'TEST0000000001',
+    route: /^http:\/\/track\.youyiex\.com\/information\.html\?waybills=TEST0000000001$/,
+    marker: /订单格式有误或当前邮件暂无轨迹信息/, renderTimeoutMs: 30_000 },
+  // The tracking page reads the number from its address, looks it up on load and shows the empty answer.
+  { carrier: 'tclogx', number: 'TEST0000000001',
+    route: /^https:\/\/track\.tclogx\.com\/tracking\.html\?track=TEST0000000001$/,
+    marker: /没有查询到单号/, renderTimeoutMs: 30_000 },
   // The tracker reads the number from its address, looks it up on load and shows the service's answer.
   { carrier: 'ecparcel', number: 'YOTN20991231900000017',
     route: /^https:\/\/track\.ec-parcel\.com\/track\?trackingNumber=YOTN20991231900000017$/,

@@ -82998,6 +82998,32 @@
     ],
     "detectionRules": []
   },
+  "qyzw": {
+    "displayName": "QYZW International Supply Chain",
+    "color": "#1d5fa8",
+    "aliases": [
+      "QYZW",
+      "勤燕泽巍",
+      "勤燕澤巍",
+      "勤燕泽巍国际供应链管理（广州）有限公司",
+      "QYZW Logistics"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qyzw",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.qyzw56.com/track.html",
+    "trackingSearchUrl": "https://www.qyzw56.com/track.html",
+    "helpUrl": "https://www.qyzw56.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "raben": {
     "displayName": "Raben",
     "color": "#df0020",
@@ -89453,6 +89479,28 @@
     },
     "canaryUrl": "https://tytexp.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://tytexp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "shexp": {
+    "displayName": "Shenghe Logistics",
+    "color": "#c8161d",
+    "aliases": [
+      "SHEXP",
+      "盛和物流",
+      "Singhot Express"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shexp",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.singhotexp.com/query/track.htm",
     "linkRules": [],
     "detectionRules": []
   },
@@ -97080,6 +97128,32 @@
     "canaryUrl": "https://tcifreight.in/tracking-consignment/",
     "trackingSearchUrl": "https://tcifreight.in/tracking-consignment/",
     "helpUrl": "https://tcifreight.in/contact-us/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "tclogx": {
+    "displayName": "Tclogx",
+    "color": "#f97e15",
+    "aliases": [
+      "唐朝物流",
+      "Tangchao Logistics"
+    ],
+    "countries": [
+      "CN",
+      "US",
+      "MX"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tclogx",
+      "localClocks": true
+    },
+    "canaryUrl": "https://track.tclogx.com/",
+    "trackingUrlTemplate": "https://track.tclogx.com/tracking.html?track={trackingNumber}",
+    "trackingSearchUrl": "https://track.tclogx.com/",
+    "helpUrl": "https://www.tclogx.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -113300,6 +113374,32 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "youyiex": {
+    "displayName": "Youyiex",
+    "color": "#1f4e9a",
+    "aliases": [
+      "邮易保税",
+      "邮易仓",
+      "郵易倉",
+      "邮易国际",
+      "南昌邮易保税供应链",
+      "Youyi Bonded Supply Chain"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "youyiex",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://track.youyiex.com/information.html?waybills={trackingNumber}",
+    "trackingSearchUrl": "http://track.youyiex.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "youyisu": {

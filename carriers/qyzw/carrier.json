@@ -1,0 +1,54 @@
+{
+  "id": "qyzw",
+  "displayName": "QYZW International Supply Chain",
+  "aliases": [
+    "QYZW",
+    "勤燕泽巍",
+    "勤燕澤巍",
+    "勤燕泽巍国际供应链管理（广州）有限公司",
+    "QYZW Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1d5fa8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "qyzw",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://www.qyzw56.com/track.html",
+    "helpUrl": "https://www.qyzw56.com/",
+    "canaryUrl": "https://www.qyzw56.com/track.html",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

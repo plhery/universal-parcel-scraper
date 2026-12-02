@@ -1,0 +1,57 @@
+{
+  "id": "youyiex",
+  "displayName": "Youyiex",
+  "aliases": [
+    "邮易保税",
+    "邮易仓",
+    "郵易倉",
+    "邮易国际",
+    "南昌邮易保税供应链",
+    "Youyi Bonded Supply Chain"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1f4e9a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "youyiex",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "http://track.youyiex.com/information.html?waybills={trackingNumber}",
+    "searchUrl": "http://track.youyiex.com/",
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

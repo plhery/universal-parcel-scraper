@@ -1,0 +1,54 @@
+{
+  "id": "tclogx",
+  "displayName": "Tclogx",
+  "aliases": [
+    "唐朝物流",
+    "Tangchao Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US",
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#f97e15"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "tclogx",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://track.tclogx.com/tracking.html?track={trackingNumber}",
+    "searchUrl": "https://track.tclogx.com/",
+    "helpUrl": "https://www.tclogx.com/",
+    "canaryUrl": "https://track.tclogx.com/",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

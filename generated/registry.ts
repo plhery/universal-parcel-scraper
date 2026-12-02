@@ -1748,6 +1748,7 @@ import { adapter as quiqup } from '../carriers/quiqup/adapter.js';
 import { adapter as qunxinda } from '../carriers/qunxinda/adapter.js';
 import { adapter as qwintry } from '../carriers/qwintry/adapter.js';
 import { adapter as qyun } from '../carriers/qyun/adapter.js';
+import { adapter as qyzw } from '../carriers/qyzw/adapter.js';
 import { adapter as raben } from '../carriers/raben/adapter.js';
 import { adapter as rafPh } from '../carriers/raf-ph/adapter.js';
 import { adapter as ramHandToHand } from '../carriers/ram-hand-to-hand/adapter.js';
@@ -1898,6 +1899,7 @@ import { adapter as shennuo } from '../carriers/shennuo/adapter.js';
 import { adapter as shenzhenShenghang } from '../carriers/shenzhen-shenghang/adapter.js';
 import { adapter as shenzhenXinsu } from '../carriers/shenzhen-xinsu/adapter.js';
 import { adapter as shenzhenYitong } from '../carriers/shenzhen-yitong/adapter.js';
+import { adapter as shexp } from '../carriers/shexp/adapter.js';
 import { adapter as shifeng } from '../carriers/shifeng/adapter.js';
 import { adapter as shihuaFreight } from '../carriers/shihua-freight/adapter.js';
 import { adapter as shijiHualian } from '../carriers/shiji-hualian/adapter.js';
@@ -2074,6 +2076,7 @@ import { adapter as tccCo } from '../carriers/tcc-co/adapter.js';
 import { adapter as tceCourier } from '../carriers/tce-courier/adapter.js';
 import { adapter as tciExpress } from '../carriers/tci-express/adapter.js';
 import { adapter as tciFreight } from '../carriers/tci-freight/adapter.js';
+import { adapter as tclogx } from '../carriers/tclogx/adapter.js';
 import { adapter as tcsPakistan } from '../carriers/tcs-pakistan/adapter.js';
 import { adapter as tcxfx } from '../carriers/tcxfx/adapter.js';
 import { adapter as tdn } from '../carriers/tdn/adapter.js';
@@ -2459,6 +2462,7 @@ import { adapter as youmaoLogistics } from '../carriers/youmao-logistics/adapter
 import { adapter as youxianda } from '../carriers/youxianda/adapter.js';
 import { adapter as youxinSupplyChain } from '../carriers/youxin-supply-chain/adapter.js';
 import { adapter as youyiIndustrial } from '../carriers/youyi-industrial/adapter.js';
+import { adapter as youyiex } from '../carriers/youyiex/adapter.js';
 import { adapter as youyisu } from '../carriers/youyisu/adapter.js';
 import { adapter as yqs } from '../carriers/yqs/adapter.js';
 import { adapter as yto } from '../carriers/yto/adapter.js';
@@ -4323,6 +4327,7 @@ export const REGISTRY: RegistryDefinition = {
     "qunxinda": qunxinda,
     "qwintry": qwintry,
     "qyun": qyun,
+    "qyzw": qyzw,
     "raben": raben,
     "raf-ph": rafPh,
     "ram-hand-to-hand": ramHandToHand,
@@ -4473,6 +4478,7 @@ export const REGISTRY: RegistryDefinition = {
     "shenzhen-shenghang": shenzhenShenghang,
     "shenzhen-xinsu": shenzhenXinsu,
     "shenzhen-yitong": shenzhenYitong,
+    "shexp": shexp,
     "shifeng": shifeng,
     "shihua-freight": shihuaFreight,
     "shiji-hualian": shijiHualian,
@@ -4649,6 +4655,7 @@ export const REGISTRY: RegistryDefinition = {
     "tce-courier": tceCourier,
     "tci-express": tciExpress,
     "tci-freight": tciFreight,
+    "tclogx": tclogx,
     "tcs-pakistan": tcsPakistan,
     "tcxfx": tcxfx,
     "tdn": tdn,
@@ -5034,6 +5041,7 @@ export const REGISTRY: RegistryDefinition = {
     "youxianda": youxianda,
     "youxin-supply-chain": youxinSupplyChain,
     "youyi-industrial": youyiIndustrial,
+    "youyiex": youyiex,
     "youyisu": youyisu,
     "yqs": yqs,
     "yto": yto,
@@ -7551,6 +7559,7 @@ export const REGISTRY: RegistryDefinition = {
     "qwintry": "qwintry",
     "qwqer": "universal",
     "qyun": "qyun",
+    "qyzw": "qyzw",
     "raben": "raben",
     "raf-ph": "raf-ph",
     "rail-continent": "universal",
@@ -7756,6 +7765,7 @@ export const REGISTRY: RegistryDefinition = {
     "shenzhen-shenghang": "shenzhen-shenghang",
     "shenzhen-xinsu": "shenzhen-xinsu",
     "shenzhen-yitong": "shenzhen-yitong",
+    "shexp": "shexp",
     "shifeng": "shifeng",
     "shihua-freight": "shihua-freight",
     "shiji-hualian": "shiji-hualian",
@@ -7990,6 +8000,7 @@ export const REGISTRY: RegistryDefinition = {
     "tce-courier": "tce-courier",
     "tci-express": "tci-express",
     "tci-freight": "tci-freight",
+    "tclogx": "tclogx",
     "tcs-pakistan": "tcs-pakistan",
     "tcxfx": "tcxfx",
     "td-truck": "universal",
@@ -8507,6 +8518,7 @@ export const REGISTRY: RegistryDefinition = {
     "youxianda": "youxianda",
     "youxin-supply-chain": "youxin-supply-chain",
     "youyi-industrial": "youyi-industrial",
+    "youyiex": "youyiex",
     "youyisu": "youyisu",
     "yqs": "yqs",
     "yto": "yto",

@@ -83003,6 +83003,32 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "qyzw": {
+    "displayName": "QYZW International Supply Chain",
+    "color": "#1d5fa8",
+    "aliases": [
+      "QYZW",
+      "勤燕泽巍",
+      "勤燕澤巍",
+      "勤燕泽巍国际供应链管理（广州）有限公司",
+      "QYZW Logistics"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qyzw",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.qyzw56.com/track.html",
+    "trackingSearchUrl": "https://www.qyzw56.com/track.html",
+    "helpUrl": "https://www.qyzw56.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "raben": {
     "displayName": "Raben",
     "color": "#df0020",
@@ -89458,6 +89484,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://tytexp.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://tytexp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "shexp": {
+    "displayName": "Shenghe Logistics",
+    "color": "#c8161d",
+    "aliases": [
+      "SHEXP",
+      "盛和物流",
+      "Singhot Express"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shexp",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.singhotexp.com/query/track.htm",
     "linkRules": [],
     "detectionRules": []
   },
@@ -97085,6 +97133,32 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://tcifreight.in/tracking-consignment/",
     "trackingSearchUrl": "https://tcifreight.in/tracking-consignment/",
     "helpUrl": "https://tcifreight.in/contact-us/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "tclogx": {
+    "displayName": "Tclogx",
+    "color": "#f97e15",
+    "aliases": [
+      "唐朝物流",
+      "Tangchao Logistics"
+    ],
+    "countries": [
+      "CN",
+      "US",
+      "MX"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tclogx",
+      "localClocks": true
+    },
+    "canaryUrl": "https://track.tclogx.com/",
+    "trackingUrlTemplate": "https://track.tclogx.com/tracking.html?track={trackingNumber}",
+    "trackingSearchUrl": "https://track.tclogx.com/",
+    "helpUrl": "https://www.tclogx.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -113307,6 +113381,32 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "youyiex": {
+    "displayName": "Youyiex",
+    "color": "#1f4e9a",
+    "aliases": [
+      "邮易保税",
+      "邮易仓",
+      "郵易倉",
+      "邮易国际",
+      "南昌邮易保税供应链",
+      "Youyi Bonded Supply Chain"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "youyiex",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://track.youyiex.com/information.html?waybills={trackingNumber}",
+    "trackingSearchUrl": "http://track.youyiex.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "youyisu": {
     "displayName": "Youyisu Cross-border Supply Chain",
     "color": "#333333",
@@ -119646,6 +119746,7 @@ export const CARRIER_IDS = [
   "qwintry",
   "qwqer",
   "qyun",
+  "qyzw",
   "raben",
   "raf-ph",
   "rail-continent",
@@ -119847,6 +119948,7 @@ export const CARRIER_IDS = [
   "shenzhen-shenghang",
   "shenzhen-xinsu",
   "shenzhen-yitong",
+  "shexp",
   "shifeng",
   "shihua-freight",
   "shiji-hualian",
@@ -120072,6 +120174,7 @@ export const CARRIER_IDS = [
   "tce-courier",
   "tci-express",
   "tci-freight",
+  "tclogx",
   "tcs-pakistan",
   "tcxfx",
   "td-truck",
@@ -120578,6 +120681,7 @@ export const CARRIER_IDS = [
   "youxianda",
   "youxin-supply-chain",
   "youyi-industrial",
+  "youyiex",
   "youyisu",
   "yqs",
   "yto-ph",
@@ -123136,6 +123240,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "qwintry": ["qwintry-1"],
   "qwqer": [],
   "qyun": [],
+  "qyzw": [],
   "raben": ["raben-1"],
   "raf-ph": [],
   "rail-continent": [],
@@ -123337,6 +123442,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shenzhen-shenghang": [],
   "shenzhen-xinsu": [],
   "shenzhen-yitong": [],
+  "shexp": [],
   "shifeng": [],
   "shihua-freight": [],
   "shiji-hualian": [],
@@ -123562,6 +123668,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tce-courier": [],
   "tci-express": [],
   "tci-freight": [],
+  "tclogx": [],
   "tcs-pakistan": [],
   "tcxfx": [],
   "td-truck": [],
@@ -124068,6 +124175,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "youxianda": [],
   "youxin-supply-chain": [],
   "youyi-industrial": [],
+  "youyiex": [],
   "youyisu": [],
   "yqs": [],
   "yto-ph": [],
