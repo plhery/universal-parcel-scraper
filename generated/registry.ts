@@ -225,6 +225,7 @@ import { adapter as bexExpress } from '../carriers/bex-express/adapter.js';
 import { adapter as bfeExpress } from '../carriers/bfe-express/adapter.js';
 import { adapter as bgy } from '../carriers/bgy/adapter.js';
 import { adapter as bhPosta } from '../carriers/bh-posta/adapter.js';
+import { adapter as bigSmart } from '../carriers/big-smart/adapter.js';
 import { adapter as bigTexDeliveryService } from '../carriers/big-tex-delivery-service/adapter.js';
 import { adapter as bigexpressAu } from '../carriers/bigexpress-au/adapter.js';
 import { adapter as bigfootExpress } from '../carriers/bigfoot-express/adapter.js';
@@ -2875,6 +2876,7 @@ export const REGISTRY: RegistryDefinition = {
     "bfe-express": bfeExpress,
     "bgy": bgy,
     "bh-posta": bhPosta,
+    "big-smart": bigSmart,
     "big-tex-delivery-service": bigTexDeliveryService,
     "bigexpress-au": bigexpressAu,
     "bigfoot-express": bigfootExpress,
@@ -5626,7 +5628,7 @@ export const REGISTRY: RegistryDefinition = {
     "bh-posta": "bh-posta",
     "bhs-logistics": "universal",
     "bhutan-post": "universal",
-    "big-smart": "universal",
+    "big-smart": "big-smart",
     "big-tex-delivery-service": "big-tex-delivery-service",
     "bigexpress-au": "bigexpress-au",
     "bigfoot-express": "bigfoot-express",

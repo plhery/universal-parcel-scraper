@@ -16382,7 +16382,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Mexico_City",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "big-smart",
+      "localClocks": true
     },
     "canaryUrl": "https://bigsmart.mx/en/tracking/",
     "trackingUrlTemplate": "https://bigsmart.mx/en/tracking/?trackingNumber={trackingNumber}",

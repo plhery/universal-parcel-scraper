@@ -1,0 +1,7 @@
+# Big Smart fixtures
+
+Replies of the tracking page's `api.bigsmart.mx/api/order-logs/{number}` call.
+
+- `found.json`: synthetic, in the layout of archived replies and of the fields the tracking page's script reads, with
+  synthetic recipient fields the parser must not read.
+- `not-found.json`: the HTTP 404 body for an invented number.

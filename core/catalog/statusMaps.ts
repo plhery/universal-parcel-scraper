@@ -39,6 +39,7 @@ import { statusMap as bobGo } from '../../carriers/bob-go/status.js';
 import { statusMap as dypaq } from '../../carriers/dypaq/status.js';
 import { statusMap as navex } from '../../carriers/navex/status.js';
 import { statusMap as xTrac } from '../../carriers/x-trac/status.js';
+import { statusMap as bigSmart } from '../../carriers/big-smart/status.js';
 import { statusMap as altexCurier } from '../../carriers/altex-curier/status.js';
 import { statusMap as bmCargo } from '../../carriers/bm-cargo/status.js';
 import { statusMap as cargoX } from '../../carriers/cargox/status.js';
@@ -1748,7 +1749,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   vimenpaq, 'vinted-go': vintedGo, vozovoz, 'vrl-logistics': vrlLogistics, 'vt-freight-express': vtFreightExpress, vyang, wahana, wanbexpress, wedo, 'we-world-express': weWorldExpress, 'western-post': westernPost, whistl, 'whiz-delivery': whizDelivery, wiio, winit, 'wld-express': wldExpress, wokexp, wooliiporter, 'x-express-rs': xExpressRs, 'xde-logistics': xdeLogistics, xdp, xgs, 'xinghe-freight': xingheFreight, xingyunyi, xlcourier, 'xpo-ltl': xpoLtl, 'xpress-courier-link': xpressCourierLink, xpressbees, 'xs-express': xsExpress, 'xyl-ships': xylShips,
   yalidine, yamato, yanwen, 'yaoqi-logistics': yaoqiLogistics, ycex, 'ycs-logistics': ycsLogistics, ydh, 'yilong-logistics': yilongLogistics, 'youbang-express': youbangExpress, yto, yunexpress, yunda, yusuda, 'yuxin-logistics': yuxinLogistics, 'hainan-airlines-cargo': hainanAirlinesCargo, ywbz, ywe, yypost, zto, 'zto-freight': ztoFreight, 'zto-international': ztoInternational,
   'yurtici-kargo': yurticiKargo, zajil, zecheng, zeleris, 'zhongzhou-logistics': zhongzhouLogistics, 'zoom-ve': zoomVe, 'zr-express': zrExpress, zxsy,
-  'bob-go': bobGo, dypaq, navex, 'x-trac': xTrac,
+  'bob-go': bobGo, dypaq, navex, 'x-trac': xTrac, 'big-smart': bigSmart,
   'a-hartrodt': aHartrodt, 'air-europa-cargo': airEuropaCargo, navlungo, genei, parcel2go, 'ots-astracon': otsAstracon,
   'cesco-logistics': cescoLogistics, 'rosalia-express': rosaliaExpress, 'icasa-cargo': icasaCargo, 'flow-progressive-logistics': flowProgressiveLogistics, parcelninja, cootranstame, paqmex, 'astral-aviation': astralAviation, 'ibex-express-bo': ibexExpressBo, redecarga, 'paqueteria-vencedor': paqueteriaVencedor,
   'sendy-express': sendyExpress,
