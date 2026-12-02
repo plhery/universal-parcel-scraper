@@ -186,6 +186,16 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['International arrival - awaiting clearance', { status: 'in_transit', stage: 'customs' }],
   ['Dispatch out to domestic location', { status: 'in_transit', stage: 'in_transit' }],
   ['Item arrived at delivery office', { status: 'in_transit', stage: 'in_transit' }],
+  // The partners' scans on their way to the last mile and in it: the transshipment hub's flight, DHL eCommerce's facility,
+  // the airport terminal's pickup, UniUni's and UPS's receipts and departures.
+  ['UPLIFTED FROM TRANSSHIPMENT HUB', { status: 'in_transit', stage: 'in_transit' }],
+  ['ARRIVAL DESTINATION DHL ECOMMERCE FACILITY', { status: 'in_transit', stage: 'in_transit' }],
+  ['PROCESSED', { status: 'in_transit', stage: 'in_transit' }],
+  ['Package processed', { status: 'in_transit', stage: 'in_transit' }],
+  ['COLLECTED FROM AIRPORT TERMINAL', { status: 'in_transit', stage: 'in_transit' }],
+  ['Parcel received by UniUni', { status: 'in_transit', stage: 'in_transit' }],
+  ['Parcel sent to local UniUni warehouse for delivery', { status: 'in_transit', stage: 'in_transit' }],
+  ['Departed UPS Facility', { status: 'in_transit', stage: 'in_transit' }],
 ]);
 
 // Yanwen files each parcel under a category its status filter names:
@@ -258,10 +268,12 @@ export function yanwenStatus(description: string, code?: string): ClassifiedStat
   if (code === DELIVERY_ICON) return { status: 'delivered', stage: 'delivered' };
   // A notice takes the stage of the scan before it (the adapter's `withNotices`).
   if (yanwenNotice(description)) return undefined;
-  return WORDING.get(bare(staged(description))) ?? relayedStatus(staged(description));
+  return STATUS_BY_WORDING.get(normalizeStatusWording(bare(staged(description)))) ?? relayedStatus(staged(description));
 }
 
-const STAGE_BY_WORDING = new Map([...WORDING].map(([wording, { stage }]) => [normalizeStatusWording(wording), stage]));
+// The partners write the same wording in capitals or not: the map reads it in `normalizeStatusWording` form.
+const STATUS_BY_WORDING = new Map([...WORDING].map(([wording, status]) => [normalizeStatusWording(wording), status]));
+const STAGE_BY_WORDING = new Map([...STATUS_BY_WORDING].map(([wording, { stage }]) => [wording, stage]));
 
 // USPS's record of the label Yanwen made, relayed while Yanwen still has the parcel in China, at the
 // label's US origin, DHL's record of the recipient's choice of a Packstation, InPost's records of

@@ -12,9 +12,21 @@ const WORDINGS = statusWordings(statuses.entries);
  * Express Mexico is found with its towns, sites, courier and phone as ellipses.
  */
 export function sxwStage(_code: string | null, wording: string): Stage | undefined {
+  const placed = PLACED.find(([pattern]) => pattern.test(wording));
   return WORDINGS.stage(wording) ?? WORDINGS.stage(jtMexicoKey(wording)) ?? WORDINGS.stage(wording.replace(SITE, '【…】'))
+    ?? (placed ? WORDINGS.stage(placed[1]) : undefined)
     ?? (ARRIVAL_NOTICE.test(wording) || DEPOTS.test(wording) ? 'in_transit' : undefined);
 }
+
+// Rows that name a depot, a branch or a reference, each found by the entry that holds them as an ellipsis or without
+// the reference: Packeta's depots and branches, PPL's depot, and the delivering carrier's waybill.
+const PLACED: readonly (readonly [RegExp, string])[] = [
+  [/^packet has been prepared to be dispatched from .{1,160} to .{1,160}\.$/, 'packet has been prepared to be dispatched from … to ….'],
+  [/^packet has been dispatched to branch .{1,160}\.$/, 'packet has been dispatched to branch ….'],
+  [/^your parcel has arrived at the depot .{1,160}\. we[’']re now preparing it for delivery\.?$/,
+    'your parcel has arrived at the depot …. we’re now preparing it for delivery.'],
+  [/^waybill generated for [a-z]{0,4}-?\d{6,30}$/, 'waybill generated for'],
+];
 
 // A last-mile partner's site in brackets, as the platform copies iMile's "【iMile … DC Center】Received." or J&T
 // Express Malaysia's "Package is arrived to 【…】". The map holds such a row with each site as an ellipsis.
@@ -33,11 +45,14 @@ export const sxwEnglish = (_code: string | null, wording: string): string | unde
 
 // A row at a place with no words, only a mark such as ".": it moves nothing.
 const WORDLESS = /^[^\p{L}\p{N}]*$/u;
+// Such a row read as its place alone, "Mainland China, CN" or a town and province in China.
+const PLACE_ONLY = /^(?:mainland china|[a-z][a-z .'-]{1,40}, [a-z][a-z .'-]{1,40}), cn$/;
 
 // A row the map lists without a stage, such as the recipient's enquiry lodged with the delivering post: it moves nothing.
 const GAPS = statuses.entries.flatMap((entry) => (entry.stage ? [] : [{ wording: normalizeStatusWording(entry.wording), note: entry.note ?? '' }]));
 
 export const statusMap: CarrierStatusMap = {
   stage: sxwStage, gaps: GAPS,
-  gapNote: (_code, wording) => (WORDLESS.test(wording) ? 'A row without words: the parcel keeps the stage it had.' : undefined),
+  gapNote: (_code, wording) => (WORDLESS.test(wording) || PLACE_ONLY.test(wording)
+    ? 'A row without words: the parcel keeps the stage it had.' : undefined),
 };

@@ -6,7 +6,8 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 // or by a partner and country's names, before or after the fixed words.
 const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/(?:^|,)order information received by the carrier\.?$/, 'registered'],
-  [/^consignment received at the local warehouse in .+\.$/, 'accepted'],
+  // A line within the United States writes its country and town or state after a comma instead of a space.
+  [/^consignment received at the local warehouse in[ ,].+\.$/, 'accepted'],
   [/^parcel received at the processing facility .+\.$/, 'in_transit'],
   [/^parcel sorted and ready for international dispatch .+\.$/, 'in_transit'],
   [/^parcel departed the processing facility .+\.$/, 'in_transit'],
@@ -40,9 +41,9 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   // Its delivery station, named by its town, area and postcode, hours after the parcel moved on to the branch.
   [/^arrived at the delivery station [^,]{1,60}(?:,[^,]{1,60}){1,3}\.?$/, 'in_transit'],
   // Its round and its delivery, after the town, area and postcode; the delivery's country comes before the postcode and
-  // the address after the word.
+  // the address after the word. The UK last mile's delivery has a British postcode there.
   [/^[^,]{1,60},[^,\d]{1,60},\d{4,5} out for delivery\.?$/, 'out_for_delivery'],
-  [/^[^,]{1,60},[^,\d]{1,60},[a-z][a-z ]{1,40},\d{4,5},delivered\b/, 'delivered'],
+  [/^[^,]{1,60},[^,\d]{1,60},[a-z][a-z ]{1,40},(?:\d{4,5}|[a-z]{1,2}\d[a-z\d]? ?\d[a-z]{2}),delivered\b/, 'delivered'],
   [/^package leaves processing center \[[^\]]{1,60}\]\.?$/, 'in_transit'],
   // The export's clearance at the origin, not the destination's customs.
   [/^export customs\/release \[[^\]]{1,60}\]\.?$/, 'in_transit'],

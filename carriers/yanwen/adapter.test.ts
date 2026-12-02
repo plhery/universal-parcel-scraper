@@ -179,6 +179,10 @@ describe('Yanwen result projection', () => {
     expect(result.status).toBe('delivered');
     expect(yanwenStatus('Delivered., PIN: 0000 , Door NO: 00')?.stage).toBe('delivered');
     expect(statusMap.stage(null, normalizeStatusWording('Delivered., PIN: 0000 , Door NO: 00'))).toBe('delivered');
+    // A partner's scan in other capitals reads as the map's own wording, as the status map reads it.
+    for (const wording of ['CLEARED CUSTOMS', 'Arrived at Destination Airport']) {
+      expect(yanwenStatus(wording), wording).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    }
     for (const value of ['Z9Z', '00000']) expect(JSON.stringify([result.last_status_text, result.events])).not.toContain(value);
   });
 

@@ -141,6 +141,12 @@ describe('JETSPEED tracking adapter', () => {
       ['in_transit', 'carrier_map', 'Example Town, Example Area'],
     ]);
     expect(jetspeedPlace('Example Town,Example Area,France,00000,Not delivered')).toBeUndefined();
+    // The UK last mile's delivery has a British postcode, with or without its space.
+    for (const postcode of ['AA1 1AA', 'AA11AA']) {
+      const wording = `Example Town,Example County,UNITED KINGDOM,${postcode},Delivered 1 Example Road`;
+      expect(jetspeedPlace(wording)).toBe('Example Town, Example County');
+      expect(jetspeedStage(normalizeStatusWording(wording))).toBe('delivered');
+    }
     expect(jetspeedStage('example town,example area,france,00000,delivery attempted')).toBeUndefined();
   });
 

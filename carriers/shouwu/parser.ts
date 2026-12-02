@@ -238,11 +238,16 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     }
   }
   // A delivery after a row that sent the parcel back, as DHL's to a business customer after its return to origin, is
-  // the return delivered to the sender.
+  // the return delivered to the sender. A row sending it back after the return was delivered, as the line's "Return to
+  // sender" after DPD's, is that same return.
   let returning = false;
+  let returned = false;
   for (const { event } of [...scans].reverse()) {
-    if (shouwuSendsBack(event.description!) || (event.stage === 'returned' && event.stage_source === 'carrier_map')) returning = true;
+    const sendsBack = shouwuSendsBack(event.description!);
+    if (returned && sendsBack && event.stage === 'exception') Object.assign(event, { stage: 'returned', stage_source: 'carrier_map' });
+    if (sendsBack || (event.stage === 'returned' && event.stage_source === 'carrier_map')) returning = true;
     else if (returning && event.stage === 'delivered') Object.assign(event, { stage: 'returned', stage_source: 'carrier_map' });
+    if (event.stage === 'returned') returned = true;
   }
   return { status, country: destination, events: scans.map((scan) => scan.event), newest: scans[0]?.timestamp ?? -Infinity };
 }

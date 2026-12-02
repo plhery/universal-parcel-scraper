@@ -204,6 +204,18 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['到达寄达地处理中心', { status: 'in_transit', stage: 'in_transit' }],
   ['送交境外进口海关', { status: 'in_transit', stage: 'customs' }],
   ['寄达地海关允许进口', { status: 'in_transit', stage: 'in_transit' }],
+  // Intelcom's scans in Canada, relayed with its ":Normal Status" after the wording, which the map reads without: its
+  // receipt from the line, its terminal, its truck for the round and the delivery, as Stallion relays them.
+  ['Received from Prior Carrier', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at Terminal Location', { status: 'in_transit', stage: 'in_transit' }],
+  ['Loaded on Truck', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Completed Unloading at Delivery Location', { status: 'delivered', stage: 'delivered' }],
+  // DPD's missed round, the parcel back at its depot after it, and its return delivered to the sender.
+  ['Unfortunately we have not been able to deliver your parcel.', FAILED_ATTEMPT],
+  ['Back at parcel delivery centre after an unsuccessful delivery attempt.', FAILED_ATTEMPT],
+  ['Shipment has been returned to sender.', { status: 'exception', stage: 'returned' }],
+  // A Japanese last mile's collection of the parcel from the line, before its round.
+  ['集荷', { status: 'in_transit', stage: 'in_transit' }],
 ];
 
 /**
@@ -357,9 +369,12 @@ export function yunExpressStatus(description: string, code?: unknown): Classifie
   // The latest event's explicit delivered code also covers partner wording
   // containing variable delivery notes. It is never inherited by older scans.
   if (code === 50) return { status: 'delivered', stage: 'delivered' };
-  const wording = normalizeStatusWording(description);
+  const wording = normalizeStatusWording(description).replace(INTELCOM_STATUS, '');
   return worded(wording) ?? RELAYED.get(wording);
 }
+
+// Intelcom's status after each scan's wording.
+const INTELCOM_STATUS = /:\s*normal status$/;
 
 /** The status the latest event's own code states, for wording the map does not know. */
 export function yunExpressCodeStatus(code: unknown): CarrierStatus | undefined {

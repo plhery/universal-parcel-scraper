@@ -44,7 +44,7 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   // The line repeats the milestone before a pipe and appends information about the same scan.
   [/^goods leaving the operation center \| (?:the outbound scan at the operation center is complete|the shipment has been loaded onto the transport vehicle)\.?$/, 'in_transit'],
   [/^shipment started the customs clearance process at origin \| export declaration data has been prepared\.?$/, 'in_transit'],
-  [/^the shipment has been loaded onto the delivery vehicle \| (?:delivery to the recipient address is in progress|the courier has the shipment for delivery|the courier is heading to the delivery address|the delivery round is still open|the out-for-delivery scan is on record|the parcel is still out with the courier|the shipment has not been signed for|the shipment is on the delivery route)\.?$/, 'out_for_delivery'],
+  [/^the shipment has been loaded onto the delivery vehicle \| (?:delivery to the recipient address is in progress|the courier has the shipment for delivery|the courier is heading to the delivery address|the delivery round is still open|the out-for-delivery scan is on record|the parcel is still out with the courier|the shipment has not been signed for|the shipment is on the delivery route|the shipment has been processed in the parcel center of origin)\.?$/, 'out_for_delivery'],
   // USPS's status title can be followed by its free-text description with the time and place.
   [/^delivered, front door\/porch -> your item was delivered at the front door or porch\b/, 'delivered'],
   [/^on the way in transit, arriving on time -> your package is moving within the usps network\b/, 'in_transit'],
@@ -56,8 +56,13 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   // The partner's hub in China named by a two-letter code ("Arrived at XX CENTER"), and a terminal abroad by its number.
   [/^arrived at [a-z]{2} center$/, 'in_transit'],
   [/^the package has arrived at terminal \(t\d{1,2}\)\.?$/, 'in_transit'],
+  // The parcel at the airport a line names before its flight ("Arrived at … Airport").
+  [/^arrived at [a-z][a-z-]{1,30}(?: [a-z][a-z-]{1,30}){0,2} airport$/, 'in_transit'],
   // A last mile's delivery to the letterbox, followed by its delivery note and its contact details.
   [/^delivered by mailbox(?:, |$)/, 'delivered'],
+  // A last mile's delivery with where it left the parcel in brackets, and its receipt naming its depot's code.
+  [/^parcel has been delivered\.\s*\([^)]{1,60}\)$/, 'delivered'],
+  [/^parcel received by in [a-z0-9]{2,12}$/, 'in_transit'],
   // The Italian last mile's return of a parcel it could not deliver, whatever the reason it names:
   // on its way back, not yet with the sender.
   [/^back to sender for reason: \S/, 'exception'],
@@ -108,9 +113,10 @@ function relayedSentence(wording: string): Stage | undefined {
   return known ?? (placed === undefined ? undefined : WORDINGS.get(unstopped(placed)));
 }
 
-// Rows that send the parcel back to its sender: DHL's "Shipment will be returned to origin-Bad address" and the
-// Italian last mile's "Back to Sender for reason: …".
-const SENDS_BACK = /^shipment will be returned to origin\b|^back to sender for reason: \S/;
+// Rows that send the parcel back to its sender: DHL's "Shipment will be returned to origin-Bad address", DPD's
+// "Shipment will be returned to sender.", the Italian last mile's "Back to Sender for reason: …" and the line's own
+// "Return to sender".
+const SENDS_BACK = /^shipment will be returned to (?:origin|sender)\b|^back to sender for reason: \S|^return to sender$/;
 
 /** Whether a scan's wording sends the parcel back to its sender. */
 export const shouwuSendsBack = (wording: string): boolean => SENDS_BACK.test(normalizeStatusWording(wording));

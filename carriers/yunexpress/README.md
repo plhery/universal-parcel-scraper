@@ -119,7 +119,7 @@ commences customs declaration."), written again after the airport scan, stays in
 its release does: customs is the destination's import clearance. The shared wording rules
 read providers' copies of it the same way. A partner line that names a place or a reason,
 such as a missed delivery's type or the depot a card left names, matches on its
-fixed words. "Delivered to local carrier" is the hand-over
+fixed words, and Intelcom's lines match without the ":Normal Status" after them. "Delivered to local carrier" is the hand-over
 to the destination's last-mile carrier, so it stays in transit, as does a
 courier partner's acceptance; only the latest event's delivered code marks a
 delivery. A relayed notice, such as a reminder that failed to send, gets no

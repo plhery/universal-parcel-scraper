@@ -359,6 +359,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-27",
       "note": "The destination's warehouse, named by its town and postcode; the same row comes without them too."
+    },
+    {
+      "wording": "Example Town,Example County,UNITED KINGDOM,AA1 1AA,Delivered 1 Example Road",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-02",
+      "note": "The UK last mile's delivery, named by its town, county, country and postcode, with the address after the word."
+    },
+    {
+      "wording": "Consignment received at the local warehouse in,USA,EX.",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-02",
+      "note": "The line within the United States taking the parcel in, with its country and state or town after a comma."
     }
   ]
 }

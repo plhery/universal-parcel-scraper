@@ -134,6 +134,7 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   order's data, the collection, the round, the pickup point, a failed attempt and the delivery.
   A bare "Collected" or "Received" names neither who took the parcel nor where: under `OIT` it
   is a line's agent taking the parcel on, in transit, and under a code that settles the stage, the code reads it.
+  A row worded with a bare number is a partner's code without its words: under `OIT` it names no step.
   USPS's "Accepted at USPS Facility" under `OIT` is the last mile taking over a parcel already on
   its way, so it stays in transit rather than stepping back to accepted. Any other pickup worded as an
   acceptance after the parcel has moved, as the driver's from the parcelshop it waited in, is in transit too.
@@ -145,8 +146,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   A call to the recipient ("Consignee Contacted") moves nothing:
   the miss at its second still leads. Nor does DHL's record that the recipient chose a Packstation as
   the new delivery address, or a preferred place or neighbour.
-- JS Express's own notice that the address is wrong or unclear and the recipient should call its local
-  office is an exception: the parcel waits for the recipient's answer before it is returned or disposed
+- JS Express's own notice that the address is wrong or unclear, or that the courier found no access,
+  and the recipient should call its local office is an exception: the parcel waits for the recipient's answer before it is returned or disposed
   of. A round the destination courier missed is its own scan: "Wrong address" under `DDE` after the
   parcel went out is such a miss, and the courier's hub storing the parcel in the same minute moves nothing.
 - The waybill's `estimateArriveTime` is the expected delivery, its day alone since a clock after

@@ -793,4 +793,17 @@ describe('Shouwu International status vocabulary', () => {
     // Without a return before it, the same row is a delivery to a business recipient.
     expect(shouwuStage('Shipment sent directly from parcel center to business customer')).toEqual({ stage: 'delivered', source: 'carrier_map' });
   });
+
+  it("reads the line's own return to sender after DPD's delivered return as that same return", () => {
+    const result = parseShouwu(changed((rows, order) => {
+      order.traceStatus = 'TRACE_STATUS_FAILED';
+      rows.splice(0, rows.length, trace(1776900000, 'Return to sender'),
+        trace(1776800000, 'Returned shipment has been received by processing center'), trace(1776700000, 'Delivered.（Shipment returned to sender）'),
+        trace(1776600000, 'Shipment will be returned to sender.'), trace(1776500000, 'Unfortunately we have not been able to deliver your parcel.'));
+    }), DELIVERED);
+    expect(result).toMatchObject({ current_stage: 'returned', current_stage_source: 'carrier_map', events: [{ stage: 'returned' },
+      { stage: 'returned' }, { stage: 'returned' }, { stage: 'exception' }, { stage: 'failed_attempt' }] });
+    // Before a return reached anyone, it is the parcel on its way back.
+    expect(shouwuStage('Return to sender')).toEqual({ stage: 'exception', source: 'carrier_map' });
+  });
 });

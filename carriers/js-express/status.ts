@@ -33,6 +33,11 @@ const REDELIVERY_NOTE = "iMile's booking of a new delivery day after a missed de
 const GAP_NOTES: ReadonlyMap<string, string> = new Map(GAPS.map((gap) => [gap.wording, gap.note]));
 const isGap = (normalized: string): boolean => GAP_NOTES.has(normalized) || REDELIVERY_BOOKED.test(normalized);
 
+// A row worded with a bare number, a partner's code relayed without its words. A code that settles the stage alone
+// still reads it; under `OIT` it names no step.
+const BARE_NUMBER = /^\d{1,3}$/;
+const BARE_NUMBER_NOTE = "A partner's code relayed without its words: no step it names, so it keeps the stage of the scan before it.";
+
 // USPS's forwarding alert as JS Express relays it, with the time, day and town it names: the parcel goes on to another
 // address, as USPS's own map reads its "Forwarded".
 const FORWARDED = /^alert, forwarded -> your item was forwarded to a different address\b/;
@@ -49,6 +54,11 @@ const uspsSentenceStage = (normalized: string): Stage | undefined => {
 // The destination courier's waybill with its reference after the wording ("Waybill Generated for …") takes the
 // entry recorded without one.
 const WAYBILL_REFERENCE = /^(waybill generated for) [a-z]{0,4}\d{6,30}$/;
+// So does JS Express's departure with the reference of the carrier that takes the parcel on: "Departed JS Facility,
+// Carrier Tracking Number: …".
+const CARRIER_REFERENCE = /^(departed js facility, carrier tracking number:) ?[a-z]{0,4}\d{6,30}[a-z]{0,4}$/;
+// A partner's acceptance names the country it sends the parcel on to: "Acceptance, Sent To …".
+const SENT_TO = /^(acceptance, sent to) [a-z][a-z .'-]{1,40}$/;
 
 // J&T Express Germany's scans as the destination courier open with the district in 【】 and name its sites in 【】,
 // so each place makes a new wording: emptied of those names, they take their entry.
@@ -64,7 +74,8 @@ const RETURNED_TO = /^(ihre sendung ist zu )\[[^\]]*\]( zurückgekehrt\.?)$/;
 // contacts it, with that courier's phone and email: "交货异常，投递失败，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系当地，
 // 当地电话：…邮箱：…" ("delivery exception, delivery failed; the costs of a return or destruction past the deadline are as
 // billed; please have the recipient contact the local courier"). The parcel waits on the recipient, not on another round.
-const HELD_FOR_RECIPIENT = /^交货异常，投递失败，逾期退回或销毁/;
+// Its English after a courier found no access ends with that courier's support page.
+const HELD_FOR_RECIPIENT = /^交货异常，投递失败，逾期退回或销毁|^unable to access delivery location, delivery failed\. could you please ask the recipient to contact\b/;
 
 // The posts' IPS scans, which JS Express relays after the office's country in capitals: "CHINA Send item to customs",
 // "PHILIPPINES Enroute to delivery office". China Post's posting there is its receipt of the parcel JS Express
@@ -81,7 +92,8 @@ const ORIGIN_PORT = /^origin port warehouse receive\s*[,，]\s*flight schedule e
 // iMile's scans as its destination courier, which open with the centre's name in 【】, take iMile's reading. China
 // Post's labels for the destination leg, in Chinese, take its reading too.
 const mappedStage = (normalized: string): Stage | undefined =>
-  WORDINGS.stage(normalized.replace(WAYBILL_REFERENCE, '$1').replace(RETURNED_TO, '$1[]$2')) ?? bracketedStage(normalized)
+  WORDINGS.stage(normalized.replace(WAYBILL_REFERENCE, '$1').replace(CARRIER_REFERENCE, '$1').replace(SENT_TO, '$1 …')
+    .replace(RETURNED_TO, '$1[]$2')) ?? bracketedStage(normalized)
     ?? (ORIGIN_PORT.test(normalized) ? 'in_transit' : undefined)
     ?? (FORWARDED.test(normalized) ? 'in_transit' : undefined)
     ?? (HELD_FOR_RECIPIENT.test(normalized) ? 'exception' : undefined)
@@ -148,5 +160,6 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => isGap(wording) ? undefined : mappedStage(wording) ?? codeStage(code, wording),
   gaps: GAPS,
   // A gap is one by its wording, whatever code the row carries.
-  gapNote: (_code, wording) => GAP_NOTES.get(wording) ?? (REDELIVERY_BOOKED.test(wording) ? REDELIVERY_NOTE : undefined),
+  gapNote: (_code, wording) => GAP_NOTES.get(wording) ?? (REDELIVERY_BOOKED.test(wording) ? REDELIVERY_NOTE : undefined)
+    ?? (BARE_NUMBER.test(wording) ? BARE_NUMBER_NOTE : undefined),
 };

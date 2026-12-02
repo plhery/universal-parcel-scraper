@@ -37,7 +37,10 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   the row has none, and it takes over the row earlier releases stored at that word.
 - A last-mile partner's rows name its sites in brackets, as iMile's delivery centres or J&T
   Express Malaysia's drop points and transit centres. The status map reads each site as an
-  ellipsis, so every site's row takes the same stage.
+  ellipsis, so every site's row takes the same stage. So does it read Packeta's depots and
+  branches and PPL's depot, named in the wording of the Czech rows.
+- InPost's note that the parcel goes to the recipient's chosen locker comes before the parcel
+  leaves China. It moves nothing; the locker's own arrival says when the parcel can be collected.
 - Australia Post's rows are on the clock of Australia's east coast wherever the suburb lies: SXW's
   copy of a Queensland row reads an hour later than Australia Post's own, a Victorian row the
   same. They are dated on that clock, while the line's own rows at an airport keep the airport's.
@@ -50,8 +53,8 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   and send it again under the same waybill. The row reads as returned while it is the newest; once
   rows follow it, it is an exception and the rows after it lead, since an app holds a return over
   the moves that follow one.
-- A row at a place with no words, only a mark such as ".", reads as that place and moves nothing;
-  a row stored with the mark is taken over by it.
+- A row at a place with no words, only a mark such as ".", or none, reads as that place and moves
+  nothing; a row stored with the mark is taken over by it.
 - A not-found leaves the enabled universal providers to answer.
 
 ## Limitations

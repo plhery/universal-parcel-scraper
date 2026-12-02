@@ -50,7 +50,9 @@ numbers `shouwu-1` offers.
   notice on the stage of the scan before it.
 - A delivery after a row that sends the parcel back, as DHL's "Shipment sent directly from parcel
   center to business customer" after its "Shipment will be returned to origin", is the return
-  delivered to the sender: returned, which refines Undelivered and Delivered alike.
+  delivered to the sender: returned, which refines Undelivered and Delivered alike. A row that sends
+  the parcel back after its return was delivered, as the line's "Return to sender" after DPD's, is
+  that same return.
 - Shouwu writes "Carrier received the shipment" two hours to the second after the order data, and
   the page's status turns In Transit with it, days before the first facility scan. The row is
   part of the registration, and In Transit on registration rows alone stays registered. Written a

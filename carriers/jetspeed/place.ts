@@ -13,7 +13,8 @@ const PLACES: readonly ((wording: string) => string | undefined)[] = [
   (wording) => /, serving (.+?),\d{4,5}\.$/.exec(wording)?.[1],
   (wording) => /^Arrived at the delivery station ([^,]{1,60}),([^,\d]{1,60}),\d{4,5}\.?$/.exec(wording)?.slice(1).join(', '),
   (wording) => /^([^,]{1,60}),([^,\d]{1,60}),\d{4,5} Out for Delivery\.?$/i.exec(wording)?.slice(1).join(', '),
-  (wording) => /^([^,]{1,60}),([^,\d]{1,60}),[A-Za-z][A-Za-z ]{1,40},\d{4,5},Delivered\b/i.exec(wording)?.slice(1).join(', '),
+  (wording) => /^([^,]{1,60}),([^,\d]{1,60}),[A-Za-z][A-Za-z ]{1,40},(?:\d{4,5}|[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}),Delivered\b/i
+    .exec(wording)?.slice(1).join(', '),
   // The other line's hub, town or country, in brackets before, among or after the words
   // ("About to be sent to the [Example] warehouse").
   (wording) => /(?:^| )\[([^\]]{1,60})\](?: |\.?$)/.exec(wording)?.[1],

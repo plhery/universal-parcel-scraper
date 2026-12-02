@@ -16,7 +16,8 @@ parcel's page. The adapter accepts that page only when its identity field and
 every summary copy give the number as the parcel's last-mile number, and returns
 the parcel's own number as `canonical_tracking_number`.
 
-The newest scan decides the status when the map knows its wording; the LM40
+The newest scan decides the status when the map knows its wording, in capitals
+or not, as partners write the same scan both ways; the LM40
 icon marks the delivery scan whatever the last-mile carrier wrote. Otherwise
 the category on the identity field, which the page's status filter labels,
 gives the status. In transit names no stage, because it spans customs and the

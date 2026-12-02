@@ -2257,6 +2257,38 @@ describe('declared status maps', () => {
     expect(answer('ydh', null, '【iMile Example DC Center】Shipment dispatched.')).toEqual(mapped('in_transit'));
   });
 
+  it("answers JS Express's partner legs, SXW Express's Czech, French and Mexican last miles, Shouwu's, Yanwen's, YunExpress's, JETSPEED's and BFE Express's rows, and leaves their notices without a stage", () => {
+    expect(answer('js-express', 'DCF', 'Export customs cleared')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'OIT', 'Start domestic customs clearance')).toEqual(mapped('customs'));
+    expect(answer('js-express', 'OIT', 'Acceptance, Sent To Example Country')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'OIT', 'Departed JS Facility, Carrier Tracking Number: ZZ000000000ZZ')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'FFW', 'Unable to access delivery location, delivery failed. Could you please ask the recipient to contact their local phone number:https://example.com/help'))
+      .toEqual(mapped('exception'));
+    expect(answer('js-express', 'DDE', 'Change of delivery address')).toEqual(gap);
+    expect(answer('js-express', 'OIT', '00')).toEqual(gap);
+    expect(answer('js-express', 'DSD', '00')).toEqual(mapped('delivered'));
+    expect(answer('sxw-express', null, 'Packet has been prepared to be dispatched from Example Depot to Example Branch.')).toEqual(mapped('in_transit'));
+    expect(answer('sxw-express', null, 'Packet has been dispatched to branch Example Branch.')).toEqual(mapped('in_transit'));
+    expect(answer('sxw-express', null, 'Your parcel has arrived at the depot EXAMPLE CITY. We’re now preparing it for delivery.')).toEqual(mapped('in_transit'));
+    expect(answer('sxw-express', null, 'Votre Colissimo est en transit sur nos plateformes logistiques.')).toEqual(mapped('in_transit'));
+    expect(answer('sxw-express', null, 'Waybill Generated for ZZZ-0000000')).toEqual(mapped('registered'));
+    expect(answer('sxw-express', null, 'Your shipment has arrived at last mile station')).toEqual(mapped('in_transit'));
+    expect(answer('sxw-express', null, 'Your parcel will be delivered to your chosen InPost locker. We will send you a collection code when your parcel can be collected'))
+      .toEqual(mapped('pending'));
+    expect(answer('sxw-express', null, 'Example City, Example Province, CN')).toEqual(gap);
+    expect(answer('shouwu', null, 'Arrived at Example Airport')).toEqual(mapped('in_transit'));
+    expect(answer('shouwu', null, 'Return to sender')).toEqual(mapped('exception'));
+    expect(answer('shouwu', null, 'Delivered.（Shipment returned to sender）')).toEqual(mapped('returned'));
+    expect(answer('shouwu', null, 'Parcel has been delivered.(Example secured location)')).toEqual(mapped('delivered'));
+    expect(answer('shouwu', null, 'Customs clearance is in progress | Import customs clearance has started.')).toEqual(mapped('customs'));
+    expect(answer('yanwen', null, 'Parcel received by UniUni')).toEqual(mapped('in_transit'));
+    expect(answer('yunexpress', null, 'Loaded on Truck:Normal Status')).toEqual(mapped('out_for_delivery'));
+    expect(answer('yunexpress', null, 'Shipment has been returned to sender.')).toEqual(mapped('returned'));
+    expect(answer('jetspeed', null, 'Example Town,Example County,UNITED KINGDOM,AA1 1AA,Delivered 1 Example Road')).toEqual(mapped('delivered'));
+    expect(answer('jetspeed', null, 'Consignment received at the local warehouse in,USA,EX.')).toEqual(mapped('accepted'));
+    expect(answer('bfe-express', null, 'AR, El paquete está en el centro de distribución a la espera de ser recogido.')).toEqual(mapped('ready_for_pickup'));
+  });
+
   it("answers UBI Smart Parcel's and NZ Post's lines as ParcelsApp relays them, a Chinese seller's order rows and Huaya Express's USPS label", () => {
     expect(answer('unknown', null, 'Tracking number allocated to parcel')).toEqual(mapped('registered'));
     expect(answer('unknown', null, 'The sender has allocated a tracking number to your parcel.')).toEqual(mapped('registered'));
