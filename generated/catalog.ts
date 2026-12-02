@@ -49194,6 +49194,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "hongji-international": {
+    "displayName": "Hongji International",
+    "color": "#333333",
+    "aliases": [
+      "虹基国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hongji-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hjgjwl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://hjgjwl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "hongjie-logistics": {
     "displayName": "Hongjie Logistics",
     "color": "#284898",
@@ -89572,6 +89593,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "shangpin-sutong": {
+    "displayName": "Shangpin Sutong International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "尚品速通",
+      "尚品速通国际物流",
+      "深圳尚品速通国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shangpin-sutong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://spst.itdida.com/",
+    "trackingSearchUrl": "https://spst.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "shangruiyuan": {
     "displayName": "Shangruiyuan International",
     "color": "#4e342e",
@@ -110292,6 +110336,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "xingmu-international": {
+    "displayName": "Xingmu International",
+    "color": "#333333",
+    "aliases": [
+      "星木国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xingmu-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://xmtgyl.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://xmtgyl.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "xingqian": {
     "displayName": "Xingqian Logistics",
     "color": "#ff6600",
@@ -111797,6 +111862,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "xuxinda-international": {
+    "displayName": "Xuxinda International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "旭鑫达",
+      "深圳市旭鑫达国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xuxinda-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://xxdexp.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://xxdexp.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "xwwt": {
     "displayName": "XWWT",
     "color": "#3389c2",
@@ -112316,6 +112403,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "localClocks": true
     },
     "canaryUrl": "https://t.17track.net/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "yaoyuan-supply-chain": {
+    "displayName": "Yaoyuan Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "耀远",
+      "浙江耀远供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yaoyuan-supply-chain",
+      "localClocks": true
+    },
+    "canaryUrl": "https://zjyygj.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://zjyygj.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -113703,6 +113812,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yiwu-hongyu": {
+    "displayName": "Yiwu Hongyu International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "泓煜国际",
+      "浙江义乌泓煜国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yiwu-hongyu",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ywhygj.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://ywhygj.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yiwu-jieda": {
     "displayName": "Yiwu Jieda Supply Chain",
     "color": "#333333",
@@ -114313,6 +114444,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "youji-international": {
+    "displayName": "Youji International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "优际国际",
+      "义乌优际国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "youji-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ywyjgj.nextsls.com/tracking/app",
+    "trackingSearchUrl": "https://ywyjgj.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
     "detectionRules": []
   },
   "youke-cross-border": {
@@ -120029,6 +120182,7 @@ export const CARRIER_IDS = [
   "hongchen-lianyun",
   "hongguang-supply-chain",
   "honghui-yuntong",
+  "hongji-international",
   "hongjie-logistics",
   "hongjun-international",
   "hongsheng-supply-chain",
@@ -121261,6 +121415,7 @@ export const CARRIER_IDS = [
   "shanggeng",
   "shanghai-quanna",
   "shanghai-wanqing",
+  "shangpin-sutong",
   "shangruiyuan",
   "shaq-express",
   "sharf",
@@ -121894,6 +122049,7 @@ export const CARRIER_IDS = [
   "xinghongyun",
   "xinghuo-scm",
   "xingji-tonglian",
+  "xingmu-international",
   "xingqian",
   "xingruitong",
   "xingshen-cross-border",
@@ -121941,6 +122097,7 @@ export const CARRIER_IDS = [
   "xun-tian-international",
   "xunjing-international",
   "xushengchen",
+  "xuxinda-international",
   "xwwt",
   "xxz365",
   "xydwl",
@@ -121958,6 +122115,7 @@ export const CARRIER_IDS = [
   "yandex-delivery",
   "yang-ming",
   "yaoqi-logistics",
+  "yaoyuan-supply-chain",
   "yatatong",
   "ybdexpress",
   "yc-delivery",
@@ -122002,6 +122160,7 @@ export const CARRIER_IDS = [
   "yitong-logistics",
   "yitongda",
   "yitu",
+  "yiwu-hongyu",
   "yiwu-jieda",
   "yiwu-pengyuan",
   "yixiang-international",
@@ -122022,6 +122181,7 @@ export const CARRIER_IDS = [
   "youbang-express",
   "youdao-supply-chain",
   "youhui-supply-chain",
+  "youji-international",
   "youke-cross-border",
   "youkun-logistics",
   "youlaiyouwang",
@@ -123568,6 +123728,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hongchen-lianyun": [],
   "hongguang-supply-chain": [],
   "honghui-yuntong": [],
+  "hongji-international": [],
   "hongjie-logistics": [],
   "hongjun-international": [],
   "hongsheng-supply-chain": [],
@@ -124800,6 +124961,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shanggeng": [],
   "shanghai-quanna": [],
   "shanghai-wanqing": [],
+  "shangpin-sutong": [],
   "shangruiyuan": [],
   "shaq-express": [],
   "sharf": [],
@@ -125433,6 +125595,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xinghongyun": [],
   "xinghuo-scm": [],
   "xingji-tonglian": [],
+  "xingmu-international": [],
   "xingqian": [],
   "xingruitong": [],
   "xingshen-cross-border": [],
@@ -125480,6 +125643,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xun-tian-international": [],
   "xunjing-international": [],
   "xushengchen": [],
+  "xuxinda-international": [],
   "xwwt": [],
   "xxz365": [],
   "xydwl": [],
@@ -125497,6 +125661,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yandex-delivery": [],
   "yang-ming": [],
   "yaoqi-logistics": [],
+  "yaoyuan-supply-chain": [],
   "yatatong": [],
   "ybdexpress": [],
   "yc-delivery": [],
@@ -125541,6 +125706,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yitong-logistics": [],
   "yitongda": [],
   "yitu": [],
+  "yiwu-hongyu": [],
   "yiwu-jieda": [],
   "yiwu-pengyuan": [],
   "yixiang-international": [],
@@ -125561,6 +125727,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "youbang-express": ["youbang-express-1"],
   "youdao-supply-chain": [],
   "youhui-supply-chain": [],
+  "youji-international": [],
   "youke-cross-border": [],
   "youkun-logistics": [],
   "youlaiyouwang": [],
