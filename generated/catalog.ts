@@ -79825,7 +79825,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "patuen",
+      "localClocks": true
     },
     "canaryUrl": "https://www.patuen.com/",
     "trackingSearchUrl": "https://www.patuen.com/track.html",

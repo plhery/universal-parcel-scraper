@@ -1720,6 +1720,7 @@ import { adapter as pashaHawaii } from '../carriers/pasha-hawaii/adapter.js';
 import { adapter as passTheParcel } from '../carriers/pass-the-parcel/adapter.js';
 import { adapter as passport } from '../carriers/passport/adapter.js';
 import { adapter as pathaoCourier } from '../carriers/pathao-courier/adapter.js';
+import { adapter as patuen } from '../carriers/patuen/adapter.js';
 import { adapter as pavxpress } from '../carriers/pavxpress/adapter.js';
 import { adapter as paxel } from '../carriers/paxel/adapter.js';
 import { adapter as pbt } from '../carriers/pbt/adapter.js';
@@ -4477,6 +4478,7 @@ export const REGISTRY: RegistryDefinition = {
     "pass-the-parcel": passTheParcel,
     "passport": passport,
     "pathao-courier": pathaoCourier,
+    "patuen": patuen,
     "pavxpress": pavxpress,
     "paxel": paxel,
     "pbt": pbt,
@@ -7826,7 +7828,7 @@ export const REGISTRY: RegistryDefinition = {
     "passport": "passport",
     "pathao-courier": "pathao-courier",
     "patrus": "universal",
-    "patuen": "universal",
+    "patuen": "patuen",
     "pavan-courier": "universal",
     "pavxpress": "pavxpress",
     "paxel": "paxel",

@@ -1,0 +1,42 @@
+{
+  "code": 0,
+  "message": "OK",
+  "data": [
+    {
+      "trackNo": "PT2026030200001",
+      "trackDetails": [
+        {
+          "eventTime": "2026-03-05 09:12:00",
+          "eventDetail": "Shipment information received",
+          "address": "Guangzhou"
+        },
+        {
+          "eventTime": "2026-03-14 10:32:05",
+          "eventDetail": "Delivered, In/At Mailbox",
+          "address": "EXAMPLE CITY, CA 90001"
+        },
+        {
+          "eventTime": "2026-03-07 22:40:00",
+          "eventDetail": "航班已起飞",
+          "address": "广州"
+        },
+        {
+          "eventTime": "2026-03-14 07:05:41",
+          "eventDetail": "Out for Delivery",
+          "address": "EXAMPLE CITY, CA 90001"
+        },
+        {
+          "eventTime": "2026-03-07 22:40:00",
+          "eventDetail": "航班已起飞",
+          "address": "广州"
+        }
+      ],
+      "logisticsInfo": {
+        "transitStatus": "DELIVERED",
+        "transitTime": 9,
+        "shipToCN": "美国"
+      }
+    }
+  ],
+  "originUrl": "/packetTrack/getPTTrack"
+}
