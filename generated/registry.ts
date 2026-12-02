@@ -2625,6 +2625,7 @@ import { adapter as zhongyida } from '../carriers/zhongyida/adapter.js';
 import { adapter as zhongyingFreight } from '../carriers/zhongying-freight/adapter.js';
 import { adapter as zhongyunTongda } from '../carriers/zhongyun-tongda/adapter.js';
 import { adapter as zhongzhouLogistics } from '../carriers/zhongzhou-logistics/adapter.js';
+import { adapter as zhuerInternational } from '../carriers/zhuer-international/adapter.js';
 import { adapter as zhuojieInternational } from '../carriers/zhuojie-international/adapter.js';
 import { adapter as zhuoxunCrossBorder } from '../carriers/zhuoxun-cross-border/adapter.js';
 import { adapter as zhuoyouCrossBorder } from '../carriers/zhuoyou-cross-border/adapter.js';
@@ -5273,6 +5274,7 @@ export const REGISTRY: RegistryDefinition = {
     "zhongying-freight": zhongyingFreight,
     "zhongyun-tongda": zhongyunTongda,
     "zhongzhou-logistics": zhongzhouLogistics,
+    "zhuer-international": zhuerInternational,
     "zhuojie-international": zhuojieInternational,
     "zhuoxun-cross-border": zhuoxunCrossBorder,
     "zhuoyou-cross-border": zhuoyouCrossBorder,
@@ -8831,6 +8833,7 @@ export const REGISTRY: RegistryDefinition = {
     "zhongying-freight": "zhongying-freight",
     "zhongyun-tongda": "zhongyun-tongda",
     "zhongzhou-logistics": "zhongzhou-logistics",
+    "zhuer-international": "zhuer-international",
     "zhuojie-international": "zhuojie-international",
     "zhuoxun-cross-border": "zhuoxun-cross-border",
     "zhuoyou-cross-border": "zhuoyou-cross-border",

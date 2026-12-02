@@ -118494,6 +118494,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "zhuer-international": {
+    "displayName": "Zhuer International",
+    "color": "#1e50ae",
+    "aliases": [
+      "ARU",
+      "助尔国际",
+      "助尔国际物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhuer-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://zhuer.itdida.com/",
+    "trackingSearchUrl": "https://zhuer.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "zhuojie-international": {
     "displayName": "Zhuojie International Freight",
     "color": "#333333",
@@ -122859,6 +122882,7 @@ export const CARRIER_IDS = [
   "zhongying-freight",
   "zhongyun-tongda",
   "zhongzhou-logistics",
+  "zhuer-international",
   "zhuojie-international",
   "zhuoxun-cross-border",
   "zhuoyou-cross-border",
@@ -126425,6 +126449,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zhongying-freight": [],
   "zhongyun-tongda": [],
   "zhongzhou-logistics": [],
+  "zhuer-international": [],
   "zhuojie-international": [],
   "zhuoxun-cross-border": [],
   "zhuoyou-cross-border": [],
