@@ -75188,7 +75188,8 @@
     "timezone": "Pacific/Auckland",
     "tracking": {
       "mode": "automatic",
-      "adapter": "manga-freight"
+      "adapter": "manga-freight",
+      "localClocks": true
     },
     "canaryUrl": "https://mangafreight.co.nz/tracking/",
     "trackingUrlTemplate": "https://manga.tsbcentral.co.nz/tracking-embed?order={trackingNumber}",

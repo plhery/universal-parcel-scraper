@@ -20,7 +20,8 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "localClocks": true
   },
   "capabilities": [
     "history"
