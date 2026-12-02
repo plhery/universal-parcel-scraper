@@ -11795,6 +11795,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "aochen-international": {
+    "displayName": "AC Logistics",
+    "color": "#ff6a00",
+    "aliases": [
+      "Aochen International",
+      "澳辰",
+      "澳辰国际物流",
+      "澳辰（深圳）国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aochen-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.sz-ac56.com/tracking.html",
+    "trackingSearchUrl": "https://www.sz-ac56.com/tracking.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "aoguang": {
     "displayName": "Aoguang",
     "color": "#004a7d",
@@ -119469,6 +119493,7 @@ export const CARRIER_IDS = [
   "anyida-international",
   "anyun-international",
   "anzhijie",
+  "aochen-international",
   "aoguang",
   "aohai-international",
   "aolin-international",
@@ -123029,6 +123054,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "anyida-international": [],
   "anyun-international": [],
   "anzhijie": [],
+  "aochen-international": [],
   "aoguang": [],
   "aohai-international": [],
   "aolin-international": [],

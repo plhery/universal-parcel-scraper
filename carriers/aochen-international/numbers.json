@@ -1,0 +1,24 @@
+{
+  "carrier": "aochen-international",
+  "records": [
+    {
+      "number": "ACWL25112502711",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://www.sz-ac56.com/trackAssets/index-COHLex-d.js",
+        "date": "2026-12-02",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The script of AC Logistics' tracking page carries it as its sample job. The tracker answers it with an air shipment to Australia, under reference ACKY3P25112606."
+    }
+  ]
+}

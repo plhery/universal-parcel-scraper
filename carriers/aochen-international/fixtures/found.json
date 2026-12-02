@@ -1,0 +1,102 @@
+{
+  "code": 200,
+  "message": "success",
+  "data": [
+    {
+      "jobNo": "ACWL25112502711",
+      "referenceNo": "ACWL25112502711",
+      "refNo": "ACKY3P25112606",
+      "pcs": 8,
+      "status": "in-transit",
+      "createDatetime": "2025-11-25 19:33:55",
+      "chineseDestination": "澳大利亚",
+      "englishDestination": "AUSTRALIA",
+      "trackingInfoList": [
+        {
+          "scanDatetime": "2025-12-04 17:11:00",
+          "remark": "已交当地快递公司（Shipment despatched to courier）",
+          "location": "AUSTRALIA",
+          "fileUrls": null
+        },
+        {
+          "scanDatetime": "2025-12-04 17:11:00",
+          "remark": "已交付分拣仓，正在二次分拣(The goods are undergoing secondary sorting at the sorting warehouse.)",
+          "location": "AUSTRALIA",
+          "fileUrls": null
+        },
+        {
+          "scanDatetime": "2025-12-04 15:15:00",
+          "remark": "目的国清关完成(Import customs clearance processing completed)",
+          "location": "SYDNEY",
+          "fileUrls": null
+        },
+        {
+          "scanDatetime": "2025-12-02 12:05:00",
+          "remark": "拆板/拆柜完成（Deconsolidation has been done，waiting for despatch.）",
+          "location": "AUSTRALIA",
+          "fileUrls": null
+        },
+        {
+          "scanDatetime": "2025-12-02 11:56:00",
+          "remark": "已提板/提柜（Arrived at warehouse.）",
+          "location": "AUSTRALIA",
+          "fileUrls": null
+        },
+        {
+          "scanDatetime": "2025-12-01 13:24:00",
+          "remark": "高货值清关-Customs held(High Value)",
+          "location": "SYDNEY",
+          "fileUrls": null
+        },
+        {
+          "scanDatetime": "2025-12-01 10:54:40",
+          "remark": "航班已到达(Flight Arrival)",
+          "location": "AUSTRALIA",
+          "fileUrls": null
+        },
+        {
+          "scanDatetime": "2025-11-30 08:54:40",
+          "remark": "航班已起飞(Flight dispatched)",
+          "location": "Hong Kong",
+          "fileUrls": null
+        },
+        {
+          "scanDatetime": "2025-11-27 12:28:00",
+          "remark": "快件抵达机场，等待航班起飞(Arrived at airport,waitting for departure)，预计航班日期11.30",
+          "location": "CHINA",
+          "fileUrls": null
+        },
+        {
+          "scanDatetime": "2025-11-27 11:27:05",
+          "remark": "出口报关完成(Customs clearance completed)",
+          "location": "CHINA",
+          "fileUrls": null
+        },
+        {
+          "scanDatetime": "2025-11-27 09:17:41",
+          "remark": "快件已出仓(Shipments has been dispatched)",
+          "location": "CN",
+          "fileUrls": null
+        },
+        {
+          "scanDatetime": "2025-11-27 08:55:29",
+          "remark": "出口报关中(Customs clearance processing)",
+          "location": "CHINA",
+          "fileUrls": null
+        },
+        {
+          "scanDatetime": "2025-11-25 19:33:57",
+          "remark": "【广州事业部】已收到快件",
+          "location": "CN",
+          "fileUrls": null
+        },
+        {
+          "scanDatetime": "2025-11-25 19:00:26",
+          "remark": "提交预报",
+          "location": "CN",
+          "fileUrls": null
+        }
+      ]
+    }
+  ]
+}

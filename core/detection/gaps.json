@@ -309,6 +309,12 @@
     "reason": "Thirteen digits are shared by several carriers and nothing in the number points to Anousith."
   },
   {
+    "carrier": "aochen-international",
+    "pattern": "^ACWL\\d{11}$",
+    "kind": "by_design",
+    "reason": "AC Logistics publishes no number layout and one sample job number is known, too little to tell its numbers from other forwarders' prefixed references."
+  },
+  {
     "carrier": "ap-cargo",
     "pattern": "^\\d{8}$",
     "kind": "by_design",
