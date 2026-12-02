@@ -2331,6 +2331,7 @@ import { adapter as senfan } from '../carriers/senfan/adapter.js';
 import { adapter as sengiExpress } from '../carriers/sengi-express/adapter.js';
 import { adapter as senlei } from '../carriers/senlei/adapter.js';
 import { adapter as senpex } from '../carriers/senpex/adapter.js';
+import { adapter as senseUnited } from '../carriers/sense-united/adapter.js';
 import { adapter as sentidoDoTempo } from '../carriers/sentido-do-tempo/adapter.js';
 import { adapter as sentralCargo } from '../carriers/sentral-cargo/adapter.js';
 import { adapter as senyu } from '../carriers/senyu/adapter.js';
@@ -5560,6 +5561,7 @@ export const REGISTRY: RegistryDefinition = {
     "sengi-express": sengiExpress,
     "senlei": senlei,
     "senpex": senpex,
+    "sense-united": senseUnited,
     "sentido-do-tempo": sentidoDoTempo,
     "sentral-cargo": sentralCargo,
     "senyu": senyu,
@@ -9371,6 +9373,7 @@ export const REGISTRY: RegistryDefinition = {
     "sengi-express": "sengi-express",
     "senlei": "senlei",
     "senpex": "senpex",
+    "sense-united": "sense-united",
     "sentido-do-tempo": "sentido-do-tempo",
     "sentral-cargo": "sentral-cargo",
     "senyu": "senyu",

@@ -98689,6 +98689,30 @@
     ],
     "detectionRules": []
   },
+  "sense-united": {
+    "displayName": "Sense United",
+    "color": "#fe6601",
+    "aliases": [
+      "Sense Untied",
+      "三色联华",
+      "广州三色联华货运有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sense-united",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.sense-untied.com/",
+    "trackingSearchUrl": "https://www.sense-untied.com/",
+    "helpUrl": "https://www.sense-untied.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "sentido-do-tempo": {
     "displayName": "Sentido do Tempo",
     "color": "#ec7420",
