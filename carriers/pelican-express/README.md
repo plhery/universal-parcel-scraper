@@ -3,18 +3,34 @@
 Taiwan Pelican Express is the Taiwanese door-to-door parcel network 台灣宅配通.
 Its [public search](https://query2.e-can.com.tw/%E5%A4%9A%E7%AD%86%E6%9F%A5%E4%BB%B6A.htm)
 asks for the first twelve digits of the waybill. A checksum shared by other national
-networks does not establish Pelican ownership.
+networks does not establish Pelican ownership, so no rule claims the number.
 
-The guest detail page is `GET /self_link/id_link.asp?txtMainID={number}` on
-query2.e-can.com.tw. The multi-number form and the former `id_link_c.asp` route
-remain endpoint leads. Native retrieval needs a retained positive to establish
-whole identity and history layout.
+## How it works
 
-The carrier's [tracking guidance](https://www.e-can.com.tw/search_Goods.aspx) limits
-history to two months and defines the displayed date and time as entry of the
-shipment status. Empty or expired detail pages cannot confirm that a parcel never
-existed. Archived samples belong in [numbers.json](numbers.json); enabled universal
-providers remain the retrieval route.
+1. `direct`: one GET of the guest detail page,
+   `https://query2.e-can.com.tw/self_link/id_link.asp?txtMainID={number}`, with the waybill's
+   first twelve digits, as the public search opens it, with no key, cookie or CAPTCHA. The page
+   is in Big5.
+2. `retry`: one more try when a request fails to reach the tracker or hangs.
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+The page lists a row per scan of each piece: the piece (the waybill and a three-digit piece
+number), the cargo status, its explanation, the date and time, and the branch. A row for another
+waybill is inconclusive. A page whose table has its header alone is not found.
+
+## Notes
+
+- Pelican keeps two months of history, so a waybill older than that reads as not found, like one
+  never issued.
+- The statuses are Pelican's own wordings, staged by [statuses.json](statuses.json); the
+  explanation, such as who signed or why a scan was late, follows the status in the description.
+- The page states no zone; Taiwan keeps one offset all year, but a scan keeps its wall clock in
+  `local_time`.
+- The page also names the shipper's order number and the sender and recipient, names masked.
+  The adapter reads none of them.
+- The multi-number form and the former `id_link_c.asp` route are other ways in; the adapter does
+  not use them.
+
+## Testing
+
+Set `PELICAN_EXPRESS_TRACKING_NUMBER` (and `PELICAN_EXPRESS_UNKNOWN_NUMBER` for the not-found
+answer) outside the repository and run `npm run test:carriers:live -- carriers/pelican-express`.

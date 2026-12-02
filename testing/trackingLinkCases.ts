@@ -5858,6 +5858,15 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'tce-courier', number: '2000000',
     route: /^https:\/\/app\.tceholding\.ro\/tms\/trackings\/review\?id=2000000$/,
     marker: /Status expediere/ },
+  // JANCO Express's tracker looks the order up from its query and says it has no record of an unknown one.
+  { carrier: 'janco-express', number: 'JEZY00000001',
+    route: /^https:\/\/track\.jancoexpress\.com\/cargotracking_xp\/itxp\/xpop\/xpordertrack\?as_order_no=JEZY00000001$/,
+    marker: /No record!/, renderTimeoutMs: 20_000 },
+  // Pelican's detail page looks the waybill up from its query and notes its two months of history; the check digit
+  // (the first eleven digits modulo 7) is wrong on purpose, so the number is never a real waybill.
+  { carrier: 'pelican-express', number: '100000000016',
+    route: /^https:\/\/query2\.e-can\.com\.tw\/self_link\/id_link\.asp\?txtMainID=100000000016$/,
+    marker: /僅限查詢近2個月內單號/ },
 ];
 
 /**

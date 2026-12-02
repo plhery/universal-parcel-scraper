@@ -1134,6 +1134,7 @@ import { adapter as jAndTUk } from '../carriers/j-and-t-uk/adapter.js';
 import { adapter as jaFrate } from '../carriers/ja-frate/adapter.js';
 import { adapter as jadlog } from '../carriers/jadlog/adapter.js';
 import { adapter as jamaicaPost } from '../carriers/jamaica-post/adapter.js';
+import { adapter as jancoExpress } from '../carriers/janco-express/adapter.js';
 import { adapter as janio } from '../carriers/janio/adapter.js';
 import { adapter as japanPost } from '../carriers/japan-post/adapter.js';
 import { adapter as jasWorldwide } from '../carriers/jas-worldwide/adapter.js';
@@ -1669,6 +1670,7 @@ import { adapter as pdu } from '../carriers/pdu/adapter.js';
 import { adapter as pearlCouriers } from '../carriers/pearl-couriers/adapter.js';
 import { adapter as pecom } from '../carriers/pecom/adapter.js';
 import { adapter as peddler } from '../carriers/peddler/adapter.js';
+import { adapter as pelicanExpress } from '../carriers/pelican-express/adapter.js';
 import { adapter as pengchengda } from '../carriers/pengchengda/adapter.js';
 import { adapter as pengyiCrossBorder } from '../carriers/pengyi-cross-border/adapter.js';
 import { adapter as pengyou } from '../carriers/pengyou/adapter.js';
@@ -3788,6 +3790,7 @@ export const REGISTRY: RegistryDefinition = {
     "ja-frate": jaFrate,
     "jadlog": jadlog,
     "jamaica-post": jamaicaPost,
+    "janco-express": jancoExpress,
     "janio": janio,
     "japan-post": japanPost,
     "jas-worldwide": jasWorldwide,
@@ -4323,6 +4326,7 @@ export const REGISTRY: RegistryDefinition = {
     "pearl-couriers": pearlCouriers,
     "pecom": pecom,
     "peddler": peddler,
+    "pelican-express": pelicanExpress,
     "pengchengda": pengchengda,
     "pengyi-cross-border": pengyiCrossBorder,
     "pengyou": pengyou,
@@ -6845,7 +6849,7 @@ export const REGISTRY: RegistryDefinition = {
     "jamef": "universal",
     "jana-post": "universal",
     "janani-express": "universal",
-    "janco-express": "universal",
+    "janco-express": "janco-express",
     "janio": "janio",
     "japan-post": "japan-post",
     "jas-fbg": "universal",
@@ -7571,7 +7575,7 @@ export const REGISTRY: RegistryDefinition = {
     "pecom": "pecom",
     "peddler": "peddler",
     "pegasus-logistics": "universal",
-    "pelican-express": "universal",
+    "pelican-express": "pelican-express",
     "pengchengda": "pengchengda",
     "penguin-box": "universal",
     "pengyi-cross-border": "pengyi-cross-border",

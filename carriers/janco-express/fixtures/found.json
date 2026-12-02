@@ -1,0 +1,20 @@
+[
+  {
+    "tracking_no": "JEAU17030132",
+    "docu_type": "XPORDER",
+    "booking_date": "2017-03-07T09:35:13.727",
+    "cst_ref_no_1": "8358362",
+    "cst_ref_no_2": "",
+    "prt_load_name": "HONG KONG",
+    "prt_dest_name": "HONG KONG",
+    "tracking_date_1": null,
+    "tracking_date_2": null,
+    "milestone": null,
+    "vol_weight": 1.358,
+    "act_weight": 1.358,
+    "inbound_track_no": "",
+    "co_loader_track_no": "UWH8118208010227",
+    "frt_term": "P",
+    "tax_pay_at": "C"
+  }
+]
