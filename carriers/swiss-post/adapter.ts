@@ -29,6 +29,13 @@ const MAX_EVENTS_TO_RETURN = 100;
 const DEFAULT_BUDGET_MS = 4 * REQUEST_TIMEOUT_MS;
 /** A request's own timer can fire a few milliseconds before the budget's clock runs out. */
 const BUDGET_SLACK_MS = 5;
+/**
+ * How long before the shipment's first scan another item under its number may have last changed and
+ * still be a record of the same parcel, not of an older one the number was given to before.
+ */
+const SAME_PARCEL_GAP_MS = 30 * 24 * 60 * 60 * 1000;
+/** Other records of one parcel whose scans are read beside the shipment's. */
+const MAX_OTHER_RECORDS = 2;
 const headers = (language: SwissPostLanguage) => ({
   'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/121.0.0.0 Safari/537.36',
   Accept: 'application/json',
@@ -308,7 +315,10 @@ function sentBack(item: JsonObject, globalStatus: string): boolean {
 export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = []): CarrierResult {
   const summary = record(item.status);
   const globalStatus = text(summary.status, 100);
-  let status: CarrierStatus = STATUS_MAP.get(globalStatus) ?? 'in_transit';
+  // A delivered item's summary is titled ("Delivered", "Zugestellt"). An export whose import abroad was
+  // cancelled, or that came back, can read DELIVERED untitled: that claims no delivery.
+  const claimed = globalStatus !== 'DELIVERED' || Boolean(text(summary.title, 100) || text(summary.deliveredTimestamp, 100));
+  let status: CarrierStatus = (claimed ? STATUS_MAP.get(globalStatus) : undefined) ?? 'in_transit';
   const destination = destinationCountry(item);
   const abroad = destination && destination !== 'CH' && text(item.international, 20) === 'EXPORT' ? destination : null;
   const imported = text(item.international, 20) === 'IMPORT';
@@ -348,8 +358,10 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
   });
   const truncated = rawEvents.length > MAX_EVENTS_TO_INSPECT || events.length > MAX_EVENTS_TO_RETURN;
   // The newest scan's own stage leads; the shipment summary fills in when that
-  // scan has none (an enquiry note, an unmapped code, or no scans at all).
-  let stage: Stage | undefined = (events[0]?.stage as Stage | undefined) ?? GLOBAL_STATUS_STAGE[globalStatus];
+  // scan has none (an enquiry note, an unmapped code, or no scans at all), and
+  // the newest scan with a stage when the summary claims nothing.
+  let stage: Stage | undefined = (events[0]?.stage as Stage | undefined)
+    ?? (claimed ? GLOBAL_STATUS_STAGE[globalStatus] : events.find((event) => event.stage)?.stage as Stage | undefined);
   // A shipment sent back reads "Delivered" once it reaches its sender again;
   // the summary is what says it came back.
   if (sentBack(item, globalStatus) && (!events[0]?.stage || stage === 'delivered')) stage = 'returned';
@@ -431,24 +443,71 @@ export class SwissPostTracker {
     const matches = identified.filter((candidate) => comparableShipmentNumber(candidate.mailpieceId) === requested
       || comparableShipmentNumber(candidate.internationalMailpieceId) === requested);
     if (matches.length === 0) throw new SchemaError(PROVIDER, 'Swiss Post returned a different shipment');
-    if (matches.length !== 1) throw new SchemaError(PROVIDER, 'Swiss Post returned an ambiguous shipment');
-    const item = matches[0]!;
-    const key = text(item.mailpieceKey, 200);
-    let detail: JsonObject | null = null;
-    if (key) {
-      try {
-        const payload = await this.#read(detailUrl(key), language, budget);
-        if (isRecord(payload) && Array.isArray(payload.events)) detail = payload;
-      } catch (error) {
-        // The search's summary is still useful when the item's own call fails.
-        if (ended(budget)) throw error;
+    // Swiss Post can file one parcel as several items under its number, as the counter's posting in one and
+    // the sorting and the journey abroad in another. The item updated last is the shipment.
+    const [item, ...others] = [...matches].sort((left, right) => updatedAt(right) - updatedAt(left));
+    const detail = await this.#detail(item!, language, budget, true);
+    if (!detail) return parseSwissPostShipment(item!);
+    const events = [...(detail.events as unknown[])];
+    const start = firstScanAt(events, updatedAt(item!));
+    const seen = new Set(events.map((event) => JSON.stringify(event)));
+    for (const other of others.filter((candidate) => sameParcel(item!, candidate, start)).slice(0, MAX_OTHER_RECORDS)) {
+      if (ended(budget)) break;
+      const more = await this.#detail(other, language, budget, false);
+      for (const event of (more?.events as unknown[] | undefined) ?? []) {
+        const key = JSON.stringify(event);
+        if (!seen.has(key)) events.push(event);
+        seen.add(key);
       }
     }
-    if (detail && comparableShipmentNumber(detail.mailpieceId) !== comparableShipmentNumber(item.mailpieceId)) {
-      throw new SchemaError(PROVIDER, 'Swiss Post returned a different shipment');
-    }
-    return detail ? parseSwissPostShipment(detail, detail.events as unknown[]) : parseSwissPostShipment(item);
+    context.signal?.throwIfAborted();
+    return parseSwissPostShipment(detail, events);
   }
+
+  /**
+   * An item with its scans, or null when it has no key or its call fails. The shipment's own call
+   * ends the lookup when it fails for lack of time, and a detail naming another item is refused;
+   * another record of the parcel is only left out.
+   */
+  async #detail(item: JsonObject, language: SwissPostLanguage, budget: LookupBudget, shipment: boolean): Promise<JsonObject | null> {
+    const key = text(item.mailpieceKey, 200);
+    if (!key) return null;
+    let detail: JsonObject | null = null;
+    try {
+      const payload = await this.#read(detailUrl(key), language, budget);
+      if (isRecord(payload) && Array.isArray(payload.events)) detail = payload;
+    } catch (error) {
+      // The search's summary is still useful when the item's own call fails.
+      if (shipment && ended(budget)) throw error;
+      return null;
+    }
+    if (detail && comparableShipmentNumber(detail.mailpieceId) !== comparableShipmentNumber(item.mailpieceId)) {
+      if (shipment) throw new SchemaError(PROVIDER, 'Swiss Post returned a different shipment');
+      return null;
+    }
+    return detail;
+  }
+}
+
+/** When the search says an item last changed, or never when it does not say. */
+function updatedAt(item: JsonObject): number {
+  return timestamp(text(item.lastUpdateTimestamp, 100));
+}
+
+/** The instant of the earliest scan, or `fallback` when none has one. */
+function firstScanAt(events: readonly unknown[], fallback: number): number {
+  const instants = events.map((event) => timestamp(text(record(event).timestamp, 100))).filter(Number.isFinite);
+  return instants.length ? Math.min(...instants) : fallback;
+}
+
+/**
+ * Whether another item under the number is a record of the same parcel: of the same type and
+ * product, and last changed no more than `SAME_PARCEL_GAP_MS` before the shipment's first scan.
+ * An item that ended earlier belongs to an older parcel the number was given to before.
+ */
+function sameParcel(shipment: JsonObject, other: JsonObject, start: number): boolean {
+  const kind = (item: JsonObject) => `${text(item.type, 20)}\u0000${text(record(item.product).code, 20)}`;
+  return kind(other) === kind(shipment) && Number.isFinite(start) && updatedAt(other) >= start - SAME_PARCEL_GAP_MS;
 }
 
 export const adapter: AdapterFactory = (environment) => {

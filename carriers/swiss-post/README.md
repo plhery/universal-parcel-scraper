@@ -49,10 +49,17 @@ is revoked.
 - During planned maintenance the API redirects to `www.post.ch`'s maintenance
   page, which is read as maintenance. Any other redirect is a transport failure.
   Neither is repeated.
-- Exactly one item must match the number, on `mailpieceId` or the
-  `internationalMailpieceId` it was given abroad — the endpoint is a search. None
-  or two matches are refused, and so is a detail naming another item. Numbers
-  are compared without spaces, dots or dashes, so the portal's dotted form matches.
+- An item must match the number, on `mailpieceId` or the
+  `internationalMailpieceId` it was given abroad — the endpoint is a search. No
+  match is refused, and so is a detail naming another item. Numbers are compared
+  without spaces, dots or dashes, so the portal's dotted form matches.
+- Swiss Post can keep one parcel as several items under its number: an export
+  posted at a counter came as one item with the posting and another with the
+  sorting and the journey abroad. The item updated last is the shipment, and the
+  scans of up to two others join its history, each scan once. An item of another
+  type or product, or one last updated more than 30 days before the shipment's
+  first scan, belongs to an older parcel the number was given to and is left out.
+  Another record's failed call leaves only its scans out.
 - Event codes take the meaning Swiss Post gives them in its list of
   [sorting and delivery events](https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3),
   or one seen live. Enquiry and delay notes and recipients' orders are left
@@ -65,8 +72,11 @@ is revoked.
   waits for pickup. When the newest scan has no stage (an enquiry or delay
   note, a recipient's order, an import process abroad cancelled with no
   outcome stated, an unmapped code, no scans yet), the summary gives it. `statusMap` in [status.ts](status.ts) lists the notes and orders
-  left without a stage on purpose. A pickup point may scan its own arrival
-  (`1001`, `1100`) after the ready-for-pickup scan (`2101`, `2102`), and a post
+  left without a stage on purpose. A delivered item's summary carries the
+  title "Delivered" (in the reader's language); an export whose import abroad
+  was cancelled, or that came back, reads `DELIVERED` with an empty title. That
+  claims no delivery, so the newest scan with a stage gives the stage instead.
+  A pickup point may scan its own arrival (`1001`, `1100`) after the ready-for-pickup scan (`2101`, `2102`), and a post
   office its arrival after the pickup notice the round left (`910`, `2100`); the
   item then stays ready for pickup.
 - Codes are classified, not wording. One table serves letters and parcels.

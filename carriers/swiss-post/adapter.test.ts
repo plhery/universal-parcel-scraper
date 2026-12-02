@@ -120,7 +120,7 @@ describe('Swiss Post event codes', () => {
 
   it('leaves unknown codes, enquiry and delay notes and recipient orders to the wording', () => {
     expect(swissPostEventStage('PARCEL.*.1.1003')).toBe(EVENT_STAGE_BY_CODE['1003']);
-    for (const code of ['9999', '9112', '1800', '9224', '811', 'LETTER.*.93.9112', 'LETTER.*.83.811']) expect(swissPostEventStage(code)).toBeUndefined();
+    for (const code of ['9999', '9112', '1800', '9224', '811', '911', 'LETTER.*.93.9112', 'LETTER.*.83.811']) expect(swissPostEventStage(code)).toBeUndefined();
   });
 
   it('reads a parcel held at a post office after a refusal as ready for collection', () => {
@@ -248,6 +248,14 @@ describe('Swiss Post event codes', () => {
       status: 'in_transit', current_stage: 'ready_for_pickup',
     });
     expect(parseSwissPostShipment(item({ status: { status: 'UNKNOWN' } }), [])).not.toHaveProperty('current_stage');
+    // An export whose import abroad was cancelled reads DELIVERED with no title: that claims no delivery.
+    const cancelled = [scan('902', '2026-11-12T13:17+01:00'), scan('911', '2026-11-23T17:00+01:00')];
+    const untitled = parseSwissPostShipment(item({ international: 'EXPORT', status: { status: 'DELIVERED', title: '' } }), cancelled);
+    expect(untitled).toMatchObject({ status: 'in_transit', current_stage: 'customs', global_status: 'DELIVERED' });
+    expect(untitled).not.toHaveProperty('delivered_at');
+    expect(parseSwissPostShipment(item({ status: { status: 'DELIVERED' } }), [])).toMatchObject({ status: 'in_transit', summary_only: true });
+    expect(parseSwissPostShipment(item({ international: 'EXPORT', status: { status: 'DELIVERED', title: 'Delivered' } }), cancelled))
+      .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     // A status-only answer's text is one the app can tell from a scan, as it can the former tracker's.
     for (const code of ['NOT_YET_SENT', 'ON_GOING_DELIVERY', 'WAITING_FOR_PICKUP', 'DELIVERED', 'RETURNED', 'UNKNOWN', 'TO_BE_DELIVERED']) {
       expect(SWISS_POST_GLOBAL_STATUSES).toContain(code);
@@ -497,12 +505,77 @@ describe('Swiss Post lookup', () => {
     await expect(app.tracker.fetch('RA999999987CH')).resolves.toMatchObject({ canonical_tracking_number: SHIPMENT });
   });
 
+  describe('several items under the number', () => {
+    // An export posted at a counter: Swiss Post kept the posting as one item and the sorting and the
+    // journey abroad as another, under the same number.
+    const counter = {
+      mailpieceId: SHIPMENT, mailpieceKey: 'counter-key', type: 'PARCEL', product: { code: '2' }, international: 'EXPORT',
+      status: { status: 'ON_GOING_DELIVERY' }, lastUpdateTimestamp: '2026-11-06T15:37:40+01:00',
+    };
+    const journey = { ...counter, mailpieceKey: 'journey-key', lastUpdateTimestamp: '2026-11-12T13:17+01:00' };
+    const posting = [scan('200', '2026-11-06T15:37:02+01:00', { title: 'Time at which your consignment was mailed' })];
+    const travel = [
+      scan('902', '2026-11-12T13:17+01:00', { title: 'Customs clearance process underway' }),
+      scan('918', '2026-11-12T13:16+01:00', { title: 'Arrival in destination country' }),
+      scan('815', '2026-11-09T11:33:09+01:00', { title: 'The consignment has left the border point' }),
+      scan('1202', '2026-11-06T18:14:21+01:00', { title: 'Shipment was sorted' }),
+    ];
+    /** A tracker whose search lists `mailpieces` and whose item details answer by key. */
+    const records = (mailpieces: JsonObject[], details: Record<string, () => Response>) => {
+      const calls: string[] = [];
+      const fetcher: typeof fetch = async (input) => {
+        const url = String(input);
+        calls.push(url);
+        if (url.includes('/compact/?')) return Response.json({ mailpieces });
+        const key = /\/compact\/([^/]+)\/detail$/.exec(url)?.[1] ?? '';
+        return details[key]?.() ?? new Response('unexpected', { status: 404 });
+      };
+      return { calls, tracker: new SwissPostTracker({ fetcher }) };
+    };
+    const codes = (result: { events: Array<{ provider_code?: string }> }) => result.events.map((event) => event.provider_code);
+
+    it('reads the records of one parcel as one history, led by the item updated last', async () => {
+      const app = records([counter, journey], {
+        'counter-key': () => Response.json({ ...counter, events: posting }),
+        'journey-key': () => Response.json({ ...journey, events: travel }),
+      });
+      const result = await app.tracker.fetch(SHIPMENT);
+      expect(codes(result)).toEqual(['PARCEL.*.2.902', 'PARCEL.*.2.918', 'PARCEL.*.2.815', 'PARCEL.*.2.1202', 'PARCEL.*.2.200']);
+      expect(result).toMatchObject({ current_stage: 'customs', canonical_tracking_number: SHIPMENT });
+      expect(app.calls.slice(1).map((url) => /compact\/([^/]+)\/detail/.exec(url)?.[1])).toEqual(['journey-key', 'counter-key']);
+    });
+
+    it('reads one scan two records share once', async () => {
+      const app = records([journey, counter], {
+        'counter-key': () => Response.json({ ...counter, events: [...posting, travel[3]!] }),
+        'journey-key': () => Response.json({ ...journey, events: travel }),
+      });
+      expect(codes(await app.tracker.fetch(SHIPMENT))).toEqual(['PARCEL.*.2.902', 'PARCEL.*.2.918', 'PARCEL.*.2.815', 'PARCEL.*.2.1202', 'PARCEL.*.2.200']);
+    });
+
+    it.each([
+      ['an older parcel the number was given to before', { lastUpdateTimestamp: '2026-09-30T10:00:00+02:00' }],
+      ['an item of another product', { product: { code: '1' } }],
+    ])('leaves out %s', async (_, extra) => {
+      const app = records([{ ...counter, ...extra }, journey], {
+        'counter-key': () => Response.json({ ...counter, ...extra, events: posting }),
+        'journey-key': () => Response.json({ ...journey, events: travel }),
+      });
+      expect(codes(await app.tracker.fetch(SHIPMENT))).toEqual(['PARCEL.*.2.902', 'PARCEL.*.2.918', 'PARCEL.*.2.815', 'PARCEL.*.2.1202']);
+      expect(app.calls).toHaveLength(2);
+    });
+
+    it.each([
+      ['fails', () => new Response('unavailable', { status: 500 })],
+      ['names another item', () => Response.json({ ...counter, mailpieceId: '993412345699999981', events: posting })],
+    ])("keeps the shipment's history when another record's call %s", async (_, reply) => {
+      const app = records([counter, journey], { 'counter-key': reply, 'journey-key': () => Response.json({ ...journey, events: travel }) });
+      await expect(app.tracker.fetch(SHIPMENT)).resolves.toMatchObject({ current_stage: 'customs', events: { length: 4 } });
+    });
+  });
+
   it.each([
     ['another item', () => [{ mailpieceId: '993412345699999981', mailpieceKey: 'k' }], 'Swiss Post returned a different shipment'],
-    ['two items under the number', () => {
-      const { summary } = outForDelivery();
-      return [summary, { ...summary, mailpieceKey: 'other-key' }];
-    }, 'Swiss Post returned an ambiguous shipment'],
     ['items without a number', () => [{ mailpieceKey: 'k' }], 'Swiss Post did not return a shipment identifier'],
   ])('refuses %s', async (_, mailpieces, message) => {
     await expect(tracker({ search: () => Response.json({ mailpieces: mailpieces() }) }).tracker.fetch(SHIPMENT))

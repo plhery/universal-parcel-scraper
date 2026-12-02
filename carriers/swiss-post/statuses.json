@@ -820,6 +820,14 @@
       "note": "The destination country's import process cancelled (Importprozess in Bestimmungsland abgebrochen): no source says whether the item goes on or its import failed, so it is left without a stage and the shipment summary decides."
     },
     {
+      "code": "911",
+      "wording": "Import process cancelled in country of destination",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-02",
+      "note": "The destination post's own report of 811, with 811's wording: no source says whether the item goes on or its import failed, so it is left without a stage and the shipment summary decides."
+    },
+    {
       "code": "sub-event CAN1 or CANPDS",
       "wording": "Revocation",
       "language": "en",
