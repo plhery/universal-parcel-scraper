@@ -15562,6 +15562,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "benda-logistics": {
+    "displayName": "Benda Logistics",
+    "color": "#00838f",
+    "aliases": [
+      "奔达物流",
+      "莆田市奔达物流供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "benda-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://175.27.211.50:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://175.27.211.50:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "175.27.211.50"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "benniao-express": {
     "displayName": "Benniao Express",
     "color": "#e00000",
@@ -51184,6 +51216,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "huashuo-international": {
+    "displayName": "Huashuo International",
+    "color": "#4e342e",
+    "aliases": [
+      "启航华硕国际物流",
+      "启航华硕国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "huashuo-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://kuaidi586.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://kuaidi586.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "kuaidi586.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "huawei-yinxiang": {
     "displayName": "Huawei Yinxiang",
     "color": "#007bff",
@@ -55606,6 +55670,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://jaskipin.co.id/tracking",
     "helpUrl": "https://jaskipin.co.id/contact",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "jaspost": {
+    "displayName": "JAS Post",
+    "color": "#6a1b9a",
+    "aliases": [
+      "JASPOST",
+      "嘉时派",
+      "深圳市嘉时派供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jaspost",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://203.195.162.18:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://203.195.162.18:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "203.195.162.18"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "jb-hunt": {
@@ -87984,6 +88081,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "saifei-logistics": {
+    "displayName": "Saifei Logistics",
+    "color": "#c62828",
+    "aliases": [
+      "赛飞物流",
+      "莆田市赛飞物流供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "saifei-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://121.4.210.109:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://121.4.210.109:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "121.4.210.109"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "saijing": {
     "displayName": "Saijing International Logistics",
     "color": "#333333",
@@ -90333,6 +90462,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/WebTrack$",
         "params": [
           "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "shangliu-supply-chain": {
+    "displayName": "Shangliu Supply Chain",
+    "color": "#3949ab",
+    "aliases": [
+      "商流供应链",
+      "广州商流供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shangliu-supply-chain",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://114.132.222.247:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://114.132.222.247:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "114.132.222.247"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
         ]
       }
     ],
@@ -108082,6 +108243,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "wangtong-freight": {
+    "displayName": "Wangtong Freight",
+    "color": "#ef6c00",
+    "aliases": [
+      "旺通货运",
+      "镇平县旺通货运站"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wangtong-freight",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://193.112.185.116:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://193.112.185.116:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "193.112.185.116"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "wanguo-youlian": {
     "displayName": "Wanguo Youlian International Logistics",
     "color": "#333333",
@@ -109788,6 +109981,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "wochi-international": {
+    "displayName": "Wochi International Logistics",
+    "color": "#00838f",
+    "aliases": [
+      "WCWL",
+      "沃驰国际物流",
+      "深圳市沃驰国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wochi-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://175.178.67.204:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://175.178.67.204:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "175.178.67.204"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "wodatong": {
     "displayName": "Wodatong International Freight",
     "color": "#333333",
@@ -111250,6 +111476,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://xhgylz.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://xhgylz.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "xingji-hangda": {
+    "displayName": "Xingji Hangda",
+    "color": "#c62828",
+    "aliases": [
+      "XJHD",
+      "星际航达",
+      "东莞市星际航达国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xingji-hangda",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://106.55.134.214:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://106.55.134.214:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "106.55.134.214"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "xingji-tonglian": {
@@ -114202,6 +114461,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/tracking/?$",
         "params": [
           "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "yiman-supply-chain": {
+    "displayName": "Yiman Supply Chain",
+    "color": "#ef6c00",
+    "aliases": [
+      "YMGYL",
+      "忆蔓供应链",
+      "忆蔓(深圳)供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yiman-supply-chain",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://43.138.241.196:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://43.138.241.196:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "43.138.241.196"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
         ]
       }
     ],
@@ -120349,6 +120641,7 @@ export const CARRIER_IDS = [
   "bel",
   "belpost",
   "benben",
+  "benda-logistics",
   "benniao-express",
   "beone",
   "bergen-transport-sentral",
@@ -121420,6 +121713,7 @@ export const CARRIER_IDS = [
   "huaqi-express",
   "huarui-freight",
   "huasheng-int",
+  "huashuo-international",
   "huawei-yinxiang",
   "huawen-international",
   "huaxi-express",
@@ -121549,6 +121843,7 @@ export const CARRIER_IDS = [
   "jas-worldwide",
   "jasing-express",
   "jaskipin",
+  "jaspost",
   "jb-hunt",
   "jcex",
   "jch",
@@ -122539,6 +122834,7 @@ export const CARRIER_IDS = [
   "sagawa-global",
   "sahara-express",
   "saia",
+  "saifei-logistics",
   "saijing",
   "sailpost",
   "saint-lucia-post",
@@ -122613,6 +122909,7 @@ export const CARRIER_IDS = [
   "shanggeng",
   "shanghai-quanna",
   "shanghai-wanqing",
+  "shangliu-supply-chain",
   "shangpin-sutong",
   "shangruiyuan",
   "shaq-express",
@@ -123153,6 +123450,7 @@ export const CARRIER_IDS = [
   "wan-hai",
   "wanbexpress",
   "wangjing-3cq",
+  "wangtong-freight",
   "wanguo-youlian",
   "wanguo-yuntong",
   "wanguoda",
@@ -123206,6 +123504,7 @@ export const CARRIER_IDS = [
   "wld-express",
   "wlkgo",
   "wmg-group",
+  "wochi-international",
   "wodatong",
   "wokexp",
   "wooliiporter",
@@ -123253,6 +123552,7 @@ export const CARRIER_IDS = [
   "xinghe-freight",
   "xinghongyun",
   "xinghuo-scm",
+  "xingji-hangda",
   "xingji-tonglian",
   "xingmu-international",
   "xingqian",
@@ -123347,6 +123647,7 @@ export const CARRIER_IDS = [
   "yiluqihang",
   "yiluyz",
   "yimai-supply-chain",
+  "yiman-supply-chain",
   "yimidida",
   "yingfengda-supply-chain",
   "yinghui",
@@ -123935,6 +124236,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "bel": [],
   "belpost": ["belpost-s10"],
   "benben": [],
+  "benda-logistics": [],
   "benniao-express": ["benniao-express-1"],
   "beone": [],
   "bergen-transport-sentral": [],
@@ -125006,6 +125308,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "huaqi-express": [],
   "huarui-freight": [],
   "huasheng-int": [],
+  "huashuo-international": [],
   "huawei-yinxiang": [],
   "huawen-international": [],
   "huaxi-express": [],
@@ -125135,6 +125438,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jas-worldwide": [],
   "jasing-express": [],
   "jaskipin": [],
+  "jaspost": [],
   "jb-hunt": [],
   "jcex": ["jcex-1"],
   "jch": ["jch-1"],
@@ -126125,6 +126429,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sagawa-global": [],
   "sahara-express": [],
   "saia": ["saia-1"],
+  "saifei-logistics": [],
   "saijing": [],
   "sailpost": [],
   "saint-lucia-post": [],
@@ -126199,6 +126504,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shanggeng": [],
   "shanghai-quanna": [],
   "shanghai-wanqing": [],
+  "shangliu-supply-chain": [],
   "shangpin-sutong": [],
   "shangruiyuan": [],
   "shaq-express": [],
@@ -126739,6 +127045,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "wan-hai": [],
   "wanbexpress": ["wanbexpress-1"],
   "wangjing-3cq": [],
+  "wangtong-freight": [],
   "wanguo-youlian": [],
   "wanguo-yuntong": [],
   "wanguoda": [],
@@ -126792,6 +127099,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "wld-express": [],
   "wlkgo": [],
   "wmg-group": [],
+  "wochi-international": [],
   "wodatong": [],
   "wokexp": [],
   "wooliiporter": ["wooliiporter-1"],
@@ -126839,6 +127147,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xinghe-freight": ["xinghe-freight-1","xinghe-freight-truncated","xinghe-freight-mistyped"],
   "xinghongyun": [],
   "xinghuo-scm": [],
+  "xingji-hangda": [],
   "xingji-tonglian": [],
   "xingmu-international": [],
   "xingqian": [],
@@ -126933,6 +127242,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yiluqihang": [],
   "yiluyz": [],
   "yimai-supply-chain": [],
+  "yiman-supply-chain": [],
   "yimidida": [],
   "yingfengda-supply-chain": [],
   "yinghui": ["yinghui-1"],
