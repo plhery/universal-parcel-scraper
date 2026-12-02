@@ -389,6 +389,16 @@ describe('normalization', () => {
     }
   });
 
+  it('reads a zero typed for a HuaHan line’s second letter as the letter O', () => {
+    expect(normalizeTrackingNumber('hhwn0 9999999980 yq')).toBe('HHWNO9999999980YQ');
+    expect(detectCarrierMatch('HHWN09999999980YQ')).toEqual(detectCarrierMatch('HHWNO9999999980YQ'));
+    expect(detectCarrierMatch('HHWN09999999980YQ')).toMatchObject({ carrier: 'huahan', confidence: 'high' });
+    // Another digit, another length or another code stays as typed.
+    for (const typed of ['HHWN19999999980YQ', 'HHWN0999999998YQ', 'HHXN09999999980YQ', 'HHWN09999999980YT']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a zero typed for an S10 number’s second letter as the letter O its check digit asks for', () => {
     expect(normalizeTrackingNumber('r0 000 000 005 at')).toBe('RO000000005AT');
     expect(detectCarrierMatch('R0000000005AT')).toEqual(detectCarrierMatch('RO000000005AT'));

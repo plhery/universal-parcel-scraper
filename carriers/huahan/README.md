@@ -80,7 +80,8 @@ to the destination carrier's scans.
 ## Numbers
 
 HuaHan waybills are `HHW`, two letters, ten digits and `YQ`. Its API documentation describes
-that layout, which detection and the adapter accept. Postal and partner references are
+that layout, which detection and the adapter accept. A zero typed for the line's second letter
+is read as the letter O (`normalizeTrackingNumber`). Postal and partner references are
 outside this adapter's scope.
 
 ## Limitations
