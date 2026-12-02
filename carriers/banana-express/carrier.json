@@ -1,0 +1,34 @@
+{
+  "id": "banana-express",
+  "displayName": "Banana Express",
+  "aliases": [
+    "Banana Express Group",
+    "Banana Express Delivery Services"
+  ],
+  "region": {
+    "countries": [
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#08b9c1"
+  },
+  "selectable": true,
+  "timezone": "Asia/Dubai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://bananaexpressgroup.com/tracking/",
+    "canaryUrl": "https://bananaexpressgroup.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

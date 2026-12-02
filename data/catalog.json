@@ -8905,6 +8905,26 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "airfex": {
+    "displayName": "Airfex",
+    "color": "#faab00",
+    "aliases": [
+      "亚风快运",
+      "亚风"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://www.airfex.net/track.aspx",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "airmee": {
     "displayName": "Airmee",
     "color": "#000000",
@@ -15055,6 +15075,27 @@
     ],
     "detectionRules": []
   },
+  "banana-express": {
+    "displayName": "Banana Express",
+    "color": "#08b9c1",
+    "aliases": [
+      "Banana Express Group",
+      "Banana Express Delivery Services"
+    ],
+    "countries": [
+      "AE"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Dubai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://bananaexpressgroup.com/",
+    "trackingSearchUrl": "https://bananaexpressgroup.com/tracking/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "bandrui-international": {
     "displayName": "Bandrui International Logistics",
     "color": "#333333",
@@ -15531,6 +15572,28 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "beirui-logistics": {
+    "displayName": "Beirui Logistics",
+    "color": "#175d9e",
+    "aliases": [
+      "贝瑞物流",
+      "BRWL",
+      "深圳市贝瑞供应链有限公司",
+      "Beirui Supply Chain"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://www.beiruiexp.com/tools/track.htm",
+    "linkRules": [],
     "detectionRules": []
   },
   "beiyi": {
@@ -50719,6 +50782,27 @@
     ],
     "detectionRules": []
   },
+  "hongyu-international": {
+    "displayName": "Hongyu International",
+    "color": "#409eff",
+    "aliases": [
+      "鸿誉国际",
+      "广州鸿誉国际物流有限公司",
+      "HY920"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://www.hypro920.com/query",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "honor-logistics": {
     "displayName": "Honor Logistics",
     "color": "#333333",
@@ -68085,6 +68169,27 @@
     ],
     "detectionRules": []
   },
+  "luyao-international": {
+    "displayName": "Luyao International",
+    "color": "#2e52a1",
+    "aliases": [
+      "路遥国际货运",
+      "杭州路遥国际货运代理有限公司",
+      "LYEX"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://121.229.168.10:8989/track.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "lvse-international": {
     "displayName": "Lvse International",
     "color": "#2e8b3a",
@@ -76448,6 +76553,27 @@
       }
     ]
   },
+  "onefly-logistics": {
+    "displayName": "Onefly Logistics",
+    "color": "#016a31",
+    "aliases": [
+      "久鼎国际物流",
+      "深圳市久鼎国际物流有限公司",
+      "Jiuding International Logistics"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://www.onefly56.com/html/trajectoryQuery/trajectoryQuery.aspx",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "onewhale": {
     "displayName": "One Whale Supply Chain",
     "color": "#3898d8",
@@ -80782,6 +80908,42 @@
         "pathPattern": "^/phantom/trackshipment/?$",
         "params": [
           "trackingNumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "phd-logistics": {
+    "displayName": "PHD Logistics",
+    "color": "#c2944d",
+    "aliases": [
+      "PHD",
+      "PHD LOGISTICS LTD",
+      "保航达",
+      "深圳保航达国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://cn.phd-global.com/zh/",
+    "trackingUrlTemplate": "https://cn.phd-global.com/zh/tracking/?q={trackingNumber}",
+    "trackingSearchUrl": "https://cn.phd-global.com/zh/tracking/",
+    "linkRules": [
+      {
+        "domains": [
+          "phd-global.com",
+          "www.phd-global.com",
+          "cn.phd-global.com"
+        ],
+        "pathPattern": "^/(?:zh|en)/tracking/?$",
+        "params": [
+          "q"
         ]
       }
     ],
@@ -118896,6 +119058,28 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "yunjian-international": {
+    "displayName": "Yunjian International",
+    "color": "#ff3e41",
+    "aliases": [
+      "Yunjian",
+      "云间国际",
+      "广州云间国际货运代理有限公司",
+      "CCCARGO"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://japan-cargo.com/?waybill_6/",
+    "linkRules": [],
     "detectionRules": []
   },
   "yunjiang-logistics": {

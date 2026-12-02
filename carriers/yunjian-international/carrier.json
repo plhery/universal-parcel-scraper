@@ -1,0 +1,35 @@
+{
+  "id": "yunjian-international",
+  "displayName": "Yunjian International",
+  "aliases": [
+    "Yunjian",
+    "云间国际",
+    "广州云间国际货运代理有限公司",
+    "CCCARGO"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ff3e41"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://japan-cargo.com/?waybill_6/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

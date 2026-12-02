@@ -1,0 +1,49 @@
+{
+  "id": "phd-logistics",
+  "displayName": "PHD Logistics",
+  "aliases": [
+    "PHD",
+    "PHD LOGISTICS LTD",
+    "保航达",
+    "深圳保航达国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#c2944d"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://cn.phd-global.com/zh/tracking/?q={trackingNumber}",
+    "searchUrl": "https://cn.phd-global.com/zh/tracking/",
+    "canaryUrl": "https://cn.phd-global.com/zh/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "phd-global.com",
+        "www.phd-global.com",
+        "cn.phd-global.com"
+      ],
+      "pathPattern": "^/(?:zh|en)/tracking/?$",
+      "params": [
+        "q"
+      ]
+    }
+  ],
+  "detection": []
+}

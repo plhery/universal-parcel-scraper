@@ -1,0 +1,34 @@
+{
+  "id": "onefly-logistics",
+  "displayName": "Onefly Logistics",
+  "aliases": [
+    "久鼎国际物流",
+    "深圳市久鼎国际物流有限公司",
+    "Jiuding International Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#016a31"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.onefly56.com/html/trajectoryQuery/trajectoryQuery.aspx",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

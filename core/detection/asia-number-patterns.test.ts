@@ -1489,6 +1489,22 @@ describe('Un-line, Score Japan, Beone and PinPoint Parcels', () => {
   });
 });
 
+describe('Airfex, Beirui, Hongyu, Luyao, Onefly, Yunjian, PHD and Banana Express', () => {
+  it('reads PHD\'s tracking links', () => {
+    for (const url of ['https://cn.phd-global.com/zh/tracking/?q=ZZ0000000000', 'https://phd-global.com/en/tracking?q=ZZ0000000000']) {
+      expect(parseTrackingInput(url), url).toMatchObject({ trackingNumber: 'ZZ0000000000', carrier: 'phd-logistics', source: 'link' });
+    }
+  });
+
+  it('names them from the names universal providers give', () => {
+    for (const [name, carrier] of [['Airfex', 'airfex'], ['亚风快运', 'airfex'], ['BRWL', 'beirui-logistics'],
+      ['HY920', 'hongyu-international'], ['LYEX', 'luyao-international'], ['Onefly Logistics', 'onefly-logistics'],
+      ['Yunjian', 'yunjian-international'], ['PHD', 'phd-logistics'], ['Banana Express', 'banana-express']] as const) {
+      expect(carrierIdFromName(name), name).toBe(carrier);
+    }
+  });
+});
+
 describe('FM Transportes, Fez Delivery, LEX Vietnam, BEST Express Thailand, J&T Express Egypt, EGXPRESS and fourteen more', () => {
   it('names FM Transportes from its dated codes and suggests the others for their own layouts', () => {
     for (const number of ['010125A00000000001', '311224ZZ0000000001', '290226000000000A01']) {

@@ -1,0 +1,35 @@
+{
+  "id": "beirui-logistics",
+  "displayName": "Beirui Logistics",
+  "aliases": [
+    "贝瑞物流",
+    "BRWL",
+    "深圳市贝瑞供应链有限公司",
+    "Beirui Supply Chain"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#175d9e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://www.beiruiexp.com/tools/track.htm",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

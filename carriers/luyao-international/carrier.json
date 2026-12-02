@@ -1,0 +1,34 @@
+{
+  "id": "luyao-international",
+  "displayName": "Luyao International",
+  "aliases": [
+    "路遥国际货运",
+    "杭州路遥国际货运代理有限公司",
+    "LYEX"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#2e52a1"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "http://121.229.168.10:8989/track.html",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

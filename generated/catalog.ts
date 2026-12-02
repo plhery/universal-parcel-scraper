@@ -8910,6 +8910,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "airfex": {
+    "displayName": "Airfex",
+    "color": "#faab00",
+    "aliases": [
+      "亚风快运",
+      "亚风"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://www.airfex.net/track.aspx",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "airmee": {
     "displayName": "Airmee",
     "color": "#000000",
@@ -15060,6 +15080,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "banana-express": {
+    "displayName": "Banana Express",
+    "color": "#08b9c1",
+    "aliases": [
+      "Banana Express Group",
+      "Banana Express Delivery Services"
+    ],
+    "countries": [
+      "AE"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Dubai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://bananaexpressgroup.com/",
+    "trackingSearchUrl": "https://bananaexpressgroup.com/tracking/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "bandrui-international": {
     "displayName": "Bandrui International Logistics",
     "color": "#333333",
@@ -15536,6 +15577,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "beirui-logistics": {
+    "displayName": "Beirui Logistics",
+    "color": "#175d9e",
+    "aliases": [
+      "贝瑞物流",
+      "BRWL",
+      "深圳市贝瑞供应链有限公司",
+      "Beirui Supply Chain"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://www.beiruiexp.com/tools/track.htm",
+    "linkRules": [],
     "detectionRules": []
   },
   "beiyi": {
@@ -50724,6 +50787,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "hongyu-international": {
+    "displayName": "Hongyu International",
+    "color": "#409eff",
+    "aliases": [
+      "鸿誉国际",
+      "广州鸿誉国际物流有限公司",
+      "HY920"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://www.hypro920.com/query",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "honor-logistics": {
     "displayName": "Honor Logistics",
     "color": "#333333",
@@ -68090,6 +68174,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "luyao-international": {
+    "displayName": "Luyao International",
+    "color": "#2e52a1",
+    "aliases": [
+      "路遥国际货运",
+      "杭州路遥国际货运代理有限公司",
+      "LYEX"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://121.229.168.10:8989/track.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "lvse-international": {
     "displayName": "Lvse International",
     "color": "#2e8b3a",
@@ -76453,6 +76558,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "onefly-logistics": {
+    "displayName": "Onefly Logistics",
+    "color": "#016a31",
+    "aliases": [
+      "久鼎国际物流",
+      "深圳市久鼎国际物流有限公司",
+      "Jiuding International Logistics"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://www.onefly56.com/html/trajectoryQuery/trajectoryQuery.aspx",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "onewhale": {
     "displayName": "One Whale Supply Chain",
     "color": "#3898d8",
@@ -80787,6 +80913,42 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/phantom/trackshipment/?$",
         "params": [
           "trackingNumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "phd-logistics": {
+    "displayName": "PHD Logistics",
+    "color": "#c2944d",
+    "aliases": [
+      "PHD",
+      "PHD LOGISTICS LTD",
+      "保航达",
+      "深圳保航达国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://cn.phd-global.com/zh/",
+    "trackingUrlTemplate": "https://cn.phd-global.com/zh/tracking/?q={trackingNumber}",
+    "trackingSearchUrl": "https://cn.phd-global.com/zh/tracking/",
+    "linkRules": [
+      {
+        "domains": [
+          "phd-global.com",
+          "www.phd-global.com",
+          "cn.phd-global.com"
+        ],
+        "pathPattern": "^/(?:zh|en)/tracking/?$",
+        "params": [
+          "q"
         ]
       }
     ],
@@ -118903,6 +119065,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yunjian-international": {
+    "displayName": "Yunjian International",
+    "color": "#ff3e41",
+    "aliases": [
+      "Yunjian",
+      "云间国际",
+      "广州云间国际货运代理有限公司",
+      "CCCARGO"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "trackingSearchUrl": "http://japan-cargo.com/?waybill_6/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yunjiang-logistics": {
     "displayName": "YJexpress",
     "color": "#ef6c00",
@@ -122341,6 +122525,7 @@ export const CARRIER_IDS = [
   "air-star-xpress",
   "air-tahiti-nui-cargo",
   "airasia-cargo",
+  "airfex",
   "airmee",
   "airmia",
   "airpak-express",
@@ -122527,6 +122712,7 @@ export const CARRIER_IDS = [
   "baisiyu",
   "baiyanda",
   "baiyunda",
+  "banana-express",
   "bandrui-international",
   "bangladesh-post",
   "banling",
@@ -122542,6 +122728,7 @@ export const CARRIER_IDS = [
   "begad",
   "beijie-international",
   "beiran-supply-chain",
+  "beirui-logistics",
   "beiyi",
   "bejot",
   "bel",
@@ -123598,6 +123785,7 @@ export const CARRIER_IDS = [
   "hongxing-express",
   "hongyang-international",
   "hongyi-supply-chain",
+  "hongyu-international",
   "honor-logistics",
   "honour-lane-shipping",
   "honza-logistics",
@@ -124129,6 +124317,7 @@ export const CARRIER_IDS = [
   "lulu-express",
   "lulu-yuntong",
   "luojie-logistics",
+  "luyao-international",
   "lvse-international",
   "lvz-post",
   "lx-pantos",
@@ -124387,6 +124576,7 @@ export const CARRIER_IDS = [
   "ondot-courier",
   "one-stop-logistics",
   "one-world-express",
+  "onefly-logistics",
   "onewhale",
   "onex",
   "onflight-couriers",
@@ -124516,6 +124706,7 @@ export const CARRIER_IDS = [
   "pfc-express",
   "pflogistics",
   "phantom-couriers",
+  "phd-logistics",
   "phlpost",
   "pickit",
   "pickup-mtaani",
@@ -125691,6 +125882,7 @@ export const CARRIER_IDS = [
   "yunfei-express",
   "yunhangtong",
   "yunhuotong",
+  "yunjian-international",
   "yunjiang-logistics",
   "yunsu-supply-chain",
   "yuntuo",
@@ -125996,6 +126188,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "air-star-xpress": [],
   "air-tahiti-nui-cargo": [],
   "airasia-cargo": [],
+  "airfex": [],
   "airmee": ["airmee-1"],
   "airmia": [],
   "airpak-express": [],
@@ -126182,6 +126375,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "baisiyu": [],
   "baiyanda": [],
   "baiyunda": [],
+  "banana-express": [],
   "bandrui-international": [],
   "bangladesh-post": ["bangladesh-post-s10"],
   "banling": [],
@@ -126197,6 +126391,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "begad": [],
   "beijie-international": [],
   "beiran-supply-chain": [],
+  "beirui-logistics": [],
   "beiyi": [],
   "bejot": [],
   "bel": [],
@@ -127253,6 +127448,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hongxing-express": [],
   "hongyang-international": [],
   "hongyi-supply-chain": [],
+  "hongyu-international": [],
   "honor-logistics": [],
   "honour-lane-shipping": [],
   "honza-logistics": [],
@@ -127784,6 +127980,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lulu-express": [],
   "lulu-yuntong": [],
   "luojie-logistics": [],
+  "luyao-international": [],
   "lvse-international": [],
   "lvz-post": [],
   "lx-pantos": [],
@@ -128042,6 +128239,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ondot-courier": [],
   "one-stop-logistics": [],
   "one-world-express": ["one-world-express-1"],
+  "onefly-logistics": [],
   "onewhale": [],
   "onex": [],
   "onflight-couriers": [],
@@ -128171,6 +128369,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pfc-express": ["pfc-express-1"],
   "pflogistics": ["pflogistics-1"],
   "phantom-couriers": [],
+  "phd-logistics": [],
   "phlpost": ["phlpost-s10"],
   "pickit": [],
   "pickup-mtaani": [],
@@ -129346,6 +129545,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yunfei-express": [],
   "yunhangtong": [],
   "yunhuotong": [],
+  "yunjian-international": [],
   "yunjiang-logistics": [],
   "yunsu-supply-chain": [],
   "yuntuo": [],
