@@ -1,0 +1,54 @@
+{
+  "id": "jet-pass",
+  "displayName": "Jet Pass Logistics",
+  "aliases": [
+    "JET PASS LOGISTICS",
+    "Jet Pass",
+    "佳时迅物流",
+    "广东佳时迅物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#e03838"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "jet-pass",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://www.jet-pass-logistics.com/cservices/tracking?num={trackingNumber}",
+    "searchUrl": "https://www.jet-pass-logistics.com/cservices/tracking",
+    "helpUrl": "https://www.jet-pass-logistics.com/",
+    "canaryUrl": "https://www.jet-pass-logistics.com/cservices/tracking",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

@@ -1083,6 +1083,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'europai': ['TEST0000000001'],
   'dpx-express': ['TEST0000000001'],
   'tian-yun': ['TEST0000000001'],
+  'jet-pass': ['TEST0000000001'],
   'zhongxianlian': ['TEST0000000001'],
   'zhongyida': ['TEST0000000001'],
   'ruida-zhengzhou': ['TEST0000000001'],

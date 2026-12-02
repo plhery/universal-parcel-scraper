@@ -1104,6 +1104,7 @@ import { adapter as jeebly } from '../carriers/jeebly/adapter.js';
 import { adapter as jerseyPost } from '../carriers/jersey-post/adapter.js';
 import { adapter as jetExpressEe } from '../carriers/jet-express-ee/adapter.js';
 import { adapter as jetLogistic } from '../carriers/jet-logistic/adapter.js';
+import { adapter as jetPass } from '../carriers/jet-pass/adapter.js';
 import { adapter as jetizz } from '../carriers/jetizz/adapter.js';
 import { adapter as jetlineCouriers } from '../carriers/jetline-couriers/adapter.js';
 import { adapter as jetspeed } from '../carriers/jetspeed/adapter.js';
@@ -3621,6 +3622,7 @@ export const REGISTRY: RegistryDefinition = {
     "jersey-post": jerseyPost,
     "jet-express-ee": jetExpressEe,
     "jet-logistic": jetLogistic,
+    "jet-pass": jetPass,
     "jetizz": jetizz,
     "jetline-couriers": jetlineCouriers,
     "jetspeed": jetspeed,
@@ -6549,6 +6551,7 @@ export const REGISTRY: RegistryDefinition = {
     "jet-express-ee": "jet-express-ee",
     "jet-global": "universal",
     "jet-logistic": "jet-logistic",
+    "jet-pass": "jet-pass",
     "jetizz": "jetizz",
     "jetline-couriers": "jetline-couriers",
     "jetpak": "universal",

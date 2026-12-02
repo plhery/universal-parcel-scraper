@@ -54728,6 +54728,32 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "jet-pass": {
+    "displayName": "Jet Pass Logistics",
+    "color": "#e03838",
+    "aliases": [
+      "JET PASS LOGISTICS",
+      "Jet Pass",
+      "佳时迅物流",
+      "广东佳时迅物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jet-pass",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.jet-pass-logistics.com/cservices/tracking",
+    "trackingUrlTemplate": "https://www.jet-pass-logistics.com/cservices/tracking?num={trackingNumber}",
+    "trackingSearchUrl": "https://www.jet-pass-logistics.com/cservices/tracking",
+    "helpUrl": "https://www.jet-pass-logistics.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "jetizz": {
     "displayName": "Jetizz",
     "color": "#ff0000",
@@ -116952,6 +116978,7 @@ export const CARRIER_IDS = [
   "jet-express-ee",
   "jet-global",
   "jet-logistic",
+  "jet-pass",
   "jetizz",
   "jetline-couriers",
   "jetpak",
@@ -120377,6 +120404,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jet-express-ee": [],
   "jet-global": [],
   "jet-logistic": [],
+  "jet-pass": [],
   "jetizz": [],
   "jetline-couriers": [],
   "jetpak": [],
