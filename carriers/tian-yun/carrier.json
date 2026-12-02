@@ -1,0 +1,65 @@
+{
+  "id": "tian-yun",
+  "displayName": "Tian Yun Logistic",
+  "aliases": [
+    "Tian Yun",
+    "Tianyun",
+    "Tianyun International",
+    "TIANYUN LOGISTIC",
+    "天运",
+    "天运国际"
+  ],
+  "region": {
+    "countries": [
+      "MY",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#191970"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuala_Lumpur",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "tian-yun",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://tianyun.com.my/index.php?route=information/order_tracking/search&order_tracking_search={trackingNumber}",
+    "searchUrl": "https://tianyun.com.my/index.php?route=information/order_tracking",
+    "helpUrl": "https://tianyun.com.my/",
+    "canaryUrl": "https://tianyun.com.my/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "proof_of_delivery",
+      "phone_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "proof_of_delivery",
+      "phone_numbers"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

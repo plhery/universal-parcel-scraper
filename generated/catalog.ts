@@ -97205,6 +97205,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "tian-yun": {
+    "displayName": "Tian Yun Logistic",
+    "color": "#191970",
+    "aliases": [
+      "Tian Yun",
+      "Tianyun",
+      "Tianyun International",
+      "TIANYUN LOGISTIC",
+      "天运",
+      "天运国际"
+    ],
+    "countries": [
+      "MY",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kuala_Lumpur",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tian-yun",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tianyun.com.my/",
+    "trackingUrlTemplate": "https://tianyun.com.my/index.php?route=information/order_tracking/search&order_tracking_search={trackingNumber}",
+    "trackingSearchUrl": "https://tianyun.com.my/index.php?route=information/order_tracking",
+    "helpUrl": "https://tianyun.com.my/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "tianhao-freight": {
     "displayName": "Zhongshan Tianhao International Freight",
     "color": "#333333",
@@ -118208,6 +118237,7 @@ export const CARRIER_IDS = [
   "thelorry",
   "thhy",
   "think-worldwide",
+  "tian-yun",
   "tianhao-freight",
   "tianjing-supply-chain",
   "tianlida-international",
@@ -121632,6 +121662,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "thelorry": ["thelorry-1"],
   "thhy": ["thhy-1"],
   "think-worldwide": [],
+  "tian-yun": [],
   "tianhao-freight": [],
   "tianjing-supply-chain": [],
   "tianlida-international": [],

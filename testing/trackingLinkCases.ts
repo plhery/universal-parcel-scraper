@@ -4459,6 +4459,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'europai', number: 'TEST0000000001',
     route: /^http:\/\/tghcms\.yutengsoft\.cc\/#\/tracking\?order=TEST0000000001$/,
     marker: /暂无数据/, renderTimeoutMs: 30_000 },
+  // Tian Yun's order tracking search renders the number's tab with the store's answer, slowly from Malaysia.
+  { carrier: 'tian-yun', number: 'TEST0000000001',
+    route: /^https:\/\/tianyun\.com\.my\/index\.php\?route=information\/order_tracking\/search&order_tracking_search=TEST0000000001$/,
+    marker: /还没有该物流追踪信息/, renderTimeoutMs: 30_000 },
   // The tracker reads the number from its address, looks it up on load and shows the service's answer.
   { carrier: 'ecparcel', number: 'YOTN20991231900000017',
     route: /^https:\/\/track\.ec-parcel\.com\/track\?trackingNumber=YOTN20991231900000017$/,

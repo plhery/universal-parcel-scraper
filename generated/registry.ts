@@ -2070,6 +2070,7 @@ import { adapter as theDeliveryGroup } from '../carriers/the-delivery-group/adap
 import { adapter as theHumanExpress } from '../carriers/the-human-express/adapter.js';
 import { adapter as thhy } from '../carriers/thhy/adapter.js';
 import { adapter as thinkWorldwide } from '../carriers/think-worldwide/adapter.js';
+import { adapter as tianYun } from '../carriers/tian-yun/adapter.js';
 import { adapter as tianhaoFreight } from '../carriers/tianhao-freight/adapter.js';
 import { adapter as tianjingSupplyChain } from '../carriers/tianjing-supply-chain/adapter.js';
 import { adapter as tianlidaInternational } from '../carriers/tianlida-international/adapter.js';
@@ -4586,6 +4587,7 @@ export const REGISTRY: RegistryDefinition = {
     "the-human-express": theHumanExpress,
     "thhy": thhy,
     "think-worldwide": thinkWorldwide,
+    "tian-yun": tianYun,
     "tianhao-freight": tianhaoFreight,
     "tianjing-supply-chain": tianjingSupplyChain,
     "tianlida-international": tianlidaInternational,
@@ -7869,6 +7871,7 @@ export const REGISTRY: RegistryDefinition = {
     "thelorry": "universal",
     "thhy": "thhy",
     "think-worldwide": "think-worldwide",
+    "tian-yun": "tian-yun",
     "tianhao-freight": "tianhao-freight",
     "tianjing-supply-chain": "tianjing-supply-chain",
     "tianlida-international": "tianlida-international",
