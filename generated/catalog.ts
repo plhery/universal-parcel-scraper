@@ -109814,7 +109814,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Chicago",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "x-trac"
     },
     "canaryUrl": "https://www.xtrac-express.com/tracking",
     "trackingSearchUrl": "https://www.xtrac-express.com/tracking",

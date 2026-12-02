@@ -18,18 +18,36 @@
   "timezone": "America/Chicago",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "x-trac",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://www.xtrac-express.com/tracking",
     "helpUrl": "https://www.xtrac-express.com/contact",
     "canaryUrl": "https://www.xtrac-express.com/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "weight"
+    ],
+    "unavailable": [
+      "eta"
+    ]
   },
   "links": [],
   "detection": [

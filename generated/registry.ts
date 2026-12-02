@@ -2369,6 +2369,7 @@ import { adapter as wusudaInternational } from '../carriers/wusuda-international
 import { adapter as wynnExpress } from '../carriers/wynn-express/adapter.js';
 import { adapter as xExpressRs } from '../carriers/x-express-rs/adapter.js';
 import { adapter as xParcel } from '../carriers/x-parcel/adapter.js';
+import { adapter as xTrac } from '../carriers/x-trac/adapter.js';
 import { adapter as xcargo } from '../carriers/xcargo/adapter.js';
 import { adapter as xdCourier } from '../carriers/xd-courier/adapter.js';
 import { adapter as xdeLogistics } from '../carriers/xde-logistics/adapter.js';
@@ -5018,6 +5019,7 @@ export const REGISTRY: RegistryDefinition = {
     "wynn-express": wynnExpress,
     "x-express-rs": xExpressRs,
     "x-parcel": xParcel,
+    "x-trac": xTrac,
     "xcargo": xcargo,
     "xd-courier": xdCourier,
     "xde-logistics": xdeLogistics,
@@ -8549,7 +8551,7 @@ export const REGISTRY: RegistryDefinition = {
     "x-express-ba": "universal",
     "x-express-rs": "x-express-rs",
     "x-parcel": "x-parcel",
-    "x-trac": "universal",
+    "x-trac": "x-trac",
     "xalq-global": "universal",
     "xcargo": "xcargo",
     "xd-courier": "xd-courier",
