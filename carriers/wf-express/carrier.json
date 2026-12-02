@@ -1,0 +1,62 @@
+{
+  "id": "wf-express",
+  "displayName": "WF Express",
+  "aliases": [
+    "WF",
+    "务沣国际",
+    "務沣國際",
+    "务沣国际物流",
+    "青田务沣供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#3561d4"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "wf-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://www.wf-express.com.cn/cn/tracking/?no={trackingNumber}",
+    "searchUrl": "https://www.wf-express.com.cn/cn/tracking/",
+    "helpUrl": "https://www.wf-express.com.cn/",
+    "canaryUrl": "https://www.wf-express.com.cn/cn/tracking/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

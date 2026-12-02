@@ -107298,6 +107298,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "wf-express": {
+    "displayName": "WF Express",
+    "color": "#3561d4",
+    "aliases": [
+      "WF",
+      "务沣国际",
+      "務沣國際",
+      "务沣国际物流",
+      "青田务沣供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wf-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.wf-express.com.cn/cn/tracking/",
+    "trackingUrlTemplate": "https://www.wf-express.com.cn/cn/tracking/?no={trackingNumber}",
+    "trackingSearchUrl": "https://www.wf-express.com.cn/cn/tracking/",
+    "helpUrl": "https://www.wf-express.com.cn/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "whatsship": {
     "displayName": "WhatsShip",
     "color": "#2563eb",
@@ -120537,6 +120564,7 @@ export const CARRIER_IDS = [
   "western-post",
   "westjet-cargo",
   "westweg",
+  "wf-express",
   "whatsship",
   "whistl",
   "white-dolphin",
@@ -124033,6 +124061,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "western-post": [],
   "westjet-cargo": [],
   "westweg": [],
+  "wf-express": [],
   "whatsship": ["whatsship-1"],
   "whistl": ["whistl-1"],
   "white-dolphin": [],

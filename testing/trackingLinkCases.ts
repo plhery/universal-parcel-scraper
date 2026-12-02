@@ -4514,6 +4514,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'ysf', number: 'TEST0000000001',
     route: /^https:\/\/www\.ysf56\.com\/track\/\?tracking=TEST0000000001$/,
     marker: /Query failed/, renderTimeoutMs: 30_000 },
+  // The tracking page reads the number from its address, looks it up on load and lists it among the numbers asked.
+  { carrier: 'wf-express', number: 'TEST0000000001',
+    route: /^https:\/\/www\.wf-express\.com\.cn\/cn\/tracking\/\?no=TEST0000000001$/,
+    marker: /历史单号：\s*TEST0000000001/, renderTimeoutMs: 30_000 },
   // The tracker reads the number from its address, looks it up on load and shows the service's answer.
   { carrier: 'ecparcel', number: 'YOTN20991231900000017',
     route: /^https:\/\/track\.ec-parcel\.com\/track\?trackingNumber=YOTN20991231900000017$/,

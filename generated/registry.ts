@@ -2298,6 +2298,7 @@ import { adapter as westernBid } from '../carriers/western-bid/adapter.js';
 import { adapter as westernPost } from '../carriers/western-post/adapter.js';
 import { adapter as westjetCargo } from '../carriers/westjet-cargo/adapter.js';
 import { adapter as westweg } from '../carriers/westweg/adapter.js';
+import { adapter as wfExpress } from '../carriers/wf-express/adapter.js';
 import { adapter as whatsship } from '../carriers/whatsship/adapter.js';
 import { adapter as whistl } from '../carriers/whistl/adapter.js';
 import { adapter as whiteDolphin } from '../carriers/white-dolphin/adapter.js';
@@ -4879,6 +4880,7 @@ export const REGISTRY: RegistryDefinition = {
     "western-post": westernPost,
     "westjet-cargo": westjetCargo,
     "westweg": westweg,
+    "wf-express": wfExpress,
     "whatsship": whatsship,
     "whistl": whistl,
     "white-dolphin": whiteDolphin,
@@ -8327,6 +8329,7 @@ export const REGISTRY: RegistryDefinition = {
     "western-post": "western-post",
     "westjet-cargo": "westjet-cargo",
     "westweg": "westweg",
+    "wf-express": "wf-express",
     "whatsship": "whatsship",
     "whistl": "whistl",
     "white-dolphin": "white-dolphin",
