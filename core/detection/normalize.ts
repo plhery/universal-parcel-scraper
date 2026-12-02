@@ -77,7 +77,9 @@ function hasCheckedShape(number: string): boolean {
  * waybills hold fourteen digits after YWE, and its public numbers open with zeros, so a letter O
  * among them is a zero typed as a letter, and a letter J one of its ones read as a letter: no
  * carrier issues YWE with a letter among fourteen digits, and YWE's tracker knows the number with
- * the digit. Allegro One's AD0 numbers hold no vowel after AD0, so a letter O in one
+ * the digit. A Straightship Canada waybill, STRCA and thirteen digits closing with a Luhn check
+ * digit, reads the same without a letter S after it: no carrier issues STRCA, thirteen digits and
+ * S, and Straightship's tracker knows the number only without the S. Allegro One's AD0 numbers hold no vowel after AD0, so a letter O in one
  * is a zero typed as a letter. SPX Brazil's BR numbers hold twelve digits
  * before their last character, so a letter O among them is a zero typed as a
  * letter: no carrier issues such a number, and SPX's tracker knows it with the
@@ -123,6 +125,8 @@ export function normalizeTrackingNumber(raw: string): string {
   if (/^SWENC\d{12}YQ$/.test(value)) return `SWECN${value.slice(5)}`;
   const ywe = /^YWE([\dOJ]{14})$/.exec(value);
   if (ywe && /[OJ]/.test(ywe[1]!)) return `YWE${ywe[1]!.replace(/O/g, '0').replace(/J/g, '1')}`;
+  const straightship = /^(STRCA\d{13})S$/.exec(value)?.[1];
+  if (straightship && CHECKSUMS['luhn-digits'](straightship)) return straightship;
   const allegro = /^AD[0O][0-9B-DF-HJ-NP-TV-XZO]{14}$/.test(value) ? value.slice(2) : '';
   if (allegro.includes('O')) return `AD${allegro.replace(/O/g, '0')}`;
   const jsExpress = /^(JSE[A-Z])([A-Z0])([\dO]{10})YQ$/.exec(value);

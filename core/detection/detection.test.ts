@@ -531,6 +531,18 @@ describe('normalization', () => {
     }
   });
 
+  it('reads a Straightship Canada waybill without a letter S after its check digit', () => {
+    // A public sample (carriers/straightship/numbers.json) with the S.
+    for (const typed of ['STRCA6096486792700S', 'strca 6096 4867 9270 0 s']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe('STRCA6096486792700');
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'straightship', confidence: 'high' });
+    }
+    // A failing check digit, another length or another prefix keeps its S.
+    for (const typed of ['STRCA6096486792701S', 'STRCA609648679270S', 'STRCA60964867927000S', 'STRTD6096486792700S']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads QY after five letters and ten digits as the YQ such waybills end with', () => {
     for (const typed of ['JSEAA9999999999QY', 'jseaa 99999 99999 qy']) {
       expect(normalizeTrackingNumber(typed), typed).toBe('JSEAA9999999999YQ');
