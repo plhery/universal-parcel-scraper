@@ -91220,6 +91220,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "skyjet-logistics": {
+    "displayName": "SkyJet Logistics",
+    "color": "#1A5DAB",
+    "aliases": [
+      "赛捷物流",
+      "SkyJet",
+      "SkyJet Logistics赛捷物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "skyjet-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.skyjet.ltd/",
+    "trackingSearchUrl": "https://www.skyjet.ltd/postdh.php",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "skyking": {
     "displayName": "SkyKing",
     "color": "#ed1c24",
@@ -113711,6 +113734,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "yunyi-express": {
+    "displayName": "Yunyi International Express",
+    "color": "#333333",
+    "aliases": [
+      "运翼国际速递",
+      "运翼国际",
+      "运翼集运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yunyi-express",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.yunyi.world/postdh.php",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yunyi-scm": {
     "displayName": "Yunyi International Supply Chain",
     "color": "#888888",
@@ -119258,6 +119303,7 @@ export const CARRIER_IDS = [
   "skybox",
   "skyex-ae",
   "skyex-gr",
+  "skyjet-logistics",
   "skyking",
   "skynet-in",
   "skynet-my",
@@ -119949,6 +119995,7 @@ export const CARRIER_IDS = [
   "yunhuotong",
   "yunsu-supply-chain",
   "yuntuo",
+  "yunyi-express",
   "yunyi-scm",
   "yurtici-kargo",
   "yushunda",
@@ -122726,6 +122773,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "skybox": [],
   "skyex-ae": [],
   "skyex-gr": [],
+  "skyjet-logistics": [],
   "skyking": [],
   "skynet-in": [],
   "skynet-my": [],
@@ -123417,6 +123465,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yunhuotong": [],
   "yunsu-supply-chain": [],
   "yuntuo": [],
+  "yunyi-express": [],
   "yunyi-scm": [],
   "yurtici-kargo": [],
   "yushunda": [],

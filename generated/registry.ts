@@ -1941,6 +1941,7 @@ import { adapter as skroutzLastMile } from '../carriers/skroutz-last-mile/adapte
 import { adapter as skuare } from '../carriers/skuare/adapter.js';
 import { adapter as skybox } from '../carriers/skybox/adapter.js';
 import { adapter as skyexGr } from '../carriers/skyex-gr/adapter.js';
+import { adapter as skyjetLogistics } from '../carriers/skyjet-logistics/adapter.js';
 import { adapter as skyking } from '../carriers/skyking/adapter.js';
 import { adapter as skynetIn } from '../carriers/skynet-in/adapter.js';
 import { adapter as skynetSa } from '../carriers/skynet-sa/adapter.js';
@@ -2478,6 +2479,7 @@ import { adapter as yunhangtong } from '../carriers/yunhangtong/adapter.js';
 import { adapter as yunhuotong } from '../carriers/yunhuotong/adapter.js';
 import { adapter as yunsuSupplyChain } from '../carriers/yunsu-supply-chain/adapter.js';
 import { adapter as yuntuo } from '../carriers/yuntuo/adapter.js';
+import { adapter as yunyiExpress } from '../carriers/yunyi-express/adapter.js';
 import { adapter as yunyiScm } from '../carriers/yunyi-scm/adapter.js';
 import { adapter as yurticiKargo } from '../carriers/yurtici-kargo/adapter.js';
 import { adapter as yushunda } from '../carriers/yushunda/adapter.js';
@@ -4501,6 +4503,7 @@ export const REGISTRY: RegistryDefinition = {
     "skuare": skuare,
     "skybox": skybox,
     "skyex-gr": skyexGr,
+    "skyjet-logistics": skyjetLogistics,
     "skyking": skyking,
     "skynet-in": skynetIn,
     "skynet-sa": skynetSa,
@@ -5038,6 +5041,7 @@ export const REGISTRY: RegistryDefinition = {
     "yunhuotong": yunhuotong,
     "yunsu-supply-chain": yunsuSupplyChain,
     "yuntuo": yuntuo,
+    "yunyi-express": yunyiExpress,
     "yunyi-scm": yunyiScm,
     "yurtici-kargo": yurticiKargo,
     "yushunda": yushunda,
@@ -7780,6 +7784,7 @@ export const REGISTRY: RegistryDefinition = {
     "skybox": "skybox",
     "skyex-ae": "universal",
     "skyex-gr": "skyex-gr",
+    "skyjet-logistics": "skyjet-logistics",
     "skyking": "skyking",
     "skynet-in": "skynet-in",
     "skynet-my": "universal",
@@ -8492,6 +8497,7 @@ export const REGISTRY: RegistryDefinition = {
     "yunhuotong": "yunhuotong",
     "yunsu-supply-chain": "yunsu-supply-chain",
     "yuntuo": "yuntuo",
+    "yunyi-express": "yunyi-express",
     "yunyi-scm": "yunyi-scm",
     "yurtici-kargo": "yurtici-kargo",
     "yushunda": "yushunda",

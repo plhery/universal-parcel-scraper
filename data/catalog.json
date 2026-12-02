@@ -91215,6 +91215,29 @@
     ],
     "detectionRules": []
   },
+  "skyjet-logistics": {
+    "displayName": "SkyJet Logistics",
+    "color": "#1A5DAB",
+    "aliases": [
+      "赛捷物流",
+      "SkyJet",
+      "SkyJet Logistics赛捷物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "skyjet-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.skyjet.ltd/",
+    "trackingSearchUrl": "https://www.skyjet.ltd/postdh.php",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "skyking": {
     "displayName": "SkyKing",
     "color": "#ed1c24",
@@ -113703,6 +113726,28 @@
     },
     "canaryUrl": "https://yuntuo.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://yuntuo.nextsls.com/tracking/app#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "yunyi-express": {
+    "displayName": "Yunyi International Express",
+    "color": "#333333",
+    "aliases": [
+      "运翼国际速递",
+      "运翼国际",
+      "运翼集运"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yunyi-express",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.yunyi.world/postdh.php",
     "linkRules": [],
     "detectionRules": []
   },

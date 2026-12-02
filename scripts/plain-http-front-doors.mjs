@@ -447,6 +447,7 @@ export const plainHttpFrontDoors = {
   'yunfei-express': 'its tracker is a Changyunda FlowLink page on www.yunfeiexpress.com, served over plain HTTP only',
   yunhuotong: 'its tracker is a Hualei tenant on www.yhtcargo.com:8082, served over plain HTTP only',
   'yunsu-supply-chain': 'its tracker is a Hualei tenant on www.yunsukuajing.com:8082, served over plain HTTP only',
+  'yunyi-express': "its tracker on www.yunyi.world runs Zhuanshunda's consolidation site software, served over plain HTTP only",
   yusuda: 'its tracker is a Hualei install on 134.175.243.207:8082 that it shares with other forwarders, served over plain HTTP only',
   'yuteng-worldwide': 'its tracker is a Hualei tenant on www.yutengguoji.com:8082, served over plain HTTP only',
   'yw-supply-chain': 'its tracker is a Kingtrans tenant on 120.79.77.94:8888, served over plain HTTP only',
