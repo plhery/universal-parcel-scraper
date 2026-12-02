@@ -3,7 +3,8 @@
   "displayName": "YWD",
   "aliases": [
     "Yiwangda",
-    "易网达"
+    "易网达",
+    "ESM"
   ],
   "region": {
     "countries": [
@@ -22,7 +23,10 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 107
+    }
   },
   "capabilities": [
     "history",
@@ -70,5 +74,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "ywd-1",
+      "pattern": "^YT\\d{14}YT$",
+      "confidence": "low"
+    }
+  ]
 }

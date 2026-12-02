@@ -65739,7 +65739,8 @@
     "aliases": [
       "龙猫国际",
       "深圳市龙猫国际物流有限公司",
-      "Longmao International Logistics"
+      "Longmao International Logistics",
+      "Longmaoguojiwuliu"
     ],
     "countries": [
       "CN"
@@ -88876,7 +88877,7 @@
       "mode": "automatic",
       "adapter": "sengi-express",
       "recognitionRank": 119,
-      "recognitionPattern": "^\\d{3}C\\d{8}F$",
+      "recognitionPattern": "^(?:\\d{3}C\\d{8}F|[139]C\\d{4}[A-Z]\\d{6})$",
       "localClocks": true
     },
     "canaryUrl": "https://portal.sengiexpress.com/",
@@ -88890,6 +88891,10 @@
       },
       {
         "pattern": "^\\d{3}C\\d{8}F$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^[139]C\\d{4}[A-Z]\\d{6}$",
         "confidence": "low"
       }
     ]
@@ -116139,7 +116144,8 @@
     "color": "#e8380d",
     "aliases": [
       "Yiwangda",
-      "易网达"
+      "易网达",
+      "ESM"
     ],
     "countries": [
       "CN"
@@ -116149,6 +116155,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "ywd",
+      "recognitionRank": 107,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://www.yiwangda.cn/track.html?c={trackingNumber}",
@@ -116164,7 +116171,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^YT\\d{14}YT$",
+        "confidence": "low"
+      }
+    ]
   },
   "ywe": {
     "displayName": "YWE",
@@ -116292,6 +116304,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "z1-express",
+      "recognitionRank": 101,
       "localClocks": true
     },
     "canaryUrl": "https://t.17track.net/",
@@ -116305,7 +116318,12 @@
         "query": "^(?=(?:.*&)?c=Search(?:&|$))(?=(?:.*&)?a=track(?:&|$))(?:.*&)?trackNumber=([^&]+)(?=&|$)"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^ZY\\d{16}$",
+        "confidence": "low"
+      }
+    ]
   },
   "zadbano": {
     "displayName": "Zadbano",

@@ -35,9 +35,10 @@ of the rtb56 tracking platform.
 
 ## Numbers
 
-The only public waybill is YT, fourteen digits and YT. One sample is too few to tell its series
-from other carriers' numbers, so no rule claims it and the adapter answers explicit selection.
-The sample and its source are in [`numbers.json`](numbers.json).
+Waybills are YT, fourteen digits and YT. Other tenants of the shared platform could print the
+same layout, so the rule is low confidence and recognition asks YWD's tracker, which answers a
+number with no waybill as not found. 17TRACK names the carrier ESM. The sample and its source
+are in [`numbers.json`](numbers.json).
 
 ## Testing
 

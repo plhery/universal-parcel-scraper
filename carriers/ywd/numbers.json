@@ -16,7 +16,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "ywd"
+        ]
       },
       "note": "The example tracking number a tracking directory's YWD page shows. YWD's tracker answers it with a parcel for Switzerland, in customs there."
     }

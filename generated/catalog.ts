@@ -65744,7 +65744,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "aliases": [
       "龙猫国际",
       "深圳市龙猫国际物流有限公司",
-      "Longmao International Logistics"
+      "Longmao International Logistics",
+      "Longmaoguojiwuliu"
     ],
     "countries": [
       "CN"
@@ -88881,7 +88882,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "sengi-express",
       "recognitionRank": 119,
-      "recognitionPattern": "^\\d{3}C\\d{8}F$",
+      "recognitionPattern": "^(?:\\d{3}C\\d{8}F|[139]C\\d{4}[A-Z]\\d{6})$",
       "localClocks": true
     },
     "canaryUrl": "https://portal.sengiexpress.com/",
@@ -88895,6 +88896,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       },
       {
         "pattern": "^\\d{3}C\\d{8}F$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^[139]C\\d{4}[A-Z]\\d{6}$",
         "confidence": "low"
       }
     ]
@@ -116144,7 +116149,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#e8380d",
     "aliases": [
       "Yiwangda",
-      "易网达"
+      "易网达",
+      "ESM"
     ],
     "countries": [
       "CN"
@@ -116154,6 +116160,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "tracking": {
       "mode": "automatic",
       "adapter": "ywd",
+      "recognitionRank": 107,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://www.yiwangda.cn/track.html?c={trackingNumber}",
@@ -116169,7 +116176,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^YT\\d{14}YT$",
+        "confidence": "low"
+      }
+    ]
   },
   "ywe": {
     "displayName": "YWE",
@@ -116297,6 +116309,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "tracking": {
       "mode": "automatic",
       "adapter": "z1-express",
+      "recognitionRank": 101,
       "localClocks": true
     },
     "canaryUrl": "https://t.17track.net/",
@@ -116310,7 +116323,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "query": "^(?=(?:.*&)?c=Search(?:&|$))(?=(?:.*&)?a=track(?:&|$))(?:.*&)?trackNumber=([^&]+)(?=&|$)"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^ZY\\d{16}$",
+        "confidence": "low"
+      }
+    ]
   },
   "zadbano": {
     "displayName": "Zadbano",
@@ -124966,7 +124984,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sendle": ["sendle-1"],
   "sendo-kg": [],
   "sendy-express": [],
-  "sengi-express": ["sengi-express-1","sengi-express-2"],
+  "sengi-express": ["sengi-express-1","sengi-express-2","sengi-express-3"],
   "senpex": [],
   "sentido-do-tempo": [],
   "sentral-cargo": [],
@@ -125812,11 +125830,11 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yuze-international": [],
   "yw-supply-chain": [],
   "ywbz": ["ywbz-1"],
-  "ywd": [],
+  "ywd": ["ywd-1"],
   "ywe": ["ywe-1"],
   "yypost": ["yypost-1"],
   "z-leading": ["z-leading-1"],
-  "z1-express": [],
+  "z1-express": ["z1-express-1"],
   "zadbano": [],
   "zajel": [],
   "zajil": [],
