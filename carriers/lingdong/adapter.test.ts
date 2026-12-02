@@ -154,6 +154,30 @@ describe('Lingdong International tracking adapter', () => {
     expect(result.last_update).toBe('2026-03-06T05:12:40-06:00');
   });
 
+  it('reads USPS’s rows, with its sentence or not, and the way back to the sender after a return as the return', () => {
+    const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
+    const details = payload[0]!.data[0]!.trackDetails;
+    const row = (content: string, location: string, date: string) => ({ ...details[0]!, track_content: content, track_kind: '',
+      track_location: location, track_date: date, track_createdate: date });
+    // Newest first: USPS takes the parcel, sends it on, the return starts and the parcel goes back to the sender.
+    details.unshift(
+      row('Delivered, To Original Sender -> Your item has been delivered to the original sender at 1:00 pm on March 9, 2026 in EXAMPLE TOWN, IL .',
+        'EXAMPLE TOWN, IL', '2026-03-10 03:00:00'),
+      row('Arrived at Military Post Office', 'EXAMPLE TOWN, IL', '2026-03-09 22:00:00'),
+      row('Departed USPS Facility', 'EXAMPLE DISTRIBUTION CENTER', '2026-03-09 12:00:00'),
+      row('Return to Sender Processed', 'EXAMPLE CITY, IL', '2026-03-08 23:00:00'),
+      row('Customs Clearance', 'EXAMPLE CITY', '2026-03-08 22:00:00'),
+      row('Returned to Sender', '', '2026-03-08 12:00:00'),
+      row('Dispatched from USPS International Service Center', 'EXAMPLE INTERNATIONAL DISTRIBUTION CENTER', '2026-03-08 01:00:00'),
+      row('Arrived at USPS Facility -> Your item arrived at our USPS facility in EXAMPLE DISTRIBUTION CENTER on March 7, 2026 at 10:00 am. The item is currently in transit to the destination.',
+        'EXAMPLE DISTRIBUTION CENTER', '2026-03-08 00:00:00'),
+      row('Accepted at USPS Facility', 'EXAMPLE TOWN IL DISTRIBUTION CENTER', '2026-03-07 22:00:00'));
+    const result = parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-11T00:00:00Z'))!;
+    expect(result.events!.slice(0, 9).map(({ stage }) => stage)).toEqual(['returned', 'returned', 'returned', 'returned', 'customs',
+      'returned', 'in_transit', 'in_transit', 'in_transit']);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
+  });
+
   it('reads the page’s unknown-number answer as not found', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
     await expect(adapter(environment(fetcher)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });

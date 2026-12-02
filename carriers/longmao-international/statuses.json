@@ -1,4 +1,25 @@
 {
   "carrier": "longmao-international",
-  "entries": []
+  "entries": [
+    {"wording": "订单信息已收到", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "Order information received: the order's first row, at the Shenzhen transit centre, before the parcel arrives there."},
+    {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The line's record of the order's data, seconds after the order's row."},
+    {"wording": "货物电子信息已经收到", "language": "zh", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The goods' electronic data received, at the same second as the line's record of it."},
+    {"wording": "进入分拨中心", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "Entered the distribution centre: the Shenzhen transit centre's first scan of the parcel, the day after the order's data."},
+    {"wording": "到达收货点", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "Arrived at the receiving point, in Shenzhen, between the transit centre's entry and exit: the parcel is in Longmao's hands."},
+    {"wording": "离开分拨中心", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "Left the distribution centre, towards the line's partner."},
+    {"wording": "Arrived at origin facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "UBI Smart Parcel's facility in China taking the parcel over the day after it left Longmao's transit centre: a hand-over on the way, not the parcel's acceptance."},
+    {"wording": "TRACKING NUMBER ALLOCATED TO PARCEL", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "NZ Post's record of the number it gave the parcel, seconds after UBI's facility took it in: a record of data, not a movement. Relayed without a place on NZ Post's clock."},
+    {"wording": "DELIVERY INSTRUCTIONS ADDED", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "NZ Post's record of the recipient's authority to leave the parcel, written while the parcel is still in China: it moves nothing, so it keeps the stage of the scan before it. Relayed without a place on NZ Post's clock."},
+    {"wording": "Departed from sort facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02"},
+    {"wording": "Shipment is in transit to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02"},
+    {"wording": "RECEIVED SHIPMENT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "UBI's export hub in China taking the parcel in, two days after its origin facility did."},
+    {"wording": "PROCESSED AT ORIGIN HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02"},
+    {"wording": "WEIGHED AT WAREHOUSE", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The hub weighing the parcel, at the second of its processing."},
+    {"wording": "ITEM DESPATCHED TO TRANSSHIPMENT HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02"},
+    {"wording": "EXPORT CUSTOMS CLEARED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "China's export clearance, before the flight."},
+    {"wording": "Clearence processing completed - Export", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The export clearance done, hours before the transshipment hub's uplift."},
+    {"wording": "UPLIFTED FROM TRANSSHIPMENT HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02"},
+    {"wording": "DEPART ORIGIN AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02"},
+    {"wording": "ARRIVED AT DESTINATION AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The flight landing in New Zealand, named by its town."}
+  ]
 }

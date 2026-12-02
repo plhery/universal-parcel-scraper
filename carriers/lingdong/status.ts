@@ -53,15 +53,20 @@ function mapped(wording: string): Stage | undefined {
     .replace(TOWN_ARRIVAL, '$1…'));
 }
 
+// USPS's status followed by its sentence, which names the facility, the day and the time: "Arrived at USPS Facility -> Your
+// item arrived at our USPS facility in … on … at …". The status before the arrow takes its own entry.
+const USPS_SENTENCE = /^([^>]{1,80}?) -> your item\b/;
+
 /**
  * The stage Lingdong International's map gives a row, by its `normalizeStatusWording` wording or
  * the English half shown for it, with a booked flight's day and an arrival's airport or town read as ellipses. A row in both
- * languages that the map lacks whole is read by its English half.
+ * languages that the map lacks whole is read by its English half, and USPS's status with its sentence by the status.
  * A row's kind code, when it has one, groups many wordings and decides nothing.
  */
 export function lingdongStage(_code: string | null, wording: string): Stage | undefined {
   const english = lingdongEnglish(wording);
-  return mapped(wording) ?? (english === undefined ? undefined : mapped(english));
+  const status = USPS_SENTENCE.exec(wording)?.[1];
+  return mapped(wording) ?? (english === undefined ? undefined : mapped(english)) ?? (status === undefined ? undefined : mapped(status));
 }
 
 const FLIGHT_BOOKED_NOTE = 'The flight booked for the parcel, before it flies: a forecast, so the parcel keeps the stage of the scan before it.';

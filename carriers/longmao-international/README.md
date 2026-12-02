@@ -16,16 +16,21 @@ A track without the partner's number is the tracker's answer for a waybill it do
 
 ## Notes
 
-- Rows keep their wall clocks with no instant, as the platform gives no zone. Rows are staged by the
-  shared wording rules; a row they do not read has no stage.
+- Rows keep their wall clocks with no instant, as the platform gives no zone. On the line to New
+  Zealand, NZ Post's records of the number's allocation and of delivery instructions come without a
+  place on NZ Post's clock and are read on New Zealand's: read on China's, the allocation came
+  five hours before the UBI facility scan it follows by seconds.
+- The stage comes from the wording in [status.ts](status.ts), from [statuses.json](statuses.json);
+  a row the map lacks is read by the shared wording rules. Delivery instructions added move
+  nothing and keep the stage of the scan before them.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the
   carrier instead of probing it.
 
 ## Limitations
 
 - A found record holds the Shenzhen transit centre's Chinese rows, then the English rows of the line
-  abroad, such as UBI Smart Parcel's to New Zealand. The shared wording rules stage them; the carrier
-  has no map of its own, so a row they do not read has no stage.
+  abroad, such as UBI Smart Parcel's and NZ Post's to New Zealand. A row neither the map nor the
+  shared rules read has no stage.
 - The result names no delivery carrier.
 
 ## Numbers

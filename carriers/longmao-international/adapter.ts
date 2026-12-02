@@ -1,26 +1,42 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import type { CarrierResult } from '../../core/result/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
-import { classifyWording, type ClassifiedWording } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { isoTime } from '../../core/time/index.js';
 import { normalizeKingtransNumber, readKingtrans, type KingtransTenant } from '../yinghui/kingtrans.js';
+import { longmaoStage, statusMap } from './status.js';
 
 /** Longmao International's tenant of the Kingtrans platform, which answers over plain HTTP only. */
 export const ORIGIN = 'http://159.75.54.38:8888';
 
-/**
- * No Longmao International row has been seen, so the carrier has no wordings of its own: a row is staged by the
- * shared wording rules, and one they do not read has no stage.
- */
-const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
-function stage(description: string): ClassifiedWording | null {
-  const worded = classifyWording(description, 'in_transit');
-  return worded.source !== 'none' ? worded : null;
+// NZ Post's records of the parcel's data on the line to New Zealand, relayed without a place on NZ Post's clock: read
+// on China's, the number's allocation would come hours before the UBI facility scan it follows by seconds.
+const NZ_POST_RECORDS: ReadonlySet<string> = new Set(['tracking number allocated to parcel', 'delivery instructions added']);
+const NZ_ZONE = 'Pacific/Auckland';
+
+/** The record with NZ Post's placeless rows dated on New Zealand's clock; the other rows keep their wall clocks alone. */
+export function datePartnerClocks(result: CarrierResult): CarrierResult {
+  if (result.destination_country !== 'NZ' || !result.events) return result;
+  const events = result.events.map((event): CarrierEvent => {
+    const { local_time } = event;
+    if (!local_time || event.location || !NZ_POST_RECORDS.has(normalizeStatusWording(event.description ?? ''))) return event;
+    const time = isoTime(local_time, NZ_ZONE)?.iso;
+    return time ? { local_time, time, ...event, time_zone: NZ_ZONE, time_zone_basis: 'carrier' } : event;
+  });
+  const dated: CarrierResult = { ...result, events };
+  if (events[0]?.time) {
+    dated.last_update = events[0].time;
+    delete dated.last_update_local;
+  }
+  return dated;
 }
 
-export const TENANT: KingtransTenant = { carrier: 'longmao-international', provider: 'Longmao International', origin: ORIGIN, stage, statusMap };
+export const TENANT: KingtransTenant = {
+  carrier: 'longmao-international', provider: 'Longmao International', origin: ORIGIN, stage: longmaoStage, statusMap,
+  track: datePartnerClocks,
+};
 
 const normalize = (raw: string): string => normalizeKingtransNumber(raw, TENANT.provider);
 

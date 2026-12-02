@@ -30,7 +30,10 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   stage, only the fuller row is kept. A row of punctuation alone, as the full stop the tracker can
   show after the warehouse's departure, names nothing and is left out.
   On a line UPS delivers, the tracker copies UPS's label row in Chinese and in English, as
-  [JRT's](../jrt/README.md) does.
+  [JRT's](../jrt/README.md) does. USPS's rows come as its status alone or with its sentence
+  after an arrow ("Arrived at USPS Facility -> Your item arrived …"), read by the status. After a
+  return to the sender, the parcel's way back and its delivery to the original sender read as
+  the return, not as a delivery.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, as
   [GZYL's](../gzyl/README.md) are, and are read on it; a row dated after the lookup is held
   back. Poste Italiane's relayed scans are on it too: the platform wrote one hours after its

@@ -2282,6 +2282,27 @@ describe('declared status maps', () => {
     expect(answer('topyou', '15', 'Consignment received at the PostNL Acceptance Centre')).toEqual(mapped('in_transit'));
   });
 
+  it("answers Lingdong's relayed USPS rows with their sentence or not and the return to the sender, HuaHan's Canadian line partner rows and Longmao International's rows", () => {
+    for (const [carrier, wording, stage] of [
+      ['lingdong', 'Accepted at USPS Facility', 'in_transit'], ['lingdong', 'Departed USPS Facility', 'in_transit'],
+      ['lingdong', 'Arrived at USPS Facility -> Your item arrived at our USPS facility in EXAMPLE CITY, IL 00000 on January 2, 2026 at 3:04 am. The item is currently in transit to the destination.', 'in_transit'],
+      ['lingdong', 'Dispatched from USPS International Service Center', 'in_transit'], ['lingdong', 'Arrived at Military Post Office', 'in_transit'],
+      ['lingdong', 'Customs Clearance', 'customs'],
+      ['lingdong', 'Returned to Sender', 'returned'], ['lingdong', 'Return to Sender Processed', 'returned'],
+      ['lingdong', 'Delivered, To Original Sender -> Your item was delivered to the original sender at 3:04 am on January 2, 2026 in EXAMPLE TOWN, IL 00000.', 'returned'],
+      ['huahan', 'Picked up', 'in_transit'], ['huahan', 'Consignment received at transit point', 'in_transit'], ['huahan', 'Start site transport shipment', 'in_transit'],
+      ['huahan', 'Export released', 'in_transit'], ['huahan', 'Flight arrived', 'in_transit'], ['huahan', 'Under clearance', 'customs'],
+      ['huahan', 'Item was released by customs and is now with Canada Post for processing', 'in_transit'], ['huahan', 'Item departed', 'in_transit'],
+      ['longmao-international', '订单信息已收到', 'registered'], ['longmao-international', 'TRACKING NUMBER ALLOCATED TO PARCEL', 'registered'],
+      ['longmao-international', '进入分拨中心', 'accepted'], ['longmao-international', '到达收货点', 'accepted'],
+      ['longmao-international', 'Arrived at origin facility', 'in_transit'], ['longmao-international', 'EXPORT CUSTOMS CLEARED', 'in_transit'],
+      ['longmao-international', 'ARRIVED AT DESTINATION AIRPORT', 'in_transit'],
+    ] as const) expect(answer(carrier, null, wording), `${carrier}: ${wording}`).toEqual(mapped(stage));
+    // A sentence after a status the map does not list says nothing.
+    expect(answer('lingdong', null, 'Example status -> Your item is at an example place.')).toEqual(unknown);
+    expect(answer('longmao-international', null, 'DELIVERY INSTRUCTIONS ADDED')).toEqual(gap);
+  });
+
   it("answers GOFO's last-mile rows DHLink relays and Delnext's transit and unavailable pickup point", () => {
     expect(answer('dhlink', null, 'Package departed from sorting center')).toEqual(mapped('in_transit'));
     expect(answer('dhlink', null, 'Preparing for delivery')).toEqual(mapped('in_transit'));

@@ -76,6 +76,10 @@ to the destination carrier's scans.
   map knows them and the code otherwise. It puts `CB` on Landmark Global's depot departure too,
   days before bpost's delivery round. USPS's pre-advice and DHL's record of the sender's data,
   written while HuaHan still has the parcel, are registered.
+- On the Canadian line the reply relays the air partner's rows without a code, after HuaHan's
+  departure: its pickup, transit point, export release and the flight's arrival read as transit,
+  the import clearance as customs. HuaHan has accepted the parcel by then, so the pickup is a
+  hand-over on the way.
 
 ## Numbers
 

@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter } from './adapter.js';
+import { parseKingtransRecord } from '../yinghui/kingtrans.js';
+import { adapter, TENANT } from './adapter.js';
 
 // A made-up number, which the tracker answers as unknown.
 const UNKNOWN = 'TEST0000000001';
@@ -40,5 +41,38 @@ describe('Longmao International', () => {
       await expect(adapter(environment(fetcher)).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  // A synthetic record of the line to New Zealand, newest first: the transit centre's rows, UBI's and NZ Post's.
+  const ROWS: ReadonlyArray<readonly [string, string, string]> = [
+    ['2026-03-06 09:26:00', 'EXAMPLE CITY', 'ARRIVED AT DESTINATION AIRPORT'],
+    ['2026-03-05 18:07:00', '', 'DEPART ORIGIN AIRPORT'],
+    ['2026-03-03 02:48:44', '', 'DELIVERY INSTRUCTIONS ADDED'],
+    ['2026-03-02 01:10:10', '', 'TRACKING NUMBER ALLOCATED TO PARCEL'],
+    ['2026-03-01 20:10:06', 'EXAMPLE TOWN', 'Arrived at origin facility'],
+    ['2026-02-28 10:00:00', '深圳', '离开分拨中心'],
+    ['2026-02-27 10:00:00', '深圳', '进入分拨中心'],
+    ['2026-02-26 10:00:00', '深圳', '订单信息已收到'],
+  ];
+  const record = (rows: ReadonlyArray<readonly [string, string, string]>, country = 'NEW ZEALAND') => '<?xml version="1.0" encoding="UTF-8"?><xdoc><xout>'
+    + `<track index="0" billid="${UNKNOWN}" transbillid="${UNKNOWN}" newbillid="${UNKNOWN}" countryEn="${country}">`
+    + rows.map(([sdate, place, intro], index) => `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="${place}" intro="${intro}" />`).join('')
+    + '</track></xout></xdoc>';
+
+  it('stages its rows by its map and reads NZ Post’s placeless records on New Zealand’s clock', () => {
+    const result = parseKingtransRecord(record(ROWS), UNKNOWN, TENANT);
+    expect(result.events!.map(({ stage }) => stage)).toEqual(['in_transit', 'in_transit', undefined, 'registered', 'in_transit', 'in_transit',
+      'accepted', 'registered']);
+    // Read on China's clock, the number's allocation would come five hours before the facility scan it follows by seconds.
+    expect(result.events![2]).toEqual({ local_time: '2026-03-03T02:48:44', time: '2026-03-03T02:48:44+13:00', description: 'DELIVERY INSTRUCTIONS ADDED',
+      time_zone: 'Pacific/Auckland', time_zone_basis: 'carrier' });
+    expect(result.events![3]).toMatchObject({ local_time: '2026-03-02T01:10:10', time: '2026-03-02T01:10:10+13:00', time_zone_basis: 'carrier' });
+    for (const index of [0, 1, 4, 7]) expect(result.events![index], String(index)).not.toHaveProperty('time');
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map', last_update: null,
+      last_update_local: '2026-03-06T09:26:00', destination_country: 'NZ' });
+    // The newest row on NZ Post's clock dates the record; another line's rows keep their wall clocks.
+    expect(parseKingtransRecord(record(ROWS.slice(2)), UNKNOWN, TENANT)).toMatchObject({ last_update: '2026-03-03T02:48:44+13:00' });
+    expect(parseKingtransRecord(record(ROWS.slice(2)), UNKNOWN, TENANT)).not.toHaveProperty('last_update_local');
+    expect(parseKingtransRecord(record(ROWS, 'AUSTRALIA'), UNKNOWN, TENANT).events!.some((event) => event.time)).toBe(false);
   });
 });

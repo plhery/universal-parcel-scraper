@@ -1288,6 +1288,7 @@ import { statusMap as yunfeiExpress } from '../../carriers/yunfei-express/status
 import { statusMap as jdiex } from '../../carriers/jdiex/status.js';
 import { statusMap as jiachenExpress } from '../../carriers/jiachen-express/status.js';
 import { statusMap as longcps } from '../../carriers/longcps/status.js';
+import { statusMap as longmaoInternational } from '../../carriers/longmao-international/status.js';
 import { statusMap as bester } from '../../carriers/bester/status.js';
 import { statusMap as bridgeIntl } from '../../carriers/bridge-intl/status.js';
 import { statusMap as dyexpress } from '../../carriers/dyexpress/status.js';
@@ -1837,6 +1838,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   jdiex,
   'jiachen-express': jiachenExpress,
   longcps,
+  'longmao-international': longmaoInternational,
   bester, 'bridge-intl': bridgeIntl,
   dyexpress,
   zsda56,
