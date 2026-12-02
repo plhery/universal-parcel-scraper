@@ -6,6 +6,7 @@ import { normalizeCarrierResult, type CarrierResult } from '../../core/result/in
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import type { StepRecord } from '../../core/telemetry/index.js';
 import { resultTimezone } from '../../core/time/result.js';
+import { universalCarrierHints } from '../../providers/shared/hints.js';
 import { CorreosExpressTracker, adapter } from './adapter.js';
 import {
   correosExpressFeedResult, fixedExplanation, normalizeCorreosExpressNumber, parseCorreosExpress, parseCorreosExpressFeed,
@@ -799,5 +800,17 @@ describe('Correos Express in Portuguese', () => {
     const note = answering(edit($ => $('tbody tr').eq(1).find('td').last().text('. PRIVATE_SYNTHETIC_INCIDENT'), portuguese), () => response(failedRound));
     expect((await adapter(environment(note)).track({ number: NUMBER, language: 'pt' })).events?.[1]).toMatchObject({ description: 'Tracking update' });
     expect(urls(note).filter(url => !url.startsWith(FEED))).toEqual([FORM_PT]);
+  });
+});
+
+describe('Ship24 naming Correos de España', () => {
+  const sample = (carrier: string, pattern: RegExp): string => (JSON.parse(readFileSync(new URL(`../${carrier}/numbers.json`, import.meta.url), 'utf8')) as { records: { number: string; evidence: string }[] })
+    .records.find((record) => record.evidence !== 'synthetic' && pattern.test(record.number))!.number;
+
+  it('names Correos Express for its sixteen digits, and Correos for Correos\'s own numbers', () => {
+    expect(universalCarrierHints(['Correos de España'], sample('correos-express', /^99\d{14}$/)))
+      .toEqual({ reported_carriers: ['Correos de España'], discovered_carrier: 'correos-express' });
+    expect(universalCarrierHints(['Correos de España'], sample('correos-spain', /^[A-Z]{2}\d{9}ES$/)))
+      .toMatchObject({ discovered_carrier: 'correos-spain' });
   });
 });

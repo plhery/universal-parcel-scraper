@@ -109,6 +109,10 @@ when the localizador cannot be read, its failure is the answer.
 The Android app tracks through an account-bound API that needs a client code,
 and its replies carry recipient details, so it is not used.
 
+Ship24 names Correos de España, its parent's post, for Correos Express parcels. Beside a number
+that a Correos Express rule fits and none of Correos's rules does, that name points to Correos
+Express.
+
 ## Testing
 
 Set `CORREOS_EXPRESS_TRACKING_NUMBER` to an authorized real reference and optionally

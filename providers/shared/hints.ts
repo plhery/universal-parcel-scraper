@@ -96,10 +96,12 @@ const ADAPTER_NUMBERS: Readonly<Record<string, (trackingNumber: string) => boole
 /**
  * Carriers whose name providers also write for a sister company's shipments,
  * which only the number tells apart: Postal Ninja names FAN Courier for FAN
- * Courier International's. The sister whose rule fits a number the named
- * carrier's rules do not is the hint.
+ * Courier International's, and Ship24 names Correos de España for Correos
+ * Express's. The sister whose rule fits a number the named carrier's rules do
+ * not is the hint.
  */
 const NAME_SISTERS: Readonly<Record<string, readonly string[]>> = {
+  'correos-spain': ['correos-express'],
   'fan-courier': ['fan-courier-international'],
 };
 
