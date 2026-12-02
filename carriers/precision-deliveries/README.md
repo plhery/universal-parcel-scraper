@@ -28,8 +28,9 @@ parcels to Precision's tracker. Tracked through the lookup its tracking page mak
   parcels; the one that names the number is the answer.
 - Each scan gives `scandatetime` in UTC and `scandatetimelocal`, the wall clock the page shows.
   Their difference is the scan's offset, and the event keeps the instant with it. The manifest
-  row gives the same clock twice, so it does not say which one it is and stays `local_time`, as
-  does a difference outside Canada's offsets.
+  row gives the same clock twice, and it is UTC's: on Canada's clocks manifests came after the
+  parcel's first physical scan or after a lookup that had already returned them. A scan without
+  the page's clock is on UTC too. A difference outside Canada's offsets stays `local_time`.
 - Amazon parcels carry Amazon's scan codes, other parcels Precision's. The page's own code table
   files the out-for-delivery and delivery codes, which the map follows; the other codes mapped
   are those seen in replies. `Manifest Scan`, code `1`, is the shipper's manifest before any

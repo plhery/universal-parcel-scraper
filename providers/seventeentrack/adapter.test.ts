@@ -886,6 +886,9 @@ describe('17TRACK result parsing', () => {
     // A hand-over to a warehouse is no delivery: a row of Juxi's own, as labeled.
     expect(parse17TrackResponse(reply(190384, 'CH', [row('2026-11-09', '10:39:40', 'Delivered to warehouse', '')]), number).events?.[0]?.time)
       .toBe('2026-11-09T02:39:40.000Z');
+    // Juxi's own station rows abroad name their place by a region's and a country's codes: as labeled.
+    expect(parse17TrackResponse(reply(190384, 'US', [row('2026-11-09', '10:39:40', 'Parcel received by XYZ01.', 'GA, US')]), number).events?.[0]?.time)
+      .toBe('2026-11-09T02:39:40.000Z');
     // Another feed keeps 17TRACK's reading.
     expect(parse17TrackResponse(reply(100999, 'US', [row('2026-11-08', '11:14:15', 'Arrived', 'Miami,FL')]), number).events?.[0]?.time)
       .toBe('2026-11-08T03:14:15.000Z');

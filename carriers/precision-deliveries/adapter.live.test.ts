@@ -12,9 +12,9 @@ describe('Precision Deliveries live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'precision-deliveries', source: 'precision-deliveries' });
     expect(answer.attempts[0]).toMatchObject({ source: 'precision-deliveries', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every scan has a code and its wording; a physical scan carries its offset, the manifest row the page's wall clock.
+    // Every scan has a code and its wording; a physical scan carries its offset, the manifest row UTC.
     expect(answer.result.events.every((event) => event.description && event.provider_code)).toBe(true);
-    expect(answer.result.events.every((event) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}-0[2-8]:[03]0$/.test(String(event.time))
+    expect(answer.result.events.every((event) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:-0[2-8]:[03]0|Z)$/.test(String(event.time))
       || (event.time === undefined && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time))))).toBe(true);
     expect(answer.result.events.some((event) => event.time)).toBe(true);
   }, 45_000);

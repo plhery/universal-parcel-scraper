@@ -59,14 +59,17 @@ function wallClock(row: Record<string, unknown>, key: string): string | null {
 /**
  * A scan's clock. `scandatetime` is UTC and `scandatetimelocal` the wall clock
  * the page shows: their difference is the scan's offset, and an instant keeps
- * it. Where the two agree, as on the manifest row, the reply does not say which
- * one it gives, so the page's wall clock stays local.
+ * it. Where the two agree, as on the manifest row, or the page's clock is
+ * missing, the scan is on UTC: read on Canada's clocks, manifests came after
+ * the parcel's first physical scan or after a lookup that had already returned
+ * them. A difference outside Canada's offsets keeps the page's wall clock.
  */
 function scanClock(row: Record<string, unknown>): { clock: { time: string } | { local_time: string }; order: string } {
   const utc = wallClock(row, 'scandatetime');
-  const local = wallClock(row, 'scandatetimelocal') ?? utc;
+  const local = wallClock(row, 'scandatetimelocal');
+  if (utc && (!local || local === utc)) return { clock: { time: `${utc}Z` }, order: utc };
   if (!local) throw new SchemaError(PROVIDER, 'Precision Deliveries returned a scan without a time');
-  if (utc && utc !== local) {
+  if (utc) {
     const instant = DateTime.fromISO(utc, { zone: 'UTC' });
     const offset = DateTime.fromISO(local, { zone: 'UTC' }).diff(instant, 'minutes').minutes;
     if (Number.isInteger(offset) && offset % 30 === 0 && offset >= MIN_OFFSET && offset <= MAX_OFFSET) {

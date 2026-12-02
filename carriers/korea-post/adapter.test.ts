@@ -10,13 +10,13 @@ const DOMESTIC = '6000000000000';
 const fixture = (name = 'delivered') => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 
 describe('Korea Post international history', () => {
-  it('binds the requested table, reverses portal order and retains unresolved wall clocks', () => {
+  it('binds the requested table, reverses portal order and retains the destination post’s wall clocks', () => {
     const result = normalizeCarrierResult(parse(fixture(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null, receiver_name: 'PRIVATE_RECIPIENT' });
     expect(result.events).toHaveLength(5);
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-03-05T11:30:00', description: 'Delivery complete' });
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'failed_attempt', 'customs', 'in_transit', 'accepted']);
-    expect(result.events?.every((event) => event.time === undefined)).toBe(true);
+    expect(result.events?.map((event) => event.time ?? null)).toEqual([null, null, null, null, '2026-02-28T23:10:00Z']);
     expect(JSON.stringify({ ...result, receiver_name: undefined })).not.toContain('PRIVATE');
     expect(result.signed_by).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
@@ -62,6 +62,36 @@ describe('Korea Post international history', () => {
     if (mode === 'empty') history.find('tbody').empty();
     if (mode === 'cell') history.find('tbody tr').last().find('td').last().remove();
     expect(() => parse($.html(), NUMBER)).toThrow();
+  });
+
+  it('dates a Korean item’s scans in Korea on Korea’s clock until it leaves, whatever its offices’ names', () => {
+    const $ = load(fixture());
+    const body = $('table').last().find('tbody');
+    const template = body.find('tr').first();
+    const scans = [['08:10 01-Mar-2026', 'Posting/Collection', 'DHAKA'], ['11:40 01-Mar-2026', 'Departure from inward office of exchange', 'DHAKA'],
+      ['18:20 01-Mar-2026', 'Arrival at outward office of exchange', 'EXAMPLE OFFICE'], ['23:05 01-Mar-2026', 'Received by Air carriers', 'INCHEON'],
+      ['09:30 02-Mar-2026', 'Departure from the Airport', 'INCHEON'], ['06:00 02-Mar-2026', 'Arrival at transit office of exchange', 'EXAMPLE CITY'],
+      ['14:30 02-Mar-2026', 'Arrival at Destination Airport', 'EXAMPLE CITY']];
+    body.empty();
+    for (const [clock, status, office] of scans) {
+      const row = template.clone();
+      row.find('td').eq(0).text(clock!);
+      row.find('td').eq(1).text(status!);
+      row.find('td').eq(2).text(office!);
+      body.append(row);
+    }
+    const clocks = (html: string, number = NUMBER) => parse(html.replaceAll(NUMBER, number), number).events!
+      .map((event) => [event.time ?? `local ${event.local_time}`, event.time_zone, event.time_zone_basis]);
+    const seoul = (time: string) => [time, 'Asia/Seoul', 'carrier'];
+    // After the departure from the airport, a transit office's scan keeps its wall clock, as does the delivering post's arrival.
+    expect(clocks($.html())).toEqual([['local 2026-03-02T14:30:00', undefined, undefined], ['local 2026-03-02T06:00:00', undefined, undefined],
+      seoul('2026-03-02T00:30:00Z'), seoul('2026-03-01T14:05:00Z'), seoul('2026-03-01T09:20:00Z'), seoul('2026-03-01T02:40:00Z'),
+      seoul('2026-02-28T23:10:00Z')]);
+    // Still in Korea, its newest scan dates the item.
+    body.find('tr').slice(4).remove();
+    expect(parse($.html(), NUMBER)).toMatchObject({ last_status_text: 'Received by Air carriers', last_update: '2026-03-01T14:05:00Z' });
+    // An item posted abroad keeps the portal's wall clocks.
+    expect(clocks($.html(), 'EE000000005CN').every(([time]) => time!.startsWith('local '))).toBe(true);
   });
 
   it('does not confuse delivery to a destination operator with final delivery', () => {

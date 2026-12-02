@@ -22,6 +22,10 @@ const DOMESTIC_MISSING = '현재 고객님이 신청하신 접수번호에 대�
 const RECIPIENT = /^Recipient\s*:\s*(.*)$/i;
 // Who took a domestic parcel, as its delivery's status cell names them after the label.
 const RECEIVED = /\(\s*수령인\s*:/;
+// An international item's scans that take it out of Korea, and those of the post that delivers it.
+const DEPARTURES = new Set(['Handed over to a transport company', 'Received by Air carriers', 'Departure from the Airport']);
+const ABROAD = new Set(['Arrival at Destination Airport', 'Delivered to Destination Post', 'Arrival at inward office of exchange',
+  'Ready for customs clearance', 'Unsuccessful delivery', 'Delivery complete']);
 
 export function normalizeKoreaPostNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '');
@@ -37,6 +41,25 @@ function eventTime(raw: string): string {
   // The portal explicitly uses destination-local time after handover. Preserve
   // its sequence and wall clocks; a Korea-wide timezone would corrupt these.
   return parsed.toISO({ suppressMilliseconds: true, includeOffset: false });
+}
+
+/**
+ * Dates an item's scans in Korea, given newest first, on Korea's one clock: those of an item posted
+ * in Korea until it leaves, before any scan of the post that delivers it. Korean offices' names can
+ * be a namesake's abroad, such as a township's that a district of Dhaka shares, so the place does not
+ * date them.
+ */
+function dateKoreanLeg(events: CarrierEvent[], number: string): void {
+  if (!number.endsWith('KR')) return;
+  let end = events.length;
+  while (end > 0 && !ABROAD.has(events[end - 1]!.description!)) end -= 1;
+  let leg = end;
+  while (leg < events.length && !DEPARTURES.has(events[leg]!.description!)) leg += 1;
+  if (leg === events.length) leg = end;
+  for (const event of events.slice(leg)) {
+    const clock = firstOccurrence(DateTime.fromISO(event.local_time!, { zone: 'Asia/Seoul' }));
+    Object.assign(event, { time: clock.toUTC().toISO({ suppressMilliseconds: true })!, time_zone: 'Asia/Seoul', time_zone_basis: 'carrier' });
+  }
 }
 
 /** A basic-information cell's first line: the name, above the date the page puts under it. */
@@ -90,11 +113,12 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     if (name) recipients.set(event, name);
     events.push(event);
   }
+  dateKoreanLeg(events, number);
   const latest = events[0]!;
   const classified = koreaPostStatus(latest.description!);
   const signedBy = classified?.stage === 'delivered' ? recipients.get(latest) : undefined;
   return { status: classified?.status ?? 'unknown', ...(classified ? { current_stage: classified.stage } : {}),
-    last_status_text: latest.description, last_update: null,
+    last_status_text: latest.description, last_update: latest.time ?? null,
     ...(addressee ? { receiver_name: addressee } : {}), ...(signedBy ? { signed_by: signedBy } : {}), events: events.slice(0, 100) };
 }
 

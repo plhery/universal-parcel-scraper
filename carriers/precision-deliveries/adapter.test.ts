@@ -58,7 +58,7 @@ describe('Precision Deliveries HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(2);
   });
 
-  it('reads a delivered parcel newest first, with each scan’s offset and the manifest row’s wall clock', () => {
+  it('reads a delivered parcel newest first, with each scan’s offset and the manifest row on UTC', () => {
     const result = parsePrecision(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered - Mailroom/Mailbox', last_update: '2026-01-20T21:41:20-05:00', expected_delivery: null,
@@ -68,10 +68,10 @@ describe('Precision Deliveries HTTP adapter', () => {
       ['2026-01-20T09:20:30-05:00', 'AMNS1', 'out_for_delivery', 'Out for Delivery'],
       ['2026-01-20T09:05:00-05:00', 'AMNS1', 'out_for_delivery', 'Out for Delivery'],
       ['2026-01-20T07:30:45-05:00', 'AMZ_INBOUND_X4_NS', 'accepted', 'Received at Terminal'],
-      // The manifest row gives the same clock twice: the page's wall clock, without an offset.
-      ['2026-01-19T06:15:10', '1', 'registered', 'Manifest Scan'],
+      // The manifest row gives the same clock twice: UTC's.
+      ['2026-01-19T06:15:10Z', '1', 'registered', 'Manifest Scan'],
     ]);
-    expect(result.events!.at(-1)).not.toHaveProperty('time');
+    expect(result.events!.at(-1)).not.toHaveProperty('local_time');
     expect(result).not.toHaveProperty('last_update_local');
     // A second Received at Terminal, the next morning after the manifest, is the parcel on its way.
     const again = parsePrecision(changed('delivered', (parcel) => {
@@ -92,21 +92,23 @@ describe('Precision Deliveries HTTP adapter', () => {
       // Received at Terminal after the first-mile receipt is movement, not a second acceptance.
       ['2026-07-02T09:45:00-04:00', 'AMZ_INBOUND_X4_NS', 'in_transit'],
       ['2026-06-30T17:10:05-04:00', 'INBOUND_RCVD', 'accepted'],
-      ['2026-06-29T13:02:11', '1', 'registered'],
+      ['2026-06-29T13:02:11Z', '1', 'registered'],
     ]);
     // A reply listed newest first is read as it is.
     const reversed = parsePrecision(changed('in-transit', (parcel) => { parcel.scanevents.reverse(); }), IN_TRANSIT);
     expect(reversed.events!.map((event) => event.provider_code)).toEqual(result.events!.map((event) => event.provider_code));
-    // A parcel whose newest scan is the manifest row is dated by its wall clock.
+    // A parcel whose newest scan is the manifest row is dated on UTC.
     const manifested = parsePrecision(changed('in-transit', (parcel) => { parcel.scanevents.splice(1); }), IN_TRANSIT);
-    expect(manifested).toMatchObject({ status: 'pending', current_stage: 'registered', last_update: null, last_update_local: '2026-06-29T13:02:11' });
+    expect(manifested).toMatchObject({ status: 'pending', current_stage: 'registered', last_update: '2026-06-29T13:02:11Z' });
+    expect(manifested).not.toHaveProperty('last_update_local');
   });
 
-  it('keeps a clock without a Canadian offset as the page shows it, and rejects one it cannot read', () => {
+  it('keeps a clock without a Canadian offset as the page shows it, reads UTC without the page’s clock, and rejects one it cannot read', () => {
     const clocks = (change: (row: Row) => void) => parsePrecision(changed('in-transit', (parcel) => change(parcel.scanevents.at(-1)!)), IN_TRANSIT).events![0]!;
     expect(clocks((row) => { row.scandatetimelocal = '2026-07-03 14:15:40'; })).toMatchObject({ local_time: '2026-07-03T14:15:40' });
     expect(clocks((row) => { row.scandatetimelocal = '2026-07-03 08:15:41'; })).toMatchObject({ local_time: '2026-07-03T08:15:41' });
-    expect(clocks((row) => { row.scandatetimelocal = null; })).toMatchObject({ local_time: '2026-07-03T12:15:40' });
+    expect(clocks((row) => { row.scandatetimelocal = null; })).toMatchObject({ time: '2026-07-03T12:15:40Z' });
+    expect(clocks((row) => { row.scandatetime = null; })).toMatchObject({ local_time: '2026-07-03T08:15:40' });
     expect(clocks((row) => { row.scandatetimelocal = '2026-07-03 09:45:40'; })).toMatchObject({ time: '2026-07-03T09:45:40-02:30' });
     expect(clocks((row) => { row.scandatetime = '2026-07-03 12:15:40.000'; })).toMatchObject({ time: '2026-07-03T08:15:40-04:00' });
     for (const value of ['03/07/2026 08:15', '2026-07-03 24:00:00', '2026-02-30 08:15:40', 20260703]) {

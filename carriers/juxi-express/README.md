@@ -26,9 +26,10 @@ parcel to names DHLink.
 
 ## Times
 
-Universal providers relay Juxi's rows with Beijing's clock. Its own rows, in China or with no
-place, are on that clock. The scans of the carrier that delivers abroad, which Juxi relays at
-each facility's wall clock, are read on their place's clock by the
+Universal providers relay Juxi's rows with Beijing's clock. Its own rows, in China, with no
+place or with a place named by a region's and a country's codes, are on that clock. The scans
+of the carrier that delivers abroad, which Juxi relays at each facility's wall clock, are read
+on their place's clock by the
 [17TRACK](../../providers/seventeentrack/README.md) and
 [ParcelsApp](../../providers/parcelsapp/README.md) adapters
 ([clock.ts](clock.ts)). A delivery with no place is the delivering carrier's, since Juxi delivers

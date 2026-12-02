@@ -13,14 +13,19 @@ own "no delivery information" notice is the only not-found answer.
 
 The international portal uses destination-local scan times after handover. The adapter
 retains those wall clocks as `local_time` and reverses the portal's oldest-first
-sequence without inventing offsets. `last_update` stays empty so providers can
-supply dated history. The basic-information table's addressee becomes
-`receiver_name`. The details column mixes routing notes with the delivery's
-result; the adapter reads the status and facility columns, and from a delivery's
-details only who took the parcel, as `signed_by`. On the domestic page the
-basic table's addressee and receiver are read and its sender is not. The status
-cell goes on with the courier's name and phone before a delivery, which stay
-out, and with who took the parcel on the delivery, which stays in its wording.
+sequence without inventing offsets. An item posted in Korea, its number ending in
+KR, is at Korean offices until its last scan leaving Korea that comes before any
+scan of the post that delivers it, and those scans are dated in Korean time. The
+adapter dates them rather than their places because some Korean offices share a
+name with a town abroad. `last_update` is the newest scan's instant when it is
+one of those, and otherwise stays empty so providers can supply dated history.
+The basic-information table's addressee becomes `receiver_name`. The details
+column mixes routing notes with the delivery's result; the adapter reads the
+status and facility columns, and from a delivery's details only who took the
+parcel, as `signed_by`. On the domestic page the basic table's addressee and
+receiver are read and its sender is not. The status cell goes on with the
+courier's name and phone before a delivery, which stay out, and with who took the
+parcel on the delivery, which stays in its wording.
 
 Run `npm run test:carriers:live -- carriers/korea-post`.
 Set `KOREA_POST_TRACKING_NUMBER` outside the repository for a real international
