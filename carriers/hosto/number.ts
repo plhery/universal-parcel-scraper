@@ -4,11 +4,12 @@
  */
 export const NEXTSLS_CARRIERS: ReadonlySet<string> = new Set([
   '1j1log', 'anyangda', 'aohai-international', 'auhawk', 'baicheng-international', 'baijing-logistics',
-  'baishun', 'baisiyu', 'bocheng-cross-border', 'cbs-express', 'changfu-freight', 'chuanqi-international',
+  'baishun', 'baisiyu', 'bocheng-cross-border', 'bondex', 'cbs-express', 'changfu-freight',
+  'chaoju-international', 'chenda-supply-chain', 'chuanqi-international',
   'damuzhi', 'deshao-international', 'fanou-lianyun', 'feitu', 'ges-dongfang-huanqiu', 'gorto',
   'haohui-logistics', 'heiliu', 'hengxin-freight', 'hexing-international', 'hongchen-lianyun',
   'hongjie-logistics', 'hosto', 'huanqiudi', 'jiaduobao', 'jialin56', 'jiayun-hongtong', 'jiede-scm',
-  'jimi-cross-border', 'jingchenen', 'jiyuan-scm', 'jy-express', 'kuaduobang', 'kunyuan',
+  'jimi-cross-border', 'jingchenen', 'jingyao-logistics', 'jiyuan-scm', 'jy-express', 'kuaduobang', 'kunyuan',
   'kya-kenya-shipping', 'lanjing', 'lantuotianxia', 'letong-cross-border', 'lianyeint',
   'licheng-international', 'meijia-cross-border', 'menghui-freight', 'onewhale', 'ouchi-scm', 'ougu',
   'ouke-cross-border', 'ppex', 'qianhai-gongxiang', 'qifly-logistics', 'qihang-cross-border', 'saijing',
