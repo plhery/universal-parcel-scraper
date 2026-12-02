@@ -28,10 +28,13 @@ maintainer's approval. A missing or wrong key gets a bare HTTP 400, which is a c
 - Identity: the reply's `awbBarcode` must be the requested number. Letters and leading
   zeros are sent as written; the service answers both with the empty 204 seen for unknown
   numbers.
-- Times: every clock is a wall time without an offset, kept to the second in `local_time`;
-  the catalog zone is `Europe/Bucharest`. No update instant or delivery estimate is
-  invented. Scans of the same clock keep the service's order, reversed, so the later listed
-  comes first; a scan repeated within one second is kept once.
+- Times: every clock is a wall time without an offset, kept to the second in `local_time`.
+  It is UTC+3 all year, Romania's summer offset: in winter, read on Romania's clock, the
+  service listed a delivery most of an hour before it would have happened, and DHL's copies of
+  Cargus scans came an hour before them, to the minute. Each scan's instant reads it so, with
+  `time_zone` `UTC+03:00`. No delivery estimate is invented. Scans of the same clock keep the
+  service's order, reversed, so the later listed comes first; a scan repeated within one
+  second is kept once.
 - Location: the town, then its county unless it has the same name.
 - Stages: scans carry no code, so `status.ts` maps the wording. The summary status keeps
   "New" after the first scan, so it stages only a parcel without scans, which is then

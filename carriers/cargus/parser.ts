@@ -11,6 +11,13 @@ export const CARGUS = 'Cargus';
 const MAX_SCANS = 500;
 /** A wall clock without an offset, with up to seven fractional digits. */
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})T((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(?:\.(\d{1,7}))?$/;
+/**
+ * The service's clocks are UTC+3, Romania's summer offset, in winter too. On Romania's winter clock
+ * the service listed a delivery most of an hour before it would have happened, and DHL's copies of
+ * a parcel's Cargus scans came an hour before them, to the minute.
+ */
+const OFFSET = '+03:00';
+const ZONE = `UTC${OFFSET}`;
 
 /**
  * Cargus's AWB numbers are digits. The service answers letters with the same
@@ -53,7 +60,7 @@ function scanOf(row: unknown, index: number): Scan {
   const stage = cargusScanStage(description);
   const local = `${match[1]}-${match[2]}-${match[3]}T${match[4]}`;
   return {
-    event: { description, local_time: local, ...(location ? { location } : {}),
+    event: { description, time: `${local}${OFFSET}`, local_time: local, time_zone: ZONE, time_zone_basis: 'carrier', ...(location ? { location } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) },
     ...(stage ? { stage } : {}), order: `${local}.${(match[5] ?? '').padEnd(7, '0')}`, index,
   };
@@ -96,6 +103,6 @@ export function parseCargus(payload: unknown, raw: string): CarrierResult {
   const { stage } = newest;
   return { status: stage ? languageStageStatus(stage.stage) : 'unknown',
     ...(stage ? { current_stage: stage.stage, current_stage_source: stage.source } : {}),
-    last_status_text: newest.event.description!, last_update: null, last_update_local: newest.event.local_time,
+    last_status_text: newest.event.description!, last_update: newest.event.time!,
     expected_delivery: null, events: scans.slice(0, 100).map(({ event }) => event) };
 }

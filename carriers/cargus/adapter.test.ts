@@ -50,10 +50,11 @@ describe('Cargus numbers', () => {
 });
 
 describe('Cargus app history', () => {
-  it('keeps newest-first local clocks with town and county, without who signed or the sender reference', async () => {
+  it('keeps newest-first clocks on UTC+3 with town and county, without who signed or the sender reference', async () => {
     const result = normalizeCarrierResult(await instance(service(() => reply(json('delivered.json')))).track({ number: '1000000001' }));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-03T11:45:30', expected_delivery: null });
+      last_status_text: 'Delivered', last_update: '2026-03-03T11:45:30+03:00', expected_delivery: null });
+    expect(result).not.toHaveProperty('last_update_local');
     expect(result.summary_only).toBeUndefined();
     expect(result.events!.map(({ local_time, description, location, stage }) => [local_time, description, location, stage])).toEqual([
       ['2026-03-03T11:45:30', 'Delivered', 'ARAD', 'delivered'],
@@ -66,14 +67,16 @@ describe('Cargus app history', () => {
       ['2026-03-02T17:10:20', 'Consolidation scan', 'ALBA IULIA, Alba', 'in_transit'],
       ['2026-03-02T15:04:05', 'Pickup shipment', 'ALBA IULIA, Alba', 'accepted'],
     ]);
-    expect(result.events!.every(event => event.time === undefined)).toBe(true);
+    // The service's wall clock stays beside its instant: Romania's winter clock is an hour behind it.
+    expect(result.events!.every((event) => event.time === `${event.local_time}+03:00` && event.time_zone === 'UTC+03:00'
+      && event.time_zone_basis === 'carrier')).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(PRIVATE);
   });
 
   it('takes the newest scan over a summary that lags behind it', () => {
     const payload = { ...json('in-transit.json'), statusMessage: 'New' };
     expect(parseCargus(payload, '1000000002')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit',
-      last_status_text: 'Received in warehouse Bucuresti [Depozit]', last_update_local: '2026-01-21T18:00:01' });
+      last_status_text: 'Received in warehouse Bucuresti [Depozit]', last_update: '2026-01-21T18:00:01+03:00' });
     expect(parseCargus(payload, '1000000002').events?.at(-1)).toMatchObject({ description: 'Drop off at delivery location by sender',
       location: 'BUCURESTI', stage: 'accepted' });
   });
