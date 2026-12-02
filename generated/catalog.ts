@@ -107676,6 +107676,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "wanxiang-international": {
+    "displayName": "Wanxiang International",
+    "color": "#333333",
+    "aliases": [
+      "万祥国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wanxiang-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://wxgj.t6soft.com/track",
+    "trackingUrlTemplate": "https://wxgj.t6soft.com/track?waybillnumber={trackingNumber}",
+    "trackingSearchUrl": "https://wxgj.t6soft.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "wxgj.t6soft.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybillnumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "wanxiangyi": {
     "displayName": "Wanxiangyi International",
     "color": "#0475cc",
@@ -122225,6 +122257,7 @@ export const CARRIER_IDS = [
   "wanke-freight",
   "wanmeng",
   "wanshang-supply-chain",
+  "wanxiang-international",
   "wanxiangyi",
   "wanyunda",
   "ward-trucking",
@@ -125779,6 +125812,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "wanke-freight": [],
   "wanmeng": [],
   "wanshang-supply-chain": [],
+  "wanxiang-international": [],
   "wanxiangyi": [],
   "wanyunda": [],
   "ward-trucking": [],

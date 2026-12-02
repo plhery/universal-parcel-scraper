@@ -1,0 +1,79 @@
+{
+  "id": "wanxiang-international",
+  "displayName": "Wanxiang International",
+  "aliases": [
+    "万祥国际"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "wanxiang-international",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country"
+  ],
+  "portal": {
+    "url": "https://wxgj.t6soft.com/track?waybillnumber={trackingNumber}",
+    "searchUrl": "https://wxgj.t6soft.com/track",
+    "canaryUrl": "https://wxgj.t6soft.com/track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "progress_rail",
+      "related_tracking_numbers",
+      "customer_reference",
+      "parcel_count",
+      "postcodes",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [
+      "progress_rail",
+      "related_tracking_numbers",
+      "customer_reference",
+      "parcel_count",
+      "postcodes",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "wxgj.t6soft.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "waybillnumber"
+      ]
+    }
+  ],
+  "detection": []
+}

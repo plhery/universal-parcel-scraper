@@ -2320,6 +2320,7 @@ import { adapter as wanjingda } from '../carriers/wanjingda/adapter.js';
 import { adapter as wankeFreight } from '../carriers/wanke-freight/adapter.js';
 import { adapter as wanmeng } from '../carriers/wanmeng/adapter.js';
 import { adapter as wanshangSupplyChain } from '../carriers/wanshang-supply-chain/adapter.js';
+import { adapter as wanxiangInternational } from '../carriers/wanxiang-international/adapter.js';
 import { adapter as wanxiangyi } from '../carriers/wanxiangyi/adapter.js';
 import { adapter as wanyunda } from '../carriers/wanyunda/adapter.js';
 import { adapter as wardTrucking } from '../carriers/ward-trucking/adapter.js';
@@ -4959,6 +4960,7 @@ export const REGISTRY: RegistryDefinition = {
     "wanke-freight": wankeFreight,
     "wanmeng": wanmeng,
     "wanshang-supply-chain": wanshangSupplyChain,
+    "wanxiang-international": wanxiangInternational,
     "wanxiangyi": wanxiangyi,
     "wanyunda": wanyunda,
     "ward-trucking": wardTrucking,
@@ -8460,6 +8462,7 @@ export const REGISTRY: RegistryDefinition = {
     "wanke-freight": "wanke-freight",
     "wanmeng": "wanmeng",
     "wanshang-supply-chain": "wanshang-supply-chain",
+    "wanxiang-international": "wanxiang-international",
     "wanxiangyi": "wanxiangyi",
     "wanyunda": "wanyunda",
     "ward-trucking": "ward-trucking",
