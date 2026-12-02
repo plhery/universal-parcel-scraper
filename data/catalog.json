@@ -105505,6 +105505,31 @@
     ],
     "detectionRules": []
   },
+  "st-cargo": {
+    "displayName": "ST Cargo",
+    "color": "#ad996a",
+    "aliases": [
+      "Stock Logistics Supply Chain",
+      "STOCK LOGISTICS SUPPLY CHAIN CO.,LTD",
+      "广州世拓物流供应链有限公司",
+      "广州世拓",
+      "世拓物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "st-cargo",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.stockcargo.cn/index.php?m=content&c=index&a=cargo_tracking&catid=20&search_num={trackingNumber}",
+    "trackingSearchUrl": "http://www.stockcargo.cn/index.php?m=content&c=index&a=cargo_tracking&catid=20",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "st-courier": {
     "displayName": "ST Courier",
     "color": "#c7262f",

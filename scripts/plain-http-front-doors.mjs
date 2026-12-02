@@ -443,6 +443,7 @@ export const plainHttpFrontDoors = {
   soonstar: 'its tracker is a Hualei tenant on gzssd56.com:8082, served over plain HTTP only',
   sptexp: 'its tracker is a Hualei tenant on 106.52.159.115:8082, served over plain HTTP only',
   srj: 'its tracker is a GInfo server on huayu-ex.com, served over plain HTTP only',
+  'st-cargo': 'www.stockcargo.cn serves its site and its tracking lookup over plain HTTP and fails HTTPS',
   stonewzealand: 'www.stonewzealand.com serves its site and its GInfo tracker over plain HTTP and refuses HTTPS',
   stong: 'its tracker is a Hualei tenant on www.kgy58.com:8082, served over plain HTTP only',
   'suda-international': 'its tracker is a jiyunamei tenant on gzsdexp.jiyunamei.com:5903, served over plain HTTP only',

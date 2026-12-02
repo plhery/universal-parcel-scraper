@@ -2506,6 +2506,7 @@ import { adapter as srhExpress } from '../carriers/srh-express/adapter.js';
 import { adapter as srilankanCargo } from '../carriers/srilankan-cargo/adapter.js';
 import { adapter as srj } from '../carriers/srj/adapter.js';
 import { adapter as sssXpress } from '../carriers/sss-xpress/adapter.js';
+import { adapter as stCargo } from '../carriers/st-cargo/adapter.js';
 import { adapter as stCourier } from '../carriers/st-courier/adapter.js';
 import { adapter as stackCurier } from '../carriers/stack-curier/adapter.js';
 import { adapter as stallionExpress } from '../carriers/stallion-express/adapter.js';
@@ -5736,6 +5737,7 @@ export const REGISTRY: RegistryDefinition = {
     "srilankan-cargo": srilankanCargo,
     "srj": srj,
     "sss-xpress": sssXpress,
+    "st-cargo": stCargo,
     "st-courier": stCourier,
     "stack-curier": stackCurier,
     "stallion-express": stallionExpress,
@@ -9588,6 +9590,7 @@ export const REGISTRY: RegistryDefinition = {
     "srilankan-cargo": "srilankan-cargo",
     "srj": "srj",
     "sss-xpress": "sss-xpress",
+    "st-cargo": "st-cargo",
     "st-courier": "st-courier",
     "stack-curier": "stack-curier",
     "stallion-express": "stallion-express",

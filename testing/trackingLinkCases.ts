@@ -5194,6 +5194,9 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'zjhcexp', number: 'TEST0000000001',
     route: /^http:\/\/www\.zjhcexp\.com:8080\/track\.html\?track_number=TEST0000000001$/,
     marker: /查询无结果/, renderTimeoutMs: 30_000 },
+  { carrier: 'st-cargo', number: 'TEST0000000001',
+    route: /^http:\/\/www\.stockcargo\.cn\/index\.php\?m=content&c=index&a=cargo_tracking&catid=20&search_num=TEST0000000001$/,
+    marker: /运单单号：TEST0000000001/, renderTimeoutMs: 30_000 },
   // The tracker reads the number from its address, looks it up on load and shows the service's answer.
   { carrier: 'ecparcel', number: 'YOTN20991231900000017',
     route: /^https:\/\/track\.ec-parcel\.com\/track\?trackingNumber=YOTN20991231900000017$/,
