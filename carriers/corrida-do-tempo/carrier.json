@@ -1,0 +1,69 @@
+{
+  "id": "corrida-do-tempo",
+  "displayName": "Corrida do Tempo",
+  "aliases": [
+    "Corrida do Tempo - Serviço de Estafetas"
+  ],
+  "region": {
+    "countries": [
+      "PT"
+    ]
+  },
+  "brand": {
+    "color": "#f6a800"
+  },
+  "selectable": true,
+  "timezone": "Europe/Lisbon",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "corrida-do-tempo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://corridadotempo.pt/seguir-servico?tracking={trackingNumber}",
+    "searchUrl": "https://corridadotempo.pt/seguir-servico",
+    "canaryUrl": "https://corridadotempo.pt/seguir-servico",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "event_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "event_details"
+    ],
+    "unavailable": [
+      "provider_code",
+      "offset_timestamps",
+      "weight",
+      "sender_name",
+      "destination",
+      "pickup_point"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "corridadotempo.pt"
+      ],
+      "pathPattern": "^/(?:(?:pt|en)/)?seguir-servico/?$",
+      "params": [
+        "tracking"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -794,6 +794,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'vmr-transportes': ['000000000775'],
   voam: ['000000000776'],
   'on-time-services': ['000000000777'],
+  'corrida-do-tempo': ['000000000778'],
   'cristao-shipping': ['ZZ0000000101'],
   'raf-ph': ['ZZ0000000102'],
   lymans: ['ZZLYMANS0101'],

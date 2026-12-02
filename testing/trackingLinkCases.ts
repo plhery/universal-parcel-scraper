@@ -6108,6 +6108,9 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'on-time-services', number: '000000000000',
     route: /^https:\/\/on-time\.pt\/pt\/tracking\?tracking=000000000000$/,
     marker: /Não encontrámos correspondências para o código de envio/ },
+  { carrier: 'corrida-do-tempo', number: '000000000000',
+    route: /^https:\/\/corridadotempo\.pt\/seguir-servico\?tracking=000000000000$/,
+    marker: /Nenhum serviço encontrado com o código indicado/ },
 ];
 
 /**

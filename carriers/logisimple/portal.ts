@@ -9,9 +9,10 @@
  * encontrámos correspondências para o código de envio", with HTTP 200. An
  * older version, Activos24's, serves the page at `/pt/seguir-encomenda`, puts
  * the table's headings in its first row, and answers an unknown number with
- * "Envio não encontrado." under the search form, which echoes the number. Each
- * carrier keeps its own host, numbers and status map; this module holds the
- * request and parser they share.
+ * "Envio não encontrado." under the search form, which echoes the number. A
+ * tenant whose form words that notice otherwise names its wording. Each carrier
+ * keeps its own host, numbers and status map; this module holds the request and
+ * parser they share.
  */
 import { load, type Cheerio, type CheerioAPI } from 'cheerio';
 import type { AnyNode } from 'domhandler';
@@ -38,6 +39,8 @@ export interface CourierPortalTenant {
   readonly origin: string;
   /** The Portuguese tracking page's path, when its portal version moved it from `/pt/tracking`. */
   readonly path?: string;
+  /** The notice under the older version's search form for a number it does not know, when not "Envio não encontrado.". */
+  readonly formNotFound?: RegExp;
   /** The tenant's numbers, as normalization leaves them. */
   readonly layout: RegExp;
   /** What a number of another layout is told. */
@@ -142,7 +145,8 @@ export function parseCourierPortal(html: string, raw: string, tenant: CourierPor
   if (!cards.length) {
     const notices = $('h4').toArray().filter((element) => NOT_FOUND.test(text($, element)));
     if (notices.some((element) => echoed(text($, $(element).find('b'), 80)) === number)) throw new NotFoundError(provider);
-    const forms = $('form').toArray().filter((form) => $(form).find('p').toArray().some((element) => FORM_NOT_FOUND.test(text($, element))));
+    const formNotFound = tenant.formNotFound ?? FORM_NOT_FOUND;
+    const forms = $('form').toArray().filter((form) => $(form).find('p').toArray().some((element) => formNotFound.test(text($, element))));
     if (forms.some((form) => echoed(String($(form).find('input[name="tracking"]').first().val() ?? '').slice(0, 80)) === number)) {
       throw new NotFoundError(provider);
     }
