@@ -1464,6 +1464,7 @@ import { statusMap as fanglian } from '../../carriers/fanglian/status.js';
 import { statusMap as hongxingExpress } from '../../carriers/hongxing-express/status.js';
 import { statusMap as eFunLogistics } from '../../carriers/e-fun-logistics/status.js';
 import { statusMap as hanbang } from '../../carriers/hanbang/status.js';
+import { statusMap as cceExpress } from '../../carriers/cce-express/status.js';
 import { statusMap as yuanzk } from '../../carriers/yuanzk/status.js';
 import { statusMap as chuanshanjia } from '../../carriers/chuanshanjia/status.js';
 import { statusMap as cargobus } from '../../carriers/cargobus/status.js';
@@ -2126,6 +2127,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'hongxing-express': hongxingExpress,
   'e-fun-logistics': eFunLogistics,
   hanbang,
+  'cce-express': cceExpress,
   yuanzk,
   chuanshanjia,
   cargobus,

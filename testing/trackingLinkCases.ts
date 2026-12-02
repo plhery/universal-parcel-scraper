@@ -1346,6 +1346,10 @@ const firstCases: TrackingLinkCase[] = [
     route: /^https:\/\/api\.szcsjwl\.cn\/index\/tracknumber\/track\?nos=CSJ0000000001$/,
     marker: /快件跟踪|跟踪\(Track\)/ },
   // The tracking page writes `?nos=` into its query box as it serves the page.
+  { carrier: 'cce-express', number: 'CCE0000000001',
+    route: /^https:\/\/api\.szcce\.cn\/index\/tracknumber\/track\?nos=CCE0000000001$/,
+    marker: /快件跟踪|跟踪\(Track\)/ },
+  // The tracking page writes `?nos=` into its query box as it serves the page.
   { carrier: 'jifan', number: 'JFGJ000000017CN',
     route: /^https:\/\/www\.szjf56\.cn\/index\/tracknumber\/track\?nos=JFGJ000000017CN$/,
     marker: /Powered By 吉凡物流|查询结果为2个月内的包裹/ },

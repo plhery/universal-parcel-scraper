@@ -20375,6 +20375,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "cce-express": {
+    "displayName": "CCE Express",
+    "color": "#f78c10",
+    "aliases": [
+      "CCE",
+      "世纪汇速递",
+      "深圳市世纪汇速递有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cce-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://api.szcce.cn/index/tracknumber/track",
+    "trackingUrlTemplate": "https://api.szcce.cn/index/tracknumber/track?nos={trackingNumber}",
+    "trackingSearchUrl": "https://api.szcce.cn/index/tracknumber/track",
+    "linkRules": [
+      {
+        "domains": [
+          "api.szcce.cn"
+        ],
+        "pathPattern": "^/index/tracknumber/track/?$",
+        "params": [
+          "nos"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ccfs": {
     "displayName": "CrossCountry Freight Solutions",
     "color": "#ae2326",
@@ -117187,6 +117221,7 @@ export const CARRIER_IDS = [
   "cautcurier",
   "cbl-logistica",
   "cbs-express",
+  "cce-express",
   "ccfs",
   "cdek",
   "cdl",
@@ -120658,6 +120693,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "cautcurier": [],
   "cbl-logistica": [],
   "cbs-express": [],
+  "cce-express": [],
   "ccfs": [],
   "cdek": ["cdek-1"],
   "cdl": ["cdl-1","cdl-2"],

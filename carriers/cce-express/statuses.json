@@ -1,0 +1,12 @@
+{
+  "carrier": "cce-express",
+  "entries": [
+    {
+      "wording": "查询不到",
+      "language": "zh",
+      "confirmedBy": "live",
+      "unmapped": true,
+      "note": "The summary status for a number the tracker does not know, with no scans, given in Chinese to a lookup asked in Chinese. The adapter reads it as not found."
+    }
+  ]
+}

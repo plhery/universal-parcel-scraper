@@ -310,6 +310,7 @@ import { adapter as castores } from '../carriers/castores/adapter.js';
 import { adapter as cautcurier } from '../carriers/cautcurier/adapter.js';
 import { adapter as cblLogistica } from '../carriers/cbl-logistica/adapter.js';
 import { adapter as cbsExpress } from '../carriers/cbs-express/adapter.js';
+import { adapter as cceExpress } from '../carriers/cce-express/adapter.js';
 import { adapter as ccfs } from '../carriers/ccfs/adapter.js';
 import { adapter as cdek } from '../carriers/cdek/adapter.js';
 import { adapter as cdl } from '../carriers/cdl/adapter.js';
@@ -2873,6 +2874,7 @@ export const REGISTRY: RegistryDefinition = {
     "cautcurier": cautcurier,
     "cbl-logistica": cblLogistica,
     "cbs-express": cbsExpress,
+    "cce-express": cceExpress,
     "ccfs": ccfs,
     "cdek": cdek,
     "cdl": cdl,
@@ -5579,6 +5581,7 @@ export const REGISTRY: RegistryDefinition = {
     "cautcurier": "cautcurier",
     "cbl-logistica": "cbl-logistica",
     "cbs-express": "cbs-express",
+    "cce-express": "cce-express",
     "ccfs": "ccfs",
     "cdek": "cdek",
     "cdl": "cdl",
