@@ -109547,6 +109547,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "xinyun-international": {
+    "displayName": "Xinyun International",
+    "color": "#1565c0",
+    "aliases": [
+      "Xinyun",
+      "信云国际",
+      "广州信云国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xinyun-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://124.222.212.21:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://124.222.212.21:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "124.222.212.21"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "xiongda": {
     "displayName": "Xiong Da International Logistics",
     "color": "#EB2E2F",
@@ -120212,6 +120245,7 @@ export const CARRIER_IDS = [
   "xinyan",
   "xinyong-international",
   "xinyuanda",
+  "xinyun-international",
   "xiongda",
   "xizhiwang",
   "xlcourier",
@@ -123694,6 +123728,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xinyan": [],
   "xinyong-international": [],
   "xinyuanda": [],
+  "xinyun-international": [],
   "xiongda": [],
   "xizhiwang": [],
   "xlcourier": ["xlcourier-1"],

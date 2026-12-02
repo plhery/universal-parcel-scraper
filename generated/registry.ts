@@ -2353,6 +2353,7 @@ import { adapter as xintianyun } from '../carriers/xintianyun/adapter.js';
 import { adapter as xinyan } from '../carriers/xinyan/adapter.js';
 import { adapter as xinyongInternational } from '../carriers/xinyong-international/adapter.js';
 import { adapter as xinyuanda } from '../carriers/xinyuanda/adapter.js';
+import { adapter as xinyunInternational } from '../carriers/xinyun-international/adapter.js';
 import { adapter as xiongda } from '../carriers/xiongda/adapter.js';
 import { adapter as xizhiwang } from '../carriers/xizhiwang/adapter.js';
 import { adapter as xlcourier } from '../carriers/xlcourier/adapter.js';
@@ -4920,6 +4921,7 @@ export const REGISTRY: RegistryDefinition = {
     "xinyan": xinyan,
     "xinyong-international": xinyongInternational,
     "xinyuanda": xinyuanda,
+    "xinyun-international": xinyunInternational,
     "xiongda": xiongda,
     "xizhiwang": xizhiwang,
     "xlcourier": xlcourier,
@@ -8369,6 +8371,7 @@ export const REGISTRY: RegistryDefinition = {
     "xinyan": "xinyan",
     "xinyong-international": "xinyong-international",
     "xinyuanda": "xinyuanda",
+    "xinyun-international": "xinyun-international",
     "xiongda": "xiongda",
     "xizhiwang": "xizhiwang",
     "xlcourier": "xlcourier",

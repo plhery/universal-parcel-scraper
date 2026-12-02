@@ -401,6 +401,7 @@ export const plainHttpFrontDoors = {
   xintianyun: 'its tracker is a Hualei tenant on www.xtygj56.com:8082, served over plain HTTP only',
   xinyan: 'its tracker is a Hualei tenant on 106.55.142.147:8082, served over plain HTTP only',
   xinyuanda: 'its tracker is a Hualei tenant on www.xyd-ex.com:8082, served over plain HTTP only',
+  'xinyun-international': 'its tracker is a Hualei tenant on 124.222.212.21:8082, served over plain HTTP only',
   xlty56: 'its tracker is a YUNTISOFT tenant on xlty56.ytdns.net:5656, served over plain HTTP only',
   'xs-express': 'its tracker is a Hualei tenant on tms.xs-exp.com:8082, served over plain HTTP only',
   'xuanchen-international': 'its tracker is a Hualei tenant on 101.42.41.90:8082, served over plain HTTP only',
