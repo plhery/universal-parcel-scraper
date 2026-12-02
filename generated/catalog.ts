@@ -30937,6 +30937,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "dongyi-international": {
+    "displayName": "Dongyi International",
+    "color": "#7a3e9d",
+    "aliases": [
+      "东一国际货运",
+      "义乌东一国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dongyi-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://ywdy.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://ywdy.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ywdy.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "dongzhilin": {
     "displayName": "Dongzhilin International Freight",
     "color": "#333333",
@@ -121106,6 +121138,7 @@ export const CARRIER_IDS = [
   "dongjin-shipping",
   "dongnan-nuoda",
   "dongxin-yuntong",
+  "dongyi-international",
   "dongzhilin",
   "doobalhero",
   "doora-logistics",
@@ -124701,6 +124734,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dongjin-shipping": [],
   "dongnan-nuoda": [],
   "dongxin-yuntong": [],
+  "dongyi-international": [],
   "dongzhilin": [],
   "doobalhero": [],
   "doora-logistics": [],

@@ -73,6 +73,7 @@ export const plainHttpFrontDoors = {
   'diwuzhou-international': 'its tracker is a GInfo server on www.dwz56.com, served over plain HTTP only',
   'dongdi-international': 'its tracker is a Hualei tenant on www.ddgj.hailei2018.com:8082, served over plain HTTP only',
   'dongxin-yuntong': 'its tracker is a jiyunamei tenant on dx56.jiyunamei.com:5802, served over plain HTTP only',
+  'dongyi-international': 'its tracker is an rtb56 tenant on ywdy.rtb56.com, served over plain HTTP only',
   dongzhilin: 'its tracker is a jiyunamei tenant on dongzhilin.jiyunamei.com:5902, served over plain HTTP only',
   'duole-trade': 'its tracker is a Hualei tenant on www.dlmy.net:8082, served over plain HTTP only',
   'dyj-express': 'its tracker is a Hualei tenant on 43.138.180.250:8082, served over plain HTTP only',

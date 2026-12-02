@@ -567,6 +567,7 @@ import { adapter as donghaoZhejiang } from '../carriers/donghao-zhejiang/adapter
 import { adapter as dongjinShipping } from '../carriers/dongjin-shipping/adapter.js';
 import { adapter as dongnanNuoda } from '../carriers/dongnan-nuoda/adapter.js';
 import { adapter as dongxinYuntong } from '../carriers/dongxin-yuntong/adapter.js';
+import { adapter as dongyiInternational } from '../carriers/dongyi-international/adapter.js';
 import { adapter as dongzhilin } from '../carriers/dongzhilin/adapter.js';
 import { adapter as doraGate } from '../carriers/dora-gate/adapter.js';
 import { adapter as doubleDExpress } from '../carriers/double-d-express/adapter.js';
@@ -3251,6 +3252,7 @@ export const REGISTRY: RegistryDefinition = {
     "dongjin-shipping": dongjinShipping,
     "dongnan-nuoda": dongnanNuoda,
     "dongxin-yuntong": dongxinYuntong,
+    "dongyi-international": dongyiInternational,
     "dongzhilin": dongzhilin,
     "dora-gate": doraGate,
     "double-d-express": doubleDExpress,
@@ -6158,6 +6160,7 @@ export const REGISTRY: RegistryDefinition = {
     "dongjin-shipping": "dongjin-shipping",
     "dongnan-nuoda": "dongnan-nuoda",
     "dongxin-yuntong": "dongxin-yuntong",
+    "dongyi-international": "dongyi-international",
     "dongzhilin": "dongzhilin",
     "doobalhero": "universal",
     "doora-logistics": "universal",
