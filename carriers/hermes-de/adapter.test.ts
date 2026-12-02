@@ -226,11 +226,30 @@ describe('Hermes Germany', () => {
     expect(parseHermesGermanyResponse(payload(), reference, { references: true })).toMatchObject({
       current_stage: 'accepted', canonical_tracking_number: barcode,
     });
-    // Recognition asks for the barcode itself, a barcode asked must be the one answering, and two parcels are ambiguous.
+    // Recognition asks for the barcode itself, and two parcels are ambiguous.
     expect(() => parseHermesGermanyResponse(payload(), reference)).toThrow('different');
-    expect(() => parseHermesGermanyResponse(payload(), '01234567890135', { references: true })).toThrow('different');
     expect(() => parseHermesGermanyResponse([...payload(), ...payload()], reference, { references: true })).toThrow('ambiguous');
     expect(parseHermesGermanyResponse(payload(), barcode).canonical_tracking_number).toBeUndefined();
+    // A number of another shape must be the barcode answering.
+    expect(() => parseHermesGermanyResponse(payload(), 'H1234567890123456', { references: true })).toThrow('different');
+  });
+
+  it('answers a reference that passes the barcode check digit, as a luggage order can', () => {
+    // A synthetic Deutsche Bahn luggage order number passing the check digit, resolved to its piece's barcode.
+    const order = '60000000000002';
+    const barcode = '01234567890128';
+    const payload = [{ barcode, parcelAttributes: { parcelCategory: 'LUGGAGE' }, parcelProgress: [
+      { parcelStatus: 'PARCELSHOP_DROP_OFF', timestamp: '2026-11-23T14:36:35.000Z',
+        historyText: 'The luggage was dropped off by the sender at the parcel shop Example Shop, Example Street 1, 12345 Example Town.' },
+      { parcelStatus: 'PARCELSHOP_COLLECTED_BY_DRIVER', timestamp: '2026-11-23T17:01:29.095Z',
+        historyText: 'The luggage was picked up by Hermes in the parcel shop.' },
+      { parcelStatus: 'SORTED', timestamp: '2026-11-23T18:21:22.000Z',
+        historyText: 'The luggage was prepared in Example Depot for further shipping.' },
+    ] }];
+    expect(parseHermesGermanyResponse(payload, order, { references: true })).toMatchObject({
+      current_stage: 'in_transit', canonical_tracking_number: barcode, events: { length: 3 },
+    });
+    expect(() => parseHermesGermanyResponse(payload, order)).toThrow('different');
   });
 
   it('answers a barcode asked with a leading zero too many under the barcode itself', () => {
@@ -407,6 +426,7 @@ describe('Hermes Germany', () => {
   it('drops a booked ParcelShop, delivery day or address like a booked safe place', () => {
     for (const [parcelStatus, historyText] of [
       ['EDL_BOOKED_PARCELSHOP', 'Für die Sendung wurde ein WunschPaketShop gebucht.'],
+      ['EDL_BOOKED_NEW_ADDRESS', 'For this delivery a desired address was booked. The shipment will be redirected there.'],
       // Its wording names the delivery, which the wording fallback would read as out for delivery.
       ['EDL_BOOKED_DAY', 'Ein WunschTag für die Zustellung wurde gebucht.'],
       ['EDL_BOOKED_NEW_ADDRESS', 'Für die Lieferung wurde die Zustellung an eine Wunschadresse gebucht. Das Gepäck wird dorthin umgeleitet.'],

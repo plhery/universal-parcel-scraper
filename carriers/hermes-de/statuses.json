@@ -523,6 +523,14 @@
       "language": "de",
       "confirmedBy": "live",
       "note": "The recipient booked delivery to another address, like EDL_BOOKED_DROPOFF; deliberately not mapped and dropped from the history. The round to that address follows."
+    },
+    {
+      "code": "EDL_BOOKED_NEW_ADDRESS",
+      "wording": "For this delivery a desired address was booked. The shipment will be redirected there.",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-02",
+      "note": "The recipient booked another delivery address, like EDL_BOOKED_DROPOFF; deliberately not mapped and dropped from the history, so it cannot move the parcel backwards."
     }
   ]
 }

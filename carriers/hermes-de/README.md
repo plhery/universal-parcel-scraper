@@ -16,10 +16,12 @@ service the public page calls. Hermes Einrichtungs-Service (furniture) is
    stays an upstream error.
 
 The response must contain exactly one parcel whose `barcode` equals the
-requested number. A 14-digit number that fails the barcode check digit is a
-reference instead, which the search resolves to its parcel as the tracking page
-does: tracking takes that one parcel and names its barcode as
-`canonical_tracking_number`. Recognition still needs a reference's barcode
+requested number. A 14-digit number the search answers with one parcel under
+another barcode is a reference instead, which the search resolves to its parcel
+as the tracking page does: tracking takes that one parcel and names its barcode
+as `canonical_tracking_number`. The barcode check digit does not tell a
+reference from a barcode: one reference in ten passes it, as a Deutsche Bahn
+luggage order did. Recognition still needs a reference's barcode
 itself, since a reference proves no ownership of the number. A barcode asked with
 a leading zero too many is answered under the barcode itself, the parcel's own
 number, which tracking and recognition take the same way when the barcode passes

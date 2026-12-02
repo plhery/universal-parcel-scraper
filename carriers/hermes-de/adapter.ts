@@ -169,11 +169,13 @@ function internationalPartner(view: Record<string, unknown>): Pick<CarrierResult
 }
 
 /**
- * A 14-digit number failing the barcode check digit is no Hermes barcode but a
- * reference, which the search resolves to its parcel as the tracking page does.
- * With `references`, that one parcel answers and names its own barcode. A
- * barcode asked with a leading zero too many is answered under the barcode
- * itself, the parcel's own number, so recognition takes it as tracking does.
+ * A 14-digit number the search answers with one parcel under another barcode is
+ * a reference, which the search resolves to its parcel as the tracking page does.
+ * With `references`, that one parcel answers and names its own barcode. The
+ * barcode check digit cannot tell the two apart: one reference in ten passes it,
+ * as a Deutsche Bahn luggage order did. A barcode asked with a leading zero too
+ * many is answered under the barcode itself, the parcel's own number, so
+ * recognition takes it as tracking does.
  */
 export function parseHermesGermanyResponse(payload: unknown, trackingNumber: string, { references = false } = {}): CarrierResult {
   const requested = normalizeHermesGermanyNumber(trackingNumber);
@@ -185,7 +187,7 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
   const barcode = payload.length === 1 && typeof payload[0]!.barcode === 'string' ? payload[0]!.barcode : '';
   const padded = /^0\d{14}$/.test(requested) && barcode === requested.slice(1) && isValidHermesParcelNumber(barcode);
   const reference = !parcels.length && (padded || references && /^\d{14}$/.test(requested)
-    && !isValidHermesParcelNumber(requested) && /^(?=.*\d)[A-Z0-9]{8,20}$/.test(barcode));
+    && /^(?=.*\d)[A-Z0-9]{8,20}$/.test(barcode));
   if (reference) parcels.push(payload[0]!);
   if (parcels.length !== 1) throw new SchemaError(CARRIER, 'Hermes Germany returned a different or ambiguous shipment');
   const progress = parcels[0]!.parcelProgress;
