@@ -1,0 +1,15 @@
+{
+  "carrier": "manga-freight",
+  "entries": [
+    {"code": "create", "wording": "Shipment Created", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The task is created; the page says it awaits processing."},
+    {"code": "assign", "wording": "Shipment Assigned to Manga Freight", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The delivery task is assigned; the page asks the recipient to check their phone number before the driver calls. Only the newest assignment not withdrawn after it is shown."},
+    {"code": "accept", "wording": "Package Picked Up by Driver", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The page says the parcel is picked up and gives a delivery estimate of days."},
+    {"code": "transit", "wording": "Shipment in Transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Also sent as in_transit and in transit; the page says on the way to the local depot."},
+    {"code": "activate", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The driver starts the task; the page says expected today or tomorrow."},
+    {"code": "near", "wording": "Driver Approaching", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The driver nears the address."},
+    {"code": "complete", "wording": "Shipment Delivered Successfully", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "Also sent as completed."},
+    {"code": "fail", "wording": "Delivery Attempt Unsuccessful", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "The page adds the delivery instructions, which are not read."},
+    {"code": "restart", "wording": "Delivery Reattempt Scheduled", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "The page says a previous attempt failed and another will be made."},
+    {"code": "cancel", "wording": "Shipment Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page asks the recipient to contact support if it is an error."}
+  ]
+}

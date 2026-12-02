@@ -1767,6 +1767,7 @@ import { adapter as makizto } from '../carriers/makizto/adapter.js';
 import { adapter as maltapost } from '../carriers/maltapost/adapter.js';
 import { adapter as mandae } from '../carriers/mandae/adapter.js';
 import { adapter as mandalop } from '../carriers/mandalop/adapter.js';
+import { adapter as mangaFreight } from '../carriers/manga-freight/adapter.js';
 import { adapter as manzhouliYuanhao } from '../carriers/manzhouli-yuanhao/adapter.js';
 import { adapter as maohong } from '../carriers/maohong/adapter.js';
 import { adapter as maotouyingInternational } from '../carriers/maotouying-international/adapter.js';
@@ -4993,6 +4994,7 @@ export const REGISTRY: RegistryDefinition = {
     "maltapost": maltapost,
     "mandae": mandae,
     "mandalop": mandalop,
+    "manga-freight": mangaFreight,
     "manzhouli-yuanhao": manzhouliYuanhao,
     "maohong": maohong,
     "maotouying-international": maotouyingInternational,
@@ -8619,6 +8621,7 @@ export const REGISTRY: RegistryDefinition = {
     "maltapost": "maltapost",
     "mandae": "mandae",
     "mandalop": "mandalop",
+    "manga-freight": "manga-freight",
     "manila-forwarder": "universal",
     "manzhouli-yuanhao": "manzhouli-yuanhao",
     "maohong": "maohong",

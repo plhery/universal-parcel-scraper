@@ -1,0 +1,53 @@
+{
+  "id": "manga-freight",
+  "displayName": "Manga Freight",
+  "aliases": [
+    "Manga Freight Limited"
+  ],
+  "region": {
+    "countries": [
+      "NZ"
+    ]
+  },
+  "brand": {
+    "color": "#100e3c"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Auckland",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "manga-freight",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://manga.tsbcentral.co.nz/tracking-embed?order={trackingNumber}",
+    "searchUrl": "https://mangafreight.co.nz/tracking/",
+    "canaryUrl": "https://mangafreight.co.nz/tracking/",
+    "helpUrl": "https://mangafreight.co.nz/",
+    "shows": [
+      "status",
+      "history",
+      "delivery_instructions"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "delivery_instructions"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
