@@ -23,7 +23,10 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 101
+    }
   },
   "capabilities": [
     "history",
@@ -69,5 +72,11 @@
       "query": "^(?=(?:.*&)?c=Search(?:&|$))(?=(?:.*&)?a=track(?:&|$))(?:.*&)?trackNumber=([^&]+)(?=&|$)"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "z1-express-1",
+      "pattern": "^ZY\\d{16}$",
+      "confidence": "low"
+    }
+  ]
 }

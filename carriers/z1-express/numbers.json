@@ -16,7 +16,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "z1-express"
+        ]
       },
       "note": "The sample ParcelPanel's Z1Express page offered to try, as archived. Z1's tracker answers it with a parcel sent from Shenzhen, flown from Hong Kong to New York and delivered in Utah by GOFO."
     }

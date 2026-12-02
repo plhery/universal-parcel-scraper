@@ -41,8 +41,9 @@ page on Z1's site.
 
 ## Numbers
 
-Numbers are ZY and sixteen digits. No detection rule claims the shape, so select Z1 Express
-explicitly. The sample and its source are in [`numbers.json`](numbers.json).
+Numbers are ZY and sixteen digits. Two letters are too short a prefix to claim the shape, so
+the rule is low confidence and recognition asks Z1's tracker, which answers an unknown number
+with its no-data row. The sample and its source are in [`numbers.json`](numbers.json).
 
 ## Limitations
 

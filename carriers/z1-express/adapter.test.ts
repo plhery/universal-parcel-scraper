@@ -49,6 +49,17 @@ describe('Z1 Express tracking adapter', () => {
     await expect(carrier(unknown).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
   });
 
+  it('recognizes a number its tracker lists and not one it answers without data', async () => {
+    const recognize = (fetcher: typeof fetch, number: string) => carrier(fetcher).recognize!(number);
+    await expect(recognize(vi.fn<typeof fetch>().mockImplementation(async () => html(fixture('delivered'))), SAMPLE))
+      .resolves.toMatchObject({ known: true });
+    await expect(recognize(vi.fn<typeof fetch>().mockImplementation(async () => html(fixture('not-found'))), UNKNOWN))
+      .resolves.toEqual({ known: false });
+    const fetcher = vi.fn<typeof fetch>();
+    await expect(recognize(fetcher, 'ZY123')).resolves.toEqual({ known: false });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it('keeps refusals, verification pages, error pages and redirects apart from a missing number', async () => {
     const answer = async (response: () => Response) => carrier(vi.fn<typeof fetch>().mockImplementation(async () => response()))
       .track({ number: SAMPLE }, { budgetMs: 2000 }).catch((error: unknown) => error);
