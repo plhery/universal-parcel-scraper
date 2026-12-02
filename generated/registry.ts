@@ -3210,6 +3210,7 @@ import { adapter as ziegler } from '../carriers/ziegler/adapter.js';
 import { adapter as zim } from '../carriers/zim/adapter.js';
 import { adapter as zimpost } from '../carriers/zimpost/adapter.js';
 import { adapter as zipasgo } from '../carriers/zipasgo/adapter.js';
+import { adapter as zjhcexp } from '../carriers/zjhcexp/adapter.js';
 import { adapter as zmcExpress } from '../carriers/zmc-express/adapter.js';
 import { adapter as znlogic } from '../carriers/znlogic/adapter.js';
 import { adapter as zonace } from '../carriers/zonace/adapter.js';
@@ -6437,6 +6438,7 @@ export const REGISTRY: RegistryDefinition = {
     "zim": zim,
     "zimpost": zimpost,
     "zipasgo": zipasgo,
+    "zjhcexp": zjhcexp,
     "zmc-express": zmcExpress,
     "znlogic": znlogic,
     "zonace": zonace,
@@ -10462,6 +10464,7 @@ export const REGISTRY: RegistryDefinition = {
     "zipasgo": "zipasgo",
     "zippd": "universal",
     "zippee": "universal",
+    "zjhcexp": "zjhcexp",
     "zmc-express": "zmc-express",
     "znlogic": "znlogic",
     "zonace": "zonace",

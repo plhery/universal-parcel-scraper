@@ -1,0 +1,60 @@
+{
+  "id": "zjhcexp",
+  "displayName": "Hechen Freight",
+  "aliases": [
+    "HC",
+    "浙江禾辰",
+    "浙江禾辰货运代理",
+    "浙江禾辰货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ff9600"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "zjhcexp",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "http://www.zjhcexp.com:8080/track.html?track_number={trackingNumber}",
+    "searchUrl": "http://www.zjhcexp.com:8080/track.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination",
+      "pieces",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "destination",
+      "pieces",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

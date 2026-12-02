@@ -605,6 +605,7 @@ export const plainHttpFrontDoors = {
   'zhongyun-tongda': 'its tracker is a Hualei tenant on www.gdasgyl.com:8082, served over plain HTTP only',
   'zhongzhou-logistics': 'its tracker is a Hualei tenant on zhongzhouwuliu.com:8082, served over plain HTTP only',
   'zhuojie-international': 'its tracker is a jiyunamei tenant on szzjgj.jiyunamei.com:5902, served over plain HTTP only',
+  zjhcexp: 'its tracking page on www.zjhcexp.com:8080 and its Niumai API on 47.111.153.161:3000 are served over plain HTTP only',
   zonace: 'its tracker is a Kingtrans tenant on 39.100.21.213:8080, served over plain HTTP only',
   'zongheng-tianxia': 'its tracker is a Kingtrans tenant on zhtx.kingtrans.net, served over plain HTTP only',
   zoosam: 'its tracker is a jiyunamei tenant on zoosam.jiyunamei.com:5903, served over plain HTTP only',

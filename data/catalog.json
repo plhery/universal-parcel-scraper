@@ -132321,6 +132321,30 @@
     ],
     "detectionRules": []
   },
+  "zjhcexp": {
+    "displayName": "Hechen Freight",
+    "color": "#ff9600",
+    "aliases": [
+      "HC",
+      "浙江禾辰",
+      "浙江禾辰货运代理",
+      "浙江禾辰货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zjhcexp",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.zjhcexp.com:8080/track.html?track_number={trackingNumber}",
+    "trackingSearchUrl": "http://www.zjhcexp.com:8080/track.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "zmc-express": {
     "displayName": "ZMC Express",
     "color": "#ff0000",

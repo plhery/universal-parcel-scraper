@@ -5191,6 +5191,9 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'manga-freight', number: 'TSB0000000001',
     route: /^https:\/\/manga\.tsbcentral\.co\.nz\/tracking-embed\?order=TSB0000000001$/,
     marker: /No Tracking Information Found/, renderTimeoutMs: 30_000 },
+  { carrier: 'zjhcexp', number: 'TEST0000000001',
+    route: /^http:\/\/www\.zjhcexp\.com:8080\/track\.html\?track_number=TEST0000000001$/,
+    marker: /查询无结果/, renderTimeoutMs: 30_000 },
   // The tracker reads the number from its address, looks it up on load and shows the service's answer.
   { carrier: 'ecparcel', number: 'YOTN20991231900000017',
     route: /^https:\/\/track\.ec-parcel\.com\/track\?trackingNumber=YOTN20991231900000017$/,
