@@ -34,6 +34,8 @@ export const GROUP_STATUSES = new Map<string, CarrierStatus>([
   ['DESPAY', 'delivered'],
   ['AARPAY', 'in_transit'],
   ['RETOUR', 'exception'],
+  // The pickup point the recipient chose is unavailable; it outranks the choice's code `MD2` that comes with it.
+  ['DISILNA', 'exception'],
 ]);
 
 /**
@@ -84,6 +86,12 @@ const PAID_AT_DELIVERY_GROUP = 'DESPAY';
  * parcel is on its way to delivery, not back in customs, though the sentence names customs duties.
  */
 const PAID_ONLINE_GROUP = 'AARPAY';
+/**
+ * The pickup point the recipient chose is temporarily unavailable, and La Poste looks for another way to deliver: "Vous
+ * aviez choisi une mise à disposition dans un point de retrait, celui-ci est temporairement indisponible." It arrives
+ * with the choice's code `MD2`, which alone reads in transit; the parcel waits at no point yet.
+ */
+const POINT_UNAVAILABLE_GROUP = 'DISILNA';
 /** Acceptance at the origin, by La Poste (`PC1`) or its partner abroad (`PC2`). */
 const ACCEPTANCE_CODES = new Set(['PC1', 'PC2']);
 
@@ -135,6 +143,7 @@ export function eventStatus(
   // `PB1` "n'a pas pu être distribué ce jour en raison d'une situation indépendante de notre volonté": La Poste's
   // own delay, after the sort into the round, not an attempt at the door; the round comes back as soon as it can.
   if (code.toLocaleUpperCase('en-US') === 'PB1' && comparable(label).includes(BEYOND_CONTROL)) return 'in_transit';
+  if (group.toLocaleUpperCase('en-US') === POINT_UNAVAILABLE_GROUP) return 'exception';
   const described = labelStatus(label, false);
   if (described === 'exception') return described;
   return CODE_STATUSES.get(code.toLocaleUpperCase('en-US'))
@@ -155,6 +164,8 @@ export function eventStage(group: string, code: string, label: string): Stage {
   const worded = trackingLanguageStage(label);
   if (normalizedCode === BACK_WITH_SENDER_CODE || BACK_WITH_SENDER_GROUPS.has(normalizedGroup) || worded === 'returned') return 'returned';
   if (normalizedGroup === 'RETOUR' || normalizedCode === RETURN_CODE || value.includes('retour')) return 'exception';
+  // The pickup point the recipient chose is unavailable, though the sentence names the choice of a pickup point.
+  if (normalizedGroup === POINT_UNAVAILABLE_GROUP) return 'exception';
   // A missed delivery announces the pickup point the parcel is sent to next.
   if (worded !== 'failed_attempt' && (
     normalizedGroup === 'DISMAD'

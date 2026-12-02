@@ -265,6 +265,13 @@
       "note": "Event code: the recipient chose delivery to a postal point (group DISILIEU)."
     },
     {
+      "code": "DISILNA",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-02",
+      "note": "Group: the pickup point the recipient chose is temporarily unavailable, and La Poste looks for another way to deliver. Seen with code MD2, which it outranks; the sentence names the choice of a pickup point, so it is no parcel waiting there."
+    },
+    {
       "code": "MD3",
       "stage": "failed_attempt",
       "confirmedBy": "live",

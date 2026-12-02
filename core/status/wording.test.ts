@@ -338,6 +338,28 @@ describe('classifyWording', () => {
     expect(wordingStage("Delivery attempt failed; parcel on hold at recipient's request")).toBe('failed_attempt');
   });
 
+  it('reads a pickup point closed or unavailable as a carrier-reported problem, not a parcel waiting there', () => {
+    for (const wording of [
+      // La Poste's point the recipient chose, though the sentence names the choice of a pickup point.
+      'Vous aviez choisi une mise à disposition dans un point de retrait, celui-ci est temporairement indisponible. Nous '
+        + 'travaillons à trouver une solution pour vous livrer le plus rapidement possible. Dès que votre Colissimo sera '
+        + 'arrivé dans un point de retrait, vous recevrez une notification vous indiquant où et comment le récupérer.',
+      'Le point relais que vous avez choisi est fermé. Votre colis sera livré dans un autre point relais.',
+      'Pickup point closed, parcel redirected to another pickup point',
+      'The pickup point is temporarily unavailable',
+      'Die Packstation ist vorübergehend nicht verfügbar',
+      'Il punto di ritiro è temporaneamente chiuso',
+    ]) expect(classifyWording(wording), wording).toEqual({ stage: 'exception', source: 'wording:language' });
+    // A condition, or a carrier's tracker named after its points, reports no closed point.
+    for (const wording of [
+      'Si votre point relais est fermé, votre colis sera livré dans un autre point relais.',
+      'If the pickup point is closed, the parcel goes to the nearest post office',
+      'Relais Colis tracking page is unavailable',
+    ]) expect(wordingStage(wording, 'pending'), wording).not.toBe('exception');
+    // "Indisponible" holds "disponible", which says nothing about a parcel waiting at a point.
+    expect(wordingStage('Service indisponible, retrait impossible pour le moment', 'pending')).not.toBe('ready_for_pickup');
+  });
+
   it('keeps postal storage wording (a parcel waiting for collection) out of exception', () => {
     expect(wordingStage('In giacenza presso l\'ufficio postale')).not.toBe('exception');
     expect(wordingStage('Colis en souffrance au bureau de poste')).not.toBe('exception');

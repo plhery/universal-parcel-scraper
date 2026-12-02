@@ -942,6 +942,16 @@ describe('La Poste status vocabulary', () => {
     const chosen = 'Vous avez choisi de vous faire livrer dans un point postal. Votre colis va y être acheminé. Vous recevrez une notification dès que votre colis sera disponible.';
     expect(eventStage('DISILIEU', 'MD2', chosen)).toBe('in_transit');
     expect(statusMapAnswer({ carrier: 'la-poste', providerCode: 'DISILIEU/MD2', description: chosen })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // The point chosen is unavailable: a problem La Poste is solving, not a parcel waiting at a point, though the
+    // sentence names the choice of a pickup point.
+    const unavailable = 'Vous aviez choisi une mise à disposition dans un point de retrait, celui-ci est temporairement '
+      + 'indisponible. Nous travaillons à trouver une solution pour vous livrer le plus rapidement possible. Dès que votre '
+      + 'Colissimo sera arrivé dans un point de retrait, vous recevrez une notification vous indiquant où et comment le récupérer.';
+    expect(eventStage('DISILNA', 'MD2', unavailable)).toBe('exception');
+    expect(eventStatus('DISILNA', 'MD2', unavailable, true)).toBe('exception');
+    expect(eventStage('DISILNA', 'MD2', 'Votre point de retrait est temporairement fermé.')).toBe('exception');
+    expect(statusMapAnswer({ carrier: 'la-poste', providerCode: 'DISILNA/MD2', description: unavailable })).toEqual({ kind: 'mapped', stage: 'exception' });
+    expect(statusMap.stage('DISILNA', unavailable)).toBe('exception');
   });
 });
 
