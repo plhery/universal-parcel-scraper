@@ -42,7 +42,7 @@ import { M_AND_P_MAX_BYTES } from '../carriers/m-and-p/parser.js';
 import { TCI_EXPRESS_MAX_BYTES } from '../carriers/tci-express/parser.js';
 import { ZELERIS_MAX_BYTES } from '../carriers/zeleris/parser.js';
 
-const SERVICE = 'https://browser.test/scrape';
+let services = 0;
 const BLOCK = '<html><title>Just a moment...</title><script>window._cf_chl_opt={}</script></html>';
 const pageCaps: Record<string, number> = { 'dpd-pt': DPD_PT_MAX_BYTES, fleetoptics: FLEETOPTICS_MAX_BYTES,
   horoz: HOROZ_MAX_BYTES, ocasa: OCASA_MAX_BYTES, speedex: SPEEDEX_MAX_BYTES, whistl: WHISTL_MAX_BYTES, citymail: CITYMAIL_MAX_BYTES,
@@ -76,12 +76,14 @@ const subjects: [string, AdapterFactory, string, string][] = [
 
 function harness(subject: typeof subjects[number], direct: () => Response, change: (page: Record<string, unknown>) => void = () => {}) {
   const [id, factory, number, fixture] = subject;
+  // Each harness its own browser service: a check one lookup meets rests no other's direct step (DirectRest).
+  const service = `https://browser.test/${services += 1}/scrape`;
   const html = readFileSync(new URL(`../carriers/${id}/fixtures/${fixture}.html`, import.meta.url), 'utf8');
   const requests: Record<string, unknown>[] = [];
   const urls: string[] = [];
   const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url, init) => {
     urls.push(String(url));
-    if (String(url) !== SERVICE) return direct();
+    if (String(url) !== service) return direct();
     const request = JSON.parse(String(init?.body)) as Record<string, unknown>;
     requests.push(request);
     const page = { url: request.url, html, statusCode: 200, tier: 3 };
@@ -89,7 +91,7 @@ function harness(subject: typeof subjects[number], direct: () => Response, chang
     return Response.json(page);
   });
   const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
-  const adapter = factory({ fetcher, trawl: new TrawlClient(SERVICE), recorder, env: {}, browserExecutablePath: null });
+  const adapter = factory({ fetcher, trawl: new TrawlClient(service), recorder, env: {}, browserExecutablePath: null });
   return { adapter, requests, urls, recorder, number, html };
 }
 

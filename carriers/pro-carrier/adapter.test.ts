@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { DIRECT_REST_MS } from '../../core/runner/directRest.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, ProCarrierTracker, proCarrierTrackingUrl } from './adapter.js';
 import { normalizeProCarrierNumber, parseProCarrier } from './parser.js';
@@ -22,7 +24,7 @@ const html = (body: string, init: ResponseInit = {}) => new Response(body,
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const summary = (result: ReturnType<typeof parseProCarrier>) => result.events!.map((event) =>
   [event.local_time, event.description, event.stage ?? null]);
-// Cloudflare's managed challenge, which the tracker's network serves to some visitors.
+// Cloudflare's managed challenge, which the tracker's network puts in front of plain HTTP.
 const BLOCK = '<html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>';
 
 describe('Pro Carrier HTTP adapter', () => {
@@ -237,6 +239,49 @@ describe('Pro Carrier HTTP adapter', () => {
     for (const link of [`https://tracking.weareprocarrier.com/?tn=${DELIVERED}`, `https://tracking.weareprocarrier.com//?tn=${TRANSIT}`]) {
       expect(parseTrackingInput(link), link).toMatchObject({ carrier: 'pro-carrier', confidence: 'high' });
     }
+  });
+});
+
+describe('Pro Carrier browser recovery', () => {
+  // Each setup its own browser service: a refusal one meets rests no other's direct step.
+  let services = 0;
+  function setup(direct: () => Response) {
+    const trawl = new TrawlClient(`http://browser.test/service-${services += 1}`);
+    const scrape = vi.spyOn(trawl, 'scrape').mockResolvedValue({ url: proCarrierTrackingUrl(TRANSIT), html: page('in-transit'),
+      cookies: [], userAgent: null, tier: 3, statusCode: 200, capturedResponses: [], raw: {} });
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => direct());
+    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
+    return { instance: adapter({ fetcher, trawl, recorder, env: {}, browserExecutablePath: null }), scrape, fetcher, recorder };
+  }
+  const steps = (recorder: { step: ReturnType<typeof vi.fn> }) => recorder.step.mock.calls.map(([row]) => [row.step, row.outcome]);
+
+  it('opens the page in the browser after Cloudflare\'s check, then goes straight to it for a while', async () => {
+    const f = setup(() => html(BLOCK, { status: 403, headers: { 'cf-mitigated': 'challenge' } }));
+    await expect(f.instance.track({ number: TRANSIT })).resolves.toMatchObject({ current_stage: 'in_transit' });
+    await expect(f.instance.track({ number: TRANSIT })).resolves.toMatchObject({ current_stage: 'in_transit' });
+    expect(steps(f.recorder)).toEqual([['direct', 'challenge'], ['trawl', 'ok'], ['trawl', 'ok']]);
+    expect(f.fetcher).toHaveBeenCalledTimes(1);
+    expect(f.scrape.mock.calls.map(([request]) => request.url)).toEqual([proCarrierTrackingUrl(TRANSIT), proCarrierTrackingUrl(TRANSIT)]);
+    // HTTP recognition has no browser to go to, and still asks.
+    await expect(f.instance.recognize!(TRANSIT)).rejects.toMatchObject({ kind: 'challenge' });
+    expect(f.fetcher).toHaveBeenCalledTimes(2);
+    // Once the rest is over, the direct lookup asks again.
+    const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + DIRECT_REST_MS + 1);
+    try { await f.instance.track({ number: TRANSIT }); } finally { later.mockRestore(); }
+    expect(f.fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it('rests the direct step only after a browser check, and opens no browser for a definite answer', async () => {
+    const found = setup(() => html(page('in-transit')));
+    await found.instance.track({ number: TRANSIT });
+    await found.instance.track({ number: TRANSIT });
+    expect(steps(found.recorder)).toEqual([['direct', 'ok'], ['direct', 'ok']]);
+    expect(found.scrape).not.toHaveBeenCalled();
+    const limited = setup(() => html(BLOCK, { status: 429, headers: { 'Retry-After': '10' } }));
+    await expect(limited.instance.track({ number: TRANSIT })).rejects.toMatchObject({ kind: 'rate_limited' });
+    await expect(limited.instance.track({ number: TRANSIT })).rejects.toMatchObject({ kind: 'rate_limited' });
+    expect(limited.fetcher).toHaveBeenCalledTimes(2);
+    expect(limited.scrape).not.toHaveBeenCalled();
   });
 });
 

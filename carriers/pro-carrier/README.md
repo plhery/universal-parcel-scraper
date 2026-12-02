@@ -8,23 +8,24 @@ tracker. Tracked through the tracker's own page.
 ## How it works
 
 1. `direct`: one `GET https://tracking.weareprocarrier.com/?tn={number}`. It needs no cookie,
-   token, key or browser. The server renders the parcel's details and its history, newest
-   first.
+   token or key. The server renders the parcel's details and its history, newest first.
 2. `retry`: one more attempt after a failure to reach the tracker, inside the budget.
 
 - An unknown number is HTTP 200 with the search form and the notice
   `Shipment not found ({number})`, which must repeat the number asked. A 404 or a redirect is
   a moved route.
-- Cloudflare answers some networks with its managed challenge, HTTP 403 and
-  `Just a moment...`, which the adapter reports as a challenge. Other networks get the page
-  with plain HTTP. Every page carries Cloudflare's script beacon, which is not a check.
+- Cloudflare answers plain HTTP with its managed challenge, HTTP 403 and
+  `Just a moment...`, which the adapter reports as a challenge; datacenter and home networks
+  alike get it. Every page carries Cloudflare's script beacon, which is not a check.
 - The parcel's details must echo the number asked.
 - Recognition makes the same request.
 
 After an identified browser challenge, `trawl` opens the same tracking address in the
 configured browser service. The carrier parser checks the whole shipment identity.
 Definite answers, rate limits and malformed replies do not launch a browser.
-Recognition stays HTTP-only.
+After the challenge, lookups with a browser service skip `direct` and `retry` for a few hours
+([DirectRest](../../core/runner/directRest.ts)), so each one costs a browser read only; the
+first one after that asks plain HTTP again. Recognition stays HTTP-only.
 
 ## Notes
 

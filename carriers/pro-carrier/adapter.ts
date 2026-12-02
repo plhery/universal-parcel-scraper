@@ -1,6 +1,7 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { DirectRest } from '../../core/runner/directRest.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -29,16 +30,28 @@ export class ProCarrierTracker {
         redirect: 'manual', allowHttpStatuses: [...REDIRECTS, ...GONE, 403], fetcher: this.options.fetcher });
       if (REDIRECTS.includes(response.status)) throw new IndeterminateError(PROVIDER, 'Pro Carrier sent the lookup to another page');
       if (GONE.includes(response.status)) throw new TransportError(PROVIDER, 'Pro Carrier tracking page is unavailable', { status: response.status });
-      // Cloudflare puts a managed challenge in front of the tracker for some networks.
+      // Cloudflare puts its managed challenge in front of the tracker.
       if (response.status === 403) throw new ChallengeError(PROVIDER, 'Pro Carrier answered with a browser check', { status: 403 });
       return parseProCarrier(decodeText(bytes), number);
+    };
+    // While Cloudflare holds plain HTTP for its browser check, lookups with a browser service go straight to it.
+    const rest = new DirectRest('pro-carrier', this.options.trawl), resting = rest.resting;
+    const direct = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
+      try {
+        return await read(signal, timeoutMs);
+      } catch (error) {
+        if (error instanceof ChallengeError) rest.refused();
+        throw error;
+      }
     };
     // A request that fails to reach the tracker, or hangs, gets one more try:
     // the first gets half of the budget, so the retry fits in the rest.
     return runSteps({ carrier: 'pro-carrier', budgetMs: context.budgetMs ?? (this.options.trawl ? 60_000 : 15_000), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(this.options.trawl ? Math.min(15_000, remainingMs) : remainingMs)) },
-      networkRetryStep(({ signal, remainingMs }) => read(signal, this.options.trawl ? Math.min(7_500, remainingMs) : remainingMs)),
+      { id: 'direct', enabled: !resting,
+        run: ({ signal, remainingMs }) => direct(signal, firstAttemptMs(this.options.trawl ? Math.min(15_000, remainingMs) : remainingMs)) },
+      { ...networkRetryStep(({ signal, remainingMs }) => direct(signal, this.options.trawl ? Math.min(7_500, remainingMs) : remainingMs)),
+        enabled: !resting },
       trawlPageStep({ ...this.options, provider: PROVIDER, url: proCarrierTrackingUrl(number), maxBytes: PRO_CARRIER_MAX_BYTES,
         parse: html => parseProCarrier(html, number) }),
     ]);
