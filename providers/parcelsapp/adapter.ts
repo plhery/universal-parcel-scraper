@@ -1315,6 +1315,22 @@ function laPosteLetterRelay(name: unknown, date: unknown, location: string, numb
 }
 
 /**
+ * Nova Post's scan abroad (carriers/nova-global): ParcelsApp has the instant Nova's tracker makes of
+ * the site's wall clock by reading every wall clock on Kyiv's clock, so its digits go back to that
+ * wall clock, read on its place's clock, which gives Nova's own instant of the scan. A scan in
+ * Ukraine, or that nothing places, keeps the reading it had.
+ */
+const NOVA_POST_CLOCK = 'Europe/Kyiv';
+function novaPostAbroadRelay(name: unknown, date: unknown, location: string): { zone: string; date: string } | null {
+  if (typeof name !== 'string' || carrierIdFromName(name) !== 'nova-poshta' || typeof date !== 'string') return null;
+  const place = location ? locatePlace(location) : null;
+  const zone = place && place.country !== 'UA' ? placeTimeZone(place) : null;
+  const instant = zone && /(?:Z|[+-]\d{2}:\d{2})$/i.test(date.trim()) ? DateTime.fromISO(date.trim(), { setZone: true }) : null;
+  const wall = instant?.isValid ? instant.setZone(NOVA_POST_CLOCK).toISO({ includeOffset: false, suppressMilliseconds: true }) : null;
+  return zone && wall ? { zone, date: `${wall}Z` } : null;
+}
+
+/**
  * Correos de México's copy of a foreign post's scan that it shows from that post's wall clock read
  * as UTC, on Mexico City's clock (carriers/correos-de-mexico/clock.ts): its digits go back to the
  * wall clock before that post's clock reads them.
@@ -1904,8 +1920,9 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const stamp = postnlStampCopy(payload, name, raw.date, status);
   const wallClock = WALL_CLOCKS.has(nameKey(name)) && !offset && !uspsLabelRow(name, status) && !stamp;
   const partner = royalMailPartnerRelay(payload, name, raw.date, raw.location);
+  const nova = novaPostAbroadRelay(name, raw.date, location);
   const relay = polandPostRelay(name, raw.date, location, number, destination) ?? laPosteLetterRelay(name, raw.date, location, number)
-    ?? correosDeMexicoRelay(name, raw.date, location, origin, destination) ?? partner;
+    ?? correosDeMexicoRelay(name, raw.date, location, origin, destination) ?? nova ?? partner;
   const pitneyBowes = relay ? undefined : pitneyBowesClock(payload, raw, status, destination);
   // A Royal Mail partner's row that nothing places keeps its wall clock, not Royal Mail's home clock.
   const own = partner !== null && relay === partner ? partner.zone
@@ -1937,7 +1954,8 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   return { name, date: relay?.date ?? labeled?.date ?? raw.date, zone, placed: placed ?? null, sited: sited ?? null, guessed: placed === undefined && !wallClock,
     offset, location, wallClock, nationwide, office,
     // How the zone was chosen (`zoneBasis`), and whether the date is an instant the carrier stated.
-    basis: partner !== null && relay === partner ? partner.basis : own === undefined && sited !== undefined ? 'place' as const : 'carrier' as const,
+    basis: partner !== null && relay === partner ? partner.basis : (nova !== null && relay === nova) || (own === undefined && sited !== undefined)
+      ? 'place' as const : 'carrier' as const,
     instant: own === null,
     local: zone !== null && zone === regionScanZone(name, location, inNorthAmerica, distrusted)?.zone,
     fallback: wallClock || office ? fitsPlace(fallback, location) : null, known: known?.zone ?? null, arrival: known?.country ?? null,

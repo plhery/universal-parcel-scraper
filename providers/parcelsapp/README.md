@@ -721,6 +721,10 @@ alone is enough. The browser step exists for future protocol changes.
   Ulyanovsk's clock. Russian Post's export
   ("International processing: Transferred to carrier") at a whole minute is its copy on UTC's wall
   clock ([Russian Post](../../carriers/russian-post/README.md)) and is read as UTC.
+- Nova Post's scans abroad are the instants Nova's tracker makes of each site's wall clock by
+  reading it on Kyiv's clock ([Nova Global](../../carriers/nova-global/README.md)). Their digits
+  go back to that wall clock and are read on the clock of the place the scan names. A scan in
+  Ukraine, or one no place locates, keeps its instant.
 - Speedaf's dates are its sites' wall clocks under a UTC label. Its own feed dates the
   scans up to the departing flight ("Cargo flight departured") on China time and the rest
   on the destination's, and Cainiao's copies of the same scans agree once read that way.

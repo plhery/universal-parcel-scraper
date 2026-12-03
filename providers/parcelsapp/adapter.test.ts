@@ -3671,6 +3671,23 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
+  it("reads Nova Post's scans abroad back to the site's wall clock, which Nova's tracker read on Kyiv's", () => {
+    // Nova's own tracker dates a sorting centre's scan in Brno at 03:19:58 and a Kraków customs terminal's at 13:43:17,
+    // both +01:00; ParcelsApp has the instants Nova makes of those wall clocks on Kyiv's clock.
+    const scan = (date: string, status: string, location: string) => ({ date, status, carrier: 0, location });
+    const events = parseParcelsAppResponse({ carriers: ['Nova Post'], originCode: 'CZ', destinationCode: 'UA', states: [
+      scan('2026-12-02T08:10:00Z', 'Arrived at the branch', 'LVIV'),
+      scan('2026-12-01T11:43:17Z', 'Placed at the customs terminal', 'KRAKOW'),
+      scan('2026-12-01T01:19:58Z', 'Arrived at the sorting center', 'BRNO'),
+    ] }, number, identity()).events?.map(({ description, time, time_zone, time_zone_basis }) => [description, time, time_zone, time_zone_basis]);
+    expect(events).toEqual([
+      // A scan in Ukraine keeps the reading it had.
+      ['Arrived at the branch', '2026-12-02T06:10:00.000Z', 'Europe/Kyiv', 'carrier'],
+      ['Placed at the customs terminal', '2026-12-01T12:43:17.000Z', 'Europe/Warsaw', 'place'],
+      ['Arrived at the sorting center', '2026-12-01T02:19:58.000Z', 'Europe/Prague', 'place'],
+    ]);
+  });
+
   it('reads EMS\'s office of exchange in a country of several clocks on the one most of its people live on', () => {
     // On a parcel to Chile, EMS's arrival and import customs at the Santiago office came at the digits of UPU's
     // copies placed there; read under ParcelsApp's label they came three hours early.
