@@ -117092,6 +117092,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yayu-international": {
+    "displayName": "Yayu International",
+    "color": "#333333",
+    "aliases": [
+      "亚宇国际",
+      "亞宇國際"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yayu-international",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.yy566.com/#/logistics-query",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ybdexpress": {
     "displayName": "Ybd Express",
     "color": "#1d4f91",
@@ -127259,6 +127280,7 @@ export const CARRIER_IDS = [
   "yaoqi-logistics",
   "yaoyuan-supply-chain",
   "yatatong",
+  "yayu-international",
   "ybdexpress",
   "yc-delivery",
   "ycex",
@@ -130962,6 +130984,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yaoqi-logistics": [],
   "yaoyuan-supply-chain": [],
   "yatatong": [],
+  "yayu-international": [],
   "ybdexpress": [],
   "yc-delivery": [],
   "ycex": [],

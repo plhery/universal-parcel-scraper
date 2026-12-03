@@ -2705,6 +2705,7 @@ import { adapter as yanwen } from '../carriers/yanwen/adapter.js';
 import { adapter as yaoqiLogistics } from '../carriers/yaoqi-logistics/adapter.js';
 import { adapter as yaoyuanSupplyChain } from '../carriers/yaoyuan-supply-chain/adapter.js';
 import { adapter as yatatong } from '../carriers/yatatong/adapter.js';
+import { adapter as yayuInternational } from '../carriers/yayu-international/adapter.js';
 import { adapter as ybdexpress } from '../carriers/ybdexpress/adapter.js';
 import { adapter as ycex } from '../carriers/ycex/adapter.js';
 import { adapter as ycsLogistics } from '../carriers/ycs-logistics/adapter.js';
@@ -5609,6 +5610,7 @@ export const REGISTRY: RegistryDefinition = {
     "yaoqi-logistics": yaoqiLogistics,
     "yaoyuan-supply-chain": yaoyuanSupplyChain,
     "yatatong": yatatong,
+    "yayu-international": yayuInternational,
     "ybdexpress": ybdexpress,
     "ycex": ycex,
     "ycs-logistics": ycsLogistics,
@@ -9289,6 +9291,7 @@ export const REGISTRY: RegistryDefinition = {
     "yaoqi-logistics": "yaoqi-logistics",
     "yaoyuan-supply-chain": "yaoyuan-supply-chain",
     "yatatong": "yatatong",
+    "yayu-international": "yayu-international",
     "ybdexpress": "ybdexpress",
     "yc-delivery": "universal",
     "ycex": "ycex",

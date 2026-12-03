@@ -467,6 +467,7 @@ export const plainHttpFrontDoors = {
   yaleda: 'its tracker is a Hualei tenant on www.yldlog.com:8082, served over plain HTTP only',
   yamaxun: 'its tracker is a Hualei tenant on www.ymxgz.cn:8082, served over plain HTTP only',
   yatatong: 'its tracker is a Hualei tenant on www.yttgj.com:8082, served over plain HTTP only',
+  'yayu-international': 'its site on www.yy566.com, whose page asks the goods8.cn platform, is served over plain HTTP only',
   ycex: 'its tracker is a Hualei tenant on 159.75.78.252:8082, served over plain HTTP only',
   yhtlogistics: 'its tracker is a GInfo server on www.yhtlogistics.com, served over plain HTTP only',
   yichengtong: 'its tracker is a Kingtrans tenant on szyct.kingtrans.cn, served over plain HTTP only',

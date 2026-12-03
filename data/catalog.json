@@ -117087,6 +117087,27 @@
     ],
     "detectionRules": []
   },
+  "yayu-international": {
+    "displayName": "Yayu International",
+    "color": "#333333",
+    "aliases": [
+      "亚宇国际",
+      "亞宇國際"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yayu-international",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.yy566.com/#/logistics-query",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ybdexpress": {
     "displayName": "Ybd Express",
     "color": "#1d4f91",

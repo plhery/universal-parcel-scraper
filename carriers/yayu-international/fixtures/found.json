@@ -1,0 +1,8 @@
+{"Data":[
+  {"StateName":"已签收","Datatime":"2026-03-12T15:20:00","Description":"包裹已签收"},
+  {"StateName":"派送中","Datatime":"2026-03-12T09:05:00","Description":"包裹派送中"},
+  {"StateName":"已出库","Datatime":"2026-03-09T18:40:00","Description":"包裹已从仓库发出"},
+  {"StateName":"已出库","Datatime":"2026-03-09T18:40:00","Description":"包裹已从仓库发出"},
+  {"StateName":"已入库","Datatime":"2026-03-07T11:00:00","Description":""},
+  {"StateName":"","Datatime":"2026-03-07T10:00:00","Description":""}
+],"Success":true,"Code":200,"Msg":"成功","Total":6,"totalPage":1}
