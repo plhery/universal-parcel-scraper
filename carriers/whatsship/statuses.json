@@ -178,6 +178,15 @@
       "confirmedBy": "live"
     },
     {
+      "code": "DELIVERED",
+      "wording": "Your shipment has been delivered successfully",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The delivery, in the voice of the round's out-for-delivery row, hours after it."
+    },
+    {
       "wording": "Shipment information received",
       "language": "en",
       "stage": "registered",

@@ -222,6 +222,8 @@ describe('WhatsShip public order-reference parser', () => {
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Delivery attempt failed, recipient unavailable')).toEqual({ status: 'exception', stage: 'failed_attempt' });
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Delivery attempt')).toBeUndefined();
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Delivery attempt scheduled')).toBeUndefined();
+    expect(whatsShipStatus('DELIVERED', 'Your shipment has been delivered successfully')).toEqual({ status: 'delivered', stage: 'delivered' });
+    expect(whatsShipStatus('DELIVERED', 'Your shipment has been delivered to local carrier')).toBeUndefined();
     expect(whatsShipStatus('DELIVERED', 'Delivered to local carrier')).toBeUndefined();
     expect(whatsShipStatus('DELIVERED', 'Not delivered')).toBeUndefined();
   });

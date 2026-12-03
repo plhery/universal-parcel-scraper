@@ -58,7 +58,9 @@ export function whatsShipStage(code: string | null, wording: string): Stage | un
     if (/^(?:delivery attempt (?:failed|unsuccessful)|delivery failed)(?:[,:.]|$)/i.test(text)) return 'failed_attempt';
     return undefined;
   }
-  if (code === 'DELIVERED') return /^delivered(?:[,.]|$)/i.test(text) ? 'delivered' : undefined;
+  if (code === 'DELIVERED') {
+    return /^(?:delivered(?:[,.]|$)|your (?:shipment|parcel|package) has been delivered(?: successfully)?[.!]?$)/i.test(text) ? 'delivered' : undefined;
+  }
   return STAGES.get(code);
 }
 
