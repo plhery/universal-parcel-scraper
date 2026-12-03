@@ -1,0 +1,94 @@
+{
+  "responseCode": 0,
+  "responseObject": {
+    "shippingId": 1000001,
+    "intSysClientId": 501,
+    "entityId": null,
+    "downHashGR": null,
+    "downHasPDO": null,
+    "trackingNumber": "TEST0000000001",
+    "shipperName": null,
+    "shipperLocale": "Lisboa",
+    "shipperCountryDescription": "Portugal",
+    "recipientLocale": "Porto",
+    "recipientCountryDescription": "Portugal",
+    "shippingDate": "2026-03-12T00:00:00+00:00",
+    "receptor": null,
+    "deliveryDate": "2026-03-14T12:31:00+00:00",
+    "desiredDeliveryDate": null,
+    "stateId": 5,
+    "state": null,
+    "totalVolumes": 2,
+    "volumeM3": 0.05,
+    "weight": 12.5,
+    "volumes": null,
+    "history": [
+      {
+        "stateId": 1,
+        "effectiveDate": "2026-03-12T09:14:00+00:00",
+        "localOccurrence": "Lisboa",
+        "receiverName": null,
+        "reason": ""
+      },
+      {
+        "stateId": 1389,
+        "effectiveDate": "2026-03-12T18:02:00+00:00",
+        "localOccurrence": "Lisboa",
+        "receiverName": null,
+        "reason": ""
+      },
+      {
+        "stateId": 1394,
+        "effectiveDate": "2026-03-13T02:40:00+00:00",
+        "localOccurrence": "NULL",
+        "receiverName": null,
+        "reason": ""
+      },
+      {
+        "stateId": 1439,
+        "effectiveDate": "2026-03-13T06:55:00+00:00",
+        "localOccurrence": "Porto",
+        "receiverName": null,
+        "reason": ""
+      },
+      {
+        "stateId": 1377,
+        "effectiveDate": "2026-03-14T08:10:00+00:00",
+        "localOccurrence": "Porto",
+        "receiverName": null,
+        "reason": ""
+      },
+      {
+        "stateId": 5,
+        "effectiveDate": "2026-03-14T12:31:00+00:00",
+        "localOccurrence": "Porto",
+        "receiverName": null,
+        "reason": ""
+      },
+      {
+        "stateId": 1441,
+        "effectiveDate": "2026-03-14T12:35:00+00:00",
+        "localOccurrence": "",
+        "receiverName": null,
+        "reason": ""
+      }
+    ],
+    "header": null,
+    "references": [],
+    "goodsType": null,
+    "transportChangesPaymentPointId": null,
+    "specialServices": null,
+    "arrivalDate": null,
+    "trackingStateCode": 4,
+    "trackingStateIcon": null,
+    "servico": null,
+    "clientReference": null,
+    "shippingOperationId": "D",
+    "integrationSystemID": 1,
+    "idLegacyIs": null,
+    "hasPODDigital": true,
+    "hasGRDigital": false,
+    "carrier": null
+  },
+  "hasError": false
+}

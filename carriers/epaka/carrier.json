@@ -17,15 +17,34 @@
   "timezone": "Europe/Warsaw",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "epaka",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "delivery_partner"
+  ],
   "portal": {
     "searchUrl": "https://www.epaka.pl/sledzenie-przesylek",
     "canaryUrl": "https://www.epaka.pl/sledzenie-przesylek",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "delivery_partner"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code",
+      "delivery_partner"
+    ],
     "discarded": [],
     "unavailable": []
   },

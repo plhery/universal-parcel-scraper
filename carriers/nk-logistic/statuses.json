@@ -1,4 +1,22 @@
 {
   "carrier": "nk-logistic",
-  "entries": []
+  "entries": [
+    {"code": "PARCEL_CREATED", "stage": "registered", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows. The parcel is entered, before NK Logistic has it."},
+    {"code": "PARCEL_IN_TRANSIT", "stage": "in_transit", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows."},
+    {"code": "PARCEL_RECEIVED_BRANCH_BB", "stage": "in_transit", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: received at the branch the code calls BB."},
+    {"code": "PARCEL_RECEIVED_BRANCH_OR", "stage": "in_transit", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: received at the branch the code calls OR."},
+    {"code": "PARCEL_RECEIVED_BRANCH_COURIER", "stage": "in_transit", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: received at the delivering courier's branch."},
+    {"code": "PARCEL_PICKED_BY_COURIER", "stage": "in_transit", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: a courier has taken the parcel. The code does not say whether from the sender or a branch, so it says no more than in transit."},
+    {"code": "PARCEL_ISSUED_FOR_DELIVERY", "stage": "out_for_delivery", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: handed to the courier for delivery."},
+    {"code": "PARCEL_IN_LOCKER", "stage": "ready_for_pickup", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: waiting in a parcel locker."},
+    {"code": "PARCEL_DELIVERED", "stage": "delivered", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows."},
+    {"code": "PARCEL_PREPARED_TO_RETURN", "stage": "returned", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: being prepared to go back to the sender."},
+    {"code": "PARCEL_SEND_TO_SENDER", "stage": "returned", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: sent back to the sender."},
+    {"code": "PARCEL_IN_LOCKER_RETURN", "stage": "returned", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: in a parcel locker on its way back."},
+    {"code": "PARCEL_RETURN_BRANCH_BB", "stage": "returned", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: back at the branch the code calls BB."},
+    {"code": "PARCEL_RETURN_BRANCH_OR", "stage": "returned", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: back at the branch the code calls OR."},
+    {"code": "PARCEL_RETURN_RECEIVED", "stage": "returned", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: the return has been received."},
+    {"code": "PARCEL_CANCELED", "stage": "exception", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: the parcel was cancelled."},
+    {"code": "PARCEL_DELETED", "stage": "exception", "confirmedBy": "bundle", "note": "A status code the tracking page's script shows: the parcel was deleted from the system."}
+  ]
 }

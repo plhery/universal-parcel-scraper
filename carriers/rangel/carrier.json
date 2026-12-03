@@ -16,18 +16,65 @@
   "timezone": "Europe/Lisbon",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "rangel",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
   "portal": {
     "url": "https://my.rangel.com/track/search/{trackingNumber}",
     "searchUrl": "https://my.rangel.com/track/search",
     "helpUrl": "https://www.rangel.com/pt/apoio-ao-cliente/",
     "canaryUrl": "https://www.rangel.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "progress_rail",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "departure_date",
+      "delivered_at",
+      "parcel_count",
+      "weight",
+      "volume",
+      "customer_reference",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "recipient_name",
+      "signatory",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "progress_rail",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "departure_date",
+      "delivered_at",
+      "parcel_count",
+      "weight",
+      "volume",
+      "customer_reference",
+      "recipient_name",
+      "signatory",
+      "proof_of_delivery"
+    ],
     "unavailable": []
   },
   "links": [

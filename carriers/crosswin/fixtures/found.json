@@ -1,0 +1,135 @@
+{
+  "history": {
+    "parcels": [
+      {
+        "parcel_id": 482913,
+        "waybill": "CWTEST0000000101",
+        "history": [
+          {
+            "id": 9001,
+            "when": "2026-03-02 09:14:27",
+            "where": null,
+            "country": null,
+            "name": "Etykieta utworzona",
+            "name_ro": "Etichetă creată",
+            "hidden": false,
+            "deletion_allowed": false,
+            "user": null,
+            "workstation": null,
+            "problematic_sector": null
+          },
+          {
+            "id": 9002,
+            "when": "2026-03-03 14:02:11",
+            "where": "Tychy",
+            "country": "PL",
+            "name": "Przyjęta w magazynie",
+            "name_ro": "Primit în depozit",
+            "hidden": false,
+            "deletion_allowed": false,
+            "user": "Example Worker",
+            "workstation": "Example Workstation 1",
+            "problematic_sector": null
+          },
+          {
+            "id": 9003,
+            "when": "2026-03-03 14:05:00",
+            "where": "Tychy",
+            "country": "PL",
+            "name": "Ważenie i pomiar",
+            "name_ro": null,
+            "hidden": true,
+            "deletion_allowed": false,
+            "user": "Example Worker",
+            "workstation": "Example Workstation 1",
+            "problematic_sector": null
+          },
+          {
+            "id": 9004,
+            "when": "2026-03-04 06:40:00",
+            "where": "Tychy",
+            "country": "PL",
+            "name": "Przesyłka w drodze",
+            "name_ro": "Colet în tranzit",
+            "hidden": false,
+            "deletion_allowed": false,
+            "user": null,
+            "workstation": null,
+            "problematic_sector": null
+          },
+          {
+            "id": 9005,
+            "when": "2026-03-05 08:12:45",
+            "where": "Oradea",
+            "country": "RO",
+            "name": "Przekazana kurierowi lokalnemu",
+            "name_ro": "Predat curierului local",
+            "hidden": false,
+            "deletion_allowed": false,
+            "user": null,
+            "workstation": null,
+            "problematic_sector": { "id": 3, "name": "Example sector" }
+          },
+          {
+            "id": 9006,
+            "when": "2026-03-05 08:12:45",
+            "where": "Oradea",
+            "country": "RO",
+            "name": "Przekazana kurierowi lokalnemu",
+            "name_ro": "Predat curierului local",
+            "hidden": false,
+            "deletion_allowed": false,
+            "user": null,
+            "workstation": null,
+            "problematic_sector": null
+          },
+          {
+            "id": 9007,
+            "when": "2026-03-06 11:27:40",
+            "where": "Cluj-Napoca",
+            "country": "RO",
+            "name": "Przesyłka doręczona",
+            "name_ro": "Colet livrat",
+            "hidden": false,
+            "deletion_allowed": false,
+            "user": null,
+            "workstation": null,
+            "problematic_sector": null
+          }
+        ]
+      },
+      {
+        "parcel_id": 482914,
+        "waybill": "CWTEST0000000102",
+        "history": [
+          {
+            "id": 9101,
+            "when": "2026-03-02 09:14:27",
+            "where": null,
+            "country": null,
+            "name": "Etykieta utworzona",
+            "name_ro": "Etichetă creată",
+            "hidden": false,
+            "deletion_allowed": false,
+            "user": null,
+            "workstation": null,
+            "problematic_sector": null
+          },
+          {
+            "id": 9104,
+            "when": "2026-03-04 06:40:00",
+            "where": "Tychy",
+            "country": "PL",
+            "name": "Przesyłka w drodze",
+            "name_ro": "Colet în tranzit",
+            "hidden": false,
+            "deletion_allowed": false,
+            "user": null,
+            "workstation": null,
+            "problematic_sector": null
+          }
+        ]
+      }
+    ]
+  }
+}

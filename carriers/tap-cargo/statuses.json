@@ -1,4 +1,34 @@
 {
   "carrier": "tap-cargo",
-  "entries": []
+  "entries": [
+    {"code": "KK", "wording": "Booked", "stage": "registered", "language": "en", "confirmedBy": "live"},
+    {"code": "FBL", "wording": "Booked", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's label for a booking code."},
+    {"code": "BKD", "wording": "Booked", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's label for a booking code."},
+    {"code": "HK", "wording": "Confirmed", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A booking code: the cargo system holds the waybill."},
+    {"code": "CA", "wording": "Confirmed", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A booking code: the cargo system holds the waybill."},
+    {"code": "HLD", "wording": "Booking not confirmed", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A booking code: the cargo system holds the waybill."},
+    {"code": "NA", "wording": "Booking not confirmed", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A booking code: the cargo system holds the waybill."},
+    {"code": "NL", "wording": "Booking not confirmed", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A booking code: the cargo system holds the waybill."},
+    {"code": "NN", "wording": "Booking not confirmed", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A booking code: the cargo system holds the waybill."},
+    {"code": "XX", "wording": "Booking not confirmed", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A booking code: the cargo system holds the waybill."},
+    {"code": "LL", "wording": "On hold", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A booking code: the cargo system holds the waybill."},
+    {"code": "WAT", "wording": "On hold", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A booking code: the cargo system holds the waybill."},
+    {"code": "UU", "wording": "Unable to book", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A booking code: the cargo system holds the waybill."},
+    {"code": "RCS", "wording": "Received from the dispatcher", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The goods are received from the shipper at the origin station."},
+    {"code": "FOH", "wording": "Planned for flight", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "Freight on hand: the goods are in the airline's warehouse."},
+    {"code": "PRE", "wording": "Pre-manifested", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "The pieces are planned on a flight before it departs, so it keeps the stage before it."},
+    {"code": "MAN", "wording": "Manifested", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "A flight manifest records an assignment before the departure, so it keeps the stage before it."},
+    {"code": "DEP", "wording": "Boarded the flight", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "ARR", "wording": "Arrived", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "RCF", "wording": "Received from the flight", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "RCT", "wording": "Received from another Airline", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "TRM", "wording": "To be transferred to another Airline", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "TFD", "wording": "Transferred to another Airline", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "NFD", "wording": "Recipient notified", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The consignee or its agent collects the goods from the cargo terminal. Away from the waybill's destination the parser files it in transit."},
+    {"code": "AWD", "wording": "Documents delivered to the recipient", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "It concerns the papers, not the goods, so it keeps the stage before it."},
+    {"code": "CRC", "wording": "Reported to Customs", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "The shipment is declared to customs, which neither holds nor releases it."},
+    {"code": "CCD", "wording": "Released by Customs", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "Customs releases the goods at the station; collection or the next flight follows, so it keeps the stage before it."},
+    {"code": "DIS", "wording": "Discrepancy", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "A count or document mismatch the station records; the goods usually move on, so it keeps the stage before it."},
+    {"code": "DLV", "wording": "Delivered to recipient", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "Away from the waybill's destination the parser files it in transit."}
+  ]
 }

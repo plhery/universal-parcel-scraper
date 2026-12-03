@@ -1,4 +1,16 @@
 {
   "carrier": "paxy",
-  "entries": []
+  "entries": [
+    {"code": "created", "wording": "Created", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "The tracking page's English label for the state; Polish Utworzona."},
+    {"code": "scanned", "wording": "In warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The tracking page's English label for the state; Polish W magazynie. It does not say which warehouse, so it is no first acceptance."},
+    {"code": "transport", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The tracking page's English label for the state; Polish W transporcie."},
+    {"code": "preparation", "wording": "In preparation", "language": "en", "confirmedBy": "portal", "note": "The tracking page's English label for the state; Polish W przygotowaniu. It does not say whether Paxy holds the parcel yet, so the scan keeps the stage it had."},
+    {"code": "delivery", "wording": "In delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "The tracking page's English label for the state; Polish W dostawie."},
+    {"code": "unclaimed", "wording": "Not claimed", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "The tracking page's English label for the state; Polish Nieodebrana: the recipient did not take the parcel."},
+    {"code": "complained", "wording": "Complained", "language": "en", "confirmedBy": "portal", "note": "The tracking page's English label for the state; Polish Zgłoszono reklamację: a claim was filed, which says nothing of where the parcel is, so the scan keeps the stage it had."},
+    {"code": "in_complaint", "wording": "In complaint", "language": "en", "confirmedBy": "portal", "note": "The tracking page's English label for the state; Polish W reklamacji: a claim is open, which says nothing of where the parcel is, so the scan keeps the stage it had."},
+    {"code": "point", "wording": "At pick-up point", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "portal", "note": "The tracking page's English label for the state; Polish W punkcie."},
+    {"code": "back", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "portal", "note": "The tracking page's English label for the state; Polish Zwrócona."},
+    {"code": "delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "The tracking page's English label for the state; Polish Dostarczona."}
+  ]
 }

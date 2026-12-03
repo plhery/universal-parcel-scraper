@@ -130,6 +130,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   sharf: ['TEST0000000001'], 'pallex-it': ['IT0000000001'],
   akropost: ['AKZZ9000000017'], 'tdv-group': ['TEST0000000001'],
   'ec-courier-network': ['ECN0000000001'],
+  'tap-cargo': ['04799999981'], rangel: ['TEST0000000001'],
+  'nk-logistic': ['NKTEST0000000001'], crosswin: ['CWTEST0000000001'], paxy: ['TEST0000000001'], epaka: ['TEST0000000001'],
   mailex: ['20110000001'],
   'transgo-mx': ['TG0000000001'],
   'dylo-express': ['DYL-00000001'],

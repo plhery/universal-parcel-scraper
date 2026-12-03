@@ -1,0 +1,54 @@
+{
+  "success": true,
+  "error": null,
+  "statusHistoryList": [
+    {
+      "parcelNumber": "NKTEST0000000001",
+      "code": "PARCEL_CREATED",
+      "description": "Przesyłka została utworzona",
+      "creationDate": "2026-03-02T09:14:27.512"
+    },
+    {
+      "parcelNumber": "NKTEST0000000001",
+      "code": "PARCEL_UPDATED",
+      "description": "Dane przesyłki zaktualizowane",
+      "creationDate": "2026-03-02T09:20:03.004"
+    },
+    {
+      "parcelNumber": "NKTEST0000000001",
+      "code": "PARCEL_RECEIVED_BRANCH_BB",
+      "description": "Przesyłka przyjęta w oddziale",
+      "creationDate": "2026-03-03T14:02:11.87"
+    },
+    {
+      "parcelNumber": "NKTEST0000000001",
+      "code": "PARCEL_IN_TRANSIT",
+      "description": "Przesyłka w drodze",
+      "creationDate": "2026-03-03T18:45:00"
+    },
+    {
+      "parcelNumber": "NKTEST0000000001",
+      "code": "PARCEL_RECEIVED_BRANCH_OR",
+      "description": "Przesyłka przyjęta w oddziale docelowym",
+      "creationDate": "2026-03-05T07:31:52.1"
+    },
+    {
+      "parcelNumber": "NKTEST0000000001",
+      "code": "PARCEL_ISSUED_FOR_DELIVERY",
+      "description": "Przesyłka wydana kurierowi do doręczenia",
+      "creationDate": "2026-03-05T16:10:09"
+    },
+    {
+      "parcelNumber": "NKTEST0000000001",
+      "code": "PARCEL_ISSUED_FOR_DELIVERY",
+      "description": "Przesyłka wydana kurierowi do doręczenia",
+      "creationDate": "2026-03-05T16:10:09"
+    },
+    {
+      "parcelNumber": "NKTEST0000000001",
+      "code": "PARCEL_DELIVERED",
+      "description": "Przesyłka doręczona",
+      "creationDate": "2026-03-06T11:27:40.333"
+    }
+  ]
+}

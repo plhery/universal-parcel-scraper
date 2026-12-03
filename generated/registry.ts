@@ -484,6 +484,7 @@ import { adapter as crhTransportation } from '../carriers/crh-transportation/ada
 import { adapter as cristaoShipping } from '../carriers/cristao-shipping/adapter.js';
 import { adapter as crossLogistics } from '../carriers/cross-logistics/adapter.js';
 import { adapter as crosstownCourierService } from '../carriers/crosstown-courier-service/adapter.js';
+import { adapter as crosswin } from '../carriers/crosswin/adapter.js';
 import { adapter as cruzDelSur } from '../carriers/cruz-del-sur/adapter.js';
 import { adapter as cseRussia } from '../carriers/cse-russia/adapter.js';
 import { adapter as ctcExpress } from '../carriers/ctc-express/adapter.js';
@@ -697,6 +698,7 @@ import { adapter as envialia } from '../carriers/envialia/adapter.js';
 import { adapter as enviamosComunicaciones } from '../carriers/enviamos-comunicaciones/adapter.js';
 import { adapter as enviopackAr } from '../carriers/enviopack-ar/adapter.js';
 import { adapter as enviopackMx } from '../carriers/enviopack-mx/adapter.js';
+import { adapter as epaka } from '../carriers/epaka/adapter.js';
 import { adapter as eparcelKr } from '../carriers/eparcel-kr/adapter.js';
 import { adapter as epexColombia } from '../carriers/epex-colombia/adapter.js';
 import { adapter as episodioVolumoso } from '../carriers/episodio-volumoso/adapter.js';
@@ -1657,6 +1659,7 @@ import { adapter as nimExpress } from '../carriers/nim-express/adapter.js';
 import { adapter as ninjaVan } from '../carriers/ninja-van/adapter.js';
 import { adapter as nipost } from '../carriers/nipost/adapter.js';
 import { adapter as nipponExpress } from '../carriers/nippon-express/adapter.js';
+import { adapter as nkLogistic } from '../carriers/nk-logistic/adapter.js';
 import { adapter as nmxTransportes } from '../carriers/nmx-transportes/adapter.js';
 import { adapter as noLimit } from '../carriers/no-limit/adapter.js';
 import { adapter as noest } from '../carriers/noest/adapter.js';
@@ -1766,6 +1769,7 @@ import { adapter as pathaoCourier } from '../carriers/pathao-courier/adapter.js'
 import { adapter as patuen } from '../carriers/patuen/adapter.js';
 import { adapter as pavxpress } from '../carriers/pavxpress/adapter.js';
 import { adapter as paxel } from '../carriers/paxel/adapter.js';
+import { adapter as paxy } from '../carriers/paxy/adapter.js';
 import { adapter as pbt } from '../carriers/pbt/adapter.js';
 import { adapter as pcpExpress } from '../carriers/pcp-express/adapter.js';
 import { adapter as pcsLogisticsVn } from '../carriers/pcs-logistics-vn/adapter.js';
@@ -1909,6 +1913,7 @@ import { adapter as raben } from '../carriers/raben/adapter.js';
 import { adapter as rafPh } from '../carriers/raf-ph/adapter.js';
 import { adapter as ramHandToHand } from '../carriers/ram-hand-to-hand/adapter.js';
 import { adapter as ranExpress } from '../carriers/ran-express/adapter.js';
+import { adapter as rangel } from '../carriers/rangel/adapter.js';
 import { adapter as rapidDespatch } from '../carriers/rapid-despatch/adapter.js';
 import { adapter as raydoLogistics } from '../carriers/raydo-logistics/adapter.js';
 import { adapter as rayspeed } from '../carriers/rayspeed/adapter.js';
@@ -2249,6 +2254,7 @@ import { adapter as tantoIntimLine } from '../carriers/tanto-intim-line/adapter.
 import { adapter as tanyouInternational } from '../carriers/tanyou-international/adapter.js';
 import { adapter as tanzaniaPosts } from '../carriers/tanzania-posts/adapter.js';
 import { adapter as taojingExpress } from '../carriers/taojing-express/adapter.js';
+import { adapter as tapCargo } from '../carriers/tap-cargo/adapter.js';
 import { adapter as taqbinHk } from '../carriers/taqbin-hk/adapter.js';
 import { adapter as tasCourier } from '../carriers/tas-courier/adapter.js';
 import { adapter as taxAir } from '../carriers/tax-air/adapter.js';
@@ -3305,6 +3311,7 @@ export const REGISTRY: RegistryDefinition = {
     "cristao-shipping": cristaoShipping,
     "cross-logistics": crossLogistics,
     "crosstown-courier-service": crosstownCourierService,
+    "crosswin": crosswin,
     "cruz-del-sur": cruzDelSur,
     "cse-russia": cseRussia,
     "ctc-express": ctcExpress,
@@ -3518,6 +3525,7 @@ export const REGISTRY: RegistryDefinition = {
     "enviamos-comunicaciones": enviamosComunicaciones,
     "enviopack-ar": enviopackAr,
     "enviopack-mx": enviopackMx,
+    "epaka": epaka,
     "eparcel-kr": eparcelKr,
     "epex-colombia": epexColombia,
     "episodio-volumoso": episodioVolumoso,
@@ -4478,6 +4486,7 @@ export const REGISTRY: RegistryDefinition = {
     "ninja-van": ninjaVan,
     "nipost": nipost,
     "nippon-express": nipponExpress,
+    "nk-logistic": nkLogistic,
     "nmx-transportes": nmxTransportes,
     "no-limit": noLimit,
     "noest": noest,
@@ -4587,6 +4596,7 @@ export const REGISTRY: RegistryDefinition = {
     "patuen": patuen,
     "pavxpress": pavxpress,
     "paxel": paxel,
+    "paxy": paxy,
     "pbt": pbt,
     "pcp-express": pcpExpress,
     "pcs-logistics-vn": pcsLogisticsVn,
@@ -4730,6 +4740,7 @@ export const REGISTRY: RegistryDefinition = {
     "raf-ph": rafPh,
     "ram-hand-to-hand": ramHandToHand,
     "ran-express": ranExpress,
+    "rangel": rangel,
     "rapid-despatch": rapidDespatch,
     "raydo-logistics": raydoLogistics,
     "rayspeed": rayspeed,
@@ -5070,6 +5081,7 @@ export const REGISTRY: RegistryDefinition = {
     "tanyou-international": tanyouInternational,
     "tanzania-posts": tanzaniaPosts,
     "taojing-express": taojingExpress,
+    "tap-cargo": tapCargo,
     "taqbin-hk": taqbinHk,
     "tas-courier": tasCourier,
     "tax-air": taxAir,
@@ -6298,7 +6310,7 @@ export const REGISTRY: RegistryDefinition = {
     "cross-logistics": "cross-logistics",
     "crossflight": "universal",
     "crosstown-courier-service": "crosstown-courier-service",
-    "crosswin": "universal",
+    "crosswin": "crosswin",
     "crowley": "universal",
     "crst": "universal",
     "cruz-del-sur": "cruz-del-sur",
@@ -6577,7 +6589,7 @@ export const REGISTRY: RegistryDefinition = {
     "enviamos-comunicaciones": "enviamos-comunicaciones",
     "enviopack-ar": "enviopack-ar",
     "enviopack-mx": "enviopack-mx",
-    "epaka": "universal",
+    "epaka": "epaka",
     "eparcel-kr": "eparcel-kr",
     "epex-colombia": "epex-colombia",
     "episodio-volumoso": "episodio-volumoso",
@@ -7808,7 +7820,7 @@ export const REGISTRY: RegistryDefinition = {
     "ninja-van": "ninja-van",
     "nipost": "nipost",
     "nippon-express": "nippon-express",
-    "nk-logistic": "universal",
+    "nk-logistic": "nk-logistic",
     "nmx-transportes": "nmx-transportes",
     "no-limit": "no-limit",
     "nobordist": "universal",
@@ -7960,7 +7972,7 @@ export const REGISTRY: RegistryDefinition = {
     "pavxpress": "pavxpress",
     "paxel": "paxel",
     "paxi": "universal",
-    "paxy": "universal",
+    "paxy": "paxy",
     "pbt": "pbt",
     "pcp-express": "pcp-express",
     "pcs-logistics-vn": "pcs-logistics-vn",
@@ -8162,7 +8174,7 @@ export const REGISTRY: RegistryDefinition = {
     "ram-hand-to-hand": "ram-hand-to-hand",
     "ramberg": "universal",
     "ran-express": "ran-express",
-    "rangel": "universal",
+    "rangel": "rangel",
     "rapiboy": "universal",
     "rapid-courier-gr": "universal",
     "rapid-despatch": "rapid-despatch",
@@ -8600,7 +8612,7 @@ export const REGISTRY: RegistryDefinition = {
     "tanyou-international": "tanyou-international",
     "tanzania-posts": "tanzania-posts",
     "taojing-express": "taojing-express",
-    "tap-cargo": "universal",
+    "tap-cargo": "tap-cargo",
     "tapuz-delivery": "universal",
     "taqbin-hk": "taqbin-hk",
     "taqbin-sg": "universal",

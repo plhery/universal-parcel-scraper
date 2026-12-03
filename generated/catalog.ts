@@ -26667,7 +26667,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Warsaw",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "crosswin",
+      "localClocks": true
     },
     "canaryUrl": "https://crosswin.app/tracking",
     "trackingUrlTemplate": "https://crosswin.app/tracking/{trackingNumber}",
@@ -36018,7 +36019,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Warsaw",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "epaka",
+      "localClocks": true
     },
     "canaryUrl": "https://www.epaka.pl/sledzenie-przesylek",
     "trackingSearchUrl": "https://www.epaka.pl/sledzenie-przesylek",
@@ -75133,7 +75135,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Warsaw",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "nk-logistic",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.nklogistic.pl/",
     "trackingUrlTemplate": "https://tracking.nklogistic.pl/?awb={trackingNumber}",
@@ -80113,7 +80116,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Warsaw",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "paxy",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.paxy.pl/",
     "trackingSearchUrl": "https://tracking.paxy.pl/",
@@ -86641,7 +86645,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Lisbon",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "rangel",
+      "localClocks": true
     },
     "canaryUrl": "https://www.rangel.com/",
     "trackingUrlTemplate": "https://my.rangel.com/track/search/{trackingNumber}",
@@ -100602,7 +100607,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Lisbon",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tap-cargo",
+      "localClocks": true
     },
     "canaryUrl": "https://www.tapcargo.com/pt",
     "trackingSearchUrl": "https://www.tapcargo.com/pt",

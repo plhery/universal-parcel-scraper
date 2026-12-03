@@ -1544,6 +1544,8 @@ import { statusMap as tdvGroup } from '../../carriers/tdv-group/status.js';
 import { statusMap as oxpertaExpress } from '../../carriers/oxperta-express/status.js';
 import { statusMap as tuffnells } from '../../carriers/tuffnells/status.js';
 import { statusMap as ecCourierNetwork } from '../../carriers/ec-courier-network/status.js';
+import { statusMap as nkLogistic } from '../../carriers/nk-logistic/status.js';
+import { statusMap as paxy } from '../../carriers/paxy/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -2236,6 +2238,8 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'oxperta-express': oxpertaExpress,
   tuffnells,
   'ec-courier-network': ecCourierNetwork,
+  'nk-logistic': nkLogistic,
+  paxy,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,

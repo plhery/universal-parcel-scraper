@@ -1,0 +1,68 @@
+{
+  "status": "ok",
+  "data": {
+    "items": [
+      {
+        "state": "created",
+        "date": "2026-03-02T08:15:27.000000Z",
+        "carrierDate": null,
+        "country": "PL",
+        "city": "Wodzisław Śląski"
+      },
+      {
+        "state": "scanned",
+        "date": "2026-03-03T06:40:12.000000Z",
+        "carrierDate": null,
+        "country": "PL",
+        "city": "Wodzisław Śląski"
+      },
+      {
+        "state": "transport",
+        "date": "2026-03-03T16:02:44.000000Z",
+        "carrierDate": null,
+        "country": "PL",
+        "city": null
+      },
+      {
+        "state": "transport",
+        "date": "2026-03-04T09:20:05.000000Z",
+        "carrierDate": "2026-03-04T10:12:00+01:00",
+        "country": "CZ",
+        "city": "Ostrava"
+      },
+      {
+        "state": "transport",
+        "date": "2026-03-04T09:20:05.000000Z",
+        "carrierDate": "2026-03-04T10:12:00+01:00",
+        "country": "CZ",
+        "city": "Ostrava"
+      },
+      {
+        "state": "delivery",
+        "date": "2026-03-05T06:45:30.000000Z",
+        "carrierDate": "2026-03-05T07:31:00+01:00",
+        "country": "CZ",
+        "city": "Ostrava"
+      },
+      {
+        "state": "sorted",
+        "date": "2026-03-05T08:00:00.000000Z",
+        "carrierDate": null,
+        "country": "CZ",
+        "city": "Ostrava"
+      },
+      {
+        "state": "delivered",
+        "date": "2026-03-05T12:50:11.000000Z",
+        "carrierDate": "2026-03-05T13:48:00+01:00",
+        "country": "CZ",
+        "city": "Ostrava"
+      }
+    ],
+    "carrier": {
+      "name": "PPL",
+      "logo": "https://tracking.paxy.pl/images/carriers/ppl.png"
+    },
+    "trackingLink": "https://www.ppl.cz/vyhledat-zasilku?shipmentId=40012345678"
+  }
+}

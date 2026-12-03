@@ -1,0 +1,34 @@
+{
+  "traces": [
+    {
+      "date": "2026-03-02T09:14:00.000Z",
+      "code": "030103",
+      "status": "Przesyłka odebrana przez kuriera"
+    },
+    {
+      "date": "2026-03-02T21:40:00.000Z",
+      "code": "040101",
+      "status": "Przyjęcie przesyłki w oddziale"
+    },
+    {
+      "date": "2026-03-03T13:25:00.000Z",
+      "code": "190101",
+      "status": "Przesyłka doręczona"
+    },
+    {
+      "date": "2026-03-03T07:02:00.000Z",
+      "code": "170304",
+      "status": "Wydanie przesyłki do doręczenia"
+    },
+    {
+      "date": "2026-03-02T21:40:00.000Z",
+      "code": "040101",
+      "status": "Przyjęcie przesyłki w oddziale"
+    }
+  ],
+  "courier": {
+    "id": 1,
+    "name": "DPD",
+    "logo": "https://epaka.pl/img/kurierIkony/dpd-logo.svg"
+  }
+}

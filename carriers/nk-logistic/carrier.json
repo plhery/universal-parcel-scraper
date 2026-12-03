@@ -22,17 +22,31 @@
   "timezone": "Europe/Warsaw",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "nk-logistic",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://tracking.nklogistic.pl/?awb={trackingNumber}",
     "searchUrl": "https://tracking.nklogistic.pl/",
     "helpUrl": "https://tracking.nklogistic.pl/contact",
     "canaryUrl": "https://tracking.nklogistic.pl/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
     "discarded": [],
     "unavailable": []
   },
