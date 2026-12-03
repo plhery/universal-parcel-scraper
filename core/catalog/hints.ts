@@ -298,6 +298,18 @@ export function carrierIdFromPartner(name: string, url = ''): string | undefined
   return linked.length === 1 ? linked[0] : undefined;
 }
 
+/**
+ * The carriers whose portals are on a partner site's host, whatever its path: a
+ * partner's home page names its carrier or its brand's networks, and only the
+ * number can choose among them. A site written without its scheme
+ * ("www.dhl.de") is read as an https one.
+ */
+export function carrierIdsFromPartnerSite(site: string): string[] {
+  const raw = site.trim();
+  if (!raw) return [];
+  return carriersFromUrl(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`, false);
+}
+
 /** Retain ambiguity so weaker hints cannot override conflicting partner links. */
 export function carrierIdsFromPartnerLinks(descriptions: (string | null | undefined)[], origin: string): string[] {
   const candidates = new Set(descriptions.flatMap((description) =>

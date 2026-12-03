@@ -78,7 +78,13 @@ keeps that clock.
 
 The parcel summary provides the last-mile reference. The notes name its
 distributor and site; that carrier becomes `delivery_carrier` when the catalog
-knows it and its own detection offers the reference. Contact numbers and the
+knows it and its own detection offers the reference. A bare brand ("DHL", "J&T")
+and a site on a carrier's host, written with or without its scheme, name the
+networks the reference then picks one of: Yanwen names itself beside YWE's site
+for YWE's references. UPS hands its lightest parcels to USPS under a USPS
+package number, which goes to USPS, as UPS's own tracker hands it. Without notes,
+a scan place that starts with a carrier's name ("iMile Köln DC Center") names
+the partner on the same terms. Contact numbers and the
 customer's order number are not read. Scan locations keep the town and region
 without Canadian postcodes or US ZIP codes. A partner's "Not Available", bare
 "AA", a code of one or two digits and the partner's own name ("INPOST") are no

@@ -3,8 +3,9 @@ import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
 import { DateTime } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
-import { carrierIdFromPartner } from '../../core/catalog/hints.js';
+import { brandCarrierIds, carrierIdFromName, carrierIdFromPartner, carrierIdsFromPartnerSite } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { uspsPackageIdentifier } from '../../core/detection/usps.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -42,15 +43,43 @@ function place(raw: string): string {
   return kept.join(',') === parts.join(',') ? raw : kept.join(', ');
 }
 
+/** The one carrier among these, other than Yanwen, whose detection offers the reference. */
+function offering(carriers: string[], reference: string): string | undefined {
+  const offered = detectCarrierMatch(reference).candidates as string[];
+  const found = [...new Set(carriers)].filter((carrier) => carrier !== 'yanwen' && offered.includes(carrier));
+  return found.length === 1 ? found[0] : undefined;
+}
+
+/** The carrier a place starting with its name names ("iMile Köln DC Center"), from its longest run of one to three words. */
+function placeCarrier(place: string): string | undefined {
+  const words = place.split(/\s+/).filter(Boolean);
+  for (let size = Math.min(3, words.length); size > 0; size--) {
+    const carrier = carrierIdFromName(words.slice(0, size).join(' '));
+    if (carrier) return carrier;
+  }
+  return undefined;
+}
+
 /**
  * The last-mile carrier the notes name. The catalog must know its name or
  * site, and that carrier's own detection must offer the reference: one
- * brand's site can serve regional networks outside the catalog carrier.
+ * brand's site can serve regional networks outside the catalog carrier. A
+ * brand's bare name ("DHL", "J&T") or a site on a carrier's host names the
+ * networks the reference then chooses among: Yanwen names itself beside YWE's
+ * site for YWE's references. UPS hands a parcel to the U.S. Postal Service
+ * under a USPS package number, as UPS's own tracker says. Without notes, a
+ * partner's scans can name it by their place.
  */
-function distributor(notes: string[], reference: string): string | undefined {
-  const field = (label: string) => notes.find((line) => line.startsWith(`${label}: `))?.slice(label.length + 2) ?? '';
-  const carrier = carrierIdFromPartner(field('Distributor'), field('Distributor Website'));
-  return carrier && carrier !== 'yanwen' && (detectCarrierMatch(reference).candidates as string[]).includes(carrier) ? carrier : undefined;
+function distributor(notes: string[], reference: string, places: string[]): string | undefined {
+  const field = (label: string) => notes.find((line) => line.startsWith(`${label}: `))?.slice(label.length + 2).trim() ?? '';
+  const name = field('Distributor');
+  const site = field('Distributor Website');
+  if (!name && !site) return offering(places.flatMap((place) => placeCarrier(place) ?? []), reference);
+  const carrier = carrierIdFromPartner(name, site && !/^[a-z][a-z0-9+.-]*:\/\//i.test(site) ? `https://${site}` : site);
+  if (carrier === 'ups' && uspsPackageIdentifier(reference) === reference) return 'usps';
+  const named = name ? carrierIdFromName(name) : undefined;
+  return offering(carrier ? [carrier] : [], reference)
+    ?? offering([...(named ? [named] : brandCarrierIds(name)), ...carrierIdsFromPartnerSite(site)], reference);
 }
 
 function eventTime(day: string, raw: string): string {
@@ -218,7 +247,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     if (parcel !== number && deliveryNumber !== number) throw new SchemaError('Yanwen', 'Yanwen returned a different or ambiguous shipment (another last-mile number)');
     const handoff = deliveryNumber !== number && /^[A-Z0-9]{4,40}$/.test(deliveryNumber) ? deliveryNumber : '';
     const notes = block.find('.addNotes p').toArray().map((line) => clean($(line).text(), 300));
-    const partner = handoff ? distributor(notes, handoff) : undefined;
+    const partner = handoff ? distributor(notes, handoff, events.flatMap((event) => event.location || [])) : undefined;
     results.push({ status, ...(stage ? { current_stage: stage } : {}),
       last_status_text: (yanwenCodeOnly(latest.description ?? '') ? heading : latest).description, last_update: latest.time ?? null,
       ...(typeof latest.local_time === 'string' ? { last_update_local: latest.local_time } : {}),

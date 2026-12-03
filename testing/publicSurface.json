@@ -337,6 +337,7 @@
       "carrierIdFromPartner",
       "carrierIdFromPartnerLinks",
       "carrierIdsFromPartnerLinks",
+      "carrierIdsFromPartnerSite",
       "carrierNameCountryZone",
       "carrierTrackingHintKey",
       "countryFlag",

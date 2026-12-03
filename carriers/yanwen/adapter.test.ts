@@ -154,6 +154,30 @@ describe('Yanwen result projection', () => {
       .toMatchObject({ delivery_carrier: 'emile', delivery_tracking_number: 'EM000000000001CA' });
   });
 
+  it('names the network a bare brand or a site\'s host names when the reference is that network\'s', () => {
+    // Public samples from the carriers' numbers.json: YWE's, DHL Paket's, J&T Australia's and a USPS package number.
+    expect(distributed('YWE00001563351639', 'YANWEN', 'https://www.yanwenexpress.com/').delivery_carrier).toBe('ywe');
+    expect(distributed('00340434633751428115', 'DHL', 'www.dhl.de').delivery_carrier).toBe('dhl');
+    expect(distributed('JTAU999999999980', 'J&T', 'https://www.jtexpress.au/home/').delivery_carrier).toBe('j-and-t-au');
+    // UPS hands its lightest parcels to USPS under a USPS package number.
+    expect(distributed('92612926998410543492584200', 'UPS', 'https://www.ups.com/us/en/home').delivery_carrier).toBe('usps');
+    expect(distributed('92612926998410543492584200', 'Example Post', 'https://www.example.com/').delivery_carrier).toBeUndefined();
+    expect(distributed('00340434633751428115', 'J&T', 'https://www.jtexpress.au/home/').delivery_carrier).toBeUndefined();
+  });
+
+  it('names the partner its scans name by their place when the notes name none', () => {
+    const scanned = (place: string) => {
+      const $ = load(fixture());
+      // iMile's public sample from its numbers.json.
+      $('.cx_top_nr').each((_, element) => { $(element).children('.colFlex').eq(1).html('6091326033397<a></a>'); });
+      $('.czhaodl dl').each((_, list) => { $(list).prepend('<dt>2026-03-05</dt><dd><p class="timePoint">08:00:00 [GMT+01]</p>'
+        + `<div class="cz_c"><img src="${NONE_ICON}"></div><div class="cz_r"><h6>[${place}]</h6><h6>Received.</h6></div></dd>`); });
+      return parse($.html(), NUMBER);
+    };
+    expect(scanned('iMile Köln DC Center')).toMatchObject({ delivery_carrier: 'imile', delivery_tracking_number: '6091326033397' });
+    expect(scanned('Köln DC Center').delivery_carrier).toBeUndefined();
+  });
+
   it('keeps postcodes out of scan places, and PINs and door numbers in the wording', () => {
     const $ = load(fixture());
     $('.czhaodl').each((_, timeline) => {
