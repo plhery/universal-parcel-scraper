@@ -13,22 +13,22 @@ deadline still wins.
 1. `direct`: [http.ts](http.ts) opens the number's tracking page
    (`https://parcelsapp.com/en/tracking/<number>`, at most 10 s and 1 MB) for the ticket it
    issues, then sends one form-encoded anonymous
-   `POST https://parcelsapp.com/api/v2/parcels`. Both share a 30 s cap, because cold lookups
-   aggregate on demand (later requests hit ParcelsApp's cache); the reply is capped at 2 MB.
+   `POST https://parcelsapp.com/api/v2/parcels`. Both share the lookup's budget, because cold
+   lookups aggregate on demand (later requests hit ParcelsApp's cache): for a number it has no
+   data for, ParcelsApp asks each candidate carrier and can answer after 30 s. The reply is
+   capped at 2 MB.
    It uses no cookies, cache or redirects. A stored postcode goes in
    `extra[zipcode]`, trimmed, with leading zeros, spaces and letters kept. When the host
    offers a `datacenter` egress pool, its egresses take turns fetching the page, which
-   carries most of a lookup's bytes and no shipment, within half the cap, while the API
+   carries most of a lookup's bytes and no shipment, within 10 s, while the API
    keeps the lookup's own route: the API takes a ticket fetched from another network. A page
    the egress fails or brings without a ticket, and a ticket the API refuses (`TICKET`,
    `RELOAD` or a bare `NO_DATA`), leave the lookup to its own route for both.
 2. `retry`: after a network failure or cut-off body, one more direct attempt after 2 s,
-   with the same input. The public frontend retries the same way. The deadline is the
-   smaller of 30 s and the remaining budget. The retry is skipped if the backoff does not
-   fit. Two network failures end the lookup without a browser. A request ParcelsApp holds
-   for the whole 30 s ends the lookup: for parcels it held that long from the production
-   server, a retry waited out the rest of the budget too, while cold lookups answered
-   within 16 s.
+   with the same input. The public frontend retries the same way, within the remaining
+   budget. The retry is skipped if the backoff does not fit. Two network failures end the
+   lookup without a browser. A request ParcelsApp holds to the end of the budget ends the
+   lookup: a request sent again waits for the same aggregation.
 3. `trawl`: on a challenge (`RELOAD`, or `TICKET` for a ticket it did not accept, after
    which the website fetches a new one and then reloads) or schema drift, TRAWL
    (`FLARESOLVERR_URL`) loads the tracking page (`skipHttp`, up to tier 3) and captures

@@ -68,7 +68,6 @@ import { PARCELSAPP_API, ParcelsAppHttpClient } from './http.js';
 const SOURCE: UniversalSource = 'ParcelsApp';
 const MAX_EVENTS = 1000;
 export const PARCELSAPP_BUDGET_MS = 45_000;
-const DIRECT_BUDGET_MS = 30_000;
 const RETRY_DELAY_MS = 2_000;
 // How long before every other scan a 1 January 00:00 must lie to be a placeholder.
 const PLACEHOLDER_LEAD_DAYS = 60;
@@ -3069,7 +3068,10 @@ export class ParcelsAppTracker {
     if (!Number.isFinite(budgetMs) || budgetMs < 1) throw new TypeError('ParcelsApp timeout must be positive');
     const deadline = performance.now() + budgetMs;
     const request = async (remainingMs: number, signal: AbortSignal): Promise<CarrierResult> => {
-      const payload = await this.http!.fetch(number, Math.max(1, Math.min(DIRECT_BUDGET_MS, Math.floor(remainingMs))), postcode, signal);
+      // The request may hold for the whole budget: a cold lookup of a number ParcelsApp has no data for
+      // asks each candidate carrier and can answer after 30 s, and a held request is neither retried nor
+      // read again in a browser, so a shorter wait only turns its answer into a transport failure.
+      const payload = await this.http!.fetch(number, Math.max(1, Math.floor(remainingMs)), postcode, signal);
       // This endpoint returns one shipment per POST, synchronously, with no
       // shared session or polling handle. Each retry keeps its own request
       // binding. Numberless browser captures never get this exemption.

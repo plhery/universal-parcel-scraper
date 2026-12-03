@@ -4609,11 +4609,19 @@ describe('ParcelsApp slow lookup recovery', () => {
     expect(lookups).toMatchObject([{ finalStep: 'retry', attempts: 2, outcome: 'ok', durationMs: 2_200 }]);
   });
 
-  it('fails a POST ParcelsApp holds to the cap without a retry or a browser lookup', async () => {
-    const fetcher = timedFetch([{ afterMs: 40_000, payload: announced }, { afterMs: 100, payload: announced }]);
+  it('waits out the whole budget for a cold lookup ParcelsApp answers after 30 s', async () => {
+    const fetcher = timedFetch([{ afterMs: 40_000, payload: announced }]);
+    const lookup = new ParcelsAppTracker({ fetcher: withParcelsAppPage(fetcher) }).fetch(number);
+    await vi.advanceTimersByTimeAsync(40_000);
+    await expect(lookup).resolves.toMatchObject({ tracking_source: 'structured-web-response', current_stage: 'registered' });
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it('fails a POST ParcelsApp holds to the end of the budget without a retry or a browser lookup', async () => {
+    const fetcher = timedFetch([{ afterMs: 50_000, payload: announced }, { afterMs: 100, payload: announced }]);
     const failure = expect(new ParcelsAppTracker({ fetcher: withParcelsAppPage(fetcher), trawl: new TrawlClient('http://browser.test', fetcher) }).fetch(number))
       .rejects.toMatchObject({ kind: 'transport' });
-    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(45_000);
     await failure;
     expect(fetcher).toHaveBeenCalledOnce();
   });
@@ -4644,7 +4652,7 @@ describe('ParcelsApp slow lookup recovery', () => {
   it('does not retry when a shorter caller deadline cannot accommodate the backoff', async () => {
     const fetcher = timedFetch([{ afterMs: 40_000, payload: announced }]);
     const failure = expect(new ParcelsAppTracker({ fetcher: withParcelsAppPage(fetcher) }).fetch(number, 31_000)).rejects.toMatchObject({ kind: 'transport' });
-    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(31_000);
     await failure;
     expect(fetcher).toHaveBeenCalledOnce();
   });
