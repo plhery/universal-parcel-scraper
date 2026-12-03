@@ -1221,6 +1221,8 @@ import { statusMap as ybdexpress } from '../../carriers/ybdexpress/status.js';
 import { statusMap as zhenna } from '../../carriers/zhenna/status.js';
 import { statusMap as gsmNton } from '../../carriers/gsm-nton/status.js';
 import { statusMap as babyxpress } from '../../carriers/babyxpress/status.js';
+import { statusMap as agroxpress } from '../../carriers/agroxpress/status.js';
+import { statusMap as kawanHantar } from '../../carriers/kawan-hantar/status.js';
 import { statusMap as sendyExpress } from '../../carriers/sendy-express/status.js';
 import { statusMap as arriival } from '../../carriers/arriival/status.js';
 import { statusMap as spcWorldwideExpress } from '../../carriers/spc-worldwide-express/status.js';
@@ -1600,6 +1602,8 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   zhenna,
   'gsm-nton': gsmNton,
   babyxpress,
+  agroxpress,
+  'kawan-hantar': kawanHantar,
   'apm-logistics': apmLogistics, gintracom, 'transglobal-express': transglobalExpress, 'turkon-line': turkonLine, 'hapag-lloyd': hapagLloyd, 'biman-bangladesh': bimanBangladesh, cargolux, cargologic,
   'copa-airlines-cargo': copaAirlinesCargo,
   'airasia-cargo': airasiaCargo,

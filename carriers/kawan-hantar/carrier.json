@@ -1,0 +1,86 @@
+{
+  "id": "kawan-hantar",
+  "displayName": "Kawan Hantar",
+  "aliases": [
+    "KawanHantar",
+    "Kawan Hantar International Sdn Bhd",
+    "Kawan Hantar Sdn Bhd"
+  ],
+  "region": {
+    "countries": [
+      "MY"
+    ]
+  },
+  "brand": {
+    "color": "#FF9016"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuala_Lumpur",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "kawan-hantar",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "delivered_at",
+    "destination_country",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://kawanhantar.delyva.app/customer/track?trackingNo={trackingNumber}",
+    "searchUrl": "https://kawanhantar.delyva.app/customer/track",
+    "canaryUrl": "https://kawanhantar.delyva.app/customer/track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "coordinates",
+      "driver_name",
+      "driver_phone"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "delivered_at",
+      "destination_country",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "coordinates",
+      "driver_name",
+      "driver_phone"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "recipient_name",
+      "sender_name",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "kawanhantar.delyva.app"
+      ],
+      "pathPattern": "^/customer/track/?$",
+      "params": [
+        "trackingNo",
+        "tracking"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -8464,6 +8464,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "agroxpress": {
+    "displayName": "AgroXpress",
+    "color": "#0A1F8F",
+    "aliases": [
+      "Agro Xpress"
+    ],
+    "countries": [
+      "MY"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kuala_Lumpur",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "agroxpress"
+    },
+    "canaryUrl": "https://agroxpress.delyva.app/customer/track",
+    "trackingUrlTemplate": "https://agroxpress.delyva.app/customer/track?trackingNo={trackingNumber}",
+    "trackingSearchUrl": "https://agroxpress.delyva.app/customer/track",
+    "linkRules": [
+      {
+        "domains": [
+          "agroxpress.delyva.app"
+        ],
+        "pathPattern": "^/customer/track/?$",
+        "params": [
+          "trackingNo",
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "agt-kurye": {
     "displayName": "AGT Kurye",
     "color": "#2e2d2d",
@@ -61607,6 +61639,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/kuljetuspalvelut/lahetysten-seuranta/?$",
         "params": [
           "query"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "kawan-hantar": {
+    "displayName": "Kawan Hantar",
+    "color": "#FF9016",
+    "aliases": [
+      "KawanHantar",
+      "Kawan Hantar International Sdn Bhd",
+      "Kawan Hantar Sdn Bhd"
+    ],
+    "countries": [
+      "MY"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kuala_Lumpur",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kawan-hantar"
+    },
+    "canaryUrl": "https://kawanhantar.delyva.app/customer/track",
+    "trackingUrlTemplate": "https://kawanhantar.delyva.app/customer/track?trackingNo={trackingNumber}",
+    "trackingSearchUrl": "https://kawanhantar.delyva.app/customer/track",
+    "linkRules": [
+      {
+        "domains": [
+          "kawanhantar.delyva.app"
+        ],
+        "pathPattern": "^/customer/track/?$",
+        "params": [
+          "trackingNo",
+          "tracking"
         ]
       }
     ],
@@ -123160,6 +123226,7 @@ export const CARRIER_IDS = [
   "afghan-post",
   "afimex",
   "afrex-express",
+  "agroxpress",
   "agt-kurye",
   "ahamove",
   "ahf",
@@ -124765,6 +124832,7 @@ export const CARRIER_IDS = [
   "kart2door",
   "kass-logistics",
   "kaukokiito",
+  "kawan-hantar",
   "kazpost",
   "kco-logistics",
   "kcs-express",
@@ -126836,6 +126904,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "afghan-post": [],
   "afimex": [],
   "afrex-express": [],
+  "agroxpress": [],
   "agt-kurye": [],
   "ahamove": [],
   "ahf": [],
@@ -128441,6 +128510,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kart2door": [],
   "kass-logistics": [],
   "kaukokiito": [],
+  "kawan-hantar": [],
   "kazpost": ["kazpost-own","kazpost-s10"],
   "kco-logistics": [],
   "kcs-express": [],

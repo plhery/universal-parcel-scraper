@@ -219,6 +219,13 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'babyxpress', number: 'SC9900001',
     route: /^https:\/\/babyxpress-my\.delyva\.app\/customer\/track\?trackingNo=SC9900001$/,
     marker: /No tracking information found/i },
+  // AgroXpress's and Kawan Hantar's Delyva tenants run the same tracker.
+  { carrier: 'agroxpress', number: 'AX9900001',
+    route: /^https:\/\/agroxpress\.delyva\.app\/customer\/track\?trackingNo=AX9900001$/,
+    marker: /No tracking information found/i },
+  { carrier: 'kawan-hantar', number: 'KH9900001',
+    route: /^https:\/\/kawanhantar\.delyva\.app\/customer\/track\?trackingNo=KH9900001$/,
+    marker: /No tracking information found/i },
   { carrier: 'air-greenland', number: '63199000008',
     route: /^https:\/\/airgreenland\.com\/cargo\/tracking-awb\/$/,
     marker: /air consignment note number/i, forwarding: 'none' },

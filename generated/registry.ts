@@ -56,6 +56,7 @@ import { adapter as aeropost } from '../carriers/aeropost/adapter.js';
 import { adapter as aetosCourier } from '../carriers/aetos-courier/adapter.js';
 import { adapter as aexParaguay } from '../carriers/aex-paraguay/adapter.js';
 import { adapter as afimex } from '../carriers/afimex/adapter.js';
+import { adapter as agroxpress } from '../carriers/agroxpress/adapter.js';
 import { adapter as ahf } from '../carriers/ahf/adapter.js';
 import { adapter as ahgbwl } from '../carriers/ahgbwl/adapter.js';
 import { adapter as airArabiaCargo } from '../carriers/air-arabia-cargo/adapter.js';
@@ -1359,6 +1360,7 @@ import { adapter as kargoturk } from '../carriers/kargoturk/adapter.js';
 import { adapter as karibuParcels } from '../carriers/karibu-parcels/adapter.js';
 import { adapter as kart2door } from '../carriers/kart2door/adapter.js';
 import { adapter as kassLogistics } from '../carriers/kass-logistics/adapter.js';
+import { adapter as kawanHantar } from '../carriers/kawan-hantar/adapter.js';
 import { adapter as kazpost } from '../carriers/kazpost/adapter.js';
 import { adapter as kcoLogistics } from '../carriers/kco-logistics/adapter.js';
 import { adapter as kcsExpress } from '../carriers/kcs-express/adapter.js';
@@ -2929,6 +2931,7 @@ export const REGISTRY: RegistryDefinition = {
     "aetos-courier": aetosCourier,
     "aex-paraguay": aexParaguay,
     "afimex": afimex,
+    "agroxpress": agroxpress,
     "ahf": ahf,
     "ahgbwl": ahgbwl,
     "air-arabia-cargo": airArabiaCargo,
@@ -4232,6 +4235,7 @@ export const REGISTRY: RegistryDefinition = {
     "karibu-parcels": karibuParcels,
     "kart2door": kart2door,
     "kass-logistics": kassLogistics,
+    "kawan-hantar": kawanHantar,
     "kazpost": kazpost,
     "kco-logistics": kcoLogistics,
     "kcs-express": kcsExpress,
@@ -5822,6 +5826,7 @@ export const REGISTRY: RegistryDefinition = {
     "afghan-post": "universal",
     "afimex": "afimex",
     "afrex-express": "universal",
+    "agroxpress": "agroxpress",
     "agt-kurye": "universal",
     "ahamove": "universal",
     "ahf": "ahf",
@@ -7482,6 +7487,7 @@ export const REGISTRY: RegistryDefinition = {
     "kart2door": "kart2door",
     "kass-logistics": "kass-logistics",
     "kaukokiito": "universal",
+    "kawan-hantar": "kawan-hantar",
     "kazpost": "kazpost",
     "kco-logistics": "kco-logistics",
     "kcs-express": "kcs-express",

@@ -1,0 +1,84 @@
+{
+  "id": "agroxpress",
+  "displayName": "AgroXpress",
+  "aliases": [
+    "Agro Xpress"
+  ],
+  "region": {
+    "countries": [
+      "MY"
+    ]
+  },
+  "brand": {
+    "color": "#0A1F8F"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kuala_Lumpur",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "agroxpress",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "delivered_at",
+    "destination_country",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://agroxpress.delyva.app/customer/track?trackingNo={trackingNumber}",
+    "searchUrl": "https://agroxpress.delyva.app/customer/track",
+    "canaryUrl": "https://agroxpress.delyva.app/customer/track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "coordinates",
+      "driver_name",
+      "driver_phone"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "delivered_at",
+      "destination_country",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "coordinates",
+      "driver_name",
+      "driver_phone"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "recipient_name",
+      "sender_name",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "agroxpress.delyva.app"
+      ],
+      "pathPattern": "^/customer/track/?$",
+      "params": [
+        "trackingNo",
+        "tracking"
+      ]
+    }
+  ],
+  "detection": []
+}

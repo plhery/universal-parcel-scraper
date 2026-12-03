@@ -1,0 +1,133 @@
+{
+  "data": {
+    "companyId": "6c51f37f-6e10-4675-8eec-db78616b00cd",
+    "consignmentNo": "KH9900002",
+    "statusCode": 700,
+    "statusText": "Delivered",
+    "description": "Delivery success",
+    "coord": {
+      "lon": null,
+      "lat": null
+    },
+    "origin": "Petaling Jaya, Selangor, MY",
+    "destination": "Shah Alam, Selangor, MY",
+    "histories": [
+      {
+        "id": 9900007,
+        "companyId": "6c51f37f-6e10-4675-8eec-db78616b00cd",
+        "consignmentNo": "KH9900002",
+        "statusCode": 700,
+        "statusText": "Delivered",
+        "description": "Delivery success",
+        "location": "-",
+        "createdAt": "2026-10-07T06:20:41.903Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      },
+      {
+        "id": 9900006,
+        "companyId": "6c51f37f-6e10-4675-8eec-db78616b00cd",
+        "consignmentNo": "KH9900002",
+        "statusCode": 672,
+        "statusText": "Re-attend delivery",
+        "description": null,
+        "location": "",
+        "createdAt": "2026-10-07T05:05:12.310Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      },
+      {
+        "id": 9900005,
+        "companyId": "6c51f37f-6e10-4675-8eec-db78616b00cd",
+        "consignmentNo": "KH9900002",
+        "statusCode": 650,
+        "statusText": "Failed to deliver",
+        "description": "Customer not available",
+        "location": "-",
+        "createdAt": "2026-10-06T10:48:36.077Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      },
+      {
+        "id": 9900004,
+        "companyId": "6c51f37f-6e10-4675-8eec-db78616b00cd",
+        "consignmentNo": "KH9900002",
+        "statusCode": 600,
+        "statusText": "Delivery start",
+        "description": null,
+        "location": "",
+        "createdAt": "2026-10-06T09:55:03.642Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      },
+      {
+        "id": 9900003,
+        "companyId": "6c51f37f-6e10-4675-8eec-db78616b00cd",
+        "consignmentNo": "KH9900002",
+        "statusCode": 500,
+        "statusText": "Picked up",
+        "description": null,
+        "location": "",
+        "createdAt": "2026-10-06T08:31:19.258Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      },
+      {
+        "id": 9900002,
+        "companyId": "6c51f37f-6e10-4675-8eec-db78616b00cd",
+        "consignmentNo": "KH9900002",
+        "statusCode": 400,
+        "statusText": "Pickup start",
+        "description": null,
+        "location": "",
+        "createdAt": "2026-10-06T07:58:45.511Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      },
+      {
+        "id": 9900001,
+        "companyId": "6c51f37f-6e10-4675-8eec-db78616b00cd",
+        "consignmentNo": "KH9900002",
+        "statusCode": 100,
+        "statusText": "Record created",
+        "description": null,
+        "location": "",
+        "createdAt": "2026-10-06T07:40:00.120Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      }
+    ],
+    "arrival": null,
+    "originCoord": null,
+    "destinationCoord": null,
+    "extTrackUrl": "",
+    "scheduledAt": "2026-10-06T07:40:00.120Z",
+    "etaDuration": 86400,
+    "service": {
+      "name": "EXAMPLE-SAME-DAY",
+      "code": "EXAMPLE-SAME-DAY",
+      "logo": ""
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "data": {
+    "companyId": "79b4c205-e574-4bf2-8b42-cd7135f86d83",
+    "consignmentNo": "AX9900002",
+    "statusCode": 700,
+    "statusText": "Delivered",
+    "description": "Delivery success",
+    "coord": {
+      "lon": null,
+      "lat": null
+    },
+    "origin": "Kota Samarahan, Sarawak, MY",
+    "destination": "Kuching, Sarawak, MY",
+    "histories": [
+      {
+        "id": 9900007,
+        "companyId": "79b4c205-e574-4bf2-8b42-cd7135f86d83",
+        "consignmentNo": "AX9900002",
+        "statusCode": 700,
+        "statusText": "Delivered",
+        "description": "Delivery success",
+        "location": "-",
+        "createdAt": "2026-10-06T04:15:09.412Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      },
+      {
+        "id": 9900006,
+        "companyId": "79b4c205-e574-4bf2-8b42-cd7135f86d83",
+        "consignmentNo": "AX9900002",
+        "statusCode": 600,
+        "statusText": "Out for delivery",
+        "description": null,
+        "location": "",
+        "createdAt": "2026-10-06T01:30:44.120Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      },
+      {
+        "id": 9900005,
+        "companyId": "79b4c205-e574-4bf2-8b42-cd7135f86d83",
+        "consignmentNo": "AX9900002",
+        "statusCode": 556,
+        "statusText": "Outbound",
+        "description": "Departed from branch - Example Hub Kuching",
+        "location": "-",
+        "createdAt": "2026-10-06T01:02:13.551Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      },
+      {
+        "id": 9900004,
+        "companyId": "79b4c205-e574-4bf2-8b42-cd7135f86d83",
+        "consignmentNo": "AX9900002",
+        "statusCode": 555,
+        "statusText": "Inbound",
+        "description": "Arrived at branch - Example Hub Kuching",
+        "location": "-",
+        "createdAt": "2026-10-05T09:00:27.938Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      },
+      {
+        "id": 9900003,
+        "companyId": "79b4c205-e574-4bf2-8b42-cd7135f86d83",
+        "consignmentNo": "AX9900002",
+        "statusCode": 500,
+        "statusText": "Picked up",
+        "description": null,
+        "location": "",
+        "createdAt": "2026-10-05T03:40:51.006Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      },
+      {
+        "id": 9900002,
+        "companyId": "79b4c205-e574-4bf2-8b42-cd7135f86d83",
+        "consignmentNo": "AX9900002",
+        "statusCode": 110,
+        "statusText": "Order ready",
+        "description": null,
+        "location": "",
+        "createdAt": "2026-10-05T01:12:30.274Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      },
+      {
+        "id": 9900001,
+        "companyId": "79b4c205-e574-4bf2-8b42-cd7135f86d83",
+        "consignmentNo": "AX9900002",
+        "statusCode": 100,
+        "statusText": "Record created",
+        "description": null,
+        "location": "",
+        "createdAt": "2026-10-05T01:10:02.731Z",
+        "coord": {
+          "lon": null,
+          "lat": null
+        },
+        "hasPodImage": false
+      }
+    ],
+    "arrival": null,
+    "originCoord": null,
+    "destinationCoord": null,
+    "extTrackUrl": "",
+    "scheduledAt": "2026-10-05T01:10:02.731Z",
+    "etaDuration": 86400,
+    "service": {
+      "name": "EXAMPLE-NEXT-DAY",
+      "code": "EXAMPLE-NEXT-DAY",
+      "logo": ""
+    }
+  }
+}
