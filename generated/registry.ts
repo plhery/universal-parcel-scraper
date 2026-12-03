@@ -289,6 +289,7 @@ import { adapter as boxNow } from '../carriers/box-now/adapter.js';
 import { adapter as boxc } from '../carriers/boxc/adapter.js';
 import { adapter as boxinda } from '../carriers/boxinda/adapter.js';
 import { adapter as boxtal } from '../carriers/boxtal/adapter.js';
+import { adapter as boyuan } from '../carriers/boyuan/adapter.js';
 import { adapter as boyueInternational } from '../carriers/boyue-international/adapter.js';
 import { adapter as bpost } from '../carriers/bpost/adapter.js';
 import { adapter as bqcLogistics } from '../carriers/bqc-logistics/adapter.js';
@@ -1055,6 +1056,7 @@ import { adapter as hitch } from '../carriers/hitch/adapter.js';
 import { adapter as hjTransportes } from '../carriers/hj-transportes/adapter.js';
 import { adapter as hjwl } from '../carriers/hjwl/adapter.js';
 import { adapter as hjyt } from '../carriers/hjyt/adapter.js';
+import { adapter as hkdExpress } from '../carriers/hkd-express/adapter.js';
 import { adapter as hltop } from '../carriers/hltop/adapter.js';
 import { adapter as hlyex } from '../carriers/hlyex/adapter.js';
 import { adapter as hmm } from '../carriers/hmm/adapter.js';
@@ -3142,6 +3144,7 @@ export const REGISTRY: RegistryDefinition = {
     "boxc": boxc,
     "boxinda": boxinda,
     "boxtal": boxtal,
+    "boyuan": boyuan,
     "boyue-international": boyueInternational,
     "bpost": bpost,
     "bqc-logistics": bqcLogistics,
@@ -3908,6 +3911,7 @@ export const REGISTRY: RegistryDefinition = {
     "hj-transportes": hjTransportes,
     "hjwl": hjwl,
     "hjyt": hjyt,
+    "hkd-express": hkdExpress,
     "hltop": hltop,
     "hlyex": hlyex,
     "hmm": hmm,
@@ -6099,7 +6103,7 @@ export const REGISTRY: RegistryDefinition = {
     "boxinda": "boxinda",
     "boxme": "universal",
     "boxtal": "boxtal",
-    "boyuan": "universal",
+    "boyuan": "boyuan",
     "boyue-international": "boyue-international",
     "bpost": "bpost",
     "bqc-logistics": "bqc-logistics",
@@ -7080,7 +7084,7 @@ export const REGISTRY: RegistryDefinition = {
     "hj-transportes": "hj-transportes",
     "hjwl": "hjwl",
     "hjyt": "hjyt",
-    "hkd-express": "universal",
+    "hkd-express": "hkd-express",
     "hlog-transportes": "universal",
     "hltop": "hltop",
     "hlyex": "hlyex",

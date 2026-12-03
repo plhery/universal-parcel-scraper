@@ -1,29 +1,52 @@
 # Boyuan Supply Chain
 
-Boyuan Supply Chain parcels use enabled universal providers. There is no dedicated adapter.
+Tracks shipments of Boyuan Supply Chain (博远供应链, Guangdong Boyuan), a Chinese cross-border
+forwarder with small parcel lines to the United States, Europe, Britain and the Middle East. Its
+site, boyuangyl.com, has a search form that opens the tracker.
 
-Boyuan Supply Chain (博远供应链, Guangdong Boyuan) is a Chinese cross-border forwarder with small
-parcel lines to the United States, Europe, Britain and the Middle East. Its site is boyuangyl.com.
+## How it works
+
+Boyuan runs its own tenant of the Hualei (华磊) platform at `tms.boyuangyl.com:8082`, which answers
+over plain HTTP only. The adapter is the platform's ([hualei.ts](../gzyl/hualei.ts)) with this
+carrier's host:
+
+1. `direct`: one GET to `selectTrack.htm?documentCode=<number>`.
+2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
+
+The tenant's `trackIndex.htm` page on port 8082 asks for a login, so the tenant is `trackOnly`: the
+interface's no-row answer is read as not found, without the page other tenants settle it with. No
+account, key, cookie, CAPTCHA or browser is needed.
+
+## Notes
+
+- No Boyuan parcel has been seen. The tenant answers an unknown number with the platform's own
+  no-row reply; a found record is read in the layout the platform's other tenants give. Its own
+  wordings have not been seen, so the shared wording rules stage the rows they read, and the rest
+  keep no stage.
+- Rows a partner abroad writes can come on its clock, which the record does not name, so every row
+  keeps its wall clock.
+- The search form posts to the tracker on port 443, whose certificate has expired, so the catalog
+  sends people to the home page and the weekly canary probes it.
+
+## Limitations
+
+- A delivery carrier's number in the record is not told from the forwarder's own and no delivery
+  carrier is named.
+- No delivery estimate or weight.
 
 ## Numbers
 
-Its tracking numbers read `BY`, fourteen digits and `CN`. ParcelsApp names DHLink beside Boyuan
-for one on a US line, so the rule is low confidence and shared with
-[DHLink](../dhlink/README.md), the carrier recognition asks about it.
-
-## Why there is no adapter
-
-Its tracker is a tenant of the Hualei (华磊) forwarder platform, like
-[GZYL's](../gzyl/README.md): `selectTrack.htm` on plain HTTP port 8082 of tms.boyuangyl.com
-answers without a session. The page on port 443 has an expired certificate, and the same page on
-port 8082 asks for a login, so the catalog sends people to the home page's search form. No
-public number has been found to check the interface with.
+Its tracking numbers read `BY`, fourteen digits and `CN`. ParcelsApp names DHLink beside Boyuan for
+one on a US line, so the rule is low confidence and shared with [DHLink](../dhlink/README.md).
+Recognition asks DHLink about such numbers and never Boyuan, which declares no recognition: a number
+DHLink knows stays DHLink's, and the rest reach Boyuan by an explicit carrier or a universal
+provider's carrier name.
 
 ## Links
 
-The tracker page opens a number from its `documentCode` parameter.
+Links to the tracker's `trackIndex.htm` give the number as `documentCode`.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `BOYUAN_TRACKING_NUMBER` (and `BOYUAN_UNKNOWN_NUMBER` for the not-found answer) outside the
+repository and run `npm run test:carriers:live -- carriers/boyuan`.

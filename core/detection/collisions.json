@@ -8762,7 +8762,7 @@
       "boyuan",
       "dhlink"
     ],
-    "reason": "Boyuan's tracking numbers carry its initials; ParcelsApp named DHLink beside Boyuan for one on a US line. Both rules are low-confidence: recognition asks DHLink, the one with a tracker the app asks, and a provider names Boyuan for the parcels DHLink does not know."
+    "reason": "Boyuan's tracking numbers carry its initials; ParcelsApp named DHLink beside Boyuan for one on a US line. Both rules are low-confidence: recognition asks DHLink alone, so a number DHLink knows stays DHLink's, and an explicit carrier or a provider's carrier name sends the rest to Boyuan's own tracker."
   },
   {
     "shape": "JXC, YI, ZO, US or ZI, ten digits and YQ",

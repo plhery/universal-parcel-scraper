@@ -18614,7 +18614,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "boyuan",
+      "localClocks": true
     },
     "canaryUrl": "https://www.boyuangyl.com/",
     "trackingSearchUrl": "https://www.boyuangyl.com/",
@@ -50078,12 +50079,24 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hkd-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.hkdexpress.net/track",
+    "trackingUrlTemplate": "https://www.hkdexpress.net/tracking-api/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
     "trackingSearchUrl": "https://www.hkdexpress.net/track",
     "helpUrl": "https://www.hkdexpress.net/contact",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "www.hkdexpress.net"
+        ],
+        "pathPattern": "^/tracking-api/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "hlog-transportes": {
