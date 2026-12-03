@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "success": true,
+  "msg": "成功",
+  "data": [
+    {
+      "shipperHawbCode": "TG0000000001",
+      "consigneeCountryCode": "KR",
+      "items": [
+        { "trackTime": "2026-11-28 15:42:10", "trackContent": "已签收 Delivered" },
+        { "trackTime": "2026-11-28 08:05:00", "trackContent": "派送中 Out for delivery" },
+        { "trackTime": "2026-11-26 21:30:00", "trackContent": "到达目的地 Arrived at destination" },
+        { "trackTime": "2026-11-24 10:12:00", "trackContent": "离开青岛 Departed Qingdao" },
+        { "trackTime": "2026-11-23 18:00:00", "trackContent": "已收货 Shipment received" }
+      ]
+    }
+  ]
+}

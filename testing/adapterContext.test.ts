@@ -1591,6 +1591,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   ghapex: ['GHX00000000017'],
   'ontask-express': ['OT00000000017'],
   parceljet: ['PJ00000000017'],
+  'tonda-global': ['TG0000000001'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

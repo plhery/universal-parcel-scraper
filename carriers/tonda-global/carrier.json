@@ -22,19 +22,38 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "tonda-global",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "destination_country"
+  ],
   "portal": {
-    "url": "https://www.tarrive.com/track?q={trackingNumber}",
+    "url": "https://www.tarrive.com/track/?q={trackingNumber}",
     "searchUrl": "https://www.tarrive.com/track",
     "helpUrl": "https://www.tarrive.com/contact",
     "canaryUrl": "https://www.tarrive.com/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination_country"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "location",
+      "eta",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

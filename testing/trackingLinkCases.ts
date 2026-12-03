@@ -6954,6 +6954,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'scan-global-logistics': 'The tracker searches the number in the browser and opens the booking only when it is the only one listed, and no public booking id is known to check the page against.',
   'kurly-nextmile': 'The tracking page reads the waybill from its invoice_no parameter and draws the rows in the browser from the reply the adapter reads, and no public waybill is still held by the tracker.',
   swftbox: 'The tracker draws the order in the browser from its GraphQL service, the address answers the same app shell for any id, and no public id is known to check the page against.',
+  'tonda-global': 'The tracking page takes the numbers from its q parameter and draws the rows the adapter reads, and no public waybill is known to check the page against.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];
