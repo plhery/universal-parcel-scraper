@@ -17,18 +17,51 @@
   "timezone": "Africa/Accra",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "shaq-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://tracking.shaqexpress.com/packages/{trackingNumber}",
     "searchUrl": "https://tracking.shaqexpress.com/packages",
     "canaryUrl": "https://tracking.shaqexpress.com/packages",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "descriptions",
+      "eta_window",
+      "recipient_name",
+      "sender_address",
+      "merchant_reference"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "descriptions",
+      "eta_window",
+      "recipient_name",
+      "sender_address",
+      "merchant_reference"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "delivered_at",
+      "proof_of_delivery",
+      "service_name",
+      "pickup_point",
+      "delivery_tracking_number"
+    ]
   },
   "links": [
     {

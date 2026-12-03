@@ -2081,6 +2081,7 @@ import { adapter as shanghaiWanqing } from '../carriers/shanghai-wanqing/adapter
 import { adapter as shangliuSupplyChain } from '../carriers/shangliu-supply-chain/adapter.js';
 import { adapter as shangpinSutong } from '../carriers/shangpin-sutong/adapter.js';
 import { adapter as shangruiyuan } from '../carriers/shangruiyuan/adapter.js';
+import { adapter as shaqExpress } from '../carriers/shaq-express/adapter.js';
 import { adapter as sharf } from '../carriers/sharf/adapter.js';
 import { adapter as sheensync } from '../carriers/sheensync/adapter.js';
 import { adapter as shenchengFreight } from '../carriers/shencheng-freight/adapter.js';
@@ -4946,6 +4947,7 @@ export const REGISTRY: RegistryDefinition = {
     "shangliu-supply-chain": shangliuSupplyChain,
     "shangpin-sutong": shangpinSutong,
     "shangruiyuan": shangruiyuan,
+    "shaq-express": shaqExpress,
     "sharf": sharf,
     "sheensync": sheensync,
     "shencheng-freight": shenchengFreight,
@@ -8440,7 +8442,7 @@ export const REGISTRY: RegistryDefinition = {
     "shangliu-supply-chain": "shangliu-supply-chain",
     "shangpin-sutong": "shangpin-sutong",
     "shangruiyuan": "shangruiyuan",
-    "shaq-express": "universal",
+    "shaq-express": "shaq-express",
     "sharf": "sharf",
     "sheensync": "sheensync",
     "shencheng-freight": "shencheng-freight",

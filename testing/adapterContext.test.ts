@@ -1514,6 +1514,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   brics56: ['TEST0000000001'],
   vipex: ['TEST0000000001'],
   parcelgrid: ['TEST#58273'],
+  'shaq-express': ['TEST0000000001'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

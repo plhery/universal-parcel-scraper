@@ -2238,7 +2238,7 @@ describe('declared status maps', () => {
   });
 
   it.each([
-    'airways-courier-in', 'akis-express', 'big-smart', 'deliveright', 'pelican-express', 'huanyi-international', 'tocinda', 'four-seasons-fly', 'superb-express', 'conwest-logistics', 'emole-express', 'brics56', 'global-express-tz', 'ambro-express', 'apg-ecommerce', 'bigfoot-express', 'biz-courier', 'cvc', 'diakinisis', 'abuja-errands', 'makizto', 'tinikaa', 'vipex', 'parcelgrid',
+    'airways-courier-in', 'akis-express', 'big-smart', 'deliveright', 'pelican-express', 'huanyi-international', 'tocinda', 'four-seasons-fly', 'superb-express', 'conwest-logistics', 'emole-express', 'brics56', 'global-express-tz', 'ambro-express', 'apg-ecommerce', 'bigfoot-express', 'biz-courier', 'cvc', 'diakinisis', 'abuja-errands', 'makizto', 'tinikaa', 'vipex', 'parcelgrid', 'shaq-express',
     'delivery-auto', 'faster-shipe', 'fastway-za', 'first-flight-me', 'gbs-broker', 'gls-ca', 'gollog', 'herona-express', 'hop-envios',
     'interlogistica', 'intertown-transport', 'intras-jp', 'jas-worldwide', 'jkj-express', 'king-kong-express', 'lafasta', 'lex-th', 'm24-logistics',
     'masspack', 'moran-transportation', 'option-couriers', 'primetime-express', 'pxc-pacific', 'rayspeed', 'relay-express', 'rhenus-it',

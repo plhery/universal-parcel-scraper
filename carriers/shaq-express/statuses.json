@@ -1,4 +1,6 @@
 {
   "carrier": "shaq-express",
-  "entries": []
+  "entries": [
+    {"wording": "Package not found", "language": "en", "confirmedBy": "live", "note": "Not a scan: the tracker's HTTP 400 answer for a number it holds nothing for, read as not found."}
+  ]
 }

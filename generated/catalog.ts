@@ -92700,7 +92700,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Accra",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "shaq-express",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.shaqexpress.com/packages",
     "trackingUrlTemplate": "https://tracking.shaqexpress.com/packages/{trackingNumber}",
