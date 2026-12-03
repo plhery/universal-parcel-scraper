@@ -20,18 +20,56 @@
   "timezone": "Africa/Nairobi",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "parcelgrid",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps",
+    "delivered_at",
+    "pickup_point"
+  ],
   "portal": {
     "url": "https://escrowcourier.com/track?tracking={trackingNumber}",
     "searchUrl": "https://escrowcourier.com/track",
     "canaryUrl": "https://escrowcourier.com/track",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "location",
+      "origin",
+      "destination",
+      "recipient_name",
+      "pickup_point",
+      "descriptions"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "offset_timestamps",
+      "location",
+      "delivered_at",
+      "pickup_point"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "recipient_name",
+      "descriptions"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "proof_of_delivery",
+      "service_name",
+      "delivery_tracking_number"
+    ]
   },
   "links": [
     {

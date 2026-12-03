@@ -1778,6 +1778,7 @@ import { adapter as parcel100 } from '../carriers/parcel100/adapter.js';
 import { adapter as parcel2go } from '../carriers/parcel2go/adapter.js';
 import { adapter as parcelabc } from '../carriers/parcelabc/adapter.js';
 import { adapter as parcelfly } from '../carriers/parcelfly/adapter.js';
+import { adapter as parcelgrid } from '../carriers/parcelgrid/adapter.js';
 import { adapter as parcelninja } from '../carriers/parcelninja/adapter.js';
 import { adapter as parcelpoint } from '../carriers/parcelpoint/adapter.js';
 import { adapter as pargo } from '../carriers/pargo/adapter.js';
@@ -4642,6 +4643,7 @@ export const REGISTRY: RegistryDefinition = {
     "parcel2go": parcel2go,
     "parcelabc": parcelabc,
     "parcelfly": parcelfly,
+    "parcelgrid": parcelgrid,
     "parcelninja": parcelninja,
     "parcelpoint": parcelpoint,
     "pargo": pargo,
@@ -8028,7 +8030,7 @@ export const REGISTRY: RegistryDefinition = {
     "parcelabc": "parcelabc",
     "parcelfly": "parcelfly",
     "parcelforce": "royal-mail",
-    "parcelgrid": "universal",
+    "parcelgrid": "parcelgrid",
     "parceljet": "universal",
     "parcelninja": "parcelninja",
     "parcelpoint": "parcelpoint",

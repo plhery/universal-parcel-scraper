@@ -732,6 +732,7 @@ import { statusMap as panduLogistics } from '../../carriers/pandu-logistics/stat
 import { statusMap as paperfly } from '../../carriers/paperfly/status.js';
 import { statusMap as paquetexpress } from '../../carriers/paquetexpress/status.js';
 import { statusMap as parcelabc } from '../../carriers/parcelabc/status.js';
+import { statusMap as parcelgrid } from '../../carriers/parcelgrid/status.js';
 import { statusMap as parcelpoint } from '../../carriers/parcelpoint/status.js';
 import { statusMap as pargo } from '../../carriers/pargo/status.js';
 import { statusMap as passport } from '../../carriers/passport/status.js';
@@ -1779,7 +1780,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'old-dominion': oldDominion, 'olva-courier': olvaCourier, omgo, omniva,
   'one-world-express': oneWorldExpress, onex, ontrac, 'optima-overnight': optimaOvernight, 'orlen-paczka': orlenPaczka, 'osm-worldwide': osmWorldwide, 'overseas-express': overseasExpress, 'ozon-express-ma': ozonExpressMa, 'ozon-logistics': ozonLogistics, paack, 'pack-man': packMan, packeta, packlink, packs, pactic, padtf,
   'parcel-one': parcelOne,
-  'paket-cl': paketCl, 'pakistan-post': pakistanPost, palletonline, palletways, 'pandu-logistics': panduLogistics, paperfly, paquetexpress, parcelabc, parcelpoint, pargo, passport,
+  'paket-cl': paketCl, 'pakistan-post': pakistanPost, palletonline, palletways, 'pandu-logistics': panduLogistics, paperfly, paquetexpress, parcelabc, parcelgrid, parcelpoint, pargo, passport,
   'pathao-courier': pathaoCourier, pbt, 'pcp-express': pcpExpress, 'pcs-logistics-vn': pcsLogisticsVn, 'pdn-express': pdnExpress, peddler,
   'pdq-chile': pdqChile, pecom, pengyou, 'peninsula-truck-lines': peninsulaTruckLines, 'pfc-express': pfcExpress, phlpost, pflogistics, pigeonship, 'pilot-freight': pilotFreight, 'pin-ag': pinAg,
   'pitney-bowes': pitneyBowes, 'pitt-ohio': pittOhio, 'planete-courrier': planeteCourrier, planzer,'poczta-polska': pocztaPolska, 'pos-indonesia': posIndonesia,

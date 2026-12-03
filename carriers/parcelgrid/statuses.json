@@ -1,4 +1,15 @@
 {
   "carrier": "parcelgrid",
-  "entries": []
+  "entries": [
+    {"code": "pending", "wording": "Booking created (pending payment)", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The first step of a parcel's journey: the seller booked it and has not yet paid the courier fee."},
+    {"code": "awaiting_handover", "wording": "Awaiting handover", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The booking is paid and the parcel waits for the seller to bring it to a drop-off branch."},
+    {"code": "received_by_escrow", "wording": "Received by Escrow (drop-off)", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "ParcelGrid took the parcel in at its dispatch hub."},
+    {"code": "in_transit", "wording": "In transit to destination", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The parcel left the hub for its pickup station."},
+    {"code": "ready_for_collection", "wording": "Ready for collection", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "The parcel was dropped off at its pickup station for the customer to collect."},
+    {"code": "delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The customer collected the parcel."},
+    {"code": "received_at_origin", "wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "A status code the tracking page's script names Picked Up, the step before transit."},
+    {"code": "arrived_at_hq", "wording": "Arrived at Branch", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "A status code the tracking page's script names Arrived at Branch, on the way through the head office."},
+    {"code": "out_for_delivery", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "A status code the tracking page's script names Out for Delivery."},
+    {"code": "NOT_FOUND", "wording": "Order not found", "language": "en", "confirmedBy": "live", "note": "Not a scan: the tracker's 404 answer for a number it holds nothing for, read as not found."}
+  ]
 }

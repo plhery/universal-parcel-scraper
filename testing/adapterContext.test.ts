@@ -1513,6 +1513,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'emole-express': ['9990000017'],
   brics56: ['TEST0000000001'],
   vipex: ['TEST0000000001'],
+  parcelgrid: ['TEST#58273'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

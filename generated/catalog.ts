@@ -79538,7 +79538,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Nairobi",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "parcelgrid"
     },
     "canaryUrl": "https://escrowcourier.com/track",
     "trackingUrlTemplate": "https://escrowcourier.com/track?tracking={trackingNumber}",
