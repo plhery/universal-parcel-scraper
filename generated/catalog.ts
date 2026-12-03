@@ -46677,6 +46677,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "gofo-ca",
       "recognitionRank": 471,
+      "refresh": {
+        "minMinutes": 30,
+        "afterFailureMinutes": 60
+      },
       "localClocks": true
     },
     "canaryUrl": "https://www.gofo.com/ca/track",

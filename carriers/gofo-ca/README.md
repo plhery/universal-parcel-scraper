@@ -11,6 +11,10 @@ JSON POST asks for Toronto clocks. Waybills are `GFCA` and 14 digits; detection
 claims them. Their digits open with a zero, so `normalizeTrackingNumber` reads a letter O
 typed there as that zero, the form the tracker knows.
 
+The `/ca` service refuses lookups with GOFO US's rate-limit reply too: its refusals came while a
+parcel handed to GOFO Canada was checked every few minutes. As on GOFO US, the catalog asks for a
+refresh at most every half hour, and an hour after a failed one.
+
 The reply sorts unknown numbers by the region their prefix names. Only the
 Canadian error list proves absence; the US service files a `GFCA` number under
 it as another region's, so that answer stays inconclusive. A parcel returned without a scan

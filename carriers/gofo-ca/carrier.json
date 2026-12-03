@@ -23,7 +23,11 @@
     "recognition": {
       "rank": 471
     },
-    "localClocks": true
+    "localClocks": true,
+    "refresh": {
+      "minMinutes": 30,
+      "afterFailureMinutes": 60
+    }
   },
   "capabilities": [
     "history",
