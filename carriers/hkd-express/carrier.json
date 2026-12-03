@@ -19,19 +19,60 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "hkd-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "weight"
+  ],
   "portal": {
+    "url": "https://www.hkdexpress.net/tracking-api/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
     "searchUrl": "https://www.hkdexpress.net/track",
     "helpUrl": "https://www.hkdexpress.net/contact",
     "canaryUrl": "https://www.hkdexpress.net/track",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "parcel_count",
+      "order_reference"
+    ],
+    "scraped": [
+      "history",
+      "location",
+      "destination_country",
+      "weight"
+    ],
+    "discarded": [
+      "status",
+      "parcel_count",
+      "order_reference",
+      "sender_address"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "delivery_tracking_number"
+    ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "www.hkdexpress.net"
+      ],
+      "pathPattern": "^/tracking-api/GInfo\\.dll$",
+      "params": [
+        "cno"
+      ]
+    }
+  ],
   "detection": []
 }

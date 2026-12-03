@@ -222,6 +222,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'kunshan-dpe': ['KSDPEX99000025'],
   'lvse-international': ['LVSEGJ99000025'],
   'bainian-yuntong': ['BNYTON99000025'],
+  'hkd-express': ['HKDEX99000025'],
   'juding-international': ['JUDING99000025'],
   'flying-leopards-express': ['FLYLEO99000025'],
   'chuanhe-international': ['CHUANH99000025'],
