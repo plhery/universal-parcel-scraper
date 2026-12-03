@@ -4831,6 +4831,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'tian-yun', number: 'TEST0000000001',
     route: /^https:\/\/tianyun\.com\.my\/index\.php\?route=information\/order_tracking\/search&order_tracking_search=TEST0000000001$/,
     marker: /还没有该物流追踪信息/, renderTimeoutMs: 30_000 },
+  // JET Global's tracking page posts the number from its address and says when no order matches it.
+  { carrier: 'jet-global', number: 'JET2000000000001',
+    route: /^https:\/\/www\.jetft\.com\/tracking\.html\?order=JET2000000000001$/,
+    marker: /未查詢到訂單信息/, renderTimeoutMs: 30_000 },
   // CN Express's tracking page posts the number from its address and says when it has no scans for it.
   { carrier: 'cn-express-za', number: 'CN0000000000001',
     route: /^https:\/\/www\.cnexpressintl\.com\/service-support\/track\?order_no=CN0000000000001$/,

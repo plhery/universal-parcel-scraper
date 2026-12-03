@@ -20,19 +20,38 @@
   "timezone": "Asia/Macau",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "jet-global",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://www.jetft.com/tracking.html?order={trackingNumber}",
     "searchUrl": "https://www.jetft.com/order.html",
     "helpUrl": "https://www.jetft.com/contact.html",
     "canaryUrl": "https://www.jetft.com/tracking.html",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "eta"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "eta"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

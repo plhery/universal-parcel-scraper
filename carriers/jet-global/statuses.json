@@ -1,4 +1,7 @@
 {
   "carrier": "jet-global",
-  "entries": []
+  "entries": [
+    {"code": "104", "wording": "完成派送", "language": "zh", "english": "Delivery completed", "stage": "delivered", "confirmedBy": "portal", "note": "The tracking page reads state 104 as the completed delivery and shows its time as the completion time."},
+    {"code": "105", "wording": "派送異常", "language": "zh", "english": "Delivery exception", "stage": "exception", "confirmedBy": "portal", "note": "The tracking page's delivery bar names state 105 a delivery exception."}
+  ]
 }
