@@ -103,6 +103,12 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // Its vehicle's arrival at the delivery depot, before the loading for the round, and its round that reached no one.
   ['Movement / tour vehicle arrived', { status: 'in_transit', stage: 'in_transit' }],
   ['Not delivered-Consignee could not be reached', FAILED_ATTEMPT],
+  // DHL Paket's round in its own English: its delivery region, its van, a round that left the parcel at a post
+  // office, and the parcel waiting there, as DHL's own map reads them.
+  ['The shipment arrived in the region of recipient and will be transported to the delivery base in the next step.', { status: 'in_transit', stage: 'in_transit' }],
+  ['The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Delivery not possible. Forwarding in postal retail outlet', FAILED_ATTEMPT],
+  ['The shipment is available for pick-up from the retail outlet as of now.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['Shipment is in transit to carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['The shipment is in transit to Carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Preparing for delivery', { status: 'in_transit', stage: 'in_transit' }],
