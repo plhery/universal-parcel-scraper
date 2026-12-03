@@ -41,7 +41,7 @@
       "delivery_partner",
       "delivery_tracking_number",
       "recipient_address",
-      "phone",
+      "phone_numbers",
       "signatory"
     ],
     "scraped": [
@@ -53,7 +53,7 @@
       "delivery_partner",
       "delivery_tracking_number",
       "recipient_address",
-      "phone",
+      "phone_numbers",
       "signatory"
     ],
     "unavailable": [
