@@ -88,6 +88,11 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "On another line's tracker the same words can be a run that never reached the parcel.",
   },
   {
+    carrier: 'correios-br', wording: 'objeto em correção de rota', stage: 'in_transit',
+    note: "Correios's FC/03, as providers relay its wording without the code: a missorted item Correios has caught and "
+      + "forwards again, with transfers after it, as Correios's own map reads the code. The shared rules leave the words open.",
+  },
+  {
     carrier: 'topyou', wording: 'customs clearance warehouse entry', stage: 'in_transit',
     note: "TopYou's clearance warehouse taking the parcel in hours after its import clearance and release, as TopYou's own map "
       + "reads it and universal providers relay it. Elsewhere a parcel entering a clearance warehouse can be held for customs.",

@@ -4245,7 +4245,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "color": "#ffd500",
     "aliases": [
       "Brazil Post",
-      "Brazil Correios"
+      "Brazil Correios",
+      "Correios (Brazil Post)"
     ],
     "countries": [
       "BR"

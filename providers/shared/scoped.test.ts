@@ -5,6 +5,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { SCOPED_WORDINGS, scopedWordingStage } from '../../core/status/scoped.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { classifyEvent, type UniversalSource } from './result.js';
+import { universalCarrierHints } from './hints.js';
 import { withScopedWording } from './scoped.js';
 
 const SOURCES: readonly UniversalSource[] = ['17TRACK', 'ParcelsApp', 'Postal Ninja', 'Ship24', 'Track718', 'Track123', 'UPU'];
@@ -75,6 +76,23 @@ describe('carrier-scoped wording', () => {
     }, 'Ship24');
     expect(read.events?.[0]).toMatchObject({ stage: 'failed_attempt', stage_source: 'wording:provider' });
     expect(read).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'wording:provider' });
+  });
+
+  it("reads Correios's route correction, relayed without its code under Ship24's name for Correios, as Correios's map reads it", () => {
+    expect(statusMapAnswer({ carrier: 'correios-br', providerCode: 'FC/03', description: 'Objeto em correção de rota' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(scopedWordingStage('Objeto em correção de rota', { carrier: 'correios-br', provider: 'Ship24' })).toBe('in_transit');
+    expect(scopedWordingStage('Objeto em correção de rota', { carrier: 'ctt', provider: 'Ship24' })).toBeUndefined();
+    expect(classifyEvent('Objeto em correção de rota')).toMatchObject({ stage: 'pending', stage_source: 'none' });
+    expect(universalCarrierHints(['Correios (Brazil Post)'], 'AA123456785BR')).toMatchObject({ discovered_carrier: 'correios-br' });
+    const read = withScopedWording({
+      tracking_provider: 'Ship24', status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'wording:language',
+      ...universalCarrierHints(['Correios (Brazil Post)'], 'AA123456785BR'),
+      events: [
+        { time: '2026-03-03T16:31:09.000Z', description: 'Objeto em transferência - por favor aguarde', stage: 'in_transit', stage_source: 'wording:language' },
+        { time: '2026-03-03T16:31:09.000Z', description: 'Objeto em correção de rota', stage: 'pending', stage_source: 'none' },
+      ],
+    }, 'Ship24');
+    expect(read.events?.[1]).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
   });
 
   it("reads PTT's statuses in 17TRACK's English as PTT's map reads the Turkish", () => {

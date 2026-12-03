@@ -63,7 +63,7 @@ item arrives, so it does not count as the first scan in Brazil. The sending post
 scans of the same items show, so they are read on the clock of the country the number ends
 with, its main clock where it keeps several (basis `carrier`): a wall clock left alone would
 be dated on Brasília's zone after the parser. It reaches Correios Brazil
-when a caller names it, a provider names it (some write "Brazil Post"), or a result gives
+when a caller names it, a provider names it (some write "Brazil Post", Ship24 "Correios (Brazil Post)"), or a result gives
 Brazil as the destination of an S10 item. The arrival in Brazil reads as transit, and so
 does a posting the sending post lists again when it dispatches the item. An import Correios
 numbers itself (`NN…BR`) lists the declaration sent to customs first and its posting when the
