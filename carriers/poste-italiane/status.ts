@@ -104,6 +104,8 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
     case 'presso il centro di lavorazione internazionale':
     // The delivering office preparing the parcel for a round, with the movement in transit at the same time.
     case 'in lavorazione per la consegna':
+    // "Soon available for collection": the parcel is on its way to the point that will hold it, in transit a minute later.
+    case 'a breve disponibile per il ritiro':
       return { status: 'in_transit', stage: 'in_transit' };
     case 'sono in corso delle verifiche sulla spedizione. contatta assistenza':
       return { status: 'exception', stage: 'failed_attempt' };
