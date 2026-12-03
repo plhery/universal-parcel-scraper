@@ -106,7 +106,8 @@ it is its receipt from that post and reads as transit.
   empty object for a number it does not know. While Poste answers not found for a `5P` code,
   tracking asks that tracker with what is left of the budget, fifteen seconds at most, and its
   rows stand for Poste's answer only when all of them are on the line to Poste. Any other
-  answer, or none, leaves Poste's not found. Recognition reads Poste alone.
+  answer, or none, leaves Poste's not found. Recognition reads Poste alone. Those rows carry
+  SENGI's codes, which Poste's own rows never do, and take SENGI's map.
   [Sengi Express](../sengi-express/README.md) reads the tracker for the parcels filed under Sengi.
 - Poste Italiane also prints its codes inside an ISO 15459 plate: `J`, the UPU's issuing-agency
   code `J`, Poste's UPU operator code `ITA` and the thirteen-character code. Poste's tracker

@@ -14,6 +14,7 @@
  */
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { statusMap as sengiExpressStatusMap } from '../sengi-express/status.js';
 
 /** Collapse whitespace and lower-case with the Italian locale, as the map expects. */
 export function normalizePosteItalianeWording(value: unknown): string {
@@ -147,9 +148,12 @@ export function keepsPosteItalianeStage(wording: unknown): boolean {
   return KEEPERS.has(value) || DELAY.test(value);
 }
 
-/** What the map says about one scan: DoveQuando's wording carries no code. */
+/**
+ * What the map says about one scan: DoveQuando's wording carries no code. A coded row is SENGI Express's leg on its
+ * line to Poste (the adapter's `sengi` step), which takes SENGI's map.
+ */
 export const statusMap: CarrierStatusMap = {
-  stage: (_code, wording) => classifyPosteItalianeStatus(wording)?.stage,
+  stage: (code, wording) => classifyPosteItalianeStatus(wording)?.stage ?? (code ? sengiExpressStatusMap.stage(code, wording) : undefined),
   gaps: [...KEEPERS].map(([wording, note]) => ({ wording, note })),
   gapNote: (_code, wording) => (DELAY.test(normalizePosteItalianeWording(wording)) ? DELAY_NOTE : undefined),
 };

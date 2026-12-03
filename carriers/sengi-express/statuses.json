@@ -37,6 +37,22 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live"
+    },
+    {
+      "wording": "Customs clearance completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The import clearance done: the parcel goes on to the last-mile operator."
+    },
+    {
+      "wording": "In transit to last mile operator",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "On its way to the destination's delivering carrier, before that carrier's own acceptance."
     }
   ]
 }

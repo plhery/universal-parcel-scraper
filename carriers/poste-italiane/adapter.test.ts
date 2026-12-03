@@ -14,7 +14,7 @@ import {
   SEARCHES_PER_MINUTE,
 } from './adapter.js';
 import { trackingLocationCountry, trackingPlace } from '../../places/trackingLocation.js';
-import { classifyPosteItalianeStatus } from './status.js';
+import { classifyPosteItalianeStatus, statusMap } from './status.js';
 import { sameInstantIdentityPolicy } from './identity.js';
 import { TrawlClient, type TrawlCapturedResponse } from '../../core/transport/trawl.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -930,6 +930,11 @@ describe('Poste Italiane before Poste has a 5P code', () => {
     expect(step.mock.calls.map(([event]) => [event.step, event.outcome])).toEqual([['direct', 'not_found'], ['sengi', 'ok']]);
     expect(await carrier.recognize!(CODE)).toEqual({ known: false });
     expect(fetcher.mock.calls.filter(([url]) => String(url) === SENGI_API)).toHaveLength(1);
+    // Its coded rows take SENGI's map, its customs release and its way to the last mile among them.
+    for (const [code, wording] of [['60', 'customs clearance completed'], ['70', 'in transit to last mile operator']] as const) {
+      expect(statusMap.stage(code, wording)).toBe('in_transit');
+    }
+    expect(statusMap.stage(null, 'in transit to last mile operator')).toBeUndefined();
   });
 
   it("leaves Poste's not found when SENGI Express does not show the parcel on its line", async () => {

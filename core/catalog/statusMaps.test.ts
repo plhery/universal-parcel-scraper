@@ -2282,6 +2282,15 @@ describe('declared status maps', () => {
     expect(answer('jrt', null, 'Hand over to airline')).toEqual(mapped('in_transit'));
   });
 
+  it("answers CNE's relay of SENGI's airport arrival, Austrian Post's airport row abroad and SENGI's coded rows under Poste Italiane", () => {
+    expect(answer('cne', '2', 'Arrived at Destinated Airport')).toEqual(mapped('in_transit'));
+    expect(answer('austrian-post', 'EXP', 'Sendung ist am Flughafen angekommen und ins Zielland unterwegs.')).toEqual(mapped('in_transit'));
+    expect(answer('poste-italiane', '60', 'Customs clearance completed')).toEqual(mapped('in_transit'));
+    expect(answer('poste-italiane', '70', 'In transit to last mile operator')).toEqual(mapped('in_transit'));
+    expect(answer('latvijas-pasts', '73', 'Item held at delivery facility')).toEqual(mapped('in_transit'));
+    expect(answer('js-express', 'OIT', 'Shipping Label Created')).toEqual(mapped('registered'));
+  });
+
   it("answers Chronopost's failed delivery under PA as under RC, and leaves JS Express's preferred-place notice without a stage", () => {
     const failed = "Echec de livraison, en attente d'instructions pour nouvelle livraison";
     expect(answer('chronopost', 'PA', failed)).toEqual(mapped('failed_attempt'));
