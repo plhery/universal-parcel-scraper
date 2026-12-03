@@ -24,8 +24,9 @@ export interface PostdhTenant {
 export const POSTDH_MAX_BYTES = 512 * 1024;
 // Letters and digits, with a digit.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,30}$/;
-// The page's answer for a number it holds nothing under: "no such number, add it first".
-const NOT_FOUND = '查无此单号';
+// The page's answer for a number it holds nothing under: "no such number, add it first", in simplified or
+// traditional characters as the site is set up.
+const NOT_FOUND = /^查(?:无此单号|無此單號)/u;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
 // "2019-03-05 12:52:25", or to the minute.
 const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(:\d{2})?$/;
@@ -58,9 +59,9 @@ function notTrackingPage(provider: string, body: string): never {
   throw new SchemaError(provider, `${provider} returned a page that is not its tracking page`);
 }
 
-/** The number the page's title names: `快件跟踪查询_<number>_…`. */
+/** The number the page's title names: `快件跟踪查询_<number>_…`, or `快件跟蹤查詢_<number>_…` in traditional characters. */
 function titleNumber($: CheerioAPI): string {
-  const match = /^快件跟踪查询_([A-Za-z0-9]+)_/u.exec(clean($('title').first().text(), 200));
+  const match = /^快件跟(?:踪查询|蹤查詢)_([A-Za-z0-9]+)_/u.exec(clean($('title').first().text(), 200));
   return match ? normalizeTrackingNumber(match[1]!) : '';
 }
 
@@ -93,7 +94,7 @@ export function parsePostdh(tenant: PostdhTenant, body: string, number: string, 
     && normalizeTrackingNumber(clean($(li).find('p').first().text(), 40)) === number);
   if (!item.length) {
     const notice = clean(table.find('td.logistics_floor_6ta_td').text(), 100);
-    if (notice.startsWith(NOT_FOUND) && titleNumber($) === number) {
+    if (NOT_FOUND.test(notice) && titleNumber($) === number) {
       throw new NotFoundError(provider, `${provider} has no parcel under this number`);
     }
     if ($('li.foreign_number_li').length) throw new SchemaError(provider, `${provider} returned a parcel for another number`);

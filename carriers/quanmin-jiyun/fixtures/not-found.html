@@ -1,0 +1,620 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="Keywords" content="" />
+<meta name="Description" content="" />
+<title>快件跟蹤查詢_HKZZ00000001_全民集運</title>
+<link rel="shortcut icon" href="favicon.ico" />
+<link rel="icon" href="animated_favicon.gif" type="image/gif" />
+<link rel="stylesheet" type="text/css" href="https://www.hkallup.com/themes/default/css/indexft.css" />
+<link rel="stylesheet" type="text/css" href="https://www.hkallup.com/themes/default/css/newsft.css" />
+<script src="https://www.hkallup.com/themes/default/js/jquery-1.8.3.min.js"></script>
+<script src="https://www.hkallup.com/themes/default/js/focunt.js"></script>
+<script src="https://www.hkallup.com/js/transport2.js"></script>
+</head>
+
+<body>
+<link rel="stylesheet" type="text/css" href="https://www.hkallup.com/themes/default/css/lrtk.css" />
+<link rel="stylesheet" type="text/css" href="https://www.hkallup.com/themes/default/css/index8ft.css?917" />
+<link rel="stylesheet" type="text/css" href="https://www.hkallup.com/themes/default/css/qmft.css?3022" />
+<script type="text/javascript" src="themes/default/js/jquery.form.min.js"></script>
+<script type="text/javascript" src="themes/default/js/layer/layer.min.js"></script>
+
+
+<div class="nav_1">
+    <div class="nav_1in">
+        <div class="fl nav_1L">
+            <a href="index.php"><img src="https://www.hkallup.com/themes/default/images/logo1.png" alt="" class="logo"></a>
+        </div>
+        <div class="fl nav_1c">
+            <ul class="nav_1ul">
+                <li class="nav_1li"><a href="https://www.hkallup.com/index.php?lan=ft" class="nav_1lia ">首頁</a></li>
+                                  <li class="nav_1li"> 
+                    <a href="user.php" class="nav_1lia " >我要集運</a>
+                                      </li>
+                                  <li class="nav_1li"> 
+                    <a href="postdh.php" class="nav_1lia nav_1lia_on" >物流查詢</a>
+                                      </li>
+                                  <li class="nav_1li"> 
+                    <a href="article.php?id=121" class="nav_1lia " >采集插件</a>
+                                      </li>
+                                  <li class="nav_1li"> 
+                    <a href="JavaScript::" class="nav_1lia " >新手攻略</a>
+                                        <div class="nav3" style="display: none">
+                        <img src="https://www.hkallup.com/themes/default/images/click_lan.png" alt="" class="swi_ame5">
+                        <ul class="nav3_ul">
+                                                            <li><a href="article_cat.php?id=19" >集運服務</a></li>
+                                                            <li><a href="article_cat.php?id=18" >常見問題</a></li>
+                                                            <li><a href="article_cat.php?id=21" >集運教程</a></li>
+                                                            <li><a href="article_cat.php?id=18" >常見問題</a></li>
+                                                    </ul>
+                    </div>
+                                      </li>
+                                  <li class="nav_1li"> 
+                    <a href="article_cat.php?id=17" class="nav_1lia " >最新消息</a>
+                                      </li>
+                                  <li class="nav_1li"> 
+                    <a href="th_address.php" class="nav_1lia " >自取點資料</a>
+                                      </li>
+                            </ul>
+        </div>
+        <div class="fr nav_1R">
+            <div class="fl ">
+                <span class="" >
+                     <a href="https://www.hkallup.com/user.php" class="log">登錄</a> <span class="string">|</span> <a  href="user.php?act=register" class="log">注冊</a>
+                </span>
+                <a href="article_cat.php?id=18" class="log">幫助中心</a>
+            </div>
+            <div class="fr hedlang">
+                <a href="javascript:void(0)" class="ab lang_switch">languages</a>
+                <div class="uil_swith" style="display: none;">
+                    <img src="https://www.hkallup.com/themes/default/images/click_lan.png" alt="" class="swi_ame">
+                    <ul class="swiselct">
+                        <li><a href="https://www.hkallup.com/index.php?lan=zh" class="swihor">簡體</a></li>
+                        <li><a href="https://www.hkallup.com/index.php?lan=ft">繁體</a></li>
+                        <li><a href="https://www.hkallup.com/index.php?lan=en">English</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--<div id="kf_main" οndragstart="return false;" style="width: 60%;height: 645px;border:1px solid #ccc;border-radius: 10px;background: #fff;display: none;margin: auto;position: fixed;top: 20%;left: 20%;z-index:99999;overflow: hidden;-webkit-box-shadow: 0px 0px 6px #999;-moz-box-shadow: 0px 0px 6px #999;box-shadow: 0px 0px 6px #999;behavior: url(ie-css3.htc);/*兼容ie，加上这句*/">
+    <div style="width: 100%;height: 45px;line-height: 45px;padding: 0 20px;box-sizing: border-box;font-weight: bold;border-bottom: 1px solid #ccc;display:flex;">
+       <div id="cktd" style="color: #000;flex: 1"> 在線客服</div>
+       <img src="https://www.hkallup.com/themes/default/images/popu.png" id="fk_close" style="margin-right: 15px;margin-top: 15px;height: 15px;cursor: pointer;">
+    </div>
+    <div id="lt_main">
+        <iframe src="kf.php" frameborder="0" style="width: 100%;height: 600px"></iframe>
+    </div>
+</div>-->
+<div style="position: absolute;width: 100%;height: 100%;top:0;left:0;background: rgba(0,0,0,0);display: none;z-index: 999999;" id="kf_ceng"></div>
+
+<div id="outerbox" style="width:100%;height:100%;display:none;position:fixed;top:0;left:0;background:rgba(0,0,0,0.6);z-index:99999;">
+    <div id="innerbox" style="position:absolute;z-index:99;">
+        <img id="bigimg" src="" style="cursor:grab;border:5px solid #fff;border-radius:10px;width: 100%;" draggable="false">
+    </div>
+</div>
+<script>
+  $(function(){
+    $('#zxkf').click(function() {
+        var wh=$(window).height();
+        $('#kf_main').css("top",(wh-645)/2);
+        $('#xx_num').html('0');
+        $('#xx_num').hide();
+        $('#kf_main').show();
+        var uid=localStorage.getItem('uuid');
+        var formData = new FormData();
+        formData.append('act',"update_log");
+        formData.append('uid',uid);
+        $.ajax({
+                url:'kf.php',
+                type: 'POST',
+                data: formData,
+                //这两个设置项必填
+                contentType: false,
+                processData: false,
+                success:function(data){ 
+                }});
+    });
+    $('#fk_close').click(function() {
+        $('#kf_main').hide();
+    });
+    //窗口的拖动
+    var bool=false;
+    var offsetX=0;
+    var offsetY=0;
+    var ck='';
+    $("#cktd").mousedown(function(){
+        bool=true;
+        offsetX = event.offsetX;
+        offsetY = event.offsetY;
+        $('#cktd').css("cursor","move");
+        $('#kf_ceng').show();
+        ck='kf_main';
+    }).mouseup(function(){
+        bool=false;
+        $('#kf_ceng').hide();
+    });
+    $('#kf_ceng').mouseup(function(){
+        bool=false;
+        $('#kf_ceng').hide();
+    });   
+    
+    $("#innerbox").mousedown(function(e){
+
+        bool=true;
+        var ww=$('#bigimg').width();
+        var hh=$('#bigimg').height();
+        offsetX = e.offsetX;
+        offsetY = e.offsetY;
+        $('#innerbox').css("cursor","move");
+        $('#kf_ceng').show();
+        ck='innerbox';
+    }).mouseup(function(){
+        bool=false;
+        $('#kf_ceng').hide();
+    });
+
+    $(document).mousemove(function(e){
+        if(!bool)
+            return;
+        var x = e.clientX-offsetX;
+        var y = e.clientY-offsetY;
+        $("#"+ck).css("left", x);
+        $("#"+ck).css("top", y);
+    });
+    
+  })
+  //图片放大
+    var scaling = 1; //图片的缩放比例: 1 为正常大小; 0 会消失，所以不能小于等于
+    var realW =0;
+    var realH =0;
+    var windowW = $(window).width(); //获取当前窗口宽度
+    var windowH = $(window).height(); //获取当前窗口高度
+    function showBigImg(outerbox, innerbox, bigimg, _this) {
+        var src = _this.attr('src'); //获取当前点击图片元素的src属性
+        $(bigimg).attr('src', src); //设置#bigimg元素的src属性值
+
+        /* 获取当前点击图片的真实大小，并显示弹出层及大图 */
+        $(bigimg).attr('src', src).load(function() {
+            
+            realW = this.width; //获取图片真实宽度
+            realH = this.height; //获取图片真实高度
+            var imgW, imgH;
+            var scale = 0.8; //当图片的真实宽高大于窗口的宽高时要进行的缩放尺寸
+            if (realH > windowH * scale) { //判断图片高度
+                imgH = windowH * scale; //如大于窗口高度，图片高度进行缩放
+                imgW = imgH / realH * realW; //等比例缩放宽度
+                if (imgW > windowW * scale) { //如宽度仍大于窗口宽度
+                    imgW = windowW * scale; //再对宽度进行缩放
+                }
+            } else if (realW > windowW * scale) { //如图片高度合适，判断图片宽度
+                imgW = windowW * scale; //图片宽度进行缩放
+                imgH = imgW / realW * realH; //等比例缩放高度
+            } else { //如图片真实宽高都符合要求，宽高不变
+                imgW = realW;
+                imgH = realH;
+            }
+            $(bigimg).css('width', imgW); //以最终的宽度对图片进行缩放
+            var w = (windowW - imgW) / 2; //计算图片与窗口的左右边距
+            var h = (windowH - imgH) / 2; //计算图片与窗口的上下边距
+            $(innerbox).css({
+                'top': h,
+                'left': w
+            });
+            $(outerbox).fadeIn('fast'); //淡入显示
+            $('body').css('overflow-y', 'hidden'); //隐藏页面滚动条防止滚动缩放图片时影响页面滚动条位置
+
+            // IE9, Chrome, Safari, Opera  -- 鼠标滚动监听
+            $('#outerbox').on("mousewheel",'#bigimg', MouseWheelHandler);
+            // Firefox  -- 鼠标滚动监听
+            // $('#bigimg').on("DOMMouseScroll", MouseWheelHandler);
+            $('#outerbox').on("DOMMouseScroll",'#bigimg', MouseWheelHandler);
+        })
+
+        $(outerbox).click(function(e) { //再次点击淡出消失弹窗
+          if($(e.target).closest('#innerbox').length==0){
+            $(this).fadeOut('fast');
+            // 解绑 鼠标滚轮监听事件
+            $('#bigimg').off("mousewheel");
+            $('#bigimg').off("DOMMouseScroll");
+            // 重置
+            scaling = 1;
+            $('#innerbox').css('transform', 'scale(1)');
+            $('body').css('overflow-y', 'auto');
+          }
+            
+        });
+    }
+
+    // 鼠标滚轮放大缩小
+    function MouseWheelHandler(event) {
+        var type = event.type;
+        if (type == 'DOMMouseScroll' || type == 'mousewheel') {
+            event.delta = (event.originalEvent.wheelDelta) ? event.originalEvent.wheelDelta / 120 : -(event.detail || 0) / 3;
+        }
+
+        if (event.delta == 1 || event.delta > 0) { //上滚 -- 放大
+            zoomImg('#innerbox', 'add')
+        } else if (event.delta == -1 || event.delta < 0) { //下滚 -- 缩小
+            zoomImg('#innerbox', 'cut')
+        } else {
+            console.log("鼠标滚轮放大缩小状态获取失败")
+        }
+    }
+    // 缩放图片比例
+    function zoomImg(img, type) {
+        if (type == 'add') {
+            scaling += 0.1;
+        } else {
+            if (scaling < 0.5) { //控制图片缩小到一定大小
+                return
+            }
+            scaling -= 0.1;
+        }
+        // $(img).css('transform', `scale(${scaling})`);
+        var nw=scaling*realW;
+        var nh=scaling*realH;
+        $(img).css('width', nw);
+        $("#bigimg").css('width', nw);
+        $(img).css('height', nh);
+
+        $(img).css('left', (windowW-nw)/2);
+        $(img).css('top', (windowH-nh)/2);
+    } 
+</script>
+
+
+<div class="right_up">
+        <!--<div class="right_upin" id="zxkf" style="position: relative;">
+        <div class="right_upin1">
+            <img src="https://www.hkallup.com/themes/default/images/r_1.png" alt="">
+            <p class="right_upin1p">在線客服</p>
+            <div id="xx_num" style="position: absolute;width: 1.2rem;height: 1.2rem;background: #f10e0e;color: #fff;border-radius: 50%;font-size: 0.8rem;line-height: 1.2rem;right: 5px;top: 4px;display: none;">0</div>
+        </div>
+    </div>-->
+        <div class="right_upin">
+        <div class="right_upin1">
+            <img src="https://www.hkallup.com/themes/default/images/r_2.png" alt="">
+            <p class="right_upin1p">聯系我們</p>
+        </div>
+        <div class="right_upin2" style="display: none">
+        <a href="https://api.whatsapp.com/send?phone=85200000000">
+            <div class="right_triangle"><img src="https://www.hkallup.com/themes/default/images/right_icon12.png" alt=""></div>
+            <div class="right_upup">WhatsApp  +85200000000</div>
+            </a>
+        </div>
+    </div>
+    <div class="right_upin">
+        <a href="postdh.php">
+            <div class="right_upin1">
+                <img src="https://www.hkallup.com/themes/default/images/r_3.png" alt="">
+                <p class="right_upin1p">訂單查詢</p>
+            </div>
+        </a>
+    </div>
+    <div class="right_upin">
+        <div class="right_upin1">
+            <img src="https://www.hkallup.com/themes/default/images/r_4.png" alt="">
+            <p class="right_upin1p">公眾號</p>
+        </div>
+        <div class="right_upin2" style="display: none">
+            <div class="right_triangle">
+                <img src="https://www.hkallup.com/themes/default/images/right_icon12.png" alt="">
+            </div>
+            <div class="right_upup">
+                <p class="right_upupp">微信公眾賬號</p>
+                <img class="right_upupimg" src="../themes/default/images/weixin.jpg" alt="">
+            </div>
+        </div>
+    </div>
+    <div class="right_upin">
+        <div class="right_upin1">
+            <img src="https://www.hkallup.com/themes/default/images/azapp.png" alt="">
+            <p class="right_upin1p">安卓APP</p>
+        </div>
+        <div class="right_upin2" style="display: none">
+            <div class="right_triangle">
+                <img src="https://www.hkallup.com/themes/default/images/right_icon12.png" alt="">
+            </div>
+            <div class="right_upup">
+                <p class="right_upupp">安卓APP</p>
+                <img class="right_upupimg" src="../themes/default/images/1_355444425_171_85_3_854542085_a82843da4cc1d966395410fef0c0b38e.png" alt="">
+            </div>
+        </div>
+    </div>
+    <div class="right_upin">
+        <div class="right_upin1">
+            <img src="https://www.hkallup.com/themes/default/images/pgapp.png" alt="">
+            <p class="right_upin1p">蘋果APP</p>
+        </div>
+        <div class="right_upin2" style="display: none">
+            <div class="right_triangle">
+                <img src="https://www.hkallup.com/themes/default/images/right_icon12.png" alt="">
+            </div>
+            <div class="right_upup">
+                <p class="right_upupp">蘋果APP</p>
+                <img class="right_upupimg" src="../themes/default/images/1652170080(1).png" alt="">
+            </div>
+        </div>
+    </div>
+    <div class="right_upin right_upin_2" id="top" style="display: none;">
+        <div class="right_upin1">
+            <img src="https://www.hkallup.com/themes/default/images/r_5.png" alt="">
+            <p class="right_upin1p">回到頂部</p>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript" src="https://www.hkallup.com/themes/default/js/bootstrap.min.js"></script>
+<script>
+    $('#myCarousel').carousel();
+    // 右侧悬浮
+     $(".right_upin1").hover(function() {
+         var par=$(this).parent('.right_upin');
+         par.find(".right_upin2").toggle();
+     });
+     $(".right_upin2").hover(function() {
+        $(this).css('display', 'block');
+    }, function() {
+        $(this).css('display', 'none');
+    });
+     $(window).scroll(function () {
+        // 判断显示还是隐藏按钮
+        if($(this).scrollTop()>=$(this).height()){
+          $('#top').fadeIn('slow');
+        }else {
+          $('#top').fadeOut('slow');
+        }
+      });
+      $('#top').click(function () {
+        let tempInterval = 0
+        tempInterval = setInterval(function(){
+          if($(window).scrollTop() <= 0){
+            clearInterval(tempInterval)
+            return 
+          }
+          $(window).scrollTop( $(window).scrollTop() - 100);
+        },10) 
+      });
+</script>
+<script language="javascript">
+    $("#wx_reg").click(function(){               
+        $.layer({
+            type: 2,
+            title: false,
+            shadeClose: true,
+            shade: [0.4, '#000'],
+            area: ['330px','310px'],
+            border: [0],
+            iframe: {src:'user.php?act=recognition'}
+        });
+        check2();
+    });
+   function check2()
+   {
+       var newurl="user.php";
+      res = Ajax.call(newurl, "act=checklogin", null, "POST", "JSON", false);
+      if(res.content)
+      { 
+        var result=res.content;
+         if(result.status==1)
+         {
+             window.setTimeout(check2,5000);
+         }
+         else
+         {
+            
+            window.location.href=newurl;
+          }
+      }
+   }
+  </script>
+<div class="index_main">
+  <style>
+        .a-title {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 1rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid grey;
+        }
+        .a-content {
+            margin: 0 auto;
+            /*width: 870px;*/
+            word-break: break-all;
+        }
+
+        .pre-next-article {
+            padding: 1rem 0;
+        }
+        .pre-next-article > div {
+            margin: 1.5rem 0;
+            cursor: pointer;
+        }
+    </style>
+    
+    <div class="z_index_0">
+        <div class="yf_1">
+                            <img class="yf_1img" src="https://www.hkallup.com/data/afficheimg/1574733972270097384.jpg"  alt="英文匿名预报banner">
+                    </div>
+        <div class="about_2">
+            <div class="about_6in">
+                <form action="https://www.hkallup.com/postdh.php?lan=" method="post" name="sdh" onsubmit="return checkjg();">
+                    <div class="gs_search">
+                        
+                        <select name="prid" id="prid">
+                            <option value="2" selected>出庫單號查詢</option>
+                            <option value="1" >入庫單號查詢</option>
+                        </select>
+                        <input type="text"  name="keyword" placeholder="請輸入查詢的快遞單號" class="search_inp" value="HKZZ00000001" >
+                        <input type="hidden" value="searchs" id="act" name="act" />
+                        <input type="submit" value="搜尋" name="sub" id="sub" class="logistics_floor_2bu"/>
+                        
+                    </div>
+                </form>
+                <div class="about_6_l">
+                                                                  <p class="logistics_floor_3p">請輸入快遞單號查詢</p>
+                        <img src="themes/default/images/logistics_icon.png" alt="" class="logistics_floor_3img"> 
+                                                          </div>
+                <div class="about_6_r">
+                                            <div class="logistics_floor_6">
+                          <table class="logistics_floor_6ta">
+                            <tr>
+                              <th class="logistics_floor_th1">時間</th>
+                              <th>貨況</th>
+                            </tr>
+                            <tr>
+                                                              <td colspan='2' class="logistics_floor_6ta_td" style="border:0;">查無此單號，請先<A href='user.php?act=addwg' class='addlist'>添加快遞單號</a></td>
+                                                          </tr>
+                          </table>
+                        </div>
+                                    </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function checkjg()
+        {
+           var country=document.getElementById("country").value;
+           var weight=document.getElementById("prid").value;
+           if(country=='0'||country=='')
+           {
+               alert('請選擇目的地');
+               return false;
+            }
+            if(weight=='')
+           {
+               alert('請輸入貨物重量');
+               return false;
+            }
+            return true;
+        }
+        function get_route(sid,types,addtime)
+        {
+            $(".foreign_number_li").removeClass("foreign_number_li_on");
+            $("#for_"+sid).addClass("foreign_number_li_on");
+            var newurl="postdh.php";
+            // $(".new_floor_2sp01").html("添加時間："+addtime);
+            var strx='';
+            res = Ajax.call(newurl, "act=get_rounte&keyword=" + sid+"&types="+types, null, "POST", "JSON", false);
+            if(res.content)
+            {
+                var result=res.content;
+                 strx ='<table class="logistics_floor_6ta">';   
+                 strx +='<tr>'; 
+                 strx +='<th class="logistics_floor_th1">時間</th>';    
+                 strx +='<th>貨況</th>';    
+                 strx +='</tr>';    
+               if(result.uid==0)
+               {  
+                  strx +='<tr  class="logistics_floor_6tr01"';
+                  strx +='>';
+                  strx +='<td height="40" colspan="2">'+result.message+'</td>';
+                  strx +='</tr>';
+               }
+               else
+               { 
+                   var ulist=result.ulist;
+                   for(var i=0; i<ulist.length; i++)
+                   {
+                     
+                       strx +='<tr';
+                       if(i%2==0)
+                       {
+                           strx +=' class="logistics_floor_6tr01"';
+                       }
+                       else
+                       {
+                           strx +=' class="logistics_floor_6tr02"';
+                       }
+                        strx +='>';
+                        strx +='<td height="40">'+ulist[i]['date']+' '+ulist[i]['time']+'</td>';
+                        strx +='<td>'+ulist[i]['content']+'</td>';
+                        strx +='</tr>';
+                   }
+               }
+                strx +='</table>';  
+        //      alert(strx);
+        //      return false;
+                $(".logistics_floor_6").html(strx);
+            }
+        }
+    </script>   
+    
+  <div class="footer w1"> 
+<div class="foot_in">
+    <ul class="foot_in_aul">
+       
+        <li class="foot_in_lit"> <a  href="article_cat.php?id=22" >關於我們</a> </li>
+          </ul>
+    <ul class="foot_in_aul">
+         
+        <li class="foot_in_lit"> <a  href="article_cat.php?id=19" >集運服務</a> </li>
+          </ul>
+    <ul class="foot_in_aul">
+         
+        <li class="foot_in_lit"> <a  href="user.php" >我要集運</a> </li>
+          </ul>
+    <ul class="foot_in_aul">
+         
+        <li class="foot_in_lit"> <a  href="article_cat.php?id=18" >常見問題</a> </li>
+          </ul>
+    <ul class="foot_in_aul">
+         
+        <li class="foot_in_lit"> <a  href="user.php" >個人中心</a> </li>
+          </ul>
+     <ul class="foot_in_aul3">
+        <li class="foot_in_li"><a href="#"><img src="https://www.hkallup.com/themes/default/images/wx.png" alt="" class="foot_wx"></a></li>  
+        <li class="foot_in_li">WhatsApp：<a href="https://wa.me/85200000000">https://wa.me/85200000000</a></li>
+        <li class="foot_in_li">咨詢範圍：所有出貨前的查詢</li>
+        <li class="foot_in_li">星期一至六  9:30-18:00；星期日休假無人在線</li>
+        <li class="foot_in_li2">WhatsApp：<a href="https://wa.me/85200000001" style='color:#fff;'>https://wa.me/85200000001</a></li>
+        <li class="foot_in_li">咨詢範圍：所有已出貨的查詢</li>
+        <li class="foot_in_li">星期一至六  9:30-18:00；星期日休假無人在線</li>
+        <li class="foot_in_li2">詳細地址：<br /> 广东省东莞市虎门镇北柵西坊西兴六街5号1楼104室轉 全民XXXXXX (6位數會員號碼)</li> 
+    </ul>
+    
+    <div class="foot_inr">
+      <div class="foot_inr2">
+        <img src="../themes/default/images/weixin.jpg" alt="">
+        <p>關注微信公眾號</p>
+      </div>
+    </div>
+</div>
+<div class="brand_1" style="display:none">
+    Copyright&copy; 2016-2021. All rights reserved. 全民集運 <a href="https://beian.miit.gov.cn/" target="_blank" style="color:#ccc"></a>
+</div>
+ 
+
+
+<div id="rightArrow" style="display:none"><a href="javascript:;" title="在線客服"></a></div>
+<div id="floatDivBoxs" style="display:none">
+  <div class="floatDtt">在線客服</div>
+    <div class="floatShadow">
+      
+        <ul class="floatDqq">
+                    <li style="padding-left:0px;"><a href="javascript:;" id="zxkf"><img src="https://www.hkallup.com/themes/default/images/kf_logo.png" width="20" height="20" border="0" alt="在線客服" align="absmiddle" />&nbsp;&nbsp; 在線客服</a> </li>
+                                                
+                         <li style="padding-left:0px;"><a href="https://wpa.qq.com/msgrd?v=3&uin=&site=全民集運&menu=yes" target="_blank"><img src="https://wpa.qq.com/pa?p=1::4" height="16" border="0" alt="QQ" align="absmiddle">&nbsp;&nbsp;QQ</a></li>
+                        </ul>
+        <div class="floatDtxt">熱線電話</div>
+        <div class="floatDtel">85200000000</div>
+        <div class="floatDewm"><img src="../themes/default/images/weixin.jpg"><br>微信公眾賬號</div>
+    </div>
+    <div class="floatDbg"></div>
+</div>
+<script type="text/javascript" src="https://www.hkallup.com/themes/default/js/lrtk.js"></script>
+
+<script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id: "JW7ZSdoHenhFAlWT",ck: "JW7ZSdoHenhFAlWT"})</script>
+
+ </div>
+</div>
+</body>
+</html>

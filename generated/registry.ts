@@ -1850,6 +1850,7 @@ import { adapter as qqwy } from '../carriers/qqwy/adapter.js';
 import { adapter as qsexp } from '../carriers/qsexp/adapter.js';
 import { adapter as qtExpress } from '../carriers/qt-express/adapter.js';
 import { adapter as quanchiInternational } from '../carriers/quanchi-international/adapter.js';
+import { adapter as quanminJiyun } from '../carriers/quanmin-jiyun/adapter.js';
 import { adapter as quanqiuda } from '../carriers/quanqiuda/adapter.js';
 import { adapter as quantiumSolutions } from '../carriers/quantium-solutions/adapter.js';
 import { adapter as quanyoutong } from '../carriers/quanyoutong/adapter.js';
@@ -4614,6 +4615,7 @@ export const REGISTRY: RegistryDefinition = {
     "qsexp": qsexp,
     "qt-express": qtExpress,
     "quanchi-international": quanchiInternational,
+    "quanmin-jiyun": quanminJiyun,
     "quanqiuda": quanqiuda,
     "quantium-solutions": quantiumSolutions,
     "quanyoutong": quanyoutong,
@@ -8019,6 +8021,7 @@ export const REGISTRY: RegistryDefinition = {
     "qt-express": "qt-express",
     "quality-post": "universal",
     "quanchi-international": "quanchi-international",
+    "quanmin-jiyun": "quanmin-jiyun",
     "quanqiuda": "quanqiuda",
     "quantium-solutions": "quantium-solutions",
     "quanyoutong": "quanyoutong",

@@ -1,0 +1,60 @@
+{
+  "id": "quanmin-jiyun",
+  "displayName": "Quanmin Jiyun",
+  "aliases": [
+    "全民集運",
+    "全民集运",
+    "hkallup"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#f06622"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "quanmin-jiyun",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "offset_timestamps",
+    "destination_country"
+  ],
+  "portal": {
+    "searchUrl": "https://www.hkallup.com/postdh.php",
+    "shows": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ],
+    "canaryUrl": "https://www.hkallup.com/postdh.php"
+  },
+  "links": [],
+  "detection": []
+}

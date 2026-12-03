@@ -85670,6 +85670,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "quanmin-jiyun": {
+    "displayName": "Quanmin Jiyun",
+    "color": "#f06622",
+    "aliases": [
+      "全民集運",
+      "全民集运",
+      "hkallup"
+    ],
+    "countries": [
+      "HK",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "quanmin-jiyun",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.hkallup.com/postdh.php",
+    "trackingSearchUrl": "https://www.hkallup.com/postdh.php",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "quanqiuda": {
     "displayName": "Quanqiuda Logistics",
     "color": "#ef6c00",
@@ -125210,6 +125234,7 @@ export const CARRIER_IDS = [
   "qt-express",
   "quality-post",
   "quanchi-international",
+  "quanmin-jiyun",
   "quanqiuda",
   "quantium-solutions",
   "quanyoutong",
@@ -128884,6 +128909,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "qt-express": [],
   "quality-post": [],
   "quanchi-international": [],
+  "quanmin-jiyun": [],
   "quanqiuda": [],
   "quantium-solutions": [],
   "quanyoutong": [],
