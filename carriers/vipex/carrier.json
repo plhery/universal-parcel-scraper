@@ -17,18 +17,51 @@
   "timezone": "Africa/Accra",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "vipex",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "pickup_point"
+  ],
   "portal": {
     "url": "https://vipexparcels.com/track/{trackingNumber}",
     "searchUrl": "https://vipexparcels.com/track/",
     "canaryUrl": "https://vipexparcels.com/track/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "offset_timestamps",
+      "origin",
+      "destination",
+      "pickup_point",
+      "recipient_name",
+      "payment_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "offset_timestamps",
+      "pickup_point"
+    ],
+    "discarded": [
+      "recipient_name",
+      "payment_details"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "delivered_at",
+      "proof_of_delivery",
+      "service_name",
+      "delivery_tracking_number"
+    ]
   },
   "links": [
     {

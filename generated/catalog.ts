@@ -110067,7 +110067,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Accra",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "vipex"
     },
     "canaryUrl": "https://vipexparcels.com/track/",
     "trackingUrlTemplate": "https://vipexparcels.com/track/{trackingNumber}",

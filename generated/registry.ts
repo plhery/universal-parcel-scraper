@@ -2497,6 +2497,7 @@ import { adapter as vilaolimpica } from '../carriers/vilaolimpica/adapter.js';
 import { adapter as vimenpaq } from '../carriers/vimenpaq/adapter.js';
 import { adapter as vintedGo } from '../carriers/vinted-go/adapter.js';
 import { adapter as vipCourier } from '../carriers/vip-courier/adapter.js';
+import { adapter as vipex } from '../carriers/vipex/adapter.js';
 import { adapter as vitranExpress } from '../carriers/vitran-express/adapter.js';
 import { adapter as vmrTransportes } from '../carriers/vmr-transportes/adapter.js';
 import { adapter as vnpost } from '../carriers/vnpost/adapter.js';
@@ -5360,6 +5361,7 @@ export const REGISTRY: RegistryDefinition = {
     "vimenpaq": vimenpaq,
     "vinted-go": vintedGo,
     "vip-courier": vipCourier,
+    "vipex": vipex,
     "vitran-express": vitranExpress,
     "vmr-transportes": vmrTransportes,
     "vnpost": vnpost,
@@ -8981,7 +8983,7 @@ export const REGISTRY: RegistryDefinition = {
     "vinted-go": "vinted-go",
     "vip-courier": "vip-courier",
     "vip-posta": "universal",
-    "vipex": "universal",
+    "vipex": "vipex",
     "vitran-express": "vitran-express",
     "vmr-transportes": "vmr-transportes",
     "vnlin": "universal",

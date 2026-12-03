@@ -110062,7 +110062,7 @@
     "timezone": "Africa/Accra",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "vipex"
     },
     "canaryUrl": "https://vipexparcels.com/track/",
     "trackingUrlTemplate": "https://vipexparcels.com/track/{trackingNumber}",

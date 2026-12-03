@@ -1,4 +1,10 @@
 {
   "carrier": "vipex",
-  "entries": []
+  "entries": [
+    {"wording": "Registered", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The first step of the journey the tracking page draws, from the time the sending office registered the parcel over its counter and printed the receipt."},
+    {"wording": "Sent", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The second step of the page's journey: the parcel left on a bus towards the destination office."},
+    {"wording": "At destination office", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The last step of the page's journey; the receiver collects the parcel from that office."},
+    {"wording": "Reached destination office", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The page's name for the time the parcel reached the destination office, where the receiver collects it."},
+    {"wording": "Parcel not found for the supplied tracking code", "language": "en", "confirmedBy": "live", "note": "Not a scan: the tracker's 404 answer for a code it holds nothing for, read as not found."}
+  ]
 }
