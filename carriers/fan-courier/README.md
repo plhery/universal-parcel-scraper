@@ -21,11 +21,18 @@ low-confidence rule offers FAN Courier for those starts alongside them, and reco
 asks it first for a parcel from Romania. No other carrier's sample starts with `70`, so
 `fan-courier-2` puts FAN Courier first for the `7000` series wherever the parcel comes
 from. Archived lookups of numbers starting with `9` come back unknown, so no rule offers
-FAN Courier for them. The adapter refuses any other shape without a request.
+FAN Courier for them.
+
+The tracker also takes the 24-digit barcode of a parcel the EURODIS network hands FAN in
+Romania, as EURODIS's own tracker names FAN Courier there, and answers it with the AWB FAN
+gave the parcel and FAN's scans. No rule offers FAN Courier for 24 digits: the barcode
+reaches it when the sending post names FAN as the delivering carrier. The adapter refuses
+any other shape without a request.
 
 ## Notes
 
-- The reply must name the requested AWB in `awbNumber`. An unknown AWB comes back without
+- The reply must name the requested AWB in `awbNumber`; for a EURODIS barcode, `content`
+  must name the barcode beside a thirteen-digit `awbNumber`. An unknown AWB comes back without
   one, with the requested number in `content` and the tracker's "not found" message, in
   English or Romanian; only that reply is not found. Another message, an AWB without events,
   an empty reply, a rejected request or a missing page is inconclusive, and a Cloudflare page
@@ -57,7 +64,8 @@ Older links put the AWB in `awb` or in the path.
 
 ## Limitations
 
-Partner barcodes are kept whole and are not substituted for an AWB in a native handoff.
+Partner barcodes are kept whole and are not substituted for an AWB in a native handoff:
+a EURODIS barcode's result keeps the barcode, not the AWB the reply names.
 Reference searches, which the page also accepts, are not supported. The reply has no
 estimate, sender or pickup point.
 

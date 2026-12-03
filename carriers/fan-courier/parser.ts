@@ -15,10 +15,13 @@ const MAX_EVENTS = 500;
 // The tracker's answer for an AWB it does not know, in English and in Romanian.
 const ABSENT = new Set(['the awb was not found', 'awb-ul nu a fost gasit']);
 
-/** A thirteen-digit AWB, the only length FAN Courier's documentation, clients and tracker show. */
+/**
+ * A thirteen-digit AWB, the only length FAN Courier's documentation, clients and tracker show, or the
+ * 24-digit EURODIS barcode of a parcel that network hands FAN, which the tracker answers under its AWB.
+ */
 export function normalizeFanCourierNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
-  if (!isFanCourierReference(number)) throw new InvalidInputError(PROVIDER, 'FAN Courier requires a thirteen-digit AWB number');
+  if (!isFanCourierReference(number)) throw new InvalidInputError(PROVIDER, 'FAN Courier requires a thirteen-digit AWB number or a 24-digit EURODIS barcode');
   return number;
 }
 
@@ -52,9 +55,10 @@ export function parseFanCourier(payload: unknown, raw: string): CarrierResult {
     throw new NotFoundError(PROVIDER);
   }
   if (typeof payload.awbNumber !== 'string' && typeof payload.awbNumber !== 'number') throw new SchemaError(PROVIDER);
-  if (returnedTrackingNumber(payload.awbNumber, true) !== number) {
-    throw new SchemaError(PROVIDER, 'FAN Courier answered for a different AWB');
-  }
+  const awb = returnedTrackingNumber(payload.awbNumber, true);
+  // A EURODIS barcode comes back as the requested number in `content`, beside the AWB FAN gave the parcel.
+  const bound = number.length === 24 ? returnedTrackingNumber(payload.content, true) === number && /^\d{13}$/.test(awb) : awb === number;
+  if (!bound) throw new SchemaError(PROVIDER, 'FAN Courier answered for a different AWB');
   const rows = payload.events;
   if (!Array.isArray(rows) || rows.length > MAX_EVENTS) throw new SchemaError(PROVIDER, 'FAN Courier returned invalid events');
   // The tracker shows an error for an AWB without events: it proves neither a parcel on its way nor absence.

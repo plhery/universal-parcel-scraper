@@ -16,8 +16,11 @@ which its tracker follows beside its own 22-digit number.
 to match. Once a partner abroad takes a parcel over, the reply names it by the
 partner's number, a EURODIS barcode or an S10 number, and keeps Austrian Post's
 own as the original one, so either binds the reply; the adapter then reports the
-partner's number as the canonical tracking number. The optional Post account
-flow is unnecessary for public history.
+partner's number as the canonical tracking number. When a scan places a
+EURODIS parcel in Romania, the result also names FAN Courier, the member
+EURODIS's tracker names there, with the barcode, which FAN's tracker answers
+with the scans that follow. The optional Post account flow is unnecessary for
+public history.
 
 post.at's own page asks another public query, `shipment` on
 `/sendungen/sv/graphql/public` with the header `X-Client-Type: postweb`. It

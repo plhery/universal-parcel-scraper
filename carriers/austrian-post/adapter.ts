@@ -17,6 +17,10 @@ const ENDPOINT = 'https://api.post.at/sendungen/sv/graphqlPublic';
 const ZONE = 'Europe/Vienna';
 // Austrian Post's wording for an arrival in the destination country (IMP).
 const ARRIVED = 'Sendung im Zielland angekommen';
+// A scan place in Romania, where EURODIS hands Austrian Post's parcels to FAN Courier, as its tracker names
+// the member to contact. FAN's own tracker answers the network's 24-digit barcode with the scans that follow.
+const ROMANIA = /,\s*Rumänien$/i;
+const EURODIS_BARCODE = /^\d{24}$/;
 
 type Estimate = Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> & { end: number };
 
@@ -84,8 +88,10 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
   const seen = new Set<string>();
   // The tracking page takes the newest scan's reason from the feed's order, oldest first.
   let newestReason = '';
+  let inRomania = false;
   parcel.sendungsEvents.forEach((raw, index) => {
     if (!isRecord(raw)) throw new SchemaError(PROVIDER, 'Austrian Post returned an invalid scan');
+    if (ROMANIA.test(clean(raw.eventPlaceName, 200))) inRomania = true;
     const reason = clean(raw.reasontypecode, 32);
     newestReason = reason;
     const time = explicitOffsetTime(raw.timestamp);
@@ -135,6 +141,7 @@ export function parseAustrianPostResponse(payload: unknown, rawNumber: string): 
     ...(measured ? { dimensions_text: `${sides.join(' × ')} cm` } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(own && own !== number ? { canonical_tracking_number: own } : {}),
+    ...(inRomania && EURODIS_BARCODE.test(own) ? { delivery_carrier: 'fan-courier', delivery_tracking_number: own } : {}),
     events,
   };
 }

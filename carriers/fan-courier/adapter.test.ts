@@ -4,7 +4,7 @@ import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, FanCourierTracker } from './adapter.js';
-import { parseFanCourier } from './parser.js';
+import { normalizeFanCourierNumber, parseFanCourier } from './parser.js';
 import { fanCourierStage, statusMap } from './status.js';
 
 const NUMBER = '4000000000010';
@@ -91,6 +91,23 @@ describe('FAN Courier events', () => {
     }
     for (const value of [null, [], 'AWB']) {
       expect(() => parseFanCourier(value, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    }
+  });
+
+  it('binds a EURODIS barcode to the reply naming it beside the AWB FAN gave the parcel', () => {
+    const barcode = '000000000000000000000017';
+    const reply = { ...fixture(), content: barcode };
+    expect(parseFanCourier(reply, barcode)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(parseFanCourier(reply, barcode)).not.toHaveProperty('canonical_tracking_number');
+    for (const value of [{ ...reply, content: '000000000000000000000024' }, { ...reply, content: 'PRIVATE contents' },
+      { ...reply, awbNumber: '400000000001' }, { ...reply, awbNumber: barcode }]) {
+      expect(() => parseFanCourier(value, barcode)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    }
+    // An AWB's reply binds by the AWB alone: its `content` holds the parcel's contents.
+    expect(() => parseFanCourier({ ...reply, awbNumber: '4000000000027' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseFanCourier({ ...fixture('not-found'), content: barcode }, barcode)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    for (const number of [barcode.slice(1), `${barcode}0`]) {
+      expect(() => normalizeFanCourierNumber(number)).toThrow(InvalidInputError);
     }
   });
 

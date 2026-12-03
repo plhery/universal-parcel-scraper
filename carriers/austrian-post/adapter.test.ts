@@ -223,6 +223,22 @@ describe('Austrian Post public tracking', () => {
     const other = eurodis();
     other.data.einzelsendung.originalIdentityCode = '1000000000000000000002';
     expect(() => parseAustrianPostResponse(other, ABROAD)).toThrow('different shipment');
+    // Only Romania's member is known to answer the network's barcode.
+    expect(result).not.toHaveProperty('delivery_carrier');
+  });
+
+  it('names FAN Courier with the EURODIS barcode for a parcel the network carries in Romania', () => {
+    const payload = eurodis();
+    for (const event of payload.data.einzelsendung.sendungsEvents) {
+      if (typeof event.eventPlaceName === 'string') event.eventPlaceName = event.eventPlaceName.replace('Italien', 'Rumänien');
+    }
+    expect(parseAustrianPostResponse(payload, ABROAD)).toMatchObject({
+      canonical_tracking_number: EURODIS, delivery_carrier: 'fan-courier', delivery_tracking_number: EURODIS,
+    });
+    expect(parseAustrianPostResponse(payload, EURODIS)).toMatchObject({ delivery_carrier: 'fan-courier', delivery_tracking_number: EURODIS });
+    // Before the network names its barcode, there is no number FAN would answer.
+    Object.assign(payload.data.einzelsendung, { sendungsnummer: ABROAD, activeIdentityCode: ABROAD });
+    expect(parseAustrianPostResponse(payload, ABROAD)).not.toHaveProperty('delivery_carrier');
   });
 
   it('separates positive not-found from missing data, query errors and a shipment without scans', () => {

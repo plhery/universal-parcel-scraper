@@ -417,6 +417,21 @@ describe('delivery partners that look up only their own references', () => {
     for (const number of ['LX123456785CN', 'RR123456780CL']) expect(await outcome('correos-chile', number)).toBe('invalid_input');
     expect(fetcher).not.toHaveBeenCalled();
   });
+  it('asks FAN Courier about its AWBs and the EURODIS barcode of a parcel the network hands it', async () => {
+    const barcode = '000000000000000000000017';
+    expect(deliveryHandoff('austrian-post', '1000000000000000000003', { delivery_carrier: 'fan-courier', delivery_tracking_number: barcode }))
+      .toEqual({ carrier: 'fan-courier', number: barcode, basis: 'partner' });
+    for (const number of ['4000000000010', barcode]) expect(hasDirectHandoffAdapter('fan-courier', number)).toBe(true);
+    for (const number of ['10000000000000000000000', '1000000000000000000003']) expect(hasDirectHandoffAdapter('fan-courier', number)).toBe(false);
+    // The check mirrors the adapter, which refuses any other reference before a request.
+    const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('offline'));
+    vi.stubGlobal('fetch', fetcher);
+    const registry = new AdapterRegistry(REGISTRY, { fetcher, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} });
+    const error = await (async () => registry.for('fan-courier')!.track({ number: '1000000000000000000003', postcode: null }, { budgetMs: 2_000 }))()
+      .catch((caught: unknown) => caught);
+    expect(carrierErrorKind(error)).toBe('invalid_input');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
 });
 
 describe('a partner number another tracker also knows', () => {
