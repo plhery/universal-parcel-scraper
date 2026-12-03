@@ -1516,6 +1516,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   parcelgrid: ['TEST#58273'],
   'shaq-express': ['TEST0000000001'],
   'karibu-parcels': ['TEST0000000001'],
+  tumaboda: ['TEST0000000001'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

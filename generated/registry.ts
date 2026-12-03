@@ -2429,6 +2429,7 @@ import { adapter as ttkEurope } from '../carriers/ttk-europe/adapter.js';
 import { adapter as ttmb } from '../carriers/ttmb/adapter.js';
 import { adapter as tufesa } from '../carriers/tufesa/adapter.js';
 import { adapter as tuffnells } from '../carriers/tuffnells/adapter.js';
+import { adapter as tumaboda } from '../carriers/tumaboda/adapter.js';
 import { adapter as tuobaoFreight } from '../carriers/tuobao-freight/adapter.js';
 import { adapter as tuodatong } from '../carriers/tuodatong/adapter.js';
 import { adapter as tuojieSupplyChain } from '../carriers/tuojie-supply-chain/adapter.js';
@@ -5296,6 +5297,7 @@ export const REGISTRY: RegistryDefinition = {
     "ttmb": ttmb,
     "tufesa": tufesa,
     "tuffnells": tuffnells,
+    "tumaboda": tumaboda,
     "tuobao-freight": tuobaoFreight,
     "tuodatong": tuodatong,
     "tuojie-supply-chain": tuojieSupplyChain,
@@ -8881,7 +8883,7 @@ export const REGISTRY: RegistryDefinition = {
     "ttmb": "ttmb",
     "tufesa": "tufesa",
     "tuffnells": "tuffnells",
-    "tumaboda": "universal",
+    "tumaboda": "tumaboda",
     "tuobao-freight": "tuobao-freight",
     "tuodatong": "tuodatong",
     "tuojie-supply-chain": "tuojie-supply-chain",

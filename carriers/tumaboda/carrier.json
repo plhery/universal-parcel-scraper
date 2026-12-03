@@ -17,17 +17,61 @@
   "timezone": "Africa/Nairobi",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "tumaboda",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "eta",
+    "delivered_at"
+  ],
   "portal": {
     "searchUrl": "https://www.tumaboda.co.ke/track",
     "canaryUrl": "https://www.tumaboda.co.ke/track",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "eta",
+      "delivered_at",
+      "driver_name",
+      "coordinates",
+      "proof_of_delivery",
+      "delivery_photo",
+      "goods_description",
+      "origin",
+      "destination",
+      "failed_delivery_reason"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "eta",
+      "delivered_at"
+    ],
+    "discarded": [
+      "driver_name",
+      "coordinates",
+      "proof_of_delivery",
+      "delivery_photo",
+      "goods_description",
+      "origin",
+      "destination",
+      "failed_delivery_reason"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "service_name",
+      "recipient_name",
+      "pickup_point",
+      "delivery_tracking_number"
+    ]
   },
   "links": [],
   "detection": []

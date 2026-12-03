@@ -106789,7 +106789,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Nairobi",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tumaboda",
+      "localClocks": true
     },
     "canaryUrl": "https://www.tumaboda.co.ke/track",
     "trackingSearchUrl": "https://www.tumaboda.co.ke/track",

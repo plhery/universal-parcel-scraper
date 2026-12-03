@@ -1,4 +1,18 @@
 {
   "carrier": "tumaboda",
-  "entries": []
+  "entries": [
+    {"code": "pending", "wording": "Order placed", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracking frame's script shows this status as Order placed: the delivery was booked."},
+    {"code": "scheduled", "wording": "Order placed", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A delivery booked for later, shown as Order placed."},
+    {"code": "accepted", "wording": "Rider assigned", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A rider took the job and is on the way to collect the parcel, which has not been handed over."},
+    {"code": "heading_to_pickup", "wording": "Rider assigned", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The rider is on the way to collect the parcel."},
+    {"code": "arrived_at_pickup", "wording": "Rider assigned", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The rider reached the pickup place and has not yet collected the parcel."},
+    {"code": "picked_up", "wording": "Picked up", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The rider collected the parcel; the frame's headline says it is on its way."},
+    {"code": "in_transit", "wording": "Picked up", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The rider is carrying the parcel to the drop-off, shown under the frame's Picked up step."},
+    {"code": "arriving", "wording": "Arriving", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The rider is arriving at the drop-off now."},
+    {"code": "arrived_at_dropoff", "wording": "Arriving", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The rider reached the drop-off, shown under the frame's Arriving step."},
+    {"code": "delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The parcel was delivered, with a one-time code or a photo as proof."},
+    {"code": "cancelled", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The delivery was cancelled; the frame shows the reason."},
+    {"code": "failed", "wording": "Not completed", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The delivery did not complete; the frame shows the reason."},
+    {"wording": "Not found", "language": "en", "confirmedBy": "live", "note": "Not a scan: the tracker's HTTP 404 answer for a code it holds nothing for, read as not found."}
+  ]
 }

@@ -1058,6 +1058,7 @@ import { statusMap as zheldor } from '../../carriers/zheldor/status.js';
 import { statusMap as costcoLogistics } from '../../carriers/costco-logistics/status.js';
 import { statusMap as kargoturk } from '../../carriers/kargoturk/status.js';
 import { statusMap as karibuParcels } from '../../carriers/karibu-parcels/status.js';
+import { statusMap as tumaboda } from '../../carriers/tumaboda/status.js';
 import { statusMap as profitFields } from '../../carriers/profit-fields/status.js';
 import { statusMap as ftdNz } from '../../carriers/ftd-nz/status.js';
 import { statusMap as bestFreightCn } from '../../carriers/best-freight-cn/status.js';
@@ -1713,7 +1714,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'j-and-t-br': jAndTBr,
   zheldor,
   'costco-logistics': costcoLogistics,
-  'ftd-nz': ftdNz, 'benniao-express': benniaoExpress, 'best-freight-cn': bestFreightCn, lhtex, polonez, 'v-xpress': vXpress, airspeed, topdelivery, kargoturk, 'karibu-parcels': karibuParcels, expedico, 'professional-couriers': professionalCouriers, 'profit-fields': profitFields, 'lm-parcel': lmParcel, znlogic, 'freightways-global': freightwaysGlobal, 'fxdc-post': fxdcPost, 'frontier-ca': frontierCa, pdu,
+  'ftd-nz': ftdNz, 'benniao-express': benniaoExpress, 'best-freight-cn': bestFreightCn, lhtex, polonez, 'v-xpress': vXpress, airspeed, topdelivery, kargoturk, 'karibu-parcels': karibuParcels, tumaboda, expedico, 'professional-couriers': professionalCouriers, 'profit-fields': profitFields, 'lm-parcel': lmParcel, znlogic, 'freightways-global': freightwaysGlobal, 'fxdc-post': fxdcPost, 'frontier-ca': frontierCa, pdu,
   'airways-courier-in': airwaysCourierIn, 'akis-express': akisExpress, 'ambro-express': ambroExpress, 'apg-ecommerce': apgEcommerce, 'bigfoot-express': bigfootExpress, 'biz-courier': bizCourier, cvc,
   diakinisis, 'faster-shipe': fasterShipe, 'first-flight-me': firstFlightMe, 'gbs-broker': gbsBroker, 'herona-express': heronaExpress, 'hop-envios': hopEnvios, interlogistica,
   'intertown-transport': intertownTransport, 'primetime-express': primetimeExpress, 'jkj-express': jkjExpress, 'aptekor-couriers': jkjExpress, 'chf-global-logistics': jkjExpress, 'cloud-logistics-za': jkjExpress, 'courier-solutions-za': jkjExpress, 'cwiq-cargo': jkjExpress, 'dt-solutions': jkjExpress, 'el-express': jkjExpress, 'epx-courier': jkjExpress, 'first-light-couriers': jkjExpress, 'freight-innovations': jkjExpress, 'go-girl-couriers': jkjExpress, 'ict-south-africa': jkjExpress, 'logistics-365': jkjExpress, 'reymar-freight': jkjExpress, 'rhenus-za': jkjExpress, 'seca-international': jkjExpress, 'sem-moving': jkjExpress, 'shalom-express': jkjExpress, 'swe-za': jkjExpress, 'union-freight-services': jkjExpress, 'option-couriers': optionCouriers, 'act-logistics': actLogistics, 'intras-jp': intrasJp, 'jas-worldwide': jasWorldwide, 'king-kong-express': kingKongExpress, lafasta, 'm24-logistics': m24Logistics,
