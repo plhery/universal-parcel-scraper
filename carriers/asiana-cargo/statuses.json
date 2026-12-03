@@ -1,4 +1,16 @@
 {
   "carrier": "asiana-cargo",
-  "entries": []
+  "entries": [
+    {"code": "BKD", "wording": "Booked", "stage": "registered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "RCS", "wording": "Received from shipper", "stage": "accepted", "language": "en", "confirmedBy": "bundle"},
+    {"code": "MAN", "wording": "Manifested", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "A flight manifest records an assignment before the departure, so it keeps the stage before it. Asiana's page leaves these rows out of its history; AirZeta's shows them."},
+    {"code": "DEP", "wording": "Departed", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "ARR", "wording": "Arrived", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "RCF", "wording": "Received from flight", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The pieces are unloaded from the flight at the arrival station."},
+    {"code": "RCT", "wording": "Received from another carrier", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Taken over from another airline at a transfer."},
+    {"code": "TFD", "wording": "Transferred to another carrier", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Handed to another airline at a transfer."},
+    {"code": "NFD", "wording": "Consignee notified", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The consignee or its agent may collect the goods from the cargo terminal. Away from the waybill's destination the parser files it in transit."},
+    {"code": "AWD", "wording": "Documents delivered", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The papers are handed to the consignee or its agent; the goods wait for collection. Away from the waybill's destination the parser files it in transit."},
+    {"code": "DLV", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "A delivery of part of the pieces delivers the waybill only once all its pieces are delivered."}
+  ]
 }

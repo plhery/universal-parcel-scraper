@@ -31,6 +31,8 @@ import { statusMap as redecarga } from '../../carriers/redecarga/status.js';
 import { statusMap as paqueteriaVencedor } from '../../carriers/paqueteria-vencedor/status.js';
 import { statusMap as aHartrodt } from '../../carriers/a-hartrodt/status.js';
 import { statusMap as airEuropaCargo } from '../../carriers/air-europa-cargo/status.js';
+import { statusMap as airzeta } from '../../carriers/airzeta/status.js';
+import { statusMap as asianaCargo } from '../../carriers/asiana-cargo/status.js';
 import { statusMap as navlungo } from '../../carriers/navlungo/status.js';
 import { statusMap as genei } from '../../carriers/genei/status.js';
 import { statusMap as otsAstracon } from '../../carriers/ots-astracon/status.js';
@@ -1640,6 +1642,8 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'atc-logistical': atcLogistical,
   'china-airlines-cargo': chinaAirlinesCargo,
   'air-arabia-cargo': airArabiaCargo,
+  airzeta,
+  'asiana-cargo': asianaCargo,
   'srilankan-cargo': srilankanCargo,
   'ts-lines': tsLines,
   marfret,

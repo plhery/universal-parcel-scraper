@@ -75,6 +75,7 @@ import { adapter as airroad } from '../carriers/airroad/adapter.js';
 import { adapter as airspeed } from '../carriers/airspeed/adapter.js';
 import { adapter as airwaysCourierIn } from '../carriers/airways-courier-in/adapter.js';
 import { adapter as airwingsIndia } from '../carriers/airwings-india/adapter.js';
+import { adapter as airzeta } from '../carriers/airzeta/adapter.js';
 import { adapter as aitWorldwide } from '../carriers/ait-worldwide/adapter.js';
 import { adapter as aiya } from '../carriers/aiya/adapter.js';
 import { adapter as ajex } from '../carriers/ajex/adapter.js';
@@ -168,6 +169,7 @@ import { adapter as arriival } from '../carriers/arriival/adapter.js';
 import { adapter as arrowXl } from '../carriers/arrow-xl/adapter.js';
 import { adapter as arubaPost } from '../carriers/aruba-post/adapter.js';
 import { adapter as asendia } from '../carriers/asendia/adapter.js';
+import { adapter as asianaCargo } from '../carriers/asiana-cargo/adapter.js';
 import { adapter as aslTrack } from '../carriers/asl-track/adapter.js';
 import { adapter as associatedAirServices } from '../carriers/associated-air-services/adapter.js';
 import { adapter as associatedLogisticsGroup } from '../carriers/associated-logistics-group/adapter.js';
@@ -2992,6 +2994,7 @@ export const REGISTRY: RegistryDefinition = {
     "airspeed": airspeed,
     "airways-courier-in": airwaysCourierIn,
     "airwings-india": airwingsIndia,
+    "airzeta": airzeta,
     "ait-worldwide": aitWorldwide,
     "aiya": aiya,
     "ajex": ajex,
@@ -3085,6 +3088,7 @@ export const REGISTRY: RegistryDefinition = {
     "arrow-xl": arrowXl,
     "aruba-post": arubaPost,
     "asendia": asendia,
+    "asiana-cargo": asianaCargo,
     "asl-track": aslTrack,
     "associated-air-services": associatedAirServices,
     "associated-logistics-group": associatedLogisticsGroup,
@@ -5940,7 +5944,7 @@ export const REGISTRY: RegistryDefinition = {
     "airtrans": "universal",
     "airways-courier-in": "airways-courier-in",
     "airwings-india": "airwings-india",
-    "airzeta": "universal",
+    "airzeta": "airzeta",
     "ait-home-delivery": "universal",
     "ait-worldwide": "ait-worldwide",
     "aiya": "aiya",
@@ -6068,7 +6072,7 @@ export const REGISTRY: RegistryDefinition = {
     "ase-express": "universal",
     "asendia": "asendia",
     "asiafly": "universal",
-    "asiana-cargo": "universal",
+    "asiana-cargo": "asiana-cargo",
     "asigna": "universal",
     "asl-asia": "universal",
     "asl-track": "asl-track",

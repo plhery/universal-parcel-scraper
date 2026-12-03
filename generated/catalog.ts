@@ -9353,7 +9353,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Seoul",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "airzeta"
     },
     "canaryUrl": "https://portal.airzetacargo.com/home.do",
     "trackingSearchUrl": "https://portal.airzetacargo.com/tracking/viewTraceAirWaybill.do",
@@ -13515,7 +13515,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Seoul",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "asiana-cargo"
     },
     "canaryUrl": "https://www.asianacargo.com/home.do",
     "trackingSearchUrl": "https://www.asianacargo.com/tracking/viewTraceAirWaybill.do",

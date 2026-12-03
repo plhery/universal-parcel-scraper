@@ -19,17 +19,56 @@
   "timezone": "Asia/Seoul",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "airzeta",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps",
+    "provider_code"
+  ],
   "portal": {
     "searchUrl": "https://portal.airzetacargo.com/tracking/viewTraceAirWaybill.do",
     "canaryUrl": "https://portal.airzetacargo.com/home.do",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "origin",
+      "destination",
+      "flight",
+      "parcel_count",
+      "weight",
+      "order_contents",
+      "future_milestones",
+      "recipient_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "flight"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "weight",
+      "order_contents",
+      "future_milestones",
+      "recipient_name"
+    ],
+    "unavailable": [
+      "eta",
+      "proof_of_delivery",
+      "sender_name"
+    ]
   },
   "links": [],
   "detection": []
