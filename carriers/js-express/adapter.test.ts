@@ -505,7 +505,7 @@ describe('JS Express tracking adapter', () => {
       ['OIT', 'The customs clearance agent is queuing up to pick up the goods', 'in_transit'],
       ['OIT', 'The customs clearance agent has picked up the goods', 'customs'],
       ['DCF', 'Released from customs: customs cleared.', 'in_transit'], ['OIT', 'Depart from the destination distribution center.', 'in_transit'],
-      ['OIT', 'Accepted at USPS Facility', 'in_transit'], ['DOP', 'Enviado', 'in_transit'], ['OIT', 'Nuevo reparto', 'in_transit'], ['OIT', 'Label creation', 'registered'],
+      ['OIT', 'Accepted at USPS Facility', 'in_transit'], ['DOP', 'Enviado', 'in_transit'], ['OIT', 'Nuevo reparto', 'in_transit'], ['OIT', 'Almacenado temporalmente', 'exception'], ['OIT', 'Label creation', 'registered'],
       ['DDE', 'Incidencia en el reparto', 'exception'], ['DDE', 'Incidencia en el reparto.Dirección incorrecta', 'exception'], ['DRS', 'En devolución', 'exception'], ['OIT', 'Consignee Contacted', 'pending'],
       ['DZT', 'The recipient has selected a Packstation as the new delivery address.', 'pending'],
       ['OIT', 'There is a preferred location/neighbour for this item.', 'pending'],
