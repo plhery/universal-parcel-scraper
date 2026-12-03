@@ -1,0 +1,91 @@
+{
+  "trackingNumber": "9400111899223197428497",
+  "last_mile": "USPS",
+  "rtoTrackingNo": "",
+  "courierRedirectLink": "https://tools.usps.com/go/TrackConfirmAction?tLabels=9400111899223197428497",
+  "currentStatus": {
+    "code": "DELIVERED",
+    "displayName": "Delivered",
+    "timestamp": "2026-03-09T19:32:00"
+  },
+  "pickupDetails": {
+    "city": "New Delhi",
+    "state": "Delhi",
+    "country": "India"
+  },
+  "dropDetails": {
+    "city": "Austin",
+    "state": "TX",
+    "country": "United States"
+  },
+  "timeline": [
+    {
+      "code": "BOOKED",
+      "displayName": "Order Booked",
+      "timestamp": "2026-03-01T06:30:00",
+      "completed": true,
+      "checkpoints": []
+    },
+    {
+      "code": "PICKED_UP",
+      "displayName": "Picked Up",
+      "timestamp": "2026-03-02T10:15:00",
+      "completed": true,
+      "checkpoints": [
+        {
+          "message": "Shipment picked up from the seller",
+          "status": "Picked up",
+          "timestamp": "2026-03-02T10:15:00",
+          "location": "New Delhi"
+        }
+      ]
+    },
+    {
+      "code": "IN_TRANSIT",
+      "displayName": "In Transit",
+      "timestamp": "2026-03-04T02:00:00",
+      "completed": true,
+      "checkpoints": [
+        {
+          "message": "Departed the origin facility",
+          "status": "In transit",
+          "timestamp": "2026-03-04T02:00:00",
+          "location": "New Delhi"
+        },
+        {
+          "message": "Arrived at USPS Regional Facility",
+          "status": "In transit",
+          "timestamp": "2026-03-08T14:20:00-05:00",
+          "location": "AUSTIN TX DISTRIBUTION CENTER"
+        },
+        {
+          "message": "Departed the origin facility",
+          "status": "In transit",
+          "timestamp": "2026-03-04T02:00:00",
+          "location": "New Delhi"
+        }
+      ]
+    },
+    {
+      "code": "EXCEPTION",
+      "displayName": "Exception",
+      "timestamp": null,
+      "completed": false,
+      "checkpoints": []
+    },
+    {
+      "code": "DELIVERED",
+      "displayName": "Delivered",
+      "timestamp": "2026-03-09T19:32:00",
+      "completed": true,
+      "checkpoints": [
+        {
+          "message": "Delivered, In/At Mailbox",
+          "status": "Delivered",
+          "timestamp": "2026-03-09T14:32:00-05:00",
+          "location": "AUSTIN, TX"
+        }
+      ]
+    }
+  ]
+}

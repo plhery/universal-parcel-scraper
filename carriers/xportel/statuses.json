@@ -1,4 +1,14 @@
 {
   "carrier": "xportel",
-  "entries": []
+  "entries": [
+    {"code": "BOOKED", "wording": "Order Booked", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "Milestone code the tracking page's script names."},
+    {"code": "INFO RECEIVED", "wording": "Info Received", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "Milestone code the tracking page's script names."},
+    {"code": "PICKED_UP", "wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "Milestone code the tracking page's script names."},
+    {"code": "IN_TRANSIT", "wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Milestone code the tracking page's script names."},
+    {"code": "DELIVERED", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "Milestone code the tracking page's script names."},
+    {"code": "RTO_DELIVERED", "wording": "RTO Delivered", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "Milestone code the tracking page's script names."},
+    {"code": "EXCEPTION", "wording": "Exception", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Milestone code the tracking page's script names."},
+    {"code": "LOST", "wording": "Lost", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Milestone code the tracking page's script names."},
+    {"code": "CANCELLED", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Milestone code the tracking page's script names."}
+  ]
 }

@@ -1,6 +1,6 @@
 # Xportel
 
-Xportel parcels use enabled universal providers. There is no dedicated adapter.
+Xportel orders are tracked on its own tracker.
 
 Xportel, run by Boggletree Technologies of New Delhi, ships Indian sellers' exports and hands them to
 carriers such as USPS, Royal Mail, FedEx, Aramex and DPD for delivery. Its site is xportel.com.
@@ -11,14 +11,25 @@ Its tracker takes Xportel order numbers, one or several separated by commas. No 
 one, so there is no rule. The delivering carrier's number on a forwarded parcel belongs to that
 carrier.
 
-## Why there is no adapter
+## How it works
 
-No public number is known to check its tracker's replies against.
+The tracking page asks `GET https://api.xportel.com/api/external/order-tracking/order-number/<number>` for one
+order, without a session, and the adapter does the same.
 
-## Leads
+- The reply holds the order's timeline: milestones with codes (booked, picked up, in transit, delivered, returned,
+  exception, lost, cancelled), each with the delivering carrier's checkpoints. The checkpoints are the history,
+  staged by their milestone; a milestone reached without checkpoints, such as the booking, is a row of its own.
+- An order the API does not hold gets HTTP 500 with an error saying the order was not found: not found. Another
+  HTTP 500 is inconclusive, and HTTP 429 is a rate limit.
 
-The tracker's script looks an order up with
-`GET https://api.xportel.com/api/external/order-tracking/order-number/<number>`.
+## Notes
+
+- The page reads a time without an offset as UTC, so the adapter does too; a time with an offset keeps it.
+- An exception or loss milestone without checkpoints is a step the order may still reach, as on the page, so it
+  is left out.
+- The last-mile carrier and its number are kept when the catalog knows the carrier by Xportel's name for it and the
+  number is one of that carrier's own. The pickup and drop cities are not read.
+- No public number is known, so the found reply is synthetic, in the layout the tracking page's script reads.
 
 ## Links
 
@@ -27,5 +38,6 @@ number from `trackingNumber`.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `XPORTEL_TRACKING_NUMBER` outside the repository for a found order and run
+`npm run test:carriers:live -- carriers/xportel`. The not-found check asks the page's example number, or
+`XPORTEL_UNKNOWN_NUMBER` when set.

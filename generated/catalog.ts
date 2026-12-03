@@ -115047,7 +115047,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Kolkata",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "xportel"
     },
     "canaryUrl": "https://tracking.xportel.com/",
     "trackingUrlTemplate": "https://tracking.xportel.com/?trackingNumber={trackingNumber}",
