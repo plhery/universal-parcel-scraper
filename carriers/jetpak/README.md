@@ -40,7 +40,10 @@ a found reply, so the parser has been checked against synthetic replies only.
 ## Links
 
 The tracker's address carries the booking reference after `track/awb/`. Its addresses for a
-consignment's hash come from notification e-mails and are not read.
+consignment's hash come from notification e-mails and are not read. A `?sscc=` address names a
+package: the page asks `.../shipments/package/{id}/awbnumber` for its booking reference, which also
+answers an empty 200 for a package it does not hold. The adapter does not ask it, as no public package
+number has been seen.
 
 ## Testing
 
