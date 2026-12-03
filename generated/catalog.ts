@@ -5180,7 +5180,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "checksum": "australia-post"
       },
       {
-        "pattern": "^\\d{2}(?=[A-Z0-9]{0,2}[A-Z])[A-Z0-9]{3}\\d{9}00[1-9]\\d{6}$",
+        "pattern": "^(?!MA\\d{19}$|JJD\\d{18}$)(?:\\d{2})?(?=[A-Z0-9]{0,2}[A-Z])[A-Z0-9]{3}\\d{9}00[1-9]\\d{6}$",
         "confidence": "high",
         "checksum": "australia-post"
       },

@@ -87278,6 +87278,14 @@
     "candidates": []
   },
   {
+    "input": "9R9999999901004999995",
+    "carrier": "australia-post",
+    "confidence": "high",
+    "candidates": [
+      "australia-post"
+    ]
+  },
+  {
     "input": "9V35144247813",
     "carrier": "la-poste",
     "confidence": "high",

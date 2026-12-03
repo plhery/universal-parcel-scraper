@@ -342,11 +342,15 @@ describe('Australia Post barcodes', () => {
     expect(checksumRejections(number)).toEqual([{ carrier: 'australia-post', rule: 'australia-post-article', checksum: 'australia-post' }]);
   });
 
-  it('selects Australia Post for a prefixed article ID with a lettered location ID and a nonzero third digit after the article count', () => {
+  it('selects Australia Post for an article ID with a lettered location ID and a nonzero third digit after the article count', () => {
     expect(detectCarrierMatch('3699Z999999901004999992')).toMatchObject({ carrier: 'australia-post', confidence: 'high' });
     expect(detectCarrierMatch('36ZZZ999999901004999998')).toMatchObject({ carrier: 'australia-post', confidence: 'high' });
+    expect(detectCarrierMatch('9R9999999901004999995')).toMatchObject({ carrier: 'australia-post', confidence: 'high' });
+    expect(detectCarrierMatch('99Z999999901004999993')).toMatchObject({ carrier: 'australia-post', confidence: 'high' });
     expect(checksumRejections('3699Z999999901004999993')).toEqual([{ carrier: 'australia-post', rule: 'australia-post-article-lettered', checksum: 'australia-post' }]);
-    for (const number of ['36999999999901004999993', '99Z999999901004999993', '3699Z999999901040999994']) {
+    expect(checksumRejections('9R9999999901004999996')).toEqual([{ carrier: 'australia-post', rule: 'australia-post-article-lettered', checksum: 'australia-post' }]);
+    // All digits, a third digit of zero after the article count, and Matkahuolto's and DHL's own layouts stay out.
+    for (const number of ['36999999999901004999993', '999999999901004999994', '3699Z999999901040999994', 'MA9999999999004999995', 'JJD999999999004999992']) {
       expect(detectCarrierMatch(number).carrier, number).not.toBe('australia-post');
     }
   });
