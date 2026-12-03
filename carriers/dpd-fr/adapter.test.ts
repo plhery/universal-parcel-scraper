@@ -549,6 +549,11 @@ describe('DPD France status vocabulary', () => {
       .toEqual({ status: 'out_for_delivery', stage: 'ready_for_pickup' });
   });
 
+  it('keeps a parcel DPD takes on to another Pickup point in transit', () => {
+    expect(classifyStatus('Le relais Pickup initialement prévu est indisponible. Nous relivrons votre colis dans le relais le plus proche'))
+      .toEqual({ status: 'in_transit', stage: 'in_transit' });
+  });
+
   it('reads a round that could not deliver as a failed attempt', () => {
     expect(classifyStatus("Nous n'avons pas pu livrer votre colis"))
       .toEqual({ status: 'exception', stage: 'failed_attempt' });

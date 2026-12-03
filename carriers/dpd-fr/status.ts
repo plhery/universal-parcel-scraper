@@ -124,6 +124,9 @@ export function classifyStatus(description: string): ClassifiedStatus {
   // "La livraison de votre colis est reportée d'un jour ouvré à cause d'une erreur d'acheminement": the parcel was
   // sent to the wrong depot, and is still on its way.
   if (includesAny(value, ['retard d acheminement', 'erreur d acheminement'])) return { status: 'in_transit', stage: 'in_transit' };
+  // "Le relais Pickup initialement prévu est indisponible. Nous relivrons votre colis dans le relais le plus proche", at
+  // the delivery depot: DPD takes the parcel to another Pickup point itself, and it is still on its way.
+  if (value.includes('relais pickup initialement prevu est indisponible')) return { status: 'in_transit', stage: 'in_transit' };
 
   if (includesAny(value, [
     'echec de livraison',

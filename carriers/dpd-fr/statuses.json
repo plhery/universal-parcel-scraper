@@ -129,6 +129,14 @@
       "note": "\"La livraison de votre colis est reportée d'un jour ouvré à cause d'une erreur d'acheminement\": the parcel went to the wrong depot and is still on its way; the expected day moves to the next weekday."
     },
     {
+      "wording": "relais pickup initialement prevu est indisponible",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "\"Le relais Pickup initialement prévu est indisponible. Nous relivrons votre colis dans le relais le plus proche\", at the delivery depot: DPD takes the parcel to another Pickup point itself, and it is still on its way."
+    },
+    {
       "wording": "retard",
       "language": "fr",
       "stage": "failed_attempt",
