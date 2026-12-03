@@ -56,11 +56,13 @@ describe('SPT Express tracking adapter', () => {
     const row = (date: string, content: string, location: string) => ({ ...first, track_date: date, track_createdate: date, track_content: content,
       track_location: location, track_kind: '' });
     reply[0].data[0].trackDetails.unshift(
+      row('2026-03-06 18:20:00', 'In Transit to Next Facility', 'Livonia'),
       row('2026-03-06 08:12:30', 'Arrived at GOFO Regional Hub', 'Lewisville'),
       row('2026-03-06 07:40:00', 'Arrived at the destination airport', 'Los Angeles'),
     );
     const events = parseSptexpTrack(reply, NUMBER, Date.parse('2026-03-07T04:00:00Z'))!.events!;
-    expect(events.slice(0, 2).map((event) => [event.description, event.time, event.time_zone])).toEqual([
+    expect(events.slice(0, 3).map((event) => [event.description, event.time, event.time_zone])).toEqual([
+      ['In Transit to Next Facility', '2026-03-06T18:20:00-05:00', 'America/New_York'],
       ['Arrived at GOFO Regional Hub', '2026-03-06T08:12:30-06:00', 'America/Chicago'],
       ['Arrived at the destination airport', '2026-03-06T07:40:00+08:00', undefined],
     ]);

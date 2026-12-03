@@ -16,6 +16,7 @@
     {"wording": "Your item arrived at US … warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "SPT's warehouse in the United States after the clearance, before the partner that delivers; the state's code and the warehouse's town stand as …."},
     {"wording": "In Transit to Service Provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "On its way to the partner that delivers it: no hand-over yet."},
     {"wording": "Loaded on Vehicle", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "GOFO's row, copied: the parcel loaded for the line haul between its regional hub and a station."},
-    {"wording": "Departed GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "GOFO's row, copied: the regional hub sending the parcel on, after its arrival there."}
+    {"wording": "Departed GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "GOFO's row, copied: the regional hub sending the parcel on, after its arrival there."},
+    {"wording": "In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "GOFO's row, copied: the line haul from its regional hub on to a station."}
   ]
 }
