@@ -32,3 +32,11 @@ edf2b0669a5f920131daa43f8d8b2a72f75df17a:carriers/amazon-order/numbers.json:gene
 # The public reCAPTCHA site key in Servicios Postales del Ecuador's tracking form fixture.
 91a9101c025936e0ef872853d9998ada27aa0f2d:carriers/correos-ecuador/fixtures/form.html:generic-api-key:90
 7dbe6291682058f032b23f339141363487b15817:carriers/instapack/adapter.test.ts:jwt:15
+# A synthetic hex token in Union Express's adapter test.
+ba26a01082119110d4f43ca5f8bc02aca482675d:carriers/union-express/adapter.test.ts:generic-api-key:14
+# The public reCAPTCHA v3 site key in Reliable Logistics' not-found page fixture.
+98e0db2632ada1cd031b6f15dbf3be59ff502049:carriers/reliable-logistics/fixtures/not-found.html:generic-api-key:1221
+98e0db2632ada1cd031b6f15dbf3be59ff502049:carriers/reliable-logistics/fixtures/not-found.html:generic-api-key:1227
+# Synthetic Laravel cookies in ServiPost's adapter test.
+42df9a1f30b6b26d294741b60aedb23b6fed8ddf:carriers/servipost/adapter.test.ts:generic-api-key:25
+42df9a1f30b6b26d294741b60aedb23b6fed8ddf:carriers/servipost/adapter.test.ts:generic-api-key:73
