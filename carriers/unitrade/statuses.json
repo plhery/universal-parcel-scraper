@@ -1,4 +1,31 @@
 {
   "carrier": "unitrade",
-  "entries": []
+  "entries": [
+    {"code": "0", "wording": "Intermediate event", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "An event type the tracking page's script names Intermediate, without a step of its own."},
+    {"code": "1", "wording": "Awaiting shipment to warehouse", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The first step of the page's progress rail, which the page dates by the parcel's creation: the seller has not sent it to Unitrade's warehouse yet."},
+    {"code": "50", "wording": "Received at the consolidation warehouse", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "A consolidation warehouse took the parcel in before Unitrade's first-mile warehouse."},
+    {"code": "101", "wording": "Arrived at the first mile warehouse", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "Unitrade's warehouse in China has the parcel."},
+    {"code": "149", "wording": "Sent to customs: export", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as the step of code 150."},
+    {"code": "150", "wording": "Sent to customs: export", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "On the way from the first-mile warehouse to export customs in China."},
+    {"code": "199", "wording": "Received at customs: export", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as the step of code 201."},
+    {"code": "201", "wording": "Received at customs: export", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "Export clearance in China; the page colours the card as customs."},
+    {"code": "203", "wording": "On the way to Moscow", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The page adds this line under export clearance when the event is present."},
+    {"code": "249", "wording": "Cleared customs: export", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as the step of code 250."},
+    {"code": "250", "wording": "Cleared customs: export", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Released for export; the parcel leaves China."},
+    {"code": "301", "wording": "Received at customs: import", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "Import clearance in Russia; the page colours the card as customs."},
+    {"code": "305", "wording": "Import customs: passport data check started", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "An event type the script names ImportCustomsPassportVerificationStarted, without a step of its own."},
+    {"code": "306", "wording": "Import customs: passport data checked", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "An event type the script names ImportCustomsPassportVerificationCompleted, without a step of its own."},
+    {"code": "340", "wording": "Import customs: ready to be collected from customs", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "An event type the script names ImportCustomsReadyToPickUp, without a step of its own: released by customs, waiting for Unitrade to take it."},
+    {"code": "350", "wording": "Cleared customs: import", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Released for import in Russia."},
+    {"code": "401", "wording": "Received at the last mile warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The delivery partner in Russia has the parcel."},
+    {"code": "402", "wording": "Last mile: in transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "An event type the script names LastMileIntermediateEvent, without a step of its own."},
+    {"code": "403", "wording": "On the way to the destination city", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "404", "wording": "Available at the pickup point", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle"},
+    {"code": "405", "wording": "Transferred to the courier", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The page dates the courier step of a courier delivery by this event."},
+    {"code": "501", "wording": "Accepted by China Post", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "An event type the script names ChinaPostAccepted, without a step of its own."},
+    {"code": "550", "wording": "Handed over by China Post", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "An event type the script names ChinaPostCompleted, without a step of its own."},
+    {"code": "5000", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page marks the card cancelled and names the event's cancellation reason, such as lost, refused, prohibited by customs or not collected."},
+    {"code": "10000", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "10001", "wording": "Delivered by courier", "stage": "delivered", "language": "en", "confirmedBy": "bundle"}
+  ]
 }
