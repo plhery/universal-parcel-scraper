@@ -532,6 +532,8 @@ import { adapter as dekunLogistics } from '../carriers/dekun-logistics/adapter.j
 import { adapter as delhivery } from '../carriers/delhivery/adapter.js';
 import { adapter as delibox } from '../carriers/delibox/adapter.js';
 import { adapter as delicateCourier } from '../carriers/delicate-courier/adapter.js';
+import { adapter as deliverE } from '../carriers/deliver-e/adapter.js';
+import { adapter as deliverdirect } from '../carriers/deliverdirect/adapter.js';
 import { adapter as deliveright } from '../carriers/deliveright/adapter.js';
 import { adapter as deliveryAuto } from '../carriers/delivery-auto/adapter.js';
 import { adapter as delivro } from '../carriers/delivro/adapter.js';
@@ -1315,6 +1317,7 @@ import { adapter as kaiyiInternational } from '../carriers/kaiyi-international/a
 import { adapter as kalittaAir } from '../carriers/kalitta-air/adapter.js';
 import { adapter as kargolife } from '../carriers/kargolife/adapter.js';
 import { adapter as kargoturk } from '../carriers/kargoturk/adapter.js';
+import { adapter as kart2door } from '../carriers/kart2door/adapter.js';
 import { adapter as kassLogistics } from '../carriers/kass-logistics/adapter.js';
 import { adapter as kazpost } from '../carriers/kazpost/adapter.js';
 import { adapter as kcoLogistics } from '../carriers/kco-logistics/adapter.js';
@@ -3308,6 +3311,8 @@ export const REGISTRY: RegistryDefinition = {
     "delhivery": delhivery,
     "delibox": delibox,
     "delicate-courier": delicateCourier,
+    "deliver-e": deliverE,
+    "deliverdirect": deliverdirect,
     "deliveright": deliveright,
     "delivery-auto": deliveryAuto,
     "delivro": delivro,
@@ -4091,6 +4096,7 @@ export const REGISTRY: RegistryDefinition = {
     "kalitta-air": kalittaAir,
     "kargolife": kargolife,
     "kargoturk": kargoturk,
+    "kart2door": kart2door,
     "kass-logistics": kassLogistics,
     "kazpost": kazpost,
     "kco-logistics": kcoLogistics,
@@ -6283,7 +6289,8 @@ export const REGISTRY: RegistryDefinition = {
     "delibox": "delibox",
     "delicate-courier": "delicate-courier",
     "delivengo": "la-poste",
-    "deliverdirect": "universal",
+    "deliver-e": "deliver-e",
+    "deliverdirect": "deliverdirect",
     "deliveright": "deliveright",
     "delivery-auto": "delivery-auto",
     "delivro": "delivro",
@@ -7284,7 +7291,7 @@ export const REGISTRY: RegistryDefinition = {
     "kargolife": "kargolife",
     "kargoturk": "kargoturk",
     "karibu-parcels": "universal",
-    "kart2door": "universal",
+    "kart2door": "kart2door",
     "kass-logistics": "kass-logistics",
     "kaukokiito": "universal",
     "kazpost": "kazpost",

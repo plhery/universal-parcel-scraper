@@ -28912,6 +28912,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "deliver-e": {
+    "displayName": "deliver-e",
+    "color": "#40c1ac",
+    "aliases": [
+      "Deliver E",
+      "IAG Cargo deliver-e"
+    ],
+    "countries": [
+      "GB",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "Europe/London",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "deliver-e",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.deliver-e.com/",
+    "trackingUrlTemplate": "https://www.deliver-e.com/ecomtracking?axb={trackingNumber}",
+    "trackingSearchUrl": "https://www.deliver-e.com/ecomtracking",
+    "helpUrl": "https://www.deliver-e.com/contactus",
+    "linkRules": [
+      {
+        "domains": [
+          "www.deliver-e.com",
+          "deliver-e.com"
+        ],
+        "pathPattern": "^/EcomTracking/?$",
+        "query": "^(?!(?:.*&)?awbPrefix=)(?:.*&)?(?:axb|awbNumber)=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "deliverdirect": {
     "displayName": "DeliverDirect",
     "color": "#041c2c",
@@ -28927,7 +28961,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "deliverdirect",
+      "localClocks": true
     },
     "canaryUrl": "https://www.deliverdirect.com/",
     "trackingUrlTemplate": "https://www.deliverdirect.com/EcomTracking?axb={trackingNumber}",
@@ -28939,10 +28974,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "www.deliverdirect.com",
           "deliverdirect.com"
         ],
-        "pathPattern": "^/EcomTracking/?$",
-        "params": [
-          "axb"
-        ]
+        "pathPattern": "^/(?:EcomTracking|tracking)/?$",
+        "query": "^(?!(?:.*&)?awbPrefix=)(?:.*&)?(?:axb|awbNumber)=([^&]+)(?=&|$)"
       }
     ],
     "detectionRules": []
@@ -61402,7 +61435,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "kart2door",
+      "localClocks": true
     },
     "canaryUrl": "https://www.kart2door.com/",
     "trackingUrlTemplate": "https://www.kart2door.com/EcomTracking?axb={trackingNumber}",
@@ -61415,9 +61449,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "kart2door.com"
         ],
         "pathPattern": "^/EcomTracking/?$",
-        "params": [
-          "axb"
-        ]
+        "query": "^(?!(?:.*&)?awbPrefix=)(?:.*&)?(?:axb|awbNumber)=([^&]+)(?=&|$)"
       }
     ],
     "detectionRules": []
@@ -123543,6 +123575,7 @@ export const CARRIER_IDS = [
   "deleo",
   "delibox",
   "delicate-courier",
+  "deliver-e",
   "deliverdirect",
   "deliveright",
   "delivery-auto",
@@ -127218,6 +127251,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "deleo": [],
   "delibox": [],
   "delicate-courier": [],
+  "deliver-e": [],
   "deliverdirect": [],
   "deliveright": [],
   "delivery-auto": [],
