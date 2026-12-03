@@ -36,6 +36,8 @@
     {"wording": "International flight has departed", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "NOA received", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The destination airport's notice of arrival after the landing, before the sort facility."},
     {"wording": "Arrived at sort facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A sort facility on the way, here the destination's after the landing, before the import clearance."},
+    {"wording": "Departed from facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The destination's sort facility sending the parcel on after the import clearance, a minute before the hand-over to the local carrier."},
+    {"wording": "Delivered to local carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The hand-over to the delivering carrier in the destination country: delivered to the carrier, not to the recipient."},
     {"wording": "Start Customs Clearence", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Import clearance starting, spelt as the line writes it."},
     {"wording": "Clearance processing completed - Import", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Released by import customs; the parcel goes on to the delivering carrier."},
     {"code": "AF", "stage": "registered", "confirmedBy": "bundle", "note": "A parcel's summary status; the tracker shows it as \"Info received\". The adapter reads a summary status only when no scan has a stage."},

@@ -2587,6 +2587,8 @@ describe('declared status maps', () => {
       ['huahan', null, 'Carrier received the shipment', 'in_transit'],
       ['shouwu', null, 'The shipment arrived in the region of recipient and will be transported to the delivery base in the next step.', 'in_transit'],
       ['stone3pl', '1', 'Your order is being processed in the warehouse', 'registered'],
+      ['dayone', null, 'Departed from facility', 'in_transit'],
+      ['dayone', null, 'Delivered to local carrier', 'in_transit'],
       ['singapore-post', 'RO', 'Receive item at delivery office (Country: XX)', 'in_transit'],
       ['landmark-global', null, 'Sorted with notification', 'in_transit'],
       ['sptexp', null, 'Loaded on Vehicle', 'in_transit'],
