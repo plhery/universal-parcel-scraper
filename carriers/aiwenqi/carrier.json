@@ -1,0 +1,60 @@
+{
+  "id": "aiwenqi",
+  "displayName": "Aiwenqi Logistics",
+  "aliases": [
+    "爱文琪",
+    "爱文琪物流",
+    "上海爱文琪货运代理有限公司",
+    "Shanghai Aiwenqi Freight Agency"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ae4745"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "aiwenqi",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://track.51kdlm.com/",
+    "searchUrl": "https://track.51kdlm.com/",
+    "canaryUrl": "https://track.51kdlm.com/",
+    "shows": [
+      "status",
+      "history",
+      "service_name",
+      "origin",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "service_name",
+      "origin",
+      "destination"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
