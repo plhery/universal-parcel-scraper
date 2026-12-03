@@ -394,6 +394,7 @@ import { adapter as chicagoMessengerService } from '../carriers/chicago-messenge
 import { adapter as chilexpress } from '../carriers/chilexpress/adapter.js';
 import { adapter as chinaAirlinesCargo } from '../carriers/china-airlines-cargo/adapter.js';
 import { adapter as chinaPost } from '../carriers/china-post/adapter.js';
+import { adapter as chinaRailwayExpress } from '../carriers/china-railway-express/adapter.js';
 import { adapter as chinaqingguan } from '../carriers/chinaqingguan/adapter.js';
 import { adapter as chinastarlogistics } from '../carriers/chinastarlogistics/adapter.js';
 import { adapter as chinzLogistics } from '../carriers/chinz-logistics/adapter.js';
@@ -3263,6 +3264,7 @@ export const REGISTRY: RegistryDefinition = {
     "chilexpress": chilexpress,
     "china-airlines-cargo": chinaAirlinesCargo,
     "china-post": chinaPost,
+    "china-railway-express": chinaRailwayExpress,
     "chinaqingguan": chinaqingguan,
     "chinastarlogistics": chinastarlogistics,
     "chinz-logistics": chinzLogistics,
@@ -6270,7 +6272,7 @@ export const REGISTRY: RegistryDefinition = {
     "chilexpress": "chilexpress",
     "china-airlines-cargo": "china-airlines-cargo",
     "china-post": "china-post",
-    "china-railway-express": "universal",
+    "china-railway-express": "china-railway-express",
     "chinaqingguan": "chinaqingguan",
     "chinastarlogistics": "chinastarlogistics",
     "chinz-logistics": "chinz-logistics",

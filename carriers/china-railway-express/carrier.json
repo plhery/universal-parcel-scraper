@@ -19,16 +19,29 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "china-railway-express",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://www.95572.com/",
     "helpUrl": "https://www.95572.com/zxjy/",
     "canaryUrl": "https://www.95572.com/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
     "discarded": [],
     "unavailable": []
   },

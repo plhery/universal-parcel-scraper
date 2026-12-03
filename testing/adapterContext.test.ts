@@ -1515,6 +1515,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   kart2door: ['ZZZ00000001'],
   parcelgrid: ['TEST#58273'],
   'rrs-logistics': ['ZZ0000000000'],
+  'china-railway-express': ['K1000000000'],
   'shaq-express': ['TEST0000000001'],
   tumaboda: ['TEST0000000001'],
   vipex: ['TEST0000000001'],

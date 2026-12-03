@@ -27,6 +27,8 @@ const profiles = {
   tcxfx: { width: 60, height: 20, format: 'png', keepAspect: true },
   // RRS's four coloured digits read best kept to the picture's proportions.
   'rrs-logistics': { width: 100, height: 40, format: 'jpeg', keepAspect: true },
+  // China Railway Express's letters, on a picture crossed by thin lines, read best kept to its proportions.
+  'china-railway-express': { width: 140, height: 65, format: 'jpeg', keepAspect: true },
   // MTCaptcha's photographic pictures run to tens of kilobytes. The text keeps to the middle, and the
   // model reads it best cut from the margins and stretched to its input.
   mtcaptcha: { width: 350, height: 100, format: 'gif', maxBytes: 200_000, crop: { left: 30, top: 10, width: 300, height: 80 }, fit: 'fill' },

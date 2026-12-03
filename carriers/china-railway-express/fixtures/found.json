@@ -1,0 +1,7 @@
+{"msg":"查询成功","status":0,"data":[{"code":200,"message":"成功","result":[
+  {"ticketAllNo":"K1000000001","operateName":"揽收","operateTime":"2026-03-02 09:15:00","outTrackingRecord":"【北京】快件已揽收","trackingRecord":"北京西营业部 已揽收 收件人：EXAMPLE PERSON"},
+  {"ticketAllNo":"K1000000001","operateName":"发车","operateTime":"2026-03-02 21:40:00","outTrackingRecord":"","trackingRecord":"快件已装车发往【上海】"},
+  {"ticketAllNo":"K1000000001","operateName":"发车","operateTime":"2026-03-02 21:40:00","outTrackingRecord":"","trackingRecord":"快件已装车发往【上海】"},
+  {"ticketAllNo":"K1000000001","operateName":"派送","operateTime":"2026-03-03 08:05:30","outTrackingRecord":"【上海】快件正在派送中","trackingRecord":""},
+  {"ticketAllNo":"K1000000001","operateName":"签收","operateTime":"2026-03-03 15:22:00","outTrackingRecord":"【上海】快件已签收","trackingRecord":""}
+]}]}

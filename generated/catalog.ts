@@ -22823,7 +22823,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "china-railway-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.95572.com/",
     "trackingSearchUrl": "https://www.95572.com/",
