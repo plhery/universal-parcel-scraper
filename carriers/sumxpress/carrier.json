@@ -19,18 +19,44 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "sumxpress",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://oms.sumxpress.com/#/query?trackingNo={trackingNumber}",
     "searchUrl": "https://oms.sumxpress.com/#/query",
     "canaryUrl": "https://oms.sumxpress.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "customer_reference",
+      "attachments"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code"
+    ],
+    "discarded": [
+      "customer_reference",
+      "attachments"
+    ],
+    "unavailable": [
+      "eta",
+      "destination_country"
+    ]
   },
   "links": [
     {

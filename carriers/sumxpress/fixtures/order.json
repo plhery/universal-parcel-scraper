@@ -1,0 +1,67 @@
+{
+  "requestId": "00000000-0000-0000-0000-000000000000",
+  "code": 200,
+  "msg": "查询成功",
+  "data": [
+    {
+      "orderNo": "SM0000000001",
+      "customerOrderNo": "REF-0000001",
+      "trackNo": "",
+      "collectNo": "",
+      "customerCode": "C0000",
+      "state": "transporting",
+      "updatedAt": "2026-11-25T14:20:00+11:00",
+      "appendix": [],
+      "tbxTrackingRecord": [
+        {
+          "state": "received",
+          "action": "货物已入仓 Received at warehouse",
+          "location": "Shenzhen",
+          "operatedAt": "2026-11-20T10:05:00+08:00",
+          "source": "system",
+          "remark": ""
+        },
+        {
+          "state": "transporting",
+          "action": "已出库 Departed from warehouse",
+          "location": "Shenzhen",
+          "operatedAt": "2026-11-21T18:30:00+08:00",
+          "source": "system",
+          "remark": ""
+        },
+        {
+          "state": "transporting",
+          "action": "航班已起飞 Flight departed",
+          "location": "Hong Kong",
+          "operatedAt": "2026-11-22T23:40:00+08:00",
+          "source": "system",
+          "remark": ""
+        },
+        {
+          "state": "deleted",
+          "action": "航班已到达 Flight arrived",
+          "location": "Sydney",
+          "operatedAt": "2026-11-23T09:00:00+08:00",
+          "source": "system",
+          "remark": "withdrawn"
+        },
+        {
+          "state": "transporting",
+          "action": "Arrived at destination airport",
+          "location": "Sydney",
+          "operatedAt": "2026-11-24T07:15:00+11:00",
+          "source": "system",
+          "remark": ""
+        },
+        {
+          "state": "transporting",
+          "action": "In transit to the delivery depot",
+          "location": "Sydney",
+          "operatedAt": "2026-11-25T14:20:00+11:00",
+          "source": "system",
+          "remark": ""
+        }
+      ]
+    }
+  ]
+}

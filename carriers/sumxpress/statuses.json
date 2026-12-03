@@ -1,4 +1,21 @@
 {
   "carrier": "sumxpress",
-  "entries": []
+  "entries": [
+    {
+      "code": "received",
+      "wording": "received",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "note": "The page counts the time in transit from this state as the time since the parcel reached the warehouse."
+    },
+    {
+      "code": "transporting",
+      "wording": "transporting",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "note": "The page marks this state's rows with a send icon."
+    }
+  ]
 }
