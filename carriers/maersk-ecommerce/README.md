@@ -2,9 +2,10 @@
 
 Maersk eCommerce is Maersk's parcel business, built on Visible SCM in the United States and B2C
 Europe. It sorts parcels for online shops and marketplaces and hands each to a last-mile carrier.
-Its numbers are `1M`, the client's seven-character code and ten digits. The adapter reads Maersk's
-parcel tracker. B2C Europe's own tracker, [TrackYourParcel](https://trackyourparcel.eu/), which
-providers name as the carrier, asks for the delivery country and postcode beside the number. Maersk's freight network is
+Its numbers are `1M`, the client's seven-character code and ten digits. A parcel SpeedX delivers
+carries `1M` before SpeedX's own number instead. The adapter reads Maersk's parcel tracker. B2C
+Europe's own tracker, [TrackYourParcel](https://trackyourparcel.eu/), which providers name as the
+carrier, asks for the delivery country and postcode beside the number. Maersk's freight network is
 [Pilot Freight Services](../pilot-freight/README.md).
 
 ## How it works
@@ -48,7 +49,8 @@ providers name as the carrier, asks for the delivery country and postcode beside
 
 Archived parcel pages show numbers of three clients; the samples and their sources are in
 [`numbers.json`](numbers.json). The client code varies, so `maersk-ecommerce-1` only offers the
-number: recognition asks the tracker, which files the parcel when it knows it.
+number: recognition asks the tracker, which files the parcel when it knows it. `1M` before a
+SpeedX number is Maersk's alone, so `maersk-ecommerce-speedx` selects it.
 
 ## Links
 

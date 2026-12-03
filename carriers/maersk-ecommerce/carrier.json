@@ -88,7 +88,7 @@
       "domains": [
         "maersk.com"
       ],
-      "path": "^/tracking/parcel/([A-Za-z0-9]{19})/?$"
+      "path": "^/tracking/parcel/([A-Za-z0-9]{19}|[A-Za-z0-9]{26})/?$"
     }
   ],
   "detection": [
@@ -96,6 +96,11 @@
       "id": "maersk-ecommerce-1",
       "pattern": "^1M(?=[A-Z0-9]{0,6}[A-Z])[A-Z0-9]{7}\\d{10}$",
       "confidence": "low"
+    },
+    {
+      "id": "maersk-ecommerce-speedx",
+      "pattern": "^1MSPX[A-Z]{3}\\d{18}$",
+      "confidence": "high"
     }
   ]
 }

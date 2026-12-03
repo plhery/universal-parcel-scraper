@@ -10,8 +10,9 @@ import { maerskStage } from './status.js';
 export const PROVIDER = 'Maersk eCommerce';
 export const MAERSK_MAX_BYTES = 1_000_000;
 
-// 1M, the client's seven-character code with a letter in it, then ten digits.
-const NUMBER = /^1M(?=[A-Z0-9]{0,6}[A-Z])[A-Z0-9]{7}\d{10}$/;
+// 1M, then the client's seven-character code with a letter in it and ten digits, or SpeedX's own
+// number for a parcel SpeedX delivers.
+const NUMBER = /^1M(?:(?=[A-Z0-9]{0,6}[A-Z])[A-Z0-9]{7}\d{10}|SPX[A-Z]{3}\d{18})$/;
 const MAX_EVENTS = 100;
 const LOCAL_CLOCK = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
 const OFFSET = /^[+-](?:0\d|1[0-4]):[0-5]\d$/;
@@ -26,13 +27,14 @@ const COUNTRIES: Readonly<Record<string, string>> = {
 const PARTNERS: Readonly<Record<string, string | Readonly<Record<string, string>>>> = {
   AMAZON: 'amazon-logistics',
   ONTRAC: 'ontrac',
+  SPEEDX: 'speedx',
   DPD: { AT: 'dpd-at' },
 };
 
 /** A Maersk eCommerce parcel number; anything else is not one its tracker is asked about. */
 export function normalizeMaerskNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Maersk eCommerce parcel numbers are 1M, a seven-character client code and ten digits');
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'Maersk eCommerce parcel numbers are 1M, then a seven-character client code and ten digits or a SpeedX number');
   return number;
 }
 

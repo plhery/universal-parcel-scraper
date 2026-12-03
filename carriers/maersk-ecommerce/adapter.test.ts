@@ -15,6 +15,9 @@ import statuses from './statuses.json' with { type: 'json' };
 
 const PARCEL = '1MEXAMPLE0012345678';
 const DELIVERED = '1MEXAMPLE0087654321';
+// 1M before a made-up SpeedX number, and that number.
+const SPEEDX_PARCEL = '1MSPXZZZ000000000000000001';
+const SPEEDX_NUMBER = 'SPXZZZ000000000000000001';
 
 type Row = Record<string, unknown>;
 type Reply = Row & { trackingEvents: Row[] };
@@ -108,6 +111,8 @@ describe('Maersk eCommerce HTTP adapter', () => {
     }
     expect(parseMaersk(changed((whole) => { whole.trackingNumber = '1LS000000000001'; whole.lastMileCarrier = 'OnTrac'; }), PARCEL))
       .toMatchObject({ delivery_carrier: 'ontrac', delivery_tracking_number: '1LS000000000001' });
+    expect(parseMaersk(changed((whole) => { whole.trackingNumber = SPEEDX_NUMBER; whole.lastMileCarrier = 'SpeedX'; }), PARCEL))
+      .toMatchObject({ delivery_carrier: 'speedx', delivery_tracking_number: SPEEDX_NUMBER });
   });
 
   it('stages an unknown code by its exception flag, then its group, never as a delivery', () => {
@@ -152,7 +157,8 @@ describe('Maersk eCommerce HTTP adapter', () => {
 
   it('refuses numbers outside Maersk’s layout, and pre-aborted or spent lookups, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['1MEXAMPLE001234567', '1MEXAMPLE00123456789', '1M12345670012345678', '2MEXAMPLE0012345678', 'SAMPLETRACKING', `1M${'0'.repeat(70)}`]) {
+    for (const number of ['1MEXAMPLE001234567', '1MEXAMPLE00123456789', '1M12345670012345678', '2MEXAMPLE0012345678', 'SAMPLETRACKING', `1M${'0'.repeat(70)}`,
+      SPEEDX_PARCEL.slice(0, -1), `${SPEEDX_PARCEL}1`, '1MSPXZZ1000000000000000001', SPEEDX_NUMBER]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number), number).resolves.toEqual({ known: false });
     }
@@ -161,6 +167,7 @@ describe('Maersk eCommerce HTTP adapter', () => {
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeMaerskNumber('1m-example-0012345678')).toBe(PARCEL);
     expect(normalizeMaerskNumber('1MX1234A90012345678')).toBe('1MX1234A90012345678');
+    expect(normalizeMaerskNumber(SPEEDX_PARCEL.toLowerCase())).toBe(SPEEDX_PARCEL);
   });
 
   it('sends a read that fails to connect or hangs once more inside the budget', async () => {
@@ -189,6 +196,24 @@ describe('Maersk eCommerce numbers', () => {
     await expect(carrier(fetcher).recognize!(PARCEL)).resolves.toMatchObject({ known: true });
     const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: PARCEL, carrier: 'maersk-ecommerce' }, { budgetMs: 3000 });
     expect(answer).toMatchObject({ carrier: 'maersk-ecommerce', source: 'maersk-ecommerce', result: { current_stage: 'in_transit' } });
+  });
+
+  it('selects 1M before a SpeedX number, which its tracker holds, and proposes SpeedX for the last mile', async () => {
+    expect(detectCarrierMatch(SPEEDX_PARCEL)).toMatchObject({ carrier: 'maersk-ecommerce', confidence: 'high', candidates: ['maersk-ecommerce'] });
+    expect(detectCarrierMatch(SPEEDX_NUMBER)).toMatchObject({ carrier: 'speedx', confidence: 'high' });
+    for (const other of [SPEEDX_PARCEL.slice(0, -1), `${SPEEDX_PARCEL}1`, '1MSPXZZ1000000000000000001', '2MSPXZZZ000000000000000001']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('maersk-ecommerce');
+    }
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url) === `${MAERSK_API}${SPEEDX_PARCEL}`
+      ? reply(JSON.stringify(changed((whole) => {
+        whole.maerskTrackingNumber = SPEEDX_PARCEL; whole.trackingNumber = SPEEDX_NUMBER; whole.clientParcelBarcode = SPEEDX_NUMBER;
+        whole.lastMileCarrier = 'SpeedX';
+      }))) : new Response('', { status: 503 })));
+    const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: SPEEDX_PARCEL }, { budgetMs: 3000 });
+    expect(answer).toMatchObject({ carrier: 'maersk-ecommerce', source: 'maersk-ecommerce',
+      result: { current_stage: 'in_transit', delivery_carrier: 'speedx', delivery_tracking_number: SPEEDX_NUMBER } });
+    expect(parseTrackingInput(`https://www.maersk.com/tracking/parcel/${SPEEDX_PARCEL}`)).toMatchObject({
+      carrier: 'maersk-ecommerce', trackingNumber: SPEEDX_PARCEL, source: 'link' });
   });
 
   it('leaves the numbers Maersk gives Cainiao’s parcels to AliExpress, and reads a parcel page link', () => {

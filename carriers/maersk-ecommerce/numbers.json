@@ -66,6 +66,18 @@
         "confidence": "high"
       },
       "note": "A Maersk parcel page for a number with Maersk's code for Cainiao, archived by the Wayback Machine. Cainiao's tracker follows these numbers, so detection names AliExpress."
+    },
+    {
+      "number": "1MSPXZZZ000000000000000001",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-03",
+      "expect": {
+        "carrier": "maersk-ecommerce",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of one Maersk's tracker returned for a parcel SpeedX delivers: 1M, then SpeedX's own number, SPX, three letters and eighteen digits."
     }
   ]
 }

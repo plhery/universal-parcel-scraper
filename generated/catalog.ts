@@ -70123,13 +70123,17 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "domains": [
           "maersk.com"
         ],
-        "path": "^/tracking/parcel/([A-Za-z0-9]{19})/?$"
+        "path": "^/tracking/parcel/([A-Za-z0-9]{19}|[A-Za-z0-9]{26})/?$"
       }
     ],
     "detectionRules": [
       {
         "pattern": "^1M(?=[A-Z0-9]{0,6}[A-Z])[A-Z0-9]{7}\\d{10}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^1MSPX[A-Z]{3}\\d{18}$",
+        "confidence": "high"
       }
     ]
   },
@@ -130720,7 +130724,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "madhur-courier": [],
   "madrooex": [],
   "maersk": [],
-  "maersk-ecommerce": ["maersk-ecommerce-1"],
+  "maersk-ecommerce": ["maersk-ecommerce-1","maersk-ecommerce-speedx"],
   "magf-transportes": [],
   "magic-trans": [],
   "magnit-post": [],
