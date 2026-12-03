@@ -102,6 +102,29 @@ describe('FIRST LINE HTTP adapter', () => {
     expect(onRound('Out for Delivery').expected_delivery).toBeNull();
   });
 
+  it('reads USPS’s rows, and the way back to the sender after USPS returns the parcel as the return', () => {
+    const li = (clock: string, place: string, wording: string) => `<li>${clock}${'&nbsp;'.repeat(6)}${place} ${'&nbsp;'.repeat(6)}${wording}</li>`;
+    // Newest first: the address is insufficient after the round, USPS returns the parcel and carries it back.
+    const returned = text('delivered.txt').replace(/<li>2026-03-17 15:30:00.*?<\/li>/, [
+      li('2026-03-19 03:24:00', 'EXAMPLE CITY FL DISTRIBUTION CENTER', 'Departed USPS Facility'),
+      li('2026-03-18 13:51:00', 'SAMPLE TOWN FL 00001', 'Return to Sender Processed'),
+      li('2026-03-17 13:39:43', 'SAMPLE TOWN FL 00001', 'Returned to Sender'),
+      li('2026-03-17 13:37:07', 'SAMPLE TOWN FL 00001', 'Insufficient Address'),
+    ].join(''));
+    const result = parseFirstLine(returned, DELIVERED, READ_AT);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', expected_delivery: null });
+    expect(result.events!.slice(0, 6).map((event) => [event.description, event.stage, event.provider_leg])).toEqual([
+      ['Departed USPS Facility', 'returned', 'return'], ['Return to Sender Processed', 'returned', 'return'],
+      ['Returned to Sender', 'returned', 'return'], ['Insufficient Address', 'failed_attempt', undefined],
+      ['Out for Delivery, Expected Delivery by 9:00pm', 'out_for_delivery', undefined],
+      ['Arrived at USPS Regional Facility', 'in_transit', undefined],
+    ]);
+    for (const [wording, stage] of [['Accepted at USPS Facility', 'in_transit'], ['Arrived at USPS Facility', 'in_transit'],
+      ['Scanned online', 'in_transit'], ['Departed USPS Facility', 'in_transit'], ['Arrived at Post Office', 'in_transit']] as const) {
+      expect(statusMapAnswer({ carrier: 'first-line', providerCode: null, description: wording })).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
   it('reads a parcel at the Shenzhen warehouse after its export declaration as in transit', () => {
     const result = parseFirstLine(text('export.txt'), EXPORT, READ_AT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',

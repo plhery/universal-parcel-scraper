@@ -53,6 +53,25 @@ function stageOf(description: string): { stage: Stage; source: string } | undefi
   return worded.source === 'none' ? undefined : { stage: worded.stage, source: worded.source };
 }
 
+// The stages a movement after the return began takes as the way back to the sender.
+const TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'ready_for_pickup', 'delivered']);
+
+/**
+ * From the oldest row the map reads as the return ("Returned to Sender", as USPS relays it), the rows are the way
+ * back: they carry `provider_leg` `return`, and a movement or delivery among them is the return under way, not a
+ * delivery to the recipient, as USPS's own answer reads it. A return only the shared wording rules read starts none.
+ * Events are newest first, and change in place.
+ */
+function wayBack(events: CarrierEvent[]): void {
+  let start = events.length - 1;
+  while (start >= 0 && !(events[start]!.stage === 'returned' && events[start]!.stage_source === 'carrier_map')) start--;
+  for (let index = start; index >= 0; index--) {
+    const event = events[index]!;
+    events[index] = { ...event, ...(TRIP.has(event.stage ?? '') ? { stage: 'returned', stage_source: 'carrier_map' } : {}),
+      ...(event.stage === 'delivered' ? { description: 'Returned to the sender' } : {}), provider_leg: 'return' };
+  }
+}
+
 function projectRow(row: string, readAt: number): { key: string; event: CarrierEvent } | null {
   const match = ROW.exec(row.trim());
   if (!match) throw new SchemaError(PROVIDER, 'FIRST LINE returned an invalid scan');
@@ -141,6 +160,7 @@ export function parseFirstLine(body: string, raw: string, readAt = Date.now()): 
     events.push(scan.event);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, 'FIRST LINE has no scans for the waybill yet', { reason: 'listed' });
+  wayBack(events);
 
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
