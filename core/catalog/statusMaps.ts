@@ -1546,6 +1546,9 @@ import { statusMap as tuffnells } from '../../carriers/tuffnells/status.js';
 import { statusMap as ecCourierNetwork } from '../../carriers/ec-courier-network/status.js';
 import { statusMap as nkLogistic } from '../../carriers/nk-logistic/status.js';
 import { statusMap as paxy } from '../../carriers/paxy/status.js';
+import { statusMap as schoeni } from '../../carriers/schoeni/status.js';
+import { statusMap as craneWorldwide } from '../../carriers/crane-worldwide/status.js';
+import { statusMap as southwestCargo } from '../../carriers/southwest-cargo/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -2240,6 +2243,9 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'ec-courier-network': ecCourierNetwork,
   'nk-logistic': nkLogistic,
   paxy,
+  schoeni,
+  'crane-worldwide': craneWorldwide,
+  'southwest-cargo': southwestCargo,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,

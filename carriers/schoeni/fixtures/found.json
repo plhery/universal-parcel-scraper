@@ -1,0 +1,243 @@
+{
+  "shipment": {
+    "id": "00000000-0000-4000-8000-0000000000a1",
+    "no": "TA-0000001",
+    "status": "Completed",
+    "customer": "Beispiel AG",
+    "customerReference": "EXAMPLE-REF-1",
+    "orderInformation": "Rampe 3",
+    "approvalDate": "2026-03-11T15:02:00+01:00",
+    "approvedByName": "Example Approver",
+    "updatedByName": null,
+    "updateDate": null,
+    "calculatedDistance": 81000,
+    "co2Emission": 41.5,
+    "showCustomer": true,
+    "serviceLevel": {
+      "id": "standard"
+    },
+    "sender": {
+      "name": "Beispiel AG",
+      "addition": null,
+      "street": "Industriestrasse 1",
+      "postalCode": "4800",
+      "city": "Zofingen",
+      "country": "CH"
+    },
+    "recipient": {
+      "name": "Muster GmbH",
+      "addition": null,
+      "street": "Musterweg 2",
+      "postalCode": "3011",
+      "city": "Bern",
+      "country": "CH"
+    },
+    "loading": {
+      "name": "Beispiel AG",
+      "addition": null,
+      "street": "Industriestrasse 1",
+      "postalCode": "4800",
+      "city": "Zofingen",
+      "country": "CH",
+      "reference": "EXAMPLE-L-1",
+      "contactName": "Example Contact",
+      "contactPhone": "+41000000000",
+      "contactEmail": "loading@example.com",
+      "date": "2026-03-12T00:00:00",
+      "specificTimeFrom": null,
+      "specificTimeTo": null
+    },
+    "unloading": {
+      "name": "Muster GmbH",
+      "addition": null,
+      "street": "Musterweg 2",
+      "postalCode": "3011",
+      "city": "Bern",
+      "country": "CH",
+      "reference": "EXAMPLE-U-1",
+      "contactName": "Example Receiver",
+      "contactPhone": "+41000000001",
+      "contactEmail": "unloading@example.com",
+      "date": "2026-03-13T00:00:00",
+      "specificTimeFrom": "08:00:00",
+      "specificTimeTo": "12:00:00",
+      "notice": true,
+      "noticeContact": "Example Receiver",
+      "noticeContactPhone": "+41000000001",
+      "noticeTime": "OneHourBefore"
+    },
+    "goods": [
+      {
+        "amount": 2,
+        "unitOfMeasure": {
+          "name": "Palette"
+        },
+        "weight": 850,
+        "spaces": 2,
+        "article": null,
+        "articleDescription": null
+      }
+    ],
+    "meansOfExchange": [],
+    "trackTraceRecipients": {
+      "email": [
+        "notify@example.com"
+      ],
+      "sms": []
+    },
+    "history": [
+      {
+        "created": "2026-03-11T14:20:31.517+01:00",
+        "author": "Example Author",
+        "type": "ShipmentStatus",
+        "shipmentStatus": "Created",
+        "description": null
+      },
+      {
+        "created": "2026-03-11T15:02:00+01:00",
+        "author": "Example Approver",
+        "type": "ShipmentStatus",
+        "shipmentStatus": "Approved",
+        "description": null
+      },
+      {
+        "created": "2026-03-12T07:05:12+01:00",
+        "author": "Example Author",
+        "type": "ShipmentStatus",
+        "shipmentStatus": "InExecution",
+        "description": null
+      },
+      {
+        "created": "2026-03-13T11:40:00+01:00",
+        "author": "Example Author",
+        "type": "ShipmentStatus",
+        "shipmentStatus": "Completed",
+        "description": null
+      },
+      {
+        "created": "2026-03-11T15:02:00+01:00",
+        "author": "Example Approver",
+        "type": "ShipmentStatus",
+        "shipmentStatus": "Approved",
+        "description": null
+      }
+    ],
+    "movements": [
+      {
+        "from": {
+          "name": "Beispiel AG",
+          "addition": null,
+          "street": "Industriestrasse 1",
+          "postalCode": "4800",
+          "city": "Zofingen",
+          "country": "CH"
+        },
+        "to": {
+          "name": "Schöni Transport AG",
+          "addition": null,
+          "street": "Beispielweg 3",
+          "postalCode": "4852",
+          "city": "Rothrist",
+          "country": "CH"
+        },
+        "deliveryAttempts": [
+          {
+            "status": "Executed",
+            "reasonNotExecuted": null,
+            "loading": {
+              "desiredDate": "2026-03-12T00:00:00",
+              "desiredFrom": "07:00:00",
+              "desiredTo": "12:00:00",
+              "estimatedDate": "2026-03-12T00:00:00",
+              "estimatedFrom": "07:00:00",
+              "effectiveDate": "2026-03-12T00:00:00",
+              "effectiveFrom": "07:10:00",
+              "effectiveTo": "07:25:00"
+            },
+            "unloading": {
+              "desiredDate": null,
+              "desiredFrom": null,
+              "desiredTo": null,
+              "estimatedDate": "2026-03-12T00:00:00",
+              "estimatedFrom": "08:00:00",
+              "effectiveDate": "2026-03-12T00:00:00",
+              "effectiveFrom": "08:05:00",
+              "effectiveTo": "08:20:00"
+            }
+          }
+        ]
+      },
+      {
+        "from": {
+          "name": "Schöni Transport AG",
+          "addition": null,
+          "street": "Beispielweg 3",
+          "postalCode": "4852",
+          "city": "Rothrist",
+          "country": "CH"
+        },
+        "to": {
+          "name": "Muster GmbH",
+          "addition": null,
+          "street": "Musterweg 2",
+          "postalCode": "3011",
+          "city": "Bern",
+          "country": "CH"
+        },
+        "deliveryAttempts": [
+          {
+            "status": "NotExecuted",
+            "reasonNotExecuted": "Example reason",
+            "loading": {
+              "desiredDate": null,
+              "desiredFrom": null,
+              "desiredTo": null,
+              "estimatedDate": "2026-03-12T00:00:00",
+              "estimatedFrom": "13:00:00",
+              "effectiveDate": "2026-03-12T00:00:00",
+              "effectiveFrom": "13:30:00",
+              "effectiveTo": "13:45:00"
+            },
+            "unloading": {
+              "desiredDate": "2026-03-12T00:00:00",
+              "desiredFrom": "07:00:00",
+              "desiredTo": "12:00:00",
+              "estimatedDate": "2026-03-12T00:00:00",
+              "estimatedFrom": "15:00:00",
+              "effectiveDate": null,
+              "effectiveFrom": null,
+              "effectiveTo": null
+            }
+          },
+          {
+            "status": "Executed",
+            "reasonNotExecuted": null,
+            "loading": {
+              "desiredDate": null,
+              "desiredFrom": null,
+              "desiredTo": null,
+              "estimatedDate": "2026-03-13T00:00:00",
+              "estimatedFrom": "07:30:00",
+              "effectiveDate": "2026-03-13T00:00:00",
+              "effectiveFrom": "07:45:00",
+              "effectiveTo": "08:00:00"
+            },
+            "unloading": {
+              "desiredDate": "2026-03-13T00:00:00",
+              "desiredFrom": "07:00:00",
+              "desiredTo": "12:00:00",
+              "estimatedDate": "2026-03-13T00:00:00",
+              "estimatedFrom": "09:00:00",
+              "effectiveDate": "2026-03-13T00:00:00",
+              "effectiveFrom": "10:15:00",
+              "effectiveTo": "10:30:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "route": {
+    "movements": []
+  }
+}

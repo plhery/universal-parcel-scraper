@@ -14,13 +14,13 @@
       "context": {
         "service": "Ocean freight",
         "reportedRole": "house bill of lading",
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "The U.S. import manifest lists this as the MLCW house bill and names Crane Worldwide Logistics. Crane's public shipment search returned an empty response."
+      "note": "The U.S. import manifest lists this as the MLCW house bill and names Crane Worldwide Logistics. Crane's tracker shows it as a delivered ocean shipment."
     }
   ]
 }

@@ -1,27 +1,48 @@
 # Crane Worldwide
 
-Crane Worldwide shipments use enabled universal providers. There is no dedicated adapter.
+Crane Worldwide shipments are tracked on its own public tracker.
 
 Crane Worldwide Logistics is a freight forwarder based in Houston, Texas, with air, ocean, road
 and e-commerce shipping, including parcel and returns operations. Its site is craneww.com.
 
 ## Numbers
 
-Crane Worldwide publishes no number format, and no public page shows one of its tracking numbers,
-so there is no rule.
+Crane Worldwide publishes no number format, and its tracker takes house bills, bookings and other
+references alike, so there is no rule.
 
-## Why there is no adapter
+## How it works
 
-Its public tracker on webtracker.craneww.com loads a shipment into the page with an HTMX GET of
-`/v2/Shipments?TrackingNumber=<number>`, open without a session or CAPTCHA, with no page or
-address per number. The reply is an HTML fragment; an unknown number gets "0 shipments/loads
-matched the tracking #" and an empty list. No public number is known to see a found reply.
+The tracker at `cview.craneww.com/track` (`webtracker.craneww.com` redirects there) asks
+`cview-api.craneww.com/api/v1/Tracking/Shipments?trackingNumber=<number>&page=1` for the shipments the
+number matches, then `Shipments/<id>` for the one it opens, without a session or CAPTCHA. The adapter
+does the same: it takes the shipment Crane numbers so, or the only one listed under another of its
+references, and reads its milestones that have happened. A lookup that fails to reach the tracker or
+hangs gets one more try.
+
+- An empty list is a number the tracker does not hold: not found.
+- A listed shipment without a milestone that has happened has no history yet.
+- A search that answers for another number, lists several shipments none of which carries the number,
+  or a shipment the tracker then fails to open is inconclusive. HTTP 400 is a refused number, HTTP 429
+  a rate limit, and another HTTP answer an unavailable tracker.
+
+## Notes
+
+- Milestones carry Crane's codes, which stage them; an unknown code is staged by its wording. The
+  shipment's status sets the current stage when it says delivered.
+- Milestone times carry the offset Crane states and are kept as instants; one without an offset is kept
+  as a wall clock. The shipment's summary dates are not read: they give the delivery milestone's local
+  time with a `+00:00` offset.
+- Milestones with only an estimated date are still to come and are left out, as are remarks, references,
+  invoices, the booking and the cargo details.
+- The found fixture is the public sample's reply with its references, invoices, booking and remarks
+  removed.
 
 ## Links
 
-No tracking link is known.
+The tracker shares a shipment as `cview.craneww.com/track/<number>`; the catalog has no link rule for it.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `CRANE_WORLDWIDE_TRACKING_NUMBER` outside the repository for a found shipment and run
+`npm run test:carriers:live -- carriers/crane-worldwide`. The not-found check asks an invented number, or
+`CRANE_WORLDWIDE_UNKNOWN_NUMBER` when set.

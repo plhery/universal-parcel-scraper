@@ -17,16 +17,56 @@
   "timezone": "America/Chicago",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "crane-worldwide",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "offset_timestamps"
+  ],
   "portal": {
-    "searchUrl": "https://webtracker.craneww.com/",
+    "searchUrl": "https://cview.craneww.com/track",
     "canaryUrl": "https://webtracker.craneww.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "offset_timestamps",
+      "eta",
+      "origin",
+      "destination",
+      "weight",
+      "parcel_count",
+      "service_name",
+      "customer_reference",
+      "remarks",
+      "coordinates"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "eta",
+      "origin",
+      "destination",
+      "weight",
+      "parcel_count",
+      "service_name",
+      "customer_reference",
+      "remarks",
+      "coordinates"
+    ],
     "unavailable": []
   },
   "links": [],

@@ -419,6 +419,7 @@ import { adapter as cityExpressRs } from '../carriers/city-express-rs/adapter.js
 import { adapter as citylinkExpress } from '../carriers/citylink-express/adapter.js';
 import { adapter as citymail } from '../carriers/citymail/adapter.js';
 import { adapter as citymailPk } from '../carriers/citymail-pk/adapter.js';
+import { adapter as citytrans } from '../carriers/citytrans/adapter.js';
 import { adapter as cityxpress } from '../carriers/cityxpress/adapter.js';
 import { adapter as cjLogistics } from '../carriers/cj-logistics/adapter.js';
 import { adapter as cjPacket } from '../carriers/cj-packet/adapter.js';
@@ -480,6 +481,7 @@ import { adapter as courieritNz } from '../carriers/courierit-nz/adapter.js';
 import { adapter as couriernet } from '../carriers/couriernet/adapter.js';
 import { adapter as couriersplease } from '../carriers/couriersplease/adapter.js';
 import { adapter as courrierSlr } from '../carriers/courrier-slr/adapter.js';
+import { adapter as craneWorldwide } from '../carriers/crane-worldwide/adapter.js';
 import { adapter as crhTransportation } from '../carriers/crh-transportation/adapter.js';
 import { adapter as cristaoShipping } from '../carriers/cristao-shipping/adapter.js';
 import { adapter as crossLogistics } from '../carriers/cross-logistics/adapter.js';
@@ -2015,6 +2017,7 @@ import { adapter as sapxExpress } from '../carriers/sapx-express/adapter.js';
 import { adapter as sarjakContainerLines } from '../carriers/sarjak-container-lines/adapter.js';
 import { adapter as satUkraine } from '../carriers/sat-ukraine/adapter.js';
 import { adapter as saudiPost } from '../carriers/saudi-post/adapter.js';
+import { adapter as schoeni } from '../carriers/schoeni/adapter.js';
 import { adapter as scic } from '../carriers/scic/adapter.js';
 import { adapter as sdhExpress } from '../carriers/sdh-express/adapter.js';
 import { adapter as sdkExpress } from '../carriers/sdk-express/adapter.js';
@@ -2155,6 +2158,7 @@ import { adapter as sopostal } from '../carriers/sopostal/adapter.js';
 import { adapter as southAfricanPostOffice } from '../carriers/south-african-post-office/adapter.js';
 import { adapter as southPost } from '../carriers/south-post/adapter.js';
 import { adapter as southeasternFreightLines } from '../carriers/southeastern-freight-lines/adapter.js';
+import { adapter as southwestCargo } from '../carriers/southwest-cargo/adapter.js';
 import { adapter as southwesternMotorTransport } from '../carriers/southwestern-motor-transport/adapter.js';
 import { adapter as spExpress } from '../carriers/sp-express/adapter.js';
 import { adapter as sparkKz } from '../carriers/spark-kz/adapter.js';
@@ -3246,6 +3250,7 @@ export const REGISTRY: RegistryDefinition = {
     "citylink-express": citylinkExpress,
     "citymail": citymail,
     "citymail-pk": citymailPk,
+    "citytrans": citytrans,
     "cityxpress": cityxpress,
     "cj-logistics": cjLogistics,
     "cj-packet": cjPacket,
@@ -3307,6 +3312,7 @@ export const REGISTRY: RegistryDefinition = {
     "couriernet": couriernet,
     "couriersplease": couriersplease,
     "courrier-slr": courrierSlr,
+    "crane-worldwide": craneWorldwide,
     "crh-transportation": crhTransportation,
     "cristao-shipping": cristaoShipping,
     "cross-logistics": crossLogistics,
@@ -4842,6 +4848,7 @@ export const REGISTRY: RegistryDefinition = {
     "sarjak-container-lines": sarjakContainerLines,
     "sat-ukraine": satUkraine,
     "saudi-post": saudiPost,
+    "schoeni": schoeni,
     "scic": scic,
     "sdh-express": sdhExpress,
     "sdk-express": sdkExpress,
@@ -4982,6 +4989,7 @@ export const REGISTRY: RegistryDefinition = {
     "south-african-post-office": southAfricanPostOffice,
     "south-post": southPost,
     "southeastern-freight-lines": southeasternFreightLines,
+    "southwest-cargo": southwestCargo,
     "southwestern-motor-transport": southwesternMotorTransport,
     "sp-express": spExpress,
     "spark-kz": sparkKz,
@@ -6222,7 +6230,7 @@ export const REGISTRY: RegistryDefinition = {
     "citymail-pk": "citymail-pk",
     "citypak": "universal",
     "citysprint": "universal",
-    "citytrans": "universal",
+    "citytrans": "citytrans",
     "cityxpress": "cityxpress",
     "civa-cargo": "universal",
     "cj-logistics": "cj-logistics",
@@ -6302,7 +6310,7 @@ export const REGISTRY: RegistryDefinition = {
     "courrier-slr": "courrier-slr",
     "cps-lastmile": "universal",
     "cpszy": "universal",
-    "crane-worldwide": "universal",
+    "crane-worldwide": "crane-worldwide",
     "crc-post": "universal",
     "credifin": "universal",
     "crh-transportation": "crh-transportation",
@@ -8313,7 +8321,7 @@ export const REGISTRY: RegistryDefinition = {
     "scg-express": "universal",
     "schaeflein": "universal",
     "schneider": "universal",
-    "schoeni": "universal",
+    "schoeni": "schoeni",
     "scic": "scic",
     "score-japan": "universal",
     "sdh-express": "sdh-express",
@@ -8488,7 +8496,7 @@ export const REGISTRY: RegistryDefinition = {
     "south-african-post-office": "south-african-post-office",
     "south-post": "south-post",
     "southeastern-freight-lines": "southeastern-freight-lines",
-    "southwest-cargo": "universal",
+    "southwest-cargo": "southwest-cargo",
     "southwestern-motor-transport": "southwestern-motor-transport",
     "sp-express": "sp-express",
     "span-alaska": "universal",

@@ -17,16 +17,58 @@
   "timezone": "America/Chicago",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "southwest-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://www.swacargo.com/swacargo_com_ui/tracking",
     "canaryUrl": "https://www.swacargo.com/swacargo_com_ui/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "eta",
+      "flight_schedule",
+      "service_name",
+      "parcel_count",
+      "weight",
+      "dimensions",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "signature"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "eta",
+      "flight_schedule",
+      "service_name",
+      "parcel_count",
+      "weight",
+      "dimensions",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "signature"
+    ],
     "unavailable": []
   },
   "links": [

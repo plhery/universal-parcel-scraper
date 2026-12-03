@@ -1,4 +1,20 @@
 {
   "carrier": "schoeni",
-  "entries": []
+  "entries": [
+    {"code": "Created", "wording": "Erstellt", "stage": "registered", "language": "de", "confirmedBy": "bundle", "note": "The order's status Created and its German label in the tracking application's script: the order is recorded."},
+    {"code": "ReadyForApproval", "wording": "Bereit", "stage": "registered", "language": "de", "confirmedBy": "bundle", "note": "The order's status ReadyForApproval and its label in the tracking application's script: the order waits for its approval."},
+    {"code": "Approved", "wording": "Freigegeben", "stage": "registered", "language": "de", "confirmedBy": "bundle", "note": "The order's status Approved and its label in the tracking application's script: the order is approved and not yet carried out."},
+    {"code": "InExecution", "wording": "In Ausführung", "stage": "in_transit", "language": "de", "confirmedBy": "bundle", "note": "The order's status InExecution and its label in the tracking application's script: the transport is under way."},
+    {"code": "Dispatching", "wording": "In Warenausgang", "language": "de", "confirmedBy": "bundle", "note": "The order's status Dispatching and its label in the tracking application's script: a warehouse step before the transport, which says nothing of where the goods are: the stage before it stands."},
+    {"code": "ReadyForDelivery", "wording": "Versandbereit", "language": "de", "confirmedBy": "bundle", "note": "The order's status ReadyForDelivery and its label in the tracking application's script: the goods are ready for dispatch, before the transport: the stage before it stands."},
+    {"code": "Completed", "wording": "Abgeschlossen", "stage": "delivered", "language": "de", "confirmedBy": "bundle", "note": "The order's status Completed and its label in the tracking application's script: the transport order is carried out."},
+    {"code": "Cancelled", "wording": "Storniert", "stage": "exception", "language": "de", "confirmedBy": "bundle", "note": "The order's status Cancelled and its label in the tracking application's script."},
+    {"code": "Updated", "wording": "Aktualisiert", "language": "de", "confirmedBy": "bundle", "note": "The order's status Updated and its label in the tracking application's script: an edit of the order, which moves nothing."},
+    {"code": "Irregularity", "wording": "Unregelmässigkeit", "stage": "exception", "language": "de", "confirmedBy": "bundle", "note": "The order's status Irregularity and its label in the tracking application's script."},
+    {"code": "Paid", "wording": "Paid", "language": "en", "confirmedBy": "bundle", "note": "An order status in the tracking application's script that the page gives no label: a billing state, which moves nothing."},
+    {"code": "Open", "wording": "Open", "language": "en", "confirmedBy": "bundle", "note": "An order status in the tracking application's script that the page gives no label: a billing state, which moves nothing."},
+    {"code": "Closed", "wording": "Closed", "language": "en", "confirmedBy": "bundle", "note": "An order status in the tracking application's script that the page gives no label: a billing state, which moves nothing."},
+    {"code": "Unknown", "wording": "Unknown", "language": "en", "confirmedBy": "bundle", "note": "An order status in the tracking application's script that the page gives no label: no state, so no stage."},
+    {"wording": "Laden", "stage": "in_transit", "language": "de", "confirmedBy": "bundle", "note": "The page's heading for a leg's loading place; the adapter words a leg's actual loading time so."}
+  ]
 }

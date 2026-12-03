@@ -1,0 +1,33 @@
+{
+  "trackingNumber": "MLCWGEOH10000478",
+  "page": 1,
+  "pageSize": 10,
+  "totalCount": 1,
+  "shipments": [
+    {
+      "id": "bde239b9-add3-4c81-abcb-01a1893c38af",
+      "shipmentNumber": "MLCWGEOH10000478",
+      "provider": "CWW",
+      "serviceType": "Port To Port",
+      "serviceLevel": "FCL, Bulk & FCL+ Ocean Freight",
+      "origin": {
+        "name": null,
+        "city": "PARAMARIBO",
+        "state": null,
+        "country": "SURINAME",
+        "latitude": null,
+        "longitude": null,
+        "timezone": null
+      },
+      "destination": {
+        "name": null,
+        "city": "HOUSTON",
+        "state": null,
+        "country": "UNITED STATES",
+        "latitude": null,
+        "longitude": null,
+        "timezone": null
+      }
+    }
+  ]
+}

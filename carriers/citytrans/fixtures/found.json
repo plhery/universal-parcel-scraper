@@ -1,0 +1,10 @@
+{
+  "statusCode": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Headers": "Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token",
+    "Access-Control-Allow-Methods": "DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT",
+    "Access-Control-Allow-Origin": "*"
+  },
+  "body": "{\"RefNr\":\"CT2026000001\",\"LiefNr\":\"LS2026000001\",\"ERPAUFTNR\":\"2026000001\",\"LoadAddress\":{\"Strasse\":\"Beispielstrasse 1\",\"Plz\":\"8952\",\"Ort\":\"Schlieren\"},\"DeliveryAddress\":{\"Strasse\":\"Musterweg 2\",\"Plz\":\"3011\",\"Ort\":\"Bern\"},\"LoadDate\":{\"From\":\"2026-03-12T07:00:00\",\"To\":\"2026-03-12T10:00:00\"},\"DeliveryDate\":{\"From\":\"2026-03-13T08:00:00\",\"To\":\"2026-03-13T12:00:00\"},\"Status\":[{\"TimeStamp\":\"2026-03-12T07:42:10\",\"Description\":{\"DE\":\"Abgeholt\"}},{\"TimeStamp\":\"2026-03-11T16:05:00\",\"Description\":{\"DE\":\"Auftrag erstellt\"}},{\"TimeStamp\":\"2026-03-13T10:17:31\",\"Description\":{\"DE\":\"Zugestellt\"}},{\"TimeStamp\":\"2026-03-13T06:30:00\",\"Description\":{\"DE\":\"Unterwegs\"}},{\"TimeStamp\":\"2026-03-12T07:42:10\",\"Description\":{\"DE\":\"Abgeholt\"}}]}"
+}

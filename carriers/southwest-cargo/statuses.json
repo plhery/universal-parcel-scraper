@@ -1,4 +1,33 @@
 {
   "carrier": "southwest-cargo",
-  "entries": []
+  "entries": [
+    {"code": "ADV", "wording": "Booked", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracker script's name for this air waybill status."},
+    {"code": "BKD", "wording": "Booked", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracker script's name for this lot status."},
+    {"code": "DRFT", "wording": "Draft", "stage": "registered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "SLI", "wording": "SLI", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The shipper's letter of instruction, before Southwest has the freight."},
+    {"code": "SCRN", "wording": "Screened", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "Security screening of tendered freight at the origin."},
+    {"code": "FOH", "wording": "Freight On Hand", "stage": "accepted", "language": "en", "confirmedBy": "bundle"},
+    {"code": "RCS", "wording": "Ready for Carriage", "stage": "accepted", "language": "en", "confirmedBy": "bundle"},
+    {"code": "TRK", "wording": "Truck", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "MAN", "wording": "Manifested", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "DEP", "wording": "Departed", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "XFOH", "wording": "Transfer On Hand", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "On hand at a connecting station."},
+    {"code": "ARR", "wording": "Arrived", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "TFD", "wording": "Transfer to OAL", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Handed to another airline."},
+    {"code": "XOAL", "wording": "XOAL", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Transferred to another airline."},
+    {"code": "RCF", "wording": "Received at Facility", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "Received at the destination's cargo facility, where the consignee collects airport-to-airport freight; a connecting station's is Transfer On Hand."},
+    {"code": "DLV", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "DISC", "wording": "Discrepancy", "language": "en", "confirmedBy": "bundle", "note": "A count or document mismatch a station records; the freight usually moves on, so it keeps the stage before it."},
+    {"code": "MSNG", "wording": "Missing", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
+    {"code": "TRC", "wording": "Escalated", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "A trace opened for freight that did not turn up."},
+    {"code": "LOST", "wording": "Lost", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
+    {"code": "CXLD", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
+    {"code": "DCLS", "wording": "Closed Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
+    {"code": "VOID", "wording": "Void", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
+    {"wording": "Booked", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracking details page's first step, at the booking's completion or the waybill's creation."},
+    {"wording": "Tendered", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The step at which the shipper hands the freight over at the origin."},
+    {"wording": "Manifested", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The step at which the freight is manifested on its flight."},
+    {"wording": "On Hand", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The step at which every lot is received at the destination's cargo facility."},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The step at which every lot has been collected."}
+  ]
 }

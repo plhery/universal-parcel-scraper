@@ -18,17 +18,51 @@
   "timezone": "Europe/Zurich",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "schoeni",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta",
+    "eta_window"
+  ],
   "portal": {
     "url": "https://my.schoeni.ch/public/de-ch/track-and-trace/{trackingNumber}",
     "searchUrl": "https://my.schoeni.ch/public/de-ch/track-and-trace",
     "canaryUrl": "https://my.schoeni.ch/public/de-ch/track-and-trace",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "location",
+      "eta",
+      "eta_window",
+      "sender_address",
+      "recipient_address",
+      "postcodes",
+      "customer_reference"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "location",
+      "provider_code",
+      "eta",
+      "eta_window"
+    ],
+    "discarded": [
+      "sender_address",
+      "recipient_address",
+      "postcodes",
+      "customer_reference"
+    ],
     "unavailable": []
   },
   "links": [

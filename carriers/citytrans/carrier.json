@@ -18,18 +18,50 @@
   "timezone": "Europe/Zurich",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "citytrans",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "eta",
+    "eta_window"
+  ],
   "portal": {
     "searchUrl": "https://www.citytrans.ch/",
     "helpUrl": "https://www.citytrans.ch/kontakt/",
     "canaryUrl": "https://www.citytrans.ch/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "eta_window",
+      "departure_date",
+      "sender_address",
+      "recipient_address",
+      "postcodes",
+      "customer_reference"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "eta_window"
+    ],
+    "discarded": [
+      "departure_date",
+      "sender_address",
+      "recipient_address",
+      "postcodes",
+      "customer_reference"
+    ],
+    "unavailable": [
+      "location",
+      "provider_code"
+    ]
   },
   "links": [],
   "detection": []

@@ -1,0 +1,119 @@
+{
+  "id": "bde239b9-add3-4c81-abcb-01a1893c38af",
+  "shipmentNumber": "MLCWGEOH10000478",
+  "provider": "CWW",
+  "status": "Delivered",
+  "modeOfTransport": "Ocean",
+  "serviceType": "Port To Port",
+  "serviceLevel": "FCL, Bulk & FCL+ Ocean Freight",
+  "carrier": "Universal Africa Lines B.V.",
+  "bookingNumber": null,
+  "origin": {
+    "name": null,
+    "city": "PARAMARIBO",
+    "state": null,
+    "country": "SURINAME",
+    "latitude": 5.85,
+    "longitude": -55.2,
+    "timezone": "America/Paramaribo"
+  },
+  "portOfExport": {
+    "name": "PARAMARIBO",
+    "city": null,
+    "state": null,
+    "country": "SURINAME",
+    "latitude": 5.85,
+    "longitude": -55.2,
+    "timezone": "America/Paramaribo"
+  },
+  "portOfDestination": {
+    "name": "HOUSTON",
+    "city": null,
+    "state": null,
+    "country": "UNITED STATES",
+    "latitude": null,
+    "longitude": null,
+    "timezone": "America/Chicago"
+  },
+  "destination": {
+    "name": null,
+    "city": "HOUSTON",
+    "state": null,
+    "country": "UNITED STATES",
+    "latitude": null,
+    "longitude": null,
+    "timezone": "America/Chicago"
+  },
+  "dates": {
+    "estimatedPickup": "2026-10-11T18:00:00+00:00",
+    "estimatedDelivery": "2026-11-06T00:00:00+00:00",
+    "delivered": "2026-11-06T13:25:00+00:00",
+    "start": "2026-09-30",
+    "due": "2026-11-05",
+    "estimatedDeparture": "2026-10-11T22:00:00+00:00",
+    "estimatedArrival": "2026-11-06T06:00:00+00:00"
+  },
+  "cargo": {
+    "weight": 1250.0,
+    "weightUnit": "KGS",
+    "chargeableWeight": 3.1396,
+    "chargeableWeightUnit": "CBM",
+    "totalPieces": 1,
+    "equipmentType": null,
+    "goodsDescription": null
+  },
+  "lastKnownPosition": null,
+  "milestones": [
+    {
+      "description": "On-hand at Origin Station",
+      "code": "OHOS",
+      "estimatedDate": "2026-10-13T18:00:00-04:00",
+      "actualDate": "2026-10-09T20:00:00-04:00",
+      "remarks": null,
+      "location": null
+    },
+    {
+      "description": "Cargo Departed Origin Airport/Port",
+      "code": "ETD/ATD",
+      "estimatedDate": "2026-10-11T18:00:00-04:00",
+      "actualDate": "2026-10-11T18:00:00-04:00",
+      "remarks": null,
+      "location": null
+    },
+    {
+      "description": "Cargo Arrived Final Destination Airport/Port",
+      "code": "ETA/ATA",
+      "estimatedDate": "2026-10-30T00:00:00-05:00",
+      "actualDate": "2026-10-29T16:22:00-05:00",
+      "remarks": null,
+      "location": null
+    },
+    {
+      "description": "Document Turnover to Customs Broker",
+      "code": "DOCTOCHB",
+      "estimatedDate": "2026-10-29T00:00:00-05:00",
+      "actualDate": "2026-10-29T16:08:00-05:00",
+      "remarks": null,
+      "location": null
+    },
+    {
+      "description": "Customs Released",
+      "code": "CUSTCLR",
+      "estimatedDate": "2026-11-04T00:00:00-06:00",
+      "actualDate": "2026-11-04T11:58:00-06:00",
+      "remarks": null,
+      "location": null
+    },
+    {
+      "description": "Delivered to Consignee",
+      "code": "DELIVERED",
+      "estimatedDate": "2026-11-06T00:00:00-06:00",
+      "actualDate": "2026-11-06T13:25:00-06:00",
+      "remarks": null,
+      "location": null
+    }
+  ],
+  "references": [],
+  "invoices": [],
+  "containers": []
+}

@@ -23980,7 +23980,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Zurich",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "citytrans",
+      "localClocks": true
     },
     "canaryUrl": "https://www.citytrans.ch/",
     "trackingSearchUrl": "https://www.citytrans.ch/",
@@ -26406,10 +26407,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Chicago",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "crane-worldwide",
+      "localClocks": true
     },
     "canaryUrl": "https://webtracker.craneww.com/",
-    "trackingSearchUrl": "https://webtracker.craneww.com/",
+    "trackingSearchUrl": "https://cview.craneww.com/track",
     "linkRules": [],
     "detectionRules": []
   },
@@ -91033,7 +91035,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Zurich",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "schoeni",
+      "localClocks": true
     },
     "canaryUrl": "https://my.schoeni.ch/public/de-ch/track-and-trace",
     "trackingUrlTemplate": "https://my.schoeni.ch/public/de-ch/track-and-trace/{trackingNumber}",
@@ -96648,7 +96651,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Chicago",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "southwest-cargo",
+      "localClocks": true
     },
     "canaryUrl": "https://www.swacargo.com/swacargo_com_ui/tracking",
     "trackingSearchUrl": "https://www.swacargo.com/swacargo_com_ui/tracking",

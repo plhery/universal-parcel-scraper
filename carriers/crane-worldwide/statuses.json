@@ -1,4 +1,11 @@
 {
   "carrier": "crane-worldwide",
-  "entries": []
+  "entries": [
+    {"code": "OHOS", "wording": "On-hand at Origin Station", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The freight received at Crane's origin station."},
+    {"code": "ETD/ATD", "wording": "Cargo Departed Origin Airport/Port", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "ETA/ATA", "wording": "Cargo Arrived Final Destination Airport/Port", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Arrival at the destination airport or port, before customs and the delivery leg."},
+    {"code": "DOCTOCHB", "wording": "Document Turnover to Customs Broker", "stage": "customs", "language": "en", "confirmedBy": "live"},
+    {"code": "CUSTCLR", "wording": "Customs Released", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Released by customs, so moving on to the delivery leg."},
+    {"code": "DELIVERED", "wording": "Delivered to Consignee", "stage": "delivered", "language": "en", "confirmedBy": "live"}
+  ]
 }
