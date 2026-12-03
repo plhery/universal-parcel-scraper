@@ -23,7 +23,7 @@ const response = (body: string, init: ResponseInit = {}) => new Response(body,
 
 describe('Kuaiyitong numbers', () => {
   it('takes the forwarder’s names', () => {
-    for (const name of ['Kuaiyitong', '快驿通', '厦门快驿通供应链管理有限公司']) {
+    for (const name of ['Kuaiyitong', '快驿通', '厦门快驿通供应链管理有限公司', 'AHC']) {
       expect(carrierIdFromName(name), name).toBe('kuaiyitong');
     }
   });

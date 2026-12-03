@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Panex WD International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Panex WD International', '泛鼎国际', '泛鼎供应链']) expect(carrierIdFromName(name), name).toBe('panex-wd');
+    for (const name of ['Panex WD International', '泛鼎国际', '泛鼎供应链', 'Panex']) expect(carrierIdFromName(name), name).toBe('panex-wd');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('panex-wd');
     expect(parseTrackingInput(`http://120.79.2.60:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'panex-wd' });

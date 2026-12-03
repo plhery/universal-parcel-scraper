@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Mengao International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Mengao International', '梦傲', '浙江梦傲国际物流有限公司', 'Zhejiang Meng Ao International Logistics']) expect(carrierIdFromName(name), name).toBe('mengao-international');
+    for (const name of ['Mengao International', '梦傲', '浙江梦傲国际物流有限公司', 'Zhejiang Meng Ao International Logistics', 'MA']) expect(carrierIdFromName(name), name).toBe('mengao-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('mengao-international');
     expect(parseTrackingInput(`https://mengao.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'mengao-international' });

@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Benda Logistics', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Benda Logistics', '奔达物流', '莆田市奔达物流供应链有限公司']) expect(carrierIdFromName(name), name).toBe('benda-logistics');
+    for (const name of ['Benda Logistics', '奔达物流', '莆田市奔达物流供应链有限公司', 'BENDA']) expect(carrierIdFromName(name), name).toBe('benda-logistics');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('benda-logistics');
     expect(parseTrackingInput(`http://175.27.211.50:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'benda-logistics' });

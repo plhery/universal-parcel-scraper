@@ -13,7 +13,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 
 describe('Shunfeida International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Shunfeida International', '顺飞达国际', '莆田飞顺达国际']) expect(carrierIdFromName(name), name).toBe('shunfeida-international');
+    for (const name of ['Shunfeida International', '顺飞达国际', '莆田飞顺达国际', 'SFDKD']) expect(carrierIdFromName(name), name).toBe('shunfeida-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('shunfeida-international');
     expect(parseTrackingInput(`http://sfdkd.ebaidi.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'shunfeida-international' });

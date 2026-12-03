@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Yijin International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Yijin International', '懿瑾国际', '义乌市懿瑾国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('yijin-international');
+    for (const name of ['Yijin International', '懿瑾国际', '义乌市懿瑾国际物流有限公司', 'YJGJ']) expect(carrierIdFromName(name), name).toBe('yijin-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('yijin-international');
     expect(parseTrackingInput(`http://ywyj.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'yijin-international' });

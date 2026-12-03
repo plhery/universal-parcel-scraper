@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Dage Zhihui', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Dage Zhihui', '大戈智慧']) expect(carrierIdFromName(name), name).toBe('dage-zhihui');
+    for (const name of ['Dage Zhihui', '大戈智慧', 'DGZH']) expect(carrierIdFromName(name), name).toBe('dage-zhihui');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('dage-zhihui');
     expect(parseTrackingInput(`http://159.75.219.78:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'dage-zhihui' });

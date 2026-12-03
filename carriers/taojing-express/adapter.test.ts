@@ -13,7 +13,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 
 describe('Taojing Express', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Taojing Express', '淘晶货运', '淘晶国际快递', '上海淘晶国际快递', '上海淘晶国际货运代理有限公司']) expect(carrierIdFromName(name), name).toBe('taojing-express');
+    for (const name of ['Taojing Express', '淘晶货运', '淘晶国际快递', '上海淘晶国际快递', '上海淘晶国际货运代理有限公司', 'TJ-EXP']) expect(carrierIdFromName(name), name).toBe('taojing-express');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('taojing-express');
     expect(parseTrackingInput(`http://www.shtjkd.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'taojing-express' });

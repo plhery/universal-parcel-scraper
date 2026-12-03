@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Jinchi Supply Chain', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Jinchi Supply Chain', '金驰供应链', '浙江金驰供应链有限公司']) expect(carrierIdFromName(name), name).toBe('jinchi-supply-chain');
+    for (const name of ['Jinchi Supply Chain', '金驰供应链', '浙江金驰供应链有限公司', 'jinchi']) expect(carrierIdFromName(name), name).toBe('jinchi-supply-chain');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('jinchi-supply-chain');
     expect(parseTrackingInput(`http://121.199.73.43:8888/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'jinchi-supply-chain' });

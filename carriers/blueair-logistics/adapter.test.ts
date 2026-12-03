@@ -13,7 +13,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 
 describe('Blueair Logistics', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Blueair Logistics', '蓝航中日物流', '杭州蓝航国际物流']) expect(carrierIdFromName(name), name).toBe('blueair-logistics');
+    for (const name of ['Blueair Logistics', '蓝航中日物流', '杭州蓝航国际物流', 'BLUEAIR']) expect(carrierIdFromName(name), name).toBe('blueair-logistics');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('blueair-logistics');
     expect(parseTrackingInput(`http://blueairex.ebaidi.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'blueair-logistics' });

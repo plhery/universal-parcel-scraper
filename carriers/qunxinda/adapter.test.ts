@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Qunxinda Supply Chain', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Qunxinda Supply Chain', '群信达', '深圳市群信达供应链管理有限公司']) expect(carrierIdFromName(name), name).toBe('qunxinda');
+    for (const name of ['Qunxinda Supply Chain', '群信达', '深圳市群信达供应链管理有限公司', 'QXD']) expect(carrierIdFromName(name), name).toBe('qunxinda');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('qunxinda');
     expect(parseTrackingInput(`http://www.qxdgyl.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'qunxinda' });

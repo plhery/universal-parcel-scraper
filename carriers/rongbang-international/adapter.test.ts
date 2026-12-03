@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Rongbang International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Rongbang International', '荣邦国际', '义乌市荣邦国际快递有限公司']) expect(carrierIdFromName(name), name).toBe('rongbang-international');
+    for (const name of ['Rongbang International', '荣邦国际', '义乌市荣邦国际快递有限公司', 'RBEX']) expect(carrierIdFromName(name), name).toBe('rongbang-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('rongbang-international');
     expect(parseTrackingInput(`http://rbgj.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'rongbang-international' });

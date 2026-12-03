@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Sitong International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Sitong International', '四通货代', '深圳四通国际货运代理有限公司']) expect(carrierIdFromName(name), name).toBe('sitong-international');
+    for (const name of ['Sitong International', '四通货代', '深圳四通国际货运代理有限公司', 'SITONG lOGISTICS']) expect(carrierIdFromName(name), name).toBe('sitong-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('sitong-international');
     expect(parseTrackingInput(`https://sitong.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'sitong-international' });

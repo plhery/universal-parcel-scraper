@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Jiaxin International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Jiaxin International', '嘉欣国际', '深圳市嘉欣国际货运代理有限公司']) expect(carrierIdFromName(name), name).toBe('jiaxin-international');
+    for (const name of ['Jiaxin International', '嘉欣国际', '深圳市嘉欣国际货运代理有限公司', 'JIAXINGUOJI']) expect(carrierIdFromName(name), name).toBe('jiaxin-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('jiaxin-international');
     expect(parseTrackingInput(`https://szjx.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'jiaxin-international' });

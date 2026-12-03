@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Hengyun Cross-Border', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Hengyun Cross-Border', '恒运跨境', '广州恒运跨境供应链有限公司']) expect(carrierIdFromName(name), name).toBe('hengyun-cross-border');
+    for (const name of ['Hengyun Cross-Border', '恒运跨境', '广州恒运跨境供应链有限公司', 'HYEX']) expect(carrierIdFromName(name), name).toBe('hengyun-cross-border');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('hengyun-cross-border');
     expect(parseTrackingInput(`http://www.hengyunex.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'hengyun-cross-border' });

@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Yingnuo Supply Chain', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Yingnuo Supply Chain', '英诺', '英诺供应链', '深圳市英诺供应链有限公司']) expect(carrierIdFromName(name), name).toBe('yingnuo-supply-chain');
+    for (const name of ['Yingnuo Supply Chain', '英诺', '英诺供应链', '深圳市英诺供应链有限公司', 'lnon Supply Chain']) expect(carrierIdFromName(name), name).toBe('yingnuo-supply-chain');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('yingnuo-supply-chain');
     expect(parseTrackingInput(`http://szyn.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'yingnuo-supply-chain' });

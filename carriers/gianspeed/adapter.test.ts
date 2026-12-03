@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Gianspeed', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Gianspeed', '金客来', '金客来国际货运', '深圳市金客来国际货运代理有限公司']) expect(carrierIdFromName(name), name).toBe('gianspeed');
+    for (const name of ['Gianspeed', '金客来', '金客来国际货运', '深圳市金客来国际货运代理有限公司', 'JKL']) expect(carrierIdFromName(name), name).toBe('gianspeed');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('gianspeed');
     expect(parseTrackingInput(`https://jklsz.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'gianspeed' });

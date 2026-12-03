@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Zhiliantong Supply Chain', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Zhiliantong Supply Chain', '智链通', '深圳市智链通供应链管理有限公司']) expect(carrierIdFromName(name), name).toBe('zhiliantong');
+    for (const name of ['Zhiliantong Supply Chain', '智链通', '深圳市智链通供应链管理有限公司', 'ZLT']) expect(carrierIdFromName(name), name).toBe('zhiliantong');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('zhiliantong');
     expect(parseTrackingInput(`http://www.zltexpress.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'zhiliantong' });

@@ -1,7 +1,9 @@
 {
   "id": "yw-supply-chain",
   "displayName": "YW Supply Chain",
-  "aliases": [],
+  "aliases": [
+    "YW"
+  ],
   "region": {
     "countries": [
       "CN"

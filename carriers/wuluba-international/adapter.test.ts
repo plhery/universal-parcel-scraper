@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Wuluba International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Wuluba International', '伍陆捌国际', '深圳市伍陆捌国际货运代理有限公司']) expect(carrierIdFromName(name), name).toBe('wuluba-international');
+    for (const name of ['Wuluba International', '伍陆捌国际', '深圳市伍陆捌国际货运代理有限公司', 'WLBGJ']) expect(carrierIdFromName(name), name).toBe('wuluba-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('wuluba-international');
     expect(parseTrackingInput(`http://www.568gj.cn:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'wuluba-international' });

@@ -12,7 +12,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 
 describe('Hongxin Cross-border Supply Chain', () => {
   it('takes the line’s names and claims no shape', () => {
-    for (const name of ['Hongxin Cross-border Supply Chain', '宏信跨境', '深圳市宏信跨境供应链有限公司']) expect(carrierIdFromName(name), name).toBe('hongxin-cross-border');
+    for (const name of ['Hongxin Cross-border Supply Chain', '宏信跨境', '深圳市宏信跨境供应链有限公司', 'HX LOGISTICS']) expect(carrierIdFromName(name), name).toBe('hongxin-cross-border');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('hongxin-cross-border');
   });
 

@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Feishu Supply Chain', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Feishu Supply Chain', '飞数供应链', '厦门飞数供应链有限公司']) expect(carrierIdFromName(name), name).toBe('feishu-supply-chain');
+    for (const name of ['Feishu Supply Chain', '飞数供应链', '厦门飞数供应链有限公司', 'Feishu']) expect(carrierIdFromName(name), name).toBe('feishu-supply-chain');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('feishu-supply-chain');
     expect(parseTrackingInput(`https://feishu.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'feishu-supply-chain' });

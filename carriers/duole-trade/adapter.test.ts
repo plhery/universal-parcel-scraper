@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Duole Trade Supply Chain', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Duole Trade Supply Chain', '多乐贸易', '深圳市多乐贸易供应链有限公司']) expect(carrierIdFromName(name), name).toBe('duole-trade');
+    for (const name of ['Duole Trade Supply Chain', '多乐贸易', '深圳市多乐贸易供应链有限公司', 'DLMY']) expect(carrierIdFromName(name), name).toBe('duole-trade');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('duole-trade');
     expect(parseTrackingInput(`http://www.dlmy.net:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'duole-trade' });

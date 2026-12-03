@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Dongnan Nuoda', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Dongnan Nuoda', '东南诺达', '深圳市东南诺达供应链管理有限公司']) expect(carrierIdFromName(name), name).toBe('dongnan-nuoda');
+    for (const name of ['Dongnan Nuoda', '东南诺达', '深圳市东南诺达供应链管理有限公司', 'SZDNND']) expect(carrierIdFromName(name), name).toBe('dongnan-nuoda');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('dongnan-nuoda');
     expect(parseTrackingInput(`https://dnnd.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'dongnan-nuoda' });

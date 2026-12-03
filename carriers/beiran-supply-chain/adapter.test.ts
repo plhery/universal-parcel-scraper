@@ -13,7 +13,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 
 describe('Beiran Supply Chain', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Beiran Supply Chain', '贝然', '义乌市贝然供应链管理', '义乌市贝然供应链管理有限公司']) expect(carrierIdFromName(name), name).toBe('beiran-supply-chain');
+    for (const name of ['Beiran Supply Chain', '贝然', '义乌市贝然供应链管理', '义乌市贝然供应链管理有限公司', 'Beiran']) expect(carrierIdFromName(name), name).toBe('beiran-supply-chain');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('beiran-supply-chain');
     expect(parseTrackingInput(`http://www.tengfeikd.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'beiran-supply-chain' });

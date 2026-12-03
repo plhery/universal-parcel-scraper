@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Maxway', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Maxway', '华路物流']) expect(carrierIdFromName(name), name).toBe('maxway');
+    for (const name of ['Maxway', '华路物流', 'MAXPRESS']) expect(carrierIdFromName(name), name).toBe('maxway');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('maxway');
     expect(parseTrackingInput(`https://maxway.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'maxway' });

@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Yaleda International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Yaleda International', '雅乐达', '深圳市雅乐达国际货运代理有限公司']) expect(carrierIdFromName(name), name).toBe('yaleda');
+    for (const name of ['Yaleda International', '雅乐达', '深圳市雅乐达国际货运代理有限公司', 'SZYLD']) expect(carrierIdFromName(name), name).toBe('yaleda');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('yaleda');
     expect(parseTrackingInput(`http://www.yldlog.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'yaleda' });

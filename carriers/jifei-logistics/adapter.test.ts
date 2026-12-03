@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Jifei Logistics', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Jifei Logistics', '极飞物流', '广州极飞国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('jifei-logistics');
+    for (const name of ['Jifei Logistics', '极飞物流', '广州极飞国际物流有限公司', 'JF packet']) expect(carrierIdFromName(name), name).toBe('jifei-logistics');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('jifei-logistics');
     expect(parseTrackingInput(`http://114.132.42.52:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'jifei-logistics' });

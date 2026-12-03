@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Tengyuan International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Tengyuan International', '腾元国际', '深圳市腾元供应链有限公司']) expect(carrierIdFromName(name), name).toBe('tengyuan-international');
+    for (const name of ['Tengyuan International', '腾元国际', '深圳市腾元供应链有限公司', 'Tengyuan']) expect(carrierIdFromName(name), name).toBe('tengyuan-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('tengyuan-international');
     expect(parseTrackingInput(`http://175.27.212.240:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'tengyuan-international' });

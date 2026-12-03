@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Wanhui International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Wanhui International', '万辉国际', '万辉国际物流']) expect(carrierIdFromName(name), name).toBe('wanhui-international');
+    for (const name of ['Wanhui International', '万辉国际', '万辉国际物流', 'WHGJ']) expect(carrierIdFromName(name), name).toBe('wanhui-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('wanhui-international');
     expect(parseTrackingInput(`https://ptwh.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'wanhui-international' });

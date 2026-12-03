@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Nanbotu', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Nanbotu', '南波兔', '南波兔国际物流', '深圳南波兔国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('nanbotu');
+    for (const name of ['Nanbotu', '南波兔', '南波兔国际物流', '深圳南波兔国际物流有限公司', 'NBTSZ']) expect(carrierIdFromName(name), name).toBe('nanbotu');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('nanbotu');
     expect(parseTrackingInput(`http://sznbt.hailei2018.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'nanbotu' });

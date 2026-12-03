@@ -23,7 +23,7 @@ const response = (body: string, init: ResponseInit = {}) => new Response(body,
 
 describe('Jindouyun International numbers', () => {
   it('takes the forwarder’s names', () => {
-    for (const name of ['Jindouyun International', '筋斗云国际物流', '浙江筋斗云供应链管理有限公司']) {
+    for (const name of ['Jindouyun International', '筋斗云国际物流', '浙江筋斗云供应链管理有限公司', 'Jindouyun']) {
       expect(carrierIdFromName(name), name).toBe('jindouyun');
     }
   });

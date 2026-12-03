@@ -13,7 +13,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 
 describe('Diwuzhou International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Diwuzhou International', 'DWZ Express', '递五洲', '递五洲国际物流', '深圳市递五洲国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('diwuzhou-international');
+    for (const name of ['Diwuzhou International', 'DWZ Express', '递五洲', '递五洲国际物流', '深圳市递五洲国际物流有限公司', 'DWZ Expres']) expect(carrierIdFromName(name), name).toBe('diwuzhou-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('diwuzhou-international');
     expect(parseTrackingInput(`http://www.dwz56.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'diwuzhou-international' });

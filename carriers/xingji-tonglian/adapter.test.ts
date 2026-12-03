@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Xingji Tonglian Supply Chain', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Xingji Tonglian Supply Chain', '星际通联', '福建省星际通联供应链有限公司']) expect(carrierIdFromName(name), name).toBe('xingji-tonglian');
+    for (const name of ['Xingji Tonglian Supply Chain', '星际通联', '福建省星际通联供应链有限公司', 'Stellar']) expect(carrierIdFromName(name), name).toBe('xingji-tonglian');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('xingji-tonglian');
     expect(parseTrackingInput(`http://www.xjiexpress.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'xingji-tonglian' });

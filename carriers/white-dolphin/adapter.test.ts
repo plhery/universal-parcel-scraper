@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('White Dolphin Supply Chain', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['White Dolphin Supply Chain', '白海豚', '白海豚供应链有限公司']) expect(carrierIdFromName(name), name).toBe('white-dolphin');
+    for (const name of ['White Dolphin Supply Chain', '白海豚', '白海豚供应链有限公司', 'BHT']) expect(carrierIdFromName(name), name).toBe('white-dolphin');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('white-dolphin');
     expect(parseTrackingInput(`http://www.white-dolphin.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'white-dolphin' });

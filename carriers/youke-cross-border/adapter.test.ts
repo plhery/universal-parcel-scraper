@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Youke Cross-Border', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Youke Cross-Border', '优科跨境', '优科逸']) expect(carrierIdFromName(name), name).toBe('youke-cross-border');
+    for (const name of ['Youke Cross-Border', '优科跨境', '优科逸', 'UCE']) expect(carrierIdFromName(name), name).toBe('youke-cross-border');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('youke-cross-border');
     expect(parseTrackingInput(`http://119.29.37.245:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'youke-cross-border' });

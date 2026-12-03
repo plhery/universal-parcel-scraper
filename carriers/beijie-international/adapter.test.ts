@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Beijie International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Beijie International', '备捷国际', '义乌市备捷供应链管理有限公司']) expect(carrierIdFromName(name), name).toBe('beijie-international');
+    for (const name of ['Beijie International', '备捷国际', '义乌市备捷供应链管理有限公司', 'BJ']) expect(carrierIdFromName(name), name).toBe('beijie-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('beijie-international');
     expect(parseTrackingInput(`https://ywbj.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'beijie-international' });

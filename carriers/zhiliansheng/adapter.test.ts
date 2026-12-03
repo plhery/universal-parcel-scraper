@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Zhiliansheng', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Zhiliansheng', '智联盛', '深圳市智联盛国际供应链管理有限公司']) expect(carrierIdFromName(name), name).toBe('zhiliansheng');
+    for (const name of ['Zhiliansheng', '智联盛', '深圳市智联盛国际供应链管理有限公司', 'ZLS']) expect(carrierIdFromName(name), name).toBe('zhiliansheng');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('zhiliansheng');
     expect(parseTrackingInput(`http://82.156.171.15:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'zhiliansheng' });

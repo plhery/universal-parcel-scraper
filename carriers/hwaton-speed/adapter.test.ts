@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Hwaton Speed', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Hwaton Speed', '华通速达', '深圳市华通速达跨境物流有限公司']) expect(carrierIdFromName(name), name).toBe('hwaton-speed');
+    for (const name of ['Hwaton Speed', '华通速达', '深圳市华通速达跨境物流有限公司', 'HTSD']) expect(carrierIdFromName(name), name).toBe('hwaton-speed');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('hwaton-speed');
     expect(parseTrackingInput(`http://www.hwatonspeed.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'hwaton-speed' });

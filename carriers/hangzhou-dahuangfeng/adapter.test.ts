@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Hangzhou Dahuangfeng International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Hangzhou Dahuangfeng International', '杭州大黄蜂国际物流', '杭州大黄蜂', '杭州大黄蜂国际货运代理有限公司']) expect(carrierIdFromName(name), name).toBe('hangzhou-dahuangfeng');
+    for (const name of ['Hangzhou Dahuangfeng International', '杭州大黄蜂国际物流', '杭州大黄蜂', '杭州大黄蜂国际货运代理有限公司', 'HZDHF']) expect(carrierIdFromName(name), name).toBe('hangzhou-dahuangfeng');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('hangzhou-dahuangfeng');
     expect(parseTrackingInput(`http://www.dhfex.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'hangzhou-dahuangfeng' });

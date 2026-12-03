@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Mai Mai Logistics', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Mai Mai Logistics', '麦麦供应链', '麦麦供应链管理有限公司']) expect(carrierIdFromName(name), name).toBe('maimai-logistics');
+    for (const name of ['Mai Mai Logistics', '麦麦供应链', '麦麦供应链管理有限公司', 'Mai Mai']) expect(carrierIdFromName(name), name).toBe('maimai-logistics');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('maimai-logistics');
     expect(parseTrackingInput(`https://maimai.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'maimai-logistics' });

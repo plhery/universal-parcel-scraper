@@ -18,7 +18,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(page())
 
 describe('Chenghang International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Chenghang International', '呈航国际', '深圳市呈航国际物流有限公司']) expect(carrierIdFromName(name), name).toBe('chenghang-international');
+    for (const name of ['Chenghang International', '呈航国际', '深圳市呈航国际物流有限公司', 'Chenghang']) expect(carrierIdFromName(name), name).toBe('chenghang-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('chenghang-international');
     expect(parseTrackingInput(`http://120.79.224.168:8888/WebTrack?action=list&language=en&istrack=false&bills=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'chenghang-international' });

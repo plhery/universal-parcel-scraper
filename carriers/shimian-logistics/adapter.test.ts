@@ -15,7 +15,7 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
 
 describe('Shimian Logistics', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Shimian Logistics', '世面物流', '广州世面国际货运有限责任公司']) expect(carrierIdFromName(name), name).toBe('shimian-logistics');
+    for (const name of ['Shimian Logistics', '世面物流', '广州世面国际货运有限责任公司', 'SMGJ']) expect(carrierIdFromName(name), name).toBe('shimian-logistics');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('shimian-logistics');
     expect(parseTrackingInput(`http://www.smgj888.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'shimian-logistics' });

@@ -13,7 +13,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 
 describe('Waikai International', () => {
   it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
-    for (const name of ['Waikai International', '外凯国际物流', '外凯国际货运', '上海外凯国际货运代理有限公司', '外凯（上海）国际货物运输代理有限公司']) expect(carrierIdFromName(name), name).toBe('waikai-international');
+    for (const name of ['Waikai International', '外凯国际物流', '外凯国际货运', '上海外凯国际货运代理有限公司', '外凯（上海）国际货物运输代理有限公司', 'WKGJ']) expect(carrierIdFromName(name), name).toBe('waikai-international');
     expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('waikai-international');
     expect(parseTrackingInput(`http://www.shwaikai88.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'waikai-international' });
