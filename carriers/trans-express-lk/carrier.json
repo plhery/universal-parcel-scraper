@@ -17,17 +17,41 @@
   "timezone": "Asia/Colombo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "trans-express-lk",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://tracking.transexpress.lk/tracking",
     "helpUrl": "https://transexpress.lk/about-us/our-company/contact/",
     "canaryUrl": "https://tracking.transexpress.lk/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "recipient",
+      "order_reference",
+      "weight",
+      "cod_amount",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "recipient",
+      "order_reference",
+      "weight",
+      "cod_amount",
+      "remarks"
+    ],
     "unavailable": []
   },
   "links": [],

@@ -1,0 +1,10 @@
+{
+  "data": {
+    "waybill_id": "300260301", "order_no": "DOM-1", "customer_name": "Example Customer", "customer_address": "1 Example Road", "customer_phone_no": "0770000000",
+    "weight": "0.5", "customer_district": "Galle", "customer_city": "Galle", "completed_date": null, "current_status": "In Transit", "placed_date": "2026-03-02 09:00:00",
+    "status_history": [
+      {"name": "Order Placed", "added_date": "2026-03-02 09:00:00", "remarks": ""},
+      {"name": "In Transit", "added_date": "2026-03-03 07:45:00", "remarks": "Bag 12 to Galle"}
+    ]
+  }
+}

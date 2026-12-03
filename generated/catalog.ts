@@ -104770,7 +104770,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Colombo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "trans-express-lk",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.transexpress.lk/tracking",
     "trackingSearchUrl": "https://tracking.transexpress.lk/tracking",

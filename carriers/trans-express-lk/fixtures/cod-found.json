@@ -1,0 +1,20 @@
+{
+  "status_code": 200,
+  "timestamp": "2026-03-09T18:05:00+05:30",
+  "message": "success",
+  "data": [
+    {"key": "order_details", "value": [{"order_date": "2026-03-05 10:12:40", "waybill_id": "20260301", "order_no": "ORDER-1", "customer_name": "Example Customer",
+      "customer_address": "1 Ex********", "customer_phone_no": "770****00", "weight": "1.00", "branch_name": "Kandy", "description": "Books", "cod": 2500,
+      "remarks": "", "client_name": "Example Shop", "customer_district": "Kandy", "customer_city": "Peradeniya", "completed_date": "2026-03-09 16:41:02",
+      "current_status": "Delivered"}]},
+    {"key": "tracking_history", "value": [
+      {"status_name": "Processing", "status_created_at": "2026-03-05 10:12:40", "remarks": null},
+      {"status_name": "Picked Up", "status_created_at": "2026-03-06 14:30:00", "remarks": null},
+      {"status_name": "Dispatched to Branch", "status_created_at": "2026-03-07 21:05:00", "remarks": null},
+      {"status_name": "Dispatched to Branch", "status_created_at": "2026-03-07 21:05:00", "remarks": null},
+      {"status_name": "Out for Delivery", "status_created_at": "2026-03-09 08:15:00", "remarks": null},
+      {"status_name": null, "status_created_at": "2026-03-09 12:00:00", "remarks": "Call Example Customer on 0770000000"},
+      {"status_name": "Delivered", "status_created_at": "2026-03-09 16:41:02", "remarks": "Received by Example Customer"}
+    ]}
+  ]
+}
