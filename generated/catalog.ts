@@ -22459,6 +22459,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "chengxiao-international": {
+    "displayName": "Chengxiao International",
+    "color": "#ad1457",
+    "aliases": [
+      "城晓国际",
+      "义乌城晓国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chengxiao-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://111.231.110.115:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://111.231.110.115:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "111.231.110.115"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "chengyangex": {
     "displayName": "Chengyang Express",
     "color": "#0B3A53",
@@ -123264,6 +123296,7 @@ export const CARRIER_IDS = [
   "chenghang-international",
   "chengtian",
   "chengxian",
+  "chengxiao-international",
   "chengyangex",
   "chengzhi-supply-chain",
   "chenxi-international",
@@ -126937,6 +126970,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "chenghang-international": [],
   "chengtian": [],
   "chengxian": [],
+  "chengxiao-international": [],
   "chengyangex": [],
   "chengzhi-supply-chain": [],
   "chenxi-international": [],

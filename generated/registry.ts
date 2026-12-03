@@ -368,6 +368,7 @@ import { adapter as chengdaInternational } from '../carriers/chengda-internation
 import { adapter as chengfengFreight } from '../carriers/chengfeng-freight/adapter.js';
 import { adapter as chenghangInternational } from '../carriers/chenghang-international/adapter.js';
 import { adapter as chengxian } from '../carriers/chengxian/adapter.js';
+import { adapter as chengxiaoInternational } from '../carriers/chengxiao-international/adapter.js';
 import { adapter as chengyangex } from '../carriers/chengyangex/adapter.js';
 import { adapter as chengzhiSupplyChain } from '../carriers/chengzhi-supply-chain/adapter.js';
 import { adapter as chenxiInternational } from '../carriers/chenxi-international/adapter.js';
@@ -3124,6 +3125,7 @@ export const REGISTRY: RegistryDefinition = {
     "chengfeng-freight": chengfengFreight,
     "chenghang-international": chenghangInternational,
     "chengxian": chengxian,
+    "chengxiao-international": chengxiaoInternational,
     "chengyangex": chengyangex,
     "chengzhi-supply-chain": chengzhiSupplyChain,
     "chenxi-international": chenxiInternational,
@@ -6033,6 +6035,7 @@ export const REGISTRY: RegistryDefinition = {
     "chenghang-international": "chenghang-international",
     "chengtian": "universal",
     "chengxian": "chengxian",
+    "chengxiao-international": "chengxiao-international",
     "chengyangex": "chengyangex",
     "chengzhi-supply-chain": "chengzhi-supply-chain",
     "chenxi-international": "chenxi-international",
