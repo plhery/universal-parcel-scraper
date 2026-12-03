@@ -148,16 +148,17 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
   if (scanCount !== $('.eventInfo').length) throw new SchemaError('Estafeta', 'Estafeta returned scans outside its parcel groups');
   // The summary dates the newest scan, or, for a parcel held back, the newest scan of the step it shows: the notice that
   // holds the parcel, such as the wait to be scheduled for a round or a delay on the road, comes after it. The step shows
-  // in red while the parcel is held, and later as under way while that notice is still the newest scan.
+  // in red while the parcel is held, and later as under way while that notice is still the newest scan. A held summary
+  // can still date the newest scan, as when the hub marks the parcel fragile minutes after a delay on the road.
   const holding = lookup.held || (scans[0] !== undefined && estafetaNotice(scans[0].description));
   const ofStep = ({ description }: { description: string }) => estafetaWording(description) === estafetaWording(lookup.state);
-  const anchor = holding ? scans.find(ofStep) : scans[0];
+  const dated = (scan: { day: string; clock: string } | undefined) => scan?.day === lookup.latestDate && scan.clock === clockText(lookup.latestClock);
   const summaryClock = minutes(clockText(lookup.latestClock));
   // The history can leave out the step's scan of the day the summary dates, such as the parcel's arrival at the office
   // that then holds it: the notice holding the parcel still follows the summary's clock on that day.
   const stepScanMissing = holding && summaryClock !== undefined && !scans.some(scan => ofStep(scan) && scan.day === lookup.latestDate)
     && scans.some(({ day, clock: time, description }) => day === lookup.latestDate && estafetaRoundNotice(description) && (minutes(time) ?? -1) >= summaryClock);
-  if (!stepScanMissing && (anchor?.day !== lookup.latestDate || anchor.clock !== clockText(lookup.latestClock))) throw new IndeterminateError('Estafeta', 'Estafeta latest summary does not match its first scan');
+  if (!stepScanMissing && !dated(scans[0]) && !(holding && dated(scans.find(ofStep)))) throw new IndeterminateError('Estafeta', 'Estafeta latest summary does not match its first scan');
   const latest = events[0]!;
   const current = estafetaStatus(String(latest.description));
   const summary = estafetaStatus(lookup.state);

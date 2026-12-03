@@ -34,9 +34,11 @@ newest scan, and the notice holding the parcel comes after it, so the summary
 is matched to the step's scan and the newest scan gives the stage. Later the
 step can show as under way while that notice is still the newest scan; the
 summary is matched the same way, as it is while a delay on the road, such as
-a blockage, is the newest scan. The history can leave out the step's scan of
-the day the summary dates, such as the parcel's arrival at the office that
-then holds it. The summary is then accepted when a notice holding the parcel
+a blockage, is the newest scan. A held summary can also date the newest scan,
+as when the hub marks the parcel fragile minutes after such a delay; that mark
+is a notice, and the parcel keeps its stage. The history can leave out the
+step's scan of the day the summary dates, such as the parcel's arrival at the
+office that then holds it. The summary is then accepted when a notice holding the parcel
 follows its clock on that day.
 
 Recipient names, postcodes, signatures, proof images and report actions are

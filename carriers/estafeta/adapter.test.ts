@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { resolveResult } from '../../core/result/resolve.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
 import { adapter, EstafetaTracker } from './adapter.js';
@@ -169,6 +170,21 @@ describe('Estafeta bound history', () => {
     expect(() => parseEstafetaHistory($.html(), { ...summary, latestClock: '18:01' })).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     notice.last().text('En proceso de entrega a domicilio');
     expect(() => parseEstafetaHistory($.html(), summary)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+  it('accepts a held summary dating the newest scan, the hub\'s mark that the parcel is fragile after a delay on the road', () => {
+    const $ = load(historyHtml());
+    const [mark, delay] = $('.historyEventRow').first().find('.eventInfo').toArray().map((row) => $(row).children());
+    mark!.first().text('08:03 hrs.'); mark!.last().text('ITEM FRAGIL O DE MANEJO ESPECIAL');
+    delay!.last().text('CARGA DEMORADA POR BLOQUEO O ACCIDENTE EXTERNO EN VIA FEDERAL');
+    const held = { ...lookup(), state: 'En Tránsito', latestClock: '08:03', latestDate: '04/01/2026', held: true as const };
+    const result = parseEstafetaHistory($.html(), held);
+    expect(result).toMatchObject({ status: 'unknown', last_status_text: 'ITEM FRAGIL O DE MANEJO ESPECIAL', last_update_local: '2026-01-04T08:03:00' });
+    expect(result).not.toHaveProperty('current_stage');
+    expect(resolveResult(result).current_stage).toBe('exception');
+    // Under way, the summary still dates the step's scan while the mark is the newest scan.
+    expect(parseEstafetaHistory($.html(), { ...held, held: undefined, latestClock: '18:00', latestDate: '03/01/2026' }).last_update_local).toBe('2026-01-04T08:03:00');
+    expect(() => parseEstafetaHistory($.html(), { ...held, latestClock: '08:04' })).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseEstafetaHistory($.html(), { ...held, latestClock: '08:00' })).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
   it('keeps external transport delays nonterminal', () => {
     expect(estafetaStatus('CARGA DEMORADA POR BLOQUEO O ACCIDENTE EXTERNO EN VIA FEDERAL')).toEqual({ status: 'exception', stage: 'exception' });

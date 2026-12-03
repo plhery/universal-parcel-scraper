@@ -1230,6 +1230,11 @@ describe('status map answers', () => {
     expect(answer('estafeta', null, 'POSIBLE DEMORA EN LA ENTREGA POR LLUVIAS')).toEqual(gap);
   });
 
+  it("leaves Estafeta's mark that the parcel is fragile or for special handling as a notice", () => {
+    expect(answer('estafeta', null, 'ITEM FRAGIL O DE MANEJO ESPECIAL')).toEqual(gap);
+    expect(answer('estafeta', null, 'Item frágil o de manejo especial')).toEqual(gap);
+  });
+
   it("answers La Poste's sentences as Shouwu relays them, without the apostrophes, and the new last-mile lines", () => {
     expect(answer('shouwu', null, 'FR, Votre envoi na pas pu être distribué ce jour. Un avis de passage a été déposé par le facteur dans votre boîte aux lettres.,Exemple'))
       .toEqual(mapped('failed_attempt'));
