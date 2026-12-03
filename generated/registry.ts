@@ -2077,6 +2077,7 @@ import { adapter as sitongInternational } from '../carriers/sitong-international
 import { adapter as sitraEs } from '../carriers/sitra-es/adapter.js';
 import { adapter as sixu } from '../carriers/sixu/adapter.js';
 import { adapter as siyuanInternational } from '../carriers/siyuan-international/adapter.js';
+import { adapter as sjlExpress } from '../carriers/sjl-express/adapter.js';
 import { adapter as sjxExpress } from '../carriers/sjx-express/adapter.js';
 import { adapter as skifCargo } from '../carriers/skif-cargo/adapter.js';
 import { adapter as skladusa } from '../carriers/skladusa/adapter.js';
@@ -4844,6 +4845,7 @@ export const REGISTRY: RegistryDefinition = {
     "sitra-es": sitraEs,
     "sixu": sixu,
     "siyuan-international": siyuanInternational,
+    "sjl-express": sjlExpress,
     "sjx-express": sjxExpress,
     "skif-cargo": skifCargo,
     "skladusa": skladusa,
@@ -8328,7 +8330,7 @@ export const REGISTRY: RegistryDefinition = {
     "siuntos-autobusais": "universal",
     "sixu": "sixu",
     "siyuan-international": "siyuan-international",
-    "sjl-express": "universal",
+    "sjl-express": "sjl-express",
     "sjx-express": "sjx-express",
     "skif-cargo": "skif-cargo",
     "skladusa": "skladusa",

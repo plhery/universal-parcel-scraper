@@ -95179,7 +95179,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "sjl-express",
+      "localClocks": true
     },
     "canaryUrl": "https://sjlexpress.com/",
     "trackingSearchUrl": "https://sjlexpress.com/tracking",
