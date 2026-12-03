@@ -14,17 +14,44 @@
   "timezone": "Europe/Rome",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "smartpost-genova",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
   "portal": {
     "searchUrl": "https://clienti.postofficemanager.it/Tracking/tracking.php?domain=smartpostgenova",
     "helpUrl": "https://www.smartpost.it/tracciatura/",
     "canaryUrl": "https://clienti.postofficemanager.it/Tracking/tracking.php",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "remarks",
+      "origin",
+      "coordinates",
+      "related_tracking_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "remarks",
+      "origin",
+      "coordinates",
+      "related_tracking_numbers"
+    ],
     "unavailable": []
   },
   "links": [],

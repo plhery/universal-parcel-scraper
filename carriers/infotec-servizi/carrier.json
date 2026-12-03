@@ -14,16 +14,35 @@
   "timezone": "Europe/Rome",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "infotec-servizi",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://www.infotecservizi.it/tracking/",
     "canaryUrl": "https://www.infotecservizi.it/tracking/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "history",
+      "scan_times",
+      "recipient_name",
+      "coordinates",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "recipient_name",
+      "coordinates",
+      "proof_of_delivery"
+    ],
     "unavailable": []
   },
   "links": [],

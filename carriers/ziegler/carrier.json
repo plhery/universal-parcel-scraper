@@ -19,18 +19,65 @@
   "timezone": "Europe/Brussels",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ziegler",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "eta"
+  ],
   "portal": {
     "searchUrl": "https://www.tzg-infocenter.com/easytrack/",
     "helpUrl": "https://www.zieglergroup.com/contact/",
     "canaryUrl": "https://www.tzg-infocenter.com/easytrack/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code",
+      "progress_rail",
+      "eta",
+      "customer_reference",
+      "weight",
+      "volume",
+      "parcel_count",
+      "vehicle",
+      "office_contact_details",
+      "signatory",
+      "coordinates",
+      "proof_of_delivery",
+      "parcel_scans",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code",
+      "eta"
+    ],
+    "discarded": [
+      "progress_rail",
+      "customer_reference",
+      "weight",
+      "volume",
+      "parcel_count",
+      "vehicle",
+      "office_contact_details",
+      "signatory",
+      "coordinates",
+      "proof_of_delivery",
+      "parcel_scans",
+      "remarks"
+    ],
+    "unavailable": [
+      "location"
+    ]
   },
   "links": [],
   "detection": []

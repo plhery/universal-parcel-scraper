@@ -1727,6 +1727,12 @@
     "reason": "Fargo tracks by track ids and shop order numbers whose layouts are shared or come from its delivery platform, so no rule claims them."
   },
   {
+    "carrier": "fast-est",
+    "pattern": "^FAST\\d{7}$",
+    "kind": "open",
+    "reason": "Fast.Est's FAST pickup references have one public sample, too few to claim the shape."
+  },
+  {
     "carrier": "fastdrop",
     "pattern": "^\\d{10}$",
     "kind": "by_design",
@@ -4529,6 +4535,12 @@
     "pattern": "^\\d{10}$",
     "kind": "by_design",
     "reason": "One public SPC Worldwide Express consignment number has ten bare digits, a run many carriers share, so nothing in the number points to SPC."
+  },
+  {
+    "carrier": "spediamo",
+    "pattern": "^[A-Z]\\d{12}$",
+    "kind": "open",
+    "reason": "No rule claims a Spediamo code, a letter and twelve digits once its hyphens are removed."
   },
   {
     "carrier": "spedire",

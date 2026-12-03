@@ -1,4 +1,27 @@
 {
   "carrier": "postplus",
-  "entries": []
+  "entries": [
+    {"code": "OFFICE_OF_EXCHANGE_PREALERT", "wording": "Office of exchange pre-alert/posting", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The electronic notice that the parcel is coming to PostPlus's office of exchange; the tracking page's script shows it as booked."},
+    {"code": "OFFICE_OF_EXCHANGE_PLANNED", "wording": "OFFICE_OF_EXCHANGE_PLANNED", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's script shows it as booked, with the pre-alert. Its message was not seen."},
+    {"code": "OFFICE_OF_EXCHANGE_RECEIVED", "wording": "Receive item at office of exchange (Otb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "PostPlus's hub receives the item for dispatch abroad; the page shows it at the sorting hub."},
+    {"code": "OFFICE_OF_EXCHANGE_SORTING", "wording": "Insert item into bag (Otb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Bagged at PostPlus's hub for the outbound dispatch."},
+    {"code": "OFFICE_OF_EXCHANGE_HANDLED", "wording": "OFFICE_OF_EXCHANGE_HANDLED", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "One of the hub's four scans the page shows at the sorting hub. Its message was not seen."},
+    {"code": "OFFICE_OF_EXCHANGE_DEPARTED", "wording": "Departed from office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The dispatch left PostPlus's hub; the page words it as left the sorting hub."},
+    {"code": "HELD_BY_CUSTOMS", "wording": "HELD_BY_CUSTOMS", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as held by customs. Its message was not seen."},
+    {"code": "STOPPED_BY_CUSTOMS", "wording": "STOPPED_BY_CUSTOMS", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as held by customs, with HELD_BY_CUSTOMS. Its message was not seen."},
+    {"code": "IN_DELIVERY", "wording": "IN_DELIVERY", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as out for delivery. Its message was not seen."},
+    {"code": "DELIVERY_ATTEMPT", "wording": "DELIVERY_ATTEMPT", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as delivery attempted. Its message was not seen."},
+    {"code": "ITEM_AT_COLLECTION_POINT", "wording": "ITEM_AT_COLLECTION_POINT", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as ready for pickup. Its message was not seen."},
+    {"code": "DELIVERED", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"code": "RETURNED", "wording": "RETURNED", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The page shows it, and every later event but a delivery, as returning to the sender. Its message was not seen."},
+    {"code": "RETURN_ARRIVAL_SCAN", "wording": "RETURN_ARRIVAL_SCAN", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as returning to the sender, with RETURNED. Its message was not seen."},
+    {"code": "DELIVERY_REJECTED", "wording": "DELIVERY_REJECTED", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as a delivery problem. Its message was not seen."},
+    {"code": "DELIVERY_CANCELLED", "wording": "DELIVERY_CANCELLED", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as a delivery problem. Its message was not seen."},
+    {"code": "UNDELIVERABLE", "wording": "UNDELIVERABLE", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as a delivery problem. Its message was not seen."},
+    {"code": "DAMAGED", "wording": "DAMAGED", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as a delivery problem. Its message was not seen."},
+    {"code": "DESTROYED", "wording": "DESTROYED", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as a delivery problem. Its message was not seen."},
+    {"code": "TRANSIT_CANCELLED", "wording": "TRANSIT_CANCELLED", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as a delivery problem. Its message was not seen."},
+    {"code": "INFO", "wording": "INFO", "language": "en", "confirmedBy": "bundle", "note": "A notice the page shows greyed out, keeping the stage of the event before it."},
+    {"code": "INFO_INTERNAL", "wording": "INFO_INTERNAL", "language": "en", "confirmedBy": "bundle", "note": "An internal notice the page shows greyed out, keeping the stage of the event before it."}
+  ]
 }

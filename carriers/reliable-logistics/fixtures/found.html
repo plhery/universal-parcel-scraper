@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tracking | Reliable Logistics</title>
+  </head>
+  <body>
+    <main id="content" class="site-main">
+      <div class="page-content" id="content">
+        <div class="trackv2-page" xmlns:dt="urn:dt" xmlns:msxsl="urn:schemas-microsoft-com:xslt" xmlns:filename="tracking_milestone">
+          <link rel="stylesheet" href="/assets/css/tracking_v2.css" />
+          <h1 class="page-header" phrase="CustTrackingTitle" translated="1">Tracking</h1>
+          <div class="tv2-search-row">
+            <form method="post" action="/custtracking" class="tv2-search">
+              <input type="hidden" name="language" value="998e43ad-0db3-4115-b460-263b4087e45a" />
+              <input class="form-control tv2-search-input" name="tracknbr" value="RL2026031000001" placeholder="Enter tracking number" phrase="CustTrackingEnterTrackingNumber" required="1" translated="1" />
+              <button class="btn btn-primary tv2-search-btn" phrase="CustTrackingTrack" translated="1">Track</button>
+            </form>
+          </div>
+          <div id="trackv2" data-created="2026-03-10 09:15:00" data-est="2026-03-16" data-est2="" data-delivered="" data-shipper-city="Mississauga" data-shipper-province="ON" data-origin-city="Mississauga" data-origin-province="ON" data-dest-city="Burnaby" data-dest-province="BC">
+            <div class="tv2-hero" id="tv2hero">
+              <canvas id="tv2confetti"></canvas>
+              <div class="tv2-hero-main">
+                <div class="tv2-status-label" id="tv2statuslabel"></div>
+                <div class="tv2-status-date" id="tv2statusdate"></div>
+                <div class="tv2-status-sub" id="tv2statussub"></div>
+              </div>
+            </div>
+            <div class="tv2-alert" id="tv2alert" style="display:none"></div>
+            <div class="tv2-milestones">
+              <div class="tv2-bar"><div class="tv2-fill" id="tv2fill"></div><div class="tv2-truck" id="tv2truck"></div></div>
+              <div class="tv2-node" data-stage="1"><span class="tv2-dot"></span><span class="tv2-node-label">Order Received</span></div>
+              <div class="tv2-node" data-stage="2"><span class="tv2-dot"></span><span class="tv2-node-label">At ShipEzee Terminal</span></div>
+              <div class="tv2-node" data-stage="3"><span class="tv2-dot"></span><span class="tv2-node-label">In Transit</span></div>
+              <div class="tv2-node" data-stage="4"><span class="tv2-dot"></span><span class="tv2-node-label">Out for Delivery</span></div>
+              <div class="tv2-node" data-stage="5"><span class="tv2-dot"></span><span class="tv2-node-label">Delivered</span></div>
+            </div>
+            <h2 class="tv2-section-title">Shipment History</h2>
+            <ul class="tv2-timeline" id="tv2timeline">
+              <li class="tv2-event" data-code="410" data-dt="2026-03-14 08:02:11" data-city="Burnaby" data-province="BC" data-date="Saturday, March 14">
+                <span class="tv2-event-dot"></span>
+                <div class="tv2-event-desc">Out for delivery</div>
+                <div class="tv2-event-meta">8:02 a.m. · Burnaby, BC</div>
+              </li>
+              <li class="tv2-event" data-code="ArrivedAtTerminal" data-dt="2026-03-13T21:40:00" data-city="Richmond" data-province="BC" data-date="Friday, March 13">
+                <span class="tv2-event-dot"></span>
+                <div class="tv2-event-desc">Arrived at terminal</div>
+                <div class="tv2-event-meta">9:40 p.m. · Richmond, BC</div>
+              </li>
+              <li class="tv2-event" data-code="325" data-dt="2026-03-11 18:05:00" data-city="Mississauga" data-province="ON" data-date="Wednesday, March 11">
+                <span class="tv2-event-dot"></span>
+                <div class="tv2-event-desc">Departed terminal</div>
+                <div class="tv2-event-meta">6:05 p.m. · Mississauga, ON</div>
+              </li>
+              <li class="tv2-event" data-code="215" data-dt="2026-03-11 10:20:00" data-city="Mississauga" data-province="ON" data-date="Wednesday, March 11">
+                <span class="tv2-event-dot"></span>
+                <div class="tv2-event-desc">In customs clearance</div>
+                <div class="tv2-event-meta">10:20 a.m. · Mississauga, ON</div>
+              </li>
+              <li class="tv2-event" data-code="205" data-dt="2026-03-10 16:45:30" data-city="Mississauga" data-province="ON" data-date="Tuesday, March 10">
+                <span class="tv2-event-dot"></span>
+                <div class="tv2-event-desc">Parcel scanned at the ShipEzee terminal</div>
+                <div class="tv2-event-meta">4:45 p.m. · Mississauga, ON</div>
+              </li>
+              <li class="tv2-event" data-code="205" data-dt="2026-03-10 16:45:30" data-city="Mississauga" data-province="ON" data-date="Tuesday, March 10">
+                <span class="tv2-event-dot"></span>
+                <div class="tv2-event-desc">Parcel scanned at the ShipEzee terminal</div>
+                <div class="tv2-event-meta">4:45 p.m. · Mississauga, ON</div>
+              </li>
+              <li class="tv2-event" data-code="110" data-dt="2026-03-10 12:00:00" data-city="" data-province="" data-date="Tuesday, March 10">
+                <span class="tv2-event-dot"></span>
+                <div class="tv2-event-desc">Shipment details corrected</div>
+                <div class="tv2-event-meta">12:00 p.m.</div>
+              </li>
+              <li class="tv2-event" data-code="100" data-dt="2026-03-10 09:15:00" data-city="" data-province="" data-date="Tuesday, March 10">
+                <span class="tv2-event-dot"></span>
+                <div class="tv2-event-desc">Order received</div>
+                <div class="tv2-event-meta">9:15 a.m.</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="/assets/js/tracking_v2.js?hv=4d2005ff"></script>
+  </body>
+</html>

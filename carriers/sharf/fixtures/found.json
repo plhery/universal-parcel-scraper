@@ -1,0 +1,55 @@
+{
+  "transactionId": "20260305103300000",
+  "status": 200,
+  "message": "OK",
+  "data": {
+    "pedido_saio": {
+      "codigo": "SHF26030200001",
+      "fechaCreacion": "2026-03-02T09:15:22.000Z",
+      "isSameDay": false,
+      "estado": "ENTREGADO",
+      "descripcionMotivacion": "AUSENTE",
+      "observacionRechazo": "",
+      "permiteSegundoIntentoPS": false,
+      "detallePedido": [
+        {
+          "orden": 1,
+          "contacto": "EJEMPLO REMITENTE",
+          "direccion": "AV. EJEMPLO 100",
+          "distrito": { "nombre": "MIRAFLORES", "provinciaId": 128 },
+          "puntoScharff": null
+        },
+        {
+          "orden": 2,
+          "contacto": "EJEMPLO DESTINATARIO",
+          "direccion": "JR. EJEMPLO 200",
+          "distrito": { "nombre": "SURCO", "provinciaId": 128 },
+          "puntoScharff": null
+        }
+      ]
+    },
+    "workflow_saio": [
+      { "estado": "ERR", "fecha": "03/03/2026", "hora": "09:40", "imageUrl": null },
+      { "estado": "REC", "fecha": "03/03/2026", "hora": "11:05", "imageUrl": null },
+      { "estado": "PRG", "fecha": "04/03/2026", "hora": "07:30", "imageUrl": null },
+      { "estado": "ERU", "fecha": "04/03/2026", "hora": "08:12", "imageUrl": null },
+      { "estado": "NEN", "fecha": "04/03/2026", "hora": "13:47", "imageUrl": "https://example.com/photo-1.jpg" },
+      { "estado": "ETC", "fecha": "05/03/2026", "hora": "10:32", "imageUrl": "https://example.com/photo-2.jpg,https://example.com/photo-3.jpg" },
+      { "estado": "ERU", "fecha": "05/03/2026", "hora": "08:05", "imageUrl": null }
+    ],
+    "sinamet_data": {
+      "Tracking": {
+        "ListaTrackingIncidencia": [
+          { "Descripcion": "RECOGIDO A (EN) ALMACEN EJEMPLO", "Fecha": "03/03/2026", "Hora": "11:05" },
+          { "Descripcion": "PAQUETE EN TRÁNSITO", "Fecha": "03/03/2026", "Hora": "18:20" },
+          { "Descripcion": "OBSERVACION: LLAMAR A EJEMPLO DESTINATARIO", "Fecha": "04/03/2026", "Hora": "12:00" },
+          { "Descripcion": "SE ENTREGO PAQUETE A EJEMPLO DESTINATARIO", "Fecha": "05/03/2026", "Hora": "10:32" }
+        ]
+      }
+    },
+    "entrega_estimada": "2026-03-05T00:00:00.000Z",
+    "entrega_estimada_original": "2026-03-04T00:00:00.000Z"
+  },
+  "error": false,
+  "canTakeSurvey": false
+}

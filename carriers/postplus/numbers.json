@@ -19,6 +19,25 @@
         "confidence": "high"
       },
       "note": "The placeholder of PostPlus's own track-and-trace form; a checksum-valid S10 number issued by Lithuania Post."
+    },
+    {
+      "number": "LV102226384UZ",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://post.plus/_next/static/chunks/3p0leyewrj855.js",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "intl-post",
+        "confidence": "high"
+      },
+      "note": "The example the tracking form's script falls back to; a UPU S10 number issued by Uzbekistan Post. PostPlus's tracker shows it delivered in Bosnia and Herzegovina."
     }
   ]
 }

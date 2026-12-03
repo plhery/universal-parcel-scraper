@@ -25,10 +25,13 @@ const NOT_FOUND = /^No hemos encontrado ningún envío con código de barras\s+(
 // A firewall or bot check's page, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|_cf_chl_opt|cf-turnstile|g-recaptcha|h-captcha|captcha/i;
 
-/** Letters and digits, as the barcode reads once separators are removed. */
-export function normalizeHispapostNumber(raw: string): string {
+/**
+ * Letters and digits, as the barcode reads once separators are removed. `provider` names
+ * the operator whose host of the tracking app is asked, in errors.
+ */
+export function normalizeHispapostNumber(raw: string, provider = PROVIDER): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
-  if (!BARCODE.test(number)) throw new InvalidInputError(PROVIDER, 'Hispapost barcodes are six to forty letters and digits');
+  if (!BARCODE.test(number)) throw new InvalidInputError(provider, `${provider} barcodes are six to forty letters and digits`);
   return number;
 }
 
@@ -44,28 +47,28 @@ export function hispapostBarcode(number: string): string {
 const blocked = (html: string) => BLOCKED.test(html.slice(0, 64_000));
 
 /** The token the tracking page's form carries, which its post must send back with the page's session. */
-export function hispapostFormToken(html: string): string {
+export function hispapostFormToken(html: string, provider = PROVIDER): string {
   const $ = load(html);
   const token = $('form[action="/tracking"] input[name="authenticity_token"]').attr('value')?.trim() ?? '';
   if (TOKEN.test(token) && $('form[action="/tracking"] input[name="barcode"]').length === 1) return token;
-  if (blocked(html)) throw new ChallengeError(PROVIDER, 'Hispapost answered with a browser check');
-  throw new SchemaError(PROVIDER, 'Hispapost’s tracking page has no form');
+  if (blocked(html)) throw new ChallengeError(provider, `${provider} answered with a browser check`);
+  throw new SchemaError(provider, `${provider}’s tracking page has no form`);
 }
 
 /**
  * The tracker's refusal, HTTP 422: the form again with a flash message. Only
  * the message for the barcode asked says there is no such parcel.
  */
-export function parseHispapostRefusal(html: string, rawNumber: string): never {
-  const number = normalizeHispapostNumber(rawNumber);
+export function parseHispapostRefusal(html: string, rawNumber: string, provider = PROVIDER): never {
+  const number = normalizeHispapostNumber(rawNumber, provider);
   const message = clean(load(html)('.alert-danger').clone().children('button').remove().end().text(), 200);
   const named = NOT_FOUND.exec(message)?.[1];
   if (named) {
-    if (normalizeTrackingNumber(named) !== number) throw new SchemaError(PROVIDER, 'Hispapost answered for a different barcode');
-    throw new NotFoundError(PROVIDER);
+    if (normalizeTrackingNumber(named) !== number) throw new SchemaError(provider, `${provider} answered for a different barcode`);
+    throw new NotFoundError(provider);
   }
-  if (blocked(html)) throw new ChallengeError(PROVIDER, 'Hispapost answered with a browser check');
-  throw new SchemaError(PROVIDER, 'Hispapost refused the lookup without saying why');
+  if (blocked(html)) throw new ChallengeError(provider, `${provider} answered with a browser check`);
+  throw new SchemaError(provider, `${provider} refused the lookup without saying why`);
 }
 
 /**
@@ -73,22 +76,22 @@ export function parseHispapostRefusal(html: string, rawNumber: string): never {
  * when it was set, under a heading naming the barcode. It has no history,
  * place or recipient.
  */
-export function parseHispapost(html: string, rawNumber: string): CarrierResult {
-  const number = normalizeHispapostNumber(rawNumber);
+export function parseHispapost(html: string, rawNumber: string, provider = PROVIDER): CarrierResult {
+  const number = normalizeHispapostNumber(rawNumber, provider);
   const $ = load(html);
   const title = TITLE.exec(clean($('.page-title h1').first().text(), 120))?.[1];
   if (!title) {
-    if (blocked(html)) throw new ChallengeError(PROVIDER, 'Hispapost answered with a browser check');
-    throw new SchemaError(PROVIDER, 'Hispapost returned an unexpected page');
+    if (blocked(html)) throw new ChallengeError(provider, `${provider} answered with a browser check`);
+    throw new SchemaError(provider, `${provider} returned an unexpected page`);
   }
-  if (normalizeTrackingNumber(title) !== number) throw new SchemaError(PROVIDER, 'Hispapost answered for a different barcode');
+  if (normalizeTrackingNumber(title) !== number) throw new SchemaError(provider, `${provider} answered for a different barcode`);
   const info = $('.tracking-info');
   const description = clean(info.find('p.h2').first().text(), 160);
   const shown = paddedDate(clean(info.find('p.h4').first().text(), 40));
-  if (info.length !== 1 || !description) throw new SchemaError(PROVIDER, 'Hispapost returned a parcel without its status');
+  if (info.length !== 1 || !description) throw new SchemaError(provider, `${provider} returned a parcel without its status`);
   // The status's clock: Hispapost's wall clock to the minute.
   const clock = shown ? CLOCK.test(shown) ? zonedTime(shown, 'dd/MM/yyyy HH:mm', ZONE) : null : undefined;
-  if (clock === null) throw new SchemaError(PROVIDER, 'Hispapost returned an invalid status time');
+  if (clock === null) throw new SchemaError(provider, `${provider} returned an invalid status time`);
   const staged = hispapostStage(description);
   const event: CarrierEvent = {
     ...(clock ? { time: clock.iso } : {}),

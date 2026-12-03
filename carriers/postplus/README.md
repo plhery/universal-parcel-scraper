@@ -1,29 +1,57 @@
 # PostPlus
 
-PostPlus parcels use enabled universal providers. There is no dedicated adapter.
+PostPlus parcels are tracked on its own tracker.
 
 ## Numbers
 
 PostPlus (Post+ B.V.) is a postal consolidator with its hub near Amsterdam Schiphol. It sorts
 cross-border small packets and parcels and hands them to postal operators and other delivery
-companies. Its tracking form's example is a UPU S10 number issued by Lithuania Post. Postal
-detection names the issuing post for S10 numbers, so no rule claims them.
+companies. Its tracking page says its numbers are UPU S10 numbers, two letters, nine digits and two
+letters; its examples are issued by Lithuania Post and Uzbekistan Post. Postal detection names the
+issuing post for S10 numbers, so no rule claims them. The tracker also finds a parcel by the
+sender's number.
+
+## How it works
+
+The tracking page asks `post.plus/api/tracking/search?code={number}` over plain HTTP, without a
+verification. The service refuses a request that does not come from its own pages, so the adapter
+sends the tracking page's address as `Referer`. It asks for the number alone and reads the parcel
+listed under it, by its PostPlus, manifest, sender's or delivery carrier's number: the events' times,
+codes, categories, wording and places, the destination country and the delivery carrier's number. A
+lookup that fails to reach the tracker or hangs gets one more try.
+
+- `[]` is a number the tracker does not know: not found. The page words it "No scans found".
+- A parcel listed without events has no history yet.
+- A list without a parcel under the number, or with two, is inconclusive. So is a refusal of the
+  number (`invalid_code`). `rate_limited` and HTTP 429 are a rate limit. A refusal of the caller
+  (`forbidden`), an outage (`not_configured`), a redirect or another HTTP answer is an unavailable
+  tracker.
+
+## Notes
+
+- An event's code stages it where the tracking page's script names it. Another code falls to the
+  shared wording rules on its message, then to its category. INFO codes and the `Info` category are
+  notices, which the page greys out: they keep the stage of the event before them.
+- From the first return code on, the page reads every movement as the trip back to the sender, and
+  so does the adapter: those events and the delivery that ends the return are `returned`.
+- Event times state their offset, which is kept. The page's script also reads a time without one,
+  which stays a wall clock.
+- `PPLUS` is PostPlus's own hub, which the page names only as a sorting hub, so it gives no place. A
+  country code is named in English and the page's airports by their cities.
+- The reply names the delivery carrier and its number. The number is kept when it is not the one
+  asked; the carrier is named only when the catalog knows it by its name or link and its own rule
+  claims the whole number.
+- The page's translate link asks again with `lang`, which adds a machine translation. The adapter
+  keeps the carrier's own wording.
+- The sender's number is read only to find the parcel.
 
 ## Links
 
-The home page reads a number from its `tracking` parameter and submits its tracking form with
-it, so `post.plus/?tracking={number}` opens one parcel.
-
-## Why there is no adapter
-
-The tracking page asks `post.plus/api/tracking/search?code={number}` over plain HTTP, without a
-verification; the service refuses a request that does not come from its own pages, which a
-same-origin `Referer` or `Sec-Fetch-Site` header satisfies. It answers a list of parcels, each
-with its numbers, destination country, delivery carrier and events, and `[]` for a number it does
-not know. No public page shows a number PostPlus tracks, so the shape of a known parcel's events
-is unverified.
+`post.plus/?tracking={number}` redirects to the tracking page, which looks the number up from its
+`code` parameter, so it opens one parcel.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `POSTPLUS_TRACKING_NUMBER` outside the repository for a found parcel and run
+`npm run test:carriers:live -- carriers/postplus`. The not-found check asks an invented number, or
+`POSTPLUS_UNKNOWN_NUMBER` when set.

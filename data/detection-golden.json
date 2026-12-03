@@ -86808,6 +86808,17 @@
     "candidates": []
   },
   {
+    "input": "A936-220-379-403",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "la-poste"
+    ],
+    "asked": [
+      "la-poste"
+    ]
+  },
+  {
     "input": "A95983638AK",
     "carrier": "unknown",
     "confidence": "low",
@@ -99125,6 +99136,19 @@
     ]
   },
   {
+    "input": "FAST0172325",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "post-haste",
+      "team-global-express"
+    ],
+    "asked": [
+      "team-global-express",
+      "post-haste"
+    ]
+  },
+  {
     "input": "FB1709150187001586",
     "carrier": "fastbox",
     "confidence": "high",
@@ -108313,6 +108337,18 @@
     ],
     "asked": [
       "cyprus-post",
+      "chronopost"
+    ]
+  },
+  {
+    "input": "LV102226384UZ",
+    "carrier": "intl-post",
+    "confidence": "high",
+    "candidates": [
+      "intl-post"
+    ],
+    "asked": [
+      "uzbekistan-post",
       "chronopost"
     ]
   },

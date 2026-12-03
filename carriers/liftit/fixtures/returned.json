@@ -1,0 +1,30 @@
+{
+  "data": {
+    "arrive_time": "2022-12-15T19:08:29Z",
+    "delivered_time": "2022-12-15T19:12:46Z",
+    "estimated_time": 87.6500015258789,
+    "eta_time": "2022-12-15T20:16:54Z",
+    "going_time": "2022-12-15T18:49:22Z",
+    "km": 30.674999237060547,
+    "service": {
+      "driver_assignment_time": "2022-12-14T22:57:11Z",
+      "id": 1143949,
+      "organization": {
+        "id": 1468
+      },
+      "organization_id": 1468,
+      "reference_id": null,
+      "scheduled_time": "2022-12-15T12:00:00Z",
+      "uuid": "9EC13D10D771011FL"
+    },
+    "status": 101,
+    "task_id": 7048704,
+    "task_type": "u",
+    "tracking": null,
+    "unload_time": "2022-12-15T19:11:56Z",
+    "updated_at": "2025-07-06T03:08:19Z",
+    "uuid": "T03D23446F1868EE13CL",
+    "warehouse": "2022-12-14T18:04:08Z"
+  },
+  "status": "ok"
+}

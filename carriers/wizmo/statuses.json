@@ -1,4 +1,12 @@
 {
   "carrier": "wizmo",
-  "entries": []
+  "entries": [
+    {"code": "PRE_TRANSIT", "wording": "Ready", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's script shows PRE_TRANSIT as its Shipment Ready step."},
+    {"code": "IN_TRANSIT", "wording": "In-Transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The script's In-Transit step."},
+    {"code": "OUT_FOR_DELIVERY", "wording": "In-Transit", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The script puts OUT_FOR_DELIVERY on its In-Transit step; the code names the delivery round."},
+    {"code": "DELIVERED", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The script's Delivered step."},
+    {"code": "CANCELLED", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The script reads CANCELLED and CANCELED alike."},
+    {"code": "CANCELED", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The script reads CANCELLED and CANCELED alike."},
+    {"code": "ERROR", "wording": "Error", "language": "en", "confirmedBy": "bundle", "note": "The script shows ERROR as Error, marked as a cancellation is and on no step. It names no step of the parcel, so it has no stage."}
+  ]
 }

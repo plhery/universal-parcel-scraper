@@ -16,17 +16,48 @@
   "timezone": "Europe/Rome",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "la-nuova-posta",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "pickup_point",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
   "portal": {
     "url": "https://www.nuovaposta.com/tracking/{trackingNumber}/",
     "searchUrl": "https://www.nuovaposta.com/tracking/",
     "canaryUrl": "https://www.nuovaposta.com/tracking/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "pickup_point",
+      "office_contact_details",
+      "origin",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "pickup_point",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "office_contact_details",
+      "origin"
+    ],
     "unavailable": []
   },
   "links": [

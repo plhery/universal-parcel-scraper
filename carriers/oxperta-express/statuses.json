@@ -1,4 +1,17 @@
 {
   "carrier": "oxperta-express",
-  "entries": []
+  "entries": [
+    {"code": "PENDIENTE_RECOGIDA", "wording": "Pendiente de recogida", "stage": "registered", "language": "es", "confirmedBy": "bundle", "note": "The tracking widget's label; it puts the state on the first step, Recogida."},
+    {"code": "EN_RECOGIDA", "wording": "en recogida", "stage": "registered", "language": "es", "confirmedBy": "bundle", "note": "The widget has no label for it and shows the code in lower case; it puts the state on the first step, before the collection."},
+    {"code": "RECOGIDO", "wording": "recogido", "stage": "accepted", "language": "es", "confirmedBy": "bundle", "note": "Collected: the widget shows the code in lower case and puts it on the second step, En tránsito."},
+    {"code": "EN_TRANSITO", "wording": "En tránsito", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "The tracking widget's label, on the second step."},
+    {"code": "EN_CLASIFICACION", "wording": "en clasificacion", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "Being sorted: the widget shows the code in lower case and puts it on the second step."},
+    {"code": "CLASIFICADO", "wording": "clasificado", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "Sorted: the widget shows the code in lower case and puts it on the second step."},
+    {"code": "ENTREGA_PENDIENTE", "wording": "Entrega pendiente", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "The tracking widget's label; it puts the state back on the second step, so the parcel is not out for delivery."},
+    {"code": "EN_REPARTO", "wording": "En reparto", "stage": "out_for_delivery", "language": "es", "confirmedBy": "bundle", "note": "The tracking widget's label, on the third step."},
+    {"code": "ENTREGADO_EN_PUNTO", "wording": "entregado en punto", "stage": "ready_for_pickup", "language": "es", "confirmedBy": "bundle", "note": "Left at a pickup point: the widget puts it on the third step, En reparto, not on Entregado, so the recipient has yet to collect it."},
+    {"code": "ENTREGADO", "wording": "Entregado", "stage": "delivered", "language": "es", "confirmedBy": "bundle", "note": "The tracking widget's label, on the last step."},
+    {"code": "ENTREGADO_FIRMADO", "wording": "entregado firmado", "stage": "delivered", "language": "es", "confirmedBy": "bundle", "note": "Delivered against a signature: the widget shows the code in lower case and puts it on the last step."},
+    {"code": "INCIDENCIA", "wording": "Con incidencia", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "The tracking widget's label; it marks the shipment with a warning and asks the recipient to call customer service."}
+  ]
 }

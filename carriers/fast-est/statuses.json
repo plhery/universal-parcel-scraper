@@ -1,4 +1,10 @@
 {
   "carrier": "fast-est",
-  "entries": []
+  "entries": [
+    {"wording": "Ritiro inserito", "stage": "registered", "language": "it", "confirmedBy": "live", "note": "The first step of a pickup, booked on the portal (Ritiro inserito a portale)."},
+    {"wording": "Ritiro pre-pianificato", "stage": "registered", "language": "it", "confirmedBy": "live", "note": "The pickup is planned and the customer is to be called to agree an appointment."},
+    {"wording": "Ritiro confermato", "stage": "registered", "language": "it", "confirmedBy": "portal", "note": "An archived capture of the pickup sample words its appointment so, with its day and hours; the page now words the same step Appuntamento confermato."},
+    {"wording": "Appuntamento confermato", "stage": null, "language": "it", "confirmedBy": "live", "note": "An appointment, with its day and hours in the description. A pickup and a delivery can both have one, so it keeps the stage before it."},
+    {"wording": "Ritiro evaso", "stage": "accepted", "language": "it", "confirmedBy": "live", "note": "The pickup is done: the goods were collected and any service carried out."}
+  ]
 }

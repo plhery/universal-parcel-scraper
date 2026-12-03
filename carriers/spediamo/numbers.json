@@ -1,5 +1,27 @@
 {
   "carrier": "spediamo",
-  "gap": "No public page shows a Spediamo shipment number.",
-  "records": []
+  "records": [
+    {
+      "number": "A936-220-379-403",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://spediamo.it/supporto",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "la-poste"
+        ]
+      },
+      "note": "The example code of the shipment field on Spediamo's support form. Its tracker answers it as a delivered demonstration shipment booked with SDA."
+    }
+  ]
 }

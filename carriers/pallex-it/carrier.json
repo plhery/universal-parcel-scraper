@@ -17,19 +17,75 @@
   "timezone": "Europe/Rome",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "pallex-it",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta",
+    "weight"
+  ],
   "portal": {
     "url": "https://tracking.pallexitalia.it/#track-and-trace/{trackingNumber}",
     "searchUrl": "https://tracking.pallexitalia.it/",
     "canaryUrl": "https://tracking.pallexitalia.it/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "delivered_at",
+      "weight",
+      "parcel_count",
+      "volume",
+      "destination",
+      "customer_reference",
+      "payment_details",
+      "delivery_partner",
+      "office_contact_details",
+      "delivery_partner_reference",
+      "progress_rail",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "weight"
+    ],
+    "discarded": [
+      "delivered_at",
+      "parcel_count",
+      "volume",
+      "destination",
+      "customer_reference",
+      "payment_details",
+      "delivery_partner",
+      "office_contact_details",
+      "delivery_partner_reference",
+      "progress_rail",
+      "remarks"
+    ],
+    "unavailable": [
+      "offset_timestamps"
+    ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "tracking.pallexitalia.it"
+      ],
+      "fragment": "^track-and-trace/(IT\\d{10})/?$"
+    }
+  ],
   "detection": []
 }

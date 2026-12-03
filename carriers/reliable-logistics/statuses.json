@@ -1,4 +1,34 @@
 {
   "carrier": "reliable-logistics",
-  "entries": []
+  "entries": [
+    {"code": "100", "wording": "OrderReceived", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's script (tracking_v2.js) names code 100 OrderReceived and puts it in its first milestone, order received."},
+    {"code": "105", "wording": "ParcelManifest", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "Code 105 in the tracking page's script, in its first milestone, order received."},
+    {"code": "110", "wording": "Corrected", "language": "en", "confirmedBy": "bundle", "note": "Code 110 in the tracking page's script: a correction of the shipment's details, which moves nothing."},
+    {"code": "115", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Code 115 in the tracking page's script, which shows the shipment as cancelled unless a later scan moved it."},
+    {"code": "120", "wording": "Yourparcelisonitsway", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "Code 120 in the tracking page's script, in its first milestone, order received, before any terminal scan."},
+    {"code": "125", "wording": "OnHold", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Code 125 in the tracking page's script, which warns that the shipment is on hold."},
+    {"code": "200", "wording": "ManifestScanned", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "Code 200 in the tracking page's script, the first of its milestone at the ShipEzee terminal."},
+    {"code": "201", "wording": "ParcelLocalScanned", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Code 201 in the tracking page's script, in its milestone at the ShipEzee terminal."},
+    {"code": "205", "wording": "ParcelScanned", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Code 205 in the tracking page's script, in its milestone at the ShipEzee terminal."},
+    {"code": "210", "wording": "ParcelArrived", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Code 210 in the tracking page's script, in its milestone at the ShipEzee terminal."},
+    {"code": "215", "wording": "InCustomsClerance", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "Code 215 in the tracking page's script, spelled so."},
+    {"code": "220", "wording": "DepartedLocalTerminal", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Code 220 in the tracking page's script."},
+    {"code": "300", "wording": "CarrierProcessing", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Code 300 in the tracking page's script, the first of its in-transit milestone."},
+    {"code": "305", "wording": "ScheduledForDelivery", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Code 305 in the tracking page's script, in its in-transit milestone, before out for delivery."},
+    {"code": "310", "wording": "DeliveryAttempt", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "Code 310 in the tracking page's script, which warns that a delivery was attempted and the carrier will try again or leave pickup instructions."},
+    {"code": "315", "wording": "Damaged", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Code 315 in the tracking page's script, which warns that the parcel was reported damaged."},
+    {"code": "320", "wording": "Delay", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Code 320 in the tracking page's script, which warns that the shipment is delayed."},
+    {"code": "325", "wording": "DepartedTerminal", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Code 325 in the tracking page's script."},
+    {"code": "330", "wording": "EnRoute", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Code 330 in the tracking page's script."},
+    {"code": "340", "wording": "Alert", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Code 340 in the tracking page's script, which warns of an alert on the shipment."},
+    {"code": "341", "wording": "WrongAddress", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Code 341 in the tracking page's script, which warns of an address problem."},
+    {"code": "345", "wording": "ArrivedAtTerminal", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Code 345 in the tracking page's script."},
+    {"code": "400", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "Code 400 in the tracking page's script."},
+    {"code": "405", "wording": "AvailableForPickup", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "Code 405 in the tracking page's script, shown as available for pickup."},
+    {"code": "410", "wording": "OutForDelivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "Code 410 in the tracking page's script."},
+    {"code": "500", "wording": "Refused", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Code 500 in the tracking page's script, which then shows the shipment as on its way back to the sender."},
+    {"code": "505", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "Code 505 in the tracking page's script, shown as returned to sender."},
+    {"code": "510", "wording": "Undeliverable", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Code 510 in the tracking page's script, which then shows the shipment as on its way back to the sender."},
+    {"code": "515", "wording": "ParcelExpired", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "Code 515 in the tracking page's script, which then shows the shipment as on its way back to the sender."}
+  ]
 }

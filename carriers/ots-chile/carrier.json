@@ -14,17 +14,43 @@
   "timezone": "America/Santiago",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ots-chile",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://www.otschile.cl/tracking",
     "helpUrl": "https://www.otschile.cl/preguntas-frecuentes",
     "canaryUrl": "https://www.otschile.cl/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "remarks",
+      "recipient_name",
+      "recipient_address",
+      "eta_window",
+      "coordinates",
+      "office_contact_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "remarks",
+      "recipient_name",
+      "recipient_address",
+      "eta_window",
+      "coordinates",
+      "office_contact_details"
+    ],
     "unavailable": []
   },
   "links": [],

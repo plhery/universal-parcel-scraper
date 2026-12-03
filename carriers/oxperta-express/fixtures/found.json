@@ -1,0 +1,15 @@
+{
+  "localizador": "3230000000000017",
+  "estado": "ENTREGADO",
+  "poblacionEntrega": "SABADELL",
+  "courier": "Oxperta Express",
+  "tracking": [
+    { "codigo": "PENDIENTE_RECOGIDA", "fecha": "2026-03-09", "descripcion": "" },
+    { "codigo": "RECOGIDO", "fecha": "2026-03-10T17:42:00", "descripcion": "Envío recogido" },
+    { "codigo": "EN_TRANSITO", "fecha": "2026-03-10 21:05", "descripcion": "Envío en tránsito" },
+    { "codigo": "EN_TRANSITO", "fecha": "2026-03-10 21:05", "descripcion": "Envío en tránsito" },
+    { "codigo": "CLASIFICADO", "fecha": "2026-03-11T06:18:30", "descripcion": "Clasificado en plataforma" },
+    { "codigo": "EN_REPARTO", "fecha": "2026-03-11T08:02:00", "descripcion": "En reparto" },
+    { "codigo": "ENTREGADO", "fecha": "2026-03-11T12:47:00", "descripcion": "Entregado", "fase": "ENTREGADO" }
+  ]
+}

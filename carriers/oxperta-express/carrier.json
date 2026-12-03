@@ -16,19 +16,47 @@
   "timezone": "Europe/Madrid",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "oxperta-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "delivery_partner"
+  ],
   "portal": {
     "url": "https://express.oxperta.com/seguimiento-de-envio/?localizador={trackingNumber}",
     "searchUrl": "https://express.oxperta.com/seguimiento-de-envio/",
     "helpUrl": "https://express.oxperta.com/contactanos/",
     "canaryUrl": "https://express.oxperta.com/seguimiento-de-envio/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "destination",
+      "delivery_partner"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code",
+      "destination",
+      "delivery_partner"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "delivery_tracking_number"
+    ]
   },
   "links": [
     {

@@ -1,0 +1,47 @@
+{
+  "ShowCopyright": "1",
+  "JudicialResult": "",
+  "Results": [
+    {
+      "SiteName": "SMARTPOST GENOVA",
+      "City": "GENOVA",
+      "Latitude": "44.4000000",
+      "Longitude": "8.9000000"
+    },
+    {
+      "SiteName": "SMARTPOST GENOVA",
+      "Date": "2026-03-02 09:14:00",
+      "State": "Presa in carico",
+      "Note": "",
+      "Fase": 1
+    },
+    {
+      "SiteName": "SMARTPOST GENOVA",
+      "Date": "2026-03-03 08:05:00",
+      "State": "Uscita per il recapito",
+      "Note": "",
+      "Fase": 3
+    },
+    {
+      "SiteName": "SMARTPOST GENOVA",
+      "Date": "1970-01-01 01:00:00",
+      "State": "Esito da registrare",
+      "Note": "",
+      "Fase": 2
+    },
+    {
+      "SiteName": "SMARTPOST GENOVA",
+      "Date": "2026-03-03 10:42:00",
+      "State": "Consegnato",
+      "Note": "Ritirato da DESTINATARIO ESEMPIO",
+      "Fase": 4
+    },
+    {
+      "SiteName": "SMARTPOST GENOVA",
+      "Date": "2026-03-03 10:42:00",
+      "State": "Consegnato",
+      "Note": "Ritirato da DESTINATARIO ESEMPIO",
+      "Fase": 4
+    }
+  ]
+}

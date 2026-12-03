@@ -125,6 +125,11 @@ const HTTP_NUMBERS: Readonly<Record<string, RegExp>> = { 'mondial-relay': /^FV\d
 const corpus = new Map(loadNumberCorpusFiles().map((file) => [file.carrier, file.records]));
 /** Synthetic numbers in the format of a carrier whose corpus has no public number yet. */
 const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
+  'e-pick': ['EPK0000000001'], 'reliable-logistics': ['RL2026031000001'], 'ots-chile': ['20260310001'],
+  'smartpost-genova': ['TEST0000000001'], 'la-nuova-posta': ['1000010000001'], 'infotec-servizi': ['TEST0000000001'],
+  sharf: ['TEST0000000001'], 'pallex-it': ['IT0000000001'],
+  akropost: ['AKZZ9000000017'], 'tdv-group': ['TEST0000000001'],
+  'ec-courier-network': ['ECN0000000001'],
   mailex: ['20110000001'],
   'transgo-mx': ['TG0000000001'],
   'dylo-express': ['DYL-00000001'],

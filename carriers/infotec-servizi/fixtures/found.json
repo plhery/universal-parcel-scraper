@@ -1,0 +1,41 @@
+{
+  "PRODOTTO": {
+    "CodiceProdotto": "ISZZ00000017",
+    "Destinatario": "DESTINATARIO DI ESEMPIO",
+    "ListaMovimenti": {
+      "Movimento": [
+        {
+          "Data": "10/03/2026",
+          "Ora": "09:15",
+          "Descrizione": "Accettazione",
+          "Coordinate": ""
+        },
+        {
+          "Data": "11/03/2026",
+          "Ora": "nd",
+          "Descrizione": "In lavorazione presso il centro di smistamento",
+          "Coordinate": ""
+        },
+        {
+          "Data": "12/03/2026",
+          "Ora": "08:40",
+          "Descrizione": "In consegna",
+          "Coordinate": "39.000000;16.000000"
+        },
+        {
+          "Data": "12/03/2026",
+          "Ora": "11:05",
+          "Descrizione": "Consegnato",
+          "Coordinate": "39.000000;16.000000"
+        },
+        {
+          "Data": "12/03/2026",
+          "Ora": "11:05",
+          "Descrizione": "Consegnato",
+          "Coordinate": "39.000000;16.000000"
+        }
+      ]
+    },
+    "UrlAttestatoDiConsegna": "https://www.infotecservizi.it/attestati/ESEMPIO.jpg"
+  }
+}

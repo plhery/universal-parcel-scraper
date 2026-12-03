@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="it">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Tracking TransitPoint</title>
+
+        <meta name="robots" content="NOODP">
+        <meta name="msnbot" content="NOODP">
+        <meta name="googlebot" content="NOODP">
+
+        <meta name="description" content=""/>
+
+        <link rel="dns-prefetch" href="//fonts.googleapis.com">
+        <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
+        <link rel="dns-prefetch" href="//stackpath.bootstrapcdn.com">
+        <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+        <link rel="dns-prefetch" href="//unpkg.com">
+
+        <script>
+            var requireBaseUrl = "/services/tracking/inc/js";
+        </script>
+        <script src="/services/tracking/inc/js/config.js"></script>
+        <script src="/services/tracking/inc/js/require.js"></script>
+
+        <link href="/services/tracking/inc/dist/css/main.min.css" rel="stylesheet">
+        <link href="/services/tracking/custom_css/tracking.css" rel="stylesheet">
+        <link href="//fonts.googleapis.com/css?family=Hind:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+        <link rel="apple-touch-icon" sizes="180x180" href="/services/tracking/inc/favicon/apple-touch-icon.png">
+        <link rel="icon" type="image/png" sizes="32x32" href="/services/tracking/inc/favicon/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/services/tracking/inc/favicon/favicon-16x16.png">
+        <link rel="manifest" href="/services/tracking/inc/favicon/site.webmanifest">
+        <link rel="mask-icon" href="/services/tracking/inc/favicon/safari-pinned-tab.svg" color="#6c7a89">
+        <link rel="shortcut icon" href="/services/tracking/inc/favicon/favicon.ico">
+        <meta name="msapplication-TileColor" content="#6c7a89">
+        <meta name="msapplication-config" content="/services/tracking/inc/favicon/browserconfig.xml">
+        <meta name="theme-color" content="#6c7a89">
+
+        <meta property="og:image" content="/og-image.jpg">
+        <meta property="og:image:height" content="136">
+        <meta property="og:image:width" content="260">
+        <meta property="og:title" content="Tracking TransitPoint">
+        <meta property="og:description" content="Pagina di tracking consegne/ritiri/sopralluoghi/servizi">
+        <meta property="og:url" content="https://fast-est.it">
+
+        <script type="application/ld+json">
+            {
+                "@context": "http://schema.org",
+                "@type": "Organization",
+                "url": "https://transitpoint.us/",
+                "logo": "https://transitpoint.us/logo.png",
+                "contactPoint": [{
+                    "@type": "ContactPoint",
+                    "telephone": "+39 049 8861862",
+                    "contactType": "Segreteria"
+                }],
+                "sameAs": [
+                    "http://www.facebook.com/fast-est",
+                    "http://instagram.com/fast-est",
+                    "http://www.linkedin.com/in/fast-est",
+                    "http://plus.google.com/fast-est"
+                ]
+            }
+        </script>
+        
+        
+        <script>
+			function fn_search()
+			{
+				var cid=jQuery('#cid').val();
+				var so=jQuery('#so').val();
+				var base_url=window.location.origin;
+				
+				//alert(cid+" "+so);
+				window.location=base_url+"/tracking/"+cid+"/"+so;
+			}
+        </script>
+    </head>
+<body>
+    <div class="wrapper">
+        <header class="header">
+            <div class="header__content">
+                <div class="container-fluid">
+                    <div class="row no-gutters justify-content-center">
+                        <div class="col-22 col-lg-18">
+                            <a href="https://fast-est.it/" class="header__content__goback">
+                                <svg class="svg-icon svg-icon--arrow" viewBox="0 0 9 17" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                    <use xlink:href="#svg-icon__arrow"></use>
+                                </svg>
+                                <span class="sr-only">Fast.Est</span>
+                            </a>
+                            <a href="" class="header__content__logo">
+                            </a>
+                            <div class="header__content__search">
+                                <button class="search-trigger">
+                                    <svg class="svg-icon svg-icon--search" viewBox="0 0 17 17" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                        <use xlink:href="#svg-icon__search"></use>
+                                    </svg>
+                                    <span class="sr-only">Cerca riferimento</span>
+                                </button>
+                                <input type="hidden" id="cid" value="137">
+                                <input type="search" id="so" class="form-control" placeholder="Cerca riferimento..." onchange="fn_search();">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="header__background">
+                <div class="container-fluid">
+                    <div class="row no-gutters justify-content-center">
+                        <div class="col-24 col-lg-20">
+                            <svg class="svg-icon svg-icon--header-bg" viewBox="0 0 1296 190" preserveAspectRatio="none" aria-hidden="true">
+                                <use xlink:href="#svg-icon__header-bg"></use>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <script>
+                require(["jquery", "slick", "domReady!"], function($) {
+                    $('.header__content__search .search-trigger').on('click', function(e){
+                        e.preventDefault();
+
+                        $(this).parent().toggleClass('open');
+                        if ($(this).parent().hasClass('open')) {
+                            $(this).parent().find('.form-control').focus();
+                        }
+                    });
+                });
+            </script>
+        </header>
+
+
+        <div class="content">
+            <div class="container-fluid">
+                <div class="row justify-content-center">
+                    <div class="col-22 col-lg-18">
+    
+                        
+                        <div class="tracking-step open">
+                            <div class="row no-gutters">
+                                <div class="col-24 d-lg-none">
+                                    <div class="tracking-step__title d-lg-none">
+                                        <div class="tracking-number">
+                                            <svg class="svg-icon svg-icon--tracking-number" viewBox="0 0 15 11" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                                <use xlink:href="#svg-icon__tracking-number"></use>
+                                            </svg>
+                                            <span><b>Rif: FAST0172325</b> &nbsp;&nbsp;&nbsp; ID: 4333424											</span>
+                                        
+
+                                        </div>
+                                        <div class="tracking-name">
+                                            Altro ULL PANNELLO SOLARE DA 400 W, 31,6 V, CON B0BYS3V334                                        </div>
+                                        <div class="tracking-qty">
+                                            Qta. 1                                        </div>
+                                        <div class="tracking-date">
+                                            Ultimo Agg. 31/07/2023 11:27                                        </div>
+                                        <div class="tracking-bar">
+                                            <span data-status="100%">
+                                                <span class="label position-left">
+                                                    <span>Ritiro evaso                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-24 col-lg-11 order-lg-2">
+                                    <div class="tracking-step__map">
+                                        <div class="page-map" id="map_4333424">
+                                            <span class="marker" data-lat="0.0000000000" data-lng="0.0000000000" data-icon="/services/tracking/inc/markers/here.svg" data-icon-width="22" data-icon-height="22" data-zindex="1"></span>
+                                            <span class="marker" data-lat="" data-lng="" data-icon="/services/tracking/inc/markers/0.svg" data-icon-width="41" data-icon-height="40" data-zindex="2"></span>
+                                        </div>
+                                        <script>
+                                            require(["jquery", "kodeMap", "domReady!"], function($) {
+                                                $('#map_4333424').kodeMap({
+                                                    apiKey: "EXAMPLE_MAPS_KEY",
+                                                    fullscreenControl: false,
+                                                    center: { lat: 0.0000000000, lng: 0.0000000000 },
+                                                    fitBounds: false,
+                                                    zoom: 14,
+                                                    mapTypeControl: false,
+                                                    panControl: false,
+                                                    streetViewControl: false,
+                                                    zoomControl: false
+                                                });
+                                            });
+                                        </script>
+                                    </div>
+                                </div>
+                                <div class="col-24 col-lg-13 order-lg-1">
+                                    <div class="tracking-step__title d-none d-lg-block">
+                                        <div class="tracking-number">
+                                            <svg class="svg-icon svg-icon--tracking-number" viewBox="0 0 15 11" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                                <use xlink:href="#svg-icon__tracking-number"></use>
+                                            </svg>
+                                            <span><b>Rif: FAST0172325</b> &nbsp;&nbsp;&nbsp; ID: 4333424											</span>
+                                        
+											</span>
+                                        </div>
+                                        <div class="tracking-name">
+                                            Altro ULL PANNELLO SOLARE DA 400 W, 31,6 V, CON B0BYS3V334                                        </div>
+                                        <div class="tracking-qty">
+                                            Qta. 1                                        </div>
+                                        <div class="tracking-date">
+                                            Ultimo Agg. 31/07/2023 11:27                                        </div>
+                                        <div class="tracking-bar">
+                                            <span data-status="100%">
+                                                <span class="label position-left">
+                                                    <span>Ritiro evaso                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="tracking-step__details">
+                                        <div class="tracking-step__details__scroll" data-simplebar>
+                                            <div class="tracking-step__details__inner">
+                                                <span class="title">Storico ritiro</span>
+                                                <ul class="list">
+
+                                                    <li class="list__item">
+                                                        <span class="list__title">Ritiro inserito</span>
+                                                        <span class="list__description">Ritiro inserito a portale.</span>
+                                                        <span class="list__delivery">
+                                                            <div class="row">
+                                                            
+                                                                <div class="col-auto">
+                                                                    <svg class="svg-icon svg-icon--calendar" viewBox="0 0 12 13" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                                                        <use xlink:href="#svg-icon__calendar"></use>
+                                                                    </svg>
+                                                                    <span>22/07/2023 23:48</span>
+                                                                </div>
+                                                                <div class="col-auto">
+                                                                    <svg class="svg-icon svg-icon--pin" viewBox="0 0 11 12" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                                                        <use xlink:href="#svg-icon__pin"></use>
+                                                                    </svg>
+                                                                    <span>Cliente</span>
+                                                                </div>
+                                                            </div>
+                                                        </span>
+                                                    </li>
+                                                    <li class="list__item">
+                                                        <span class="list__title">Ritiro pre-pianificato</span>
+                                                        <span class="list__description">Ritiro pre-pianificato. Verrà contattato telefonicamente per concordare con Lei l'appuntamento.</span>
+                                                        <span class="list__delivery">
+                                                            <div class="row">
+                                                            
+                                                                <div class="col-auto">
+                                                                    <svg class="svg-icon svg-icon--calendar" viewBox="0 0 12 13" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                                                        <use xlink:href="#svg-icon__calendar"></use>
+                                                                    </svg>
+                                                                    <span>27/07/2023 14:59</span>
+                                                                </div>
+                                                                <div class="col-auto">
+                                                                    <svg class="svg-icon svg-icon--pin" viewBox="0 0 11 12" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                                                        <use xlink:href="#svg-icon__pin"></use>
+                                                                    </svg>
+                                                                    <span>Cliente</span>
+                                                                </div>
+                                                            </div>
+                                                        </span>
+                                                    </li>
+                                                    <li class="list__item">
+                                                        <span class="list__title">Appuntamento confermato</span>
+                                                        <span class="list__description">Appuntamento confermato per il 28/07/2023 dalle 11:00 alle 16:00.</span>
+                                                        <span class="list__delivery">
+                                                            <div class="row">
+                                                            
+                                                                <div class="col-auto">
+                                                                    <svg class="svg-icon svg-icon--calendar" viewBox="0 0 12 13" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                                                        <use xlink:href="#svg-icon__calendar"></use>
+                                                                    </svg>
+                                                                    <span>27/07/2023 15:03</span>
+                                                                </div>
+                                                                <div class="col-auto">
+                                                                    <svg class="svg-icon svg-icon--pin" viewBox="0 0 11 12" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                                                        <use xlink:href="#svg-icon__pin"></use>
+                                                                    </svg>
+                                                                    <span>Cliente</span>
+                                                                </div>
+                                                            </div>
+                                                        </span>
+                                                    </li>
+                                                    <li class="list__item">
+                                                        <span class="list__title">Ritiro evaso</span>
+                                                        <span class="list__description">Ritiro evaso (merce ritirata ed eventuali servizi erogati).</span>
+                                                        <span class="list__delivery">
+                                                            <div class="row">
+                                                            
+                                                                <div class="col-auto">
+                                                                    <svg class="svg-icon svg-icon--calendar" viewBox="0 0 12 13" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                                                        <use xlink:href="#svg-icon__calendar"></use>
+                                                                    </svg>
+                                                                    <span>31/07/2023 11:27</span>
+                                                                </div>
+                                                                <div class="col-auto">
+                                                                    <svg class="svg-icon svg-icon--pin" viewBox="0 0 11 12" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                                                        <use xlink:href="#svg-icon__pin"></use>
+                                                                    </svg>
+                                                                    <span>Hub di Esempio Srl</span>
+                                                                </div>
+                                                            </div>
+                                                        </span>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="tracking-step__toggle">
+                                <svg class="svg-icon svg-icon--arrow svg-icon--arrow2_1" viewBox="0 0 9 17" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                    <use xlink:href="#svg-icon__arrow"></use>
+                                </svg>
+								<svg class="svg-icon svg-icon--arrow svg-icon--arrow2_2" viewBox="0 0 9 17" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                    <use xlink:href="#svg-icon__arrow"></use>
+                                </svg>                                
+								<svg class="svg-icon svg-icon--arrow svg-icon--arrow2_3" viewBox="0 0 9 17" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                                    <use xlink:href="#svg-icon__arrow"></use>
+                                </svg>                                
+                                <span class="sr-only">Toggle</span>
+                            </button>
+                        </div>
+                        <script>
+                            require(["jquery", "slick", "domReady!"], function($) {
+                                $('.tracking-step__toggle').on('click', function(e){
+                                    e.preventDefault();
+
+                                    $(this).closest('.tracking-step').toggleClass('open');
+                                });
+
+                                $('.tracking-step .tracking-bar > span').each(function(){
+                                    let $this = $(this);
+                                    
+                                    $this.css({
+                                        width: $this.data('status')
+                                    });
+
+                                    $this.find('> span > span').animate({
+                                        opacity: 1
+                                    }, 1000);
+                                });
+                            });
+                        </script>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="container-fluid">
+                <div class="row justify-content-center">
+                    <div class="col-20 col-md-10 col-lg-8 col-xl-6">
+                        
+                        
+                        <div class="footer__contacts">
+                            <span class="title">Contatti HUB di Zona</span>
+                            <div class="content">
+                                <p>
+                                	HUB DI ESEMPIO SRL<br>
+                                	Via Esempio 1<br>
+                                	00000 Esempio (XX)                                </p>
+                                <a href="tel:" class="footer_contacts_email">
+                                	<svg style="width:13px;" class="svg-icon svg-icon--phone" viewBox="0 0 10 10" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use xlink:href="#svg-icon__phone"></use></svg> 
+                                	                                </a><br>
+                                <a href="mailto:hub@example.com?subject=[TPT FAST0172325] Richiesta informazioni consegna" style="margin-top:0px;" class="footer_contacts_email">
+                                	<svg style="width:13px;" enable-background="new 0 0 128 128"  id="Сdss_1" version="1.1" viewBox="0 0 128 128"  xml:space="preserve" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g><path d="M0.5,18.5v91h127v-91H0.5z M105.1992188,28.5L63.9550781,56.956543L21.3642578,28.5H105.1992188z     M10.5,99.5V33.2675781l53.5449219,35.7763672L117.5,32.1621094V99.5H10.5z" fill="currentColor" /></g></svg> 
+                                	hub@example.com                                </a>
+                            </div>
+                        </div>
+                        
+						<!--                        
+                        <div class="footer__servizi">
+                            <a href="" class="btn btn-outline-tertiary btn-block">Aggiungi servizi</a>
+                        </div>
+                        -->
+
+
+                    </div>
+                </div>
+            </div>
+            <script>
+                require(["jquery", "slick", "domReady!"], function($) {
+                    $('.footer__contacts .title').on('click', function(e){
+                        e.preventDefault();
+
+                        $(this).parent().toggleClass('open');
+                    });
+                });
+            </script>
+        </footer>
+    </div>
+
+    <div class="is-breakpoint device-xs d-sm-none d-md-none d-lg-none d-xl-none" data-breakpoint="xs"></div>
+    <div class="is-breakpoint device-sm d-none d-sm-block d-md-none d-lg-none d-xl-none" data-breakpoint="sm"></div>
+    <div class="is-breakpoint device-md d-none d-sm-none d-md-block d-lg-none d-xl-none" data-breakpoint="md"></div>
+    <div class="is-breakpoint device-lg d-none d-sm-none d-md-none d-lg-block d-xl-none" data-breakpoint="lg"></div>
+    <div class="is-breakpoint device-xl d-none d-sm-none d-md-none d-lg-none d-xl-block" data-breakpoint="xl"></div>
+
+    <div class="d-none">
+        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+            <defs>
+                <symbol id="svg-icon__header-bg" viewBox="0 0 1296 190" fill="currentColor">
+                    <g transform="translate(-72.000000, 0.000000)">
+                        <path d="M72,0 L1368,0 L1322.82207,124.187014 C1308.44791,163.699332 1270.89304,190 1228.84735,190 L211.152649,190 C169.10696,190 131.552094,163.699332 117.177928,124.187014 L72,0 L72,0 Z"></path>
+                    </g>
+                </symbol>
+
+                <symbol id="svg-icon__arrow" viewBox="0 0 9 17" fill="currentColor">
+                    <g transform="translate(-205.000000, -40.000000)">
+                        <path d="M212.637896,40.6552094 C212.828318,40.4552248 213.144806,40.4474732 213.344791,40.6378958 C213.522555,40.8071604 213.548431,41.0760318 213.418247,41.2741469 L213.362104,41.3447906 L206.549,48.4999991 L213.362104,55.6552094 C213.531369,55.8329735 213.544051,56.1027893 213.404324,56.2942936 L213.344791,56.3621042 C213.167027,56.5313687 212.897211,56.5440512 212.705706,56.4043243 L212.637896,56.3447906 L205.737878,49.0982907 C205.449541,48.7954745 205.423328,48.3296104 205.659241,47.9971491 L205.737878,47.9017093 L212.637896,40.6552094 Z"></path>
+                    </g>
+                </symbol>
+
+                <symbol id="svg-icon__search" viewBox="0 0 17 17" fill="currentColor">
+                    <g transform="translate(-1220.000000, -40.000000)">
+                        <g transform="translate(1210.000000, 29.000000)">
+                            <path d="M16.9466991,11.5 C20.5071128,11.5 23.3933983,14.3862855 23.3933983,17.9466991 C23.3933983,19.2270308 23.0183992,20.450153 22.3221423,21.5015479 L22.156,21.74 L22.1849005,21.7589778 L22.118,21.832 L26.6428243,26.3571757 C26.9386761,26.6530274 26.9879847,27.1020614 26.7907502,27.4489739 L26.7241836,27.5497287 L26.6428243,27.6428243 C26.3639264,27.9217223 25.9431299,27.9849309 25.5691845,27.7938994 L25.4585952,27.7289242 L25.3571757,27.6428243 L20.817,23.099 L20.7248432,23.1708855 C19.7932523,23.8459735 18.6959048,24.2619404 17.5330949,24.3670108 L17.2410867,24.3867715 L16.9466991,24.3933983 C13.3862855,24.3933983 10.5,21.5071128 10.5,17.9466991 C10.5,14.3862855 13.3862855,11.5 16.9466991,11.5 Z M16.9466991,13.3181818 C14.3904396,13.3181818 12.3181818,15.3904396 12.3181818,17.9466991 C12.3181818,20.5029587 14.3904396,22.5752165 16.9466991,22.5752165 C19.5029587,22.5752165 21.5752165,20.5029587 21.5752165,17.9466991 C21.5752165,15.3904396 19.5029587,13.3181818 16.9466991,13.3181818 Z"></path>
+                        </g>
+                    </g>
+                </symbol>
+
+                <!--<symbol id="svg-icon__transitpoint" viewBox="0 0 154 21" fill="currentColor">
+                    <path d="M4.87417822,7.15863121 L8.72362588,7.15863121 L8.72362588,5.18914637 L4.87417822,5.18914637 L4.87417822,0.981610514 L2.72564927,0.981610514 L2.72564927,5.18914637 L0.129510134,5.18914637 L0.129510134,7.15863121 L2.72564927,7.15863121 L2.72564927,16.1108351 C2.72564927,19.9304421 5.53067315,20.318371 6.75414104,20.318371 C7.50015803,20.318371 8.15665298,20.1691676 8.72362588,19.9602828 L8.72362588,17.9311166 C8.2760157,18.1400014 7.73888346,18.2892047 7.02270716,18.2892047 C5.44115112,18.2892047 4.87417822,17.7222318 4.87417822,16.2301979 L4.87417822,7.15863121 Z M19.1678638,7.00942781 L19.1678638,4.9504209 C15.5869822,4.9504209 12.722277,6.05452607 11.9464193,6.38277354 L11.9464193,20.0796455 L14.0949482,20.0796455 L14.0949482,7.78528549 C15.3184161,7.45703802 17.1088569,7.06910918 19.1678638,7.00942781 L19.1678638,7.00942781 Z M27.0756439,4.92058025 C25.2255218,4.92058025 23.7036471,5.30850908 22.599542,5.69643792 L22.599542,7.78528549 C23.1665149,7.57640074 24.8077523,7.06910918 26.9562812,7.06910918 C29.6419423,7.06910918 31.3130203,7.96432958 31.3130203,10.7693535 C31.3130203,10.7693535 30.2685966,10.6201501 28.925766,10.6201501 C27.5530948,10.6201501 21.1373487,10.5903094 21.1373487,15.5140215 C21.1373487,19.7215574 25.4344065,20.318371 27.3740507,20.318371 C29.3136949,20.318371 33.4913902,19.7215574 33.4913902,15.6035436 L33.4913902,11.1274416 C33.4913902,7.06910918 31.253339,4.92058025 27.0756439,4.92058025 L27.0756439,4.92058025 Z M31.3428611,15.6035436 C31.3428611,17.8714352 29.2241728,18.3190454 27.3740507,18.3190454 C25.5239286,18.3190454 23.2858776,17.8714352 23.2858776,15.5140215 C23.2858776,12.768679 26.8965998,12.5597943 28.6870407,12.5597943 C30.3581187,12.5597943 31.3428611,12.7388383 31.3428611,12.7388383 L31.3428611,15.6035436 L31.3428611,15.6035436 Z M43.8759466,4.92058025 C40.7725159,4.92058025 38.2957394,6.02468539 37.5795633,6.38277354 L37.5795633,20.0796455 L39.7280921,20.0796455 L39.7280921,7.66592277 C40.7426753,7.36751596 42.1153465,7.06910918 43.6372213,7.06910918 C47.2181028,7.06910918 47.6358723,8.97891269 47.6358723,10.3814246 L47.6358723,20.0796455 L49.7844011,20.0796455 L49.7844011,10.3814246 C49.7844011,6.91990578 47.6358723,4.92058025 43.8759466,4.92058025 L43.8759466,4.92058025 Z M55.6928556,9.24747881 C55.6928556,7.36751596 57.5429779,6.97958712 59.0648527,6.97958712 C60.616568,6.97958712 61.8400357,7.51671937 62.6457342,7.99417023 L62.6457342,5.8456413 C61.6609918,5.36819043 60.3778425,4.92058025 58.8261271,4.92058025 C54.9468388,4.92058025 53.5443268,7.15863121 53.5443268,9.24747881 C53.5443268,14.4695977 61.5416289,12.1718654 61.5416289,16.1705165 C61.5416289,17.8714352 59.6915069,18.2295234 58.1397916,18.2295234 C56.5880762,18.2295234 55.0363609,17.7222318 53.7233708,16.9165335 L53.7233708,19.1844251 C54.7976353,19.7812387 56.2598286,20.318371 58.2293134,20.318371 C61.631151,20.318371 63.6901579,18.7666556 63.6901579,16.1705165 C63.6901579,10.3217433 55.6928556,12.1718654 55.6928556,9.24747881 L55.6928556,9.24747881 Z M69.4195685,20.0796455 L67.2710395,20.0796455 L67.2710395,5.18914637 L69.4195685,5.18914637 L69.4195685,20.0796455 Z M69.5389312,2.53332585 L67.1516768,2.53332585 L67.1516768,0.175912161 L69.5389312,0.175912161 L69.5389312,2.53332585 Z M77.38703,7.15863121 L81.2364776,7.15863121 L81.2364776,5.18914637 L77.38703,5.18914637 L77.38703,0.981610514 L75.238501,0.981610514 L75.238501,5.18914637 L72.6423619,5.18914637 L72.6423619,7.15863121 L75.238501,7.15863121 L75.238501,16.1108351 C75.238501,19.9304421 78.0435248,20.318371 79.2669928,20.318371 C80.0130097,20.318371 80.6695047,20.1691676 81.2364776,19.9602828 L81.2364776,17.9311166 C80.7888673,18.1400014 80.2517352,18.2892047 79.5355588,18.2892047 C77.954003,18.2892047 77.38703,17.7222318 77.38703,16.2301979 L77.38703,7.15863121 Z M88.2985101,20.0796455 L88.2985101,16.1438169 L91.1349452,16.1438169 C98.5008813,16.1438169 98.5008813,4.71012492 91.1349452,4.68813704 L84.3626813,4.68813704 L84.3626813,20.0796455 L88.2985101,20.0796455 Z M91.1129573,12.60377 L88.2985101,12.60377 L88.2985101,8.20619614 C89.2000128,8.20619614 90.1894669,8.18420825 91.1129573,8.20619614 C93.3996957,8.22818399 93.2677685,12.60377 91.1129573,12.60377 L91.1129573,12.60377 Z M114.464074,12.4058792 C114.464074,1.76375043 98.6767843,1.76375043 98.6767843,12.4058792 C98.6767843,23.0699958 114.464074,23.0699958 114.464074,12.4058792 L114.464074,12.4058792 Z M102.722552,12.4058792 C102.722552,6.86493611 110.440295,6.86493611 110.440295,12.4058792 C110.440295,17.990798 102.722552,17.990798 102.722552,12.4058792 L102.722552,12.4058792 Z M122.005914,16.62755 L122.005914,8.11824465 L123.808919,8.11824465 L123.808919,4.68813704 L116.311055,4.68813704 L116.311055,8.11824465 L118.114061,8.11824465 L118.114061,16.62755 L116.157141,16.62755 L116.157141,20.0796455 L123.962834,20.0796455 L123.962834,16.62755 L122.005914,16.62755 Z M138.364888,20.1016334 L139.772112,20.1016334 L139.772112,4.68813704 L135.748332,4.68813704 L135.748332,12.2299762 L127.964626,4.62217344 L126.535415,4.62217344 L126.535415,20.0796455 L130.60317,20.0796455 L130.60317,12.5158185 L138.364888,20.1016334 Z M145.950703,8.20619614 L145.950703,20.0796455 L149.842556,20.0796455 L149.842556,8.20619614 L153.602482,8.20619614 L153.602482,4.68813704 L142.16879,4.68813704 L142.16879,8.20619614 L145.950703,8.20619614 Z"></path>
+                </symbol>-->
+
+                <symbol id="svg-icon__calendar" viewBox="0 0 12 13" fill="currentColor">
+                    <g transform="translate(0.000000, 1.000000)">
+                        <path d="M10.1538462,0.923076923 C11.1734488,0.923076923 12,1.74962815 12,2.76923077 L12,10.1538462 C12,11.1734488 11.1734488,12 10.1538462,12 L1.84615385,12 C0.826551231,12 0,11.1734488 0,10.1538462 L0,2.76923077 C0,1.74962815 0.826551231,0.923076923 1.84615385,0.923076923 L10.1538462,0.923076923 Z M10.1538462,1.92307692 L1.84615385,1.92307692 C1.41478351,1.92307692 1.05880602,2.24587208 1.00659274,2.66309103 L1,2.76923077 L1,10.1538462 C1,10.5852165 1.32279516,10.941194 1.74001411,10.9934073 L1.84615385,11 L10.1538462,11 C10.5852165,11 10.941194,10.6772048 10.9934073,10.2599859 L11,10.1538462 L11,2.76923077 C11,2.33786043 10.6772048,1.98188294 10.2599859,1.92966966 L10.1538462,1.92307692 Z"></path>
+                        <circle cx="3.23076923" cy="5.07692308" r="1"></circle>
+                        <circle cx="5.15384615" cy="5.07692308" r="1"></circle>
+                        <circle cx="3.23076923" cy="6.92307692" r="1"></circle>
+                        <circle cx="5.15384615" cy="6.92307692" r="1"></circle>
+                        <circle cx="3.23076923" cy="8.76923077" r="1"></circle>
+                        <circle cx="5.15384615" cy="8.76923077" r="1"></circle>
+                        <circle cx="7.07692308" cy="5.07692308" r="1"></circle>
+                        <circle cx="7.07692308" cy="6.92307692" r="1"></circle>
+                        <circle cx="7.07692308" cy="8.76923077" r="1"></circle>
+                        <circle cx="9" cy="5.07692308" r="1"></circle>
+                        <circle cy="6.92307692" r="1"></circle>
+                        <circle cy="8.76923077" r="1"></circle>
+                        <path d="M3.23076923,-0.0384615385 C3.47622912,-0.0384615385 3.6803776,0.138413622 3.72271356,0.371662829 L3.73076923,0.461538462 L3.73076923,2.30769231 C3.73076923,2.58383468 3.50691161,2.80769231 3.23076923,2.80769231 C2.98530934,2.80769231 2.78116086,2.63081715 2.7388249,2.39756794 L2.73076923,2.30769231 L2.73076923,0.461538462 C2.73076923,0.185396087 2.95462686,-0.0384615385 3.23076923,-0.0384615385 Z"></path>
+                        <path d="M5.07692308,-0.0384615385 C5.32238297,-0.0384615385 5.52653145,0.138413622 5.56886741,0.371662829 L5.57692308,0.461538462 L5.57692308,2.30769231 C5.57692308,2.58383468 5.35306545,2.80769231 5.07692308,2.80769231 C4.83146319,2.80769231 4.62731471,2.63081715 4.58497875,2.39756794 L4.57692308,2.30769231 L4.57692308,0.461538462 C4.57692308,0.185396087 4.8007807,-0.0384615385 5.07692308,-0.0384615385 Z"></path>
+                        <path d="M6.92307692,-0.0384615385 C7.16853681,-0.0384615385 7.37268529,0.138413622 7.41502125,0.371662829 L7.42307692,0.461538462 L7.42307692,2.30769231 C7.42307692,2.58383468 7.1992193,2.80769231 6.92307692,2.80769231 C6.67761703,2.80769231 6.47346855,2.63081715 6.43113259,2.39756794 L6.42307692,2.30769231 L6.42307692,0.461538462 C6.42307692,0.185396087 6.64693455,-0.0384615385 6.92307692,-0.0384615385 Z"></path>
+                        <path d="M8.76923077,1.11022302e-16 C8.99580913,1.11022302e-16 9.18425388,0.163269379 9.22333323,0.378576339 L9.23076923,0.461538462 L9.23076923,2.30769231 C9.23076923,2.56259296 9.02413142,2.76923077 8.76923077,2.76923077 C8.54265241,2.76923077 8.35420766,2.60596139 8.31512831,2.39065443 L8.30769231,2.30769231 L8.30769231,0.461538462 C8.30769231,0.206637808 8.51433012,1.11022302e-16 8.76923077,1.11022302e-16 Z"></path>
+                    </g>
+                </symbol>
+
+                <symbol id="svg-icon__tracking-number" viewBox="0 0 15 11" fill="currentColor">
+                    <g transform="translate(-251.000000, -128.000000)">
+                        <g transform="translate(252.000000, 129.000000)">
+                            <path d="M11.4888884,1.72222222 L1.33333333,1.72222222 C0.934461014,1.72222222 0.611111111,2.04557213 0.611111111,2.44444444 L0.611111111,9 C0.611111111,9.39887232 0.934461014,9.72222222 1.33333333,9.72222222 L11.4888884,9.72222222 C11.8877608,9.72222222 12.2111107,9.39887232 12.2111107,9 L12.2111107,2.44444444 C12.2111107,2.04557213 11.8877608,1.72222222 11.4888884,1.72222222 Z M11.211,2.722 L11.211,8.722 L1.611,8.722 L1.611,2.722 L11.211,2.722 Z"></path>
+                            <path d="M3.33782896,6.18882191 L3.42761138,6.19785734 L6.20538916,6.73119101 C6.47657821,6.78325934 6.65421065,7.04531123 6.60214232,7.31650027 C6.55585936,7.55755721 6.34366347,7.72469287 6.10661549,7.72228886 L6.01683306,7.71325343 L3.23905528,7.17991976 C2.96786623,7.12785143 2.79023379,6.86579955 2.84230212,6.5946105 C2.88858508,6.35355357 3.10078097,6.18641791 3.33782896,6.18882191 Z" transform="translate(4.722222, 6.955555) rotate(-10.868532) translate(-4.722222, -6.955555) "></path>
+                            <path d="M12.3777772,-0.5 L0.222222222,-0.5 C-0.176650097,-0.5 -0.5,-0.176650097 -0.5,0.222222222 L-0.5,2.37777767 C-0.5,2.77664999 -0.176650097,3.09999989 0.222222222,3.09999989 L12.3777772,3.09999989 C12.7766496,3.09999989 13.0999995,2.77664999 13.0999995,2.37777767 L13.0999995,0.222222222 C13.0999995,-0.176650097 12.7766496,-0.5 12.3777772,-0.5 Z M12.099,0.5 L12.099,2.099 L0.5,2.099 L0.5,0.5 L12.099,0.5 Z"></path>
+                        </g>
+                    </g>
+                </symbol>
+
+                <symbol id="svg-icon__pin" viewBox="0 0 11 12" fill="currentColor">
+                    <path d="M5.07036443,0 C6.42464887,0 7.69793908,0.529509002 8.65556632,1.49113468 C9.61319355,2.45267059 10.1406395,3.73115791 10.1406395,5.09097004 C10.1406395,6.3602118 9.68125336,7.55853242 8.84134277,8.49443174 L8.65556632,8.69089516 L5.96165865,11.3957086 C5.72421859,11.6340281 5.40766162,11.7653506 5.07027504,11.7653506 C4.7810099,11.7653506 4.50711386,11.6688687 4.28523628,11.4912238 L4.17880204,11.3957086 L1.48507315,8.69089516 C0.527445919,7.72935924 1.00364161e-13,6.45087193 1.00364161e-13,5.09097004 C1.00364161e-13,3.73115791 0.527445919,2.45267059 1.48507315,1.49113468 C2.44270039,0.529598759 3.7159906,0 5.07036443,0 Z M5.07036443,1 C3.98209678,1 2.96372329,1.42355189 2.1936186,2.19679986 C1.42273865,2.97082626 1,3.9955398 1,5.09097004 C1,6.10822985 1.36449852,7.06444767 2.03379407,7.81560373 L2.19363031,7.98524173 L4.88721461,10.68991 C4.9369233,10.7398028 4.99852941,10.7653506 5.07027504,10.7653506 C5.1180474,10.7653506 5.16135169,10.7539953 5.19960531,10.7316786 L5.25312491,10.6900317 L7.94705381,7.9851969 C8.71794341,7.21123308 9.14063947,6.1865584 9.14063947,5.09097004 C9.14063947,3.9955398 8.71790082,2.97082626 7.94698793,2.19676679 C7.1769587,1.42352241 6.1586296,1 5.07036443,1 Z"></path>
+                    <path d="M5.08064516,2.78048325 C6.28139503,2.78048325 7.25479512,3.7578564 7.25479512,4.96350729 C7.25479512,6.16915817 6.28139503,7.14653132 5.08064516,7.14653132 C3.8798953,7.14653132 2.9064952,6.16915817 2.9064952,4.96350729 C2.9064952,3.7578564 3.8798953,2.78048325 5.08064516,2.78048325 Z M5.08064516,3.78048325 C4.43309394,3.78048325 3.9064952,4.30923137 3.9064952,4.96350729 C3.9064952,5.61778321 4.43309394,6.14653132 5.08064516,6.14653132 C5.72819638,6.14653132 6.25479512,5.61778321 6.25479512,4.96350729 C6.25479512,4.30923137 5.72819638,3.78048325 5.08064516,3.78048325 Z"></path>
+                </symbol>
+
+                <symbol id="svg-icon__phone" viewBox="0 0 10 10" fill="currentColor">
+                    <g transform="translate(-288.000000, -441.000000)">
+                        <g transform="translate(192.000000, 97.000000)">
+                            <g transform="translate(60.000000, 218.000000)">
+                                <g transform="translate(36.000000, 35.000000)">
+                                    <g transform="translate(0.000000, 88.000000)">
+                                        <path d="M9.73777297,10.3389834 L8.33930683,8.94345516 C7.83985464,8.44505221 6.99078592,8.64443286 6.79100504,9.29233722 C6.64116938,9.74091935 6.14171719,9.99012082 5.69221022,9.89042076 C4.69330584,9.64121929 3.34478492,8.34537162 3.09505883,7.29872543 C2.94522317,6.85014331 3.24489449,6.35174036 3.69440146,6.20223894 C4.34368931,6.00287776 4.54347018,5.15559275 4.04401799,4.6571898 L2.64555186,3.26166155 C2.2459901,2.91277948 1.64664747,2.91277948 1.29703094,3.26166155 L0.348071778,4.20862715 C-0.600887385,5.20543305 0.447962216,7.84696867 2.79538751,10.1894625 C5.14281281,12.5319564 7.78990942,13.6284623 8.7888138,12.631637 L9.73777297,11.6846714 C10.087409,11.285949 10.087409,10.6878655 9.73777297,10.3389834 Z"></path>
+                                    </g>
+                                </g>
+                            </g>
+                        </g>
+                    </g>
+                </symbol>
+            </defs>
+        </svg>
+    </div>
+</body>
+</html>

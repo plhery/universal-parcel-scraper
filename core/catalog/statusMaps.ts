@@ -1530,6 +1530,20 @@ import { statusMap as peruBoxAir } from '../../carriers/peru-box-air/status.js';
 import { statusMap as caribePack } from '../../carriers/caribe-pack/status.js';
 import { statusMap as tupaq } from '../../carriers/tupaq/status.js';
 import { statusMap as aeropaq } from '../../carriers/aeropaq/status.js';
+import { statusMap as ePick } from '../../carriers/e-pick/status.js';
+import { statusMap as liftit } from '../../carriers/liftit/status.js';
+import { statusMap as reliableLogistics } from '../../carriers/reliable-logistics/status.js';
+import { statusMap as otsChile } from '../../carriers/ots-chile/status.js';
+import { statusMap as ziegler } from '../../carriers/ziegler/status.js';
+import { statusMap as sharf } from '../../carriers/sharf/status.js';
+import { statusMap as wizmo } from '../../carriers/wizmo/status.js';
+import { statusMap as pallexIt } from '../../carriers/pallex-it/status.js';
+import { statusMap as spediamo } from '../../carriers/spediamo/status.js';
+import { statusMap as postplus } from '../../carriers/postplus/status.js';
+import { statusMap as tdvGroup } from '../../carriers/tdv-group/status.js';
+import { statusMap as oxpertaExpress } from '../../carriers/oxperta-express/status.js';
+import { statusMap as tuffnells } from '../../carriers/tuffnells/status.js';
+import { statusMap as ecCourierNetwork } from '../../carriers/ec-courier-network/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -2208,6 +2222,20 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'caribe-pack': caribePack,
   tupaq,
   aeropaq,
+  'e-pick': ePick,
+  liftit,
+  'reliable-logistics': reliableLogistics,
+  'ots-chile': otsChile,
+  ziegler,
+  sharf,
+  wizmo,
+  'pallex-it': pallexIt,
+  spediamo,
+  postplus,
+  'tdv-group': tdvGroup,
+  'oxperta-express': oxpertaExpress,
+  tuffnells,
+  'ec-courier-network': ecCourierNetwork,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,

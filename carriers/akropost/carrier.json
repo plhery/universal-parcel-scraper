@@ -17,18 +17,37 @@
   "timezone": "Europe/Madrid",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "akropost",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "delivered_at"
+  ],
   "portal": {
     "searchUrl": "https://intranet.akropost.com/tracking",
     "helpUrl": "https://akropost.com/es/contacto/",
     "canaryUrl": "https://intranet.akropost.com/tracking",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status"
+    ],
+    "scraped": [
+      "status",
+      "delivered_at",
+      "offset_timestamps"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "history",
+      "location",
+      "eta",
+      "delivery_partner",
+      "weight",
+      "sender_name",
+      "recipient_name"
+    ]
   },
   "links": [],
   "detection": []

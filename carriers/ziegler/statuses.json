@@ -1,4 +1,17 @@
 {
   "carrier": "ziegler",
-  "entries": []
+  "entries": [
+    {"code": "LIV", "stage": "delivered", "confirmedBy": "prior-art", "note": "French road-freight situation code for a delivery, read with any justification code, as Heppner's tracker reads its LIV_ codes. Easytrack shows each scan's situation and justification codes."},
+    {"code": "MLV", "stage": "out_for_delivery", "confirmedBy": "prior-art", "note": "Situation code for goods put out for delivery, read with any justification code, as Heppner's tracker reads its MLV_ codes."},
+    {"code": "PCH", "stage": "accepted", "confirmedBy": "prior-art", "note": "Situation code for goods taken over from the shipper, as Heppner's tracker reads its PCH_ codes."},
+    {"code": "EXP", "stage": "in_transit", "confirmedBy": "prior-art", "note": "Situation code for goods dispatched, which Heppner's tracker files under its forwarding milestone."},
+    {"code": "RET", "stage": "returned", "confirmedBy": "prior-art", "note": "Situation code for goods on their way back to the shipper, as Heppner's tracker reads its RET_ codes."},
+    {"code": "RST", "stage": "exception", "confirmedBy": "prior-art", "note": "Situation code for goods held at the depot, which Heppner's tracker files under its awaiting-instructions milestone."},
+    {"code": "SOL/REI", "stage": "returned", "confirmedBy": "prior-art", "note": "Solution code: returned to the shipper on its instructions, as Heppner's portal labels SOL_REI."},
+    {"code": "SOL/REO", "stage": "returned", "confirmedBy": "prior-art", "note": "Solution code: returned to the shipper automatically, as Heppner's portal labels SOL_REO."},
+    {"code": "SOL/RXI", "stage": "in_transit", "confirmedBy": "prior-art", "note": "Solution code: sent to a new address under a new reference, as Heppner's portal labels SOL_RXI."},
+    {"code": "SOL/ANN", "stage": "exception", "confirmedBy": "prior-art", "note": "Solution code: shipment cancelled, as Heppner's portal labels SOL_ANN."},
+    {"code": "SOL/MAR", "stage": "exception", "confirmedBy": "prior-art", "note": "Solution code: shipment cancelled, as Heppner's portal labels SOL_MAR."},
+    {"code": "SOL/MQD", "stage": "exception", "confirmedBy": "prior-art", "note": "Solution code: shipment cancelled, as Heppner's portal labels SOL_MQD."}
+  ]
 }

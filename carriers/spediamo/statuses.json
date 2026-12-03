@@ -1,4 +1,29 @@
 {
   "carrier": "spediamo",
-  "entries": []
+  "entries": [
+    {"code": "DRAFT", "wording": "DA ACQUISTARE", "stage": "pending", "language": "it", "confirmedBy": "bundle", "note": "A shipment saved and not yet paid for: nothing is booked with a courier."},
+    {"code": "BOOKING", "wording": "IN PRENOTAZIONE", "stage": "registered", "language": "it", "confirmedBy": "bundle", "note": "The shipment is paid for and being booked with the courier."},
+    {"code": "BOOKED", "wording": "PRENOTATA", "stage": "registered", "language": "it", "confirmedBy": "bundle", "note": "Booked with the courier, before its collection is scheduled."},
+    {"code": "PICKUP_SCHEDULED", "wording": "RITIRO PROGRAMMATO", "stage": "registered", "language": "it", "confirmedBy": "bundle", "note": "The courier's collection from the sender is scheduled."},
+    {"code": "PICKED_UP", "wording": "RITIRATO", "stage": "accepted", "language": "it", "confirmedBy": "bundle", "note": "The courier collected the shipment from the sender."},
+    {"code": "ONGOING", "wording": "IN TRANSITO", "stage": "in_transit", "language": "it", "confirmedBy": "bundle", "note": "The shipment moves through the courier's network."},
+    {"code": "STARTED", "wording": "PARTITA", "stage": "in_transit", "language": "it", "confirmedBy": "bundle", "note": "The shipment left a depot."},
+    {"code": "DELIVERING", "wording": "IN CONSEGNA", "stage": "out_for_delivery", "language": "it", "confirmedBy": "bundle", "note": "The courier is delivering the shipment."},
+    {"code": "DELIVERING_2", "wording": "IN CONSEGNA", "stage": "out_for_delivery", "language": "it", "confirmedBy": "bundle", "note": "A second delivery round, which the page labels like the first."},
+    {"code": "DELIVERY_DELAYED", "wording": "CONSEGNA RITARTDATA", "stage": "in_transit", "language": "it", "confirmedBy": "bundle", "note": "The delivery is late, as the page labels it, misspelling included; the shipment is still on its way."},
+    {"code": "DELIVERY_FAILED", "wording": "CONSEGNA FALLITA", "stage": "failed_attempt", "language": "it", "confirmedBy": "bundle", "note": "A delivery attempt failed."},
+    {"code": "COMING_BACK", "wording": "IN RESTITUZIONE", "stage": "returned", "language": "it", "confirmedBy": "bundle", "note": "The shipment is on its way back to the sender."},
+    {"code": "IN_STOCK", "wording": "IN FERMO DEPOSITO", "stage": "exception", "language": "it", "confirmedBy": "bundle", "note": "Held at a courier's depot. The one seen is a cash-on-delivery shipment the recipient did not pay for; the status alone does not say the recipient may collect it."},
+    {"code": "CLEARED", "wording": "SVINCOLATA", "stage": "in_transit", "language": "it", "confirmedBy": "bundle", "note": "A held shipment is released to move on."},
+    {"code": "NO_RECIPIENT", "wording": "ASSENTE", "stage": "failed_attempt", "language": "it", "confirmedBy": "bundle", "note": "The recipient was not in at the delivery attempt."},
+    {"code": "WRONG_RECIPIENT", "wording": "DEST. ERRATA", "stage": "exception", "language": "it", "confirmedBy": "bundle", "note": "The recipient or address is wrong: the delivery needs corrected details."},
+    {"code": "DELIVERED", "wording": "CONSEGNATO", "stage": "delivered", "language": "it", "confirmedBy": "bundle", "note": "Delivered to the recipient."},
+    {"code": "DELIVERED_BACK", "wording": "CONSEGNATO AL MITT.", "stage": "returned", "language": "it", "confirmedBy": "bundle", "note": "Delivered back to the sender."},
+    {"code": "UNCLAIMED", "wording": "GIACENZA", "stage": "exception", "language": "it", "confirmedBy": "bundle", "note": "Held at the courier after the delivery failed, awaiting instructions."},
+    {"code": "PICKUP_FAILED", "wording": "RITIRO FALLITO", "stage": "exception", "language": "it", "confirmedBy": "bundle", "note": "The courier's collection from the sender failed; the sender books another."},
+    {"code": "PROBLEM", "wording": "DA VERIFICARE", "stage": "exception", "language": "it", "confirmedBy": "bundle", "note": "Spediamo is checking a problem with the shipment."},
+    {"code": "FAILED", "wording": "IN ERRORE", "stage": "exception", "language": "it", "confirmedBy": "bundle", "note": "The booking failed with an error."},
+    {"code": "CANCELLED", "wording": "ANNULLATA", "stage": "exception", "language": "it", "confirmedBy": "bundle", "note": "The shipment is cancelled."},
+    {"code": "TECH_PROBLEM", "wording": "ANOMALIA", "stage": "exception", "language": "it", "confirmedBy": "bundle", "note": "A technical fault with the shipment."}
+  ]
 }

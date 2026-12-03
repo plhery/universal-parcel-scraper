@@ -1,4 +1,19 @@
 {
   "carrier": "ots-chile",
-  "entries": []
+  "entries": [
+    {"code": "0", "wording": "Pendiente", "stage": "registered", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table (https://www.beartrackapp.com/desarrolladores/estados): the order was created and waits for the operator to collect it."},
+    {"code": "100", "wording": "Etiqueta descargada", "stage": "registered", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table: someone downloaded the label from Beartrack's portal, which does not confirm it was printed. Optional between 0 and 1."},
+    {"code": "1", "wording": "Recolectado", "stage": "accepted", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table: the operator collected the parcel from the shop."},
+    {"code": "2", "wording": "En bodega", "stage": "in_transit", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table: the parcel was scanned at the operator's warehouse."},
+    {"code": "3", "wording": "En ruta", "stage": "out_for_delivery", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table: the parcel left for delivery with a driver. The widget then shows the driver's estimated arrival."},
+    {"code": "30", "wording": "En camino a la dirección", "stage": "out_for_delivery", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table: the driver is heading to the delivery address."},
+    {"code": "4", "wording": "Entregado", "stage": "delivered", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table: the parcel was delivered."},
+    {"code": "5", "wording": "Cancelado", "stage": "exception", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table: the shipment was cancelled and will not be delivered."},
+    {"code": "6", "wording": "Entrega fallida", "stage": "failed_attempt", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table: a delivery was attempted and failed. The table says the code does not tell the reason reliably and to treat 6 and 7 alike."},
+    {"code": "7", "wording": "Entrega fallida", "stage": "failed_attempt", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table: the same as 6."},
+    {"code": "21", "wording": "Recibido para devolución", "stage": "exception", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table: the parcel entered the return to the shop. The return is under way, not finished."},
+    {"code": "22", "wording": "En bodega para devolución", "stage": "exception", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table: the parcel waits at the operator's warehouse to go back to the shop."},
+    {"code": "31", "wording": "En ruta de devolución", "stage": "exception", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table: the parcel is on its way back to the shop."},
+    {"code": "41", "wording": "Devolución completada", "stage": "returned", "language": "es", "confirmedBy": "official-doc", "note": "Beartrack's status table: the parcel was returned to the shop."}
+  ]
 }

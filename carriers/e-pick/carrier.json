@@ -14,18 +14,47 @@
   "timezone": "America/Argentina/Buenos_Aires",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "e-pick",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "offset_timestamps"
+  ],
   "portal": {
     "url": "https://app.e-pick.com.ar/seguimiento?codigo={trackingNumber}",
     "searchUrl": "https://app.e-pick.com.ar/seguimiento",
     "helpUrl": "https://app.e-pick.com.ar/faq",
     "canaryUrl": "https://app.e-pick.com.ar/seguimiento",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "eta_window",
+      "remarks",
+      "signatory",
+      "coordinates",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "remarks"
+    ],
+    "discarded": [
+      "eta_window",
+      "signatory",
+      "coordinates",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
     "unavailable": []
   },
   "links": [

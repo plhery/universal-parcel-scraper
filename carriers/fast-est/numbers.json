@@ -1,5 +1,28 @@
 {
   "carrier": "fast-est",
-  "gap": "No public page shows a Fast.Est shipment number.",
-  "records": []
+  "records": [
+    {
+      "number": "FAST0172325",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20230728131833/https://transitpoint.us/tracking/137/FAST0172325",
+        "date": "2023-07-28",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "post-haste",
+          "team-global-express"
+        ]
+      },
+      "note": "An archived lookup on Transitpoint under Fast.Est's account 137; the capture shows the reference with a pickup's steps, and Transitpoint still holds its history."
+    }
+  ]
 }

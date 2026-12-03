@@ -14,13 +14,13 @@
       "context": {
         "service": "Liftit last-mile delivery",
         "reportedRole": "tracking link path reference",
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "The archive preserves this identifier in the URL of Liftit’s tracking application. The captured HTML is an application shell, and the public live link now returns HTTP 404."
+      "note": "The archive preserves this task code in the URL of Liftit’s tracking application. Liftit’s task lookup still answers it as a delivered task."
     },
     {
       "number": "T03D23446F1868EE13CL",
@@ -35,13 +35,13 @@
       "context": {
         "service": "Liftit last-mile delivery",
         "reportedRole": "tracking link path reference",
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "The Wayback index preserves this exact historical Liftit tracking link. The public live link now returns HTTP 404."
+      "note": "The Wayback index preserves this exact historical Liftit tracking link. Liftit’s task lookup still answers it as a task its page reads as returned."
     }
   ]
 }

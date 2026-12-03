@@ -17,18 +17,59 @@
   "timezone": "Europe/Rome",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "spediamo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
   "portal": {
     "url": "https://spediamo.it/ext/tracking?code={trackingNumber}",
     "searchUrl": "https://spediamo.it/ext/tracking",
     "canaryUrl": "https://spediamo.it/ext/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "service_type",
+      "scheduled_pickup",
+      "departure_date",
+      "delivered_at",
+      "booking_details",
+      "event_details",
+      "pickup_point"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "service_type",
+      "scheduled_pickup",
+      "departure_date",
+      "delivered_at",
+      "booking_details",
+      "event_details",
+      "pickup_point"
+    ],
+    "unavailable": [
+      "scan_times",
+      "offset_timestamps",
+      "eta"
+    ]
   },
   "links": [
     {

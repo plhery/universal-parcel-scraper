@@ -1,4 +1,30 @@
 {
   "carrier": "pallex-it",
-  "entries": []
+  "entries": [
+    {"code": "1", "wording": "Inserita", "stage": "registered", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 1, INSERITA in the tracking page's script: the consignment is entered in the network's system."},
+    {"code": "50", "wording": "Ritiro affidato a padroncino", "stage": "registered", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 50 in the tracking page's script: the collection is given to a haulier, the pallet still at the sender."},
+    {"code": "70", "wording": "Mancato ritiro", "stage": "exception", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 70 in the tracking page's script: the collection failed."},
+    {"code": "100", "wording": "Ritiro effettuato", "stage": "accepted", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 100 in the tracking page's script: collected from the sender."},
+    {"code": "200", "wording": "Uscita da deposito ritiro", "stage": "in_transit", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 200 in the tracking page's script: left the collecting depot."},
+    {"code": "300", "wording": "Presso hub", "stage": "in_transit", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 300 in the tracking page's script: at the network's hub."},
+    {"code": "400", "wording": "In transito", "stage": "in_transit", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 400 in the tracking page's script."},
+    {"code": "500", "wording": "Verso deposito consegna", "stage": "in_transit", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 500 in the tracking page's script: on the way to the delivering depot."},
+    {"code": "600", "wording": "Presso deposito consegna", "stage": "in_transit", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 600 in the tracking page's script: at the delivering depot."},
+    {"code": "640", "wording": "Prenotazione effettuata", "stage": "in_transit", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 640 in the tracking page's script: a delivery day is booked with the recipient."},
+    {"code": "650", "wording": "In giacenza", "stage": "exception", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 650 in the tracking page's script: held at the depot until the sender gives instructions."},
+    {"code": "660", "wording": "Giacenza svincolata", "stage": "in_transit", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 660 in the tracking page's script: the hold is released."},
+    {"code": "700", "wording": "In consegna", "stage": "out_for_delivery", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 700 in the tracking page's script."},
+    {"code": "800", "wording": "Non consegnata", "stage": "failed_attempt", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 800 in the tracking page's script, a closing outcome it labels Non Consegnata."},
+    {"code": "990", "wording": "Spedizione annullata", "stage": "exception", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 990 in the tracking page's script: the consignment is cancelled."},
+    {"code": "997", "wording": "Consegnata con riserva", "stage": "delivered", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 997 in the tracking page's script, a closing outcome it labels Con Riserva: delivered, the recipient noting a reservation."},
+    {"code": "999", "wording": "Consegnata", "stage": "delivered", "language": "it", "confirmedBy": "bundle", "note": "Outcome type 999 in the tracking page's script, a closing outcome it labels Consegnata."},
+    {"wording": "Inserita a sistema", "stage": "registered", "language": "it", "confirmedBy": "bundle", "note": "The first step of the tracking page's progress bar, which it matches against the newest outcome's description."},
+    {"wording": "Ritiro in Lavorazione", "stage": "registered", "language": "it", "confirmedBy": "bundle", "note": "A step of the tracking page's progress bar: the collection is being arranged."},
+    {"wording": "Ritirata", "stage": "accepted", "language": "it", "confirmedBy": "bundle", "note": "A step of the tracking page's progress bar."},
+    {"wording": "In Transito", "stage": "in_transit", "language": "it", "confirmedBy": "bundle", "note": "A step of the tracking page's progress bar."},
+    {"wording": "Presso Filiale di Consegna", "stage": "in_transit", "language": "it", "confirmedBy": "bundle", "note": "A step of the tracking page's progress bar: at the delivering depot."},
+    {"wording": "In Giacenza", "stage": "exception", "language": "it", "confirmedBy": "bundle", "note": "A step of the tracking page's progress bar: held at the depot."},
+    {"wording": "In Consegna", "stage": "out_for_delivery", "language": "it", "confirmedBy": "bundle", "note": "A step of the tracking page's progress bar."},
+    {"wording": "Consegnata", "stage": "delivered", "language": "it", "confirmedBy": "bundle", "note": "The last step of the tracking page's progress bar."}
+  ]
 }

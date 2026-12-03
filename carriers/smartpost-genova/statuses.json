@@ -1,4 +1,17 @@
 {
   "carrier": "smartpost-genova",
-  "entries": []
+  "entries": [
+    {
+      "code": "4",
+      "stage": "delivered",
+      "confirmedBy": "bundle",
+      "note": "The tracking module's script tags a step of phase (Fase) 4 delivered."
+    },
+    {
+      "code": "5",
+      "stage": "failed_attempt",
+      "confirmedBy": "bundle",
+      "note": "The tracking module's script tags a step of phase (Fase) 5 not delivered; the step's wording can name a return, an unknown recipient or another outcome instead."
+    }
+  ]
 }

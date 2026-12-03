@@ -14,17 +14,51 @@
   "timezone": "America/Bogota",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "liftit",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "eta",
+    "delivered_at",
+    "offset_timestamps"
+  ],
   "portal": {
     "url": "https://tracking.liftit.co/{trackingNumber}",
     "searchUrl": "https://tracking.liftit.co/",
     "canaryUrl": "https://tracking.liftit.co/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "eta",
+      "driver_name",
+      "vehicle",
+      "coordinates",
+      "signatory",
+      "signature_image",
+      "delivery_photo",
+      "sender_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "eta"
+    ],
+    "discarded": [
+      "driver_name",
+      "vehicle",
+      "coordinates",
+      "signatory",
+      "signature_image",
+      "delivery_photo",
+      "sender_name"
+    ],
     "unavailable": []
   },
   "links": [

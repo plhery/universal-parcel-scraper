@@ -15,19 +15,52 @@
   "timezone": "Europe/Lisbon",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "tdv-group",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
   "portal": {
     "url": "https://portal.tdv-group.com/tracktrace/{trackingNumber}",
     "searchUrl": "https://portal.tdv-group.com/tracktrace",
     "helpUrl": "https://tdv-group.com/contacts/",
     "canaryUrl": "https://portal.tdv-group.com/tracktrace",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "remarks",
+      "proof_of_delivery",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "remarks",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "sender_name",
+      "recipient_name"
+    ]
   },
   "links": [
     {

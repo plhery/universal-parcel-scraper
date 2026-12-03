@@ -1,4 +1,21 @@
 {
   "carrier": "liftit",
-  "entries": []
+  "entries": [
+    {"code": "0", "wording": "Tu pedido se encuentra aun en bodega.", "language": "es", "stage": "registered", "confirmedBy": "bundle", "note": "The task's status while the product waits in the warehouse for a driver; the page's step is Producto en bodega."},
+    {"code": "1", "wording": "Tu pedido esta en camino.", "language": "es", "stage": "out_for_delivery", "confirmedBy": "bundle", "note": "The driver is on the way to the recipient; the page's step is En tránsito and shows the route on the map."},
+    {"code": "2", "wording": "En el sitio de entrega", "language": "es", "stage": "out_for_delivery", "confirmedBy": "bundle", "note": "The driver is waiting at the delivery address."},
+    {"code": "3", "wording": "En el sitio de entrega", "language": "es", "stage": "out_for_delivery", "confirmedBy": "bundle", "note": "The page shows the step at the delivery address under way for status 3 as for 2, and follows the driver live for 1 to 3."},
+    {"code": "4", "wording": "Tu pedido fue entregado.", "language": "es", "stage": "delivered", "confirmedBy": "fixture", "note": "A public sample's task has it."},
+    {"code": "5", "wording": "Tu pedido se ha cancelado.", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "The page shows only that the service was cancelled."},
+    {"code": "6", "wording": "Tu pedido fue devuelto.", "language": "es", "stage": "returned", "confirmedBy": "bundle", "note": "The page's step is Devolución."},
+    {"code": "101", "wording": "Tu pedido fue devuelto.", "language": "es", "stage": "returned", "confirmedBy": "fixture", "note": "The page reads it as status 6, a return; a public sample's task has it."},
+    {"code": "102", "wording": "La entrega de tu producto ha sido reprogramada.", "language": "es", "stage": "failed_attempt", "confirmedBy": "bundle", "note": "The page's step is Reprogramación, dated by the task's last update."},
+    {"wording": "Producto en bodega", "language": "es", "stage": "registered", "confirmedBy": "bundle", "note": "The page's step at the task's warehouse time."},
+    {"wording": "Transportador asignado", "language": "es", "stage": "registered", "confirmedBy": "bundle", "note": "The page's step at the time a driver was assigned."},
+    {"wording": "En tránsito", "language": "es", "stage": "out_for_delivery", "confirmedBy": "bundle", "note": "The page's step at the time the driver set off for the recipient."},
+    {"wording": "En el sitio de entrega", "language": "es", "stage": "out_for_delivery", "confirmedBy": "bundle", "note": "The page's step at the time the driver arrived at the delivery address."},
+    {"wording": "Entregado", "language": "es", "stage": "delivered", "confirmedBy": "bundle", "note": "The page's step at the delivery time."},
+    {"wording": "Devolución", "language": "es", "stage": "returned", "confirmedBy": "bundle", "note": "The page's step for a returned task, at the time the task ended."},
+    {"wording": "Reprogramación", "language": "es", "stage": "failed_attempt", "confirmedBy": "bundle", "note": "The page's step for a rescheduled delivery."}
+  ]
 }

@@ -20,6 +20,7 @@ import { orianSearchKey } from '../../carriers/orian/number.js';
 import { ozonPosting } from '../../carriers/ozon-logistics/number.js';
 import { normalizePackManNumber } from '../../carriers/pack-man/number.js';
 import { PAPERFLY_LAYOUT, paperflyRequestNumber } from '../../carriers/paperfly/number.js';
+import { SPEDIAMO_LAYOUT, spediamoRequestCode } from '../../carriers/spediamo/number.js';
 import { normalizeCourierGuyNumber } from '../../carriers/the-courier-guy/number.js';
 import { tforceParsPro } from '../../carriers/tforce-freight/number.js';
 import { normalizeTntItalyNumber } from '../../carriers/tnt-it/number.js';
@@ -76,6 +77,8 @@ export function trackingNumberForLink(carrierId: CarrierId, raw: string): string
   if (carrierId === 'noest' && NOEST_LAYOUT.test(normalized)) return noestRequestNumber(normalized);
   // Paperfly's page finds a number only with the hyphens between its parts.
   if (carrierId === 'paperfly' && PAPERFLY_LAYOUT.test(normalized)) return paperflyRequestNumber(normalized);
+  // Spediamo's tracker finds a code only in its four hyphenated groups.
+  if (carrierId === 'spediamo' && SPEDIAMO_LAYOUT.test(normalized)) return spediamoRequestCode(normalized);
   // Paxel's form submits the printed AWB, including its dot and hyphens.
   if (carrierId === 'paxel') {
     if (/^TSPX\d{11}$/.test(normalized)) return 'TSPX-' + normalized.slice(4);

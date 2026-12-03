@@ -17,17 +17,44 @@
   "timezone": "Europe/Rome",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "fast-est",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://transitpoint.us/tracking/67/{trackingNumber}",
     "searchUrl": "https://www.fast-est.it/tracking.html",
     "canaryUrl": "https://www.fast-est.it/tracking.html",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "progress_rail",
+      "order_contents",
+      "parcel_count",
+      "courier_name",
+      "coordinates",
+      "office_contact_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "progress_rail",
+      "order_contents",
+      "parcel_count",
+      "courier_name",
+      "coordinates",
+      "office_contact_details"
+    ],
     "unavailable": []
   },
   "links": [

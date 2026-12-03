@@ -1,4 +1,16 @@
 {
   "carrier": "tdv-group",
-  "entries": []
+  "entries": [
+    {"code": "CRE", "wording": "Created", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The client portal's status filter names CRE Created (Criada); the tracking page shows it with a person icon."},
+    {"code": "CLI", "wording": "Created", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's script treats CLI as CRE, a shipment the client booked, and its old code names it Created."},
+    {"code": "VAL", "wording": "Validated", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's old code names VAL Validated (Validada): the booking checked, before collection."},
+    {"code": "PEN", "wording": "Collection Pending", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The client portal's status filter names PEN Collection Pending (Pendente de Recolha)."},
+    {"code": "REC", "wording": "In Collection", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The client portal's status filter names REC In Collection (Em Recolha); its in-transit view lists REC with WHS and DIS."},
+    {"code": "GRU", "wording": "In Collection", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Grupagem, a groupage load: the tracking page's old code names it In Collection and shows it with a lorry icon."},
+    {"code": "WHS", "wording": "In Warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The client portal's status filter names WHS In Warehouse (Em Armazém)."},
+    {"code": "DIS", "wording": "In Distribution", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The client portal's status filter names DIS In Distribution (Em Distribuição); the tracking page shows it with a navigation arrow."},
+    {"code": "DLA", "wording": "Agent Delivery", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The client portal's status filter names DLA Agent Delivery (Entrega em Agente): handed to the agent that delivers it."},
+    {"code": "DEL", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The client portal's status filter names DEL Delivered (Entregue); the tracking page shows it with a location pin."},
+    {"code": "CAN", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's old code names CAN Cancelled (Cancelada) and shows it with a cancel icon."}
+  ]
 }

@@ -18,18 +18,63 @@
   "timezone": "Europe/London",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ec-courier-network",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta"
+  ],
   "portal": {
     "url": "https://www.ecnetwork.co.uk/order-list/{trackingNumber}",
     "searchUrl": "https://www.ecnetwork.co.uk/order-tracking-shortcode",
     "helpUrl": "https://www.ecnetwork.co.uk/contact",
     "canaryUrl": "https://www.ecnetwork.co.uk/order-tracking-shortcode",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "failed_delivery_reason",
+      "remarks",
+      "postcodes",
+      "recipient_name",
+      "recipient_address",
+      "recipient_contact",
+      "sender_name",
+      "sender_address",
+      "contact_details",
+      "proof_of_delivery",
+      "delivery_photo",
+      "coordinates"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "failed_delivery_reason"
+    ],
+    "discarded": [
+      "remarks",
+      "postcodes",
+      "recipient_name",
+      "recipient_address",
+      "recipient_contact",
+      "sender_name",
+      "sender_address",
+      "contact_details",
+      "proof_of_delivery",
+      "delivery_photo",
+      "coordinates"
+    ],
     "unavailable": []
   },
   "links": [

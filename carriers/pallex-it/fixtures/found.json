@@ -1,0 +1,77 @@
+{
+  "idSpedizione": 1,
+  "codiceSpedizione": "IT2026030001",
+  "spedizione": {
+    "dataInserimento": "2026-03-10 09:12:00",
+    "dataConsegnaPrevista": "2026-03-13 00:00:00",
+    "dataConsegnaEffettiva": null,
+    "dataConsegnaPrenotata": null,
+    "prenotazioneConsegna": false,
+    "localitaConsegna": "EXAMPLE TOWN (XX)",
+    "numeroPezziSpedizione": 2,
+    "pesoSpedizione": 480,
+    "volumeSpedizione": 1.92,
+    "riferimentoCliente": "EXAMPLE-REFERENCE",
+    "riferimentoSpedizione": "EXAMPLE-REFERENCE",
+    "codiceSpedizioneConcessionario": "EXAMPLE-DEPOT-CODE",
+    "contrassegno": true,
+    "importoContrassegno": 100,
+    "chiusuraEffettuata": false
+  },
+  "deposito": {
+    "nomeDeposito": "EXAMPLE DEPOT",
+    "nomeCommercialeDeposito": "EXAMPLE DEPOT S.R.L.",
+    "codiceInternoDeposito": "X00",
+    "telefoniOperativi": "000 0000000"
+  },
+  "esiti": [
+    {
+      "dataEsito": "2026-03-13 08:05:41",
+      "descrizioneEsito": "In Consegna",
+      "descrizioneDepositoEsito": "EXAMPLE DEPOT",
+      "esitoChiusura": false,
+      "idTipologiaEsito": 700,
+      "noteEsito": "Example note"
+    },
+    {
+      "dataEsito": "2026-03-12 22:40:00",
+      "descrizioneEsito": "Presso Filiale di Consegna",
+      "descrizioneDepositoEsito": "EXAMPLE DEPOT",
+      "esitoChiusura": false,
+      "idTipologiaEsito": 600,
+      "noteEsito": null
+    },
+    {
+      "dataEsito": "2026-03-11 21:15:00",
+      "descrizioneEsito": "In Transito",
+      "descrizioneDepositoEsito": "HUB EXAMPLE",
+      "esitoChiusura": false,
+      "idTipologiaEsito": 400,
+      "noteEsito": null
+    },
+    {
+      "dataEsito": "2026-03-11 21:15:00",
+      "descrizioneEsito": "In Transito",
+      "descrizioneDepositoEsito": "HUB EXAMPLE",
+      "esitoChiusura": false,
+      "idTipologiaEsito": 400,
+      "noteEsito": null
+    },
+    {
+      "dataEsito": "2026-03-11 16:30:00",
+      "descrizioneEsito": "Ritirata",
+      "descrizioneDepositoEsito": "ORIGIN DEPOT",
+      "esitoChiusura": false,
+      "idTipologiaEsito": 100,
+      "noteEsito": null
+    },
+    {
+      "dataEsito": "2026-03-10 09:12:00",
+      "descrizioneEsito": "Inserita a sistema",
+      "descrizioneDepositoEsito": "ORIGIN DEPOT",
+      "esitoChiusura": false,
+      "idTipologiaEsito": 1,
+      "noteEsito": null
+    }
+  ]
+}

@@ -9569,7 +9569,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "akropost"
     },
     "canaryUrl": "https://intranet.akropost.com/tracking",
     "trackingSearchUrl": "https://intranet.akropost.com/tracking",
@@ -33677,7 +33677,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Argentina/Buenos_Aires",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "e-pick",
+      "localClocks": true
     },
     "canaryUrl": "https://app.e-pick.com.ar/seguimiento",
     "trackingUrlTemplate": "https://app.e-pick.com.ar/seguimiento?codigo={trackingNumber}",
@@ -34066,7 +34067,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/London",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ec-courier-network"
     },
     "canaryUrl": "https://www.ecnetwork.co.uk/order-tracking-shortcode",
     "trackingUrlTemplate": "https://www.ecnetwork.co.uk/order-list/{trackingNumber}",
@@ -38905,7 +38906,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Rome",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "fast-est",
+      "localClocks": true
     },
     "canaryUrl": "https://www.fast-est.it/tracking.html",
     "trackingUrlTemplate": "https://transitpoint.us/tracking/67/{trackingNumber}",
@@ -54511,7 +54513,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Rome",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "infotec-servizi",
+      "localClocks": true
     },
     "canaryUrl": "https://www.infotecservizi.it/tracking/",
     "trackingSearchUrl": "https://www.infotecservizi.it/tracking/",
@@ -63958,7 +63961,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Rome",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "la-nuova-posta",
+      "localClocks": true
     },
     "canaryUrl": "https://www.nuovaposta.com/tracking/",
     "trackingUrlTemplate": "https://www.nuovaposta.com/tracking/{trackingNumber}/",
@@ -66052,7 +66056,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Bogota",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "liftit"
     },
     "canaryUrl": "https://tracking.liftit.co/",
     "trackingUrlTemplate": "https://tracking.liftit.co/{trackingNumber}",
@@ -77521,7 +77525,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Santiago",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ots-chile"
     },
     "canaryUrl": "https://www.otschile.cl/tracking",
     "trackingSearchUrl": "https://www.otschile.cl/tracking",
@@ -77894,7 +77898,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "oxperta-express",
+      "localClocks": true
     },
     "canaryUrl": "https://express.oxperta.com/seguimiento-de-envio/",
     "trackingUrlTemplate": "https://express.oxperta.com/seguimiento-de-envio/?localizador={trackingNumber}",
@@ -78859,12 +78864,20 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Rome",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "pallex-it",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.pallexitalia.it/",
     "trackingUrlTemplate": "https://tracking.pallexitalia.it/#track-and-trace/{trackingNumber}",
     "trackingSearchUrl": "https://tracking.pallexitalia.it/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.pallexitalia.it"
+        ],
+        "fragment": "^track-and-trace/(IT\\d{10})/?$"
+      }
+    ],
     "detectionRules": []
   },
   "pamukkale-kargo": {
@@ -83440,7 +83453,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Amsterdam",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "postplus"
     },
     "canaryUrl": "https://post.plus/",
     "trackingUrlTemplate": "https://post.plus/?tracking={trackingNumber}",
@@ -87234,7 +87247,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Toronto",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "reliable-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://shipezee.com/tracking",
     "trackingUrlTemplate": "https://shipezee.com/tracking?tracknbr={trackingNumber}",
@@ -92600,7 +92614,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Lima",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "sharf",
+      "localClocks": true
     },
     "canaryUrl": "https://envia.holasharf.com/tracking",
     "trackingUrlTemplate": "https://envia.holasharf.com/tracking/{trackingNumber}",
@@ -96219,7 +96234,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Rome",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "smartpost-genova",
+      "localClocks": true
     },
     "canaryUrl": "https://clienti.postofficemanager.it/Tracking/tracking.php",
     "trackingSearchUrl": "https://clienti.postofficemanager.it/Tracking/tracking.php?domain=smartpostgenova",
@@ -96896,7 +96912,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Rome",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "spediamo",
+      "localClocks": true
     },
     "canaryUrl": "https://spediamo.it/ext/tracking",
     "trackingUrlTemplate": "https://spediamo.it/ext/tracking?code={trackingNumber}",
@@ -101223,7 +101240,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Lisbon",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tdv-group",
+      "localClocks": true
     },
     "canaryUrl": "https://portal.tdv-group.com/tracktrace",
     "trackingUrlTemplate": "https://portal.tdv-group.com/tracktrace/{trackingNumber}",
@@ -106609,7 +106627,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/London",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tuffnells"
     },
     "canaryUrl": "https://www.tuffnells.co.uk/track",
     "trackingUrlTemplate": "https://www.tuffnells.co.uk/track/{trackingNumber}",
@@ -112348,7 +112366,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Toronto",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "wizmo",
+      "localClocks": true
     },
     "canaryUrl": "https://shipwizmo.com/",
     "trackingUrlTemplate": "https://shipwizmo.com/tracking/{trackingNumber}",
@@ -122108,7 +122127,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Brussels",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ziegler",
+      "localClocks": true
     },
     "canaryUrl": "https://www.tzg-infocenter.com/easytrack/",
     "trackingSearchUrl": "https://www.tzg-infocenter.com/easytrack/",

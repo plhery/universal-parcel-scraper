@@ -1,0 +1,53 @@
+{
+  "statut": "OK",
+  "tabEnvoi": {
+    "tabEasycon": {
+      "1": { "lib": "Taken over", "eid": "03/03/2026", "eit": "Taken over", "eitc": "green", "ico": "ETAP_KEY_1_ON.png", "icm": "" },
+      "2": { "lib": "In transit", "eid": "03/03/2026", "eit": "In transit", "eitc": "green", "ico": "ETAP_KEY_4_ON.png", "icm": "" },
+      "3": { "lib": "Out for delivery", "eid": "05/03/2026", "eit": "Out for delivery", "eitc": "green", "ico": "ETAP_KEY_5_ON.png", "icm": "" },
+      "4": { "lib": "Delivered", "eid": "05/03/2026", "eit": "Delivered", "eitc": "green", "ico": "ETAP_KEY_9_ON.png", "icm": "finish.png" }
+    },
+    "tabTracking": [
+      { "dateEvt": "05/03/2026 11:42", "codeSitu": "LIV", "codeJust": "CFM", "descr": "Delivered", "comment": "Signed by EXAMPLE RECIPIENT", "lit": "", "linkExt": "" },
+      { "dateEvt": "05/03/2026 07:15", "codeSitu": "MLV", "codeJust": "CFM", "descr": "Out for delivery", "comment": "", "lit": "", "linkExt": "" },
+      { "dateEvt": "04/03/2026 22:05", "codeSitu": "AAR", "codeJust": "CFM", "descr": "Arrived at the delivery agency", "comment": "EXAMPLE DRIVER", "lit": "", "linkExt": "" },
+      { "dateEvt": "03/03/2026 18:30", "codeSitu": "EXP", "codeJust": "CFM", "descr": "Shipment dispatched", "comment": "", "lit": "", "linkExt": "" },
+      { "dateEvt": "03/03/2026 15:10", "codeSitu": "PCH", "codeJust": "CFM", "descr": "Shipment taken over", "comment": "", "lit": "", "linkExt": "" },
+      { "dateEvt": "03/03/2026 18:30", "codeSitu": "EXP", "codeJust": "CFM", "descr": "Shipment dispatched", "comment": "", "lit": "", "linkExt": "" }
+    ],
+    "eventCancel": "",
+    "param_hideEasycon": "N",
+    "refCorresp": "EXAMPLE-REFERENCE-1",
+    "refInterne": "EXAMPLE-REFERENCE-2",
+    "numRecep": "00000000001",
+    "dateArr": "03/03/2026",
+    "coutTransp": "",
+    "dateArrPrev": "05/03/2026",
+    "numCamion": "",
+    "bordereau": "",
+    "cmr": "",
+    "poidsTotal": "120",
+    "volTotal": "0.8",
+    "mpTotal": "",
+    "co2": 0,
+    "km": 0,
+    "libelmap": "",
+    "instr": "",
+    "agcLiv": { "nom": "EXAMPLE AGENCY", "adr": "1 EXAMPLE STREET 00000 EXAMPLE TOWN", "tel": "+00 0 00 00 00 00" },
+    "tabColis": [{ "qte": "2", "type": "PAL", "nature": "EXAMPLE GOODS" }],
+    "tabEasyconColis": [],
+    "tabDetailColis": [],
+    "tabFactures": [],
+    "docsCustoms": [],
+    "BL": [],
+    "docsOth": [],
+    "imgLit": [],
+    "ecocarbon": "N",
+    "dest_lat": "0",
+    "dest_long": "0",
+    "truck_lat": "0",
+    "truck_long": "0",
+    "geo_liv_type": "FAITE",
+    "geo_sign": "EXAMPLE SIGNATORY"
+  }
+}

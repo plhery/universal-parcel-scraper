@@ -1,4 +1,16 @@
 {
   "carrier": "tuffnells",
-  "entries": []
+  "entries": [
+    {"code": "booked", "wording": "Booked", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's name for the status; its text says Tuffnells is collecting the parcel from the sender."},
+    {"code": "collected", "wording": "Collected", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's name for the status: the driver has collected the parcel."},
+    {"code": "at_depot", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The tracking page names it as it does in_transit and puts both at the same step of its progress bar."},
+    {"code": "in_transit", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's name for the status."},
+    {"code": "out_for_delivery", "wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's name for the status."},
+    {"code": "delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's name for the status."},
+    {"code": "failed_attempt", "wording": "Delivery attempted", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's name for the status; its text says the driver called but could not deliver."},
+    {"code": "exception", "wording": "Needs attention", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's name for the status; its text says something has held the parcel up."},
+    {"code": "returned", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's name for the status: the parcel has gone back to the sender."},
+    {"code": "cancelled", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's name for the status: the sender cancelled the booking."},
+    {"code": "awaiting_payment", "wording": "Awaiting payment", "stage": "pending", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's name for the status: the booking is not paid for yet."}
+  ]
 }

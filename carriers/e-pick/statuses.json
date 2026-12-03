@@ -1,4 +1,37 @@
 {
   "carrier": "e-pick",
-  "entries": []
+  "entries": [
+    {"code": "CREATED", "wording": "Envío creado", "language": "es", "stage": "registered", "confirmedBy": "bundle", "note": "The shop created the shipment."},
+    {"code": "PENDING", "wording": "Pendiente de pago", "language": "es", "stage": "registered", "confirmedBy": "bundle", "note": "The shop has not paid for the shipment yet."},
+    {"code": "PAYED", "wording": "Envío pagado", "language": "es", "stage": "registered", "confirmedBy": "bundle", "note": "The shop paid for the shipment; the page's first label for it is Pago recibido."},
+    {"code": "CONFIRMED", "wording": "Listo para retirar", "language": "es", "stage": "registered", "confirmedBy": "bundle", "note": "Ready for E-Pick to collect at the shop, not for the recipient to collect."},
+    {"code": "LABEL-PRINTED", "wording": "Etiqueta impresa", "language": "es", "stage": "registered", "confirmedBy": "bundle"},
+    {"code": "PLANNED-TO-PICKUP", "wording": "Retiro planificado", "language": "es", "stage": "registered", "confirmedBy": "bundle", "note": "A collection at the shop is planned."},
+    {"code": "CONFIRMED-TO-PICKUP", "wording": "Retiro confirmado", "language": "es", "stage": "registered", "confirmedBy": "bundle", "note": "The collection at the shop is confirmed."},
+    {"code": "SCHEDULED-TO-PICKUP", "wording": "Retiro programado", "language": "es", "stage": "registered", "confirmedBy": "bundle", "note": "The collection at the shop is scheduled."},
+    {"code": "PAUSED", "wording": "Retiro pausado", "language": "es", "confirmedBy": "bundle", "note": "The collection is paused: a notice that keeps the stage of the scan before it."},
+    {"code": "UNPAUSED", "wording": "Retiro despausado", "language": "es", "confirmedBy": "bundle", "note": "The collection resumes: a notice that keeps the stage of the scan before it."},
+    {"code": "PICKUP-SUSPENDED-BY-CUSTOMER", "wording": "Retiro suspendido por el cliente", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "The shop suspended the collection; the page shows it as needing attention."},
+    {"code": "NOT-PICKEDUP", "wording": "No se pudo retirar el paquete", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "The driver could not collect the parcel at the shop; the page shows it as needing attention."},
+    {"code": "PICKEDUP", "wording": "Paquete retirado", "language": "es", "stage": "accepted", "confirmedBy": "bundle", "note": "E-Pick collected the parcel at the shop."},
+    {"code": "PICKED-UP", "wording": "Paquete retirado", "language": "es", "stage": "accepted", "confirmedBy": "bundle", "note": "The page's other spelling of PICKEDUP."},
+    {"code": "COLLECTED", "wording": "Paquete recolectado", "language": "es", "stage": "accepted", "confirmedBy": "bundle"},
+    {"code": "INVENTORY-ON-BASE", "wording": "Paquete en nuestra base", "language": "es", "stage": "in_transit", "confirmedBy": "bundle", "note": "At an E-Pick base."},
+    {"code": "WITH-SIZE-DIFFERENCES", "wording": "Medidas o peso distintos a los declarados", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "The measured size or weight differs from the declared one; the page shows it as needing attention."},
+    {"code": "RELABELED", "wording": "Reetiquetado", "language": "es", "stage": "in_transit", "confirmedBy": "bundle"},
+    {"code": "SENDER-ADDRESS-CHANGED", "wording": "Cambio de dirección de origen", "language": "es", "confirmedBy": "bundle", "note": "The collection address changed: a notice that keeps the stage of the scan before it."},
+    {"code": "ADDRESSEE-ADDRESS-CHANGED", "wording": "Cambio de dirección de destino", "language": "es", "confirmedBy": "bundle", "note": "The delivery address changed: a notice that keeps the stage of the scan before it. The page's first label for it is Dirección de entrega actualizada."},
+    {"code": "ERROR1-REMOVED", "wording": "Error solucionado", "language": "es", "confirmedBy": "bundle", "note": "An earlier problem is solved: a notice that keeps the stage of the scan before it."},
+    {"code": "TRANSFERRED-TO-SERVICE", "wording": "Derivado a otro servicio de transporte", "language": "es", "stage": "in_transit", "confirmedBy": "bundle", "note": "Handed to another carrier, whose tracking page the reply may link."},
+    {"code": "DELIVERED-TO-SERVICE", "wording": "En manos del servicio de entrega", "language": "es", "stage": "in_transit", "confirmedBy": "bundle", "note": "With the delivery service."},
+    {"code": "PLANNED-TO-DELIVERY", "wording": "Entrega planificada", "language": "es", "stage": "in_transit", "confirmedBy": "bundle", "note": "A delivery is planned."},
+    {"code": "SCHEDULED-TO-DELIVERY", "wording": "En camino al destinatario", "language": "es", "stage": "out_for_delivery", "confirmedBy": "bundle", "note": "On the way to the recipient; the page's first label for it is Entrega programada."},
+    {"code": "ON-DELIVERED-SERVICE", "wording": "En proceso de entrega", "language": "es", "stage": "in_transit", "confirmedBy": "bundle", "note": "Being delivered by the service the parcel was handed to; it does not say the parcel left for the recipient."},
+    {"code": "DELIVERY-SUSPENDED-BY-CUSTOMER", "wording": "Entrega suspendida por el cliente", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "The shop suspended the delivery; the page shows it as needing attention."},
+    {"code": "NOT-DELIVERED", "wording": "No se pudo entregar", "language": "es", "stage": "failed_attempt", "confirmedBy": "bundle"},
+    {"code": "DELIVERED", "wording": "Entregado", "language": "es", "stage": "delivered", "confirmedBy": "bundle"},
+    {"code": "RETURNED-TO-ORIGIN", "wording": "Retorna a origen", "language": "es", "stage": "returned", "confirmedBy": "bundle"},
+    {"code": "CANCELED", "wording": "Envío cancelado", "language": "es", "stage": "exception", "confirmedBy": "bundle"},
+    {"code": "CANCELLED", "wording": "Envío cancelado", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "The page's other spelling of CANCELED."}
+  ]
 }
