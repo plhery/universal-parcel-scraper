@@ -106,7 +106,7 @@ describe('Xiong Da tracking lookup', () => {
     // A row the zone would date after the read keeps its wall clock alone.
     const early = parseXiongda(body(withRow({ country: 'CN', eventTime: '2026-11-28 14:00:00', activity: '运输中' })), NUMBER, READ_AT);
     expect(early.events![0]).toEqual({ local_time: '2026-11-28T14:00:00', location: 'CN', description: '运输中', provider_code: '9060',
-      stage: 'in_transit', stage_source: 'carrier_map' });
+      stage: 'in_transit', stage_source: 'wording:language' });
   });
 
   it('hands off to UPS only where the reply names UPS and one valid UPS number', () => {

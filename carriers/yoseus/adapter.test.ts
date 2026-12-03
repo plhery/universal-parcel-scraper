@@ -16,7 +16,7 @@ describe('Yousheng International Express', () => {
     const result = parseYoseusReply(found, ' ys2026030200001 ');
     expect(result.events!.map(({ local_time, description, stage }) => [local_time, description, stage])).toEqual([
       ['2026-03-14T10:32:05', '已签收，签收人：本人', 'delivered'],
-      ['2026-03-14T07:05:41', '派送中', undefined],
+      ['2026-03-14T07:05:41', '派送中', 'out_for_delivery'],
       ['2026-03-09T15:20:00', '清关完成', 'in_transit'],
       ['2026-03-05T09:12:00', 'Shipment information received', 'registered'],
     ]);

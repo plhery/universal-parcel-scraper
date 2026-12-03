@@ -559,7 +559,7 @@ describe('17TRACK result parsing', () => {
   });
 
   it('does not convert stale tracking or unknown codes into shipment progress', () => {
-    expect(parse17TrackResponse(postalHistory([postalScan('Future_Unknown')]), number).current_stage).toBe('pending');
+    expect(parse17TrackResponse(postalHistory([postalScan('Future_Unknown', 'Example notice')]), number).current_stage).toBe('pending');
     expect(parse17TrackResponse(postalHistory([postalScan('InTransit_Other')]), number).status).toBe('in_transit');
     expect(parse17TrackResponse(postalHistory([postalScan('Delivered_Other', 'Not delivered')]), number).current_stage).toBe('failed_attempt');
     expect(parse17TrackResponse(postalHistory([postalScan('Delivered_Other', 'Delivered to local carrier')]), number).current_stage).toBe('in_transit');

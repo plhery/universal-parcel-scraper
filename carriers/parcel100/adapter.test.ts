@@ -62,7 +62,8 @@ describe('Parcel100 tracking lookup', () => {
       description: '您的快件已签收【南口孝柱便利店中邮驿站】，连接美好，无处不在，感谢您使用中国邮政，期待再次为您服务',
       stage: 'delivered', stage_source: 'wording:language' });
     expect(events[2]).toMatchObject({ description: '您的快件已派送至【南口孝柱便利店中邮驿站】，请您凭取件码领取快件', stage: 'ready_for_pickup' });
-    expect(events[4]).toEqual({ local_time: '2025-01-25T11:20:22', location: '瑞安市陶山第四揽投部', description: '快件到达【瑞安市陶山第四揽投部】' });
+    expect(events[4]).toEqual({ local_time: '2025-01-25T11:20:22', location: '瑞安市陶山第四揽投部', description: '快件到达【瑞安市陶山第四揽投部】',
+      stage: 'in_transit', stage_source: 'wording:language' });
     expect(events.find((event) => event.provider_code === '11')).toMatchObject({ description: '已下载1次面单' });
     expect(events.find((event) => event.provider_code === '11')).not.toHaveProperty('stage');
     expect(events.at(-1)).toMatchObject({ local_time: '2025-01-08T18:05:23', provider_code: '10', stage: 'registered' });

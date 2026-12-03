@@ -99,9 +99,9 @@ describe('TMW Express replies', () => {
     expect(result.provider_code).toBeUndefined();
     expect(result.events!.map((event) => [event.local_time, event.description, event.provider_code, event.stage])).toEqual([
       ['2026-03-10T15:02:11', '【合成市】您的快件已签收。', undefined, 'delivered'],
-      ['2026-03-10T08:31:40', '【合成市】正在为您派件', undefined, undefined],
+      ['2026-03-10T08:31:40', '【合成市】正在为您派件', undefined, 'out_for_delivery'],
       ['2026-03-09T21:14:03', '快件已到达【合成转运中心】', undefined, 'in_transit'],
-      ['2026-03-08T18:09:57', '【合成市】已揽收', undefined, undefined],
+      ['2026-03-08T18:09:57', '【合成市】已揽收', undefined, 'accepted'],
       ['2026-03-07T16:45:00', '等待国内派送', '99', 'in_transit'],
       ['2026-03-06T11:05:00', '中国海关审完单，过机理货中', '12', 'customs'],
       ['2026-03-05T14:20:00', '已抵达中国海关监管仓库，清关中', '10', 'customs'],

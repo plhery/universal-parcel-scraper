@@ -38,7 +38,7 @@ describe('Superb Express HTTP adapter', () => {
     expect(result.events!.map((event) => [event.local_time, event.description, event.stage])).toEqual([
       ['2024-03-20T11:05:00', '已签收', 'delivered'],
       ['2024-03-18T08:30:00', '清关完成', 'in_transit'],
-      ['2024-03-15T22:10:00', '快件已从法兰克福发出', undefined],
+      ['2024-03-15T22:10:00', '快件已从法兰克福发出', 'in_transit'],
       ['2024-03-14T16:42:05', 'Picked up', 'accepted'],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
@@ -53,7 +53,7 @@ describe('Superb Express HTTP adapter', () => {
     expect(parseSuperbReply(contact, SAMPLE).events![0]).toMatchObject({ description: '已签收', stage: 'delivered' });
     const unstaged = changed((parcel) => { parcel.data[0]!.context = 'Example notice'; });
     expect(parseSuperbReply(unstaged, SAMPLE)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Example notice' });
-    const nothing = changed((parcel) => { parcel.data = [{ time: '2024-03-15 22:10', context: '快件已从法兰克福发出' }]; });
+    const nothing = changed((parcel) => { parcel.data = [{ time: '2024-03-15 22:10', context: 'Example notice' }]; });
     expect(parseSuperbReply(nothing, SAMPLE)).toMatchObject({ status: 'unknown', last_update_local: '2024-03-15T22:10:00' });
     expect(parseSuperbReply(nothing, SAMPLE)).not.toHaveProperty('current_stage');
     const elsewhere = changed((parcel) => { parcel.destination = '阿塞拜疆'; });

@@ -16,7 +16,7 @@ describe('DEX-I', () => {
     const result = parseDexIReply(found, ' dx2026030200001 ');
     expect(result.events!.map(({ local_time, description, location, stage }) => [local_time, description, location, stage])).toEqual([
       ['2026-03-14T16:32:05', '已签收', 'Singapore', 'delivered'],
-      ['2026-03-14T09:05:41', '派送中', 'Singapore', undefined],
+      ['2026-03-14T09:05:41', '派送中', 'Singapore', 'out_for_delivery'],
       ['2026-03-10T22:15:00', '清关完成', 'Singapore', 'in_transit'],
       ['2026-03-06T01:20:00', '航班已起飞', 'Guangzhou', undefined],
       ['2026-03-04T11:12:00', 'Shipment information received', undefined, 'registered'],

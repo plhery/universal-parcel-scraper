@@ -1365,6 +1365,14 @@ describe('classifyWording', () => {
       ['示例市店开始承运（物流问题无需找商家，揽件人：示例，电话：***********为您解决）', 'accepted'], ['示例店开始承运', 'accepted'],
       ['快件在示例分二店（物流问题无需找商家，请联系网点（***********）为您解决）', 'in_transit'], ['快件在示例转运中心', 'in_transit'],
       ['包裹已由派件员示例：示例（非商家，有事请联系），派件员电话:***********，客户签收。签收网点电话：***********。', 'delivered'],
+      // The plainest forms of its collection, round, arrival, departure and the way between.
+      ['已揽收', 'accepted'], ['快件已揽收', 'accepted'], ['【示例市】已揽收', 'accepted'], ['揽收成功', 'accepted'],
+      ['您的快件在【示例市】已揽收，揽收人: 示例（***********）', 'accepted'], ['快递员已揽件', 'accepted'], ['快递员示例已揽件', 'accepted'], ['示例营业部 已揽收', 'accepted'],
+      ['派送中', 'out_for_delivery'], ['正在派送', 'out_for_delivery'], ['包裹正在派件', 'out_for_delivery'], ['【示例市】正在为您派件', 'out_for_delivery'], ['示例营业部 的派件员正在为您派件', 'out_for_delivery'], ['快递员示例正在派送', 'out_for_delivery'],
+      ['【示例转运中心】派送中', 'out_for_delivery'], ['派送中，请保持电话畅通', 'out_for_delivery'], ['正在派送途中', 'out_for_delivery'],
+      ['包裹已到达示例仓库', 'in_transit'], ['包裹已到达【示例驿站】', 'ready_for_pickup'],
+      ['快件已从示例发出', 'in_transit'], ['快件已从【示例转运中心】发出，准备发往【样例】', 'in_transit'], ['快件已从示例驿站取出', 'delivered'],
+      ['运输中', 'in_transit'], ['包裹运输途中', 'in_transit'],
       // Australia Post's lodgement and its landing in a country, as providers relay them without a carrier.
       ['Item lodged', 'accepted'], ['Landed in Sample Country', 'in_transit'], ['Landed in', 'in_transit'],
       // Its sender's lodgement, and its approval of the shipping information.
@@ -1412,6 +1420,9 @@ describe('classifyWording', () => {
     expect(wordingStage('Ingresó a bodega aduanera', 'pending')).toBe('customs');
     // An arrival at a pickup point is not read as one on the way.
     expect(wordingStage('抵达【示例驿站】', 'pending')).not.toBe('in_transit');
+    // A collection still to come, cancelled or failed is no collection, and a delivery centre is no round.
+    for (const wording of ['待揽收', '揽收失败', '取消揽收', '已揽收失败']) expect(wordingStage(wording, 'pending'), wording).not.toBe('accepted');
+    for (const wording of ['派送中心', '到达【示例派送中心】', '派送中止', '正在派送 Processing at UPS Facility']) expect(wordingStage(wording, 'pending'), wording).not.toBe('out_for_delivery');
     // A delivery window is not a sender's notice.
     expect(wordingStage('Expected from tomorrow', 'pending')).toBe('pending');
     expect(wordingStage('Expected from 9am to 11am', 'pending')).toBe('pending');

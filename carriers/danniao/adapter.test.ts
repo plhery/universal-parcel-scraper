@@ -19,10 +19,10 @@ describe('Danniao Express', () => {
     expect(result.events!.map(({ time, description, location, provider_code, stage }) => [time, description, location, provider_code, stage])).toEqual([
       ['2026-03-14T18:20:11+08:00', '[菜鸟驿站]您已在杭州文三路店完成取件', '杭州市', 'STA_SIGN', 'delivered'],
       ['2026-03-14T10:05:32+08:00', '[菜鸟驿站]您的快件已暂存至杭州文三路店菜鸟驿站，请凭取货码及时领取', '杭州市', 'STA_INBOUND', 'ready_for_pickup'],
-      ['2026-03-14T08:12:40+08:00', '杭州文三路营业部 的派件员正在为您派件', '杭州市', 'SENT_SCAN', undefined],
+      ['2026-03-14T08:12:40+08:00', '杭州文三路营业部 的派件员正在为您派件', '杭州市', 'SENT_SCAN', 'out_for_delivery'],
       ['2026-03-13T22:10:00+08:00', '快件已到达【杭州转运中心】', '杭州市', 'ARRIVAL', 'in_transit'],
-      ['2026-03-12T23:41:05+08:00', '快件已从【广州转运中心】发出，下一站【杭州转运中心】', '广州市', 'DEPARTURE', undefined],
-      ['2026-03-12T16:02:18+08:00', '广州白云营业部 已揽收', '广州市', 'GOT', undefined],
+      ['2026-03-12T23:41:05+08:00', '快件已从【广州转运中心】发出，下一站【杭州转运中心】', '广州市', 'DEPARTURE', 'in_transit'],
+      ['2026-03-12T16:02:18+08:00', '广州白云营业部 已揽收', '广州市', 'GOT', 'accepted'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '[菜鸟驿站]您已在杭州文三路店完成取件', last_update: '2026-03-14T18:20:11+08:00',
