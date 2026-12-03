@@ -97366,11 +97366,44 @@
     ]
   },
   {
+    "input": "EE171014967",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "gls-it"
+    ],
+    "asked": [
+      "gls-it"
+    ]
+  },
+  {
+    "input": "EE171215597",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "gls-it"
+    ],
+    "asked": [
+      "gls-it"
+    ]
+  },
+  {
     "input": "EE174466720TH",
     "carrier": "thailand-post",
     "confidence": "high",
     "candidates": [
       "thailand-post"
+    ]
+  },
+  {
+    "input": "EE180416469",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "gls-it"
+    ],
+    "asked": [
+      "gls-it"
     ]
   },
   {

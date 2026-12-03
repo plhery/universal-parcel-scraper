@@ -1596,6 +1596,7 @@ import { statusMap as ghapex } from '../../carriers/ghapex/status.js';
 import { statusMap as onlineWorldwide } from '../../carriers/online-worldwide-logistics/status.js';
 import { statusMap as ontaskExpress } from '../../carriers/ontask-express/status.js';
 import { statusMap as parceljet } from '../../carriers/parceljet/status.js';
+import { statusMap as mvpCourier } from '../../carriers/mvp-courier/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as tondaGlobal } from '../../carriers/tonda-global/status.js';
 import { statusMap as yha } from '../../carriers/yha/status.js';
@@ -2330,6 +2331,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'online-worldwide-logistics': onlineWorldwide,
   'ontask-express': ontaskExpress,
   parceljet,
+  'mvp-courier': mvpCourier,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,

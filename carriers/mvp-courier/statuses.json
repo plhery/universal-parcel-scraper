@@ -1,4 +1,25 @@
 {
   "carrier": "mvp-courier",
-  "entries": []
+  "entries": [
+    {"code": "Created", "wording": "Δημιουργία αποστολής", "stage": "registered", "language": "el", "confirmedBy": "bundle", "note": "The shipment created; the page shows it without a previous status."},
+    {"code": "Initial Status", "wording": "Αρχική κατάσταση", "language": "el", "confirmedBy": "bundle", "note": "A status the platform names as the initial one: it says nothing of where the parcel is."},
+    {"code": "WebAssigned", "wording": "Ανάθεση δρομολογίου", "language": "el", "confirmedBy": "bundle", "note": "The shipment assigned to a route, planning only; the page hides it on the route's rows."},
+    {"code": "PickingStarted", "wording": "Έναρξη προετοιμασίας", "stage": "accepted", "language": "el", "confirmedBy": "bundle", "note": "The preparation of the shipment or its route started at MVP's depot."},
+    {"code": "PickingCompleted", "wording": "Ολοκλήρωση προετοιμασίας", "stage": "accepted", "language": "el", "confirmedBy": "bundle", "note": "The preparation finished at MVP's depot; the page hides it on the route's rows."},
+    {"code": "Loaded", "wording": "Φορτώθηκε", "stage": "in_transit", "language": "el", "confirmedBy": "bundle", "note": "Loaded on the delivery vehicle, before the route starts."},
+    {"code": "Partial_Loaded", "wording": "Μερική φόρτωση", "stage": "in_transit", "language": "el", "confirmedBy": "bundle", "note": "Part of the shipment loaded on the delivery vehicle."},
+    {"code": "False_Loaded", "wording": "Εσφαλμένη φόρτωση", "stage": "exception", "language": "el", "confirmedBy": "bundle", "note": "Loaded by mistake."},
+    {"code": "Not_Loaded", "wording": "Δεν φορτώθηκε", "stage": "exception", "language": "el", "confirmedBy": "bundle", "note": "The shipment missed the vehicle of its route."},
+    {"code": "HasPartialLoadedJobs", "wording": "Το δρομολόγιο περιέχει μερικώς φορτωμένες αποστολές", "language": "el", "confirmedBy": "bundle", "note": "A route row saying some of the route's shipments are partly loaded: not this shipment's state."},
+    {"code": "HasNotLoadedJobs", "wording": "Το δρομολόγιο περιέχει μη φορτωμένες αποστολές", "language": "el", "confirmedBy": "bundle", "note": "A route row saying some of the route's shipments are not loaded: not this shipment's state."},
+    {"code": "RouteStart", "wording": "Προς παράδοση", "stage": "out_for_delivery", "language": "el", "confirmedBy": "bundle", "note": "The route carrying the shipment started; the page words it as on the way to delivery."},
+    {"code": "RouteEnd", "wording": "Ολοκλήρωση δρομολογίου", "language": "el", "confirmedBy": "bundle", "note": "The route finished, whatever became of this shipment; the page hides it on the route's rows."},
+    {"code": "Served With signature", "wording": "Παραδόθηκε με υπογραφή", "stage": "delivered", "language": "el", "confirmedBy": "bundle", "note": "Delivered with a signature; the page's summary reads it as delivered."},
+    {"code": "Served Without Signature", "wording": "Παραδόθηκε χωρίς υπογραφή", "stage": "delivered", "language": "el", "confirmedBy": "bundle", "note": "Delivered without a signature; the page's summary reads it as delivered."},
+    {"code": "Served With Issue", "wording": "Παράδοση με παρατήρηση", "stage": "delivered", "language": "el", "confirmedBy": "bundle", "note": "Delivered with a remark; the page's summary reads it as a delivery with a remark."},
+    {"code": "Not Served", "wording": "Δεν παραδόθηκε", "stage": "failed_attempt", "language": "el", "confirmedBy": "bundle", "note": "Not delivered on the route; the page's summary reads it as not delivered."},
+    {"code": "Not specified", "wording": "Δεν έχει οριστεί κατάσταση", "language": "el", "confirmedBy": "bundle", "note": "No status set: it says nothing of where the parcel is."},
+    {"code": "Cancelled", "wording": "Ακυρώθηκε", "stage": "exception", "language": "el", "confirmedBy": "bundle", "note": "The shipment cancelled; the page's summary reads it as cancelled."},
+    {"code": "unused", "wording": "Μη χρησιμοποιούμενη κατάσταση", "language": "el", "confirmedBy": "bundle", "note": "A status the platform marks as unused: it says nothing of where the parcel is."}
+  ]
 }

@@ -17,17 +17,38 @@
   "timezone": "Europe/Moscow",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "vestovoy",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://vestovoi.ru/monitoring_dostavki/",
     "helpUrl": "https://vestovoi.ru/kontakti/",
     "canaryUrl": "https://vestovoi.ru/monitoring_dostavki/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "remarks",
+      "recipient_name",
+      "recipient_address"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "remarks",
+      "recipient_name",
+      "recipient_address"
+    ],
     "unavailable": []
   },
   "links": [],

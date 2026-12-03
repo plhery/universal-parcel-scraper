@@ -144,6 +144,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'riders-express': ['TEST0000000001'], diera: ['TEST0000000001'], maraton: ['TEST0000000001'], 'crc-post': ['TEST0000000001'],
   servipost: ['TEST0000000001'], 'transnet-couriers': ['TEST0000000001'],
   xpedist: ['XPDTEST00001'], 'optimus-courier': ['9000000017'], albatomi: ['TEST0000000001'], veoy: ['TEST0000000001'],
+  'mvp-courier': ['TEST0000000001'], hopexpress: ['TEST00000001'], 'adex-al': ['TEST0000000001'], 'express-one-me': ['49900100000001'],
+  'globex-post': ['GP2026030200001'], 'ics-couriers-ua': ['ICS2026030200001'], 'atc-express': ['ATC2026030200001'],
   mailex: ['20110000001'],
   'transgo-mx': ['TG0000000001'],
   'dylo-express': ['DYL-00000001'],

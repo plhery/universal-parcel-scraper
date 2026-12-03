@@ -1317,6 +1317,12 @@
     "reason": "Direx's ten-digit item numbers share their shape with DHL Express waybills and many carriers' numeric references, so nothing in them names Direx."
   },
   {
+    "carrier": "dk-logistics-ee",
+    "pattern": "^EE\\d{9}$",
+    "kind": "collision",
+    "reason": "DK Logistics waybills of EE and nine digits share their shape with GLS Italy's depot-coded numbers, so the shape cannot name DK Logistics."
+  },
+  {
     "carrier": "dohrn-transfer",
     "pattern": "^[1-9]\\d{7,9}$",
     "kind": "by_design",

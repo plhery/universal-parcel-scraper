@@ -1,4 +1,6 @@
 {
   "carrier": "dk-logistics-ee",
-  "entries": []
+  "entries": [
+    {"wording": "Pick-up", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "DK Logistics' own scan when its courier collects the shipment, dated without a time; the English page repeats it as the scan's comment."}
+  ]
 }

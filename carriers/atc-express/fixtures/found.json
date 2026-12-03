@@ -1,0 +1,63 @@
+{
+  "orderId": 100001,
+  "orderNumber": "ATC-0000001",
+  "trackNumber": "ATC2026030200001",
+  "address": "Москва, Примерная улица, 1",
+  "marketplace": "Example Shop",
+  "goods": {
+    "price": "100.00",
+    "currency": "USD",
+    "weight": 500,
+    "items": [
+      {
+        "index": 1,
+        "name": "Образцы ткани",
+        "url": "https://shop.example.com/item/1",
+        "quantity": "1",
+        "price": "100.00",
+        "weight": "500"
+      }
+    ]
+  },
+  "orderDatetime": "2026-03-01T09:00:00",
+  "isNeedPay": false,
+  "otherPhone": false,
+  "routes": [
+    {
+      "routeId": 1,
+      "location": "Гуанчжоу",
+      "routeTime": "2026-03-02T14:05:00",
+      "status": "ACCEPTED",
+      "message": { "rus": "Принят на складе в Китае", "eng": "Accepted at the warehouse in China" }
+    },
+    {
+      "routeId": 2,
+      "location": "Гуанчжоу",
+      "routeTime": "2026-03-05T09:40:00",
+      "status": "SENT",
+      "message": { "rus": "Отправлен из Гуанчжоу", "eng": "Departed Guangzhou" }
+    },
+    {
+      "routeId": 3,
+      "location": "Москва",
+      "routeTime": "2026-03-09T11:20:00",
+      "status": "CUSTOMS",
+      "message": { "rus": "Таможенное оформление", "eng": "Customs clearance" }
+    },
+    {
+      "routeId": 4,
+      "location": "Москва",
+      "routeTime": "2026-03-09T11:20:00",
+      "status": "CUSTOMS",
+      "message": { "rus": "Таможенное оформление", "eng": "Customs clearance" }
+    },
+    {
+      "routeId": 5,
+      "location": "Москва",
+      "routeTime": "2026-03-11T16:45:00",
+      "status": "RELEASED",
+      "message": { "rus": "Выпущено таможней", "eng": "Released by customs" }
+    }
+  ],
+  "status": "ACTIVE"
+}

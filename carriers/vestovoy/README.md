@@ -1,6 +1,6 @@
 # Vestovoy
 
-Vestovoy parcels use enabled universal providers. There is no dedicated adapter.
+Vestovoy orders are tracked on its tracker, a form of the PostService platform.
 
 ## Numbers
 
@@ -12,13 +12,27 @@ carrier or to the shop, so no rule claims the layout and the gap is declared. Ma
 numbers quoted in reviews stay out: the same report shows a shop order number that differs from
 the code Vestovoy used.
 
-## Retrieval lead
+## How it works
 
 The tracking page embeds a form from the PostService platform at
-`nextgen2.postsrvs.ru/lk2/5/tracking/cipher`, which opens a session; the form posts
-`{"cypher": code}` to `/lk2/tracking/cipher/get`. The page reads summary rows and a history of
-date and time, status and note; an unknown code answers `success: false`, shown as "Заказ не
-найден". No found reply has been seen, so there is no adapter.
+`nextgen2.postsrvs.ru/lk2/5/tracking/cipher`, which opens a session; the form posts `{"cypher": code}`
+to `/lk2/tracking/cipher/get` without a CAPTCHA. The adapter opens the form, then posts the code with
+the form's session cookies, upper case and with its spaces kept as single spaces. A lookup that fails to
+reach the tracker or hangs gets one more try.
+
+- `success: false` alone is a code the tracker does not hold: not found. The form words it "Заказ не
+  найден".
+- An order without history rows has no history yet.
+- `success: false` with anything beside it is inconclusive. HTTP 429 is a rate limit, and another HTTP
+  answer, a redirect included, an unavailable tracker.
+
+## Notes
+
+- The reply's summary rows and the history's notes are dropped: the shop fills them, with the recipient's
+  name, address and phone among them. Statuses carry no codes, so the shared wording rules stage them.
+- A history row's time without an offset is kept as a wall clock, as the form shows it.
+- The tracker no longer holds the code in the corpus, so the found reply is synthetic, in the layout
+  the form's script reads.
 
 ## Links
 
@@ -27,5 +41,6 @@ the history in place. No address opens one parcel.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `VESTOVOY_TRACKING_NUMBER` outside the repository for a found order and run
+`npm run test:carriers:live -- carriers/vestovoy`. The not-found check asks an invented code, or
+`VESTOVOY_UNKNOWN_NUMBER` when set.

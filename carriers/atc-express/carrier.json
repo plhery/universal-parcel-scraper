@@ -16,17 +16,43 @@
   "timezone": "Europe/Moscow",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "atc-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://atc.express/search/{trackingNumber}",
     "searchUrl": "https://atc.express/search",
     "canaryUrl": "https://atc.express/search",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "order_reference",
+      "order_contents",
+      "recipient_address",
+      "payment_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "order_reference",
+      "order_contents",
+      "recipient_address",
+      "payment_details"
+    ],
     "unavailable": []
   },
   "links": [

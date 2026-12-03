@@ -16,17 +16,47 @@
   "timezone": "Europe/Podgorica",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "express-one-me",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://expressone.me/pracenje-posiljke",
     "helpUrl": "https://expressone.me/kontakt",
     "canaryUrl": "https://expressone.me/pracenje-posiljke",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "origin",
+      "destination",
+      "postcodes",
+      "customer_reference",
+      "weight",
+      "sending_date"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "postcodes",
+      "customer_reference",
+      "weight",
+      "sending_date"
+    ],
     "unavailable": []
   },
   "links": [],

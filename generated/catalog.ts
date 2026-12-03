@@ -8140,7 +8140,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Tirane",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "adex-al",
+      "localClocks": true
     },
     "canaryUrl": "https://adex.al/gjurmo/",
     "trackingSearchUrl": "https://adex.al/gjurmo/",
@@ -13804,7 +13805,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Moscow",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "atc-express",
+      "localClocks": true
     },
     "canaryUrl": "https://atc.express/search",
     "trackingUrlTemplate": "https://atc.express/search/{trackingNumber}",
@@ -31471,7 +31473,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Tallinn",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "dk-logistics-ee",
+      "localClocks": true
     },
     "canaryUrl": "https://www.dkl.ee/en/menu/4-TRACK_TRACE.html",
     "trackingSearchUrl": "https://www.dkl.ee/en/menu/4-TRACK_TRACE.html",
@@ -38588,7 +38591,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Podgorica",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "express-one-me",
+      "localClocks": true
     },
     "canaryUrl": "https://expressone.me/pracenje-posiljke",
     "trackingSearchUrl": "https://expressone.me/pracenje-posiljke",
@@ -45728,7 +45732,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Kyiv",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "globex-post",
+      "localClocks": true
     },
     "canaryUrl": "https://globexpost.com/",
     "trackingSearchUrl": "https://globexpost.com/",
@@ -52054,7 +52059,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Belgrade",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hopexpress",
+      "localClocks": true
     },
     "canaryUrl": "https://www.hopexpress.rs/pracenje-posiljaka",
     "trackingSearchUrl": "https://www.hopexpress.rs/pracenje-posiljaka",
@@ -54965,7 +54971,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Kyiv",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ics-couriers-ua",
+      "localClocks": true
     },
     "canaryUrl": "https://ics-couriers.com/uslugi/%d0%b2%d1%96%d0%b4%d1%81%d1%82%d0%b5%d0%b6%d0%b8%d1%82%d0%b8-%d0%b2%d1%96%d0%b4%d0%bf%d1%80%d0%b0%d0%b2%d0%bb%d0%b5%d0%bd%d0%bd%d1%8f/",
     "trackingSearchUrl": "https://ics-couriers.com/uslugi/%d0%b2%d1%96%d0%b4%d1%81%d1%82%d0%b5%d0%b6%d0%b8%d1%82%d0%b8-%d0%b2%d1%96%d0%b4%d0%bf%d1%80%d0%b0%d0%b2%d0%bb%d0%b5%d0%bd%d0%bd%d1%8f/",
@@ -75402,7 +75409,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Athens",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "mvp-courier"
     },
     "canaryUrl": "https://mvp.synlog.io/",
     "trackingUrlTemplate": "https://mvp.synlog.io/?barcode={trackingNumber}",
@@ -111762,7 +111769,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Moscow",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "vestovoy",
+      "localClocks": true
     },
     "canaryUrl": "https://vestovoi.ru/monitoring_dostavki/",
     "trackingSearchUrl": "https://vestovoi.ru/monitoring_dostavki/",

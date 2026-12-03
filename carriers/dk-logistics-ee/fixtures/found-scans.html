@@ -1,0 +1,271 @@
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru">
+<head>
+    <title>DKL |  </title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+    <!--css-reset-->
+    <link rel="StyleSheet" href="/css/reset-min.css" type="text/css">
+
+
+    <!--fix png for fucking IE6-->
+    <!--[if IE 6]>
+    <script type="text/javascript" src="/lib/local/ddpngfix-min.js"></script>
+    <script>
+        DD_belatedPNG.fix('#item, #item_back, #push, img, a');
+    </script>
+    <![endif]-->
+
+    <!--JQuery-->
+    <!--    <script src="/lib/jquery/jquery-1.6.1.min.js" type="text/javascript" language="javascript"></script>-->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>
+    <!--lightbox-->
+    <script src="/lib/lightbox/js/jquery.lightbox-0.5.js" type="text/javascript" language="javascript"></script>
+    <link rel="stylesheet" href="/lib/lightbox/css/jquery.lightbox-0.5.css" type="text/css" media="screen"/>
+    <!--fancybox-->
+    <script type="text/javascript" src="/lib/fancybox/fancybox/jquery.mousewheel-3.0.2.pack.js"></script>
+    <script type="text/javascript" src="/lib/fancybox/fancybox/jquery.fancybox-1.3.1.js"></script>
+    <link rel="stylesheet" type="text/css" href="/lib/fancybox/fancybox/jquery.fancybox-1.3.1.css" media="screen"/>
+    <!--rating-->
+    <!--script type="text/javascript" src="/lib/star-rating/jquery.rating.js"></script>
+    <link href="/lib/star-rating/jquery.rating.css" type="text/css" rel="stylesheet">
+    <labelyfy>
+    <script type="text/javascript" src="/lib/labelify/jquery.labelify.js"></script-->
+    <!--local css set-->
+    <link rel="StyleSheet" href="/css/style.css" type="text/css">
+    <!--validate-->
+    <script src="/lib/validate/jquery.validate.js?n=1" type="text/javascript"></script>
+    
+    <link rel="stylesheet" type="text/css" href="/css/font-awesome-4.5.0/css/font-awesome.min.css" media="screen"/>
+
+    <!--local-->
+    <script type="text/javascript" src="/lib/local/main.js"></script>
+</head>
+<body>
+<div id="whole">
+	<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-MVV95B22');</script>
+<!-- End Google Tag Manager -->
+
+	<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MVV95B22"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+    <div id="header">
+        <div id="header_menu">
+            <ul id="lang">
+                <li><a href="/ee/hawb/EE260000017" class="opacity ee"></a></li><li><a href="/ru/hawb/EE260000017" class="opacity ru"></a></li><li><a href="/en/hawb/EE260000017" class="opacity en"id="active"></a></li>            </ul>
+            <div id="login">
+                                <a id="login_box" class="login opacity"
+                   href="/login_form.php?lang=en&url=/hawb/EE260000017">
+                    </a>
+            </div>
+        </div>
+        <div id="header_lower">
+            <div id="home">
+                <ul id="small_menu">
+                    <li><a class="main_menu" href="/en/menu/7-ABOUT_COMPANY.html" >ABOUT COMPANY</a>
+</li><li><a class="main_menu" href="/en/menu/6-CONTACTS.html" >CONTACTS</a>
+</li><!--<div id="search">
+</div>-->
+                </ul>
+                <a href="/"><img src="/img/home.png" border=0"></a>
+                <a href="/cdn-cgi/l/email-protection#335a5d555c7357585f1d5656"><img src="/img/mail.png" border=0"></a>
+            </div>
+            <div id="time">
+                <div>Today is 03 December 2026, local time is 09:21</div>
+            </div>
+            <ul id="menu">
+                <li><a class="main_menu" href="/en/menu/1-MAIN.html" >MAIN</a>
+</li><li><a class="main_menu" href="/en/menu/13-NEWS.html" >NEWS</a>
+</li><li><a class="main_menu" href="/en/menu/2-SERVICE.html" >SERVICE</a>
+</li><li><a class="main_menu" href="/en/menu/5-PRICE_REQUEST.html" >PRICE REQUEST</a>
+</li><li><a class="main_menu" href="/en/menu/3-CALL_A_COURIER.html" >CALL A COURIER</a>
+</li><li><a class="main_menu" href="/en/menu/4-TRACK_TRACE.html" >TRACK&TRACE</a>
+</li><!--<div id="search">
+</div>-->
+            </ul>
+        </div>
+    </div>
+    <div id="main" >
+        <div class="item_text">
+        <div class="left_position">
+        
+<h2 class="label">Check your HAWB:</h2>
+<form method="post" enctype="multipart/form-data" action="/lib/track/hawb_post.php">
+    <input type="hidden" name="lang" value="en">
+
+
+
+    <div class="clear_item divide"></div>
+
+    <input type="radio" name="type" id="type1" value="1" class="hawb_radio fl" checked="checked">
+    <label class="form1" for="type1">Waybill number</label>
+
+    <input type="radio" name="type" id="type2" value="2" class="hawb_radio fl">
+    <label class="form1" for="type2">Reference</label>
+
+    <div class="clear_item divide"></div>
+    <input class="text" name="number" value="EE260000017" id="hawb_text">
+    <input type="image" src="/img/button.jpg" class="submit">
+    <div class="clear_item divide"></div>
+</form>
+
+    </div>
+    <div class="right_position">
+        <!--autocomplete-->
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type='text/javascript' src='/lib/autocomplete/jquery.autocomplete.js'></script>
+<link rel="stylesheet" type="text/css" href="/lib/autocomplete/jquery.autocomplete.css" />
+
+<!--local-->
+<script type="text/javascript" src="/lib/local/timezone.js"></script>
+
+
+<h2 class="label">Time:</h2>
+<div class="clear_item">
+    <div class="right_position">
+<label class="form1">See time by location</label><br />
+
+<form id="time_form">
+
+<input type="text" name="city" id="city" class="text" value="Tallinn, Estonia">
+<input type="image" src="/img/button.jpg">
+<input type="hidden" name="lang" value="en">
+
+
+<!--<input type="submit" value="get forecast for [City, Country]">-->
+</form></div>
+    <span id="time_result">2026-12-03 09:21<br />UTC: 3.0</span>
+    <div class="clear_item divide"></div>
+    </div>
+    </div>
+
+    <div class="clear_item"></div>
+<div class="track_data"><h2 class="title">Track information:</h2>Reference = <br />
+Document Nr. = EE260000017<br />
+Pickup date = 02 March 2026<br />
+City of origin = Tallinn<br />
+Country =  Estonia<br />
+Destination city = Example City<br />
+Country =  Germany<br />
+Commodity description = DOCUMENTS<br />
+Pieces = 1<br />
+Weight (kg) = 0.50<br />
+Current status = Delivered<br />
+Delivered date = 2026-03-04 11:20:00<br />
+Delivered to = A. RECIPIENT
+<br />
+<br /><h2 class='label'>Track you delivery on your mobile device</h2><img style="float:left;" src="/lib/track/qrcodes/EE260000017.png"><div id="qrcodemessage"><p class="greysmallmessage">To read this QRcode, use QRcode reader on you mobile device.</p><p class="greysmallmessage">If you don't have QRcode reader, you can get it from here <a href="http://www.beetagg.com/en/beetagg-qr-reader/">BeeTagg QR Reader</a></p><p class="greysmallmessage">Or open <a href="http://m.dkl.ee">m.dkl.ee</a></p></div></div><div class="track_history"><h2 class="title">Track status:</h2><label class="error">Time values are local to the service area in which the shipment checkpoint is recorded.</label><div class="hawb_history">
+<div class="clear_item"><h2 class="label">Action date : </h2><span class="label">02 March 2026</span></div><div class="clear_item"><h2 class="label">Tracking description : </h2><span class="label">Pick-up</span><br /></div><div class="clear_item"><h2 class="label">Comments : </h2><span class="label">Pick-up</span><br /></div><div class="clear_item"><h2 class="label">Location : </h2><span class="label">Tallinn,  Estonia</span></div><br />
+</div><div class="hawb_history">
+<div class="clear_item"><h2 class="label">Action date : </h2><span class="label">2026-03-02 18:01:00</span></div><br />
+<div class="clear_item"><h2 class="label">Location : </h2><span class="label">TALLINN</span></div><br />
+<div class="clear_item"><h2 class="label">Tracking description : </h2><span class="label">EXPORT SCAN</span></div><br />
+<div class="clear_item"></div></div><div class="hawb_history">
+<div class="clear_item"><h2 class="label">Action date : </h2><span class="label">2026-03-03 02:56:00</span></div><br />
+<div class="clear_item"><h2 class="label">Location : </h2><span class="label">KOELN (COLOGNE)</span></div><br />
+<div class="clear_item"><h2 class="label">Tracking description : </h2><span class="label">LOCATION SCAN</span></div><br />
+<div class="clear_item"></div></div><div class="hawb_history">
+<div class="clear_item"><h2 class="label">Action date : </h2><span class="label">2026-03-04 08:15:00</span></div><br />
+<div class="clear_item"><h2 class="label">Location : </h2><span class="label">EXAMPLE CITY</span></div><br />
+<div class="clear_item"><h2 class="label">Tracking description : </h2><span class="label">OUT FOR DELIVERY</span></div><br />
+<div class="clear_item"></div></div><div class="hawb_history">
+<div class="clear_item"><h2 class="label">Action date : </h2><span class="label">2026-03-04 11:20:00</span></div><br />
+<div class="clear_item"><h2 class="label">Location : </h2><span class="label">A. RECIPIENT</span></div><br />
+<div class="clear_item"><h2 class="label">Delivered : </h2><span class="label">A. RECIPIENT</span></div><br />
+<div class="clear_item"><h2 class="label">Tracking description : </h2><span class="label">Delivered</span></div><br />
+<div class="clear_item"></div></div></div><div class="clear_item"></div></div>
+        <div class="clear"></div>
+    </div>
+
+
+    <!--<div id="push">
+    </div>
+-->
+    <div id="bottom">
+        <div id="bottom_text">
+            COPYRIGHT 2011, DK LOGISTICS LTD<br/>
+            <!--keruzwaldi 5, Tallinn 10124, Estonia / tel. +372 6205156, fax +372 6205043, <a href="mailto:info@dkl.lv">info@dkl.lv</a>-->
+        </div>
+        <div id="dev">
+            <a href="http://band.lv"><img src="/img/band.png" border="0"></a>
+            <a href="http://misha.beshkin.lv"><img src="/img/beshkin.png"></a>
+        </div>
+
+    </div>
+</div>
+<script type="text/javascript">
+    $('a.lightbox').lightBox();
+    $('a.login, a#login_box').fancybox({
+        'titleShow': false,
+        'transitionIn': 'elastic',
+        'transitionOut': 'elastic',
+        'height': 'auto'
+    });
+    $("#bcc_link").live('click', function () {
+        $('div#bcc').toggle();
+        return false;
+    });
+
+    $(function () {
+        $('a.admin_part').click(function () {
+            $('div#banner').slideToggle("slow");
+            src = $('img#user').attr('src');
+            if (src.match('silhouette')) $('img#user').attr('src', '/img/user_business.png');
+            else $('img#user').attr('src', '/img/user_silhouette.png');
+            return false;
+        });
+    });
+</script>
+    <script type="text/javascript">
+
+        var _gaq = _gaq || [];
+        _gaq.push(['_setAccount', 'UA-25465563-1']);
+        _gaq.push(['_trackPageview']);
+
+        (function () {
+            var ga = document.createElement('script');
+            ga.type = 'text/javascript';
+            ga.async = true;
+            ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+            var s = document.getElementsByTagName('script')[0];
+            s.parentNode.insertBefore(ga, s);
+        })();
+
+    </script>
+
+<!-- Your Плагин чата code -->
+<div class="fb-customerchat"
+     attribution="page_inbox"
+     page_id="1756850511254920">
+</div>
+
+<!-- Messenger Плагин чата Code -->
+<div id="fb-root"></div>
+<script>
+    window.fbAsyncInit = function () {
+        FB.init({
+            xfbml: true,
+            version: 'v10.0'
+        });
+    };
+
+    (function (d, s, id) {
+        var js, fjs = d.getElementsByTagName(s)[0];
+        if (d.getElementById(id)) return;
+        js = d.createElement(s);
+        js.id = id;
+        js.src = 'https://connect.facebook.net/en_US/sdk/xfbml.customerchat.js';
+        fjs.parentNode.insertBefore(js, fjs);
+    }(document, 'script', 'facebook-jssdk'));
+</script>
+
+</body>
+</html>

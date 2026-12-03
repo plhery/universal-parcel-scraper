@@ -1,0 +1,66 @@
+{
+  "success": true,
+  "message": "OK",
+  "data": [
+    {
+      "podId": "AX2026030201",
+      "dateCreated": "2026-03-05 14:21:09",
+      "agencyName": "Agjencia Shembull",
+      "description": "Porosia u dorëzua",
+      "statusName": "DELIVERED",
+      "estimatedDeliveryFrom": "2026-03-05",
+      "estimatedDeliveryTo": "2026-03-06",
+      "estimatedDeliveryText": null
+    },
+    {
+      "podId": "AX2026030201",
+      "dateCreated": "2026-03-05 08:02:44",
+      "agencyName": "Agjencia Shembull",
+      "description": "Porosia është tek korrieri",
+      "statusName": "IN_COURIER",
+      "estimatedDeliveryFrom": null,
+      "estimatedDeliveryTo": null,
+      "estimatedDeliveryText": null
+    },
+    {
+      "podId": "AX2026030201",
+      "dateCreated": "2026-03-04 19:40:00",
+      "agencyName": "Agjencia Qendrore",
+      "description": "Porosia u nis drejt agjencisë",
+      "statusName": "IN_TRANSIT",
+      "estimatedDeliveryFrom": null,
+      "estimatedDeliveryTo": null,
+      "estimatedDeliveryText": null
+    },
+    {
+      "podId": "AX2026030201",
+      "dateCreated": "2026-03-04 11:15:30",
+      "agencyName": "Agjencia Qendrore",
+      "description": "Porosia u pranua në agjenci",
+      "statusName": "ACCEPTED_IN_AGENCY",
+      "estimatedDeliveryFrom": null,
+      "estimatedDeliveryTo": null,
+      "estimatedDeliveryText": null
+    },
+    {
+      "podId": "AX2026030201",
+      "dateCreated": "2026-03-04 11:15:30",
+      "agencyName": "Agjencia Qendrore",
+      "description": "Porosia u pranua në agjenci",
+      "statusName": "ACCEPTED_IN_AGENCY",
+      "estimatedDeliveryFrom": null,
+      "estimatedDeliveryTo": null,
+      "estimatedDeliveryText": null
+    },
+    {
+      "podId": "AX2026030201",
+      "dateCreated": "2026-03-03 16:48:12",
+      "agencyName": "Agjencia Qendrore",
+      "description": "Porosia u krijua",
+      "statusName": "CREATED",
+      "estimatedDeliveryFrom": null,
+      "estimatedDeliveryTo": null,
+      "estimatedDeliveryText": null
+    }
+  ]
+}

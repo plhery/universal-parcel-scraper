@@ -17,17 +17,49 @@
   "timezone": "Europe/Tallinn",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "dk-logistics-ee",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://www.dkl.ee/en/menu/4-TRACK_TRACE.html",
     "helpUrl": "https://www.dkl.ee/en/menu/6-CONTACTS.html",
     "canaryUrl": "https://www.dkl.ee/en/menu/4-TRACK_TRACE.html",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "origin",
+      "destination",
+      "weight",
+      "parcel_count",
+      "remarks",
+      "delivered_at",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "weight",
+      "parcel_count",
+      "remarks",
+      "delivered_at",
+      "signatory"
+    ],
     "unavailable": []
   },
   "links": [],

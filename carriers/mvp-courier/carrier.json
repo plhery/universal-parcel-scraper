@@ -16,17 +16,35 @@
   "timezone": "Europe/Athens",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "mvp-courier",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://mvp.synlog.io/?barcode={trackingNumber}",
     "searchUrl": "https://mvp.synlog.io/",
     "canaryUrl": "https://mvp.synlog.io/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "offset_timestamps",
+      "provider_code",
+      "event_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "offset_timestamps",
+      "provider_code"
+    ],
+    "discarded": [
+      "event_details"
+    ],
     "unavailable": []
   },
   "links": [

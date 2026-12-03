@@ -1,0 +1,43 @@
+{
+  "status": true,
+  "statuses": [
+    {
+      "created_at": "2026-03-14T08:32:05.000000Z",
+      "description": "Прибуло до сортувального центру",
+      "country": "Україна",
+      "subdivision": {
+        "name": "Київ"
+      }
+    },
+    {
+      "created_at": "2026-03-02T12:05:00.000000Z",
+      "description": "Відправлення прийнято",
+      "country": "Німеччина",
+      "subdivision": null
+    },
+    {
+      "created_at": "2026-03-09T06:40:00.000000Z",
+      "description": "Відправлено з Німеччини",
+      "country": "Німеччина",
+      "subdivision": {
+        "name": "Франкфурт"
+      }
+    },
+    {
+      "created_at": "2026-03-11T14:20:00.000000Z",
+      "description": "Митне оформлення",
+      "country": null,
+      "subdivision": {
+        "name": "Митний термінал"
+      }
+    },
+    {
+      "created_at": "2026-03-11T14:20:00.000000Z",
+      "description": "Митне оформлення",
+      "country": null,
+      "subdivision": {
+        "name": "Митний термінал"
+      }
+    }
+  ]
+}

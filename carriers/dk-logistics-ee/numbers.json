@@ -1,5 +1,71 @@
 {
   "carrier": "dk-logistics-ee",
-  "gap": "No public page shows a DK Logistics number or its layout.",
-  "records": []
+  "records": [
+    {
+      "number": "EE171014967",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20171023124436/http://www.dkl.ee:80/ee/hawb/EE171014967",
+        "date": "2017-10-23",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it"
+        ]
+      },
+      "note": "An archived lookup on DK Logistics' own waybill page shows this waybill with its summary and scans; the live page still holds it with DK Logistics' pickup scan."
+    },
+    {
+      "number": "EE171215597",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20171230120030/http://www.dkl.ee:80/ee/hawb/EE171215597",
+        "date": "2017-12-30",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it"
+        ]
+      },
+      "note": "An archived lookup on DK Logistics' own waybill page shows this waybill with its summary and scans; the live page still holds it with DK Logistics' pickup scan."
+    },
+    {
+      "number": "EE180416469",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20180418060601/http://www.dkl.ee:80/ee/hawb/EE180416469",
+        "date": "2018-04-18",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it"
+        ]
+      },
+      "note": "An archived lookup on DK Logistics' own waybill page shows this waybill with its summary and scans; the live page still holds it with DK Logistics' pickup scan."
+    }
+  ]
 }
