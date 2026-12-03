@@ -6144,6 +6144,17 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'corrida-do-tempo', number: '000000000000',
     route: /^https:\/\/corridadotempo\.pt\/seguir-servico\?tracking=000000000000$/,
     marker: /Nenhum serviço encontrado com o código indicado/ },
+  // SmartKargo's EcomTracking pages look the air waybill up from the link and answer an unknown one without repeating it.
+  // Delta's theme sets its headings in capitals.
+  { carrier: 'deliverdirect', number: 'ZZZ00000003',
+    route: /^https:\/\/www\.deliverdirect\.com\/EcomTracking\?axb=ZZZ00000003$/,
+    marker: /No tracking records/i, forwarding: { notFound: /Please review the tracking or order number you have entered/ } },
+  { carrier: 'kart2door', number: 'ZZZ00000003',
+    route: /^https:\/\/www\.kart2door\.com\/EcomTracking\?axb=ZZZ00000003$/,
+    marker: /No tracking records available/, forwarding: { notFound: /Please review the Air Waybill or Order Number you have entered/ } },
+  { carrier: 'deliver-e', number: 'ZZZ00000003',
+    route: /^https:\/\/www\.deliver-e\.com\/ecomtracking\?axb=ZZZ00000003$/,
+    marker: /No tracking records/, forwarding: { notFound: /Please review the tracking or order number you have entered/ } },
 ];
 
 /**

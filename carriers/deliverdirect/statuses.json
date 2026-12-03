@@ -1,4 +1,12 @@
 {
   "carrier": "deliverdirect",
-  "entries": []
+  "entries": [
+    {"code": "BKD", "wording": "Electronic information submitted by shipper", "stage": "registered", "language": "en", "confirmedBy": "live"},
+    {"code": "RCS", "wording": "Shipment picked up at <town>. Estimated delivery date <date>", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The pick-up, with the delivery date estimated then."},
+    {"code": "DEP", "wording": "The shipment is sent from <town> and is on its way to <airport>", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "PCK", "wording": "Shipment Picked Up From Airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Collected at the arrival airport after the flight."},
+    {"code": "RCF", "wording": "Shipment getting ready for delivery", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At the delivery station."},
+    {"code": "GDL", "wording": "The shipment is on its way to the recipient", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The delivery station's driver has the parcel."},
+    {"code": "DDL", "wording": "The Shipment is delivered (DRIVER RELEASE)", "stage": "delivered", "language": "en", "confirmedBy": "live"}
+  ]
 }

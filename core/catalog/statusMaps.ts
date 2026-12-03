@@ -325,6 +325,7 @@ import { statusMap as dao } from '../../carriers/dao/status.js';
 import { statusMap as datianLogistics } from '../../carriers/datian-logistics/status.js';
 import { statusMap as dekunLogistics } from '../../carriers/dekun-logistics/status.js';
 import { statusMap as delhivery } from '../../carriers/delhivery/status.js';
+import { statusMap as deliverdirect } from '../../carriers/deliverdirect/status.js';
 import { statusMap as delivro } from '../../carriers/delivro/status.js';
 import { statusMap as dellin } from '../../carriers/dellin/status.js';
 import { statusMap as delnext } from '../../carriers/delnext/status.js';
@@ -2219,6 +2220,9 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'reinke-courier-services': delivro,
   'caduceus-medical-logistics': delivro,
   't-and-t-logistics': delivro,
+  deliverdirect,
+  kart2door: deliverdirect,
+  'deliver-e': deliverdirect,
 };
 
 /** The carrier the app files the universal providers' scans under. */

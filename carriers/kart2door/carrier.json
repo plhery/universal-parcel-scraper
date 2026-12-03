@@ -17,19 +17,46 @@
   "timezone": "America/New_York",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "kart2door",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://www.kart2door.com/EcomTracking?axb={trackingNumber}",
     "searchUrl": "https://www.kart2door.com/EcomTracking",
     "helpUrl": "https://www.kart2door.com/contactus",
     "canaryUrl": "https://www.kart2door.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "provider_code",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code"
+    ],
+    "discarded": [
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps",
+      "flight",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
   },
   "links": [
     {
@@ -38,9 +65,7 @@
         "kart2door.com"
       ],
       "pathPattern": "^/EcomTracking/?$",
-      "params": [
-        "axb"
-      ]
+      "query": "^(?!(?:.*&)?awbPrefix=)(?:.*&)?(?:axb|awbNumber)=([^&]+)(?=&|$)"
     }
   ],
   "detection": []

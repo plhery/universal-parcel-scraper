@@ -1,5 +1,24 @@
 {
   "carrier": "deliverdirect",
-  "gap": "No public page shows a DeliverDirect number; its tracker takes numbers in a form.",
-  "records": []
+  "records": [
+    {
+      "number": "XDL10224705",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.deliverdirect.com/EcomTracking?axb=XDL10224705",
+        "date": "2026-12-02",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A search engine indexed DeliverDirect's own tracking page for it, showing a parcel picked up in Goodyear, flown from Phoenix and delivered in Atlanta."
+    }
+  ]
 }

@@ -8074,5 +8074,11 @@
     "pattern": "^\\d{12}$",
     "kind": "by_design",
     "reason": "AVA Logistics's shipment codes are twelve bare digits, a length many carriers share, so no rule claims them. The adapter answers explicit selection."
+  },
+  {
+    "carrier": "deliverdirect",
+    "pattern": "^XDL\\d{8,11}$",
+    "kind": "collision",
+    "reason": "SmartKargo's specification gives DeliverDirect's air waybills as XDL and 8 to 11 digits. With nine digits that is the three letters and nine digits Purolator's and TNT Australia's rules offer, so a rule for the whole shape would take those numbers from them."
   }
 ]

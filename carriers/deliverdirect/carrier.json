@@ -18,19 +18,52 @@
   "timezone": "America/New_York",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "deliverdirect",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://www.deliverdirect.com/EcomTracking?axb={trackingNumber}",
     "searchUrl": "https://www.deliverdirect.com/EcomTracking",
     "helpUrl": "https://www.deliverdirect.com/contactus",
     "canaryUrl": "https://www.deliverdirect.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "flight",
+      "parcel_count",
+      "weight",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code"
+    ],
+    "discarded": [
+      "flight",
+      "parcel_count",
+      "weight",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "offset_timestamps",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
   },
   "links": [
     {
@@ -38,10 +71,8 @@
         "www.deliverdirect.com",
         "deliverdirect.com"
       ],
-      "pathPattern": "^/EcomTracking/?$",
-      "params": [
-        "axb"
-      ]
+      "pathPattern": "^/(?:EcomTracking|tracking)/?$",
+      "query": "^(?!(?:.*&)?awbPrefix=)(?:.*&)?(?:axb|awbNumber)=([^&]+)(?=&|$)"
     }
   ],
   "detection": []

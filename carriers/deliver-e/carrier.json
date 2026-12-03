@@ -1,0 +1,79 @@
+{
+  "id": "deliver-e",
+  "displayName": "deliver-e",
+  "aliases": [
+    "Deliver E",
+    "IAG Cargo deliver-e"
+  ],
+  "region": {
+    "countries": [
+      "GB",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#40c1ac"
+  },
+  "selectable": true,
+  "timezone": "Europe/London",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "deliver-e",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
+  "portal": {
+    "url": "https://www.deliver-e.com/ecomtracking?axb={trackingNumber}",
+    "searchUrl": "https://www.deliver-e.com/ecomtracking",
+    "helpUrl": "https://www.deliver-e.com/contactus",
+    "canaryUrl": "https://www.deliver-e.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "flight",
+      "parcel_count",
+      "weight",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code"
+    ],
+    "discarded": [
+      "flight",
+      "parcel_count",
+      "weight",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "offset_timestamps",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.deliver-e.com",
+        "deliver-e.com"
+      ],
+      "pathPattern": "^/EcomTracking/?$",
+      "query": "^(?!(?:.*&)?awbPrefix=)(?:.*&)?(?:axb|awbNumber)=([^&]+)(?=&|$)"
+    }
+  ],
+  "detection": []
+}
