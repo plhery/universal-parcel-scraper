@@ -1,4 +1,13 @@
 {
   "carrier": "xpedist",
-  "entries": []
+  "entries": [
+    {"code": "pending", "wording": "Comandă plasată", "stage": "registered", "language": "ro", "confirmedBy": "bundle", "note": "The tracking page's title for an order placed and waiting for confirmation; after a courier's work it reads Comandă în așteptare, waiting for another courier."},
+    {"code": "confirmed", "wording": "Comandă confirmată", "stage": "registered", "language": "ro", "confirmedBy": "bundle", "note": "A courier is assigned and the pickup is next."},
+    {"code": "in_transit", "wording": "În drum spre destinatar", "stage": "out_for_delivery", "language": "ro", "confirmedBy": "bundle", "note": "After a pickup the courier rides to the recipient. Before one the page reads Curierul este pe drum, the courier on its way to the pickup address, which the adapter stages registered; after a return it follows the return."},
+    {"code": "picked_up", "wording": "Colet preluat", "stage": "accepted", "language": "ro", "confirmedBy": "bundle", "note": "The courier collected the parcel from the sender."},
+    {"code": "absent", "wording": "Livrare nereușită", "stage": "failed_attempt", "language": "ro", "confirmedBy": "bundle", "note": "The courier could not hand the parcel over."},
+    {"code": "retur", "wording": "Retur către expeditor", "stage": "returned", "language": "ro", "confirmedBy": "bundle", "note": "Going back to the sender after a failed delivery. Without one it is the Retur Instant service bringing something back after the handover, which the page shows still in delivery; the adapter stages that in_transit."},
+    {"code": "delivered", "wording": "Colet livrat", "stage": "delivered", "language": "ro", "confirmedBy": "bundle", "note": "Handed to the recipient. After a return the page reads Retur finalizat: back at the sender, returned after a failed delivery and the end of a Retur Instant round trip otherwise."},
+    {"code": "cancelled", "wording": "Comandă anulată", "stage": "exception", "language": "ro", "confirmedBy": "bundle", "note": "The order was cancelled."}
+  ]
 }

@@ -3820,6 +3820,12 @@
     "reason": "The Curier Rapid layout is known only from the tracking page's example, and La Poste prints the same shape."
   },
   {
+    "carrier": "posta-panduri",
+    "pattern": "^DL\\d+LIB$",
+    "kind": "by_design",
+    "reason": "DL…LIB numbers are LivrariOnline's platform waybills, issued for whichever courier a shop books through it, so the shape cannot name Posta Panduri."
+  },
+  {
     "carrier": "posta-romana",
     "pattern": "^[A-Z]{2}\\d{11}$",
     "kind": "by_design",

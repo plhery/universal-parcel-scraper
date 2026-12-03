@@ -1,5 +1,24 @@
 {
   "carrier": "posta-panduri",
-  "gap": "No public page shows a Poșta Panduri number or its layout.",
-  "records": []
+  "records": [
+    {
+      "number": "DL8687400LIB",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20231114105941/https://static.livrarionline.ro/?awb=DL8687400LIB",
+        "date": "2023-11-14",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "An archived lookup on LivrariOnline's tracker names Posta Panduri as the courier and shows this parcel handed in, through the hub and put in a Pachetomat locker; the tracker no longer keeps it."
+    }
+  ]
 }

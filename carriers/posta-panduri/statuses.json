@@ -1,4 +1,9 @@
 {
   "carrier": "posta-panduri",
-  "entries": []
+  "entries": [
+    {"wording": "Datele livrarii primite electronic", "stage": "registered", "language": "ro", "confirmedBy": "fixture", "note": "The shop sent the delivery's details."},
+    {"wording": "Preluata de curier de la comerciant", "stage": "accepted", "language": "ro", "confirmedBy": "fixture", "note": "The courier collected the parcel from the shop."},
+    {"wording": "Predata in hub", "stage": "in_transit", "language": "ro", "confirmedBy": "fixture", "note": "Handed in at a LivrariOnline hub."},
+    {"wording": "Predat in Pachetomat", "stage": "ready_for_pickup", "language": "ro", "confirmedBy": "fixture", "note": "Put in the Pachetomat locker the recipient chose, where it waits for them."}
+  ]
 }

@@ -16,18 +16,59 @@
   "timezone": "Europe/Oslo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "veoy",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "offset_timestamps"
+  ],
   "portal": {
     "url": "https://login.smartsys.no/smartTrackAndTrace/PublicTrackAndTrace?TenantGUID=ad936210-03b6-4ca7-9776-a491c03d4ba6&SearchFor={trackingNumber}",
     "searchUrl": "https://login.smartsys.no/smartTrackAndTrace/PublicTrackAndTrace?TenantGUID=ad936210-03b6-4ca7-9776-a491c03d4ba6",
     "helpUrl": "https://www.veoy.no/kontakt",
     "canaryUrl": "https://login.smartsys.no/smartTrackAndTrace/PublicTrackAndTrace",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "eta",
+      "origin",
+      "destination",
+      "postcodes",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "event_details",
+      "signatory",
+      "signature",
+      "coordinates",
+      "related_tracking_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "eta",
+      "origin",
+      "destination",
+      "postcodes",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "event_details",
+      "signatory",
+      "signature",
+      "coordinates",
+      "related_tracking_numbers"
+    ],
     "unavailable": []
   },
   "links": [],

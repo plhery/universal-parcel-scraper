@@ -17,17 +17,27 @@
   "timezone": "Europe/Bucharest",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "albatomi",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
   "capabilities": [],
   "portal": {
     "searchUrl": "https://www.albatomi.ro/",
     "helpUrl": "https://www.albatomi.ro/contact",
     "canaryUrl": "https://www.albatomi.ro/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "coordinates"
+    ],
+    "scraped": [
+      "status"
+    ],
+    "discarded": [
+      "coordinates"
+    ],
     "unavailable": []
   },
   "links": [],

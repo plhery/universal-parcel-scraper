@@ -16,18 +16,36 @@
   "timezone": "Europe/Bucharest",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "optimus-courier",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://optimuscourier.ro/tracking/?awb_nr={trackingNumber}",
     "searchUrl": "https://optimuscourier.ro/tracking/",
     "helpUrl": "https://optimuscourier.ro/contact/",
     "canaryUrl": "https://optimuscourier.ro/tracking/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "destination",
+      "awb_date"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "destination",
+      "awb_date"
+    ],
     "unavailable": []
   },
   "links": [

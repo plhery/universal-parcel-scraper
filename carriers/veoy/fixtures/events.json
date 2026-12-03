@@ -1,0 +1,131 @@
+{
+ "versionInfo": {
+  "hasModuleVersionChanged": false,
+  "hasApiVersionChanged": false
+ },
+ "data": {
+  "OutEventList": {
+   "List": [
+    {
+     "DateTimeOfEvent": "2026-03-12T08:02:00Z",
+     "Title": "Ordre mottatt",
+     "Content": "Booking registrert",
+     "TypeOfEvent": "NEWORDER",
+     "RecordId": "9000001",
+     "IsPublic": true,
+     "SignURL": "",
+     "SignedBy": "",
+     "PackageNo": "",
+     "PackageNoBacgroundStyle": "",
+     "GPSLatitude": "",
+     "GPSLongitude": "",
+     "ShowMap": false,
+     "LogoStyle": "",
+     "IconURL": ""
+    },
+    {
+     "DateTimeOfEvent": "2026-03-12T13:47:00Z",
+     "Title": "Hentet",
+     "Content": "Hentet hos avsender",
+     "TypeOfEvent": "PICKUP",
+     "RecordId": "9000002",
+     "IsPublic": true,
+     "SignURL": "",
+     "SignedBy": "",
+     "PackageNo": "370000000000000017",
+     "PackageNoBacgroundStyle": "",
+     "GPSLatitude": "",
+     "GPSLongitude": "",
+     "ShowMap": false,
+     "LogoStyle": "",
+     "IconURL": ""
+    },
+    {
+     "DateTimeOfEvent": "2026-03-13T05:15:00Z",
+     "Title": "Ankommet terminal",
+     "Content": "Terminal Åndalsnes",
+     "TypeOfEvent": "TERMINAL_IN",
+     "RecordId": "9000003",
+     "IsPublic": true,
+     "SignURL": "",
+     "SignedBy": "",
+     "PackageNo": "370000000000000017",
+     "PackageNoBacgroundStyle": "",
+     "GPSLatitude": "",
+     "GPSLongitude": "",
+     "ShowMap": false,
+     "LogoStyle": "",
+     "IconURL": ""
+    },
+    {
+     "DateTimeOfEvent": "2026-03-13T05:15:00Z",
+     "Title": "Ankommet terminal",
+     "Content": "Terminal Åndalsnes",
+     "TypeOfEvent": "TERMINAL_IN",
+     "RecordId": "9000004",
+     "IsPublic": true,
+     "SignURL": "",
+     "SignedBy": "",
+     "PackageNo": "370000000000000024",
+     "PackageNoBacgroundStyle": "",
+     "GPSLatitude": "",
+     "GPSLongitude": "",
+     "ShowMap": false,
+     "LogoStyle": "",
+     "IconURL": ""
+    },
+    {
+     "DateTimeOfEvent": "2026-03-14T10:02:00Z",
+     "Title": "Levert",
+     "Content": "Levert til mottaker",
+     "TypeOfEvent": "DELIVERED",
+     "RecordId": "9000005",
+     "IsPublic": true,
+     "SignURL": "https://example.invalid/sign.png",
+     "SignedBy": "EXAMPLE RECEIVER",
+     "PackageNo": "370000000000000017",
+     "PackageNoBacgroundStyle": "",
+     "GPSLatitude": "62.5",
+     "GPSLongitude": "7.7",
+     "ShowMap": true,
+     "LogoStyle": "",
+     "IconURL": ""
+    },
+    {
+     "DateTimeOfEvent": "2026-03-14T09:40:00",
+     "Title": "Ute for levering",
+     "Content": "",
+     "TypeOfEvent": "",
+     "RecordId": "9000006",
+     "IsPublic": true,
+     "SignURL": "",
+     "SignedBy": "",
+     "PackageNo": "370000000000000017",
+     "PackageNoBacgroundStyle": "",
+     "GPSLatitude": "",
+     "GPSLongitude": "",
+     "ShowMap": false,
+     "LogoStyle": "",
+     "IconURL": ""
+    }
+   ],
+   "EmptyListItem": {
+    "DateTimeOfEvent": "1900-01-01T00:00:00",
+    "Title": "",
+    "Content": "",
+    "TypeOfEvent": "",
+    "RecordId": "0",
+    "IsPublic": false,
+    "SignURL": "",
+    "SignedBy": "",
+    "PackageNo": "",
+    "PackageNoBacgroundStyle": "",
+    "GPSLatitude": "",
+    "GPSLongitude": "",
+    "ShowMap": false,
+    "LogoStyle": "",
+    "IconURL": ""
+   }
+  }
+ }
+}

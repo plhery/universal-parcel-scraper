@@ -9820,7 +9820,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Bucharest",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "albatomi"
     },
     "canaryUrl": "https://www.albatomi.ro/",
     "trackingSearchUrl": "https://www.albatomi.ro/",
@@ -78876,7 +78876,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Bucharest",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "optimus-courier",
+      "localClocks": true
     },
     "canaryUrl": "https://optimuscourier.ro/tracking/",
     "trackingUrlTemplate": "https://optimuscourier.ro/tracking/?awb_nr={trackingNumber}",
@@ -84652,7 +84653,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Bucharest",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "posta-panduri",
+      "localClocks": true
     },
     "canaryUrl": "https://static.livrarionline.ro/Tracking/",
     "trackingUrlTemplate": "https://static.livrarionline.ro/Tracking/?awb={trackingNumber}",
@@ -111714,7 +111716,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "veoy",
+      "localClocks": true
     },
     "canaryUrl": "https://login.smartsys.no/smartTrackAndTrace/PublicTrackAndTrace",
     "trackingUrlTemplate": "https://login.smartsys.no/smartTrackAndTrace/PublicTrackAndTrace?TenantGUID=ad936210-03b6-4ca7-9776-a491c03d4ba6&SearchFor={trackingNumber}",
@@ -117436,7 +117439,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Bucharest",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "xpedist"
     },
     "canaryUrl": "https://www.xpedist.ro/awb",
     "trackingUrlTemplate": "https://www.xpedist.ro/awb?awb={trackingNumber}",

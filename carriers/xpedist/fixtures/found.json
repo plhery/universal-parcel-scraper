@@ -1,0 +1,16 @@
+{
+  "awbNumber": "XPDTEST00001",
+  "status": "delivered",
+  "estimatedDelivery": "14:30",
+  "timeline": [
+    { "id": "st_1", "status": "pending", "timestamp": "2026-03-14 07:58:12", "location": "N/A" },
+    { "id": "st_2", "status": "confirmed", "timestamp": "2026-03-14 08:02:40", "location": "Adresă indisponibilă" },
+    { "id": "st_3", "status": "in_transit", "timestamp": "2026-03-14 08:05:03", "location": "Strada Exemplu 1, Cluj-Napoca" },
+    { "id": "st_4", "status": "picked_up", "timestamp": "2026-03-14 08:31:57", "location": "Strada Exemplu 1, Cluj-Napoca" },
+    { "id": "st_5", "status": "in_transit", "timestamp": "2026-03-14 08:33:10", "location": "Strada Exemplu 1, Cluj-Napoca" },
+    { "id": "st_6", "status": "delivered", "timestamp": "2026-03-14 09:12:44.512", "location": "Strada Model 2, Cluj-Napoca" }
+  ],
+  "packageDetails": { "service": "standard", "packageType": "parcel", "weight": "1.5", "dimensions": "30x20x10" },
+  "sender": { "type": "company", "name": "Example Sender", "companyName": "Example SRL", "address": "Strada Exemplu 1, Cluj-Napoca", "phone": "+40 700 000 000", "email": "sender@example.com" },
+  "recipient": { "type": "person", "name": "Example Recipient", "address": "Strada Model 2, Cluj-Napoca", "phone": "+40 700 000 001", "email": "recipient@example.com" }
+}

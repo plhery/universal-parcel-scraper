@@ -18,17 +18,57 @@
   "timezone": "Europe/Bucharest",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "posta-panduri",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "eta",
+    "service_name",
+    "weight",
+    "delivery_carrier"
+  ],
   "portal": {
     "url": "https://static.livrarionline.ro/Tracking/?awb={trackingNumber}",
     "searchUrl": "https://static.livrarionline.ro/Tracking/",
     "canaryUrl": "https://static.livrarionline.ro/Tracking/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "service_name",
+      "weight",
+      "parcel_count",
+      "recipient_address",
+      "pickup_point",
+      "delivery_partner",
+      "office_contact_details",
+      "coordinates",
+      "progress_rail"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "service_name",
+      "weight",
+      "delivery_partner"
+    ],
+    "discarded": [
+      "parcel_count",
+      "recipient_address",
+      "pickup_point",
+      "office_contact_details",
+      "coordinates",
+      "progress_rail"
+    ],
     "unavailable": []
   },
   "links": [

@@ -1,0 +1,2155 @@
+
+<!DOCTYPE html>
+<html lang="ro" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>DL0000001LIB - Tracking AWB LivrariOnline.ro</title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta name="description" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- BOOTSTRAP 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- BOOTSTRAP 5.3 -->
+    <link rel="stylesheet" href="https://resources.livrarionline.ro/css/font-awesome.min.css" />
+    <link href="https://static.livrarionline.ro/favicon.ico" rel="shortcut icon">
+
+    <!-- Notyf for notifications -->
+    <link rel="stylesheet" href='https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css'>
+
+    <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+    <script type="text/javascript" src="https://resources.livrarionline.ro/js/bootstrap-collapse.js"></script>
+    <script type="text/javascript" src="https://resources.livrarionline.ro/js/bootstrap.min.js"></script>
+
+    <!-- Notyf script -->
+    <script src='https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js'></script>
+
+    
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q7N7ZWKQY1"></script>
+    
+
+    <!-- HTML5 shim, for IE6-8 support of HTML5 elements -->
+    <!--[if lt IE 9]><script src="https://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    
+    <style type="text/css">
+        /* =========================================================
+           Base / Reset
+        ========================================================= */
+        /* culori
+            #F7F8FC - body background color
+            #B84A00 - orange
+            #307E91 - turquoise
+            #1A1A1A - black
+            #198754 - green
+            #1C814E - dark green
+            #DFFCF1 - light green
+            #DC2626 - red
+            #333
+            #aaa
+            #fff
+
+        */
+        * {
+            box-sizing: border-box;
+            margin: 0px;
+            padding: 0px;
+        }
+
+        :root {
+            --header-height: 63px; /* Set this to your real header height */
+        }
+
+        html {
+            /* Default - 1rem = 16px */
+            /* Or use: font-size: 62.5%;  1rem = 10px */
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+            color: #333;
+            max-width: 100%;
+            scroll-padding-top: calc(var(--header-height) + -13px);
+            scroll-behavior: smooth; /* optional */
+        }
+
+        body {
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background-color: #F7F8FC;
+            overflow-x: hidden;
+            margin: 0;
+            max-width: 100%;
+        }
+
+        .head {
+            color: #333;
+        }
+
+        .section-description {
+            text-align: center;
+        }
+
+        /* =========================================================
+            Header
+        ========================================================= */
+        header nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #fff;
+            padding: 1rem 40px;
+        }
+
+            header nav h3 {
+                font-size: 1.25rem;
+                margin: 0px;
+            }
+
+            header nav .lo-logo {
+                display: block;
+                width: 99px;
+                height: 31px;
+                font-size: 0;
+                line-height: 0;
+                color: transparent;
+                background-image: url('https://media.plationline.ro/logo/img4trackandtrace/logo-livrarionline.svg');
+                background-repeat: no-repeat;
+                scale: 1.5;
+            }
+
+            header nav .lo-logo-img {
+                width: 160px;
+                cursor: pointer;
+            }
+
+            header nav .label {
+                background-color: #b94a48;
+                border-radius: 3px;
+                display: inline-block;
+                padding: 2px 4px;
+                font-size: 11.844px;
+                font-weight: bold;
+                line-height: 14px;
+                color: #fff;
+                text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+                white-space: nowrap;
+                vertical-align: baseline;
+            }
+
+        /* =========================================================
+           Trimite Colet Button + Extinde Termenul Acum! Button
+        ========================================================= */
+        body #sec-lo-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 50px 0px;
+            background-color: #307E91;
+        }
+
+        #div-lo-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #B84A00;
+            padding: 3px;
+            border-radius: 40px;
+            box-shadow: 0px 2px 6px #d8d8d8;
+        }
+
+        .lo-button {
+            font-size: 1.2rem;
+            padding-right: 5px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        #go-btn {
+            padding: 5px 10px;
+            border-radius: 30px;
+            font-size: 1.2rem !important;
+            color: #fff;
+            box-shadow: 0px 2px 6px #d8d8d8;
+            background-color: #307E91;
+            border: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* =========================================================
+           Main Track and Trace Card Includes = Stare Comanda + Extinde Termen Button + AWB + Detalii Comanda + Track & Trace Timeline + Phone Curier
+        ========================================================= */
+        body #tracking-head {
+            position: relative;
+            bottom: 45px;
+            z-index: 2;
+            background-color: #fff;
+            box-shadow: 0px 0px 5px #333;
+            border-radius: 20px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 20px 15px;
+        }
+
+            body #tracking-head .head {
+                font-size: 1rem;
+            }
+
+            body #tracking-head #div-mobile {
+                border: 2px solid #aaa;
+                background-color: #F7F8FC;
+                border-radius: 10px;
+                padding: 5px 0px 5px 10px;
+            }
+
+        #top-head-stare {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            #top-head-stare * {
+                margin: 0px;
+                font-size: 2rem;
+                font-weight: bold;
+            }
+
+            #top-head-stare .phone-curier {
+                display: flex;
+                flex-direction: column;
+                align-items: start;
+            }
+
+                #top-head-stare .phone-curier * {
+                    font-size: 1.25rem;
+                }
+
+        /* =========================================================
+           Track & Trace Order Timeline + Timeline Status
+        ========================================================= */
+        .text-warning {
+            color: #946F00 !important;
+        }
+
+        body #tracking-head .shop-tracking-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            width: 95%;
+            padding: 24px 0;
+            margin: 100px auto;
+            margin-top: 200px;
+        }
+
+        .shop-tracking-status::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            left: calc(var(--dot-size, 40px) / 2);
+            right: calc(var(--dot-size, 40px) / 2);
+            height: 16px;
+            border-radius: 999px;
+            background: #F7F8FC;
+            border: 1px solid #1A1A1A;
+        }
+
+        .shop-tracking-status::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            left: calc(var(--dot-size, 40px) / 2);
+            height: 14px;
+            border-radius: 999px;
+            background: #B84A00;
+        }
+
+        .shop-tracking-status.c0::after {
+            width: 0%;
+        }
+
+        .shop-tracking-status.c1::after {
+            width: 24%;
+        }
+
+        .shop-tracking-status.c2::after {
+            width: 50%;
+        }
+
+        .shop-tracking-status.c3::after {
+            width: 73%;
+        }
+
+        .shop-tracking-status.c4::after {
+            width: 95%;
+        }
+
+        body #tracking-head .shop-tracking-status .step {
+            position: relative;
+            margin: 0px !important;
+            z-index: 1;
+            width: 63px;
+            height: 63px;
+            border: 1px solid #F7F8FC;
+            border-radius: 50px;
+            background-color: #fff;
+            box-shadow: 0px 0px 10px 0px #999;
+            filter: grayscale(100%);
+        }
+
+        body #tracking-head .shop-tracking-status .order-status-0,
+        .order-status-1,
+        .order-status-2,
+        .order-status-3,
+        .order-status-4 {
+            background-position: center;
+        }
+
+        body #tracking-head .shop-tracking-status [class*="order-status-"].active {
+            box-shadow: 0px 0px 10px 0px #B84A00;
+            border: 2px solid #B84A00;
+            filter: grayscale(0%);
+            background-size: contain;
+        }
+
+        body #tracking-head .shop-tracking-status [class*="order-status-"].curent-status {
+            border-width: 0px;
+        }
+
+        body #tracking-head .shop-tracking-status .image-order-status-new {
+            background-image: url('https://resources.livrarionline.ro/images/icons_timeline/stage-1.png');
+        }
+
+        body #tracking-head .shop-tracking-status .image-order-status-active {
+            background-image: url('https://resources.livrarionline.ro/images/icons_timeline/stage-2.png');
+        }
+
+        body #tracking-head .shop-tracking-status .image-order-status-intransit {
+            background-image: url('https://resources.livrarionline.ro/images/icons_timeline/stage-3.png');
+        }
+
+        body #tracking-head .shop-tracking-status .img-delivery-van {
+            background-image: url('https://resources.livrarionline.ro/images/icons_timeline/stage-2.png');
+        }
+
+        body #tracking-head .shop-tracking-status .image-order-status-delivered {
+            background-image: url('https://resources.livrarionline.ro/images/icons_timeline/stage-2.png');
+        }
+
+        body #tracking-head .shop-tracking-status .image-order-status-delivered-locker {
+            background-image: url('https://resources.livrarionline.ro/images/icons_timeline/stage-4.png');
+        }
+
+        body #tracking-head .shop-tracking-status .image-order-status-completed {
+            background-image: url('https://resources.livrarionline.ro/images/icons_timeline/stage-5.png');
+        }
+
+        body #tracking-head .shop-tracking-status .image-order-status-not-completed {
+            background-image: url("https://resources.livrarionline.ro/images/shipping_status/error.png");
+        }
+
+        .curent-status > .icon-curent {
+            /*            background-image: url('https://media.plationline.ro/logo/img4trackandtrace/lo-curent-status-width.svg');*/
+            background-image: url('https://resources.livrarionline.ro/images/shipping_status/lo-curent-status-width-new.svg');
+            position: absolute;
+            /*            top: -11px;
+            right: -7.5px;*/
+            top: -10.5px;
+            right: -6.5px;
+            width: 76px;
+            height: 130px;
+        }
+
+        .curent-status .status {
+            color: #B84A00;
+        }
+
+        .status-temp {
+            background-color: #198754;
+            border-radius: 6px;
+            color: #fff;
+            padding: 2px 4px;
+            box-shadow: 0px 0px 5px #F7F8FC;
+        }
+
+        /* =========================================================
+           Shared Section Cards + iFrame for GMaps
+        ========================================================= */
+        body .tt-card {
+            background-color: #fff;
+            box-shadow: 0px 0px 5px #333;
+            border-radius: 20px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 20px 15px;
+            margin-top: 45px;
+        }
+
+        body #extinde-termen-wrap {
+            margin-bottom: 15px;
+        }
+
+        body #renunta-termen {
+        }
+
+        body #renunta-termen-wrap {
+        }
+
+        body #map,
+        #renunta-termen-wrap {
+            margin-bottom: 45px;
+        }
+
+            body #map img {
+                display: block;
+                margin: 0 auto;
+                max-width: 50%;
+                border-radius: 20px;
+            }
+
+        body #btn-harta,
+        #btn-istoric,
+        #btn-reloc,
+        #btn-renunta {
+            text-decoration: none;
+            color: #307E91;
+            font-weight: bold;
+        }
+
+            body #btn-harta i,
+            #btn-istoric i,
+            #btn-reloc i,
+            #btn-renunta i {
+                font-weight: bold;
+            }
+
+        .iframe-gmaps {
+            display: none;
+            width: 100%;
+            height: 50vh; /* 50% of screen height */
+            min-height: 300px;
+            max-height: 600px;
+            border: 0;
+            border-radius: 10px;
+        }
+
+        /* =========================================================
+           Extinde Termen
+        ========================================================= */
+        #extinde-termen #extinde-termen-field {
+            display: flex;
+            justify-content: space-around;
+            margin: 3rem auto;
+            column-gap: 23px;
+            border: 0;
+            /*            width: 95%;*/
+            /*            width: 100%;*/
+        }
+
+        #extinde-termen .radio-card {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            height: 150px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0px 2px 6px #d8d8d8;
+            border: 2px solid #fff;
+            cursor: pointer;
+            z-index: 0;
+        }
+
+            #extinde-termen .radio-card .description-extinde {
+                display: flex;
+                flex-direction: column;
+                align-self: center;
+                align-items: start;
+                gap: 15px;
+            }
+
+                #extinde-termen .radio-card .description-extinde i {
+                    font-size: 1.75rem;
+                    font-weight: bold;
+                }
+
+            #extinde-termen .radio-card:hover {
+                border: 2px solid #DFFCF1;
+            }
+
+            #extinde-termen .radio-card input {
+                position: absolute;
+                opacity: 0;
+            }
+
+        #extinde-termen .radio-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        #extinde-termen .radio-circle {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #666;
+            border-radius: 50%;
+            display: inline-block;
+            position: relative;
+            text-align: center;
+            top: 46px;
+        }
+
+            /*
+            dark green #1C814E
+            light green #DFFCF1
+
+        */
+            #extinde-termen .radio-circle::after,
+            .radio-circle::before {
+                content: "";
+                width: 10px;
+                height: 10px;
+                background: #DFFCF1;
+                border-radius: 50%;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%) scale(0);
+                transition: 0.2s ease;
+            }
+
+            #extinde-termen .radio-circle::before {
+                z-index: -1;
+                width: 12px;
+                height: 12px;
+            }
+
+            #extinde-termen .radio-circle::after {
+                width: 16px;
+                height: 16px;
+            }
+
+        #extinde-termen .radio-card:hover .radio-circle::before {
+            transform: translate(-50%, -50%) scale(3);
+            z-index: -1;
+        }
+
+        #extinde-termen .radio-card input:checked + .radio-circle::after {
+            transform: translate(-50%, -50%) scale(0.75);
+            background-color: #1C814E;
+        }
+
+        #extinde-termen .radio-card input:checked + .radio-circle {
+            border-color: #1C814E;
+        }
+
+        #extinde-termen .radio-card:hover .radio-circle {
+            border-color: #1C814E;
+        }
+
+        #extinde-termen .radio-card:has(input:checked) {
+            background-color: #DFFCF1;
+            border-color: #DFFCF1;
+        }
+
+            #extinde-termen .radio-card:has(input:checked) i {
+                color: #1C814E;
+            }
+
+        #extinde-termen-form p, #extinde-termen-field, .plateste-securizat, .legend-content, .title-action {
+            width: 95% !important;
+            margin: 0 auto;
+        }
+
+            .legend-content i, .legend-content, .option-icon, .title-action {
+                font-size: calc(1rem + .6vw) !important;
+            }
+
+                .legend-content i, .title-action i {
+                    margin-right: 10px;
+                }
+
+                .legend-content i {
+                    color: #1C814E;
+                }
+
+        .plateste-securizat {
+            display: flex;
+            justify-content: space-between;
+            justify-self: center;
+            align-items: center;
+            background-color: #F6FBF7;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0px 2px 6px #d8d8d8;
+            margin-bottom: 2rem;
+        }
+
+            .plateste-securizat .plateste-securizat-info {
+                display: flex;
+                gap: 30px;
+                align-items: center;
+                margin-left: 15px;
+            }
+
+            .plateste-securizat .plateste-securizat-info-text {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .plateste-securizat .plateste-securizat-img {
+                border-radius: 9px;
+                width: 23.5rem;
+            }
+
+        #relocare-termen {
+            padding-bottom: 2.5px;
+        }
+
+            #relocare-termen .title-action i {
+                color: hsl(192, 49%, 37%);
+            }
+
+        #renunta-termen .option-icon {
+            color: #DC2626;
+        }
+
+        /* =========================================================
+           Extinde Termen Button + Renunta Button + Relocare Button + Success/ Pay Button
+        ========================================================= */
+        #extinde-termen .extinde-button,
+        #renunta-termen-wrap .extinde-button,
+        #relocare-termen .extinde-button {
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0px 2px 6px #d8d8d8;
+            border: 0;
+            display: flex;
+            justify-content: center;
+            width: 25%;
+            margin: 0px auto;
+            /* For the <i> inside the button */
+            align-items: center;
+            gap: 5px;
+        }
+
+        #extinde-termen #plateste-btn {
+            background-color: #198754;
+            color: #fff;
+            transition: background-color 0.5s ease;
+        }
+
+            #extinde-termen #plateste-btn:hover {
+                background-color: #157347;
+                transition: background-color 0.5s ease;
+            }
+
+        #relocare-termen #relocare-btn {
+            background-color: hsl(192, 49%, 37%);
+            color: #fff;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            margin-bottom: 1rem;
+        }
+
+            #relocare-termen #relocare-btn:hover {
+                background-color: #286A7A;
+                transition: background-color 0.5s ease, color 0.5s ease;
+            }
+
+        #renunta-termen #renunta-btn {
+            background-color: #F0F0F0;
+            color: #333;
+            transition: background-color 0.5s ease;
+        }
+
+            #renunta-termen #renunta-btn:hover {
+                background-color: #DC2626;
+                transition: background-color 0.5s ease;
+                color: #fff;
+            }
+
+        .div-action-btn-pay {
+        }
+
+        .extinde-button-success {
+        }
+
+        /* =========================================================
+           Renunta Pop-up + Relocare Pop-up
+        ========================================================= */
+        #renunta-pop[hidden], #relocare-pop[hidden], #succes-relocare[hidden], #succes-renunta[hidden] {
+            display: none;
+        }
+
+        #renunta-pop, #relocare-pop, #succes-relocare, #succes-renunta {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+        }
+
+        .hide-background {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .renunta-pop-content, .relocare-pop-content {
+            background-color: #fff;
+            box-shadow: 0px 0px 5px #333;
+            border-radius: 20px;
+            margin: 15vw auto 0;
+            z-index: 1;
+            position: relative;
+            width: 70vw;
+            padding: 20px 30px;
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .pop-head, .succes-relocare-pop-head, .succes-renunta-pop-head {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .pop-head {
+            gap: 15px;
+        }
+
+        .succes-relocare-pop-head, .succes-renunta-pop-head {
+            justify-content: space-between;
+        }
+
+        .renunta-pop-actions, .relocare-pop-actions {
+            display: flex;
+            justify-content: end;
+            gap: 25px;
+        }
+
+        .renunta-pop-btn, .relocare-pop-btn {
+            background-color: #fff;
+            border: 0;
+            font-weight: bold;
+        }
+
+        #renunta-description, #relocare-description {
+            text-align: justify;
+        }
+
+        /* =========================================================
+           Ripple Effect + notyf
+        ========================================================= */
+        .radio-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+            .radio-card .ripple {
+                position: absolute;
+                border-radius: 50%;
+                transform: scale(0);
+                animation: ripple 600ms ease-out;
+                background: rgba(117, 168, 136, 0.18);
+                pointer-events: none;
+            }
+
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        .notyf__toast {
+            background: #dc2626 !important;
+            color: white !important;
+        }
+        /* =========================================================
+           Footer
+        ========================================================= */
+        footer {
+            background-color: #307E91;
+            margin-top: 45px;
+        }
+
+            footer #footer-wrapper {
+                margin: 0 auto;
+                width: 90%;
+                padding: 20px 15px;
+            }
+
+            footer h4 {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 10px !important;
+                font-size: 1.3rem;
+            }
+
+            footer * {
+                color: #fff;
+                text-decoration: none;
+            }
+
+            footer #holder-contact,
+            #holder-utils {
+                flex-direction: column;
+            }
+
+                footer #holder-contact *,
+                #holder-utils * {
+                    margin-bottom: 5px;
+                }
+
+            footer .vertical-line {
+                width: 1px;
+                height: 0.7rem;
+                background-color: #fff;
+                opacity: 0.25;
+            }
+
+            footer #footer-terms {
+                display: flex;
+                justify-content: space-evenly;
+                align-items: center;
+            }
+
+            footer #footer-logo {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin: 15px 0px;
+            }
+
+            footer .footer-field span,
+            i {
+                font-size: 0.9rem;
+            }
+
+        /* =========================================================
+           Media Queries
+        ========================================================= */
+
+        @media only screen and (min-width: 601px) {
+            .shop-tracking-status .status {
+                width: max-content;
+                max-width: 100px;
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                bottom: 100px;
+            }
+
+                .shop-tracking-status .status .status-text-first {
+                    font-size: clamp(0.8rem, 3.5vw, 2rem);
+                }
+
+                .shop-tracking-status .status .status-text-last {
+                    font-size: clamp(0.7rem, 1.8vw, 1.1rem);
+                    font-weight: bold;
+                    text-align: center;
+                }
+
+            footer #footer-wrapper {
+                width: 90%;
+            }
+
+            #footer-info-sec {
+                display: flex;
+                justify-content: space-between;
+                gap: 50px;
+            }
+
+            #footer-logo * {
+                width: 15vw !important;
+            }
+
+            footer h5 {
+                font-size: 1.5rem;
+            }
+
+            footer .footer-field span,
+            i {
+                font-size: 1rem;
+            }
+
+            footer #footer-terms {
+                width: clamp(30vw, 50vw, 60vw);
+                margin: 0 auto;
+            }
+
+            footer .separator-footer {
+                display: none;
+            }
+
+            .div-action-btn-pay {
+                display: block !important;
+                position: static;
+                transform: none;
+                width: auto;
+                padding: 0;
+                box-shadow: none;
+            }
+        }
+
+        @media only screen and (max-width: 800px) {
+            body #map img {
+                max-width: 100%;
+                border-radius: 20px;
+                height: 200px
+            }
+        }
+
+        @media only screen and (max-width: 760px) {
+            #top-head-stare {
+                flex-direction: column;
+            }
+
+                #top-head-stare:has(.phone-curier) {
+                    flex-direction: column;
+                    align-items: normal;
+                    max-width: fit-content;
+                    margin: 0 auto;
+                }
+
+                #top-head-stare .phone-curier {
+                    margin-top: 1rem;
+                }
+
+                    #top-head-stare .phone-curier * {
+                        font-size: 1rem !important;
+                    }
+
+                #top-head-stare p {
+                    margin: 10px 0px;
+                }
+        }
+
+        @media only screen and (max-width: 700px) {
+            .renunta-pop-content, .relocare-pop-content {
+                width: 90% !important;
+                text-align: center;
+            }
+
+            .pop-head {
+                flex-direction: column;
+                justify-content: center;
+            }
+
+                .pop-head i {
+                    font-size: 3rem !important;
+                }
+
+            #renunta-title {
+                text-align: center;
+            }
+
+            .extinde-button {
+                width: fit-content !important;
+            }
+        }
+
+        @media only screen and (min-width: 475px) and (max-width: 1000px) { /* previous max-width: 700px; or 768px; */
+            #extinde-termen #extinde-termen-field {
+                display: grid !important;
+                grid-template-columns: repeat(2, 42vw);
+                column-gap: 20px !important;
+                justify-self: center;
+                row-gap: 30px;
+            }
+        }
+
+        @media only screen and (max-width: 600px) {
+            body #tracking-head .shop-tracking-status {
+                flex-direction: column;
+                align-items: start;
+                justify-content: space-between;
+                margin-top: 25px !important;
+                margin: 0 auto;
+                padding: 0px;
+                width: 90%;
+                height: 500px;
+                padding-bottom: 50px;
+            }
+
+            .shop-tracking-status::before {
+                left: calc(var(--dot-size, 65px) / 2);
+                top: calc(var(--dot-size, 100px) / 2);
+                bottom: calc(var(--dot-size, 100px) / 2);
+                width: 16px;
+                height: auto;
+                transform: translateX(-50%);
+            }
+
+            .shop-tracking-status::after {
+                left: calc(var(--dot-size, 65px) / 2);
+                top: calc(var(--dot-size, 100px) / 2);
+                bottom: calc(var(--dot-size, 100px) / 2);
+                width: 12px !important;
+                transform: translateX(-50%);
+            }
+
+            .shop-tracking-status.c0::after {
+                height: 0%;
+            }
+
+            .shop-tracking-status.c1::after {
+                height: 22%;
+            }
+
+            .shop-tracking-status.c2::after {
+                height: 45%;
+            }
+
+            .shop-tracking-status.c3::after {
+                height: 60%;
+            }
+
+            .shop-tracking-status.c4::after {
+                height: 80%;
+            }
+
+            .status {
+                position: relative;
+                left: 85px;
+                width: 200px;
+            }
+
+            .status-text-first {
+                font-size: 1.3rem;
+                font-weight: normal;
+            }
+
+            .status-text-last {
+                display: block;
+                font-family: 'Helvetica Neue Thin';
+                font-size: 0.9rem;
+                font-weight: bold;
+            }
+
+            .table-responsive thead {
+                display: none;
+            }
+
+            .table-responsive tr {
+                display: block;
+            }
+
+            .table-responsive td {
+                display: flex;
+                align-items: center;
+            }
+
+            .curent-status > .icon-curent {
+                transform: rotate(33deg);
+                -webkit-transform: rotate(33deg);
+                top: -15px;
+                left: -20px;
+            }
+
+            .temp-last {
+                width: 50%;
+                text-align: center;
+            }
+
+            td[data-title="Data"] {
+                display: flex;
+                justify-content: space-between;
+            }
+
+            #top-head-stare * {
+                text-align: center;
+            }
+            /* plateste-securizat */
+            .plateste-securizat {
+                flex-direction: column;
+            }
+
+                .plateste-securizat .plateste-securizat-img {
+                    width: 100% !important;
+                }
+
+                .plateste-securizat .plateste-securizat-info {
+                    margin-left: 0px;
+                    margin-bottom: 35px;
+                    width: 100%;
+                }
+
+            #extinde-termen-form p, #extinde-termen-field, .plateste-securizat, .legend-content, .title-action {
+                width: 100% !important;
+            }
+
+            .div-action-btn-pay {
+                /**display: none;
+                position: fixed;
+                left: 50%;
+                top: 120%;
+                transform: translate(-50%, -50%);
+                z-index: 9999;
+                background-color: #fff;
+                width: 100%;
+                padding: 30px;
+                margin-bottom: 0px;
+                border-top-left-radius: 30px;
+                border-top-right-radius: 30px;
+                box-shadow: 0px 0px 5px #333;
+                -webkit-transition: top 1s;
+                -moz-transition: top 1s;
+                -o-transition: top 1s;
+                transition: top 1s;*/
+            }
+
+            #plateste-btn {
+                margin-bottom: 43px !important;
+                width: 100% !important;
+            }
+            /* Margine cand apare pop-up sticky button cu plata */
+            /*            footer {
+                margin-bottom: 90px;
+            }*/
+        }
+
+        @media only screen and (max-width: 474px) {
+            #extinde-termen #extinde-termen-field {
+                flex-direction: column;
+                max-width: 100%;
+                row-gap: 15px;
+                align-items: center;
+            }
+            /* notyf issue fix for Chrome and Safari */
+            .notyf {
+                top: env(safe-area-inset-top, 0px) !important;
+                padding-top: 12px !important;
+                z-index: 999999 !important;
+            }
+
+            .notyf__toast {
+                max-width: calc(100vw - 32px) !important;
+                width: auto !important;
+                margin: 0 auto 8px auto !important;
+                border-radius: 12px !important;
+            }
+
+            .notyf__wrapper {
+                max-width: 100% !important;
+            }
+        }
+
+        @media only screen and (max-width: 400px) {
+            header nav {
+                padding: 1rem 10px;
+            }
+        }
+
+        @media only screen and (max-width: 340px) {
+            footer #footer-terms {
+                justify-content: space-between;
+                font-size: 0.95rem;
+            }
+
+            #top-head-stare * {
+                font-size: 1.6rem !important;
+            }
+
+            #go-btn {
+                font-size: 0.8rem !important;
+            }
+            /* For XS; code taken from media max-width 320px */
+            /*            header nav {
+                padding: 1rem 30px;
+                padding: 1rem 10px;
+            }*/
+
+            #top-head-stare p {
+                width: max-content;
+                margin-top: 10px;
+            }
+
+            .container-fluid {
+                padding-right: calc(var(--bs-gutter-x) * .25);
+                padding-left: calc(var(--bs-gutter-x) * .25);
+            }
+        }
+
+        @media only screen and (min-width: 341px) and (max-width: 417px) {
+            #top-head-stare * {
+                font-size: 6vw !important;
+            }
+
+            #go-btn {
+                font-size: 0.8rem !important;
+            }
+        }
+
+        @media only screen and (min-width: 601px) and (max-width: 800px) {
+            footer #holder-servicii {
+                display: none;
+            }
+        }
+
+        @media only screen and (min-width: 800px) {
+            .shop-tracking-status .status {
+                max-width: 150px;
+                left: calc(var(--dot-size, -25px) / 2);
+            }
+        }
+
+        @media only screen and (min-width: 1700px) {
+            .shop-tracking-status.c4::after {
+                width: 97%;
+            }
+
+            body #tracking-head .shop-tracking-status .step {
+                width: 80px;
+                height: 80px;
+            }
+
+            .curent-status > .icon-curent {
+                top: -15px;
+                right: -9.5px;
+                width: 99px;
+                height: 179px;
+            }
+        }
+
+        @media only screen and (min-width: 700px) and (max-width: 846px) {
+            #extinde-termen .extinde-button, #renunta-termen-wrap .extinde-button, #relocare-termen .extinde-button {
+                width: 31%;
+            }
+        }
+
+        @media only screen and (max-width: 768px) {
+            /*            .plateste-securizat {
+                                flex-direction: column;
+            }*/
+
+            .plateste-securizat .plateste-securizat-img {
+                border-radius: 6px;
+                width: 40%;
+            }
+        }
+
+        @media only screen and (max-width: 500px) {
+            .plateste-securizat .plateste-securizat-img {
+                border-radius: 6px;
+                width: 40%;
+            }
+
+            header nav .lo-logo-img {
+                width: 30vw;
+                cursor: pointer;
+            }
+
+            #div-lo-button {
+                padding: 3px;
+            }
+
+                #div-lo-button img {
+                    width: 10vw;
+                }
+
+            .lo-button {
+                font-size: 0.9rem;
+            }
+        }
+
+        /*        @media only screen and (max-width: 600px) {
+            .plateste-securizat-info-text {
+                flex-direction: column;
+            }
+
+            .plateste-securizat .plateste-securizat-img {
+                width: 15rem;
+            }
+
+            .plateste-securizat .plateste-securizat-info {
+                margin-left: 0px;
+                margin-bottom: 35px;
+            }
+        }*/
+
+        /* Stil pentru containerul informativ cu PIN-ul */
+        #pin-expiry-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #f0f7f9;
+            border-left: 4px solid #2b7b8e;
+            padding: 12px 16px;
+            border-radius: 4px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            font-size: 14px !important;
+            color: #333333;
+            margin: 12px 0;
+        }
+
+        #pin-expiry-error {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #fdecea; /* roșu foarte deschis */
+            border-left: 4px solid #d32f2f; /* roșu intens */
+            padding: 12px 16px;
+            border-radius: 4px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            font-size: 14px !important;
+            color: #b71c1c !important; /* text roșu închis */
+            margin: 12px 0;
+        }
+        /* Stil pentru etichetă */
+        #expiry-label {
+            font-weight: 500;
+            color: #555555;
+            font-size: 14px !important;
+        }
+
+        /* Stil pentru dată și oră */
+        #expiry-date {
+            font-weight: 700;
+            color: #2b7b8e;
+            font-size: 14px !important;
+        }
+
+        #go-btn {
+            font-size: 14px !important;
+            padding: 2px 10px !important;
+        }
+
+            #go-btn i {
+                font-size: 16px !important;
+            }
+    </style>
+    
+</head>
+
+<body class="Login1">
+    <!-- Preloader -->
+    
+
+    
+    <div id="wrap">
+        <header>
+            <nav>
+                <img src="https://media.plationline.ro/logo/img4trackandtrace/logo-livrarionline.svg" class="lo-logo-img" alt="Logo LivrariOnline" />
+                <div id="div-lo-button">
+                    <img src="https://resources.livrarionline.ro/images/icons_timeline/stage-1.png" alt="Cutie pentru colet">
+                    <a class="lo-button" title="Trimite un colet/ retur" href="https://pachetomat.ro/parcel-info" target="_blank">Trimite un colet &rarr;</a>
+                </div>
+            </nav>
+        </header>
+        <main>
+            <section id="sec-lo-button">
+            </section>
+                    <div class="container-fluid">
+                        <div id="tracking-head" class="form-horizontal modal tracking text-center">
+                            <h3 class="text-center">Track and Trace</h3>
+                            <h5 class="alert alert-error" style="text-align:left">
+                                AWB-ul
+                                <span aria-hidden="true" style="font-size:17px;font-weight:900">
+                                    DL0000001LIB
+                                </span>
+
+                                <span class="visually-hidden">
+                                    D L 0 0 0 0 0 0 1 L I B
+                                </span>
+
+                                nu se regaseste in sistem.
+                            </h5>
+                            <a class="btn btn-primary text-center" href="/Tracking"><i class="icon-search"></i> Cautati awb</a>
+                        </div>
+                    </div>
+        </main>
+        <!-- MAIN END -->
+    </div>
+
+    <div id="push"></div>
+
+    <!-- FOOTER section -->
+    <footer>
+        <section id="footer-wrapper">
+            <section id="footer-info-sec">
+                <!-- Link-uri utile -->
+                <section id="holder-utils">
+                    <h4 style="margin: 0px;">
+                        Legaturi Utile
+                    </h4>
+                    <div class="footer-field">
+                        <i class="icon-user muted" aria-hidden="true"></i>
+                        <a href="https://postapanduri.ro/ro/despre-noi/" class="a-link-click" data-name="footer-despre-noi" target="_blank"><span class="muted"> Despre Noi</span></a>
+                    </div>
+                    <div class="footer-field">
+                        <i class="icon-map-marker muted muted" aria-hidden="true"></i>
+                        <a href="https://postapanduri.ro/ro/harta-locatii/" class="a-link-click" data-name="footer-locatii-ridicare" target="_blank"><span class="muted"> Locatii de Ridicare</span></a>
+                    </div>
+                    <div class="footer-field">
+                        <i class="icon-location-arrow muted" aria-hidden="true"></i>
+                        <a href="https://postapanduri.ro/ro/servicii-postale/" class="a-link-click" data-name="footer-servicii-postale" target="_blank"><span class="muted"> Servicii Postale</span></a>
+                    </div>
+                    <div class="footer-field">
+                        <i class="icon-shopping-cart muted" aria-hidden="true"></i>
+                        <a href="https://postapanduri.ro/ro/ecommerce/" class="a-link-click" data-name="footer-ecommerce" target="_blank"><span class="muted"> eCommerce</span></a>
+                    </div>
+                </section>
+                <!-- Servicii -->
+                <hr class="separator-footer" aria-hidden="true">
+                <section id="holder-servicii">
+                    <h4 style="margin: 0px;">
+                        Servicii
+                    </h4>
+                    <div class="footer-field">
+                        <i class="icon-dropbox muted" aria-hidden="true"></i>
+                        <a href="https://pachetomat.ro/?utm_source=google&utm_medium=&utm_id=21064187500&utm_content=&utm_term=&creativeId=&adgroupid=&targetid=&utm_source=google&utm_medium=&utm_id=21064187500&utm_content=&utm_term=&creativeId=&adgroupid=&targetid=&gad_source=1&gad_campaignid=21064196635&gbraid=0AAAAAD3ePfPBWHx66XNjSpxi9r-F6qY1S&gclid=CjwKCAjwspPOBhB9EiwATFbi5Mp5NKztvOstL1AkzPe2TlOIILh5Bc-aWtfp5b51dgyG4Vm-Lhr2XxoCnSIQAvD_BwE" class="a-link-click" data-name="footer-urmareste-colet" target="_blank"><span class="muted"> Urmareste Colet</span></a>
+                    </div>
+                    <div class="footer-field">
+                        <i class="icon-arrow-right muted" aria-hidden="true"></i>
+                        <a href="https://pachetomat.ro/parcel-info" class="a-link-click" data-name="footer-trimite-colet" target="_blank"><span class="muted"> Trimite Colet</span></a>
+                    </div>
+                    <div class="footer-field">
+                        <i class="icon-undo muted" aria-hidden="true"></i>
+                        <a href="https://pachetomat.ro/parcel-info" class="a-link-click" data-name="footer-trimite-retur" target="_blank"><span class="muted"> Trimite Retur</span></a>
+                    </div>
+                </section>
+                <hr class="separator-footer" aria-hidden="true">
+                <!-- Contact button + holder -->
+                <section id="holder-contact">
+                    <h4 style="margin: 0px;">
+                        Contact
+
+                    </h4>
+                    <div class="footer-field">
+                        <i class="icon-map-marker muted" aria-hidden="true"></i>
+                        <span class="muted"> &nbsp;Str. Panduri nr. 71, Sector 5, Bucureşti</span>
+                    </div>
+                    <div class="footer-field">
+                        <i class="icon-envelope muted" aria-hidden="true"></i>
+                        <a href="/cdn-cgi/l/email-protection#3d4d524e495c7d4d5c5359484f54134f52" class="muted">
+                            <span aria-hidden="true"><span class="__cf_email__" data-cfemail="a9d9c6daddc8e9d9c8c7cddcdbc087dbc6">[email&#160;protected]</span></span>
+
+                            <span class="visually-hidden">
+                                Adresa noastră de email pentru contact este <span class="__cf_email__" data-cfemail="03736c7077624373626d6776716a2d716c">[email&#160;protected]</span>
+                            </span>
+                        </a>
+                    </div>
+                    <div class="footer-field">
+                        <i class="icon-phone muted" aria-hidden="true"></i><a href="tel:0215390703" title="In caz ca ai nevoie de suport, apasa pentru a suna la numarul 0215390703" class="no-wrap a-link-click" data-name="footer-telefon-support" style="text-decoration: none; color: #333"><strong> +40 215 390  703</strong></a>
+                    </div>
+                </section>
+            </section>
+
+            <hr aria-hidden="true">
+            <!-- Logo section -->
+            <section id="footer-logo" style="margin: 15px 0px;">
+                <img src="https://media.plationline.ro/logo/img4trackandtrace/logo-posta-panduri.svg" style="width: 83px;" alt="Imagine Posta Panduri Pachetomat">
+                <img src="https://media.plationline.ro/logo/img4trackandtrace/logo-pachetomat-punct-ro.svg" style="width: 83px;" alt="Imagine Pachetomat.ro">
+                <img src="https://media.plationline.ro/logo/img4trackandtrace/logo-po.svg" style="width: 83px;" alt="Imagine PlatiOnline Wallet">
+            </section>
+            <hr aria-hidden="true">
+            <section id="footer-terms">
+                <a href="https://postapanduri.ro/wp-content/uploads/Termeni-si-Conditii-Posta-Panduri.pdf" class="a-link-click" data-name="footer-termeni-si-conditii" target="_blank"><span>Termeni si Conditii</span></a>
+                <div class="vertical-line"></div>
+                <a href="https://postapanduri.ro/ro/conditii-generale/" class="a-link-click" data-name="footer-conditii-generale" target="_blank"><span>Conditii Generale</span></a>
+            </section>
+            <hr aria-hidden="true">
+            <p style="text-align: center; margin-bottom: 0px;">&copy; C Solution S.R.L.</p>
+        </section>
+    </footer>
+    
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+            crossorigin="anonymous">
+    </script>
+    
+
+    <!-- Accesibilitate -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll("i").forEach(icon => {
+                icon.setAttribute("aria-hidden", "true");
+            });
+        });
+    </script>
+
+    <script type="text/javascript">
+        $(function () {
+            var $holderStare = $('#holder-stare');
+            var $btnStare = $('#btn-stare');
+
+            var $holderIstoric = $('#holder-istoric');
+            var $btnIstoric = $('#btn-istoric');
+
+            var $holderHarta = $('#holder-harta');
+            var $btnHarta = $('#btn-harta');
+
+            var hiddenIconClass = 'icon-angle-down';
+            var shownIconClass = 'icon-angle-up';
+
+            var $formTrackTrace = $('#track-trace');
+            var $btnCauta = $('#btn-cauta');
+
+            var $holderRelocare = $('#holder-relocare');
+            var $btnRelocare = $('#btn-reloc');
+
+            var $holderRenunta = $('#holder-renunta');
+            var $btnRenunta = $('#btn-renunta');
+
+            console.log('$holderRelocare === ', $holderRelocare);
+            console.log('$btnRelocare === ', $btnRelocare);
+
+            $holderIstoric
+                .on('hidden.bs.collapse', function () {
+                    $btnIstoric.find('span.content').text($btnIstoric.data('hiddenContent'));
+                    $btnIstoric.find('i').attr('class', hiddenIconClass);
+                })
+                .on('shown.bs.collapse', function () {
+                    $btnIstoric.find('span.content').text($btnIstoric.data('shownContent'));
+                    $btnIstoric.find('i').attr('class', shownIconClass);
+                });
+
+            $holderHarta
+                .on('shown.bs.collapse', function () {
+                    $btnHarta.find('span.content').text($btnHarta.data('hiddenContent'));
+                    $btnHarta.find('i').attr('class', shownIconClass);
+                    console.log('shown');
+                    $(this).css('height', 'auto');
+                })
+                .on('hidden.bs.collapse', function () {
+                    $btnHarta.find('span.content').text($btnHarta.data('shownContent'));
+                    $btnHarta.find('i').attr('class', hiddenIconClass);
+                    console.log('hidden');
+                });
+
+            $holderRelocare
+                .on('hidden.bs.collapse', function () {
+                    $btnRelocare.find('span.content').text($btnRelocare.data('hiddenContent'));
+                    $btnRelocare.find('i').attr('class', hiddenIconClass);
+                    console.log('shown relocare');
+                })
+                .on('shown.bs.collapse', function () {
+                    $btnRelocare.find('span.content').text($btnRelocare.data('shownContent'));
+                    $btnRelocare.find('i').attr('class', shownIconClass);
+                    console.log('hidden relocare');
+                });
+
+            $holderRenunta
+                .on('hidden.bs.collapse', function () {
+                    $btnRenunta.find('span.content').text($btnRenunta.data('hiddenContent'));
+                    $btnRenunta.find('i').attr('class', hiddenIconClass);
+                    console.log('shown relocare');
+                })
+                .on('shown.bs.collapse', function () {
+                    $btnRenunta.find('span.content').text($btnRenunta.data('shownContent'));
+                    $btnRenunta.find('i').attr('class', shownIconClass);
+                    console.log('hidden relocare');
+                });
+
+            var $trackingHead = $('#tracking-head');
+
+            function AtaseazaPopover($selectedElem) {
+                console.log('eu macar ajung aici?');
+                popoverTitle = 'OPEN cell';
+                popoverContent = '<form id="form-save-orar" action="../ajax/OpenCell" method="get" class="text-cente">'
+                    + '<div> Cod dulap <i class="icon-asterisk text-error"></i>: <input type="text" value="" id=""><br/>'
+                    + '      Cod MPOD <i class="icon-asterisk text-error"></i>: <input type="text"  value="" id=""><div/>'
+                    + '<br/><div id="ajax-response-button-popover">'
+                    + '<div class="local-preloader">'
+                    + '<div class="preloader-content alert alert-info">'
+                    + '<i class="icon-save"></i> <span>Processing, please wait...</span>'
+                    + '</div>'
+                    + '</div>'
+                    + '<div class="response-holder hidden"></div>'
+                    + '</div>'
+                    + '</form>'
+                    + '<div class="popover-footer text-center"><a id="cancel-popover" class="btn btn-mini"><i class="icon-double-angle-left"></i> Anuleaza</a> '
+                    + '<a class="btn btn-primary btn-mini" type="submit" id="button-popover" href=""><i class="icon-unlock"/> Open</a></div>';
+
+                $selectedElem.popover('destroy');
+                $trackingHead.find('div.popover').remove();
+                $selectedElem.popover({
+                    html: true,
+                    title: popoverTitle,
+                    content: popoverContent,
+                    container: $trackingHead,
+                    trigger: 'manual',
+                    placement: 'left'
+                }).popover('show');
+
+                $(".tooltip-radio:checked").click();
+            };
+
+            $('#open-cell').on('click', function (e) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                AtaseazaPopover($(this));
+
+            });
+
+            $trackingHead.on('click', '#cancel-popover', function (e) {
+                e.preventDefault();
+                $trackingHead.find('div.popover').remove();
+
+                return false;
+            });
+
+            $trackingHead.on('click', '#button-popover', function (e) {
+                e.preventDefault();
+                $trackingHead.find('div.popover').remove();
+
+                return false;
+            });
+
+            $btnCauta.on('click', function (e) {
+                e.preventDefault();
+
+                var new_url = $btnCauta.prop('href') + $('#awb').val();
+                $('#awb').val('');
+
+                window.location.href = new_url;
+            });
+        });
+    </script>
+
+    <!-- UCU's Scripts -->
+    <!-- NEW G-ANALYTICS SCRIPT -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        //gtag('config', 'G-Q7N7ZWKQY1');
+        gtag('config', 'G-Q7N7ZWKQY1', {
+            debug_mode: true
+        });
+    </script>
+
+    <!-- Accessibilitate -->
+    <script>
+        // document.addEventListener('DOMContentLoaded', function () {
+        //     $('#extinde-termenul').on('click', function () {
+
+        //         codul tău existent care afișează secțiunea
+        //         $('#gestionare-colet').show();
+
+        //         mută focusul VoiceOver pe H3
+        //         $('#gestionati-coletul').focus();
+        //     });
+        // });
+
+    </script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            //  Selects all buttons used in 'Gestioneaza comanda...', creates and sends a custom G4A event
+            const extinde_button = document.querySelectorAll('.extinde-button');
+            extinde_button.forEach(button => {
+                button.addEventListener('click', function (e) {
+                    //e.preventDefault();
+
+                    const btn_id = button.id;
+                    const btn_event = button.dataset.event;
+                    const btn_label = button.dataset.label;
+                    gtag("event", "select_extension_option", {
+                        btn_id: btn_id,
+                        btn_event: btn_event,
+                        btn_label: btn_label
+                    });
+                });
+            });
+
+            // Cancellation buttons
+            const renunta_pop_buttons = document.querySelectorAll('.renunta-pop-btn');
+            // Relocare buttons
+            const relocare_pop_buttons = document.querySelectorAll('.relocare-pop-btn');
+            function trackButtons(selector, event_name) {
+                document.querySelectorAll(selector).forEach(button => {
+                    button.addEventListener('click', function (e) {
+                        gtag("event", event_name, {
+                            btn_id: button.id
+                        });
+                    });
+                });
+            }
+
+            trackButtons('.renunta-pop-btn', 'renunta_pop_up_buttons');
+            trackButtons('.relocare-pop-btn', 'relocare_pop_up_buttons');
+
+            //  TO DO:  -----------------------------------------------------------------------
+            const extend_term_btn = document.querySelector('#go-btn');
+            //  Selects the values of extension selected by the user
+            document.querySelectorAll('#extinde-termen-field input[type="radio"]').forEach(input => {
+                input.addEventListener("change", () => {
+                    const selectedValue = input.value;
+
+                    gtag("event", "select_extension_option", {
+                        event_category: "extinde",
+                        event_label: selectedValue
+                    });
+                });
+            });
+
+            //  Selects all the 'links' in the footer and returns to G4A a custom event with the link-name, current-awb, and destination-url
+            const links = document.querySelectorAll('.a-link-click');
+            console.log('Found tracked links:', links.length);
+
+            links.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    //e.preventDefault();
+
+                    const url = this.href;
+                    const name = this.dataset.name || 'unknown';
+                    const awb = document.querySelector('.codul-awb strong');
+
+                    console.log('custom click fired:', name, url, awb.textContent);
+
+                    gtag('event', 'footer_a_link_click', {
+                        a_link_name: name,
+                        a_order_awb: awb.textContent,
+                        a_destination_url: url
+                        //a_debug_mode: true
+                    });
+
+                    setTimeout(() => {
+                        window.open(url, '_blank');
+                    }, 300);
+                });
+            });
+        });
+    </script>
+
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            //  RESET CARDS
+            window.addEventListener("pageshow", function (event) {
+                // detect back/forward navigation
+                if (event.persisted || performance.getEntriesByType("navigation")[0].type === "back_forward") {
+
+                    document.querySelectorAll(".radio-card").forEach(card => {
+                        card.classList.remove("selected");
+                    });
+
+                    document.querySelectorAll('#extinde-termen-field input[type="radio"]').forEach(input => {
+                        input.checked = false;
+                    });
+                }
+            });
+
+            //  Ripple effects for the radio cards in the extension section
+            document.querySelectorAll(".radio-card").forEach(card => {
+                card.addEventListener("click", function (e) {
+                    const oldRipple = card.querySelector(".ripple");
+                    if (oldRipple) oldRipple.remove();
+
+                    const ripple = document.createElement("span");
+                    ripple.classList.add("ripple");
+
+                    const rect = card.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+
+                    ripple.style.width = size + "px";
+                    ripple.style.height = size + "px";
+                    ripple.style.left = (e.clientX - rect.left - size / 2) + "px";
+                    ripple.style.top = (e.clientY - rect.top - size / 2) + "px";
+
+                    card.appendChild(ripple);
+
+                    ripple.addEventListener("animationend", function () {
+                        ripple.remove();
+                    });
+                });
+            });
+
+            // Scroll to extension section when the user clicks the 'Extinde termenul de livrare' button + avoids HREF showing up in the URL
+            const goBtn = document.getElementById("go-btn");
+            const target = document.getElementById("extinde-termen-wrap");
+            const targetHeading = document.getElementById("gestionati-coletul");
+
+            if (goBtn && target && targetHeading) {
+                goBtn.addEventListener("click", () => {
+                    target.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+
+                    setTimeout(() => {
+                        targetHeading.focus();
+                    }, 500);
+                });
+            }
+            //  Color codes
+            const colors = ["#F7F8FC", "#307E91", "#F15A27"]; // here you can change to the colors of your choice
+
+            // POP-UP for cancellation of the order when the user clicks on 'Renunta la comanda' + relocare when user click on 'Relocare comanda'
+
+            //  for renunta
+            const renunta_btn = document.getElementById("renunta-btn");
+            const renunta_pop = document.getElementById("renunta-pop");
+            const renunta_close = document.getElementById("renunta-close");
+            const renunta_confirm = document.getElementById("renunta-confirm");
+
+            const succes_renunta = document.getElementById("succes-renunta");
+
+            // for relocare
+            const relocare_btn = document.getElementById("relocare-btn");
+            const relocare_pop = document.getElementById("relocare-pop");
+            const relocare_close = document.getElementById("relocare-close");
+            const relocare_confirm = document.getElementById("relocare-confirm");
+
+            const succes_relocare = document.getElementById("succes-relocare");
+
+            const close_succes_buttons = document.querySelectorAll(".close-window");
+
+            // Inert
+            let active_modal = null;
+            let previous_focus = null;
+            let elements_made_inert = new Set();
+
+            function make_outside_content_inert(modal) {
+                // Remove any inert left from a previous modal
+                restore_outside_content();
+
+                let current = modal;
+
+                while (current && current.parentElement && current !== document.body) {
+                    const parent = current.parentElement;
+
+                    Array.from(parent.children).forEach(sibling => {
+                        if (sibling !== current && sibling instanceof HTMLElement && !sibling.hasAttribute("inert")) {
+                            sibling.setAttribute("inert", "");
+                            elements_made_inert.add(sibling);
+                        }
+                    });
+
+                    current = parent;
+                }
+            }
+
+            function restore_outside_content() {
+                elements_made_inert.forEach(element => {
+                    element.removeAttribute("inert");
+                });
+
+                elements_made_inert.clear();
+            }
+
+
+            // New open and close pop
+            function open_pop_up(pop_up, trigger_element = null) {
+                if (!pop_up) return;
+
+                previous_focus = trigger_element || document.activeElement;
+                pop_up.hidden = false;
+                active_modal = pop_up;
+                document.body.style.overflow = "hidden";
+
+                make_outside_content_inert(pop_up);
+
+                const title = pop_up.querySelector("[data-modal-title]");
+                if (title) {
+                    setTimeout(() => {
+                        title.focus();
+                    }, 100);
+                }
+            }
+
+            function close_pop_up(pop_up, restore_focus = true) {
+                if (!pop_up) return;
+
+                restore_outside_content();
+
+                pop_up.hidden = true;
+                document.body.style.overflow = "";
+                active_modal = null;
+
+                if (restore_focus && previous_focus && typeof previous_focus.focus === "function") {
+                    const element_to_focus = previous_focus;
+                    previous_focus = null;
+
+                    setTimeout(() => {
+                        element_to_focus.focus();
+                    }, 100);
+                }
+            }
+
+            // Deschid POP upurile
+            renunta_btn.addEventListener("click", () => {
+                open_pop_up(renunta_pop, renunta_btn);
+            });
+
+            relocare_btn.addEventListener("click", () => {
+                open_pop_up(relocare_pop, relocare_btn);
+            });
+
+            function add_click_event(element, callback) {
+                if (!element) return;
+                element.addEventListener("click", callback);
+            }
+
+            add_click_event(renunta_btn, () => { open_pop_up(renunta_pop, renunta_btn); });
+            add_click_event(renunta_close, () => { close_pop_up(renunta_pop); });
+
+            add_click_event(renunta_confirm, () => {
+                console.log("Renunta confirmation popup closes and result is shown on page");
+
+                close_pop_up(renunta_pop, false);
+                handle_relocare_or_renunta_succes(null, "close-renunta");
+            });
+
+            add_click_event(relocare_btn, () => { open_pop_up(relocare_pop, relocare_btn); });
+            add_click_event(relocare_close, () => { close_pop_up(relocare_pop); });
+
+            add_click_event(relocare_confirm, () => {
+                console.log("Relocare confirmation popup closes and result is shown on page");
+
+                close_pop_up(relocare_pop, false);
+                handle_relocare_or_renunta_succes(null, "close-relocare");
+            });
+
+            function handle_relocare_or_renunta_succes(e, forced_type) {
+                //const type = e.currentTarget.dataset.type || forced_type;
+                console.log("e === ", e);
+                console.log("forced_type === ", forced_type);
+                let type = "";
+                if (e === null) {
+                    type = forced_type;
+                } else {
+                    type = e.currentTarget.dataset.type;
+                }
+
+                // Hide elements
+                ["extinde-termen-form", "relocare-termen", "renunta-termen-wrap", "map"]
+                    .forEach(id => {
+                        const div_gestionare = document.getElementById(id);
+                        if (div_gestionare) div_gestionare.style.display = "none";
+                    });
+
+                const separator = document.querySelector(".hr-separator-gestiune");
+                if (separator) separator.style.display = "none";
+
+                // Fix scroll
+                if (goBtn && target) {
+                    target.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+                goBtn.style.display = "none";
+
+                // Container
+                const container = document.getElementById("extinde-termen");
+                if (!container) return;
+
+                // Create elements
+                const h3 = container.querySelector("h3");
+                const p = document.createElement("p");
+
+                console.log("type === ", type);
+                if (type === "close-relocare") {
+                    console.log("Relocare logic");
+
+                    //  Assigning the right values
+                    // h3.textContent = "Comanda Relocata!";
+                    h3.innerHTML = '<i class="icon-building option-icon" aria-hidden="true" style="color:#307E91; font-weight: bold; font-size: calc(1.3rem + .6vw);"></i> Comanda Relocată!';
+                    Object.assign(h3.style, {
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "10px"
+                    });
+                    p.textContent = "Comanda dumneavoastra a fost relocata cu succes la sediul 'x'. Comanda poate fi ridicata de la sediu intre orele 09:30 si 21:30. Adresa sediului este 'x'";
+                    Object.assign(p.style, {
+                        textAlign: "justify"
+                    });
+                    // Clone iframe
+                    const original_map = document.getElementById("poza-none");
+                    clone_map = original_map.cloneNode(true);
+
+                    //  Changing the clone according to the locaiton of the relocation
+                    clone_map.id = "relocare-gmaps";
+                    clone_map.classList.add("iframe-gmaps");
+                    clone_map.setAttribute("title", "Harta cu locatia sediului pentru ridicarea comenzii");
+                    clone_map.src = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d712.3168532327286!2d26.0648125614385!3d44.42767657751136!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40b1ff7d121159f7%3A0x835e6092463fdcfb!2sC%20SOLUTION%20S.R.L.!5e0!3m2!1sen!2snl!4v1776946174872!5m2!1sen!2snl";
+                    clone_map.style.display = "block";
+
+                    // Append elements
+                    container.appendChild(p);
+                    container.appendChild(clone_map);
+                    h3.setAttribute("tabindex", "-1");
+
+                    setTimeout(() => {
+                        h3.focus();
+                    }, 100);
+
+                    // Close popup
+                    // close_pop_up(succes_relocare);
+
+                } else if (type === "close-renunta") {
+                    console.log("Renunta logic");
+                    const extinde_termen_wrap = document.getElementById("extinde-termen-wrap");
+                    if (extinde_termen_wrap) extinde_termen_wrap.style.display = "none";
+
+                    const current_order_status = document.getElementById("current-order-status");
+
+                    if (current_order_status) {
+                        setTimeout(() => {
+                            current_order_status.focus();
+                        }, 100);
+                    }
+                }
+            }
+
+            close_succes_buttons.forEach(btn => {
+                btn.addEventListener("click", handle_relocare_or_renunta_succes);
+            });
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key !== "Escape") return;
+
+                // RENUNTA confirm
+                if (renunta_pop && !renunta_pop.hidden) {
+                    close_pop_up(renunta_pop);
+                    return;
+                }
+
+                // RELOCARE confirm
+                if (relocare_pop && !relocare_pop.hidden) {
+                    close_pop_up(relocare_pop);
+                    return;
+                }
+
+                // RELOCARE success
+                if (succes_relocare && !succes_relocare.hidden) {
+                    handle_relocare_or_renunta_succes(null, "close-relocare");
+                    return;
+                }
+
+                // RENUNTA success
+                if (succes_renunta && !succes_renunta.hidden) {
+                    handle_relocare_or_renunta_succes(null, "close-renunta");
+                    return;
+                }
+            });
+
+            //  Create the notyf element
+            //  Notyf’s README says it does not sanitize HTML content inside toast messages. So this is unsafe if the message comes from a user, form, database, URL, or API
+            const notyf = new Notyf({
+                duration: 3000,
+                dismissible: true,
+                position: {
+                    x: "center", // left | center | right
+                    y: "top"    // top | bottom
+                }
+            });
+
+            //  Submit payment form
+            const form = document.getElementById("extinde-termen-form");
+            form.addEventListener("submit", function (e) {
+                const selected_card = document.querySelector(".radio-card.selected");
+
+                if (!selected_card) {
+                    e.preventDefault();
+
+                    // Display an error notification
+                    // notyf.error("Trebuie sa alegi un termen inainte a efectua plata!");
+
+                    var existing = document.querySelectorAll('.notyf__toast');
+                    //  In case of spam, limit to max 3 notyf on the screen at the same time
+                    if (existing.length < 3) {
+                        notyf.error("Trebuie sa alegi un termen inainte a efectua plata!");
+                    }
+
+                    return;
+                }
+
+                //  TO DO: Take the user to the the CCx page where he can complete his payment
+            });
+
+            //  Select option for 'Extinde termen''
+            //  If any radio card is selected we will attribute an extra "selected" class to help us identify the selected value by the user
+            document.querySelectorAll(".radio-card").forEach(card => {
+                card.addEventListener("click", () => {
+
+                    // Remove "selected" from all of the other radio cards
+                    document.querySelectorAll(".radio-card").forEach(c => {
+                        c.classList.remove("selected");
+
+                        const icon_calendar = c.querySelector("i");
+
+                        if (icon_calendar) {
+                            icon_calendar.classList.remove("icon-calendar");
+                            icon_calendar.classList.add("icon-calendar-empty");
+                        }
+                    });
+
+                    // Attribute the class "selected" to the current radio card selected by the user
+                    card.classList.add("selected");
+                    // if (isMobile()) {
+                    //     document.querySelector(".div-action-btn-pay").style.setProperty("display", "block", "important");
+                    // }
+                    if (isMobile()) {
+                        document.querySelector(".div-action-btn-pay").style.setProperty("display", "block", "important");
+
+                        const pay_announcement = document.getElementById("pay-announcement");
+
+                        if (pay_announcement) {
+                            pay_announcement.textContent = "";
+
+                            setTimeout(() => {
+                                pay_announcement.textContent = "Butonul Plateste securizat este acum disponibil în partea de jos a ecranului.";
+                            }, 100);
+                        }
+                    }
+                    document.querySelector(".div-action-btn-pay").style.top = "96%";
+                    const selected_icon = card.querySelector("i");
+
+                    if (selected_icon) {
+                        selected_icon.classList.remove("icon-calendar-empty");
+                        selected_icon.classList.add("icon-calendar");
+                    }
+
+                    if (isMobile()) {
+                        document.getElementById("footer-wrapper").style.paddingBottom = "120px";
+                    }
+                });
+            });
+
+            // Checks if device used by user is whether a MOBILE or DESKTOP
+            // Checks if the device is a mobile; Change the minWidth if needed;
+            function isMobile() {
+                // const minWidth = 768; Minimum width for desktop devices
+                const minWidth = 600; // Minimum width for desktop devices
+                if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+                    if (window.innerWidth < minWidth || screen.width < minWidth) {
+                        return true; // Mobile device
+                    }
+                }
+                return false; // Desktop device
+            }
+
+            // Run every time the window size changes;
+            // Checks whether the device is a mobile and if a radio input is selected in order to create space for the sticky pay button on the bottom of the page
+            window.addEventListener("resize", () => {
+                if (isMobile() && document.querySelector(".radio-card.selected")) {
+                    //     console.log("Mobile device detected");
+                    //     document.querySelector(".plateste-securizat").style.display = "none";
+                    document.getElementById("footer-wrapper").style.paddingBottom = "120px";
+                } else {
+                    //     console.log("Desktop device detected");
+                    // document.getElementById("footer-wrapper").style.paddingBottom = "20px";
+                    document.getElementById("footer-wrapper").style.removeProperty("padding-bottom");
+                }
+            });
+        });
+
+
+
+        //gtag('event', 'test_click', { test: 'yes' });
+    </script>
+    re
+    <script>
+        function imgNotLoadingFunction(img) {
+            img.style.display = "none";
+
+            const map = document.getElementById("poza-none");
+            map.style.display = "block";
+        }
+    </script>
+</body>
+</html>

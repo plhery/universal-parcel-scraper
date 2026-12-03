@@ -14,18 +14,47 @@
   "timezone": "Europe/Bucharest",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "xpedist",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "offset_timestamps",
+    "provider_code",
+    "service_name"
+  ],
   "portal": {
     "url": "https://www.xpedist.ro/awb?awb={trackingNumber}",
     "searchUrl": "https://www.xpedist.ro/awb",
     "helpUrl": "https://www.xpedist.ro/contact",
     "canaryUrl": "https://www.xpedist.ro/awb",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "service_name",
+      "weight",
+      "dimensions",
+      "eta",
+      "progress_rail"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "offset_timestamps",
+      "service_name"
+    ],
+    "discarded": [
+      "location",
+      "weight",
+      "dimensions",
+      "eta",
+      "progress_rail"
+    ],
     "unavailable": []
   },
   "links": [

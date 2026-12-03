@@ -84,6 +84,7 @@ import { adapter as akasaAirCargo } from '../carriers/akasa-air-cargo/adapter.js
 import { adapter as akisExpress } from '../carriers/akis-express/adapter.js';
 import { adapter as akropost } from '../carriers/akropost/adapter.js';
 import { adapter as alaskaAirCargo } from '../carriers/alaska-air-cargo/adapter.js';
+import { adapter as albatomi } from '../carriers/albatomi/adapter.js';
 import { adapter as albicarv } from '../carriers/albicarv/adapter.js';
 import { adapter as alfaMensajes } from '../carriers/alfa-mensajes/adapter.js';
 import { adapter as alftaFrakt } from '../carriers/alfta-frakt/adapter.js';
@@ -1803,6 +1804,7 @@ import { adapter as ontaskExpress } from '../carriers/ontask-express/adapter.js'
 import { adapter as ontrac } from '../carriers/ontrac/adapter.js';
 import { adapter as oocl } from '../carriers/oocl/adapter.js';
 import { adapter as optimaOvernight } from '../carriers/optima-overnight/adapter.js';
+import { adapter as optimusCourier } from '../carriers/optimus-courier/adapter.js';
 import { adapter as optionCouriers } from '../carriers/option-couriers/adapter.js';
 import { adapter as orian } from '../carriers/orian/adapter.js';
 import { adapter as orlenPaczka } from '../carriers/orlen-paczka/adapter.js';
@@ -1925,6 +1927,7 @@ import { adapter as postaFaroe } from '../carriers/posta-faroe/adapter.js';
 import { adapter as postaKenya } from '../carriers/posta-kenya/adapter.js';
 import { adapter as postaMoldovei } from '../carriers/posta-moldovei/adapter.js';
 import { adapter as postaNorthMacedonia } from '../carriers/posta-north-macedonia/adapter.js';
+import { adapter as postaPanduri } from '../carriers/posta-panduri/adapter.js';
 import { adapter as postaRomana } from '../carriers/posta-romana/adapter.js';
 import { adapter as postaShqiptare } from '../carriers/posta-shqiptare/adapter.js';
 import { adapter as postaSlovenije } from '../carriers/posta-slovenije/adapter.js';
@@ -2607,6 +2610,7 @@ import { adapter as velocityRush } from '../carriers/velocity-rush/adapter.js';
 import { adapter as veloxExpress } from '../carriers/velox-express/adapter.js';
 import { adapter as velta } from '../carriers/velta/adapter.js';
 import { adapter as venipak } from '../carriers/venipak/adapter.js';
+import { adapter as veoy } from '../carriers/veoy/adapter.js';
 import { adapter as viaCargo } from '../carriers/via-cargo/adapter.js';
 import { adapter as viadireta } from '../carriers/viadireta/adapter.js';
 import { adapter as viapost } from '../carriers/viapost/adapter.js';
@@ -2751,6 +2755,7 @@ import { adapter as xlcourier } from '../carriers/xlcourier/adapter.js';
 import { adapter as xlsFutar } from '../carriers/xls-futar/adapter.js';
 import { adapter as xlty56 } from '../carriers/xlty56/adapter.js';
 import { adapter as xmlxswl } from '../carriers/xmlxswl/adapter.js';
+import { adapter as xpedist } from '../carriers/xpedist/adapter.js';
 import { adapter as xpoLtl } from '../carriers/xpo-ltl/adapter.js';
 import { adapter as xportel } from '../carriers/xportel/adapter.js';
 import { adapter as xpressCourierLink } from '../carriers/xpress-courier-link/adapter.js';
@@ -3074,6 +3079,7 @@ export const REGISTRY: RegistryDefinition = {
     "akis-express": akisExpress,
     "akropost": akropost,
     "alaska-air-cargo": alaskaAirCargo,
+    "albatomi": albatomi,
     "albicarv": albicarv,
     "alfa-mensajes": alfaMensajes,
     "alfta-frakt": alftaFrakt,
@@ -4793,6 +4799,7 @@ export const REGISTRY: RegistryDefinition = {
     "ontrac": ontrac,
     "oocl": oocl,
     "optima-overnight": optimaOvernight,
+    "optimus-courier": optimusCourier,
     "option-couriers": optionCouriers,
     "orian": orian,
     "orlen-paczka": orlenPaczka,
@@ -4915,6 +4922,7 @@ export const REGISTRY: RegistryDefinition = {
     "posta-kenya": postaKenya,
     "posta-moldovei": postaMoldovei,
     "posta-north-macedonia": postaNorthMacedonia,
+    "posta-panduri": postaPanduri,
     "posta-romana": postaRomana,
     "posta-shqiptare": postaShqiptare,
     "posta-slovenije": postaSlovenije,
@@ -5597,6 +5605,7 @@ export const REGISTRY: RegistryDefinition = {
     "velox-express": veloxExpress,
     "velta": velta,
     "venipak": venipak,
+    "veoy": veoy,
     "via-cargo": viaCargo,
     "viadireta": viadireta,
     "viapost": viapost,
@@ -5741,6 +5750,7 @@ export const REGISTRY: RegistryDefinition = {
     "xls-futar": xlsFutar,
     "xlty56": xlty56,
     "xmlxswl": xmlxswl,
+    "xpedist": xpedist,
     "xpo-ltl": xpoLtl,
     "xportel": xportel,
     "xpress-courier-link": xpressCourierLink,
@@ -6100,7 +6110,7 @@ export const REGISTRY: RegistryDefinition = {
     "aks-express": "universal",
     "aland-post": "universal",
     "alaska-air-cargo": "alaska-air-cargo",
-    "albatomi": "universal",
+    "albatomi": "albatomi",
     "albicarv": "albicarv",
     "alem-tat": "universal",
     "alfa-delivery-kz": "universal",
@@ -8263,7 +8273,7 @@ export const REGISTRY: RegistryDefinition = {
     "oohpod": "universal",
     "opt-nc": "universal",
     "optima-overnight": "optima-overnight",
-    "optimus-courier": "universal",
+    "optimus-courier": "optimus-courier",
     "option-couriers": "option-couriers",
     "optispeed-logistics": "universal",
     "orian": "orian",
@@ -8437,7 +8447,7 @@ export const REGISTRY: RegistryDefinition = {
     "posta-moldovei": "posta-moldovei",
     "posta-network": "universal",
     "posta-north-macedonia": "posta-north-macedonia",
-    "posta-panduri": "universal",
+    "posta-panduri": "posta-panduri",
     "posta-romana": "posta-romana",
     "posta-shqiptare": "posta-shqiptare",
     "posta-slovenije": "posta-slovenije",
@@ -9295,7 +9305,7 @@ export const REGISTRY: RegistryDefinition = {
     "velta": "velta",
     "vemo-logistik": "universal",
     "venipak": "venipak",
-    "veoy": "universal",
+    "veoy": "veoy",
     "vert-chez-vous": "universal",
     "vestovoy": "universal",
     "via-cargo": "via-cargo",
@@ -9475,7 +9485,7 @@ export const REGISTRY: RegistryDefinition = {
     "xmlxswl": "xmlxswl",
     "xp-courier": "universal",
     "xpect-same-day": "universal",
-    "xpedist": "universal",
+    "xpedist": "xpedist",
     "xpo-ltl": "xpo-ltl",
     "xportel": "xportel",
     "xpress-courier-link": "xpress-courier-link",

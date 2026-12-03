@@ -1,0 +1,15 @@
+{
+  "awb_nr": "9000000017",
+  "status_id": 4,
+  "status_name": "Livrat",
+  "destinatar_localitate": "Example Town",
+  "destinatar_judet": "Example County",
+  "data": "2026-03-12",
+  "history": [
+    { "date": "2026-03-12 09:15:00", "title": "AWB emis" },
+    { "date": "2026-03-12 16:40:00", "title": "Preluat de curier" },
+    { "date": "2026-03-13 08:05:00", "title": "In livrare" },
+    { "date": "2026-03-13 08:05:00", "title": "In livrare" },
+    { "date": "2026-03-13 11:47:00", "title": "Livrat" }
+  ]
+}
