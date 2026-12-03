@@ -17,19 +17,35 @@
   "timezone": "Europe/Budapest",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "mixpakk",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://mixpakk.hu/nyomkovetes/?package={trackingNumber}",
     "searchUrl": "https://mixpakk.hu/nyomkovetes/",
     "helpUrl": "https://mixpakk.hu/kapcsolat/",
     "canaryUrl": "https://mixpakk.hu/nyomkovetes/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "location",
+      "eta"
+    ]
   },
   "links": [
     {

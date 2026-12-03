@@ -1,4 +1,11 @@
 {
   "carrier": "fennoroad",
-  "entries": []
+  "entries": [
+    {"wording": "Noudettu lähettäjältä", "language": "fi", "stage": "accepted", "confirmedBy": "bundle", "note": "An event of the example shipment in the KuljetusVelho tracking page's script, its design preview: collected from the sender."},
+    {"wording": "Collected from sender", "language": "en", "stage": "accepted", "confirmedBy": "bundle", "note": "The English wording of the same example event in the tracking page's script."},
+    {"wording": "Saapunut terminaaliin", "language": "fi", "stage": "in_transit", "confirmedBy": "bundle", "note": "An event of the example shipment in the KuljetusVelho tracking page's script: arrived at the terminal."},
+    {"wording": "Arrived at terminal", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "The English wording of the same example event in the tracking page's script."},
+    {"wording": "Lastattu jakeluautoon", "language": "fi", "stage": "out_for_delivery", "confirmedBy": "bundle", "note": "An event of the example shipment in the KuljetusVelho tracking page's script: loaded onto the delivery van."},
+    {"wording": "Loaded for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "bundle", "note": "The English wording of the same example event in the tracking page's script."}
+  ]
 }

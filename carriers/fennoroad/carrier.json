@@ -17,18 +17,44 @@
   "timezone": "Europe/Helsinki",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "fennoroad",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://app.kuljetusvelho.fi/webtrack.php?env=froad&lang=fi",
     "helpUrl": "https://fennoroad.fi/yhteystiedot/",
     "canaryUrl": "https://fennoroad.fi/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "customer_reference",
+      "order_reference",
+      "delivery_partner"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "customer_reference",
+      "order_reference",
+      "delivery_partner"
+    ],
+    "unavailable": [
+      "eta"
+    ]
   },
   "links": [],
   "detection": []

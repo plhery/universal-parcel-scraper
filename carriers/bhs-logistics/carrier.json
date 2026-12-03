@@ -18,18 +18,41 @@
   "timezone": "Europe/Copenhagen",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "bhs-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "provider_code"
+  ],
   "portal": {
     "searchUrl": "https://bhslogistics.dk/track-and-trace/",
     "helpUrl": "https://bhslogistics.dk/kontakt-bhs-logistics/",
     "canaryUrl": "https://bhslogistics.dk/track-and-trace/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "provider_code",
+      "scan_times",
+      "recipient_name",
+      "customer_reference",
+      "delivery_date"
+    ],
+    "scraped": [
+      "status",
+      "provider_code",
+      "scan_times"
+    ],
+    "discarded": [
+      "recipient_name",
+      "customer_reference",
+      "delivery_date"
+    ],
+    "unavailable": [
+      "history"
+    ]
   },
   "links": [],
   "detection": []

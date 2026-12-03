@@ -1,0 +1,17 @@
+{"inp_user" : "NN", "inp_sndnr" : "TEST0000000001", "inp_kllnr" : ""
+, "errMsg" : ""
+, "avsender" : "Example Sender AS", "avsAdr1" : "Examplevegen 1", "avsAdr3" : "0000 EXAMPLE", "sendersRef" : "EXAMPLE-REF-1"
+, "mottaker" : "Example Recipient AS", "mottAdr1" : "Examplegata 2", "mottAdr3" : "0001 EXAMPLE"
+, "avdeling" : "Example", "oppdrag" : "000001", "ordredato" : "11.03.2026", "vekt" : "120", "volM3" : "0,5", "antall" : "2"
+, "kvittert" : "EXAMPLE SIGNATORY", "kvDato" : "14.03.2026", "kvTid" : "11:02"
+, "etaDt" : "14.03.2026"
+, "podSignatur" : "https://example.com/signature.png", "podSkannetFraktbrev" : "https://example.com/waybill.pdf", "podGeoLocation" : "https://example.com/map"
+, "trackTraceEvents" : [
+{"dato" : "11.03.2026", "tid" : "16:00", "tekst" : "Sending registrert"}
+, {"dato" : "12.03.2026", "tid" : "13:47", "tekst" : "Hentet hos avsender"}
+, {"dato" : "12.03.2026", "tid" : "13:47", "tekst" : "Hentet hos avsender"}
+, {"dato" : "13.03.2026", "tid" : "06:15", "tekst" : "Ankommet terminal<br />Langhus"}
+, {"dato" : "14.03.2026", "tid" : "", "tekst" : "Lastet for utkjøring"}
+, {"dato" : "14.03.2026", "tid" : "11:02", "tekst" : "Levert"}
+]
+}

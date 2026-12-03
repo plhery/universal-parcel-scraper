@@ -16,17 +16,67 @@
   "timezone": "Europe/Oslo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ramberg",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "eta"
+  ],
   "portal": {
     "searchUrl": "https://www.ramberg.no/sporing/",
     "helpUrl": "https://www.ramberg.no/kontakt-ramberg/",
     "canaryUrl": "https://www.ramberg.no/sporing/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "eta",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "customer_reference",
+      "depot_code",
+      "order_reference",
+      "order_date",
+      "weight",
+      "volume",
+      "parcel_count",
+      "signatory",
+      "delivered_at",
+      "signature_image",
+      "proof_of_delivery",
+      "coordinates"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "eta"
+    ],
+    "discarded": [
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "customer_reference",
+      "depot_code",
+      "order_reference",
+      "order_date",
+      "weight",
+      "volume",
+      "parcel_count",
+      "signatory",
+      "delivered_at",
+      "signature_image",
+      "proof_of_delivery",
+      "coordinates"
+    ],
     "unavailable": []
   },
   "links": [],

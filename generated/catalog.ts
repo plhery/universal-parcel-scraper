@@ -16584,7 +16584,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Copenhagen",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "bft-logistik",
+      "localClocks": true
     },
     "canaryUrl": "https://t.bftlogistik.dk/",
     "trackingUrlTemplate": "https://t.bftlogistik.dk/#/t/{trackingNumber}",
@@ -16667,7 +16668,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Copenhagen",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "bhs-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://bhslogistics.dk/track-and-trace/",
     "trackingSearchUrl": "https://bhslogistics.dk/track-and-trace/",
@@ -26431,7 +26433,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Rome",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "crc-post",
+      "localClocks": true
     },
     "canaryUrl": "https://www.crcpost.it/",
     "trackingSearchUrl": "https://www.crcpost.it/",
@@ -30232,7 +30235,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Warsaw",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "diera"
     },
     "canaryUrl": "https://tracking.diera.pl/",
     "trackingSearchUrl": "https://tracking.diera.pl/",
@@ -40097,7 +40100,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Helsinki",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "fennoroad",
+      "localClocks": true
     },
     "canaryUrl": "https://fennoroad.fi/",
     "trackingSearchUrl": "https://app.kuljetusvelho.fi/webtrack.php?env=froad&lang=fi",
@@ -56700,7 +56704,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Helsinki",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jakeluyhtio-suomi",
+      "localClocks": true
     },
     "canaryUrl": "https://seuranta.jakeluyhtio.fi/",
     "trackingUrlTemplate": "https://seuranta.jakeluyhtio.fi/seuranta/{trackingNumber}",
@@ -70091,7 +70096,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Warsaw",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "maraton",
+      "localClocks": true
     },
     "canaryUrl": "https://maraton.poznan.pl/tracking",
     "trackingSearchUrl": "https://maraton.poznan.pl/tracking",
@@ -72741,7 +72747,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Budapest",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "mixpakk"
     },
     "canaryUrl": "https://mixpakk.hu/nyomkovetes/",
     "trackingUrlTemplate": "https://mixpakk.hu/nyomkovetes/?package={trackingNumber}",
@@ -86597,7 +86603,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ramberg",
+      "localClocks": true
     },
     "canaryUrl": "https://www.ramberg.no/sporing/",
     "trackingSearchUrl": "https://www.ramberg.no/sporing/",
@@ -87743,7 +87750,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Warsaw",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "riders-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.riders.com.pl/monitoruj-przesylke/",
     "trackingSearchUrl": "https://www.riders.com.pl/monitoruj-przesylke/",
@@ -92056,7 +92064,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "servipost"
     },
     "canaryUrl": "https://localizador.servipost.es/localizador",
     "trackingSearchUrl": "https://localizador.servipost.es/localizador",
@@ -99579,7 +99587,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Athens",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "svuum",
+      "localClocks": true
     },
     "canaryUrl": "https://svuum.gr/",
     "trackingUrlTemplate": "https://live.svuum.com/track.html?com_code=svm&pm_Id=5630&track_page_version=v1&only_latest=true&tracking_number={trackingNumber}",
@@ -104445,7 +104454,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "toten-transport",
+      "localClocks": true
     },
     "canaryUrl": "https://sporing.toten-transport.no/",
     "trackingUrlTemplate": "https://sporing.toten-transport.no/?gsin={trackingNumber}",
@@ -105494,7 +105504,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/London",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "transnet-couriers",
+      "localClocks": true
     },
     "canaryUrl": "https://30584626.courier-bookings.com/trackit.aspx",
     "trackingUrlTemplate": "https://30584626.courier-bookings.com/trackit.aspx?AWB={trackingNumber}",

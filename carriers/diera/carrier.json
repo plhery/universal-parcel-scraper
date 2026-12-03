@@ -16,17 +16,39 @@
   "timezone": "Europe/Warsaw",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "diera",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "eta"
+  ],
   "portal": {
     "searchUrl": "https://tracking.diera.pl/",
     "helpUrl": "https://diera.pl/kontakt/",
     "canaryUrl": "https://tracking.diera.pl/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "progress_rail",
+      "origin",
+      "destination",
+      "departure_date",
+      "eta",
+      "delivery_options"
+    ],
+    "scraped": [
+      "status",
+      "eta"
+    ],
+    "discarded": [
+      "progress_rail",
+      "origin",
+      "destination",
+      "departure_date",
+      "delivery_options"
+    ],
     "unavailable": []
   },
   "links": [],

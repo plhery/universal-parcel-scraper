@@ -16,17 +16,58 @@
   "timezone": "Europe/Copenhagen",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "bft-logistik",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://t.bftlogistik.dk/#/t/{trackingNumber}",
     "helpUrl": "https://bftlogistik.dk/kontakt/",
     "canaryUrl": "https://t.bftlogistik.dk/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "progress_rail",
+      "history",
+      "scan_times",
+      "sender_name",
+      "recipient_name",
+      "customer_reference",
+      "service_name",
+      "parcel_count",
+      "weight",
+      "volume",
+      "order_contents",
+      "signature_image",
+      "delivery_photo",
+      "coordinates",
+      "delivery_options"
+    ],
+    "scraped": [
+      "status",
+      "progress_rail",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "sender_name",
+      "recipient_name",
+      "customer_reference",
+      "service_name",
+      "parcel_count",
+      "weight",
+      "volume",
+      "order_contents",
+      "signature_image",
+      "delivery_photo",
+      "coordinates",
+      "delivery_options"
+    ],
     "unavailable": []
   },
   "links": [

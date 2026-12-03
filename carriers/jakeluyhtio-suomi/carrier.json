@@ -16,18 +16,48 @@
   "timezone": "Europe/Helsinki",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "jakeluyhtio-suomi",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "eta",
+    "weight"
+  ],
   "portal": {
     "url": "https://seuranta.jakeluyhtio.fi/seuranta/{trackingNumber}",
     "searchUrl": "https://seuranta.jakeluyhtio.fi/",
     "helpUrl": "https://www.jakeluyhtio.fi/fi/yhteystiedot",
     "canaryUrl": "https://seuranta.jakeluyhtio.fi/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "weight",
+      "postcodes",
+      "destination",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "weight"
+    ],
+    "discarded": [
+      "postcodes",
+      "destination",
+      "delivery_tracking_number"
+    ],
     "unavailable": []
   },
   "links": [

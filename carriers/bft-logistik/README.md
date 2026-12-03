@@ -1,6 +1,6 @@
 # BFT Logistik
 
-BFT Logistik parcels use enabled universal providers. There is no dedicated adapter.
+BFT Logistik shipments are tracked on its own tracker.
 
 BFT Logistik is a Danish distribution company in Karlslunde for deliveries, warehousing, linehaul
 and installation logistics.
@@ -9,11 +9,30 @@ and installation logistics.
 
 The tracker asks for the shipment id. No public page shows one, so there is no rule.
 
-## Why there is no adapter
+## How it works
 
-The tracker is an app at `t.bftlogistik.dk` whose script reads a shipment from
-`tntapi.bftlogistik.dk/api/v1/orders/anonymous/<id>`. No public shipment id is known to check its
-replies against.
+The tracker is an app at `t.bftlogistik.dk` whose script reads the shipment from
+`tntapi.bftlogistik.dk/api/v1/orders/anonymous/<id>` without a session or CAPTCHA. The adapter asks for the
+id the same way and reads the shipment's status and the scans of its packages: their times and comments. A
+lookup that fails to reach the tracker or hangs gets one more try.
+
+- HTTP 404 with the text "Order not found" is an id the tracker does not hold: not found. The page words it
+  "Der findes ikke noget på det søgte shipmentnummer".
+- A shipment whose packages have no scans has no history yet.
+- A reply for another shipment id is inconclusive. HTTP 429 is a rate limit, and another HTTP answer,
+  a bare 404 included, an unavailable tracker.
+
+## Notes
+
+- The shipment's `deliveryStatus` sets the stage: the page's progress rail names statuses 1 to 5, from data
+  received to delivered, and its order list marks status 6 as a cancelled order, read as an exception. The
+  scans' comments are free text without codes.
+- The packages of one shipment share most scans, so each scan is kept once.
+- A scan's time without an offset is kept as a wall clock, as the page shows it.
+- The recipient, the sender, the order reference, the packages' sizes, photos, signatures and coordinates
+  stay out of the result.
+- No public shipment id is known, so the found reply is synthetic, in the layout the tracking page's script
+  reads, and no rule offers BFT Logistik.
 
 ## Links
 
@@ -22,5 +41,6 @@ Its home page is a sign-in form, so the catalog names no search page.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `BFT_LOGISTIK_TRACKING_NUMBER` outside the repository for a found shipment and run
+`npm run test:carriers:live -- carriers/bft-logistik`. The not-found check asks an invented id, or
+`BFT_LOGISTIK_UNKNOWN_NUMBER` when set.

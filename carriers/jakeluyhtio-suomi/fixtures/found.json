@@ -1,0 +1,54 @@
+[
+  {
+    "jysId": "example-shipment-2",
+    "documentId": "TEST0000000001",
+    "postalCode": "00100",
+    "city": "Example",
+    "weight": 1250,
+    "deliveryDate": "2026-10-14",
+    "externalCode": "EXAMPLE0000000001",
+    "ackHistory": [
+      {
+        "jysId": "example-step-4",
+        "ackTime": "2026-10-13T05:05:00.000Z",
+        "location": "Vantaa",
+        "trackingPageDescriptions": {"fi": "Lähetys on kuljetuksessa", "en": "Shipment in transit", "sv": "Försändelsen är under transport"}
+      },
+      {
+        "jysId": "example-step-3",
+        "ackTime": "2026-10-12T14:20:00.000Z",
+        "location": "Vantaa",
+        "trackingPageDescriptions": {"fi": "Lähetys on vastaanotettu", "en": "Shipment received", "sv": "Försändelsen har tagits emot"}
+      },
+      {
+        "jysId": "example-step-2",
+        "ackTime": "2026-10-12T14:20:00.000Z",
+        "location": "Vantaa",
+        "trackingPageDescriptions": {"fi": "Lähetys on vastaanotettu", "en": "Shipment received", "sv": "Försändelsen har tagits emot"}
+      },
+      {
+        "jysId": "example-step-1",
+        "ackTime": "2026-10-11T09:00:00.000Z",
+        "location": null,
+        "trackingPageDescriptions": {"fi": "Lähetystiedot vastaanotettu", "en": "Shipment information received", "sv": "Försändelseinformation mottagen"}
+      }
+    ]
+  },
+  {
+    "jysId": "example-shipment-1",
+    "documentId": "TEST0000000001",
+    "postalCode": "00100",
+    "city": "Example",
+    "weight": 300,
+    "deliveryDate": null,
+    "externalCode": null,
+    "ackHistory": [
+      {
+        "jysId": "example-step-0",
+        "ackTime": "2026-09-01T08:00:00.000Z",
+        "location": "Vantaa",
+        "trackingPageDescriptions": {"fi": "Lähetys on toimitettu", "en": "Shipment delivered", "sv": "Försändelsen har levererats"}
+      }
+    ]
+  }
+]

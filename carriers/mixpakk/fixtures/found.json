@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "data": [
+    {
+      "message": "Csomag adatai rögzítve",
+      "timestamp": 1791785112000
+    },
+    {
+      "message": "Csomag átvéve a feladótól",
+      "timestamp": 1791811247000
+    },
+    {
+      "message": "Raktárba érkezett",
+      "timestamp": 1791831723000
+    },
+    {
+      "message": "Raktárba érkezett",
+      "timestamp": 1791831723000
+    },
+    {
+      "message": "Kiszállítás alatt",
+      "timestamp": 1791870510000
+    },
+    {
+      "message": "Kézbesítve",
+      "timestamp": 1791886615000
+    }
+  ]
+}

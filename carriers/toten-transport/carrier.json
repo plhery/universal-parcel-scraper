@@ -16,18 +16,40 @@
   "timezone": "Europe/Oslo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "toten-transport",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://sporing.toten-transport.no/?gsin={trackingNumber}",
     "searchUrl": "https://sporing.toten-transport.no/",
     "helpUrl": "https://www.toten-transport.no/finn-naermeste-kontor/",
     "canaryUrl": "https://sporing.toten-transport.no/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "origin",
+      "destination",
+      "postcodes"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "postcodes"
+    ],
     "unavailable": []
   },
   "links": [

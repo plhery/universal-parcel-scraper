@@ -1,0 +1,43 @@
+{
+  "shipmentId": "TEST0000000001",
+  "orderId": "EXAMPLE-ORDER-1",
+  "orderType": 1,
+  "userId": 1,
+  "partnerName": "Example Shop",
+  "supportUrl": "example.com/support",
+  "created": "2026-03-10T09:00:00",
+  "deliveryStatus": 5,
+  "currentStatusHeader": "Din forsendelse er leveret",
+  "currentStatusDescription": "Tak fordi du valgte BFT Logistik",
+  "currentStatusTime": "08:00 - 16:00",
+  "currentStatusDate": "2026-03-14T00:00:00",
+  "changeDeliveryOption": false,
+  "info30min": 0,
+  "placement": "",
+  "services": [{"scdescription": "Levering til kantsten"}],
+  "recipient": {"name": "Example Recipient", "address": "Examplevej 1", "postalcode": "0000", "city": "Example City", "mobilePhone": "00000000"},
+  "packages": [
+    {
+      "packageId": "TEST0000000001-1",
+      "contents": "Example goods",
+      "weight": 12.5,
+      "volume": 0.2,
+      "statuses": [
+        {"dateTime": "2026-03-10T09:00:00", "comments": "Data modtaget", "signatures": [], "photos": [], "latitude": 0, "longitude": 0},
+        {"dateTime": "2026-03-12T06:41:17.123", "comments": "Forsendelse modtaget på terminal", "signatures": [], "photos": [], "latitude": 0, "longitude": 0},
+        {"dateTime": "2026-03-14T11:02:44", "comments": "Leveret", "signatures": ["https://example.com/signature.png"], "photos": ["https://example.com/photo.jpg"], "latitude": 55.0, "longitude": 12.0},
+        {"dateTime": "2026-03-14T07:15:00", "comments": "På vej til dig", "signatures": [], "photos": [], "latitude": 0, "longitude": 0}
+      ]
+    },
+    {
+      "packageId": "TEST0000000001-2",
+      "contents": "",
+      "weight": 3,
+      "volume": 0.05,
+      "statuses": [
+        {"dateTime": "2026-03-10T09:00:00", "comments": "Data modtaget", "signatures": [], "photos": [], "latitude": 0, "longitude": 0},
+        {"dateTime": "2026-03-14T11:02:44", "comments": "Leveret", "signatures": [], "photos": [], "latitude": 0, "longitude": 0}
+      ]
+    }
+  ]
+}

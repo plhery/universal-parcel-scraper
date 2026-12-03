@@ -1,4 +1,16 @@
 {
   "carrier": "toten-transport",
-  "entries": []
+  "entries": [
+    {"wording": "Delivery completed", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The tracking page shows a status containing these words as Levert, delivered."},
+    {"wording": "Levering OK", "stage": "delivered", "language": "nb", "confirmedBy": "bundle", "note": "The tracking page shows a status containing these words as Levert, delivered."},
+    {"wording": "Truck arrived for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The tracking page shows a status containing these words as Ute for levering, out for delivery."},
+    {"wording": "Truck arrived terminal for delivery", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The tracking page shows a status containing these words as Klar for utkjøring, ready for the delivery run."},
+    {"wording": "Truck arrived terminal for pickup", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The tracking page shows a status containing these words as Hentet fra avsender, collected from the sender, on the pickup leg (#A) and as Ankommet terminal for henting otherwise: the goods have reached a terminal."},
+    {"wording": "Truck arrived terminal", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The tracking page shows a status containing these words as Klar for utkjøring on the delivery leg (#L) and as Ankommet terminal, arrived at the terminal, otherwise."},
+    {"wording": "Cargo collected", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The tracking page shows a status containing these words as Hentet fra avsender, collected from the sender."},
+    {"wording": "Booking opprettet", "stage": "registered", "language": "nb", "confirmedBy": "bundle", "note": "The tracking page shows a status containing these words as Booking opprettet, booking created."},
+    {"wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The tracking page shows a status containing these words as Ute for levering, out for delivery."},
+    {"wording": "In delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The tracking page shows a status containing these words as Under levering, being delivered."},
+    {"wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The tracking page shows a status containing these words as Under transport, in transit."}
+  ]
 }

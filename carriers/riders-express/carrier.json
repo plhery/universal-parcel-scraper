@@ -14,17 +14,36 @@
   "timezone": "Europe/Warsaw",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "riders-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://www.riders.com.pl/monitoruj-przesylke/",
     "helpUrl": "https://www.riders.com.pl/kontakt/",
     "canaryUrl": "https://www.riders.com.pl/monitoruj-przesylke/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "signatory",
+      "order_reference"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "scan_times",
+      "signatory",
+      "order_reference"
+    ],
     "unavailable": []
   },
   "links": [],

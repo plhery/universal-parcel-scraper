@@ -16,18 +16,55 @@
   "timezone": "Europe/London",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "transnet-couriers",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "delivery_tracking_number",
+    "delivery_carrier"
+  ],
   "portal": {
     "url": "https://30584626.courier-bookings.com/trackit.aspx?AWB={trackingNumber}",
     "searchUrl": "https://www.transnetservices.co.uk/login.html",
     "helpUrl": "https://www.transnetservices.co.uk/contact.html",
     "canaryUrl": "https://30584626.courier-bookings.com/trackit.aspx",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "recipient_address",
+      "parcel_count",
+      "weight",
+      "customer_reference",
+      "order_contents",
+      "delivery_instructions",
+      "proof_of_delivery",
+      "signatory",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "proof_of_delivery",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "recipient_address",
+      "parcel_count",
+      "weight",
+      "customer_reference",
+      "order_contents",
+      "delivery_instructions",
+      "signatory"
+    ],
     "unavailable": []
   },
   "links": [

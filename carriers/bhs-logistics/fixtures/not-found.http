@@ -1,0 +1,7 @@
+HTTP/1.1 404 Not Found
+Cache-Control: no-cache
+Server: Microsoft-IIS/8.5
+Access-Control-Allow-Origin: https://bhslogistics.dk
+Access-Control-Allow-Credentials: true
+X-Powered-By: ASP.NET
+Content-Length: 0

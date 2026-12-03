@@ -1,6 +1,6 @@
 # BHS Logistics
 
-BHS Logistics parcels use enabled universal providers. There is no dedicated adapter.
+BHS Logistics waybills are tracked on its own tracker.
 
 BHS Logistics, formerly Bech-Hansen & Studsgaard, is a Danish carrier based in Rønne on Bornholm,
 with road transport across Europe, sea and air freight, and pharmaceutical transport.
@@ -9,10 +9,28 @@ with road transport across Europe, sea and air freight, and pharmaceutical trans
 
 The tracker asks for the waybill (fragtbrev) number. No public page shows one, so there is no rule.
 
-## Why there is no adapter
+## How it works
 
-The tracking page's script reads a waybill from `n.tntbhstrans.dk/api/tracktrace/<number>` and
-shows its latest status. No public number is known to check its replies against.
+The tracking page's script reads the waybill from `n.tntbhstrans.dk/api/tracktrace/<number>` without a
+session or CAPTCHA. The adapter asks for the number the same way and reads the waybill's latest status: its
+wording, code and time. A lookup that fails to reach the tracker or hangs gets one more try.
+
+- HTTP 404 with an empty body is a number the tracker does not hold: not found. The page words any failed
+  lookup "Kunne ikke hente tracking oplysninger".
+- A waybill without a status has no history yet.
+- A reply for another waybill is inconclusive. HTTP 429 is a rate limit, and another HTTP answer, a 404 that
+  names a missing route included, an unavailable tracker.
+
+## Notes
+
+- The tracker gives the latest status alone, so the answer is marked as a truncated history and enabled
+  universal providers may add earlier scans.
+- The page shows the status code and wording as they come, with no table of codes, so the shared wording rules
+  stage the status.
+- A status time with an offset is an instant, as the page reads it; one without is kept as a wall clock.
+- The recipient, the reference and the unloading date stay out of the result.
+- No public number is known, so the found reply is synthetic, in the layout the tracking page's script
+  reads and the tracker answers, and no rule offers BHS Logistics.
 
 ## Links
 
@@ -20,5 +38,6 @@ The page reads no number from its address, so the catalog sends people to the tr
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `BHS_LOGISTICS_TRACKING_NUMBER` outside the repository for a found waybill and run
+`npm run test:carriers:live -- carriers/bhs-logistics`. The not-found check asks an invented number, or
+`BHS_LOGISTICS_UNKNOWN_NUMBER` when set.

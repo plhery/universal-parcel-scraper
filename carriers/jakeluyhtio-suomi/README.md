@@ -1,6 +1,6 @@
 # Jakeluyhtiö Suomi
 
-Jakeluyhtiö Suomi parcels use enabled universal providers. There is no dedicated adapter.
+Jakeluyhtiö Suomi parcels are tracked on its own tracker.
 
 Jakeluyhtiö Suomi, Jakeluyhtiö Suomi Oy of Vantaa, is a Finnish home-delivery network owned by
 Finnish media houses. Its carriers bring newspapers, addressed letters, direct mail and small
@@ -12,18 +12,29 @@ stages and expected delivery day, and the other tracking code of a parcel that h
 Its tracker asks for the shipment number (lähetystunnus). No public page shows a whole number or
 its layout, so there is no rule.
 
-## Why there is no adapter
+## How it works
 
-The tracking page reads the number from its address and asks a JSON service for the shipment's
-history, which can hold several shipments for one number. With no public number to check its
-replies against, there is no adapter.
+The tracking page reads the number from its address and asks
+`pyz9okhc67.execute-api.eu-west-1.amazonaws.com/default/JYS-ack-history-PROD` for it as `document_id`,
+without a key, session or CAPTCHA. The service answers a list of shipments, as one number can hold
+several. The adapter reads the shipment of that number with the newest step: its steps' times,
+places and English wording, its estimated delivery day and its weight. A lookup that fails to reach
+the tracker or hangs gets one more try.
 
-## Leads
+- HTTP 404 with "Not found with the given document_id", or an empty list, is not found.
+- A shipment without steps has no history yet.
+- A list without the number asked for is inconclusive. HTTP 429 is a rate limit, and another HTTP
+  answer, another 404 among them, an unavailable tracker.
 
-The page calls `GET https://pyz9okhc67.execute-api.eu-west-1.amazonaws.com/default/JYS-ack-history-PROD?document_id={number}`,
-without a key or token. Each shipment in the reply has its `ackHistory`: dated steps described
-in Finnish, English and Swedish. The steps carry no code the page reads, so a status map needs
-the wording of real replies.
+## Notes
+
+- The steps carry no code the page reads. The shared wording rules stage their English wording; a
+  status map needs the wording of real replies.
+- A step's time with an offset is kept as an instant; without one, as a wall clock, as the page
+  shows it.
+- The destination postcode and town and the other tracking code are not kept.
+- No public number is known, so the found reply is synthetic, in the layout the tracking page's script
+  reads, and no rule offers Jakeluyhtiö Suomi.
 
 ## Links
 
@@ -33,5 +44,6 @@ paths `/uppfoljning/` and `/tracking/`, names Jakeluyhtiö Suomi.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `JAKELUYHTIO_SUOMI_TRACKING_NUMBER` outside the repository for a found parcel and run
+`npm run test:carriers:live -- carriers/jakeluyhtio-suomi`. The not-found check asks an invented
+number, or `JAKELUYHTIO_SUOMI_UNKNOWN_NUMBER` when set.

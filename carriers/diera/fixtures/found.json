@@ -1,0 +1,18 @@
+{
+  "GUID": "00000000-0000-0000-0000-000000000000",
+  "deliveryStatuses": [
+    { "id": "Przyjęta do realizacji", "label": "Przyjęta do realizacji" },
+    { "id": "W magazynie", "label": "W magazynie" },
+    { "id": "W drodze", "label": "W drodze" },
+    { "id": "Rozładunek", "label": "Rozładunek" }
+  ],
+  "unloadingCity": "Kraków",
+  "loadingCity": "Warszawa",
+  "plannedUnloadingDate": "2026-03-06",
+  "plannedLoadingDate": "2026-03-05",
+  "confirmationEmail": "odbiorca@example.com",
+  "currentStatus": "W drodze",
+  "checkboxList": [
+    { "id": "1", "label": "Powiadom o zmianie statusu", "checked": false, "disabled": false, "showCheckbox": true, "hint": "", "marked": false }
+  ]
+}

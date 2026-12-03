@@ -1,4 +1,11 @@
 {
   "carrier": "bft-logistik",
-  "entries": []
+  "entries": [
+    {"code": "1", "wording": "Data modtaget", "stage": "registered", "language": "da", "confirmedBy": "bundle", "note": "The first box of the tracking page's progress rail, which it fills up to the shipment's deliveryStatus: the shipment's data has reached BFT."},
+    {"code": "2", "wording": "Forsendelse modtaget", "stage": "accepted", "language": "da", "confirmedBy": "bundle", "note": "The second box of the tracking page's progress rail: BFT has received the goods."},
+    {"code": "3", "wording": "Rute planlagt", "stage": "in_transit", "language": "da", "confirmedBy": "bundle", "note": "The third box of the tracking page's progress rail: the delivery route is planned."},
+    {"code": "4", "wording": "På vej til dig", "stage": "out_for_delivery", "language": "da", "confirmedBy": "bundle", "note": "The fourth box of the tracking page's progress rail, \"on its way to you\"."},
+    {"code": "5", "wording": "Leveret", "stage": "delivered", "language": "da", "confirmedBy": "bundle", "note": "The last box of the tracking page's progress rail."},
+    {"code": "6", "stage": "exception", "language": "da", "confirmedBy": "bundle", "note": "The portal's order list marks a shipment with deliveryStatus 6 as cancelled, and the tracking page's progress rail shows it empty."}
+  ]
 }

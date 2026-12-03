@@ -17,16 +17,33 @@
   "timezone": "Europe/Rome",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "crc-post",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://www.crcpost.it/",
     "canaryUrl": "https://www.crcpost.it/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "location",
+      "scan_times",
+      "delivery_office"
+    ],
+    "scraped": [
+      "status",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "delivery_office"
+    ],
     "unavailable": []
   },
   "links": [],

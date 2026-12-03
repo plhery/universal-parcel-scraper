@@ -1554,6 +1554,9 @@ import { statusMap as northernAirCargo } from '../../carriers/northern-air-cargo
 import { statusMap as unionExpress } from '../../carriers/union-express/status.js';
 import { statusMap as nege } from '../../carriers/nege/status.js';
 import { statusMap as blueskyParcel } from '../../carriers/bluesky-parcel/status.js';
+import { statusMap as bftLogistik } from '../../carriers/bft-logistik/status.js';
+import { statusMap as totenTransport } from '../../carriers/toten-transport/status.js';
+import { statusMap as fennoroad } from '../../carriers/fennoroad/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -2256,6 +2259,9 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'union-express': unionExpress,
   nege,
   'bluesky-parcel': blueskyParcel,
+  'bft-logistik': bftLogistik,
+  'toten-transport': totenTransport,
+  fennoroad,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,
