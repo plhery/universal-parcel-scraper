@@ -205,6 +205,7 @@ import { adapter as baiyanda } from '../carriers/baiyanda/adapter.js';
 import { adapter as baiyunda } from '../carriers/baiyunda/adapter.js';
 import { adapter as bandruiInternational } from '../carriers/bandrui-international/adapter.js';
 import { adapter as bangladeshPost } from '../carriers/bangladesh-post/adapter.js';
+import { adapter as banling } from '../carriers/banling/adapter.js';
 import { adapter as baoshuntong } from '../carriers/baoshuntong/adapter.js';
 import { adapter as baridAlMaghrib } from '../carriers/barid-al-maghrib/adapter.js';
 import { adapter as barq } from '../carriers/barq/adapter.js';
@@ -2968,6 +2969,7 @@ export const REGISTRY: RegistryDefinition = {
     "baiyunda": baiyunda,
     "bandrui-international": bandruiInternational,
     "bangladesh-post": bangladeshPost,
+    "banling": banling,
     "baoshuntong": baoshuntong,
     "barid-al-maghrib": baridAlMaghrib,
     "barq": barq,
@@ -5818,7 +5820,7 @@ export const REGISTRY: RegistryDefinition = {
     "banana-express": "universal",
     "bandrui-international": "bandrui-international",
     "bangladesh-post": "bangladesh-post",
-    "banling": "universal",
+    "banling": "banling",
     "baoshuntong": "baoshuntong",
     "barid-al-maghrib": "barid-al-maghrib",
     "barq": "barq",

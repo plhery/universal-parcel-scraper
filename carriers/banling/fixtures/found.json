@@ -1,0 +1,21 @@
+{
+  "code": 1,
+  "message": "服务器响应成功",
+  "datas": {
+    "number": "BL2026030200001",
+    "oriChannel": "HUP",
+    "oriNumber": "RO1234567890",
+    "oriCountry": "CN",
+    "destCountry": "HU",
+    "status": "Delivered",
+    "events": [
+      { "time": "2026-03-04T11:12:00+08:00", "location": "Shenzhen", "content": "Shipment information received", "status": "InfoReceived" },
+      { "time": "2026-03-05T18:40:00+08:00", "location": "Shenzhen", "content": "Parcel picked up", "status": "PickedUp" },
+      { "time": "2026-03-07T02:15:00+08:00", "location": "Shenzhen", "content": "Departed from origin", "status": "Departure" },
+      { "time": "2026-03-07T02:15:00+08:00", "location": "Shenzhen", "content": "Departed from origin", "status": "Departure" },
+      { "time": "2026-03-12T09:30:00+01:00", "location": "Budapest", "content": "Arrived at the destination hub", "status": "InTransit" },
+      { "time": "2026-03-14T08:05:00+01:00", "location": "Budapest", "content": "Out for delivery", "status": "OutForDelivery" },
+      { "time": "2026-03-14T15:20:00+01:00", "location": "Budapest", "content": "Delivered", "status": "Delivered" }
+    ]
+  }
+}

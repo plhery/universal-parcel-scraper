@@ -15224,7 +15224,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "banling"
     },
     "canaryUrl": "https://banlingwuliu.com/detail/track/transLogistic.html",
     "trackingSearchUrl": "https://banlingwuliu.com/detail/track/transLogistic.html",
