@@ -43,6 +43,8 @@ const EVENT_STAGES = new Map<string, Stage>([
   ['EVGID', 'in_transit'],
   ['EVHAC', 'in_transit'],
   ['EVHOE', 'in_transit'],
+  // The same departure, named by the country rather than the office of exchange, minutes before EVHOE.
+  ['EVHOI', 'in_transit'],
   ['EVIIS', 'in_transit'],
   ['EVBAH', 'in_transit'],
   ['EVJOE', 'in_transit'],

@@ -31,6 +31,8 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   // The order rows of a feed numbered G26 and 950: the order's data, then the courier's collection from the sender.
   ['order information has been received.', 'registered'],
   ['quick pick-up', 'accepted'],
+  // Its check-in at the operation center after the collection, numbered G21.
+  ['operation center check-in', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const));
 
 // The same feed's check of the parcel's weight against the sender's declaration, at the warehouse: a notice, no step.

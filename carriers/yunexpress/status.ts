@@ -63,6 +63,7 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Arrived at the sorting center', { status: 'in_transit', stage: 'in_transit' }],
   ['The package left sorting center', { status: 'in_transit', stage: 'in_transit' }],
   ['Package departed from sorting center', { status: 'in_transit', stage: 'in_transit' }],
+  ['Departed from the sorting center', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at GOFO Regional Destination Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['The driver is out for delivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // A British last mile's steps: its trailer loaded at the sort, the arrival at its delivery depot, and its driver on
@@ -217,6 +218,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Shipment has been returned to sender.', { status: 'exception', stage: 'returned' }],
   // A Japanese last mile's collection of the parcel from the line, before its round.
   ['集荷', { status: 'in_transit', stage: 'in_transit' }],
+  // Its move between centers after that collection.
+  ['輸送中', { status: 'in_transit', stage: 'in_transit' }],
 ];
 
 /**

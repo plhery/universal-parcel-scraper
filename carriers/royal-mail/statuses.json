@@ -460,6 +460,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-20",
       "note": "The recipient's collection from the branch or locker that kept the item, after its Available for collection at the same place; the summary turns delivered with this scan as its last event. The bare wording alone would read as an acceptance."
+    },
+    {
+      "code": "EVHOI",
+      "wording": "Item Leaving the UK",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The same departure as EVHOE, named by the country rather than the office of exchange, minutes before it."
     }
   ]
 }

@@ -38,6 +38,7 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['the item has arrived in the country of destination', 'in_transit'],
   ['the item has been processed in the country of destination', 'in_transit'],
   ['the item is at customs', 'customs'],
+  ['the item is at the local sorting centre', 'in_transit'],
   ['the item is at the postnl sorting center', 'in_transit'],
   ['the item is being processed by customs', 'customs'],
   ['the item is on transport to the country of destination', 'in_transit'],

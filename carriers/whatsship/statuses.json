@@ -192,6 +192,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-22",
       "note": "The departure after that receipt in the code-less partner feed; its status number is 20."
+    },
+    {
+      "code": "G21",
+      "wording": "Operation Center Check-in",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The feed numbered G26 and 950: the parcel checked in at its operation center after the collection."
     }
   ]
 }
