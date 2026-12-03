@@ -327,6 +327,11 @@ describe('Bring bounded anonymous retrieval', () => {
     Object.assign(value.consignmentWithDomainAsync, { consignmentId: 'RR000000005DE', numberOfConsignmentItems: 0 });
     const other = structuredClone(value); parcel(other).packageNumber = 'RR000000019DE';
     expect(() => parseBring(other, 'RR000000005DE')).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
+    // Posten's page can name that consignment by a short id of its own, the piece still by the number asked.
+    const ownId = structuredClone(value); ownId.consignmentWithDomainAsync.consignmentId = 'AB12C';
+    expect(parseBring(ownId, 'RR000000005DE')).toEqual(parseBring(value, 'RR000000005DE'));
+    const ownIdOther = structuredClone(other); ownIdOther.consignmentWithDomainAsync.consignmentId = 'AB12C';
+    expect(() => parseBring(ownIdOther, 'RR000000005DE')).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     // Before Posten handles it, the page names the item under no brand, with the sending post's scans.
     const unhandled = structuredClone(value); parcel(unhandled).brand = 'UNDEFINED';
     Object.assign(unhandled.consignmentWithDomainAsync, { consignmentId: '70000000000000001', numberOfConsignmentItems: 1 });

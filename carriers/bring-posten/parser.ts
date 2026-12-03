@@ -50,9 +50,10 @@ function selectParcel(consignment: Record<string, unknown>, pieces: unknown[], n
     throw new IndeterminateError('Bring', 'No complete single-piece consignment');
   }
   if (consignment.numberOfConsignmentItems === 1 && pieces.length === 1 && !consignment.domain.isMultiParcel) return pieces[0];
-  // Mail from abroad is its own consignment: the reply counts no items and names the piece by the same number.
+  // Mail from abroad is its own consignment: the reply counts no items and names the piece by the number asked, under
+  // that number or, on Posten's page for a parcel from Singapore, a short id of Posten's own.
   if (consignment.numberOfConsignmentItems === 0 && pieces.length === 1 && !consignment.domain.isMultiParcel
-    && consignment.consignmentId === number && isRecord(pieces[0]) && pieces[0].packageNumber === number) return pieces[0];
+    && isRecord(pieces[0]) && pieces[0].packageNumber === number) return pieces[0];
   const named = pieces.filter(piece => isRecord(piece) && piece.packageNumber === number);
   if (consignment.consignmentId === number || named.length !== 1 || pieces.length < 2
     || consignment.numberOfConsignmentItems !== pieces.length) throw new IndeterminateError('Bring', 'No complete single-piece consignment');
