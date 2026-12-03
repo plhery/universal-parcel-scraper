@@ -1,0 +1,46 @@
+{
+  "datetime": 1736600000000,
+  "info": "OK",
+  "request": "[GET] /api/cargo/262-99999990",
+  "status": 200,
+  "data": {
+    "shipment": {
+      "mawb": "262-99999990",
+      "origin": { "iata": "SVX", "city_name": "YEKATERINBURG", "cyrillic_city_name": "ЕКАТЕРИНБУРГ" },
+      "destination": { "iata": "DME", "city_name": "MOSCOW", "cyrillic_city_name": "МОСКВА" },
+      "shcs": [],
+      "pieces": 2,
+      "weight": 15,
+      "volume": 0.1,
+      "latest_bookings": [
+        {
+          "mawb": "262-99999990", "origin_iata": "SVX", "destination_iata": "DME", "pieces": 2, "weight": 15, "volume": 0.1,
+          "flight": { "airline": "U6", "flight_number": "0000", "std": "2025-01-10T05:00:00.000Z", "sta": "2025-01-10T07:30:00.000Z" }
+        }
+      ],
+      "movements": [
+        {
+          "mawb": "262-99999990", "status_code": "RCS", "pieces": 2, "weight": 15, "volume": 0.1, "active": true,
+          "description": "Received from Shipper", "description_cyrillic": "Принят от грузоотправителя",
+          "moved_at": "2025-01-09T09:00:00.000Z", "time_utc": "2025-01-09T09:00:00.000Z", "time_local": "2025-01-09T14:00:00.000Z",
+          "location": { "iata": "SVX", "city_name": "YEKATERINBURG", "cyrillic_city_name": "ЕКАТЕРИНБУРГ" }
+        },
+        {
+          "mawb": "262-99999990", "status_code": "DEP", "pieces": 2, "weight": 15, "volume": 0.1, "active": true,
+          "description": "Departed", "description_cyrillic": "Отправлен",
+          "moved_at": "2025-01-10T05:10:00.000Z", "time_utc": "2025-01-10T05:10:00.000Z", "time_local": "2025-01-10T10:10:00.000Z",
+          "location": { "iata": "SVX", "city_name": "YEKATERINBURG", "cyrillic_city_name": "ЕКАТЕРИНБУРГ" },
+          "flight": { "airline": "U6", "flight_number": "0000" }
+        },
+        {
+          "mawb": "262-99999990", "status_code": "ARR", "pieces": 2, "weight": 15, "volume": 0.1, "active": true,
+          "description": "Arrived", "description_cyrillic": "Прибыл",
+          "moved_at": "2025-01-10T07:35:00.000Z", "time_utc": "2025-01-10T07:35:00.000Z", "time_local": "2025-01-10T10:35:00.000Z",
+          "location": { "iata": "DME", "city_name": "MOSCOW", "cyrillic_city_name": "МОСКВА" },
+          "flight": { "airline": "U6", "flight_number": "0000" }
+        }
+      ],
+      "pieces_in_airports": [{ "iata": "DME", "pieces": 2 }]
+    }
+  }
+}
