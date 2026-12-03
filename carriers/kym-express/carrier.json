@@ -1,0 +1,65 @@
+{
+  "id": "kym-express",
+  "displayName": "KYM Express",
+  "aliases": [
+    "跨运马",
+    "KYM"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0084f4"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "kym-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://track.kymexpress.com/?track={trackingNumber}",
+    "searchUrl": "https://track.kymexpress.com/",
+    "canaryUrl": "https://track.kymexpress.com/",
+    "shows": [
+      "status",
+      "history",
+      "service_name"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "service_name"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "track.kymexpress.com"
+      ],
+      "pathPattern": "^/(?:index\\.html)?$",
+      "params": [
+        "track"
+      ]
+    }
+  ],
+  "detection": []
+}

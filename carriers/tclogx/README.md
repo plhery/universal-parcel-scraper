@@ -9,6 +9,9 @@ branches. Its site is tclogx.com and its tracker track.tclogx.com.
    the tracking page asks it, with no cookie or token.
 2. `retry`: one more request when the first fails to reach the tracker or hangs. The first gets half of the budget.
 
+The reader, [`trajectory.ts`](trajectory.ts), serves every firm on this tracking system with its own lookup host; KYM
+Express uses it too.
+
 ## Notes
 
 - A number the firm does not hold comes back as an empty list. The reply lists the waybills found, each with its

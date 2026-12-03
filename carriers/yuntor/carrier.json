@@ -1,0 +1,64 @@
+{
+  "id": "yuntor",
+  "displayName": "Yuntor Logistics",
+  "aliases": [
+    "芸拓国际物流",
+    "芸拓",
+    "Yuntor",
+    "Yuntuo"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "ZA"
+    ]
+  },
+  "brand": {
+    "color": "#0b1a4a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "yuntor",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
+  "portal": {
+    "url": "https://track.yuntuoex.cn/",
+    "searchUrl": "https://track.yuntuoex.cn/",
+    "helpUrl": "https://www.yuntuoex.cn/",
+    "canaryUrl": "https://track.yuntuoex.cn/",
+    "shows": [
+      "status",
+      "history",
+      "provider_code",
+      "destination",
+      "customer_reference",
+      "delivery_photo"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code"
+    ],
+    "discarded": [
+      "destination",
+      "customer_reference",
+      "delivery_photo"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

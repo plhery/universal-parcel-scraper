@@ -1,0 +1,16 @@
+{
+  "carrier": "yuntor",
+  "entries": [
+    {"code": "ORDERED", "wording": "已下单", "language": "zh", "english": "Booked", "stage": "registered", "confirmedBy": "bundle", "note": "The tracking page's first stage: the order is booked before the goods reach the hub."},
+    {"code": "HANDED_TO_FORWARDER", "wording": "已入仓", "language": "zh", "english": "At the hub", "stage": "accepted", "confirmedBy": "bundle", "note": "The goods reached the Guangzhou consolidation hub."},
+    {"code": "DEPARTED", "wording": "已发出", "language": "zh", "english": "Departed", "stage": "in_transit", "confirmedBy": "bundle", "note": "The page groups it with the moving shipments."},
+    {"code": "IN_TRANSIT", "wording": "运输中", "language": "zh", "english": "In transit", "stage": "in_transit", "confirmedBy": "bundle", "note": "The page groups it with the moving shipments."},
+    {"code": "CUSTOMS", "wording": "清关中", "language": "zh", "english": "Customs", "stage": "customs", "confirmedBy": "bundle", "note": "The page's customs group."},
+    {"code": "ARRIVED_SOUTH_AFRICA", "wording": "已到南非", "language": "zh", "english": "In South Africa", "stage": "in_transit", "confirmedBy": "bundle", "note": "Arrival in the destination country, before delivery; the page's South African delivery group."},
+    {"code": "OUT_FOR_DELIVERY", "wording": "派送中", "language": "zh", "english": "Out for delivery", "stage": "out_for_delivery", "confirmedBy": "bundle", "note": "The page's South African delivery group."},
+    {"code": "DELIVERED", "wording": "已签收", "language": "zh", "english": "Delivered", "stage": "delivered", "confirmedBy": "bundle", "note": "The page reads its time as the delivery time and offers the delivery photo."},
+    {"code": "EXCEPTION", "wording": "运输异常", "language": "zh", "english": "Exception", "stage": "exception", "confirmedBy": "bundle", "note": "The page's exceptions group, marked as a warning."},
+    {"code": "CANCELLED", "wording": "已取消", "language": "zh", "english": "Cancelled", "stage": "exception", "confirmedBy": "bundle", "note": "The page ends the shipment as cancelled in its exceptions group."},
+    {"code": "CLOSED", "wording": "已关闭", "language": "zh", "english": "Closed", "stage": "exception", "confirmedBy": "bundle", "note": "The page reads it as cancelled, in its exceptions group."}
+  ]
+}

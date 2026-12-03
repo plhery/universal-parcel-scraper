@@ -4863,6 +4863,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'tclogx', number: 'TEST0000000001',
     route: /^https:\/\/track\.tclogx\.com\/tracking\.html\?track=TEST0000000001$/,
     marker: /没有查询到单号/, renderTimeoutMs: 30_000 },
+  // KYM's tracking page, on Tclogx's system, reads the number from its address and shows the empty answer.
+  { carrier: 'kym-express', number: 'TEST0000000001',
+    route: /^https:\/\/track\.kymexpress\.com\/\?track=TEST0000000001$/,
+    marker: /没有查询到单号/, renderTimeoutMs: 30_000 },
   // The tracking page reads the number from its address, looks it up on load and badges the empty record.
   { carrier: 'ysf', number: 'TEST0000000001',
     route: /^https:\/\/www\.ysf56\.com\/track\/\?tracking=TEST0000000001$/,
@@ -6415,6 +6419,7 @@ const laterCases: TrackingLinkCase[] = [
  * tracking comes from shared providers, not the page the link opens.
  */
 export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
+  yuntor: "Yuntor's tracking page reads no number from its address: it looks up what is typed or imported in its box, so the link opens the empty search page.",
   'esbjerg-gods': "The AliceTMS page posts the number from its address to the tracker and, for an unknown one, shows only its header and the company's logo, with no notice and no number on the page, and no public shipment is known to check the page against.",
   'tjw-fragt': "The AliceTMS page posts the number from its address to the tracker and, for an unknown one, shows only its header and the company's logo, with no notice and no number on the page, and no public shipment is known to check the page against.",
   'southwest-cargo': "Southwest's results page asks its cargo API for the waybill in its address and shows only an empty table for an unknown one, with no notice and no number on the page, and no public waybill is known to check the page against.",
