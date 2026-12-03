@@ -1,0 +1,59 @@
+{
+  "id": "worldnet",
+  "displayName": "Worldnet International",
+  "aliases": [
+    "Worldnet",
+    "Worldnet International Couriers",
+    "Worldnet Logistics"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "GB",
+      "FR",
+      "IT"
+    ]
+  },
+  "brand": {
+    "color": "#f6bd17"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "worldnet",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "destination_country"
+  ],
+  "portal": {
+    "searchUrl": "https://tracking.lightening.co/",
+    "canaryUrl": "https://tracking.lightening.co/",
+    "helpUrl": "https://worldnet-intl.com/contact-us/",
+    "shows": [
+      "status",
+      "history",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination_country"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

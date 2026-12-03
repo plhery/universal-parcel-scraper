@@ -121559,6 +121559,33 @@
     ],
     "detectionRules": []
   },
+  "worldnet": {
+    "displayName": "Worldnet International",
+    "color": "#f6bd17",
+    "aliases": [
+      "Worldnet",
+      "Worldnet International Couriers",
+      "Worldnet Logistics"
+    ],
+    "countries": [
+      "US",
+      "GB",
+      "FR",
+      "IT"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "worldnet",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.lightening.co/",
+    "trackingSearchUrl": "https://tracking.lightening.co/",
+    "helpUrl": "https://worldnet-intl.com/contact-us/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "wp-ground": {
     "displayName": "WP Ground",
     "color": "#f7c24e",

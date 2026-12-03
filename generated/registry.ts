@@ -2905,6 +2905,7 @@ import { adapter as wooliiporter } from '../carriers/wooliiporter/adapter.js';
 import { adapter as wooriTaekbae } from '../carriers/woori-taekbae/adapter.js';
 import { adapter as worldFirst } from '../carriers/world-first/adapter.js';
 import { adapter as worldPackage } from '../carriers/world-package/adapter.js';
+import { adapter as worldnet } from '../carriers/worldnet/adapter.js';
 import { adapter as wpGround } from '../carriers/wp-ground/adapter.js';
 import { adapter as wpeFreightServices } from '../carriers/wpe-freight-services/adapter.js';
 import { adapter as wpx } from '../carriers/wpx/adapter.js';
@@ -6136,6 +6137,7 @@ export const REGISTRY: RegistryDefinition = {
     "woori-taekbae": wooriTaekbae,
     "world-first": worldFirst,
     "world-package": worldPackage,
+    "worldnet": worldnet,
     "wp-ground": wpGround,
     "wpe-freight-services": wpeFreightServices,
     "wpx": wpx,
@@ -10109,6 +10111,7 @@ export const REGISTRY: RegistryDefinition = {
     "world-courier": "universal",
     "world-first": "world-first",
     "world-package": "world-package",
+    "worldnet": "worldnet",
     "wp-ground": "wp-ground",
     "wpe-freight-services": "wpe-freight-services",
     "wpx": "wpx",
