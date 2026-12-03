@@ -14,19 +14,64 @@
   "timezone": "Europe/Copenhagen",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "scan-global-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps"
+  ],
   "portal": {
     "url": "https://tracking.scangl.com/{trackingNumber}",
     "searchUrl": "https://tracking.scangl.com/",
     "helpUrl": "https://www.scangl.com/contact/",
     "canaryUrl": "https://tracking.scangl.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "service_name",
+      "origin",
+      "destination",
+      "eta",
+      "route",
+      "vessel",
+      "flight",
+      "container_number",
+      "related_tracking_numbers",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "service_name",
+      "origin",
+      "destination",
+      "eta",
+      "route",
+      "vessel",
+      "flight",
+      "container_number",
+      "related_tracking_numbers",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [
+      "provider_code",
+      "sender_name",
+      "recipient_name",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {

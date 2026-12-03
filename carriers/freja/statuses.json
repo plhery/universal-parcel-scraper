@@ -1,4 +1,12 @@
 {
   "carrier": "freja",
-  "entries": []
+  "entries": [
+    {"code": "0", "wording": "Consignment created", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The page's name for a booking created; its first step."},
+    {"code": "505", "wording": "Consignment picked up", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "Without a place of its own, the page shows the pickup town."},
+    {"code": "1", "wording": "Scanned into terminal", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The page draws it only with a place."},
+    {"code": "54", "wording": "Scanned out of terminal", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The page draws it only with a place."},
+    {"code": "95", "wording": "Stored at bonded warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The page draws it only with a place, and ticks no step beyond the pickup for it."},
+    {"code": "12", "wording": "POD archived", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The proof of delivery was filed; the page ticks every step up to delivered for it."},
+    {"code": "21", "wording": "Consignment delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "Without a place of its own, the page shows the delivery town."}
+  ]
 }

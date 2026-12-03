@@ -1,5 +1,26 @@
 {
   "carrier": "futa-express",
-  "gap": "No public page shows a FUTA Express shipment number.",
-  "records": []
+  "gap": "No public page shows a FUTA Express bill its tracker still holds.",
+  "records": [
+    {
+      "number": "FX0000224946636",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://mytour.vn/en/blog/doi-song/the-easiest-way-to-look-up-phuong-trang-tracking-codes-mytour.html",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A guide to looking up Phương Trang parcels gives it as an example of a bill number, FX and 13 digits. FUTA Express's tracking box finds no bill under it."
+    }
+  ]
 }

@@ -1,4 +1,8 @@
 {
   "carrier": "ecohai",
-  "entries": []
+  "entries": [
+    {"wording": "お客様にお荷物をお届け致しました", "english": "We delivered the parcel to the customer", "stage": "delivered", "language": "ja", "confirmedBy": "bundle", "note": "The tracking page's script names it as the delivery row, which it hides when it is older than the newest 持ち戻り row."},
+    {"wording": "持ち戻り", "english": "Brought back", "stage": "failed_attempt", "language": "ja", "confirmedBy": "bundle", "note": "The tracking page's script names it: the courier took the parcel back to the store."},
+    {"wording": "再配達のご依頼はこちら", "english": "Request a redelivery here", "stage": "failed_attempt", "language": "ja", "confirmedBy": "bundle", "note": "The link the tracking page's script puts after a row whose text ends with it in brackets; the adapter drops it from the text and reads the row as a missed delivery."}
+  ]
 }

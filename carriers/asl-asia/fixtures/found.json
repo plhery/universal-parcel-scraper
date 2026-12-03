@@ -1,0 +1,8 @@
+{"status":200,"success":true,"data":[{"tracking":"ASL1000000001","success":true,"status":"delivered","routings":[
+  {"event":"Delivered","location":"Los Angeles, CA, US","created_at":"2026-03-11T21:20:00.000Z"},
+  {"event":"Out for delivery","location":"Los Angeles, CA, US","created_at":"2026-03-11T15:02:00.000Z"},
+  {"event":"Departed from origin facility","location":"Hong Kong","created_at":"2026-03-04T14:10:00.000Z"},
+  {"event":"Arrived at destination country","location":"Los Angeles, CA, US","created_at":"2026-03-07T09:45:00.000Z"},
+  {"event":"Arrived at destination country","location":"Los Angeles, CA, US","created_at":"2026-03-07T09:45:00.000Z"},
+  {"event":"Shipment information received","location":"","created_at":"2026-03-02T02:30:00.000Z"}
+]}],"count":{"total":1,"not_found":0,"received":0,"in_transit":0,"delivered":1,"exception":0}}

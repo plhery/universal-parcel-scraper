@@ -1,0 +1,13 @@
+{"data":{"OrderBySwftboxTracking":{"id":"00000000-0000-4000-8000-000000000001","reference":"ORDER-1001","swftboxTracking":"SB10000001","isReverse":false,"state":"delivered","stage":"lastMile","status":"delivered","failedAttemptCount":0,"createdAt":"2026-03-02T05:30:00.000Z","isInternational":false,"isRemote":false,
+"timing":{"expectedPickupDateStart":"2026-03-02T05:00:00.000Z","expectedPickupDateEnd":"2026-03-02T14:00:00.000Z","expectedDropDateStart":"2026-03-03T05:00:00.000Z","expectedDropDateEnd":"2026-03-03T18:00:00.000Z","originalExpectedDropDateStart":"2026-03-03T05:00:00.000Z","originalExpectedDropDateEnd":"2026-03-03T18:00:00.000Z","displayedEtaStart":"2026-03-03T05:00:00.000Z","displayedEtaEnd":"2026-03-03T18:00:00.000Z"},
+"internationalDetails":null,
+"statusHistory":[
+  {"date":"2026-03-02T05:30:00.000Z","status":null,"action":"CREATE","isMilestone":true},
+  {"date":"2026-03-02T05:31:00.000Z","status":null,"action":"CREATE","isMilestone":true},
+  {"date":"2026-03-02T06:00:00.000Z","status":"PICKUP_REQUESTED","action":"UPDATE","isMilestone":false},
+  {"date":"2026-03-02T09:10:00.000Z","status":"PICKED_UP","action":"UPDATE","isMilestone":true},
+  {"date":"2026-03-02T09:10:00.000Z","status":"PICKED_UP","action":"UPDATE","isMilestone":true},
+  {"date":"2026-03-03T04:40:00.000Z","status":"ASSIGNED","action":"UPDATE","isMilestone":false},
+  {"date":"2026-03-03T05:15:00.000Z","status":"DELIVERING","action":"UPDATE","isMilestone":true},
+  {"date":"2026-03-03T08:20:00.000Z","status":"DELIVERED","action":"COMPLETE","isMilestone":true}
+]}}}

@@ -13568,7 +13568,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Hong_Kong",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "asl-asia"
     },
     "canaryUrl": "https://asl-global.net/track-trace",
     "trackingSearchUrl": "https://asl-global.net/track-trace",
@@ -34890,7 +34890,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Tokyo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ecohai",
+      "localClocks": true
     },
     "canaryUrl": "https://service.ecohai.co.jp/",
     "trackingSearchUrl": "https://client.ecohai.co.jp/tracking",
@@ -42809,7 +42810,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Copenhagen",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "freja",
+      "localClocks": true
     },
     "canaryUrl": "https://en.freja.com/online-services/track-and-trace-road/",
     "trackingUrlTemplate": "https://en.freja.com/online-services/track-and-trace-road/?{trackingNumber}",
@@ -43338,7 +43340,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Ho_Chi_Minh",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "futa-express",
+      "localClocks": true
     },
     "canaryUrl": "https://futaexpress.vn/",
     "trackingSearchUrl": "https://futaexpress.vn/",
@@ -54259,10 +54262,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hx-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.hx-ep.com/",
-    "trackingUrlTemplate": "https://www.hx-ep.com/",
     "trackingSearchUrl": "https://www.hx-ep.com/",
     "linkRules": [],
     "detectionRules": []
@@ -64674,7 +64677,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Seoul",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "kurly-nextmile",
+      "localClocks": true
     },
     "canaryUrl": "https://www.kurlynextmile.com/information/invoice",
     "trackingUrlTemplate": "https://www.kurlynextmile.com/information/invoice?invoice_no={trackingNumber}",
@@ -70029,13 +70033,21 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Macau",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "macau-post",
+      "recognitionRank": 663
     },
     "canaryUrl": "https://www.ctt.gov.mo/",
-    "trackingSearchUrl": "https://www.ctt.gov.mo/macaupost/contents/MailTrack.aspx?lang=en",
+    "trackingSearchUrl": "https://www.ctt.gov.mo/MacauPost/Contents/MailTrack.aspx?lang=en-us",
     "helpUrl": "https://www.ctt.gov.mo/MacauPost/Contents/Comments.aspx?lang=en-us",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^[A-Z]{2}\\d{9}MO$",
+        "confidence": "low",
+        "checksum": "s10",
+        "preferred": true
+      }
+    ]
   },
   "macspeedys": {
     "displayName": "MacSpeedy's",
@@ -92555,7 +92567,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Copenhagen",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "scan-global-logistics"
     },
     "canaryUrl": "https://tracking.scangl.com/",
     "trackingUrlTemplate": "https://tracking.scangl.com/{trackingNumber}",
@@ -101551,9 +101563,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Dubai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "swftbox",
+      "localClocks": true
     },
     "canaryUrl": "https://www.swftbox.com/",
+    "trackingUrlTemplate": "https://t.swftbox.com/{trackingNumber}",
     "trackingSearchUrl": "https://t.swftbox.com/",
     "helpUrl": "https://www.swftbox.com/contactus",
     "linkRules": [],
@@ -102518,7 +102532,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Jerusalem",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tapuz-delivery",
+      "localClocks": true
     },
     "canaryUrl": "https://crm.tapuzdelivery.co.il/Baldar/deliverystatus.aspx",
     "trackingSearchUrl": "https://crm.tapuzdelivery.co.il/Baldar/deliverystatus.aspx",
@@ -130792,7 +130807,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "m24-logistics": [],
   "m5-continent": [],
   "maam-envios": [],
-  "macau-post": [],
+  "macau-post": ["macau-post-s10"],
   "macspeedys": [],
   "madhur-courier": [],
   "madrooex": [],

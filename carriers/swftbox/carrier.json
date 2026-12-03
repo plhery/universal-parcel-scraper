@@ -16,18 +16,47 @@
   "timezone": "Asia/Dubai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "swftbox",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "eta",
+    "provider_code",
+    "offset_timestamps"
+  ],
   "portal": {
+    "url": "https://t.swftbox.com/{trackingNumber}",
     "searchUrl": "https://t.swftbox.com/",
     "helpUrl": "https://www.swftbox.com/contactus",
     "canaryUrl": "https://www.swftbox.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "eta",
+      "progress_rail",
+      "customer_reference",
+      "delivery_partner"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "eta",
+      "provider_code"
+    ],
+    "discarded": [
+      "progress_rail",
+      "customer_reference",
+      "delivery_partner"
+    ],
+    "unavailable": [
+      "location",
+      "weight"
+    ]
   },
   "links": [],
   "detection": []

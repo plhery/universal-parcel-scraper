@@ -1578,6 +1578,13 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   topnic: ['AB1234567890'],
   cititrans: ['CT1234567890'],
   teleport: ['TNTZ12345678901234MY'],
+  'asl-asia': ['ASL1000000001'],
+  'hx-express': ['HX1000000001'],
+  freja: ['373500009876543217'],
+  ecohai: ['123456789011'],
+  'macau-post': ['RR123456785MO'],
+  swftbox: ['QX7K2M9P'],
+  'tapuz-delivery': ['987654321098'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

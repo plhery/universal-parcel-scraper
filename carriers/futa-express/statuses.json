@@ -1,4 +1,9 @@
 {
   "carrier": "futa-express",
-  "entries": []
+  "entries": [
+    {"wording": "Tiếp nhận", "stage": "accepted", "language": "vi", "confirmedBy": "bundle", "note": "The tracking box's first step, timed by a package's create_time: the sending office took the package in."},
+    {"wording": "Vận chuyển", "stage": "in_transit", "language": "vi", "confirmedBy": "bundle", "note": "The box's second step, timed by go_time: the package left on its way."},
+    {"wording": "Đã đến nơi", "stage": "in_transit", "language": "vi", "confirmedBy": "bundle", "note": "The box's third step, timed by arrival_time: the package reached the receiving office, before its delivery or collection."},
+    {"wording": "Đã phát", "stage": "delivered", "language": "vi", "confirmedBy": "bundle", "note": "The box's last step, timed by receive_time: the package was handed over."}
+  ]
 }

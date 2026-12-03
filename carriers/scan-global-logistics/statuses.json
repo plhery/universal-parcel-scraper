@@ -1,4 +1,23 @@
 {
   "carrier": "scan-global-logistics",
-  "entries": []
+  "entries": [
+    {"wording": "TRANSPORT ORDER SUBMITTED TO SGL", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The shipper booked the transport; the shared rules would read it as transit."},
+    {"wording": "BOOKING RECEIVED", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Scan Global took the booking, before it has the cargo."},
+    {"wording": "EMPTY EQUIPMENT DISPATCHED", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "An empty container left for the shipper to load; the shared rules would read it as transit."},
+    {"wording": "PICKED UP", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"wording": "GATE-IN ORIGIN", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The loaded container entered the origin terminal; the shared rules read nothing in it."},
+    {"wording": "DEPARTED ORIGIN AIRPORT/PORT/TERMINAL", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "LOADED ON VESSEL", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "DEPARTURE FROM POL IS DELAYED", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The sailing from the port of loading is later than planned."},
+    {"wording": "ROLLOVER", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The container was moved to a later sailing; the shared rules read nothing in it."},
+    {"wording": "DEPARTED", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "ARRIVED AT TRANSSHIPMENT", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "DEPARTED FROM TRANSSHIPMENT", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "DEPARTURE FROM TRANSSHIPMENT IS DELAYED", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "ARRIVED", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "UNLOADED FROM VESSEL", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "ARRIVED DESTINATION TERMINAL", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "GATE-IN DESTINATION", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The container entered a terminal at the destination; the shared rules read nothing in it."},
+    {"wording": "GATE-OUT DESTINATION", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The container left the destination terminal; the shared rules read nothing in it."}
+  ]
 }

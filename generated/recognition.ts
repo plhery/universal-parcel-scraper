@@ -331,6 +331,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "loomis-express": 285,
   "m-and-p": 746,
   "m-one": 825,
+  "macau-post": 663,
   "maersk-ecommerce": 501,
   "mailamericas": 985,
   "mailplus-au": 699,

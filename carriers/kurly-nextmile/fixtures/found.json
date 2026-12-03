@@ -1,0 +1,7 @@
+{"error_code":0,"error_message":"정상적으로 처리되었습니다.","error_data":null,"data":{"invoice_no":"123456789012","level":4,"office_name":"송파센터","trace_infos":[
+  {"date_time":"2026-03-10T15:30:00","location":"예시상점","status":"집화","remark":null},
+  {"date_time":"2026-03-11T02:10:00","location":"송파TC","status":"TC 도착","remark":null},
+  {"date_time":"2026-03-11T02:10:00","location":"송파TC","status":"TC 도착","remark":null},
+  {"date_time":"2026-03-11T06:40:00","location":"배송기사 (FC홍길동)","status":"배송출발","remark":null},
+  {"date_time":"2026-03-11T07:55:12.345","location":"송파TC","status":"배송완료","remark":"문 앞 보관"}
+]}}

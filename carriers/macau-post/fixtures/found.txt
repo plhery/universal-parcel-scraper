@@ -1,0 +1,8 @@
+cttTrack({"message":"","result":[{"item":"RR123456785MO","events":[
+{"EventCd":"A","EventDescription":"Posting/Collection","EventDate":"\/Date(1772415000000)\/","Office":"MACAU CENTRAL POST OFFICE"},
+{"EventCd":"B","EventDescription":"Arrival at outward office of exchange","EventDate":"\/Date(1772435100000)\/","Office":"MACAU"},
+{"EventCd":"C","EventDescription":"Departure from outward office of exchange","EventDate":"\/Date(1772505600000+0800)\/","Office":"MACAU"},
+{"EventCd":"C","EventDescription":"Departure from outward office of exchange","EventDate":"\/Date(1772505600000+0800)\/","Office":"MACAU"},
+{"EventCd":"D","EventDescription":"Arrival at inward office of exchange","EventDate":"\/Date(1772691600000)\/","Office":"LISBOA"},
+{"EventCd":"I","EventDescription":"Final delivery","EventDate":"\/Date(1772759400000)\/","Office":""}
+]}]});

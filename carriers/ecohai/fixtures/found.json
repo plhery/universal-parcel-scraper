@@ -1,0 +1,9 @@
+{"trackingNumber":"123456789011","status":"お客様にお荷物をお届け致しました","histories":[
+  {"status":"お客様にお荷物をお届け致しました","storeName":"江東センター","processedDate":"2026/03/12","processedTime":"14:20"},
+  {"status":"保管中（再配達のご依頼はこちら）","storeName":"江東センター","processedDate":"2026/03/12","processedTime":"08:05:00"},
+  {"status":"持ち戻り","storeName":"江東センター","processedDate":"2026/03/11","processedTime":"19:05"},
+  {"status":"お客様にお荷物をお届け致しました","storeName":"江東センター","processedDate":"2026/03/11","processedTime":"18:30"},
+  {"status":"配達中","storeName":"江東センター","processedDate":"2026/03/11","processedTime":"09:10"},
+  {"status":"配達中","storeName":"江東センター","processedDate":"2026/03/11","processedTime":"09:10"},
+  {"status":"荷物を受け付けました","storeName":null,"processedDate":"2026/03/10","processedTime":""}
+]}

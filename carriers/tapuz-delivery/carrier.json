@@ -19,18 +19,37 @@
   "timezone": "Asia/Jerusalem",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "tapuz-delivery",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://crm.tapuzdelivery.co.il/Baldar/deliverystatus.aspx",
     "helpUrl": "https://www.tapuzdelivery.co.il/%D7%A6%D7%A8%D7%95-%D7%A7%D7%A9%D7%A8/%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%9C%D7%A7%D7%95%D7%97%D7%95%D7%AA/",
     "canaryUrl": "https://crm.tapuzdelivery.co.il/Baldar/deliverystatus.aspx",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "recipient_name"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "recipient_name"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight"
+    ]
   },
   "links": [],
   "detection": []

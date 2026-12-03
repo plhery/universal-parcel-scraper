@@ -1,0 +1,22 @@
+{"result":{"pageNumber":1,"pageSize":10,"totalCount":2,"results":[
+{"header":{"backboneRef":"SGL00000000420","houseNo":"SGL00000000420","masterNo":"16000000000","trackingNo":null,"trackAndTrace":null,"transportMode":"Air","shipmentType":"House","status":"Booked"},
+ "goods":{"totalPackages":1,"totalWeightInKg":10,"totalVolumeInCbm":0,"totalLdm":0},
+ "routing":{"reqEtd":null,"reqEta":null,"cargoReady":null,"vesselFlight":null,"originCode":"CPH","originName":"COPENHAGEN","originCountryCode":"DK","originEtd":null,"destinationCode":"ARN","destinationName":"STOCKHOLM","destinationCountryCode":"SE","destinationEta":null,"carrierName":null},
+ "allRoutes":[],"containers":[],"milestones":{"lastStatus":null,"allMilestones":[]}},
+{"header":{"backboneRef":"SGL0000000042","houseNo":"SGL0000000042","masterNo":"17600000001","trackingNo":null,"trackAndTrace":null,"transportMode":"Air","shipmentType":"House","status":"Arrived"},
+ "goods":{"totalPackages":3,"totalWeightInKg":240,"totalVolumeInCbm":2,"totalLdm":0},
+ "routing":{"reqEtd":null,"reqEta":null,"cargoReady":null,"vesselFlight":"XX123","originCode":"CPH","originName":"COPENHAGEN","originCountryCode":"DK","originEtd":"2026-03-04T10:15:00+00:00","destinationCode":"ORD","destinationName":"CHICAGO","destinationCountryCode":"US","destinationEta":"2026-03-04T21:30:00+00:00","carrierName":"EXAMPLE AIRLINES"},
+ "allRoutes":[{"sequenceNo":1,"transportSegment":"Main","closingShipment":null,"origin":{"countryCode":"DK","name":"COPENHAGEN","code":"CPH","latitude":"55.6","longitude":"12.6"},"destination":{"countryCode":"US","name":"CHICAGO","code":"ORD","latitude":"41.9","longitude":"-87.9"},"etaLocal":null,"etdLocal":"2026-03-04T11:15:00+00:00"}],
+ "containers":[],
+ "milestones":{
+  "lastStatus":{"milestoneName":"ARRIVED DESTINATION TERMINAL","location":{"actualCountryCode":"US","actualName":"CHICAGO, IL","actualCode":"ORD"},"time":{"actualUtc":"2026-03-04T21:50:00+00:00","actualLocal":"2026-03-04T15:50:00+00:00","estimatedUtc":null},"containerNo":null},
+  "allMilestones":[
+   {"milestoneName":"PICKED UP","location":{"actualCountryCode":"DK","actualName":"KASTRUP","actualCode":"CPH"},"time":{"actualUtc":"2026-03-03T12:40:00+00:00","actualLocal":"2026-03-03T13:40:00+00:00","estimatedUtc":"2026-03-03T12:00:00+00:00"},"containerNo":null},
+   {"milestoneName":"DEPARTED ORIGIN AIRPORT/PORT/TERMINAL","location":{"actualCountryCode":"DK","actualName":"COPENHAGEN","actualCode":"CPH"},"time":{"actualUtc":"2026-03-04T10:15:00+00:00","actualLocal":"2026-03-04T11:15:00+00:00","estimatedUtc":null},"containerNo":null},
+   {"milestoneName":"TRANSPORT ORDER SUBMITTED TO SGL","location":{"actualCountryCode":"DK","actualName":"COPENHAGEN","actualCode":"CPH"},"time":{"actualUtc":"2026-03-02T08:00:00+00:00","actualLocal":"2026-03-02T09:00:00+00:00","estimatedUtc":null},"containerNo":null},
+   {"milestoneName":"BOOKING RECEIVED","location":{"actualCountryCode":"DK","actualName":"COPENHAGEN","actualCode":"CPH"},"time":{"actualUtc":"2026-03-02T08:05:00+00:00","actualLocal":"2026-03-02T09:05:00+00:00","estimatedUtc":null},"containerNo":null},
+   {"milestoneName":"ARRIVED DESTINATION TERMINAL","location":{"actualCountryCode":"US","actualName":"CHICAGO, IL","actualCode":"ORD"},"time":{"actualUtc":"2026-03-04T21:50:00+00:00","actualLocal":"2026-03-04T15:50:00+00:00","estimatedUtc":null},"containerNo":"ULD00001"},
+   {"milestoneName":"ARRIVED DESTINATION TERMINAL","location":{"actualCountryCode":"US","actualName":"CHICAGO, IL","actualCode":"ORD"},"time":{"actualUtc":"2026-03-04T21:50:00+00:00","actualLocal":"2026-03-04T15:50:00+00:00","estimatedUtc":null},"containerNo":"ULD00002"},
+   {"milestoneName":"DELIVERED","location":{"actualCountryCode":"US","actualName":"CHICAGO, IL","actualCode":"ORD"},"time":{"actualUtc":null,"actualLocal":null,"estimatedUtc":"2026-03-06T18:00:00+00:00"},"containerNo":null}
+  ]}}
+]},"errors":[],"requestId":"00000000-0000-0000-0000-000000000000"}

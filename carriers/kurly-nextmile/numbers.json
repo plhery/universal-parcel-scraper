@@ -1,5 +1,6 @@
 {
   "carrier": "kurly-nextmile",
+  "gap": "The archived waybills are older than the three months the tracker keeps, and it answers them as it does an unknown number.",
   "records": [
     {
       "number": "210-S0-JA9R1K0011126-0001",

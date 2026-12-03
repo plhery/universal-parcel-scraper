@@ -22,19 +22,49 @@
   "timezone": "Asia/Macau",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "macau-post",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 663
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps"
+  ],
   "portal": {
-    "searchUrl": "https://www.ctt.gov.mo/macaupost/contents/MailTrack.aspx?lang=en",
+    "searchUrl": "https://www.ctt.gov.mo/MacauPost/Contents/MailTrack.aspx?lang=en-us",
     "helpUrl": "https://www.ctt.gov.mo/MacauPost/Contents/Comments.aspx?lang=en-us",
     "canaryUrl": "https://www.ctt.gov.mo/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "eta",
+      "weight",
+      "recipient_name"
+    ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "macau-post-s10",
+      "pattern": "^[A-Z]{2}\\d{9}MO$",
+      "confidence": "low",
+      "preferred": true,
+      "checksum": "s10"
+    }
+  ]
 }

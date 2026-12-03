@@ -97645,6 +97645,7 @@
       "intl-post"
     ],
     "asked": [
+      "macau-post",
       "chronopost"
     ]
   },
@@ -99911,6 +99912,12 @@
   },
   {
     "input": "FWN6EB",
+    "carrier": "unknown",
+    "confidence": "none",
+    "candidates": []
+  },
+  {
+    "input": "FX0000224946636",
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []

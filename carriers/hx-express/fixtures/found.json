@@ -1,0 +1,8 @@
+{"status":1,"data":[{"number":"HX1000000001","list":[
+  {"statusRemark":"已入库","statusTime":"2026-03-02 10:12:00"},
+  {"statusRemark":"已出库","statusTime":"2026-03-03 18:40:00"},
+  {"statusRemark":"已出库","statusTime":"2026-03-03 18:40:00"},
+  {"statusRemark":"清关中","statusTime":"2026-03-05 09:15:00"},
+  {"statusRemark":"派送中","statusTime":"2026-03-06 14:30:00"},
+  {"statusRemark":"已签收","statusTime":"2026-03-07 11:05:00"}
+]}]}

@@ -1,4 +1,16 @@
 {
   "carrier": "swftbox",
-  "entries": []
+  "entries": [
+    {"code": "CREATE", "wording": "Order Created", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for a history row without a status whose action is CREATE; it draws the first such row only."},
+    {"code": "PROCESSING", "wording": "Processing", "language": "en", "confirmedBy": "bundle", "unmapped": true, "note": "The tracker's title for the status. Nothing on the page places it before or after the pickup, so the adapter gives it no stage and the row keeps the stage before it."},
+    {"code": "PICKED_UP", "wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for the status; its headline calls it picked up from the shop."},
+    {"code": "DELIVERING", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for the status."},
+    {"code": "ATTEMPTED", "wording": "Attempted", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for the status; its headline gives the reason the attempt failed."},
+    {"code": "DELIVERED", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for the status."},
+    {"code": "CANCELLED", "wording": "Order Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for the status."},
+    {"code": "RTN_REQUESTED", "wording": "Return Requested", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for a return pickup the shop booked from the recipient; its headline calls it scheduled for a new attempt once a pickup failed. Nothing has moved yet."},
+    {"code": "RTN_PICKED_UP", "wording": "Picked Up", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for a return pickup collected from the recipient; its headline calls it return picked up."},
+    {"code": "RTN_TO_PARTNER", "wording": "Returning to Merchant", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for a return on its way back to the shop."},
+    {"code": "RTN_COMPLETED", "wording": "Returned to merchant", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The tracker's title for a return handed back to the shop."}
+  ]
 }

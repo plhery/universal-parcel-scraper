@@ -1,4 +1,9 @@
 {
   "carrier": "kurly-nextmile",
-  "entries": []
+  "entries": [
+    {"code": "1", "wording": "집화", "english": "Picked up", "stage": "accepted", "language": "ko", "confirmedBy": "portal", "note": "The first step of the tracking page's progress rail, which the page lights for level 1; a row worded so takes the same stage."},
+    {"code": "2", "wording": "TC도착", "english": "Arrived at the transfer centre", "stage": "in_transit", "language": "ko", "confirmedBy": "portal", "note": "The rail's second step, lit for level 2; the page's example rows also write it with a space."},
+    {"code": "3", "wording": "배송출발", "english": "Out for delivery", "stage": "out_for_delivery", "language": "ko", "confirmedBy": "portal", "note": "The rail's third step, lit for level 3."},
+    {"code": "4", "wording": "배송완료", "english": "Delivered", "stage": "delivered", "language": "ko", "confirmedBy": "portal", "note": "The rail's last step, lit for level 4."}
+  ]
 }

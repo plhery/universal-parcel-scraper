@@ -1,5 +1,6 @@
 {
   "carrier": "scan-global-logistics",
+  "gap": "No public page shows a Scan Global Logistics booking number.",
   "records": [
     {
       "number": "UCI-7002 6387",
@@ -18,7 +19,7 @@
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "The indexed transparency document reproduces a waybill that names UCI Airfreight Japan as issuing agent on behalf of Scan Global Logistics. The TranStatus public form did not return a matching shipment."
+      "note": "The indexed transparency document reproduces a waybill that names UCI Airfreight Japan as issuing agent on behalf of Scan Global Logistics. Neither the TranStatus public form nor the booking tracker at tracking.scangl.com lists a matching shipment."
     }
   ]
 }
