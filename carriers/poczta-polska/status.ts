@@ -18,18 +18,19 @@ const CODES: Record<string, ClassifiedStatus> = {
   P_WD: { status: 'out_for_delivery', stage: 'out_for_delivery' },
   // The Polish answer can give the scan of an item in delivery under this code where the English gives P_WD.
   P_WDML: { status: 'out_for_delivery', stage: 'out_for_delivery' },
+  // An item sent on for another round after an attempt, which its own code records, and its wait at the office.
+  P_NDD: { status: 'in_transit', stage: 'in_transit' },
   P_PPDN: { status: 'in_transit', stage: 'accepted' },
   P_WPUCWKP: { status: 'in_transit', stage: 'customs' },
   P_ZPUCPP: { status: 'in_transit', stage: 'customs' },
   P_ZPUCWKP: { status: 'in_transit', stage: 'customs' },
-  // A notice left, with the item at the office or due for another round, and an attempt that failed,
-  // was forwarded or was made at the sender's request: Poczta Polska's event list names each.
+  // A notice left, with the item at the office or due for another round, and an attempt that failed
+  // or was made at the sender's request: Poczta Polska's event list names each.
   P_A: { status: 'exception', stage: 'failed_attempt' },
   P_PA: { status: 'exception', stage: 'failed_attempt' },
   P_ADR: { status: 'exception', stage: 'failed_attempt' },
   P_APP: { status: 'exception', stage: 'failed_attempt' },
   P_ND: { status: 'exception', stage: 'failed_attempt' },
-  P_NDD: { status: 'exception', stage: 'failed_attempt' },
   P_ZPNP: { status: 'exception', stage: 'failed_attempt' },
   P_NDB: { status: 'exception', stage: 'exception' },
   P_KWD: { status: 'out_for_delivery', stage: 'ready_for_pickup' },

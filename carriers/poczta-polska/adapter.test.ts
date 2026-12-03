@@ -182,6 +182,17 @@ describe('Poczta Polska identity-bound scans', () => {
     expect(result.events?.map(event => event.provider_code)).toEqual(['P_D', 'P_WD', 'P_ND', 'P_NAD', 'P_REJ_KN1']);
   });
 
+  it('reads a forwarding after an attempt and the notice to collect as the item leaving the office for another round', () => {
+    const sent = payload();
+    const [scan] = sent.mailInfo.events;
+    // The forwarding carries the in-delivery state, as the tracker shows it; the round follows the next morning.
+    sent.mailInfo.events = [['P_A', '2026-01-05T11:09:00'], ['P_KWD', '2026-01-05T14:45:00'], ['P_NDD', '2026-01-05T15:16:00']]
+      .map(([code, time]) => ({ ...scan, code, time, finished: false, state: { code: 'DOR', name: 'W doręczeniu' } }));
+    const result = parsePocztaPolska(sent, NUMBER);
+    expect(result.events!.map(({ stage }) => stage)).toEqual(['in_transit', 'ready_for_pickup', 'failed_attempt']);
+    expect(result).toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it('uses specific failure codes and never borrows a broad state or finished flag for unknown scans', () => {
     // P_ND is an attempted delivery in Poczta Polska's event list, though its name is the in-delivery state.
     const failed = payload(); failed.mailInfo.events = [failed.mailInfo.events[2]];
@@ -189,7 +200,9 @@ describe('Poczta Polska identity-bound scans', () => {
     // A failure code the widget colours red that the list does not name stays an exception.
     Object.assign(failed.mailInfo.events[0], { code: 'P_NDPJ' });
     expect(parsePocztaPolska(failed, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
-    expect(['P_ADR', 'P_NDD', 'P_ZPNP'].map(code => classifyPocztaPolskaStatus(code)?.stage)).toEqual(['failed_attempt', 'failed_attempt', 'failed_attempt']);
+    expect(['P_ADR', 'P_ZPNP'].map(code => classifyPocztaPolskaStatus(code)?.stage)).toEqual(['failed_attempt', 'failed_attempt']);
+    // A forwarding after the attempt, which has its own row, sends the item from the office for another round.
+    expect(classifyPocztaPolskaStatus('P_NDD')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(['P_DS', 'P_S', 'P_OWP', 'P_PWP', 'P_ZDUN'].map(code => classifyPocztaPolskaStatus(code)?.stage))
       .toEqual(['delivered', 'delivered', 'delivered', 'ready_for_pickup', 'returned']);
     const unknown = payload(); Object.assign(unknown.mailInfo.events.at(-1), { code: '__proto__', name: 'Unmapped scan' });

@@ -167,9 +167,9 @@
       "code": "P_NDD",
       "wording": "Attempted delivery - redirected",
       "language": "en",
-      "stage": "failed_attempt",
-      "confirmedBy": "official-doc",
-      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as an attempt after which the item is forwarded (Próba doręczenia - dosłanie)."
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as an attempt after which the item is forwarded (Próba doręczenia - dosłanie). Its tracker shows it under the in-delivery state after the attempt (P_A) and the notice to collect the item (P_KWD), and the next round follows (P_WDML): the item leaves the office for another round, and the attempt has its own row."
     },
     {
       "code": "P_ZPNP",
