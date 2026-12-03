@@ -1,0 +1,89 @@
+{
+  "id": "meidong-international",
+  "displayName": "Meidong International Freight",
+  "aliases": [
+    "美东国际货运代理",
+    "深圳市美东国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1f5fa8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "meidong-international",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "provider_code",
+    "delivered_at",
+    "offset_timestamps",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://mgdchina.ai-ops.vip/#/public-tracking?orderNum={trackingNumber}",
+    "searchUrl": "https://mgdchina.ai-ops.vip/#/public-tracking",
+    "canaryUrl": "https://mgdchina.ai-ops.vip/",
+    "shows": [
+      "status",
+      "history",
+      "progress_rail",
+      "origin_country",
+      "destination_country",
+      "parcel_count",
+      "customer_reference",
+      "order_reference",
+      "delivery_tracking_number",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "delivered_at",
+      "offset_timestamps",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "progress_rail",
+      "origin_country",
+      "parcel_count",
+      "customer_reference",
+      "order_reference",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "signatory"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "mgdchina.ai-ops.vip"
+      ],
+      "pathPattern": "^/(?:index\\.html)?$",
+      "fragment": "^/public-tracking\\?(?:[^#]*&)?orderNum=([^&,]+)"
+    }
+  ],
+  "detection": []
+}

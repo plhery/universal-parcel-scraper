@@ -74898,6 +74898,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "meidong-international": {
+    "displayName": "Meidong International Freight",
+    "color": "#1f5fa8",
+    "aliases": [
+      "美东国际货运代理",
+      "深圳市美东国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "meidong-international"
+    },
+    "canaryUrl": "https://mgdchina.ai-ops.vip/",
+    "trackingUrlTemplate": "https://mgdchina.ai-ops.vip/#/public-tracking?orderNum={trackingNumber}",
+    "trackingSearchUrl": "https://mgdchina.ai-ops.vip/#/public-tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "mgdchina.ai-ops.vip"
+        ],
+        "pathPattern": "^/(?:index\\.html)?$",
+        "fragment": "^/public-tracking\\?(?:[^#]*&)?orderNum=([^&,]+)"
+      }
+    ],
+    "detectionRules": []
+  },
   "meihoo-pegasus": {
     "displayName": "MeiHoo Pegasus",
     "color": "#e0c060",
@@ -131241,6 +131271,7 @@ export const CARRIER_IDS = [
   "mega-swift",
   "megacity-courier",
   "meichang-international",
+  "meidong-international",
   "meihoo-pegasus",
   "meihuan-international",
   "meijia-cross-border",
@@ -135130,6 +135161,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mega-swift": [],
   "megacity-courier": [],
   "meichang-international": [],
+  "meidong-international": [],
   "meihoo-pegasus": ["meihoo-pegasus-1"],
   "meihuan-international": [],
   "meijia-cross-border": [],

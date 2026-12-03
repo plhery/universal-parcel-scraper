@@ -1769,6 +1769,7 @@ import { adapter as meadowlarkLogistics } from '../carriers/meadowlark-logistics
 import { adapter as meest } from '../carriers/meest/adapter.js';
 import { adapter as megaSwift } from '../carriers/mega-swift/adapter.js';
 import { adapter as meichangInternational } from '../carriers/meichang-international/adapter.js';
+import { adapter as meidongInternational } from '../carriers/meidong-international/adapter.js';
 import { adapter as meihooPegasus } from '../carriers/meihoo-pegasus/adapter.js';
 import { adapter as meihuanInternational } from '../carriers/meihuan-international/adapter.js';
 import { adapter as meijiaCrossBorder } from '../carriers/meijia-cross-border/adapter.js';
@@ -4940,6 +4941,7 @@ export const REGISTRY: RegistryDefinition = {
     "meest": meest,
     "mega-swift": megaSwift,
     "meichang-international": meichangInternational,
+    "meidong-international": meidongInternational,
     "meihoo-pegasus": meihooPegasus,
     "meihuan-international": meihuanInternational,
     "meijia-cross-border": meijiaCrossBorder,
@@ -8500,6 +8502,7 @@ export const REGISTRY: RegistryDefinition = {
     "mega-swift": "mega-swift",
     "megacity-courier": "universal",
     "meichang-international": "meichang-international",
+    "meidong-international": "meidong-international",
     "meihoo-pegasus": "meihoo-pegasus",
     "meihuan-international": "meihuan-international",
     "meijia-cross-border": "meijia-cross-border",
