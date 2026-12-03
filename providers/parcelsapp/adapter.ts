@@ -592,11 +592,15 @@ function knownClock(name: unknown, status: string, destination: string | null, o
  * Parcelforce's are the labels of Royal Mail's tracker on London time, at
  * home and beyond Europe: a South African office's scans have the instants of
  * the South African post's own clock that way. Their European partners'
- * relays keep another clock (`royalMailRelay`).
+ * relays keep another clock (`royalMailRelay`). Intelcom Express's are
+ * Intelcom's epoch milliseconds on Montreal's clock: Intelcom's own instants
+ * came four hours after its digits in summer and five in winter. Its rows
+ * under "Dragonfly Shipping Canada" are those instants.
  */
 const HOME_CLOCKS: Readonly<Record<string, string>> = {
   italypost: 'Europe/Rome', landmarkglobal: 'America/Chicago', newzealandpost: 'Pacific/Auckland', singaporepost: 'Asia/Singapore',
   sunyousytrack: 'Asia/Shanghai', royalmail: 'Europe/London', parcelforce: 'Europe/London', parcelforceworldwide: 'Europe/London',
+  intelcomexpress: 'America/Toronto',
 };
 /**
  * Correios Brazil's dates, under any of its names, are Brasília's clock for
