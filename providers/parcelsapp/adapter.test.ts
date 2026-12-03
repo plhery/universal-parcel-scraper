@@ -1051,6 +1051,21 @@ describe('ParcelsApp result parsing', () => {
     expect(reply).toMatchObject({ reported_carriers: ['Evri'], discovered_carrier: 'evri-uk' });
   });
 
+  it('reads FedEx Cross Border scans on the clock of the hub their location names, not London\'s', () => {
+    // Live shape: FedEx International Connect's hub clocks labelled UTC. Its own tracker states the Dutch scans an
+    // hour earlier, and the British ones at the same digits in winter.
+    const reply = parseParcelsAppResponse({ carriers: ['FedEx Cross Border'], states: [
+      { date: '2026-12-02T08:59:07Z', status: 'Site scan', location: 'EXAMPLE TOWN, AB1 2CD, GB', carrier: 0 },
+      { date: '2026-11-30T16:05:00Z', status: 'Customs cleared', location: 'AMSTERDAM, NL', carrier: 0 },
+      { date: '2026-11-27T14:30:45Z', status: 'Shipment manifested for departure', location: 'EXAMPLE TOWN, 1234AB, NL', carrier: 0 },
+    ] }, number, identity());
+    expect(reply.events?.map((scan) => [scan.time, scan.time_zone, scan.time_zone_basis])).toEqual([
+      ['2026-12-02T08:59:07.000Z', 'Europe/London', 'place'],
+      ['2026-11-30T15:05:00.000Z', 'Europe/Amsterdam', 'place'],
+      ['2026-11-27T13:30:45.000Z', 'Europe/Amsterdam', 'place'],
+    ]);
+  });
+
   it('reads DHL Express scans on the clock of the facility their location names', () => {
     // Live shape (2026-10-06): the facility's clock labeled UTC. Ship24 gives the
     // same clocks with the offsets below.

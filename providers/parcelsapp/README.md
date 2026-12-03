@@ -127,7 +127,9 @@ alone is enough. The browser step exists for future protocol changes.
   keeps the UTC digits and re-reads them in the first zone it finds:
   1. the home clock of a network ParcelsApp names its own way (see Home clocks below),
      else the catalog zone of the scan's carrier (`carriers[state.carrier]`), unless it is
-     UTC or CTT's, whose sites name their own clock (see CTT below);
+     UTC or CTT's, whose sites name their own clock (see CTT below), or FedEx International
+     Connect's ("FedEx Cross Border"), whose London clock is only its British hub's: its
+     tracker writes each scan on the clock of the hub that made it;
   2. the country at the end of `location`, past a trailing postcode ("Example Town,
      Denmark, 4600") or by the code FedEx writes before one, after a town and its region
      ("EXAMPLE TOWN, RR, IT 12345", a French département by its number), or the country the location reports once its "Country"

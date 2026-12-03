@@ -1665,6 +1665,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   if (carrier === 'international-bridge') return 'UTC';
   if (carrier === 'correios-br') return CORREIOS_BRAZIL_CLOCK;
   if (carrier === 'spx-br') return SHOPEE_BRAZIL_CLOCK;
+  // FedEx International Connect's catalog clock, London's, is only its British hub's: its tracker writes each scan on
+  // the clock of the hub that made it, which ParcelsApp files under "FedEx Cross Border". Read on London's clock, a
+  // parcel's scans in the Netherlands came an hour after FedEx International Connect's own history, so the place dates them.
+  if (carrier === 'fedex-international-connect') return undefined;
   // SEKO's rows of an OmniParcel parcel have the digits of OmniParcel's tracker on its default clock, a fixed +10:00,
   // wherever the scan was: read on SEKO's Chicago clock, the catalog's, a parcel's scans in Canada came 16 hours after
   // the tracker's UTC instants of them.
