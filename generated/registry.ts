@@ -374,6 +374,7 @@ import { adapter as chengzhiSupplyChain } from '../carriers/chengzhi-supply-chai
 import { adapter as chenxiInternational } from '../carriers/chenxi-international/adapter.js';
 import { adapter as chenyuFreight } from '../carriers/chenyu-freight/adapter.js';
 import { adapter as chfGlobalLogistics } from '../carriers/chf-global-logistics/adapter.js';
+import { adapter as chicExpress } from '../carriers/chic-express/adapter.js';
 import { adapter as chicagoMessengerService } from '../carriers/chicago-messenger-service/adapter.js';
 import { adapter as chilexpress } from '../carriers/chilexpress/adapter.js';
 import { adapter as chinaAirlinesCargo } from '../carriers/china-airlines-cargo/adapter.js';
@@ -3134,6 +3135,7 @@ export const REGISTRY: RegistryDefinition = {
     "chenxi-international": chenxiInternational,
     "chenyu-freight": chenyuFreight,
     "chf-global-logistics": chfGlobalLogistics,
+    "chic-express": chicExpress,
     "chicago-messenger-service": chicagoMessengerService,
     "chilexpress": chilexpress,
     "china-airlines-cargo": chinaAirlinesCargo,
@@ -6047,7 +6049,7 @@ export const REGISTRY: RegistryDefinition = {
     "chenxi-international": "chenxi-international",
     "chenyu-freight": "chenyu-freight",
     "chf-global-logistics": "chf-global-logistics",
-    "chic-express": "universal",
+    "chic-express": "chic-express",
     "chicago-messenger-service": "chicago-messenger-service",
     "chilexpress": "chilexpress",
     "china-airlines-cargo": "china-airlines-cargo",

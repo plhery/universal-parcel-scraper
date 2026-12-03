@@ -22666,7 +22666,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "chic-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.chicexpressglobal.com/tracking/",
     "trackingUrlTemplate": "https://www.chicexpressglobal.com/tracking/?s={trackingNumber}",
