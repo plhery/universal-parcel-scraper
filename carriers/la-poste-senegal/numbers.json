@@ -37,8 +37,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "j-and-t",
-          "j-and-t-cn"
+          "j-and-t-cn",
+          "j-and-t"
         ]
       },
       "note": "Example of a Jotnaci number in the placeholder of La Poste du Sénégal's own tracking field; the page's script sends numbers starting with JT to the Jotnaci history."

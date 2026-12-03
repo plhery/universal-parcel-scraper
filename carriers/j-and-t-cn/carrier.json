@@ -103,6 +103,7 @@
       "id": "j-and-t-cn-1",
       "pattern": "^JT\\d{13}$",
       "confidence": "low",
+      "preferred": true,
       "servedCountriesOnly": true
     }
   ]

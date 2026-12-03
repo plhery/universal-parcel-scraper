@@ -56277,6 +56277,7 @@
       {
         "pattern": "^JT\\d{13}$",
         "confidence": "low",
+        "preferred": true,
         "servedCountriesOnly": true
       }
     ]

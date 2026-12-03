@@ -56282,6 +56282,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^JT\\d{13}$",
         "confidence": "low",
+        "preferred": true,
         "servedCountriesOnly": true
       }
     ]

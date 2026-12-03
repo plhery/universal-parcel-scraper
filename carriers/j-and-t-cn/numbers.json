@@ -18,8 +18,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "j-and-t",
-          "j-and-t-cn"
+          "j-and-t-cn",
+          "j-and-t"
         ]
       },
       "note": "An archived lookup on J&T China's own tracker carries this waybill in its address; the capture holds the page shell, so no history was visible."
@@ -41,8 +41,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "j-and-t",
-          "j-and-t-cn"
+          "j-and-t-cn",
+          "j-and-t"
         ]
       },
       "note": "An archived lookup on J&T China's own tracker carries this waybill, typed in lower case, in its address; the capture was not opened, and the page loads its history by script."

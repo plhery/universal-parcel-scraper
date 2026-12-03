@@ -6889,7 +6889,7 @@
       "j-and-t",
       "j-and-t-cn"
     ],
-    "reason": "J&T's Philippine and Chinese networks both print JT and thirteen digits, so detection offers both and the user's choice decides."
+    "reason": "J&T's Philippine and Chinese networks both print JT and thirteen digits, so detection offers both, J&T China first, and the user's choice decides."
   },
   {
     "shape": "JNCN followed by twelve digits",

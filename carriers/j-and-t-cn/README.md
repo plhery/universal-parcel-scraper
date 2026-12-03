@@ -55,7 +55,9 @@ failure, and a network failure gets one retry.
 The tracker accepts thirteen digits, or `JT` or `UT` followed by thirteen digits, and puts `JT`
 before thirteen bare digits. Archived lookups on J&T China's tracker carry `JT` numbers. J&T's
 Philippine network prints the same `JT` and thirteen digits, so `j-and-t-cn-1` only suggests
-J&T China alongside J&T Express, and keeps it to China (`servedCountriesOnly`): for a lookup from
+J&T China alongside J&T Express. The rule is preferred, so J&T China comes first: parcels tracked
+under these numbers abroad are nearly always J&T China's. It keeps J&T China to China
+(`servedCountriesOnly`): for a lookup from
 another country, recognition asks J&T China only once the other candidates have missed the number.
 Bare thirteen-digit numbers are shared by many carriers and have no rule.
 
