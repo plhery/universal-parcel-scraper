@@ -23,8 +23,9 @@ parcels. Tracked through its tenant of the rtb56 tracking platform.
 
 ## Notes
 
-- Every row states `+08:00`, the delivering carrier's rows at the destination too, so rows keep
-  their wall clocks and the result keeps the tracker's order.
+- Each row states an offset, `+08:00` on most, the delivering carrier's rows at the destination
+  included, so the offset is not always the row's: YWE's order record came with `-05:00` on the digits
+  of YWE's own UTC instant. So rows keep their wall clocks and the result keeps the tracker's order.
 - YITU's first scans carry a code (`IR`, `AF`, `DF`); its later ones come in Chinese without one.
   Both are mapped in [`statuses.json`](statuses.json); the delivering carrier's English scans go
   through the shared wording rules.
@@ -35,6 +36,9 @@ parcels. Tracked through its tenant of the rtb56 tracking platform.
 
 - No delivery estimate or weight.
 - The delivering carrier is not named, so an onward number comes without a carrier.
+- ParcelsApp names the line by its slug, `ytgyl-cn`, which is not one of YITU's names in the
+  catalog: read on YITU's clock, ParcelsApp's copies of DHL's scans in Germany came seven hours
+  early. Its rows there keep their wall clocks.
 
 ## Numbers
 
