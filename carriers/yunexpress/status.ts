@@ -228,6 +228,11 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Departed from the regional hub', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived in your region', { status: 'in_transit', stage: 'in_transit' }],
   ['Out for delivery with the courier', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // J&T Germany's German rows, at the minutes of its English ones: its transit center's arrival and departure, and the
+  // van's loading that its English calls "Your package has been loaded and is on its way to you".
+  ['Die Sendung ist im Umschlagzentrum eingetroffen und wird für den Weitertransport zur nächsten Station vorbereitet', { status: 'in_transit', stage: 'in_transit' }],
+  ['Die Sendung wird vom Umschlagzentrum an den nächsten Bestimmungsort versandt', { status: 'in_transit', stage: 'in_transit' }],
+  ['Die Sendung ist verladen und wird Ihnen in Kürze zugestellt', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
 ];
 
 /**
