@@ -75903,7 +75903,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Ho_Chi_Minh",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "netco-post",
+      "localClocks": true
     },
     "canaryUrl": "https://netco.com.vn/vi/tracking",
     "trackingUrlTemplate": "https://netco.com.vn/vi/tracking?code={trackingNumber}",

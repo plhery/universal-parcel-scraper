@@ -184,6 +184,7 @@ import { statusMap as asendia } from '../../carriers/asendia/status.js';
 import { statusMap as aslTrack } from '../../carriers/asl-track/status.js';
 import { statusMap as asyadExpress } from '../../carriers/asyad-express/status.js';
 import { statusMap as nepalPost } from '../../carriers/nepal-post/status.js';
+import { statusMap as netcoPost } from '../../carriers/netco-post/status.js';
 import { statusMap as wpGround } from '../../carriers/wp-ground/status.js';
 import { statusMap as logisticsSolution } from '../../carriers/logistics-solution/status.js';
 import { statusMap as qatarPost } from '../../carriers/qatar-post/status.js';
@@ -1659,6 +1660,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'hellmann': hellmannStatus,
   'honducor': honducorStatus,
   'neighbour-express': neighbourExpress,
+  'netco-post': netcoPost,
   'xls-futar': xlsFutarStatus,
   'the-delivery-group': theDeliveryGroup,
   'thabit-logistics': thabitLogistics,

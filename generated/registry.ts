@@ -1699,6 +1699,7 @@ import { adapter as navlungo } from '../carriers/navlungo/adapter.js';
 import { adapter as nege } from '../carriers/nege/adapter.js';
 import { adapter as neighbourExpress } from '../carriers/neighbour-express/adapter.js';
 import { adapter as nepalPost } from '../carriers/nepal-post/adapter.js';
+import { adapter as netcoPost } from '../carriers/netco-post/adapter.js';
 import { adapter as newCreationInternational } from '../carriers/new-creation-international/adapter.js';
 import { adapter as newsPackIndia } from '../carriers/news-pack-india/adapter.js';
 import { adapter as nextDayExpress } from '../carriers/next-day-express/adapter.js';
@@ -4615,6 +4616,7 @@ export const REGISTRY: RegistryDefinition = {
     "nege": nege,
     "neighbour-express": neighbourExpress,
     "nepal-post": nepalPost,
+    "netco-post": netcoPost,
     "new-creation-international": newCreationInternational,
     "news-pack-india": newsPackIndia,
     "next-day-express": nextDayExpress,
@@ -8028,7 +8030,7 @@ export const REGISTRY: RegistryDefinition = {
     "neighbour-express": "neighbour-express",
     "nepal-can-move": "universal",
     "nepal-post": "nepal-post",
-    "netco-post": "universal",
+    "netco-post": "netco-post",
     "netpost-vn": "universal",
     "new-creation-international": "new-creation-international",
     "new-post-vn": "universal",

@@ -18,18 +18,54 @@
   "timezone": "Asia/Ho_Chi_Minh",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "netco-post",
+    "steps": [
+      "direct",
+      "action",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "eta",
+    "service_name"
+  ],
   "portal": {
     "url": "https://netco.com.vn/vi/tracking?code={trackingNumber}",
     "searchUrl": "https://netco.com.vn/vi/tracking",
     "canaryUrl": "https://netco.com.vn/vi/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "eta",
+      "service_name",
+      "weight",
+      "pieces",
+      "recipient_name",
+      "recipient_address"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "eta",
+      "service_name"
+    ],
+    "discarded": [
+      "weight",
+      "pieces",
+      "recipient_name",
+      "recipient_address"
+    ],
+    "unavailable": [
+      "location",
+      "sender_name",
+      "signatory",
+      "offset_timestamps",
+      "destination_country"
+    ]
   },
   "links": [
     {
