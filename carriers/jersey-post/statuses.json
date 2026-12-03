@@ -7,6 +7,7 @@
     {"wording": "Item assigned to Flight", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Bag received in destination country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from the post abroad."},
     {"wording": "Item received at inbound office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from the post abroad. The destination's office of exchange, not an acceptance, which the shared wording rules would read."},
+    {"wording": "Received on Island", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Relayed from the post abroad, with the island as its place (Guernsey), after Jersey Post's wait for the item: the item arrived on that island, not an acceptance."},
     {"wording": "Departed international distribution centre", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from the post abroad."},
     {"wording": "Unsuccessful Delivery Attempt - Incorrect/illegible/incomplete address", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "Relayed from the post abroad, with the reason after a dash."},
     {"wording": "Item Available for Collection by Customer", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "Relayed from the post abroad."},

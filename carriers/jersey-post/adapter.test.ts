@@ -222,6 +222,7 @@ describe('Jersey Post status vocabulary', () => {
     }
     expect(statusMapAnswer({ carrier: 'jersey-post', description: 'Unsuccessful Delivery Attempt - Addressee absent' }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'jersey-post', description: 'Received on Island' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'jersey-post', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
     // Wording the map does not know falls to the shared wording rules.
     expect(jerseyPostStage('Item out for delivery')).toMatchObject({ stage: 'out_for_delivery' });

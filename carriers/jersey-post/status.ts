@@ -18,6 +18,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['bag received in destination country', 'in_transit'],
   // The destination post's office of exchange, not an acceptance.
   ['item received at inbound office of exchange', 'in_transit'],
+  // Relayed with the island as its place (Guernsey): the item arrived there, not an acceptance.
+  ['received on island', 'in_transit'],
   ['item received', 'in_transit'],
   ['item held by customs', 'customs'],
   // On its way from the office of exchange; in the histories seen, a delivery attempt came after it.
