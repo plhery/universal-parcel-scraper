@@ -1,0 +1,10 @@
+{
+  "error": null,
+  "message": "Success",
+  "status": 200,
+  "data": {
+    "trackingNumber": "RR000000005UG",
+    "mailGroup": "ORDINARY",
+    "details": []
+  }
+}

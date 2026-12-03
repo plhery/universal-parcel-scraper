@@ -1,4 +1,15 @@
 {
   "carrier": "posta-uganda",
-  "entries": []
+  "entries": [
+    {"code": "NEW_MAIL", "wording": "New mail", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The item was registered at a counter."},
+    {"code": "IN_BAG", "wording": "In bag", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "ADDED_TO_BAG", "wording": "Added to bag", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "TRANSFERRED", "wording": "Transferred", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Sent on to another office."},
+    {"code": "IN_TRANSIT", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "RECEIVED", "wording": "Received", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "INTIMATED", "wording": "Ready For Pick Up", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The page’s words: the addressee was told to collect the item."},
+    {"code": "DELIVERED", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "PENDING", "wording": "Pending", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "Mail waiting on an office’s action; it keeps the stage of the scan before it."},
+    {"code": "READY", "wording": "Ready", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "Mail waiting on an office’s action; it keeps the stage of the scan before it."}
+  ]
 }

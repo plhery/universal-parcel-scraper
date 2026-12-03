@@ -1,0 +1,28 @@
+{
+  "error": null,
+  "message": "Success",
+  "status": 200,
+  "data": [
+    {
+      "trackingNumber": "CP000000005UG",
+      "mailGroup": "PARCEL",
+      "details": [
+        {
+          "status": "INTIMATED",
+          "description": null,
+          "createdAt": "2026-11-21T08:15:00"
+        },
+        {
+          "status": "PENDING",
+          "description": "Awaiting processing",
+          "createdAt": "2026-11-20T16:45:30"
+        },
+        {
+          "status": "NEW_MAIL",
+          "description": "",
+          "createdAt": "2026-11-20T09:00:00"
+        }
+      ]
+    }
+  ]
+}

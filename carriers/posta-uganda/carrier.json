@@ -17,18 +17,47 @@
   "timezone": "Africa/Kampala",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "posta-uganda",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 674
+    },
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
   "portal": {
     "searchUrl": "https://client.eposta.ug/tracking",
     "helpUrl": "https://ugapost.co.ug/",
-    "canaryUrl": "https://ugapost.co.ug/",
-    "shows": [],
-    "scraped": [],
+    "canaryUrl": "https://client.eposta.ug/tracking",
+    "shows": [
+      "status",
+      "history",
+      "event_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "event_details"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "location",
+      "sender_name",
+      "recipient_name",
+      "signatory",
+      "delivered_at",
+      "destination_country"
+    ]
   },
   "links": [],
   "detection": []

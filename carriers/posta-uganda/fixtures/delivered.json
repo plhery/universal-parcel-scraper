@@ -1,0 +1,52 @@
+{
+  "error": null,
+  "message": "Success",
+  "status": 200,
+  "data": {
+    "trackingNumber": "RR000000005UG",
+    "mailGroup": "REGISTERED",
+    "status": "DELIVERED",
+    "details": [
+      {
+        "status": "NEW_MAIL",
+        "description": "Mail item registered at SAMPLE POST OFFICE",
+        "createdAt": "2026-10-05T09:12:44.123456+03:00"
+      },
+      {
+        "status": "IN_BAG",
+        "description": "Mail item added to bag for KAMPALA GPO",
+        "createdAt": "2026-10-05T15:40:02+03:00"
+      },
+      {
+        "status": "TRANSFERRED",
+        "description": "Bag dispatched to KAMPALA GPO",
+        "createdAt": "2026-10-06T07:05:10+03:00"
+      },
+      {
+        "status": "RECEIVED",
+        "description": "Mail item received at KAMPALA GPO",
+        "createdAt": "2026-10-07T10:30:00+03:00"
+      },
+      {
+        "status": "RECEIVED",
+        "description": "Mail item received at KAMPALA GPO",
+        "createdAt": "2026-10-07T10:30:00+03:00"
+      },
+      {
+        "status": "",
+        "description": "",
+        "createdAt": "2026-10-07T10:31:00+03:00"
+      },
+      {
+        "status": "INTIMATED",
+        "description": "Addressee notified to collect the item",
+        "createdAt": "2026-10-07T11:02:19+03:00"
+      },
+      {
+        "status": "DELIVERED",
+        "description": "Mail item delivered",
+        "createdAt": "2026-10-09T14:20:00Z"
+      }
+    ]
+  }
+}

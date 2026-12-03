@@ -84611,9 +84611,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Kampala",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "posta-uganda",
+      "recognitionRank": 674,
+      "localClocks": true
     },
-    "canaryUrl": "https://ugapost.co.ug/",
+    "canaryUrl": "https://client.eposta.ug/tracking",
     "trackingSearchUrl": "https://client.eposta.ug/tracking",
     "helpUrl": "https://ugapost.co.ug/",
     "linkRules": [],
