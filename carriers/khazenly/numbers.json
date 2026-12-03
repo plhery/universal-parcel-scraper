@@ -1,5 +1,25 @@
 {
   "carrier": "khazenly",
-  "gap": "No public page shows a Khazenly number.",
-  "records": []
+  "records": [
+    {
+      "number": "KH-HBA-08997921",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/yahyaAboamer/hba-platform/blob/30c5453a82f9cb65643a2645671ffdd0ed4c9c02/app/modules/operations/services/khazenly_tracking.py",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "reportedRole": "Khazenly order number"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The example number of a shop's open-source client for Khazenly's tracking service. The tracker answers it with a customer return's rows."
+    }
+  ]
 }

@@ -2736,6 +2736,12 @@
     "reason": "Only one archived number from the Kerry Express years has this layout, too little to tell its range or whether it is still issued."
   },
   {
+    "carrier": "khazenly",
+    "pattern": "^KH[A-Z]{1,12}\\d{4,12}$",
+    "kind": "by_design",
+    "reason": "A single public Khazenly order number shows this layout, KH, a shop's code and digits, too few to back a rule."
+  },
+  {
     "carrier": "kit-tk",
     "pattern": "^[А-ЯЁ]{6}\\d{10}$",
     "kind": "by_design",

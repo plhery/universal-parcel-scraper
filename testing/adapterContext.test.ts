@@ -1576,6 +1576,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'bee-fast': ['BF123456'],
   solitair: ['123-12345675'],
   topnic: ['AB1234567890'],
+  cititrans: ['CT1234567890'],
+  teleport: ['TNTZ12345678901234MY'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

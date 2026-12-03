@@ -6911,6 +6911,10 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   topnic: 'The order tracking page takes the number from its path and draws the rows in the browser from the reply the adapter reads, and no public number is known to check the page against.',
   'buho-logistics': 'The tracker takes the number from its id parameter and draws the order in the browser from the reply the adapter reads, and no rendered case records what it shows for an unknown number.',
   pago: 'The site takes the number from its number parameter and draws the reply in the browser from the service the adapter reads, and no public number is known to check the page against.',
+  auexpress: 'The tracking page takes the number from its OrderId parameter and draws the rows in the browser from the reply the adapter reads, and no public number is known to check the page against.',
+  khazenly: 'The tracking page takes the number, with its hyphens, from its referenceNumber parameter and draws the timeline in the browser from the reply the adapter reads, and no rendered case records what it shows for an unknown number.',
+  'kwick-box': 'The home page posts the all-digit number from its path to the tracker and draws the shipment in the browser, leaves the page unchanged with no notice for an unknown number, and no public number finds a shipment.',
+  teleport: 'The tracking page reads the numbers from its tracking_number parameter and draws the rows in the browser from the reply the adapter reads, and no public number is known to check the page against.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];

@@ -14171,7 +14171,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Australia/Sydney",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "auexpress",
+      "localClocks": true
     },
     "canaryUrl": "https://www.auexpress.com/tracking",
     "trackingUrlTemplate": "https://www.auexpress.com/tracking?OrderId={trackingNumber}",
@@ -24022,7 +24023,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cititrans",
+      "localClocks": true
     },
     "canaryUrl": "https://www.cititrans.com/",
     "trackingSearchUrl": "https://www.cititrans.com/trajectory",
@@ -26620,7 +26622,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Lagos",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "courier-plus-ng",
+      "localClocks": true
     },
     "canaryUrl": "https://selfservice.courierplus-ng.com/track-shipment",
     "trackingSearchUrl": "https://selfservice.courierplus-ng.com/track-shipment",
@@ -38541,7 +38544,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Moscow",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "express-ru",
+      "localClocks": true
     },
     "canaryUrl": "https://www.express.ru/",
     "trackingSearchUrl": "https://www.express.ru/office/tracking",
@@ -62985,7 +62989,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Cairo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "khazenly"
     },
     "canaryUrl": "https://track.khazenly.com/",
     "trackingUrlTemplate": "https://track.khazenly.com/?referenceNumber={trackingNumber}",
@@ -64726,9 +64730,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Riyadh",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "kwick-box",
+      "localClocks": true
     },
     "canaryUrl": "https://www.kwick-box.com/",
+    "trackingUrlTemplate": "https://www.kwick-box.com/{trackingNumber}/",
     "trackingSearchUrl": "https://www.kwick-box.com/",
     "helpUrl": "https://www.kwick-box.com/en/contactUs/",
     "linkRules": [],
@@ -95636,10 +95642,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Ho_Chi_Minh",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "shipx-asia",
+      "localClocks": true
     },
     "canaryUrl": "https://shipx.asia/toolkit/shipment-tracker",
-    "trackingUrlTemplate": "https://shipx.asia/toolkit/shipment-tracker?trackingNumber={trackingNumber}",
     "trackingSearchUrl": "https://shipx.asia/toolkit/shipment-tracker",
     "helpUrl": "https://shipx.asia/contact-us",
     "linkRules": [
@@ -103517,7 +103523,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Kuala_Lumpur",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "teleport",
+      "localClocks": true
     },
     "canaryUrl": "https://www.teleport.asia/track",
     "trackingUrlTemplate": "https://www.teleport.asia/track?tracking_number={trackingNumber}",

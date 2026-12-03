@@ -1,0 +1,7 @@
+{"Code":0,"OrderId":"ZH10000000001","Warning":"","IDUploaded":true,"Origin":"Sydney","Destination":"Shanghai","LastLocation":"Shanghai","CurrentTrackTime":"2026-03-11 14:20:00","CurrentStatus":"Delivered","TransferOrderId":"TR1000000001","TransferVendor":"","BatchDate":"2026-03-04","CustomsClearance":true,"Delivered":true,"TrackList":[
+  {"StatusTime":"2026-03-02 09:30:00","Location":"Sydney Process Center","id_OrderStatus":1,"StatusDetail":"Shipment information received"},
+  {"StatusTime":"2026-03-04 22:10:00","Location":"Sydney Process Center","id_OrderStatus":2,"StatusDetail":"Departed from Sydney"},
+  {"StatusTime":"2026-03-04 22:10:00","Location":"Sydney Process Center","id_OrderStatus":2,"StatusDetail":"Departed from Sydney"},
+  {"StatusTime":"2026-03-11 14:20:00","Location":"Shanghai","id_OrderStatus":6,"StatusDetail":"Delivered"},
+  {"StatusTime":"2026-03-09 10:05:00","Location":"Shanghai","id_OrderStatus":5,"StatusDetail":"<a href=\"https://www.example.com/track?no=TR1000000001\" target=\"_blank\">Handed over to the domestic courier</a>"}
+],"Weight":"2.5","Duration":"9 days","ShipmentMethod":"Express","ReturnResult":"Success","Reference":"","Message":""}

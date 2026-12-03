@@ -14,18 +14,42 @@
   "timezone": "Africa/Cairo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "khazenly",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://track.khazenly.com/?referenceNumber={trackingNumber}",
     "searchUrl": "https://track.khazenly.com/",
     "canaryUrl": "https://track.khazenly.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "sender_name",
+      "merchant_reference",
+      "driver_name",
+      "driver_phone"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "sender_name",
+      "merchant_reference",
+      "driver_name",
+      "driver_phone"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight"
+    ]
   },
   "links": [
     {

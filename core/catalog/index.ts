@@ -14,6 +14,7 @@ import { ecoscootingReference } from '../../carriers/ecoscooting/number.js';
 import { FLIPPOST_ONE_LAYOUT, flippostWaybills } from '../../carriers/flippost/number.js';
 import { normalizeGogoXpressNumber } from '../../carriers/gogo-xpress/number.js';
 import { inpostUkTrackingUrl } from '../../carriers/inpost/number.js';
+import { KHAZENLY_LAYOUT, normalizeKhazenlyNumber } from '../../carriers/khazenly/number.js';
 import { MHI_LAYOUT, mhiPrintedNumber } from '../../carriers/mhi/number.js';
 import { NOEST_LAYOUT, noestRequestNumber } from '../../carriers/noest/number.js';
 import { orianSearchKey } from '../../carriers/orian/number.js';
@@ -75,6 +76,8 @@ export function trackingNumberForLink(carrierId: CarrierId, raw: string): string
   if (carrierId === 'mhi' && MHI_LAYOUT.test(normalized)) return mhiPrintedNumber(normalized);
   // NOEST's page finds a number only in capitals with a hyphen between its three blocks.
   if (carrierId === 'noest' && NOEST_LAYOUT.test(normalized)) return noestRequestNumber(normalized);
+  // Khazenly's service finds an order only with the hyphens around its shop code.
+  if (carrierId === 'khazenly' && KHAZENLY_LAYOUT.test(normalized)) return normalizeKhazenlyNumber(normalized);
   // Paperfly's page finds a number only with the hyphens between its parts.
   if (carrierId === 'paperfly' && PAPERFLY_LAYOUT.test(normalized)) return paperflyRequestNumber(normalized);
   // Spediamo's tracker finds a code only in its four hyphenated groups.

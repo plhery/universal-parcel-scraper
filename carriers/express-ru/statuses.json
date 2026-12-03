@@ -1,4 +1,20 @@
 {
   "carrier": "express-ru",
-  "entries": []
+  "entries": [
+    {
+      "code": "00002",
+      "wording": "Оформлена накладная",
+      "stage": "registered",
+      "language": "ru",
+      "confirmedBy": "official-doc",
+      "note": "A waybill made out, the status the API guide gives with this code."
+    },
+    {
+      "wording": "Груз передан на доставку курьеру. Ожидайте получения",
+      "stage": "out_for_delivery",
+      "language": "ru",
+      "confirmedBy": "official-doc",
+      "note": "Handed to the courier for delivery, the API guide's tracking example."
+    }
+  ]
 }

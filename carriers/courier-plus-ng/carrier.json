@@ -19,18 +19,46 @@
   "timezone": "Africa/Lagos",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "courier-plus-ng",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "eta"
+  ],
   "portal": {
     "searchUrl": "https://selfservice.courierplus-ng.com/track-shipment",
     "helpUrl": "https://www.courierplus-ng.com/contact-us/",
     "canaryUrl": "https://selfservice.courierplus-ng.com/track-shipment",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "origin",
+      "destination",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "signatory"
+    ],
+    "unavailable": [
+      "weight",
+      "service_name"
+    ]
   },
   "links": [
     {

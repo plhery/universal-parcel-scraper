@@ -22,19 +22,45 @@
   "timezone": "Asia/Ho_Chi_Minh",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "shipx-asia",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country"
+  ],
   "portal": {
-    "url": "https://shipx.asia/toolkit/shipment-tracker?trackingNumber={trackingNumber}",
     "searchUrl": "https://shipx.asia/toolkit/shipment-tracker",
     "helpUrl": "https://shipx.asia/contact-us",
     "canaryUrl": "https://shipx.asia/toolkit/shipment-tracker",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "progress_rail"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "provider_code"
+    ],
+    "discarded": [
+      "progress_rail"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "delivery_partner"
+    ]
   },
   "links": [
     {

@@ -19,18 +19,43 @@
   "timezone": "Europe/Moscow",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "express-ru",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://www.express.ru/office/tracking",
     "helpUrl": "https://www.express.ru/contacts",
     "canaryUrl": "https://www.express.ru/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "remarks",
+      "driver_name",
+      "origin",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "remarks",
+      "driver_name",
+      "origin",
+      "destination"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight"
+    ]
   },
   "links": [],
   "detection": [

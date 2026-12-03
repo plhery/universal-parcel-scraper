@@ -20,19 +20,55 @@
   "timezone": "Australia/Sydney",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "auexpress",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://www.auexpress.com/tracking?OrderId={trackingNumber}",
     "searchUrl": "https://www.auexpress.com/tracking",
     "helpUrl": "https://www.auexpress.com/support",
     "canaryUrl": "https://www.auexpress.com/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "departure_date",
+      "origin",
+      "destination",
+      "weight",
+      "recipient_verification",
+      "service_name",
+      "delivery_tracking_number",
+      "transit_time",
+      "notices"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "departure_date",
+      "origin",
+      "destination",
+      "weight",
+      "recipient_verification",
+      "service_name",
+      "delivery_tracking_number",
+      "transit_time",
+      "notices"
+    ],
+    "unavailable": [
+      "eta"
+    ]
   },
   "links": [
     {

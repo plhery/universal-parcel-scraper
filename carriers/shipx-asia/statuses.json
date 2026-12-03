@@ -1,4 +1,26 @@
 {
   "carrier": "shipx-asia",
-  "entries": []
+  "entries": [
+    {"code": "SHIPMENT_GENERATED", "wording": "The shipment has been generated.", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "ShipX booked the shipment."},
+    {"code": "CREATING_FAILED", "wording": "The process of creating the shipment failed.", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page counts it among the failures."},
+    {"code": "SHIPMENT_PICKED_UP", "wording": "The shipment has been picked up.", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"code": "SHIPMENT_DROPPED_OFF_AT_THE_COUNTER", "wording": "The shipment has been dropped off at the counter.", "stage": "accepted", "language": "en", "confirmedBy": "bundle"},
+    {"code": "SHIPMENT_RECEIVED_AT_HUB", "wording": "The shipment has been received at the hub.", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "ShipX’s origin hub took the shipment in."},
+    {"code": "SHIPMENT_PROCESSING_AT_HUB", "wording": "The shipment is being processed at the hub.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "SHIPMENT_LEFT_SGLINK_ORIGIN_FACILITY", "wording": "The shipment has left the ShipX origin facility.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "SHIPMENT_IN_TRANSIT", "wording": "The shipment is in transit.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Also the code of a partner carrier’s transit rows, whose wording the adapter writes in its place."},
+    {"code": "SHIPMENT_COMPLETED_THE_CUSTOMS_CLEARANCE", "wording": "The shipment has completed the customs clearance.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "SHIPMENT_HOLD_BY_CUSTOMS_AT_DESTINATION", "wording": "The shipment is on hold by customs at destination.", "stage": "customs", "language": "en", "confirmedBy": "bundle"},
+    {"code": "SHIPMENT_RECEIVERED_AT_DESTINATION", "wording": "The shipment has been received at the destination.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The code is spelled so; the shipment reached the destination country."},
+    {"code": "SHIPMENT_OUT_FOR_DELIVERY", "wording": "The shipment is out for delivery.", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"code": "SHIPMENT_DELIVERED", "wording": "The shipment has been delivered.", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"code": "SHIPMENT_DELIVERY_UNSUCCESSFUL", "wording": "Delivery was unsuccessful.", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as a hold."},
+    {"code": "SHIPMENT_RETUNRED_FROM_OVERSEAS", "wording": "The shipment has been returned from overseas.", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The code is spelled so."},
+    {"code": "SHIPMENT_HOLD_AT_POINT_OF_DELIVERY", "wording": "The shipment is on hold at point of delivery.", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page shows it as a hold."},
+    {"code": "SHIPMERNT_RETURNED_TO_SENDER", "wording": "The shipment has been returned to sender.", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The code is spelled so."},
+    {"code": "SHIPMENT_DAMAGED", "wording": "The shipment was damaged.", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
+    {"code": "SHIPMENT_LOST", "wording": "The shipment has been lost.", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
+    {"code": "SHIPMENT_FAILED_ATTEMPT", "wording": "Failed delivery attempt.", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle"},
+    {"code": "HOLD_FOR_PAYMENT", "wording": "The shipment is on hold for payment.", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page asks for customs or payment action."}
+  ]
 }

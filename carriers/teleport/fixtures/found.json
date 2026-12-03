@@ -1,0 +1,24 @@
+{
+  "data": [
+    {
+      "tracking_number": "TNTZ00000000000042MY",
+      "origin": { "country_code": "CN" },
+      "destination": { "country_code": "MY" },
+      "status_histories": [
+        { "status_code": "OK", "standard_remarks": "", "status_at": "2026-03-06T15:12:00", "hub": { "event_location": "Shah Alam Delivery Hub" }, "proof_of_delivery": { "delivery_images": ["https://example.invalid/proof-of-delivery.jpg"] } },
+        { "status_code": "WC", "standard_remarks": null, "status_at": "2026-03-06T09:05:00", "hub": { "event_location": "Shah Alam Delivery Hub" } },
+        { "status_code": "FO", "standard_remarks": "Not  home", "status_at": "2026-03-05T17:40:00", "hub": { "event_location": "Shah Alam Delivery Hub" } },
+        { "status_code": "WC", "standard_remarks": null, "status_at": "2026-03-05T09:30:00", "hub": { "event_location": "Shah Alam Delivery Hub" } },
+        { "status_code": "AF", "standard_remarks": "", "status_at": "2026-03-05T02:18:00", "hub": { "event_location": "Shah Alam Delivery Hub" } },
+        { "status_code": "XS", "standard_remarks": "Sorting completed", "status_at": "2026-03-04T22:47:00", "hub": null },
+        { "status_code": "CC", "standard_remarks": "Imports", "status_at": "2026-03-04T16:01:00", "hub": { "event_location": "KLIA Gateway" } },
+        { "status_code": "CC", "standard_remarks": "Imports", "status_at": "2026-03-04T16:01:00", "hub": { "event_location": "KLIA Gateway" } },
+        { "status_code": "CL", "standard_remarks": "", "status_at": "2026-03-04T11:35:00", "hub": { "event_location": "KLIA Gateway" } },
+        { "status_code": "AP", "standard_remarks": "", "status_at": "2026-03-03T20:10:00", "hub": { "event_location": "Shenzhen Gateway" } },
+        { "status_code": "FA", "standard_remarks": "", "status_at": "2026-03-03T08:42:00", "hub": { "event_location": "Shenzhen Processing Centre" } },
+        { "status_code": "PU", "standard_remarks": "", "status_at": "2026-03-02T16:25:00", "hub": { "event_location": "Shenzhen Processing Centre" } },
+        { "status_code": "OC", "standard_remarks": "", "status_at": "2026-03-02T10:03:00", "hub": null }
+      ]
+    }
+  ]
+}

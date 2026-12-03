@@ -1,29 +1,44 @@
 # Khazenly
 
-Khazenly parcels use enabled universal providers. There is no dedicated adapter.
+Khazenly is an Egyptian fulfilment and delivery company for online shops. Recipients follow its order numbers on its
+own tracking page, track.khazenly.com.
 
-Khazenly is an Egyptian fulfilment and delivery company for online shops. Recipients follow its
-order references on its own tracking page.
+## How it works
+
+1. `direct`: one `GET https://tracking-api.khazenly.com/api/v1/tracking/?referenceNumber={number}`, as the tracking
+   page sends it, with no cookie, token or CAPTCHA.
+2. `retry`: one more request when the first fails to reach the service or hangs. The first gets half of the budget.
+
+## Notes
+
+- The service answers an order with HTTP 200. It answers HTTP 500 with the JSON string "Request failed with status
+  code 404" for a number it does not hold and "Invalid reference number" for one it cannot read: only those two are
+  not found. Any other HTTP 500 is a failure.
+- The order must carry the number asked.
+- The page lists the order's statuses newest first and shows "Contact Success Manager", a step for Khazenly's support,
+  as "Order In Progress"; the adapter does the same. It stages the statuses the page translates as statuses.json
+  records, with returns reaching the warehouse as `returned`. Refund, cash collection and support steps move nothing.
+- Rows carry an instant in UTC.
+
+## Limitations
+
+- No place, delivery estimate or weight. The shop, its order number and the courier's name and phone, which the page
+  shows, are not read, nor the rows' notes, which it does not show.
 
 ## Numbers
 
-Its tracker takes a Khazenly order reference. No public page shows one, so there is no rule.
-
-## Why there is no adapter
-
-No public number is known to check its tracker's replies against.
-
-## Leads
-
-The tracking page sends a GET to
-`https://tracking-api.khazenly.com/api/v1/tracking/?referenceNumber=<number>`.
+Numbers are KH, the shop's code and digits, with hyphens, as the public sample in `numbers.json`. The service needs the
+hyphens: the adapter puts them back on a number given without them, taking the shop code as letters. There is no rule
+yet, so detection never offers the carrier: parcels reach it by an explicit carrier or a universal provider's carrier
+name.
 
 ## Links
 
-`track.khazenly.com/?referenceNumber=<number>` looks one order up (`&lang=en` or `&lang=ar` picks
-the language), and the library reads the number from that address.
+`track.khazenly.com/?referenceNumber=<number>` looks one order up (`&lang=en` or `&lang=ar` picks the language), and the
+library reads the number from that address.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `KHAZENLY_TRACKING_NUMBER` outside the repository for a found order (the public sample in `numbers.json` serves)
+and run `npm run test:carriers:live -- carriers/khazenly`. The not-found check asks an invented number, or
+`KHAZENLY_UNKNOWN_NUMBER` when set.

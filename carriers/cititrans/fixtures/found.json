@@ -1,0 +1,8 @@
+{"code":200,"message":"操作成功","data":[{"waybillNo":"CT1000000001","customerNo":"SHOP-1001","from_address_en":"Shenzhen","to_address_en":"Riyadh","track":[
+  {"tracking_date":"2026-03-11 14:20:00","tracking_gmt":"+03:00","tracking_detail_cn":"派送成功 (利雅得)","tracking_detail_en":"Delivered"},
+  {"tracking_date":"2026-03-10 08:05:00","tracking_gmt":"+03:00","tracking_detail_cn":"派送中 (利雅得)","tracking_detail_en":"Out for delivery"},
+  {"tracking_date":"2026-03-02 09:30:00","tracking_gmt":"+08:00","tracking_detail_cn":"运单创建","tracking_detail_en":"Shipment information received"},
+  {"tracking_date":"2026-03-04 22:10:00","tracking_gmt":"+08:00","tracking_detail_cn":"已出仓 (深圳)","tracking_detail_en":"Departed from the origin warehouse"},
+  {"tracking_date":"2026-03-04 22:10:00","tracking_gmt":"+08:00","tracking_detail_cn":"已出仓 (深圳)","tracking_detail_en":"Departed from the origin warehouse"},
+  {"tracking_date":"2026-03-08 16:30:00","tracking_gmt":"+03:00","tracking_detail_cn":"货物完成清关","tracking_detail_en":""}
+]}]}

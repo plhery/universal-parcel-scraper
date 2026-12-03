@@ -185,6 +185,7 @@ import { adapter as atlasAirCargo } from '../carriers/atlas-air-cargo/adapter.js
 import { adapter as atlasExpressCourier } from '../carriers/atlas-express-courier/adapter.js';
 import { adapter as atmadGlobalCargo } from '../carriers/atmad-global-cargo/adapter.js';
 import { adapter as atsHealthcare } from '../carriers/ats-healthcare/adapter.js';
+import { adapter as auexpress } from '../carriers/auexpress/adapter.js';
 import { adapter as auhawk } from '../carriers/auhawk/adapter.js';
 import { adapter as aunExpress } from '../carriers/aun-express/adapter.js';
 import { adapter as auod } from '../carriers/auod/adapter.js';
@@ -434,6 +435,7 @@ import { adapter as cintilanteRota } from '../carriers/cintilante-rota/adapter.j
 import { adapter as citiSprint } from '../carriers/citi-sprint/adapter.js';
 import { adapter as citilinkCargo } from '../carriers/citilink-cargo/adapter.js';
 import { adapter as citilogistics } from '../carriers/citilogistics/adapter.js';
+import { adapter as cititrans } from '../carriers/cititrans/adapter.js';
 import { adapter as cityAirExpress } from '../carriers/city-air-express/adapter.js';
 import { adapter as cityCourierGr } from '../carriers/city-courier-gr/adapter.js';
 import { adapter as cityExpressRs } from '../carriers/city-express-rs/adapter.js';
@@ -500,6 +502,7 @@ import { adapter as cotaxi } from '../carriers/cotaxi/adapter.js';
 import { adapter as courierCenter } from '../carriers/courier-center/adapter.js';
 import { adapter as courierIt } from '../carriers/courier-it/adapter.js';
 import { adapter as courierNow } from '../carriers/courier-now/adapter.js';
+import { adapter as courierPlusNg } from '../carriers/courier-plus-ng/adapter.js';
 import { adapter as courierSolutionsZa } from '../carriers/courier-solutions-za/adapter.js';
 import { adapter as courieritNz } from '../carriers/courierit-nz/adapter.js';
 import { adapter as couriernet } from '../carriers/couriernet/adapter.js';
@@ -777,6 +780,7 @@ import { adapter as expeditors } from '../carriers/expeditors/adapter.js';
 import { adapter as expertDeliveryServices } from '../carriers/expert-delivery-services/adapter.js';
 import { adapter as expressOne } from '../carriers/express-one/adapter.js';
 import { adapter as expressOneBg } from '../carriers/express-one-bg/adapter.js';
+import { adapter as expressRu } from '../carriers/express-ru/adapter.js';
 import { adapter as express2global } from '../carriers/express2global/adapter.js';
 import { adapter as expressair } from '../carriers/expressair/adapter.js';
 import { adapter as expressdaire } from '../carriers/expressdaire/adapter.js';
@@ -1396,6 +1400,7 @@ import { adapter as kenyaAirwaysCargo } from '../carriers/kenya-airways-cargo/ad
 import { adapter as kerryExpressTw } from '../carriers/kerry-express-tw/adapter.js';
 import { adapter as kex } from '../carriers/kex/adapter.js';
 import { adapter as kexExpressHk } from '../carriers/kex-express-hk/adapter.js';
+import { adapter as khazenly } from '../carriers/khazenly/adapter.js';
 import { adapter as khubaniAirPack } from '../carriers/khubani-air-pack/adapter.js';
 import { adapter as kilbourne } from '../carriers/kilbourne/adapter.js';
 import { adapter as kingDelivery } from '../carriers/king-delivery/adapter.js';
@@ -1438,6 +1443,7 @@ import { adapter as kunyuan } from '../carriers/kunyuan/adapter.js';
 import { adapter as kuqi } from '../carriers/kuqi/adapter.js';
 import { adapter as kurerAs } from '../carriers/kurer-as/adapter.js';
 import { adapter as kuwaitPost } from '../carriers/kuwait-post/adapter.js';
+import { adapter as kwickBox } from '../carriers/kwick-box/adapter.js';
 import { adapter as kyaKenyaShipping } from '../carriers/kya-kenya-shipping/adapter.js';
 import { adapter as kylm360 } from '../carriers/kylm360/adapter.js';
 import { adapter as kyoungdong } from '../carriers/kyoungdong/adapter.js';
@@ -2168,6 +2174,7 @@ import { adapter as shipglobalUs } from '../carriers/shipglobal-us/adapter.js';
 import { adapter as shiprocket } from '../carriers/shiprocket/adapter.js';
 import { adapter as shipter } from '../carriers/shipter/adapter.js';
 import { adapter as shipwaysIn } from '../carriers/shipways-in/adapter.js';
+import { adapter as shipxAsia } from '../carriers/shipx-asia/adapter.js';
 import { adapter as shipzii } from '../carriers/shipzii/adapter.js';
 import { adapter as shiqiInternational } from '../carriers/shiqi-international/adapter.js';
 import { adapter as shoplazzaLogistics } from '../carriers/shoplazza-logistics/adapter.js';
@@ -2361,6 +2368,7 @@ import { adapter as teamWorldwide } from '../carriers/team-worldwide/adapter.js'
 import { adapter as techlink } from '../carriers/techlink/adapter.js';
 import { adapter as tejCouriers } from '../carriers/tej-couriers/adapter.js';
 import { adapter as telaiFreight } from '../carriers/telai-freight/adapter.js';
+import { adapter as teleport } from '../carriers/teleport/adapter.js';
 import { adapter as teleship } from '../carriers/teleship/adapter.js';
 import { adapter as tenMensajeria } from '../carriers/ten-mensajeria/adapter.js';
 import { adapter as tengHong } from '../carriers/teng-hong/adapter.js';
@@ -3114,6 +3122,7 @@ export const REGISTRY: RegistryDefinition = {
     "atlas-express-courier": atlasExpressCourier,
     "atmad-global-cargo": atmadGlobalCargo,
     "ats-healthcare": atsHealthcare,
+    "auexpress": auexpress,
     "auhawk": auhawk,
     "aun-express": aunExpress,
     "auod": auod,
@@ -3363,6 +3372,7 @@ export const REGISTRY: RegistryDefinition = {
     "citi-sprint": citiSprint,
     "citilink-cargo": citilinkCargo,
     "citilogistics": citilogistics,
+    "cititrans": cititrans,
     "city-air-express": cityAirExpress,
     "city-courier-gr": cityCourierGr,
     "city-express-rs": cityExpressRs,
@@ -3429,6 +3439,7 @@ export const REGISTRY: RegistryDefinition = {
     "courier-center": courierCenter,
     "courier-it": courierIt,
     "courier-now": courierNow,
+    "courier-plus-ng": courierPlusNg,
     "courier-solutions-za": courierSolutionsZa,
     "courierit-nz": courieritNz,
     "couriernet": couriernet,
@@ -3706,6 +3717,7 @@ export const REGISTRY: RegistryDefinition = {
     "expert-delivery-services": expertDeliveryServices,
     "express-one": expressOne,
     "express-one-bg": expressOneBg,
+    "express-ru": expressRu,
     "express2global": express2global,
     "expressair": expressair,
     "expressdaire": expressdaire,
@@ -4325,6 +4337,7 @@ export const REGISTRY: RegistryDefinition = {
     "kerry-express-tw": kerryExpressTw,
     "kex": kex,
     "kex-express-hk": kexExpressHk,
+    "khazenly": khazenly,
     "khubani-air-pack": khubaniAirPack,
     "kilbourne": kilbourne,
     "king-delivery": kingDelivery,
@@ -4367,6 +4380,7 @@ export const REGISTRY: RegistryDefinition = {
     "kuqi": kuqi,
     "kurer-as": kurerAs,
     "kuwait-post": kuwaitPost,
+    "kwick-box": kwickBox,
     "kya-kenya-shipping": kyaKenyaShipping,
     "kylm360": kylm360,
     "kyoungdong": kyoungdong,
@@ -5097,6 +5111,7 @@ export const REGISTRY: RegistryDefinition = {
     "shiprocket": shiprocket,
     "shipter": shipter,
     "shipways-in": shipwaysIn,
+    "shipx-asia": shipxAsia,
     "shipzii": shipzii,
     "shiqi-international": shiqiInternational,
     "shoplazza-logistics": shoplazzaLogistics,
@@ -5290,6 +5305,7 @@ export const REGISTRY: RegistryDefinition = {
     "techlink": techlink,
     "tej-couriers": tejCouriers,
     "telai-freight": telaiFreight,
+    "teleport": teleport,
     "teleship": teleship,
     "ten-mensajeria": tenMensajeria,
     "teng-hong": tengHong,
@@ -6115,7 +6131,7 @@ export const REGISTRY: RegistryDefinition = {
     "atmad-global-cargo": "atmad-global-cargo",
     "ats-healthcare": "ats-healthcare",
     "atual-cargas": "universal",
-    "auexpress": "universal",
+    "auexpress": "auexpress",
     "auhawk": "auhawk",
     "aun-express": "aun-express",
     "auod": "auod",
@@ -6429,7 +6445,7 @@ export const REGISTRY: RegistryDefinition = {
     "citi-sprint": "citi-sprint",
     "citilink-cargo": "citilink-cargo",
     "citilogistics": "citilogistics",
-    "cititrans": "universal",
+    "cititrans": "cititrans",
     "city-air-express": "city-air-express",
     "city-courier-gr": "city-courier-gr",
     "city-express-rs": "city-express-rs",
@@ -6514,7 +6530,7 @@ export const REGISTRY: RegistryDefinition = {
     "courier-express-malta": "universal",
     "courier-it": "courier-it",
     "courier-now": "courier-now",
-    "courier-plus-ng": "universal",
+    "courier-plus-ng": "courier-plus-ng",
     "courier-solutions-za": "courier-solutions-za",
     "courierit-nz": "courierit-nz",
     "couriernet": "couriernet",
@@ -6873,7 +6889,7 @@ export const REGISTRY: RegistryDefinition = {
     "express-one": "express-one",
     "express-one-bg": "express-one-bg",
     "express-one-me": "universal",
-    "express-ru": "universal",
+    "express-ru": "express-ru",
     "express2global": "express2global",
     "expressair": "expressair",
     "expressdaire": "expressdaire",
@@ -7639,7 +7655,7 @@ export const REGISTRY: RegistryDefinition = {
     "kex": "kex",
     "kex-express-hk": "kex-express-hk",
     "kexpress-il": "universal",
-    "khazenly": "universal",
+    "khazenly": "khazenly",
     "khubani-air-pack": "khubani-air-pack",
     "kilbourne": "kilbourne",
     "king-delivery": "king-delivery",
@@ -7693,7 +7709,7 @@ export const REGISTRY: RegistryDefinition = {
     "kurierzentrale": "universal",
     "kurly-nextmile": "universal",
     "kuwait-post": "kuwait-post",
-    "kwick-box": "universal",
+    "kwick-box": "kwick-box",
     "kya-kenya-shipping": "kya-kenya-shipping",
     "kylm360": "kylm360",
     "kyoungdong": "kyoungdong",
@@ -8670,7 +8686,7 @@ export const REGISTRY: RegistryDefinition = {
     "shipter": "shipter",
     "shipup": "universal",
     "shipways-in": "shipways-in",
-    "shipx-asia": "universal",
+    "shipx-asia": "shipx-asia",
     "shipzii": "shipzii",
     "shiqi-international": "shiqi-international",
     "shiva-innovatrix": "universal",
@@ -8914,7 +8930,7 @@ export const REGISTRY: RegistryDefinition = {
     "tecmar": "universal",
     "tej-couriers": "tej-couriers",
     "telai-freight": "telai-freight",
-    "teleport": "universal",
+    "teleport": "teleport",
     "teleship": "teleship",
     "ten-mensajeria": "ten-mensajeria",
     "teng-hong": "teng-hong",

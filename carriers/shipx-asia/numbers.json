@@ -1,7 +1,26 @@
 {
   "carrier": "shipx-asia",
-  "gap": "No public page shows a real ShipX number.",
+  "gap": "No public page shows a real ShipX ID; the tracking page's examples are partner carriers' numbers.",
   "records": [
+    {
+      "number": "LT141292867SG",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://shipx.asia/toolkit/shipment-tracker",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "singapore-post",
+        "confidence": "high"
+      },
+      "note": "One of the numbers ShipX's tracking page cycles through as its search field's example. Its tracker finds a ShipX shipment from Vietnam under it, delivered by the destination post; the number is Singapore Post's."
+    },
     {
       "number": "SX458291074VN",
       "role": "negative",

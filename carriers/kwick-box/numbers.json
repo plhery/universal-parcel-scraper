@@ -33,7 +33,7 @@
           "sending"
         ]
       },
-      "note": "KwickBox's API reference, which its developer page loads, gives it as the example shipment number for the cancel request; no history is shown."
+      "note": "KwickBox's API reference, which its developer page loads, gives it as the example shipment number for the cancel request; the public tracker answers it not found."
     }
   ]
 }

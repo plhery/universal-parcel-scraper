@@ -19,19 +19,51 @@
   "timezone": "Asia/Kuala_Lumpur",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "teleport",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country"
+  ],
   "portal": {
     "url": "https://www.teleport.asia/track?tracking_number={trackingNumber}",
     "searchUrl": "https://www.teleport.asia/track",
     "helpUrl": "https://help.teleport.it/",
     "canaryUrl": "https://www.teleport.asia/track",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "origin_country",
+      "destination_country",
+      "proof_of_delivery",
+      "progress_rail"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "destination_country",
+      "provider_code"
+    ],
+    "discarded": [
+      "origin_country",
+      "proof_of_delivery",
+      "progress_rail"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
   },
   "links": [
     {

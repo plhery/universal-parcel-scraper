@@ -1,0 +1,7 @@
+{"shipperName":"Example Store","number":"100000000002","uniqueReference":"ORDER-1001","address":"Example Street, Riyadh","weight":1.5,"dimensions":"20x15x10","description":"Clothes","trackingEntries":[
+  {"date":"2026-03-02T09:30:00","status":"AcceptOffer"},
+  {"date":"2026-03-02T16:05:00","status":"ItemStoredInWarehouse"},
+  {"date":"2026-03-02T16:05:00","status":"ItemStoredInWarehouse"},
+  {"date":"2026-03-03T08:40:00","status":"ItemAssignedToCourier"},
+  {"date":"2026-03-03T13:15:00","status":"ItemDeliveredToCustomer"}
+]}

@@ -27,18 +27,42 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "cititrans",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "offset_timestamps"
+  ],
   "portal": {
     "searchUrl": "https://www.cititrans.com/trajectory",
     "helpUrl": "https://www.cititrans.com/introduction",
     "canaryUrl": "https://www.cititrans.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "customer_reference",
+      "origin",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "customer_reference",
+      "origin",
+      "destination"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight"
+    ]
   },
   "links": [],
   "detection": []

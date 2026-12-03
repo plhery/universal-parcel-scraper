@@ -1,5 +1,6 @@
 {
   "carrier": "auexpress",
+  "gap": "No public number shows a shipment AuExpress's tracker finds.",
   "records": [
     {
       "number": "ZH02774006529",
@@ -23,6 +24,125 @@
       },
       "note": "TrackShip's AuExpress page gives it as a tracking number example. AuExpress's tracker finds no tracking under it.",
       "quarantine": true
+    },
+    {
+      "number": "660009952749",
+      "role": "shipment",
+      "evidence": "merchant_published_example",
+      "source": {
+        "url": "https://www.trackingmore.com/auexpress-tracking",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-ch",
+          "mondial-relay",
+          "gls-fr",
+          "colis-prive",
+          "gls-de",
+          "mrw",
+          "brt",
+          "purolator",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "gls-at",
+          "gls-nl",
+          "gls-pl",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "TrackingMore's AuExpress page gives it as a tracking number example. AuExpress's tracker answers that no shipment order exists under it."
+    },
+    {
+      "number": "770012513158",
+      "role": "shipment",
+      "evidence": "merchant_published_example",
+      "source": {
+        "url": "https://www.trackingmore.com/auexpress-tracking",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "TrackingMore's AuExpress page gives it as a tracking number example. AuExpress's tracker answers that no shipment order exists under it."
+    },
+    {
+      "number": "ZH09288013322",
+      "role": "shipment",
+      "evidence": "merchant_published_example",
+      "source": {
+        "url": "https://www.trackingmore.com/auexpress-tracking",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "la-poste"
+        ]
+      },
+      "note": "TrackingMore's AuExpress page gives it as a tracking number example. AuExpress's tracker answers that no shipment order exists under it."
+    },
+    {
+      "number": "ZZ08117809762",
+      "role": "shipment",
+      "evidence": "merchant_published_example",
+      "source": {
+        "url": "https://www.trackingmore.com/auexpress-tracking",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "assessment": "review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "la-poste"
+        ]
+      },
+      "note": "TrackingMore's AuExpress page gives it as a tracking number example. AuExpress's tracker answers that no shipment order exists under it."
     }
   ]
 }

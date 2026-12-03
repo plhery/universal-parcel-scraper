@@ -1,0 +1,8 @@
+{"status":200,"success":true,"message":"Shipment details retrieved","data":[{"awbNo":"2N10000000001","expectedDeliveryDate":"2026-03-12 00:00:00.000","tracking_status":[
+  {"status":"Package Delivered","location":"Lekki, Lagos","date":"2026-03-11 14:20:00","scanDate":"2026-03-11 14:20:00.000","origin":"FCT","destination":"Lagos","pod":"A. Recipient"},
+  {"status":"Out For Delivery","location":"Lekki, Lagos","date":"2026-03-11 08:05:00","scanDate":"2026-03-11 08:05:00.000","origin":"FCT","destination":"Lagos","pod":""},
+  {"status":"Arrived at Facility","location":"Ikeja Hub, Lagos","date":"2026-03-10 19:40:00","scanDate":"2026-03-10 19:40:00.000","origin":"FCT","destination":"Lagos","pod":""},
+  {"status":"Arrived at Facility","location":"Ikeja Hub, Lagos","date":"2026-03-10 19:40:00","scanDate":"2026-03-10 19:40:00.000","origin":"FCT","destination":"Lagos","pod":""},
+  {"status":"In Transit","location":"","date":"2026-03-09 22:10:00","scanDate":"2026-03-09 22:10:00.000","origin":"FCT","destination":"Lagos","pod":""},
+  {"status":"Shipment Created","location":"Wuse, Abuja","date":"2026-03-09 09:30:00","scanDate":"2026-03-09 09:30:00.000","origin":"FCT","destination":"Lagos","pod":""}
+]}]}

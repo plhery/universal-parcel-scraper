@@ -16,18 +16,47 @@
   "timezone": "Asia/Riyadh",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "kwick-box",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
+    "url": "https://www.kwick-box.com/{trackingNumber}/",
     "searchUrl": "https://www.kwick-box.com/",
     "helpUrl": "https://www.kwick-box.com/en/contactUs/",
     "canaryUrl": "https://www.kwick-box.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "sender_name",
+      "customer_reference",
+      "recipient_address",
+      "weight",
+      "dimensions",
+      "order_contents"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "sender_name",
+      "customer_reference",
+      "recipient_address",
+      "weight",
+      "dimensions",
+      "order_contents"
+    ],
+    "unavailable": [
+      "location",
+      "eta"
+    ]
   },
   "links": [],
   "detection": []

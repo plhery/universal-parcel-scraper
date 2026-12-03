@@ -1,24 +1,44 @@
 # AuExpress
 
-AuExpress parcels use enabled universal providers. There is no dedicated adapter.
-
 AuExpress (澳邮), the trading name of STS Logistics (Australia), based in Sydney with a Melbourne branch, ships
 parcels and freight between Australia and China. Its site is auexpress.com.
 
+## How it works
+
+1. `direct`: one `GET https://aueapi.aws-api-gateway.auexpress.cn/api/ShipmentOrderTrack/EN?OrderId={number}`, as the
+   site's tracking page sends it in English, with no cookie, token or CAPTCHA.
+2. `retry`: one more request when the first fails to reach the service or hangs. The first gets half of the budget.
+
+## Notes
+
+- The service answers a number it does not hold in one of two ways, by the number's layout: HTTP 400 with the warning
+  "Shipment Order does not exist." and no rows, or a shipment without a number whose only row says "Order does not
+  exist". Only those are not found. Any other failure, HTTP status or reply without a shipment number is inconclusive.
+- A shipment must name the number asked as its order number or its transfer number.
+- The page draws the shipment's rows newest first: a time, a process centre and a status, which may be a link to the
+  domestic courier. The adapter reads the link's text, and the rows take the shared wording rules.
+- Rows give no zone and are written in Australia and China: each keeps its wall clock in `local_time`.
+
+## Limitations
+
+- No live sample is known: the found reply is synthetic, in the layout the page's script draws. The live check covers
+  the route and both not-found answers.
+- The reply's `Delivered` flag is not read: the page ignores it and no found reply has shown what sets it.
+- No delivery estimate. The departure date, origin, destination, weight, ID upload, service, transfer number and
+  duration are not read.
+
 ## Numbers
 
-Its tracker has found no public number, so there is no rule.
-
-## Why there is no adapter
-
-Its tracking page is a single-page app that looks an order number up without a login. No public number is
-known to see a found reply.
+No public number shows a shipment its tracker finds, so there is no rule and detection never offers the carrier:
+parcels reach it by an explicit carrier or a universal provider's carrier name. The adapter takes 5 to 40 letters,
+digits and hyphens.
 
 ## Links
 
-Tracking links carry the number as `OrderId` on its tracking page.
+Tracking links carry the number as `OrderId` on its tracking page, which draws that number's shipment in the browser.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `AUEXPRESS_TRACKING_NUMBER` outside the repository for a found shipment and run
+`npm run test:carriers:live -- carriers/auexpress`. The not-found checks ask an invented number of each layout;
+`AUEXPRESS_UNKNOWN_NUMBER` replaces the first.
