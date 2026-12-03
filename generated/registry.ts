@@ -1958,6 +1958,7 @@ import { adapter as quickRabbit } from '../carriers/quick-rabbit/adapter.js';
 import { adapter as quickTransport } from '../carriers/quick-transport/adapter.js';
 import { adapter as quickshiftUk } from '../carriers/quickshift-uk/adapter.js';
 import { adapter as quicksilverSa } from '../carriers/quicksilver-sa/adapter.js';
+import { adapter as quicktrackGlobal } from '../carriers/quicktrack-global/adapter.js';
 import { adapter as quiqup } from '../carriers/quiqup/adapter.js';
 import { adapter as qunxinda } from '../carriers/qunxinda/adapter.js';
 import { adapter as qwintry } from '../carriers/qwintry/adapter.js';
@@ -4860,6 +4861,7 @@ export const REGISTRY: RegistryDefinition = {
     "quick-transport": quickTransport,
     "quickshift-uk": quickshiftUk,
     "quicksilver-sa": quicksilverSa,
+    "quicktrack-global": quicktrackGlobal,
     "quiqup": quiqup,
     "qunxinda": qunxinda,
     "qwintry": qwintry,
@@ -8334,6 +8336,7 @@ export const REGISTRY: RegistryDefinition = {
     "quickpac": "planzer",
     "quickshift-uk": "quickshift-uk",
     "quicksilver-sa": "quicksilver-sa",
+    "quicktrack-global": "quicktrack-global",
     "quiqup": "quiqup",
     "qunxinda": "qunxinda",
     "quriers": "universal",

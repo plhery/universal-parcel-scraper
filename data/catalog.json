@@ -87013,6 +87013,29 @@
       }
     ]
   },
+  "quicktrack-global": {
+    "displayName": "QuickTrack Global",
+    "color": "#333333",
+    "aliases": [
+      "QuickTrack",
+      "QuickTrack Logistics",
+      "Quick Track Global"
+    ],
+    "countries": [
+      "HK"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Hong_Kong",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "quicktrack-global",
+      "localClocks": true
+    },
+    "canaryUrl": "https://quicktrackglobal.com/track/",
+    "trackingSearchUrl": "https://quicktrackglobal.com/track/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "quiqup": {
     "displayName": "Quiqup",
     "color": "#6c65f7",

@@ -1,0 +1,6 @@
+{"code":200,"data":[{"trackStatus":2,"deliveredDays":9,"shippedDays":9,"trackDetails":[
+  {"trackDate":"2026-03-11 14:20:00","trackContent":"Package handed to the final delivery partner","trackLocation":"Los Angeles,US"},
+  {"trackDate":"2026-03-04 22:10:00","trackContent":"Departed from origin airport","trackLocation":"Shenzhen,CN"},
+  {"trackDate":"2026-03-04 22:10:00","trackContent":"Departed from origin airport","trackLocation":"Shenzhen,CN"},
+  {"trackDate":"2026-03-02 09:30:00","trackContent":"Shipment information received","trackLocation":""}
+]}],"msg":"请求成功","requestId":"","success":true,"timestamp":"1773000000000"}

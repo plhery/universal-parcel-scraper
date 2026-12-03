@@ -1,0 +1,56 @@
+{
+  "id": "quicktrack-global",
+  "displayName": "QuickTrack Global",
+  "aliases": [
+    "QuickTrack",
+    "QuickTrack Logistics",
+    "Quick Track Global"
+  ],
+  "region": {
+    "countries": [
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "quicktrack-global",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "searchUrl": "https://quicktrackglobal.com/track/",
+    "canaryUrl": "https://quicktrackglobal.com/track/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "transit_days"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "transit_days"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

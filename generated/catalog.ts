@@ -87018,6 +87018,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "quicktrack-global": {
+    "displayName": "QuickTrack Global",
+    "color": "#333333",
+    "aliases": [
+      "QuickTrack",
+      "QuickTrack Logistics",
+      "Quick Track Global"
+    ],
+    "countries": [
+      "HK"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Hong_Kong",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "quicktrack-global",
+      "localClocks": true
+    },
+    "canaryUrl": "https://quicktrackglobal.com/track/",
+    "trackingSearchUrl": "https://quicktrackglobal.com/track/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "quiqup": {
     "displayName": "Quiqup",
     "color": "#6c65f7",
@@ -126287,6 +126310,7 @@ export const CARRIER_IDS = [
   "quickbox-kg",
   "quickshift-uk",
   "quicksilver-sa",
+  "quicktrack-global",
   "quiqup",
   "qunxinda",
   "quriers",
@@ -129988,6 +130012,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "quickbox-kg": [],
   "quickshift-uk": [],
   "quicksilver-sa": ["quicksilver-sa-1"],
+  "quicktrack-global": [],
   "quiqup": [],
   "qunxinda": [],
   "quriers": [],
