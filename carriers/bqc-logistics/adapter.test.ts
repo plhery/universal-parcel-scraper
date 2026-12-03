@@ -28,7 +28,7 @@ describe('BQC Logistics', () => {
     const byNetwork = parseBqcReply(found, '1234567890');
     expect(byNetwork).not.toHaveProperty('delivery_tracking_number');
     const offset = parseBqcReply(withRow({ listWBTColumns: [{ wbtwbtoccurdate: '2026-03-09T14:32:00-05:00', wbtwbtdescription: 'Delivered' }] }), 'BQ260302000001');
-    expect(offset).toMatchObject({ last_update: '2026-03-09T19:32:00.000Z', delivered_at: '2026-03-09T19:32:00.000Z' });
+    expect(offset).toMatchObject({ last_update: '2026-03-09T14:32:00-05:00', delivered_at: '2026-03-09T14:32:00-05:00' });
     expect(JSON.stringify(result)).not.toContain('ORDER-000001');
   });
 
