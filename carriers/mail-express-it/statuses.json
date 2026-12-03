@@ -1,4 +1,12 @@
 {
   "carrier": "mail-express-it",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Presa in carico",
+      "stage": "accepted",
+      "language": "it",
+      "confirmedBy": "live",
+      "note": "The time Mail Express took the item in, shown beside its product code."
+    }
+  ]
 }

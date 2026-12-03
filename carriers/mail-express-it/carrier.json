@@ -17,15 +17,31 @@
   "timezone": "Europe/Rome",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "mail-express-it",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://areaclienti-mailexpress.it/servizi_generici.aspx?a=tracingm",
     "canaryUrl": "https://areaclienti-mailexpress.it/servizi_generici.aspx",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "service_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "service_name"
+    ],
     "discarded": [],
     "unavailable": []
   },

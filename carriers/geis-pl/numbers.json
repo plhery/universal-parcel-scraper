@@ -1,5 +1,36 @@
 {
   "carrier": "geis-pl",
-  "gap": "No public page shows a Geis PL shipment number.",
-  "records": []
+  "records": [
+    {
+      "number": "2584500021846",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.parcelpanel.com/couriers/geis-cz/",
+        "date": "2026-10-11",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "service": "Geis CZ consignment",
+        "assessment": "scope_review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "econt",
+          "fan-courier",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "ParcelPanel's Geis CZ sample. Geis PL's tracker shows its history too, in the layout of the Geis Group's sites; it is a Czech consignment, kept as the source of the found page, not as a Geis PL number."
+    }
+  ]
 }

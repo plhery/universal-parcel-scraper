@@ -1597,6 +1597,9 @@ import { statusMap as onlineWorldwide } from '../../carriers/online-worldwide-lo
 import { statusMap as ontaskExpress } from '../../carriers/ontask-express/status.js';
 import { statusMap as parceljet } from '../../carriers/parceljet/status.js';
 import { statusMap as mvpCourier } from '../../carriers/mvp-courier/status.js';
+import { statusMap as pointpack } from '../../carriers/pointpack/status.js';
+import { statusMap as jasFbg } from '../../carriers/jas-fbg/status.js';
+import { statusMap as geisPl } from '../../carriers/geis-pl/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as tondaGlobal } from '../../carriers/tonda-global/status.js';
 import { statusMap as yha } from '../../carriers/yha/status.js';
@@ -2332,6 +2335,9 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'ontask-express': ontaskExpress,
   parceljet,
   'mvp-courier': mvpCourier,
+  pointpack,
+  'jas-fbg': jasFbg,
+  'geis-pl': geisPl,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,

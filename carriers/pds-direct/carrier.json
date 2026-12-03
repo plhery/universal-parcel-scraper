@@ -15,18 +15,60 @@
   "timezone": "Europe/London",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "pds-direct",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "eta"
+  ],
   "portal": {
     "url": "https://webportal.pdsdirect.co.uk/tracktrace?reference={trackingNumber}",
     "searchUrl": "https://webportal.pdsdirect.co.uk/tracktrace",
     "helpUrl": "https://www.pdsdirect.co.uk/contact-us/",
     "canaryUrl": "https://webportal.pdsdirect.co.uk/tracktrace",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "eta",
+      "eta_window",
+      "customer_reference",
+      "recipient_name",
+      "recipient_address",
+      "driver_name",
+      "proof_of_delivery",
+      "signatory",
+      "parcel_count",
+      "weight",
+      "coordinates",
+      "delivery_photo",
+      "signature_image"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "eta"
+    ],
+    "discarded": [
+      "eta_window",
+      "customer_reference",
+      "recipient_name",
+      "recipient_address",
+      "driver_name",
+      "proof_of_delivery",
+      "signatory",
+      "parcel_count",
+      "weight",
+      "coordinates",
+      "delivery_photo",
+      "signature_image"
+    ],
     "unavailable": []
   },
   "links": [

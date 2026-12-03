@@ -18,18 +18,57 @@
   "timezone": "Europe/Warsaw",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "geis-pl",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "delivered_at",
+    "weight"
+  ],
   "portal": {
     "url": "https://www.geis.pl/pl/sledzenie-przesylki?packNumber={trackingNumber}",
     "searchUrl": "https://www.geis.pl/pl/sledzenie-przesylki",
     "canaryUrl": "https://www.geis.pl/pl/sledzenie-przesylki",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "delivered_at",
+      "weight",
+      "progress_rail",
+      "service_name",
+      "signatory",
+      "customer_reference",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "delivered_at",
+      "weight"
+    ],
+    "discarded": [
+      "progress_rail",
+      "service_name",
+      "signatory",
+      "customer_reference",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "sender_name",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {

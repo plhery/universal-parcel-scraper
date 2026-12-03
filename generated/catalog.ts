@@ -44546,7 +44546,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Warsaw",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "geis-pl",
+      "localClocks": true
     },
     "canaryUrl": "https://www.geis.pl/pl/sledzenie-przesylki",
     "trackingUrlTemplate": "https://www.geis.pl/pl/sledzenie-przesylki?packNumber={trackingNumber}",
@@ -50739,7 +50740,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/London",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "highlight-express",
+      "localClocks": true
     },
     "canaryUrl": "https://highlightexpress.co.uk/shipment-tracking/",
     "trackingSearchUrl": "https://highlightexpress.co.uk/shipment-tracking/",
@@ -57938,7 +57940,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Warsaw",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jas-fbg",
+      "localClocks": true
     },
     "canaryUrl": "https://parcel.jasfbg.com.pl/pubtracing.aspx",
     "trackingSearchUrl": "https://parcel.jasfbg.com.pl/pubtracing.aspx",
@@ -70646,7 +70649,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Rome",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "mail-express-it",
+      "localClocks": true
     },
     "canaryUrl": "https://areaclienti-mailexpress.it/servizi_generici.aspx",
     "trackingSearchUrl": "https://areaclienti-mailexpress.it/servizi_generici.aspx?a=tracingm",
@@ -82014,7 +82018,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/London",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "pds-direct",
+      "localClocks": true
     },
     "canaryUrl": "https://webportal.pdsdirect.co.uk/tracktrace",
     "trackingUrlTemplate": "https://webportal.pdsdirect.co.uk/tracktrace?reference={trackingNumber}",
@@ -83790,7 +83795,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Warsaw",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "pointpack",
+      "localClocks": true
     },
     "canaryUrl": "https://www.pointpack.pl/sledz-przesylke",
     "trackingUrlTemplate": "https://www.pointpack.pl/sledz-przesylke/{trackingNumber}",

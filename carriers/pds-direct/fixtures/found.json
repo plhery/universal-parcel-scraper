@@ -1,0 +1,53 @@
+{
+  "status": "Delivered",
+  "trackingKleur": "green",
+  "order": {
+    "id": 100001,
+    "orderNumber": "PDS000001",
+    "accountNumber": "ACC0001",
+    "extraReference": "",
+    "isPickup": false,
+    "showETADateInsteadOfDueDate": true,
+    "pickup": {
+      "address": { "name": "", "adres": "", "addressSecondary": "", "zipcode": "", "city": "", "country": "", "contact": "" },
+      "date": "2026-03-12T00:00:00",
+      "dateAsString": "2026-03-12",
+      "timeFrom": "08:00:00",
+      "timeUntil": "12:00:00",
+      "etaWindow": "08:00 - 12:00",
+      "dueDate": "",
+      "driver": "",
+      "stop": "",
+      "podName": "",
+      "podDate": ""
+    },
+    "delivery": {
+      "address": { "name": "", "adres": "", "addressSecondary": "", "zipcode": "", "city": "", "country": "", "contact": "" },
+      "date": "2026-03-14T00:00:00",
+      "dateAsString": "2026-03-14",
+      "timeFrom": "10:00:00",
+      "timeUntil": "14:00:00",
+      "etaWindow": "10:00 - 14:00",
+      "dueDate": "",
+      "driver": "",
+      "stop": "3",
+      "podName": "",
+      "podDate": "14-03-2026 11:47"
+    },
+    "cartons": 0,
+    "pallets": 0,
+    "others": 1,
+    "colli": 1,
+    "weight": 42,
+    "googleMapsUrl": "",
+    "orderImage": "",
+    "signatureImage": ""
+  },
+  "milestones": [
+    { "dateTime": "2026-03-11T16:05:12", "description": "Order received" },
+    { "dateTime": "2026-03-12T09:41:30", "description": "Picked up" },
+    { "dateTime": "2026-03-14T08:02:44.37", "description": "Out for delivery" },
+    { "dateTime": "2026-03-12T09:41:30", "description": "Picked up" },
+    { "dateTime": "2026-03-14T11:47:05", "description": "Delivered" }
+  ]
+}

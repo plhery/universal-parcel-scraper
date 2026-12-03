@@ -16,18 +16,41 @@
   "timezone": "Europe/Warsaw",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "pointpack",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://www.pointpack.pl/sledz-przesylke/{trackingNumber}",
     "searchUrl": "https://www.pointpack.pl/sledz-przesylke",
     "helpUrl": "https://www.pointpack.pl/pomoc",
     "canaryUrl": "https://www.pointpack.pl/sledz-przesylke",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "delivery_partner",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "delivery_partner",
+      "remarks"
+    ],
     "unavailable": []
   },
   "links": [

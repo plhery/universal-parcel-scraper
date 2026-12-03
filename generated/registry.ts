@@ -948,6 +948,7 @@ import { adapter as gdqwwl } from '../carriers/gdqwwl/adapter.js';
 import { adapter as geacargo } from '../carriers/geacargo/adapter.js';
 import { adapter as gebruederWeiss } from '../carriers/gebrueder-weiss/adapter.js';
 import { adapter as geis } from '../carriers/geis/adapter.js';
+import { adapter as geisPl } from '../carriers/geis-pl/adapter.js';
 import { adapter as gelExpress } from '../carriers/gel-express/adapter.js';
 import { adapter as genei } from '../carriers/genei/adapter.js';
 import { adapter as genikiTaxydromiki } from '../carriers/geniki-taxydromiki/adapter.js';
@@ -1108,6 +1109,7 @@ import { adapter as hhh } from '../carriers/hhh/adapter.js';
 import { adapter as hhmExpress } from '../carriers/hhm-express/adapter.js';
 import { adapter as hiTrans } from '../carriers/hi-trans/adapter.js';
 import { adapter as highEnergyTransport } from '../carriers/high-energy-transport/adapter.js';
+import { adapter as highlightExpress } from '../carriers/highlight-express/adapter.js';
 import { adapter as hispapost } from '../carriers/hispapost/adapter.js';
 import { adapter as hitCargoNicaragua } from '../carriers/hit-cargo-nicaragua/adapter.js';
 import { adapter as hitch } from '../carriers/hitch/adapter.js';
@@ -1293,6 +1295,7 @@ import { adapter as janaPost } from '../carriers/jana-post/adapter.js';
 import { adapter as jancoExpress } from '../carriers/janco-express/adapter.js';
 import { adapter as janio } from '../carriers/janio/adapter.js';
 import { adapter as japanPost } from '../carriers/japan-post/adapter.js';
+import { adapter as jasFbg } from '../carriers/jas-fbg/adapter.js';
 import { adapter as jasWorldwide } from '../carriers/jas-worldwide/adapter.js';
 import { adapter as jasingExpress } from '../carriers/jasing-express/adapter.js';
 import { adapter as jaspost } from '../carriers/jaspost/adapter.js';
@@ -1628,6 +1631,7 @@ import { adapter as magicTrans } from '../carriers/magic-trans/adapter.js';
 import { adapter as magnumTransportation } from '../carriers/magnum-transportation/adapter.js';
 import { adapter as magyarPosta } from '../carriers/magyar-posta/adapter.js';
 import { adapter as maifengInternational } from '../carriers/maifeng-international/adapter.js';
+import { adapter as mailExpressIt } from '../carriers/mail-express-it/adapter.js';
 import { adapter as mailamericas } from '../carriers/mailamericas/adapter.js';
 import { adapter as mailex } from '../carriers/mailex/adapter.js';
 import { adapter as mailpak } from '../carriers/mailpak/adapter.js';
@@ -1890,6 +1894,7 @@ import { adapter as pcsLogisticsVn } from '../carriers/pcs-logistics-vn/adapter.
 import { adapter as pcsWorldwideExpress } from '../carriers/pcs-worldwide-express/adapter.js';
 import { adapter as pdnExpress } from '../carriers/pdn-express/adapter.js';
 import { adapter as pdqChile } from '../carriers/pdq-chile/adapter.js';
+import { adapter as pdsDirect } from '../carriers/pds-direct/adapter.js';
 import { adapter as pdu } from '../carriers/pdu/adapter.js';
 import { adapter as pearlCouriers } from '../carriers/pearl-couriers/adapter.js';
 import { adapter as pecom } from '../carriers/pecom/adapter.js';
@@ -1921,6 +1926,7 @@ import { adapter as pittOhio } from '../carriers/pitt-ohio/adapter.js';
 import { adapter as planeteCourrier } from '../carriers/planete-courrier/adapter.js';
 import { adapter as planzer } from '../carriers/planzer/adapter.js';
 import { adapter as pocztaPolska } from '../carriers/poczta-polska/adapter.js';
+import { adapter as pointpack } from '../carriers/pointpack/adapter.js';
 import { adapter as polarExpress } from '../carriers/polar-express/adapter.js';
 import { adapter as polarisTransport } from '../carriers/polaris-transport/adapter.js';
 import { adapter as polonez } from '../carriers/polonez/adapter.js';
@@ -3952,6 +3958,7 @@ export const REGISTRY: RegistryDefinition = {
     "geacargo": geacargo,
     "gebrueder-weiss": gebruederWeiss,
     "geis": geis,
+    "geis-pl": geisPl,
     "gel-express": gelExpress,
     "genei": genei,
     "geniki-taxydromiki": genikiTaxydromiki,
@@ -4112,6 +4119,7 @@ export const REGISTRY: RegistryDefinition = {
     "hhm-express": hhmExpress,
     "hi-trans": hiTrans,
     "high-energy-transport": highEnergyTransport,
+    "highlight-express": highlightExpress,
     "hispapost": hispapost,
     "hit-cargo-nicaragua": hitCargoNicaragua,
     "hitch": hitch,
@@ -4297,6 +4305,7 @@ export const REGISTRY: RegistryDefinition = {
     "janco-express": jancoExpress,
     "janio": janio,
     "japan-post": japanPost,
+    "jas-fbg": jasFbg,
     "jas-worldwide": jasWorldwide,
     "jasing-express": jasingExpress,
     "jaspost": jaspost,
@@ -4632,6 +4641,7 @@ export const REGISTRY: RegistryDefinition = {
     "magnum-transportation": magnumTransportation,
     "magyar-posta": magyarPosta,
     "maifeng-international": maifengInternational,
+    "mail-express-it": mailExpressIt,
     "mailamericas": mailamericas,
     "mailex": mailex,
     "mailpak": mailpak,
@@ -4894,6 +4904,7 @@ export const REGISTRY: RegistryDefinition = {
     "pcs-worldwide-express": pcsWorldwideExpress,
     "pdn-express": pdnExpress,
     "pdq-chile": pdqChile,
+    "pds-direct": pdsDirect,
     "pdu": pdu,
     "pearl-couriers": pearlCouriers,
     "pecom": pecom,
@@ -4925,6 +4936,7 @@ export const REGISTRY: RegistryDefinition = {
     "planete-courrier": planeteCourrier,
     "planzer": planzer,
     "poczta-polska": pocztaPolska,
+    "pointpack": pointpack,
     "polar-express": polarExpress,
     "polaris-transport": polarisTransport,
     "polonez": polonez,
@@ -7209,7 +7221,7 @@ export const REGISTRY: RegistryDefinition = {
     "geacargo": "geacargo",
     "gebrueder-weiss": "gebrueder-weiss",
     "geis": "geis",
-    "geis-pl": "universal",
+    "geis-pl": "geis-pl",
     "gel-express": "gel-express",
     "genei": "genei",
     "geniki-taxydromiki": "geniki-taxydromiki",
@@ -7403,7 +7415,7 @@ export const REGISTRY: RegistryDefinition = {
     "hhm-express": "hhm-express",
     "hi-trans": "hi-trans",
     "high-energy-transport": "high-energy-transport",
-    "highlight-express": "universal",
+    "highlight-express": "highlight-express",
     "hintzen": "universal",
     "hispapost": "hispapost",
     "hit-cargo-nicaragua": "hit-cargo-nicaragua",
@@ -7629,7 +7641,7 @@ export const REGISTRY: RegistryDefinition = {
     "janco-express": "janco-express",
     "janio": "janio",
     "japan-post": "japan-post",
-    "jas-fbg": "universal",
+    "jas-fbg": "jas-fbg",
     "jas-worldwide": "jas-worldwide",
     "jasing-express": "jasing-express",
     "jaskipin": "universal",
@@ -8028,7 +8040,7 @@ export const REGISTRY: RegistryDefinition = {
     "mahex": "universal",
     "maifeng-international": "maifeng-international",
     "mail-alliance": "universal",
-    "mail-express-it": "universal",
+    "mail-express-it": "mail-express-it",
     "mail-runner": "universal",
     "mailamericas": "mailamericas",
     "mailex": "mailex",
@@ -8387,7 +8399,7 @@ export const REGISTRY: RegistryDefinition = {
     "pcs-worldwide-express": "pcs-worldwide-express",
     "pdn-express": "pdn-express",
     "pdq-chile": "pdq-chile",
-    "pds-direct": "universal",
+    "pds-direct": "pds-direct",
     "pdu": "pdu",
     "pearl-couriers": "pearl-couriers",
     "pecom": "pecom",
@@ -8441,7 +8453,7 @@ export const REGISTRY: RegistryDefinition = {
     "pml-tw": "universal",
     "pmm": "universal",
     "poczta-polska": "poczta-polska",
-    "pointpack": "universal",
+    "pointpack": "pointpack",
     "polar-air-cargo": "atlas-air-cargo",
     "polar-express": "polar-express",
     "polaris-transport": "polaris-transport",
