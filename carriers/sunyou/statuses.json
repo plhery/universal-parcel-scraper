@@ -70,6 +70,13 @@
       "firstSeen": "2026-10-10"
     },
     {
+      "code": "InTransit",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The shipment is in transit."
+    },
+    {
       "code": "ClearanceSuccessed_Export",
       "stage": "in_transit",
       "confirmedBy": "live",

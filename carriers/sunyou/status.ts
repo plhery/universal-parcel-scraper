@@ -30,6 +30,7 @@ const EVENT_CODE = new Map<string, ClassifiedStatus>([
   ['PreAlert', { status: 'pending', stage: 'registered' }],
   ['InboundScan', { status: 'in_transit', stage: 'accepted' }],
   ['Dispatch', MOVING],
+  ['InTransit', MOVING],
   // Export clearance done at origin; the parcel moves on to the port.
   ['ClearanceSuccessed_Export', MOVING],
   ['PortArrival', MOVING],

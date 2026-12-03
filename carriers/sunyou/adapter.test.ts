@@ -286,6 +286,12 @@ describe('SunYou scan codes and last-mile handoff', () => {
     expect(statusMap.stage('OutForDelivery_Second', 'delivery in progress, second attempt')).toBe('out_for_delivery');
   });
 
+  it('reads the generic in-transit code as in transit', () => {
+    const result = parseSunYouTrackingResponse(withItem({ displayStatus: '1', ...scan('InTransit', 'The shipment is in transit') }), 'SYGB000000001');
+    expect(result).toMatchObject({ current_stage: 'in_transit', events: [{ provider_code: 'InTransit', stage: 'in_transit' }] });
+    expect(statusMap.stage('InTransit', 'the shipment is in transit')).toBe('in_transit');
+  });
+
   it('falls back to the display status for a code it does not know', () => {
     const result = parseSunYouTrackingResponse(
       withItem({ displayStatus: '3', ...scan('SomethingNew', 'Delivery attempt failed') }),
