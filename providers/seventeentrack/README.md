@@ -98,6 +98,13 @@ carrier.
   business day, so it too gives transit only to wording that no rule reads.
   Once a scan has told the return, a later scan filed under it that its wording reads in transit, such as DHL's
   arrival at a parcel centre on the way back, is a leg in transit.
+  17TRACK can file the acceptance under its generic transit, or under its stage name alone, before it files it
+  under `InTransit_PickedUp`: USPS's "USPS in possession of item", the parcel's only scan after its label. Read in
+  transit, it put the parcel a step ahead of the carrier's own answer, which a later check then took back. A scan
+  filed there that its wording reads as the acceptance is the acceptance until another scan moved the parcel; after
+  that, such wording is a later leg's pick-up, in transit. Shouwu's warehouse scans ("Arrival processing center",
+  "Package processing completed"), which 17TRACK files under transport arrived and generic transit, are the
+  acceptance, as Shouwu's own map reads them.
   `InfoReceived` yields to scans 17TRACK files under it: Correios Brazil's posting ("Objeto
   postado") and its export unit abroad receiving the item, and a USPS shipping partner picking
   the item up or arriving at or leaving its facility before USPS has it, and "Shipment arrived at

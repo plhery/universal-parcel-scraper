@@ -429,6 +429,36 @@ describe('17TRACK result parsing', () => {
     expect(result.events?.map((scan) => scan.stage)).toEqual(['in_transit', 'accepted']);
   });
 
+  it('reads an acceptance 17TRACK files under generic transit as the acceptance, until the parcel moved', () => {
+    const reply = (key: number, name: string, events: Record<string, unknown>[]): Payload => ({ meta: { code: 200 }, shipments: [{ number,
+      code: 200, shipment: { latest_status: { status: 'InTransit', sub_status: 'InTransit_Other' },
+        tracking: { providers: [{ provider: { key, name }, events }] } } }] });
+    const scan = (time_iso: string, sub_status: string | null, description: string, location = '', stage: string | null = null) =>
+      ({ time_iso, time_utc: null, description, location, stage, sub_status });
+    const label = scan('2026-11-25T08:00:00-05:00', 'InfoReceived', 'Pre-Shipment Info Sent to USPS, USPS Awaiting Item');
+    const possession = 'USPS in possession of item -> USPS is now in possession of your item as of 10:10 am on November 27, 2026 in SAMPLE TOWN, NC 00000.';
+    // The parcel's only scan after its label, under generic transit or under 17TRACK's stage name alone: USPS's
+    // own answer reads it as the acceptance.
+    for (const [code, stage] of [['InTransit_Other', null], ['', 'InTransit']] as const) {
+      const result = parse17TrackResponse(reply(21051, 'USPS', [scan('2026-11-27T10:10:00-05:00', code, possession, 'SAMPLE TOWN, NC 00000', stage), label]), number);
+      expect(result).toMatchObject({ current_stage: 'accepted', events: [{ stage: 'accepted' }, { stage: 'registered' }] });
+    }
+    // After the parcel moved, such wording is a later leg's pick-up: still in transit.
+    const later = parse17TrackResponse(reply(109999, 'Example Express', [scan('2026-11-29T09:00:00-05:00', 'InTransit_Other', 'Picked up', 'SAMPLE TOWN, NC'),
+      scan('2026-11-28T09:00:00-05:00', 'InTransit_Departure', 'Departed hub', 'SAMPLE CITY, TN'),
+      scan('2026-11-27T09:00:00-05:00', 'InTransit_PickedUp', 'Picked up', 'SAMPLE CITY, TN')]), number);
+    expect(later.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'accepted']);
+    // Shouwu's warehouse taking the parcel in and done with it, which 17TRACK files under transport arrived and generic
+    // transit, are the acceptance, as Shouwu's own map reads them; another operator's same words keep 17TRACK's codes.
+    const warehouse = [scan('2026-12-02T20:07:59+08:00', 'InTransit_Other', 'Package processing completed', 'CN,SWE Sample Sort Facility'),
+      scan('2026-12-02T12:20:32+08:00', 'InTransit_TransportArrived', 'Arrival processing center', 'CN,SWE Sample Sort Facility'),
+      scan('2026-11-30T11:27:16+08:00', 'InfoReceived', 'Shipment information received', 'CN')];
+    expect(parse17TrackResponse(reply(190436, 'SWE', warehouse), number)).toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map',
+      events: [{ stage: 'accepted' }, { stage: 'accepted' }, { stage: 'registered' }] });
+    expect(parse17TrackResponse(reply(109999, 'Example Express', warehouse), number).events?.map((event) => event.stage))
+      .toEqual(['in_transit', 'in_transit', 'registered']);
+  });
+
   it("reads DobroPost's record of a parcel its customer announced as registered, with or without a code", () => {
     const announced = 'Виртуальная посылка';
     const result = parse17TrackResponse(postalHistory([postalScan('', announced)]), number);

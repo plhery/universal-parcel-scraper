@@ -7,6 +7,10 @@ import { classifyEvent, event, eventStage, isMessageRow, place, text } from '../
 import { returnLeg, roundCodeOnLineHaul, SUB_STAGES, subStatusStage } from './status.js';
 import { chineseFinalStage, nonterminalEnglishReturn } from '../../core/status/language.js';
 import { chinaPostRelayedStage } from '../../carriers/china-post/status.js';
+import { shouwuStage } from '../../carriers/shouwu/status.js';
+
+/** 17TRACK's key for Shouwu International, which it names SWE. */
+const SHOUWU = 190436;
 
 /**
  * A scan the carrier did not date. Besides leaving both readings empty,
@@ -58,6 +62,12 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
   const coded = chinese || isMessageRow(parsed.description ?? '') ? undefined : subStatusStage(code, parsed.stage as Stage, parsed.description);
   // A stage the code gives comes from 17TRACK's map, even where its stage name was not one the wording rules read.
   if (coded) Object.assign(parsed, { stage: coded, stage_source: 'carrier_map' });
+  // Shouwu's warehouse taking the parcel in and done with it before its flight ("Arrival processing center", "Package
+  // processing completed"), which 17TRACK files under transport arrived and generic transit: the acceptance, as
+  // Shouwu's own map reads both under its page's Preparing status. Read in transit, they put the parcel a step ahead
+  // of Shouwu's own answer.
+  const shouwu = operator.reporting_carrier_key === SHOUWU && parsed.stage === 'in_transit' ? shouwuStage(parsed.description ?? '') : null;
+  if (shouwu?.source === 'carrier_map' && shouwu.stage === 'accepted') Object.assign(parsed, { stage: 'accepted', stage_source: 'carrier_map' });
   // Its wording, not the delivery round's code, stages a leg between offices.
   if (roundCodeOnLineHaul(code, parsed.description)) Object.assign(parsed, { stage: 'in_transit', stage_source: 'wording:language' });
   // 17TRACK's generic transit bucket loses Swiss Post's delivery-round scan, and
@@ -87,6 +97,32 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
 
 const RETURNING = 'Exception_Returning';
 const instant = (scan: CarrierEvent): number => (scan.time ? Date.parse(scan.time) : Number.NaN);
+
+const BEFORE_MOVING: ReadonlySet<string> = new Set(['pending', 'registered', 'accepted']);
+
+/** Whether a scan's stage is only 17TRACK's generic transit: `InTransit_Other`, or no code its map reads. */
+const genericTransit = (scan: CarrierEvent): boolean => scan.stage === 'in_transit' && scan.stage_source === 'carrier_map'
+  && (scan.provider_code === undefined || scan.provider_code === 'InTransit_Other' || !Object.hasOwn(SUB_STAGES, scan.provider_code));
+
+/**
+ * 17TRACK's generic transit names no step, and can hold the acceptance before 17TRACK files it under its pick-up code:
+ * USPS's "USPS in possession of item -> USPS is now in possession of your item as of …", the parcel's only scan after
+ * its label, which read in transit put the parcel a step ahead of USPS's own answer. Such a scan that its wording reads
+ * as the acceptance, before any other scan moved the parcel, is the acceptance, as the carrier reads it. After the
+ * parcel moved, such wording is a later leg's pick-up, still in transit.
+ */
+export function genericAcceptances(events: CarrierEvent[]): CarrierEvent[] {
+  const accepting = events.map((scan) => {
+    const read = genericTransit(scan) ? classifyEvent(scan.description ?? '') : null;
+    return read?.stage === 'accepted' ? read : null;
+  });
+  const moved = Math.min(...events.filter((scan, index) => !accepting[index] && scan.stage && !BEFORE_MOVING.has(scan.stage))
+    .map(instant).filter(Number.isFinite));
+  return events.map((scan, index) => {
+    const read = accepting[index];
+    return read && instant(scan) <= moved ? { ...scan, ...read } : scan;
+  });
+}
 
 /**
  * 17TRACK files the scans after a return began under `Exception_Returning`, routine legs included, as DHL's
