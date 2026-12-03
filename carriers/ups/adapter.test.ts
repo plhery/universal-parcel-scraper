@@ -366,9 +366,11 @@ describe('UPS structured response', () => {
         { progressBarType: 'InTransit' }), TRACKING_NUMBER, TODAY).events?.[0], description).not.toHaveProperty('stage');
     }
     expect(statusMapAnswer({ carrier: 'ups', providerCode: 'OC', description: 'Arrived at Facility' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
-    // A receiver's Saturday delivery, and a delivery home rather than to the access point, are new plans.
+    // A receiver's Saturday delivery, and a delivery home rather than to the access point, are new plans, as is the
+    // access point dropped for another attempt at the address after a failed one.
     for (const [code, description] of [['RF', 'Saturday Delivery has been requested. / Delivery will be rescheduled for Saturday.'],
-      ['VM', "We will deliver the package to the original receiver's address as the receiver requested."]]) {
+      ['VM', "We will deliver the package to the original receiver's address as the receiver requested."],
+      ['7L', 'We’re sorry, we couldn’t complete your delivery. Your package will no longer be sent to a UPS Access Point location. We’ll make another delivery attempt at your address.']]) {
       expect(statusMapAnswer({ carrier: 'ups', providerCode: code!, description: description! })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     // On a moving parcel the scan before it keeps the parcel in transit.
