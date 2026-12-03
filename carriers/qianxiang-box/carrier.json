@@ -1,0 +1,67 @@
+{
+  "id": "qianxiang-box",
+  "displayName": "Qianxiang Box",
+  "aliases": [
+    "QIANXIANG Warehousing",
+    "千象盒子",
+    "千象海外仓",
+    "千象盒子科技仓储（深圳）有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "ES",
+      "FR",
+      "PL",
+      "US",
+      "MX",
+      "BR",
+      "CL",
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#1677ff"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "qianxiang-box",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "dateOnlyScans": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://track.qxbox.com/",
+    "searchUrl": "https://track.qxbox.com/",
+    "helpUrl": "https://www.qxbox.com/contact.html",
+    "canaryUrl": "https://track.qxbox.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "weight",
+      "eta",
+      "scan_times"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

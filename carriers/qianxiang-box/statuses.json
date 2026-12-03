@@ -1,0 +1,21 @@
+{
+  "carrier": "qianxiang-box",
+  "entries": [
+    {"code": "已预约", "wording": "已预约", "language": "zh", "english": "Booked", "stage": "registered", "confirmedBy": "portal", "note": "The first type in the portal's colour legend: a pickup or warehouse entry is booked, nothing has moved."},
+    {"code": "已取件", "wording": "已取件", "language": "zh", "english": "Picked up", "stage": "accepted", "confirmedBy": "portal"},
+    {"code": "待入仓", "wording": "待入仓", "language": "zh", "english": "Awaiting warehouse entry", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "到仓", "wording": "到仓", "language": "zh", "english": "Arrived at the warehouse", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "已入仓", "wording": "已入仓", "language": "zh", "english": "Entered the warehouse", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "已上架", "wording": "已上架", "language": "zh", "english": "Shelved", "stage": "delivered", "confirmedBy": "portal", "note": "A shipment into an overseas warehouse ends when its goods are shelved there as stock."},
+    {"code": "出仓", "wording": "出仓", "language": "zh", "english": "Left the warehouse", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "运输中", "wording": "运输中", "language": "zh", "english": "In transit", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "转运停留", "wording": "转运停留", "language": "zh", "english": "Held at a transfer point", "stage": "in_transit", "confirmedBy": "portal", "note": "The parcel waits at a transfer point on its way."},
+    {"code": "已通知客户", "wording": "已通知客户", "language": "zh", "english": "Customer notified", "stage": "in_transit", "confirmedBy": "portal", "note": "The portal colours it as a routine step, like leaving the warehouse."},
+    {"code": "已签收", "wording": "已签收", "language": "zh", "english": "Delivered", "stage": "delivered", "confirmedBy": "portal"},
+    {"code": "联系不上收件人", "wording": "联系不上收件人", "language": "zh", "english": "Recipient unreachable", "stage": "failed_attempt", "confirmedBy": "portal", "note": "The courier could not reach the recipient to deliver."},
+    {"code": "地址错误", "wording": "地址错误", "language": "zh", "english": "Wrong address", "stage": "exception", "confirmedBy": "portal"},
+    {"code": "网络异常", "wording": "网络异常", "language": "zh", "english": "Network exception", "stage": "exception", "confirmedBy": "portal"},
+    {"code": "快递丢件", "wording": "快递丢件", "language": "zh", "english": "Lost by the courier", "stage": "exception", "confirmedBy": "portal"},
+    {"code": "退货中", "wording": "退货中", "language": "zh", "english": "Being returned", "stage": "returned", "confirmedBy": "portal"}
+  ]
+}
