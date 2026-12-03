@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CARRIER_IDS } from '../../generated/catalog.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { SCOPED_WORDINGS, scopedWordingStage } from '../../core/status/scoped.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { classifyEvent, type UniversalSource } from './result.js';
 import { withScopedWording } from './scoped.js';
 
@@ -57,6 +58,23 @@ describe('carrier-scoped wording', () => {
     }
     expect(scopedWordingStage('Customs clearance warehouse entry', { carrier: 'jrt', provider: 'Ship24' })).toBeUndefined();
     expect(classifyEvent('Customs clearance warehouse entry')).toMatchObject({ stage: 'customs' });
+  });
+
+  it("reads iMile's driver's reason after its round, relayed without its code, as iMile's own map reads it", () => {
+    expect(scopedWordingStage('Route not completed', { carrier: 'imile', provider: 'Ship24' })).toBe('failed_attempt');
+    expect(statusMapAnswer({ carrier: 'imile', description: 'Route not completed' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    // A line relaying iMile's leg reads it by its own map.
+    expect(scopedWordingStage('Route not completed', { carrier: 'js-express', provider: 'Ship24' })).toBeUndefined();
+    const read = withScopedWording({
+      tracking_provider: 'Ship24', status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'wording:provider',
+      discovered_carrier: 'imile', reported_carriers: ['iMile'],
+      events: [
+        { time: '2026-03-03T19:14:00.000Z', description: 'Route not completed', stage: 'pending', stage_source: 'none' },
+        { time: '2026-03-03T09:16:00.000Z', description: 'Our delivery associate is out for delivery.', stage: 'out_for_delivery', stage_source: 'wording:provider' },
+      ],
+    }, 'Ship24');
+    expect(read.events?.[0]).toMatchObject({ stage: 'failed_attempt', stage_source: 'wording:provider' });
+    expect(read).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'wording:provider' });
   });
 
   it("reads PTT's statuses in 17TRACK's English as PTT's map reads the Turkish", () => {
