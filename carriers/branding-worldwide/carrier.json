@@ -21,19 +21,43 @@
   "timezone": "Australia/Sydney",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "branding-worldwide",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://brandingworldwide.com.au/track.html?key={trackingNumber}",
     "searchUrl": "https://brandingworldwide.com.au/track.html",
     "helpUrl": "https://brandingworldwide.com.au/contact.html",
     "canaryUrl": "https://brandingworldwide.com.au/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "references",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "references",
+      "destination"
+    ],
+    "unavailable": [
+      "eta",
+      "delivered_at",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

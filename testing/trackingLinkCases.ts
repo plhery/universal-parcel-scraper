@@ -4843,6 +4843,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'shenghang', number: 'TEST0000000001',
     route: /^https:\/\/www\.shenghanggj\.com\/checkexpress\?act=cx&order_tracking_search=TEST0000000001$/,
     marker: /还没有该物流追踪信息/, renderTimeoutMs: 30_000 },
+  // Branding Worldwide's tracking page renders the number's result with the page and scrolls to it by its address's hash.
+  { carrier: 'branding-worldwide', number: 'TEST0000000001',
+    route: /^https:\/\/brandingworldwide\.com\.au\/track\.html\?key=TEST0000000001(?:#targetSection)?$/,
+    marker: /Booking Reference:\s*TEST0000000001/, renderTimeoutMs: 30_000 },
   // Jikuaida's tracking page asks the site's relay for each number in its address and shows a number without scans.
   { carrier: 'jikuaida', number: 'TEST0000000001',
     route: /^https:\/\/www\.jikuaida\.com\/track\.html\?nums=TEST0000000001$/,
