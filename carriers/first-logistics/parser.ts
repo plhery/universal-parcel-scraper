@@ -79,7 +79,7 @@ export function parseFirstLogisticsReply(body: string, raw: string): CarrierResu
     if (seen.has(key)) continue;
     seen.add(key);
     const code = firstLogisticsCode(description);
-    const mapped = code ? statusMap.stage(code) : undefined;
+    const mapped = code ? statusMap.stage(code, description) : undefined;
     const worded = mapped ? undefined : classifyWording(description, 'in_transit');
     const event: CarrierEvent = { local_time: clock.local, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
       ...(mapped ? { stage: mapped, stage_source: 'carrier_map' } : worded && worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) };
