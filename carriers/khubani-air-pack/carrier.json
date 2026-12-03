@@ -17,19 +17,59 @@
   "timezone": "Asia/Kolkata",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "khubani-air-pack",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
   "portal": {
     "url": "https://www.khubaniairpack.com/tracking.html?awbno={trackingNumber}",
     "searchUrl": "https://www.khubaniairpack.com/tracking.html",
     "helpUrl": "https://www.khubaniairpack.com/contactus.html",
     "canaryUrl": "https://www.khubaniairpack.com/tracking.html",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "destination",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "signatory",
+      "proof_of_delivery",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "destination",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "signatory",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "origin"
+    ]
   },
   "links": [
     {

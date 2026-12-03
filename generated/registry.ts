@@ -59,6 +59,7 @@ import { adapter as afimex } from '../carriers/afimex/adapter.js';
 import { adapter as agroxpress } from '../carriers/agroxpress/adapter.js';
 import { adapter as ahf } from '../carriers/ahf/adapter.js';
 import { adapter as ahgbwl } from '../carriers/ahgbwl/adapter.js';
+import { adapter as aics } from '../carriers/aics/adapter.js';
 import { adapter as airArabiaCargo } from '../carriers/air-arabia-cargo/adapter.js';
 import { adapter as airEuropaCargo } from '../carriers/air-europa-cargo/adapter.js';
 import { adapter as airGreenland } from '../carriers/air-greenland/adapter.js';
@@ -1372,6 +1373,7 @@ import { adapter as kenyaAirwaysCargo } from '../carriers/kenya-airways-cargo/ad
 import { adapter as kerryExpressTw } from '../carriers/kerry-express-tw/adapter.js';
 import { adapter as kex } from '../carriers/kex/adapter.js';
 import { adapter as kexExpressHk } from '../carriers/kex-express-hk/adapter.js';
+import { adapter as khubaniAirPack } from '../carriers/khubani-air-pack/adapter.js';
 import { adapter as kilbourne } from '../carriers/kilbourne/adapter.js';
 import { adapter as kingDelivery } from '../carriers/king-delivery/adapter.js';
 import { adapter as kingKongExpress } from '../carriers/king-kong-express/adapter.js';
@@ -2936,6 +2938,7 @@ export const REGISTRY: RegistryDefinition = {
     "agroxpress": agroxpress,
     "ahf": ahf,
     "ahgbwl": ahgbwl,
+    "aics": aics,
     "air-arabia-cargo": airArabiaCargo,
     "air-europa-cargo": airEuropaCargo,
     "air-greenland": airGreenland,
@@ -4249,6 +4252,7 @@ export const REGISTRY: RegistryDefinition = {
     "kerry-express-tw": kerryExpressTw,
     "kex": kex,
     "kex-express-hk": kexExpressHk,
+    "khubani-air-pack": khubaniAirPack,
     "kilbourne": kilbourne,
     "king-delivery": kingDelivery,
     "king-kong-express": kingKongExpress,
@@ -5836,7 +5840,7 @@ export const REGISTRY: RegistryDefinition = {
     "ahf": "ahf",
     "ahgbwl": "ahgbwl",
     "ahl-courier": "universal",
-    "aics": "universal",
+    "aics": "aics",
     "aifola-express": "universal",
     "aiolos-courier": "universal",
     "air-algerie-cargo": "universal",
@@ -7506,7 +7510,7 @@ export const REGISTRY: RegistryDefinition = {
     "kex-express-hk": "kex-express-hk",
     "kexpress-il": "universal",
     "khazenly": "universal",
-    "khubani-air-pack": "universal",
+    "khubani-air-pack": "khubani-air-pack",
     "kilbourne": "kilbourne",
     "king-delivery": "king-delivery",
     "king-kong-express": "king-kong-express",

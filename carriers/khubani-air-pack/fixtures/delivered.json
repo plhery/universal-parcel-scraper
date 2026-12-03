@@ -1,0 +1,29 @@
+{
+  "Response": {
+    "ResponseCode": "TD00",
+    "ErrorCode": "0",
+    "ErrorDisc": "Success",
+    "Tracking": [
+      {
+        "AWBNo": "KA99999925",
+        "BookingDate": "02/03/2026",
+        "Origin": "JAIPUR",
+        "Destination": "PUNE",
+        "Status": "DELIVERED",
+        "DeliveryDate": "05/03/2026",
+        "DeliveryTime": "1310",
+        "PODImage": "No",
+        "VendorAWBNo1": "",
+        "VendorLinkURL": ""
+      }
+    ],
+    "Events": [
+      { "EventDate": "05/03/2026", "EventTime": "1310", "Location": "PUNE", "Status": "DELIVERED", "Excp_Code": "DL" },
+      { "EventDate": "04/03/2026", "EventTime": "0905", "Location": "PUNE", "Status": "Synthetic arrival at the delivery office", "Excp_Code": "" },
+      { "EventDate": "02/03/2026", "EventTime": "1742", "Location": "JAIPUR", "Status": "SHIPMENT RECEIVED" }
+    ],
+    "AdditionalData": null,
+    "Dimensions": null,
+    "Performa": null
+  }
+}

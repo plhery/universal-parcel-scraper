@@ -28,8 +28,10 @@ export interface XpresionTenant {
   readonly origin: string;
   /** The tracking page for a number, sent as the referrer. */
   readonly page: (number: string) => string;
-  /** The login the tracking page sends for every visitor. */
-  readonly visitor: { readonly UserID: string; readonly Password: string };
+  /** The login the tracking page sends for every visitor, under the page's own field names. */
+  readonly visitor: Readonly<Record<string, string>>;
+  /** The lookup's other fields as the tracking page sends them; by default the air waybill lookup. */
+  readonly request?: Readonly<Record<string, string>>;
   /** The shipment fields the page shows as the forwarding carrier's number, tracking link and name. */
   readonly forwarding: { readonly number: string; readonly link: string; readonly name: string };
   /** A scan's stage by its code and wording, or null. */
@@ -52,6 +54,8 @@ const NOT_FOUND = /^AWB (?:No )?(?:does not exist|not found)\b/i;
 // Bot checks a CDN or firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|g-recaptcha|hcaptcha|<title>\s*(?:Just a moment|Attention Required|Access Denied|403 Forbidden)/i;
 const MAX_ROWS = 500;
+// `Type` A asks by air waybill, as most pages do unless the visitor picks a reference.
+const AIR_WAYBILL: Readonly<Record<string, string>> = { Type: 'A', RequiredUrl: 'yes' };
 
 /** The number as the service takes it, without spaces or dashes and in capitals. */
 export function xpresionNumber(tenant: XpresionTenant, raw: string): string {
@@ -216,11 +220,10 @@ export const xpresionAdapter = (tenant: XpresionTenant): AdapterFactory => (envi
     const number = xpresionNumber(tenant, input.number);
     return runSteps({ carrier: tenant.carrier, recorder: environment.recorder, signal: context.signal,
       budgetMs: context.budgetMs ?? DEFAULT_BUDGET_MS }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
-      // `Type` A asks by air waybill, as the page does unless the visitor picks a reference.
       const { response, bytes } = await fetchBounded(tenant.endpoint, { method: 'POST', signal, headers: {
         Accept: 'application/json, text/javascript, */*; q=0.01', 'Content-Type': 'application/json',
         Origin: tenant.origin, Referer: tenant.page(number), 'User-Agent': userAgentOf(environment.userAgent),
-      }, body: JSON.stringify({ ...tenant.visitor, AWBNo: number, Type: 'A', RequiredUrl: 'yes' }) }, {
+      }, body: JSON.stringify({ ...tenant.visitor, AWBNo: number, ...(tenant.request ?? AIR_WAYBILL) }) }, {
         provider: tenant.carrier, timeoutMs: Math.max(1, Math.floor(remainingMs)), maxBytes: XPRESION_MAX_BYTES,
         fetcher: environment.fetcher, allowHttpStatuses: GONE,
       }).catch((error: unknown) => { signal.throwIfAborted(); throw error; });

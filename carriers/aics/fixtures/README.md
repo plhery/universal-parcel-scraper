@@ -1,0 +1,1 @@
+`not-found.json` is the reply both AICS services give an invented number. `forwarded.json` is synthetic, with an invented number, wording and times: no public AICS number is known, so its fields are those the tracking page's script reads, in the reply layout PXC Pacific Global's Xpresion service returns. It carries no names.

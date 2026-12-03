@@ -8654,7 +8654,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Kolkata",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "aics",
+      "localClocks": true
     },
     "canaryUrl": "https://aics.in/tracking/",
     "trackingUrlTemplate": "https://aics.in/tracking/?tracking_number={trackingNumber}",
@@ -62187,7 +62188,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Kolkata",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "khubani-air-pack",
+      "localClocks": true
     },
     "canaryUrl": "https://www.khubaniairpack.com/tracking.html",
     "trackingUrlTemplate": "https://www.khubaniairpack.com/tracking.html?awbno={trackingNumber}",

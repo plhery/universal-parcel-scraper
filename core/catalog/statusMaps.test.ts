@@ -2263,6 +2263,7 @@ describe('declared status maps', () => {
     'go-rush',
     'annto',
     'max-express-ae', 'ddu-express',
+    'aics', 'khubani-air-pack',
   ])('answers %s by the code and wording its statuses.json records', (carrier) => {
     // A key the adapter stages by more than the scan keeps: GOLLOG's OND by the waybill's delivery type, Sentral Cargo's badges.
     const elsewhere = new Set(['gollog OND Saiu para entrega', 'sentral-cargo  Delivered', 'sentral-cargo  On Process']);

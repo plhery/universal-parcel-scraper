@@ -1,20 +1,42 @@
 # Khubani Air Pack
 
-Khubani Air Pack parcels use enabled universal providers. There is no dedicated adapter.
-
 KHUBANI Air Pack (KAP) is a courier and cargo company headquartered in Jaipur that has served all
-of India for over twenty years. Its site is khubaniairpack.com.
+of India for over twenty years. Its site is khubaniairpack.com. Select the carrier explicitly.
+
+## How it works
+
+1. `direct`: one `POST https://xpresion.khubaniairpack.com/api/v1/Tracking/Tracking`, the open JSON
+   service of Xpresion, a courier management system, with the number in `AWBNo`, `Type` `A` for an
+   air waybill, `RequiredUrl` `yes` and the fixed login the tracking page sends for every visitor.
+   There is no cookie, session, CAPTCHA or browser.
+
+The reply is read by the shared Xpresion reader in [Airwings India's xpresion.ts](../airwings-india/xpresion.ts),
+with Khubani Air Pack's host, login, forwarding fields and stages.
+
+## Notes
+
+- No public Khubani Air Pack number is known, so the found fixture is synthetic: the fields the page's
+  script reads, in the reply layout PXC Pacific Global's Xpresion service returns. The live check
+  covers the request and the not-found answer.
+- The shipment must be the number asked. An unknown number gets HTTP 200 with "AWB does not exist"
+  and no shipment, read as not found. Any other refusal, a 404, a page instead of JSON or a malformed
+  reply is a failure, never a missing shipment.
+- Scans carry a date and a time of day without a zone, so they stay wall clocks.
+- The page's "Delivery AWB No." is the forwarding carrier's number, which the adapter hands on.
+- Scans are staged by the wording [statuses.json](statuses.json) records, then by the shared wording
+  rules.
+- The consignee and receiver names, the booking and delivery dates and the proof-of-delivery image
+  are in the reply and not read.
+
+## Limitations
+
+- The page's reference lookup and its several-numbers search are not used; one air waybill is asked
+  at a time.
 
 ## Numbers
 
-Its tracking page takes one or more tracking numbers. No public page shows one, so there is no
+Its tracking page takes one or more air waybill numbers. No public page shows one, so there is no
 rule.
-
-## Why there is no adapter
-
-Its tracking page posts each number to the JSON API of Xpresion, a courier management system, at
-`xpresion.khubaniairpack.com/api/v1/Tracking/Tracking`, with a fixed login the page gives every
-visitor. No public number is known to check the replies against.
 
 ## Links
 
@@ -23,5 +45,5 @@ reads the number from `awbno`.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `KHUBANI_AIR_PACK_TRACKING_NUMBER` and optionally `KHUBANI_AIR_PACK_UNKNOWN_NUMBER` outside the
+repository and run `npm run test:carriers:live -- carriers/khubani-air-pack`.

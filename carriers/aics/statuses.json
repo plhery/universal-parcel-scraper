@@ -1,4 +1,11 @@
 {
   "carrier": "aics",
-  "entries": []
+  "entries": [
+    {"wording": "delivery exception", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "In the list of scan wordings AICS's tracking page fetches and shows as \"Exception\"."},
+    {"wording": "delivery attempt failed", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "In the list of scan wordings AICS's tracking page fetches and shows as \"Exception\"."},
+    {"wording": "delivery refused by consignee", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "In the list of scan wordings AICS's tracking page fetches and shows as \"Exception\"."},
+    {"wording": "awaiting customer pickup", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "portal", "note": "In the list of scan wordings AICS's tracking page fetches and shows as \"Exception\": the parcel waits for the recipient to collect it."},
+    {"wording": "returned to shipper", "stage": "returned", "language": "en", "confirmedBy": "portal", "note": "In the list of scan wordings AICS's tracking page fetches and shows as \"Exception\"."},
+    {"wording": "customs held", "stage": "customs", "language": "en", "confirmedBy": "portal", "note": "In the list of scan wordings AICS's tracking page fetches and shows as \"Exception\"."}
+  ]
 }

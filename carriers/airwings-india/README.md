@@ -12,8 +12,9 @@ airwingsindia.com. Select the carrier explicitly.
    `RequiredUrl` `yes` and the fixed login the tracking page sends for every visitor. There is no cookie,
    session, CAPTCHA or browser.
 
-[xpresion.ts](xpresion.ts) reads the service for any courier on Xpresion, given its host, login, forwarding
-fields and stages; PXC Pacific Global and Khubani Air Pack run the same service.
+[xpresion.ts](xpresion.ts) reads the service for any courier on Xpresion, given its host, login, request fields,
+forwarding fields and stages. [Khubani Air Pack](../khubani-air-pack/README.md) and [AICS](../aics/README.md) use
+it; PXC Pacific Global runs the same service.
 
 ## Notes
 

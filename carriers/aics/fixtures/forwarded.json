@@ -1,0 +1,32 @@
+{
+  "Response": {
+    "ResponseCode": "TD00",
+    "ErrorCode": "0",
+    "ErrorDisc": "Success",
+    "Tracking": [
+      {
+        "AWBNo": "AI99999925",
+        "BookingDate": "02/03/2026",
+        "Origin_Country": "INDIA",
+        "Destination_Country": "UNITED KINGDOM",
+        "ServiceName": "Synthetic Express",
+        "Status": "IN TRANSIT",
+        "DeliveryDate": "",
+        "DeliveryTime": "",
+        "PODImage": "No",
+        "VendorName": "UPS",
+        "VendorAWBNo2": "1Z999AA10123456784"
+      }
+    ],
+    "Events": [
+      { "EventDate": "05/03/2026", "EventTime": "1015", "Location": "LONDON", "Status": "Synthetic arrival at destination", "Excp_Code": "AR" },
+      { "EventDate": "03/03/2026", "EventTime": "2230", "Location": "MUMBAI", "Status": "Synthetic departure from origin", "Excp_Code": "" },
+      { "EventDate": "02/03/2026", "EventTime": "1742", "Location": "SURAT", "Status": "Synthetic booking at the origin office" }
+    ],
+    "AdditionalData": [
+      { "manifest_date": "03/03/2026", "CSBType": "Synthetic mode" }
+    ],
+    "Dimensions": null,
+    "Performa": null
+  }
+}

@@ -6292,6 +6292,14 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'ddu-express', number: '99999917',
     route: /^https:\/\/ddu-express\.com\/track-shipment\/\?trackno=99999917$/,
     marker: /Invalid airwaybill or booking number/ },
+  // The page reads the number from its tracking_number parameter and asks AICS's Xpresion service with it.
+  { carrier: 'aics', number: 'AI99999917',
+    route: /^https:\/\/aics\.in\/tracking\/\?tracking_number=AI99999917$/,
+    marker: /Can’t Find Your Order Details\?/ },
+  // The page reads the number from its awbno parameter, looks it up on load and names it in its not-found row.
+  { carrier: 'khubani-air-pack', number: 'KA99999917',
+    route: /^https:\/\/www\.khubaniairpack\.com\/tracking\.html\?awbno=KA99999917$/,
+    marker: /No Record Found For AWBNo/ },
 ];
 
 /**
