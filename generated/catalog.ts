@@ -8513,6 +8513,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "ahf": {
+    "displayName": "AHF",
+    "color": "#0078b9",
+    "aliases": [
+      "AHF - Transportes Frigoríficos Europeus"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ahf",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ahf.pt/pt/tracking",
+    "trackingUrlTemplate": "https://ahf.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://ahf.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "ahf.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ahgbwl": {
     "displayName": "Shunshanfa Logistics",
     "color": "#0f8b4d",
@@ -9631,6 +9663,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.albatomi.ro/",
     "helpUrl": "https://www.albatomi.ro/contact",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "albicarv": {
+    "displayName": "Albicarv",
+    "color": "#c55535",
+    "aliases": [
+      "Albicarv - Transportes e Logística Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "albicarv",
+      "localClocks": true
+    },
+    "canaryUrl": "https://portal.ibero4.pt/pt/tracking",
+    "trackingUrlTemplate": "https://portal.ibero4.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://portal.ibero4.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.ibero4.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "alem-tat": {
@@ -12814,6 +12878,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "arautoexpresso": {
+    "displayName": "Arautoexpresso",
+    "color": "#951914",
+    "aliases": [
+      "Arauto Expresso",
+      "Arauto Expresso - Transportes, Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "arautoexpresso",
+      "localClocks": true
+    },
+    "canaryUrl": "https://arautoexpresso.pt/pt/tracking",
+    "trackingUrlTemplate": "https://arautoexpresso.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://arautoexpresso.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "arautoexpresso.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "arbat-logistics": {
     "displayName": "Arbat Logistics",
     "color": "#ef6c00",
@@ -13521,6 +13618,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "atcs": {
+    "displayName": "ATCS",
+    "color": "#1d1d1b",
+    "aliases": [
+      "ATCS - Transportes Pesados",
+      "Auto-Transportadora Central Sanjoanense Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "atcs",
+      "localClocks": true
+    },
+    "canaryUrl": "https://atcs.pt/pt/tracking",
+    "trackingUrlTemplate": "https://atcs.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://atcs.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "atcs.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "athens-one-courier": {
     "displayName": "Athens One Courier",
     "color": "#000000",
@@ -14029,6 +14159,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://api.austway-cargo.cn/tracking.html",
     "trackingSearchUrl": "https://api.austway-cargo.cn/tracking.html",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "ava-logistics": {
+    "displayName": "AVA Logistics",
+    "color": "#003098",
+    "aliases": [
+      "AVA Transportes, Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ava-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://logistics.avatrans.pt/pt/tracking",
+    "trackingUrlTemplate": "https://logistics.avatrans.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://logistics.avatrans.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "logistics.avatrans.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "averitt": {
@@ -18709,6 +18871,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "brosimoes": {
+    "displayName": "Brosimões",
+    "color": "#1d1d1b",
+    "aliases": [
+      "Brosimões Lda",
+      "Brosimões - Transportes"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "brosimoes",
+      "localClocks": true
+    },
+    "canaryUrl": "https://brosimoes.pt/pt/tracking",
+    "trackingUrlTemplate": "https://brosimoes.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://brosimoes.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "brosimoes.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "brunei-post": {
     "displayName": "Brunei Post",
     "color": "#d71920",
@@ -19272,6 +19467,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "bvb-expresso": {
+    "displayName": "BVB Expresso",
+    "color": "#012a62",
+    "aliases": [
+      "Bvb Expresso, Unipessoal Lda",
+      "BVBEXPRESSO - Estafetagem"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bvb-expresso",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bvbexpresso.pt/pt/tracking",
+    "trackingUrlTemplate": "https://bvbexpresso.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://bvbexpresso.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "bvbexpresso.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "bvc-logistics": {
     "displayName": "BVC Logistics",
     "color": "#2b3775",
@@ -19738,6 +19966,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/WaybillInfo\\.aspx$",
         "params": [
           "KeyWord"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "canguru-expedito": {
+    "displayName": "Canguru Expedito",
+    "color": "#161717",
+    "aliases": [
+      "Canguru Expedito - Lda",
+      "Canguru Expedito - Transportes Urgentes"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "canguru-expedito",
+      "localClocks": true
+    },
+    "canaryUrl": "https://canguruexpedito.pt/pt/tracking",
+    "trackingUrlTemplate": "https://canguruexpedito.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://canguruexpedito.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "canguruexpedito.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
         ]
       }
     ],
@@ -20506,6 +20767,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "categorinauta": {
+    "displayName": "Categorinauta",
+    "color": "#13a868",
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "categorinauta",
+      "localClocks": true
+    },
+    "canaryUrl": "https://categorinauta.com/pt/tracking",
+    "trackingUrlTemplate": "https://categorinauta.com/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://categorinauta.com/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "categorinauta.com"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "cathedis": {
     "displayName": "Cathedis",
     "color": "#f20011",
@@ -20622,6 +20912,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://cbsexp.nextsls.com/tracking/app",
     "trackingSearchUrl": "https://cbsexp.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "ccb-logistica": {
+    "displayName": "CCB Logística",
+    "color": "#1a62aa",
+    "aliases": [
+      "CCB - Operador Logística",
+      "CCB - Operador Logística, Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ccb-logistica",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ccblogistica.pt/pt/tracking",
+    "trackingUrlTemplate": "https://ccblogistica.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://ccblogistica.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "ccblogistica.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "cce-express": {
@@ -23018,6 +23341,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "cintilante-rota": {
+    "displayName": "Cintilante Rota",
+    "color": "#bb7c0a",
+    "aliases": [
+      "Cintilante Rota Unipessoal Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cintilante-rota",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cintilanterota.pt/pt/tracking",
+    "trackingUrlTemplate": "https://cintilanterota.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://cintilanterota.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "cintilanterota.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "citi-sprint": {
     "displayName": "Citi-Sprint",
     "color": "#ed1a26",
@@ -25261,6 +25616,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "preferred": true
       }
     ]
+  },
+  "corrida-do-tempo": {
+    "displayName": "Corrida do Tempo",
+    "color": "#f6a800",
+    "aliases": [
+      "Corrida do Tempo - Serviço de Estafetas"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "corrida-do-tempo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://corridadotempo.pt/seguir-servico",
+    "trackingUrlTemplate": "https://corridadotempo.pt/seguir-servico?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://corridadotempo.pt/seguir-servico",
+    "linkRules": [
+      {
+        "domains": [
+          "corridadotempo.pt"
+        ],
+        "pathPattern": "^/(?:(?:pt|en)/)?seguir-servico/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "cosco-shipping-lines": {
     "displayName": "COSCO SHIPPING Lines",
@@ -28962,6 +29349,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "dgr-transportes": {
+    "displayName": "DGR Transportes",
+    "color": "#ed5617",
+    "aliases": [
+      "DGR Unipessoal Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dgr-transportes",
+      "localClocks": true
+    },
+    "canaryUrl": "https://dgr.com.pt/pt/tracking",
+    "trackingUrlTemplate": "https://dgr.com.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://dgr.com.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "dgr.com.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "dhl-ecommerce-es": {
     "displayName": "DHL eCommerce Iberia",
     "color": "#ffcc00",
@@ -29532,6 +29951,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://www.dlds.com/manage/track-shipment/",
     "trackingSearchUrl": "https://www.dlds.com/manage/track-shipment/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "dicargo": {
+    "displayName": "Dicargo",
+    "color": "#71a848",
+    "aliases": [
+      "Dicargo Transportes, Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dicargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://portal.dicargo.pt/pt/tracking",
+    "trackingUrlTemplate": "https://portal.dicargo.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://portal.dicargo.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.dicargo.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "dida-international": {
@@ -32492,6 +32943,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "duartrans": {
+    "displayName": "Duartrans",
+    "color": "#126312",
+    "aliases": [
+      "Duartrans - Transportes de Mercadorias Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "duartrans",
+      "localClocks": true
+    },
+    "canaryUrl": "https://duartrans.pt/pt/tracking",
+    "trackingUrlTemplate": "https://duartrans.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://duartrans.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "duartrans.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "duole-trade": {
     "displayName": "Duole Trade Supply Chain",
     "color": "#00695c",
@@ -34276,6 +34759,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/?$",
         "params": [
           "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "elevate-pack": {
+    "displayName": "Elevate Pack",
+    "color": "#e53020",
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "elevate-pack",
+      "localClocks": true
+    },
+    "canaryUrl": "https://logistica.elevatepack.com/pt/tracking",
+    "trackingUrlTemplate": "https://logistica.elevatepack.com/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://logistica.elevatepack.com/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "logistica.elevatepack.com"
+        ],
+        "pathPattern": "^/(?:(?:pt|en)/)?tracking/?$",
+        "params": [
+          "tracking"
         ]
       }
     ],
@@ -37283,6 +37795,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "expressdaire": {
+    "displayName": "Expressdaire",
+    "color": "#005f8e",
+    "aliases": [
+      "Expressdaire - Transportes de Mercadorias"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "expressdaire",
+      "localClocks": true
+    },
+    "canaryUrl": "https://expressdaire.pt/pt/tracking",
+    "trackingUrlTemplate": "https://expressdaire.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://expressdaire.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "expressdaire.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "expressgodo": {
     "displayName": "Expressgodo Logistics",
     "color": "#2a7ba6",
@@ -37340,6 +37884,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/expressit/home/[Ww]izard_[Tt]racking\\.asp$",
         "params": [
           "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "expresso-lousaestradas": {
+    "displayName": "Expresso Lousaestradas",
+    "color": "#ee3325",
+    "aliases": [
+      "Expresso Lousaestradas - Transporte de Mercadorias"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "expresso-lousaestradas",
+      "localClocks": true
+    },
+    "canaryUrl": "https://expresso.lousaestradas.pt/pt/tracking",
+    "trackingUrlTemplate": "https://expresso.lousaestradas.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://expresso.lousaestradas.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "expresso.lousaestradas.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
         ]
       }
     ],
@@ -39595,6 +40171,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/website/tracking/?$",
         "params": [
           "trackingNumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "final-mile-pt": {
+    "displayName": "Final Mile",
+    "color": "#0b0b0b",
+    "aliases": [
+      "Final Mile Unipessoal Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "final-mile-pt",
+      "localClocks": true
+    },
+    "canaryUrl": "https://finalmile.pt/pt/tracking",
+    "trackingUrlTemplate": "https://finalmile.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://finalmile.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "finalmile.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
         ]
       }
     ],
@@ -41924,6 +42532,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "fvp-transportes": {
+    "displayName": "FVP Transportes",
+    "color": "#f8971d",
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fvp-transportes",
+      "localClocks": true
+    },
+    "canaryUrl": "https://fvptransportes.pt/pt/tracking",
+    "trackingUrlTemplate": "https://fvptransportes.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://fvptransportes.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "fvptransportes.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "fwl-cargo": {
     "displayName": "FWL Cargo",
     "color": "#000000",
@@ -43594,6 +44231,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "www.gioexpress.com"
         ],
         "pathPattern": "^/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "giro-carga": {
+    "displayName": "Giro Carga",
+    "color": "#293380",
+    "aliases": [
+      "Giro Carga - Gestão de Cargas, Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "giro-carga",
+      "localClocks": true
+    },
+    "canaryUrl": "https://girocarga.pt/pt/tracking",
+    "trackingUrlTemplate": "https://girocarga.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://girocarga.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "girocarga.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
         "params": [
           "tracking"
         ]
@@ -45473,6 +46142,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "gondostop": {
+    "displayName": "Gondostop",
+    "color": "#13528d",
+    "aliases": [
+      "Gondostop, Unipessoal Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gondostop",
+      "localClocks": true
+    },
+    "canaryUrl": "https://gondostop.pt/pt/tracking",
+    "trackingUrlTemplate": "https://gondostop.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://gondostop.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "gondostop.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "gonggong-supply-chain": {
     "displayName": "Gonggong Supply Chain",
     "color": "#00695c",
@@ -45958,6 +46659,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/?$",
         "params": [
           "trackingId"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "grupinter": {
+    "displayName": "Grupinter",
+    "color": "#ee7c00",
+    "aliases": [
+      "Grupinter - Transportes e Distribuição"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "grupinter",
+      "localClocks": true
+    },
+    "canaryUrl": "https://grupinter.pt/pt/tracking",
+    "trackingUrlTemplate": "https://grupinter.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://grupinter.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "grupinter.pt"
+        ],
+        "pathPattern": "^/(?:(?:pt|en)/)?tracking/?$",
+        "params": [
+          "tracking"
         ]
       }
     ],
@@ -47770,6 +48503,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "hd-transportes": {
+    "displayName": "HD Transportes",
+    "color": "#e8262c",
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hd-transportes",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hdtransportes.pt/pt/tracking",
+    "trackingUrlTemplate": "https://hdtransportes.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://hdtransportes.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "hdtransportes.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "hdgj": {
     "displayName": "Bright East International",
     "color": "#2880a8",
@@ -48960,6 +49722,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.hiyes.com.tw/CargoTracking",
     "helpUrl": "https://www.hiyes.com.tw/Contact",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "hj-transportes": {
+    "displayName": "HJ Transportes",
+    "color": "#641311",
+    "aliases": [
+      "Horas & Jornadas, Unipessoal Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hj-transportes",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hjtransportes.pt/pt/tracking",
+    "trackingUrlTemplate": "https://hjtransportes.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://hjtransportes.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "hjtransportes.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "hjwl": {
@@ -52511,6 +53305,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "ibero4-spain": {
+    "displayName": "Ibero4 Spain",
+    "color": "#c55535",
+    "aliases": [
+      "Ibero4 Logistics, S.L."
+    ],
+    "countries": [
+      "ES"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ibero4-spain",
+      "localClocks": true
+    },
+    "canaryUrl": "https://spain.ibero4.pt/pt/tracking",
+    "trackingUrlTemplate": "https://spain.ibero4.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://spain.ibero4.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "spain.ibero4.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "iberomail": {
     "displayName": "Iberomail",
     "color": "#1273E6",
@@ -53167,6 +53993,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "impactexpress-pt": {
+    "displayName": "Impactexpress Portugal",
+    "color": "#009247",
+    "aliases": [
+      "Impactexpress - Transportes e Logística",
+      "Wild Reasons - Unipessoal Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "impactexpress-pt",
+      "localClocks": true
+    },
+    "canaryUrl": "https://impactexpress.pt/pt/tracking",
+    "trackingUrlTemplate": "https://impactexpress.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://impactexpress.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "impactexpress.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "indah-logistik": {
     "displayName": "Indah Logistik",
     "color": "#f28f2a",
@@ -53391,6 +54250,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/[a-z]{2}(?:-[A-Z]{2})?/[A-Za-z0-9]{4,40}(?:/locker-to-locker-recipient)?/?$",
         "path": "^/[a-z]{2}(?:-[A-Z]{2})?/([A-Za-z0-9]{4,40})(?:/locker-to-locker-recipient)?/?$",
         "keepsCapabilityUrl": true
+      }
+    ],
+    "detectionRules": []
+  },
+  "installog": {
+    "displayName": "Installog",
+    "color": "#003a66",
+    "aliases": [
+      "Installog - Logística e Transporte"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "installog",
+      "localClocks": true
+    },
+    "canaryUrl": "https://installog.pt/pt/tracking",
+    "trackingUrlTemplate": "https://installog.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://installog.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "installog.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
       }
     ],
     "detectionRules": []
@@ -54374,6 +55265,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track_query\\.aspx$",
         "params": [
           "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "invicta-cargo": {
+    "displayName": "Invicta Cargo",
+    "color": "#211915",
+    "aliases": [
+      "Enseada Insólita Transportes Unipessoal"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "invicta-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://invictacargo.pt/pt/tracking",
+    "trackingUrlTemplate": "https://invictacargo.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://invictacargo.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "invictacargo.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
         ]
       }
     ],
@@ -56013,6 +56936,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "je-transportes": {
+    "displayName": "JE Transportes",
+    "color": "#da251c",
+    "aliases": [
+      "Jorge Esteves Unipessoal Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "je-transportes",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jetransportes.pt/pt/tracking",
+    "trackingUrlTemplate": "https://jetransportes.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://jetransportes.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "jetransportes.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "jeebly": {
     "displayName": "Jeebly",
@@ -67642,6 +68597,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "magf-transportes": {
+    "displayName": "MAGF Transportes",
+    "color": "#cb9c42",
+    "aliases": [
+      "Marco Antonio Guedes da Fonte - Transportes Unipessoal"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "magf-transportes",
+      "localClocks": true
+    },
+    "canaryUrl": "https://magftransportes.com/pt/tracking",
+    "trackingUrlTemplate": "https://magftransportes.com/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://magftransportes.com/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "magftransportes.com"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "magic-trans": {
     "displayName": "Magic Trans",
     "color": "#008dcc",
@@ -68626,6 +69613,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "mar-dafrica": {
+    "displayName": "Mar Dafrica",
+    "color": "#312783",
+    "aliases": [
+      "Mar Dafrica - Transportes, Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mar-dafrica",
+      "localClocks": true
+    },
+    "canaryUrl": "https://mardafrica.pt/pt/tracking",
+    "trackingUrlTemplate": "https://mardafrica.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://mardafrica.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "mardafrica.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "maraton": {
     "displayName": "Maraton",
     "color": "#006f3b",
@@ -68891,6 +69910,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://www.expresomarvisur.com/seccion/consulta-gret",
     "helpUrl": "https://www.expresomarvisur.com/contacto",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "mascas-transportes": {
+    "displayName": "Mascas Transportes",
+    "color": "#faaf3b",
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mascas-transportes",
+      "localClocks": true
+    },
+    "canaryUrl": "https://mascastransportes.pt/pt/tracking",
+    "trackingUrlTemplate": "https://mascastransportes.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://mascastransportes.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "mascastransportes.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "masspack": {
@@ -70430,6 +71478,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "metro-frotas": {
+    "displayName": "Metro Frotas",
+    "color": "#28509f",
+    "aliases": [
+      "Metrofrotas, Unipessoal, Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "metro-frotas",
+      "localClocks": true
+    },
+    "canaryUrl": "https://metrofrotas.com/pt/tracking",
+    "trackingUrlTemplate": "https://metrofrotas.com/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://metrofrotas.com/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "metrofrotas.com"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "metropolitan-warehouse": {
     "displayName": "Metropolitan Warehouse & Delivery",
     "color": "#0062b7",
@@ -70725,6 +71805,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://erp-qnl.solverminds.net/ecomonline/",
     "helpUrl": "https://www.milaha.com/en/business-area/container-shipping",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "milan-logistica": {
+    "displayName": "Milan Transportes e Logística",
+    "color": "#993366",
+    "aliases": [
+      "Katleen Milan Unipessoal Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "milan-logistica",
+      "localClocks": true
+    },
+    "canaryUrl": "https://milanlogistica.com/pt/tracking",
+    "trackingUrlTemplate": "https://milanlogistica.com/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://milanlogistica.com/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "milanlogistica.com"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "miles-express": {
@@ -71443,6 +72555,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingUrlTemplate": "https://www.molace.com/TRK/Search",
     "trackingSearchUrl": "https://www.molace.com/TRK/Search",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "mondego-express": {
+    "displayName": "Mondego Express",
+    "color": "#e87018",
+    "aliases": [
+      "Código Remoto - Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mondego-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://mondegoexpress.pt/pt/tracking",
+    "trackingUrlTemplate": "https://mondegoexpress.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://mondegoexpress.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "mondegoexpress.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "mongol-infinity-post": {
@@ -73581,6 +74725,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "nmx-transportes": {
+    "displayName": "NMX Transportes",
+    "color": "#f16522",
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "nmx-transportes",
+      "localClocks": true
+    },
+    "canaryUrl": "https://nmxtransportes.pt/pt/tracking",
+    "trackingUrlTemplate": "https://nmxtransportes.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://nmxtransportes.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "nmxtransportes.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "no-limit": {
     "displayName": "No Limit",
     "color": "#ffd900",
@@ -75110,6 +76283,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/ontime/home/[Ww]izard_[Tt]racking\\.asp$",
         "params": [
           "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "on-time-services": {
+    "displayName": "On Time Services",
+    "color": "#d41116",
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "on-time-services",
+      "localClocks": true
+    },
+    "canaryUrl": "https://on-time.pt/pt/tracking",
+    "trackingUrlTemplate": "https://on-time.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://on-time.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "on-time.pt"
+        ],
+        "pathPattern": "^/(?:pt|en|es)/tracking/?$",
+        "params": [
+          "tracking"
         ]
       }
     ],
@@ -78809,6 +80011,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "pedro-cambeiro": {
+    "displayName": "Pedro Cambeiro Transportes",
+    "color": "#ec151e",
+    "aliases": [
+      "Pedro Cambeiro Unipessoal Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "pedro-cambeiro",
+      "localClocks": true
+    },
+    "canaryUrl": "https://pctransportes.pt/pt/tracking",
+    "trackingUrlTemplate": "https://pctransportes.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://pctransportes.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "pctransportes.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "pegasus-logistics": {
     "displayName": "Pegasus Logistics Group",
     "color": "#002040",
@@ -81548,6 +82782,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/tracking/?$",
         "params": [
           "cn"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "postlog": {
+    "displayName": "PostLog",
+    "color": "#f05223",
+    "aliases": [
+      "Postlog - Serviços Postais, Unipessoal"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "postlog",
+      "localClocks": true
+    },
+    "canaryUrl": "https://postlog.pt/pt/tracking",
+    "trackingUrlTemplate": "https://postlog.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://postlog.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "postlog.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
         ]
       }
     ],
@@ -86531,6 +87797,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "roliberica": {
+    "displayName": "Rolibérica",
+    "color": "#ed6e00",
+    "aliases": [
+      "Rolibérica, Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "roliberica",
+      "localClocks": true
+    },
+    "canaryUrl": "https://roliberica.pt/pt/tracking",
+    "trackingUrlTemplate": "https://roliberica.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://roliberica.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "roliberica.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "rolling-cargo": {
     "displayName": "Rolling Cargo",
     "color": "#640e0e",
@@ -86826,6 +88124,70 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/scripts/rxic\\.pol/facts\\.htm$",
         "params": [
           "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "rota-invulgar": {
+    "displayName": "Rota Invulgar",
+    "color": "#ec7013",
+    "aliases": [
+      "Algo Invulgar Unipessoal"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rota-invulgar",
+      "localClocks": true
+    },
+    "canaryUrl": "https://rotainvulgar.pt/pt/tracking",
+    "trackingUrlTemplate": "https://rotainvulgar.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://rotainvulgar.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "rotainvulgar.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "rotas-e-andancas": {
+    "displayName": "Rotas & Andanças",
+    "color": "#ef6126",
+    "aliases": [
+      "Rotas & Andanças, Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rotas-e-andancas",
+      "localClocks": true
+    },
+    "canaryUrl": "https://rotaseandancas.pt/pt/tracking",
+    "trackingUrlTemplate": "https://rotaseandancas.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://rotaseandancas.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "rotaseandancas.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
         ]
       }
     ],
@@ -94488,6 +95850,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "sopostal": {
+    "displayName": "Sopostal",
+    "color": "#f08220",
+    "aliases": [
+      "Sopostal - Transporte Urgente"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sopostal",
+      "localClocks": true
+    },
+    "canaryUrl": "https://sopostal.pt/pt/tracking",
+    "trackingUrlTemplate": "https://sopostal.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://sopostal.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "sopostal.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "sorthub": {
     "displayName": "SortHub",
     "color": "#2ca3dc",
@@ -101517,6 +102911,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "tomadica": {
+    "displayName": "Transportes Rodoviários Tomadica",
+    "color": "#1877bd",
+    "aliases": [
+      "Tomadica"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tomadica",
+      "localClocks": true
+    },
+    "canaryUrl": "https://portal.trtomadica.pt/pt/tracking",
+    "trackingUrlTemplate": "https://portal.trtomadica.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://portal.trtomadica.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.trtomadica.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "tonami": {
     "displayName": "Tonami Transportation",
     "color": "#b50005",
@@ -102232,6 +103658,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "tortuga-veloz": {
+    "displayName": "Tortuga Veloz",
+    "color": "#1731af",
+    "aliases": [
+      "Tortuga Veloz, Unipessoal"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tortuga-veloz",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tortugaveloz.pt/pt/tracking",
+    "trackingUrlTemplate": "https://tortugaveloz.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://tortugaveloz.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "tortugaveloz.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "total-express": {
     "displayName": "Total Express",
@@ -103174,6 +104632,70 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "transjol": {
+    "displayName": "Transjol",
+    "color": "#e30613",
+    "aliases": [
+      "Transjol - Transportes e Equipamentos"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "transjol",
+      "localClocks": true
+    },
+    "canaryUrl": "https://portal.transjol.pt/pt/tracking",
+    "trackingUrlTemplate": "https://portal.transjol.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://portal.transjol.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.transjol.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "translamelas": {
+    "displayName": "Translamelas",
+    "color": "#fd0001",
+    "aliases": [
+      "Translamelas - Transportes Rodoviários"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "translamelas",
+      "localClocks": true
+    },
+    "canaryUrl": "https://translamelas.com/pt/tracking",
+    "trackingUrlTemplate": "https://translamelas.com/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://translamelas.com/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "translamelas.com"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "translink-shipping": {
     "displayName": "Translink Shipping",
     "color": "#174780",
@@ -103248,6 +104770,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "transnate": {
+    "displayName": "Transnate",
+    "color": "#172983",
+    "aliases": [
+      "Transnate - Transportes Internacionais S.A."
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "transnate",
+      "localClocks": true
+    },
+    "canaryUrl": "https://logistica.transnate.com/pt/tracking",
+    "trackingUrlTemplate": "https://logistica.transnate.com/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://logistica.transnate.com/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "logistica.transnate.com"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "transnatur": {
     "displayName": "TransNatur",
     "color": "#1699cb",
@@ -103306,6 +104860,70 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/trackit\\.aspx$",
         "params": [
           "AWB"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "transnil": {
+    "displayName": "Transnil",
+    "color": "#f58220",
+    "aliases": [
+      "Transnil Transportes S.A."
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "transnil",
+      "localClocks": true
+    },
+    "canaryUrl": "https://portal.transnil.pt/pt/tracking",
+    "trackingUrlTemplate": "https://portal.transnil.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://portal.transnil.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "portal.transnil.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "transnos": {
+    "displayName": "Transnos",
+    "color": "#00963f",
+    "aliases": [
+      "Transnos - Transporte & Logística"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "transnos",
+      "localClocks": true
+    },
+    "canaryUrl": "https://transnos.pt/pt/tracking",
+    "trackingUrlTemplate": "https://transnos.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://transnos.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "transnos.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
         ]
       }
     ],
@@ -103511,6 +105129,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "transportes-cardoso-irmao": {
+    "displayName": "Transportes Cardoso & Irmão",
+    "color": "#fdbf0f",
+    "aliases": [
+      "TCI - Transportes Cardoso e Irmão",
+      "TCI - Cardoso & Irmão, S.A."
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "transportes-cardoso-irmao",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cardosoirmao.com/pt/tracking",
+    "trackingUrlTemplate": "https://cardosoirmao.com/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://cardosoirmao.com/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "cardosoirmao.com"
+        ],
+        "pathPattern": "^/(?:(?:pt|en)/)?tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "transportes-chevalier": {
     "displayName": "Transportes Chevalier",
     "color": "#173b5d",
@@ -103639,6 +105290,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/(?:bg|en)/prosledjavane/?$",
         "params": [
           "track-number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "transsourense": {
+    "displayName": "Transsourense",
+    "color": "#1b4faf",
+    "aliases": [
+      "Transsourense - Transportes Sourenses, Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "transsourense",
+      "localClocks": true
+    },
+    "canaryUrl": "https://transsourense.pt/pt/tracking",
+    "trackingUrlTemplate": "https://transsourense.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://transsourense.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "transsourense.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
         ]
       }
     ],
@@ -106878,6 +108561,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "velocity-rush": {
+    "displayName": "Velocity Rush",
+    "color": "#000000",
+    "aliases": [
+      "Velocityrush, Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "velocity-rush",
+      "localClocks": true
+    },
+    "canaryUrl": "https://velocityrush.pt/pt/tracking",
+    "trackingUrlTemplate": "https://velocityrush.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://velocityrush.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "velocityrush.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "velokurier-st-gallen": {
     "displayName": "Velokurier St.Gallen",
     "color": "#ff640a",
@@ -107634,6 +109349,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "vmr-transportes": {
+    "displayName": "VMR Transportes",
+    "color": "#0039d2",
+    "aliases": [
+      "VMR - Transporte Mercadorias",
+      "Virgulaominuto Unipessoal Lda"
+    ],
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "vmr-transportes",
+      "localClocks": true
+    },
+    "canaryUrl": "https://vmrtransportes.pt/pt/tracking",
+    "trackingUrlTemplate": "https://vmrtransportes.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://vmrtransportes.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "vmrtransportes.pt"
+        ],
+        "pathPattern": "^/(?:pt|en)/tracking/?$",
+        "params": [
+          "tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "vnlin": {
     "displayName": "Vnlin",
     "color": "#e00000",
@@ -107695,6 +109443,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "vnpost.vn"
         ],
         "path": "^/vi-vn/dinh-vi/buu-pham(?:-ban-in/extmid/\\d+)?/key/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "voam": {
+    "displayName": "VOAM",
+    "color": "#474747",
+    "countries": [
+      "PT"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Lisbon",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "voam",
+      "localClocks": true
+    },
+    "canaryUrl": "https://voam.pt/pt/tracking",
+    "trackingUrlTemplate": "https://voam.pt/pt/tracking?tracking={trackingNumber}",
+    "trackingSearchUrl": "https://voam.pt/pt/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "voam.pt"
+        ],
+        "pathPattern": "^/(?:(?:pt|en)/)?tracking/?$",
+        "params": [
+          "tracking"
+        ]
       }
     ],
     "detectionRules": []
@@ -120524,6 +122301,7 @@ export const CARRIER_IDS = [
   "afrex-express",
   "agt-kurye",
   "ahamove",
+  "ahf",
   "ahgbwl",
   "ahl-courier",
   "aics",
@@ -120561,6 +122339,7 @@ export const CARRIER_IDS = [
   "aland-post",
   "alaska-air-cargo",
   "albatomi",
+  "albicarv",
   "alem-tat",
   "alfa-delivery-kz",
   "alfa-mensajes",
@@ -120654,6 +122433,7 @@ export const CARRIER_IDS = [
   "aramex-nz",
   "aranova-couriers",
   "aras-kargo",
+  "arautoexpresso",
   "arbat-logistics",
   "arco-spedizioni",
   "ark-express",
@@ -120675,6 +122455,7 @@ export const CARRIER_IDS = [
   "asyad-express",
   "atc-express",
   "atc-logistical",
+  "atcs",
   "athens-one-courier",
   "athinaiki",
   "ativa-logistica",
@@ -120693,6 +122474,7 @@ export const CARRIER_IDS = [
   "ausdirect",
   "ausen-international",
   "austway",
+  "ava-logistics",
   "averitt",
   "avfast",
   "avis-logistics",
@@ -120833,6 +122615,7 @@ export const CARRIER_IDS = [
   "bright-delivery-service",
   "bringer-parcel",
   "brink-transport",
+  "brosimoes",
   "brunei-post",
   "bsb",
   "bsp-trans",
@@ -120850,6 +122633,7 @@ export const CARRIER_IDS = [
   "buslog",
   "bussgods",
   "buyer1688",
+  "bvb-expresso",
   "bvc-logistics",
   "byhd",
   "bypost",
@@ -120866,6 +122650,7 @@ export const CARRIER_IDS = [
   "campos-cadilhe",
   "campost",
   "canada-air-express",
+  "canguru-expedito",
   "cangyang-international",
   "capitol-express-and-warehousing",
   "cardinal-messenger",
@@ -120889,10 +122674,12 @@ export const CARRIER_IDS = [
   "casella-express",
   "castle-parcels",
   "castores",
+  "categorinauta",
   "cathedis",
   "cautcurier",
   "cbl-logistica",
   "cbs-express",
+  "ccb-logistica",
   "cce-express",
   "ccfs",
   "cdek",
@@ -120967,6 +122754,7 @@ export const CARRIER_IDS = [
   "chunhong",
   "chunil",
   "ciciair",
+  "cintilante-rota",
   "citi-sprint",
   "citilink-cargo",
   "citilogistics",
@@ -121033,6 +122821,7 @@ export const CARRIER_IDS = [
   "correos-guatemala",
   "correos-nicaragua",
   "correos-panama",
+  "corrida-do-tempo",
   "cosco-shipping-lines",
   "coship",
   "costco-logistics",
@@ -121149,6 +122938,7 @@ export const CARRIER_IDS = [
   "dex-i",
   "dex-pk",
   "dg-transporte",
+  "dgr-transportes",
   "dhl-ecommerce-es",
   "dhl-ecommerce-nl",
   "dhl-ecommerce-pl",
@@ -121161,6 +122951,7 @@ export const CARRIER_IDS = [
   "diakon",
   "dialogo-logistica",
   "diamond-line",
+  "dicargo",
   "dida-international",
   "diera",
   "dimex",
@@ -121242,6 +123033,7 @@ export const CARRIER_IDS = [
   "dsv",
   "dt-solutions",
   "dtd-pk",
+  "duartrans",
   "duole-trade",
   "duxiu-kaixin",
   "duxiuexp",
@@ -121293,6 +123085,7 @@ export const CARRIER_IDS = [
   "ekart",
   "ekuaiyun-supply-chain",
   "el-express",
+  "elevate-pack",
   "eli-express",
   "elianpost",
   "elit-post",
@@ -121382,8 +123175,10 @@ export const CARRIER_IDS = [
   "express-ru",
   "express2global",
   "expressair",
+  "expressdaire",
   "expressgodo",
   "expressit-delivery",
+  "expresso-lousaestradas",
   "expvia",
   "extrans",
   "ezship",
@@ -121452,6 +123247,7 @@ export const CARRIER_IDS = [
   "fiege-netherlands",
   "fillo",
   "fimile",
+  "final-mile-pt",
   "first-delivery-and-logistics",
   "first-delivery-tn",
   "first-flight-me",
@@ -121525,6 +123321,7 @@ export const CARRIER_IDS = [
   "fux-international",
   "fuyingda-supply-chain",
   "fuyuantong",
+  "fvp-transportes",
   "fwl-cargo",
   "fxdc-post",
   "fynex",
@@ -121576,6 +123373,7 @@ export const CARRIER_IDS = [
   "gigantexpress",
   "gintracom",
   "gio-express",
+  "giro-carga",
   "gjsguoji",
   "gk-global-kr",
   "gle-colombia",
@@ -121624,6 +123422,7 @@ export const CARRIER_IDS = [
   "golilla",
   "gollog",
   "golucky",
+  "gondostop",
   "gonggong-supply-chain",
   "good-express-us",
   "goodluck-courier",
@@ -121640,6 +123439,7 @@ export const CARRIER_IDS = [
   "grenada-post",
   "groupe-guilbault",
   "gruber-logistics",
+  "grupinter",
   "gs-postbox",
   "gsi-express",
   "gsm-nton",
@@ -121697,6 +123497,7 @@ export const CARRIER_IDS = [
   "hcrd",
   "hct-logistics",
   "hd-express",
+  "hd-transportes",
   "hdgj",
   "hecny-ecom",
   "hecny-shipping",
@@ -121737,6 +123538,7 @@ export const CARRIER_IDS = [
   "hit-cargo-nicaragua",
   "hitch",
   "hiyes",
+  "hj-transportes",
   "hjwl",
   "hjyt",
   "hkd-express",
@@ -121852,6 +123654,7 @@ export const CARRIER_IDS = [
   "hzt",
   "iag-cargo",
   "ias-ghana",
+  "ibero4-spain",
   "iberomail",
   "ibex-express-bo",
   "icasa-cargo",
@@ -121870,6 +123673,7 @@ export const CARRIER_IDS = [
   "ilyang-logis",
   "imile",
   "impact-express-uk",
+  "impactexpress-pt",
   "indah-logistik",
   "indigo-cargo",
   "indopaket",
@@ -121878,6 +123682,7 @@ export const CARRIER_IDS = [
   "inntralog",
   "inposdom",
   "instabox",
+  "installog",
   "instapack",
   "integraa",
   "integral-pack",
@@ -121906,6 +123711,7 @@ export const CARRIER_IDS = [
   "intime-hr",
   "intras-jp",
   "invete",
+  "invicta-cargo",
   "invio-home",
   "ipostel",
   "ips-logistics",
@@ -121952,6 +123758,7 @@ export const CARRIER_IDS = [
   "jdexpressusa",
   "jdiex",
   "jdxexpress",
+  "je-transportes",
   "jeebly",
   "jersey-post",
   "jet-delivery",
@@ -122313,6 +124120,7 @@ export const CARRIER_IDS = [
   "madrooex",
   "maersk",
   "maersk-ecommerce",
+  "magf-transportes",
   "magic-trans",
   "magnit-post",
   "magnum-transportation",
@@ -122342,6 +124150,7 @@ export const CARRIER_IDS = [
   "maohong",
   "maotouying-international",
   "maple-logistics",
+  "mar-dafrica",
   "maraton",
   "marfret",
   "maris-logistics",
@@ -122351,6 +124160,7 @@ export const CARRIER_IDS = [
   "marken",
   "maruti-air",
   "marvisur",
+  "mascas-transportes",
   "masspack",
   "matkahuolto",
   "matson",
@@ -122400,6 +124210,7 @@ export const CARRIER_IDS = [
   "messenger-cz",
   "messenger-de",
   "method",
+  "metro-frotas",
   "metropolitan-warehouse",
   "meyer-jumbo",
   "meyership",
@@ -122410,6 +124221,7 @@ export const CARRIER_IDS = [
   "midland-transport",
   "mikropakket",
   "milaha",
+  "milan-logistica",
   "miles-express",
   "miller-deliveries",
   "minfeihang",
@@ -122433,6 +124245,7 @@ export const CARRIER_IDS = [
   "mobi-logistica",
   "mohe-freight",
   "mol-ace",
+  "mondego-express",
   "mongol-infinity-post",
   "mongol-post",
   "monsoon-logistics",
@@ -122501,6 +124314,7 @@ export const CARRIER_IDS = [
   "nipost",
   "nippon-express",
   "nk-logistic",
+  "nmx-transportes",
   "no-limit",
   "nobordist",
   "noerpel",
@@ -122543,6 +124357,7 @@ export const CARRIER_IDS = [
   "omniva",
   "on-the-dot",
   "on-time-messenger-service",
+  "on-time-services",
   "ondot-courier",
   "one-stop-logistics",
   "one-world-express",
@@ -122653,6 +124468,7 @@ export const CARRIER_IDS = [
   "pearl-couriers",
   "pecom",
   "peddler",
+  "pedro-cambeiro",
   "pegasus-logistics",
   "pelican-express",
   "pengchengda",
@@ -122730,6 +124546,7 @@ export const CARRIER_IDS = [
   "poste-san-marino",
   "poste-srpske",
   "postex",
+  "postlog",
   "postmedia-parcel-services",
   "postnet-za",
   "postplus",
@@ -122886,6 +124703,7 @@ export const CARRIER_IDS = [
   "rohlig",
   "rohlig-suus",
   "rojas-express",
+  "roliberica",
   "rolling-cargo",
   "romfour",
   "romocean",
@@ -122896,6 +124714,8 @@ export const CARRIER_IDS = [
   "ronme-logistics",
   "rosalia-express",
   "ross-express",
+  "rota-invulgar",
+  "rotas-e-andancas",
   "route-messengers-of-pennsylvania",
   "route1-fulfilment",
   "royal-express-mm",
@@ -123130,6 +124950,7 @@ export const CARRIER_IDS = [
   "sol-express",
   "solitair",
   "soonstar",
+  "sopostal",
   "sorthub",
   "south-african-post-office",
   "south-post",
@@ -123338,6 +125159,7 @@ export const CARRIER_IDS = [
   "today-kr",
   "togo-post",
   "tolos",
+  "tomadica",
   "tonami",
   "tonda-global",
   "tongda-supply-chain",
@@ -123360,6 +125182,7 @@ export const CARRIER_IDS = [
   "topyou",
   "torbon",
   "torrestir",
+  "tortuga-veloz",
   "total-express",
   "total-transportation",
   "toten-transport",
@@ -123388,10 +125211,15 @@ export const CARRIER_IDS = [
   "transglobal-express",
   "transgo-mx",
   "transilvania-post",
+  "transjol",
+  "translamelas",
   "translink-shipping",
   "transmission",
+  "transnate",
   "transnatur",
   "transnet-couriers",
+  "transnil",
+  "transnos",
   "transport-express",
   "transport-levasse",
   "transport-rdl",
@@ -123399,11 +125227,13 @@ export const CARRIER_IDS = [
   "transporte-urgente-jaen",
   "transporters-logistics",
   "transportes-bertolini",
+  "transportes-cardoso-irmao",
   "transportes-chevalier",
   "transportes-condesa",
   "transportes-rapex",
   "transports-besson",
   "transpress",
+  "transsourense",
   "travel-express",
   "treggo",
   "trendyol-express",
@@ -123506,6 +125336,7 @@ export const CARRIER_IDS = [
   "veloces",
   "velocite",
   "velocity-express-in",
+  "velocity-rush",
   "velokurier-st-gallen",
   "velox-express",
   "velta",
@@ -123530,8 +125361,10 @@ export const CARRIER_IDS = [
   "vip-posta",
   "vipex",
   "vitran-express",
+  "vmr-transportes",
   "vnlin",
   "vnpost",
+  "voam",
   "volaris-cargo",
   "vozovoz",
   "vps-logistics",
@@ -124122,6 +125955,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "afrex-express": [],
   "agt-kurye": [],
   "ahamove": [],
+  "ahf": [],
   "ahgbwl": [],
   "ahl-courier": [],
   "aics": [],
@@ -124159,6 +125993,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "aland-post": [],
   "alaska-air-cargo": [],
   "albatomi": [],
+  "albicarv": [],
   "alem-tat": [],
   "alfa-delivery-kz": [],
   "alfa-mensajes": [],
@@ -124252,6 +126087,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "aramex-nz": ["aramex-nz-mx","aramex-nz-1","aramex-nz-2"],
   "aranova-couriers": [],
   "aras-kargo": ["aras-kargo-1"],
+  "arautoexpresso": [],
   "arbat-logistics": [],
   "arco-spedizioni": [],
   "ark-express": ["ark-express-1"],
@@ -124273,6 +126109,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "asyad-express": [],
   "atc-express": [],
   "atc-logistical": [],
+  "atcs": [],
   "athens-one-courier": [],
   "athinaiki": [],
   "ativa-logistica": [],
@@ -124291,6 +126128,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ausdirect": [],
   "ausen-international": [],
   "austway": [],
+  "ava-logistics": [],
   "averitt": [],
   "avfast": [],
   "avis-logistics": [],
@@ -124431,6 +126269,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "bright-delivery-service": [],
   "bringer-parcel": ["bringer-parcel-1"],
   "brink-transport": [],
+  "brosimoes": [],
   "brunei-post": ["brunei-post-s10"],
   "bsb": [],
   "bsp-trans": [],
@@ -124448,6 +126287,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "buslog": [],
   "bussgods": ["bussgods-1"],
   "buyer1688": [],
+  "bvb-expresso": [],
   "bvc-logistics": [],
   "byhd": ["byhd-1"],
   "bypost": [],
@@ -124464,6 +126304,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "campos-cadilhe": [],
   "campost": [],
   "canada-air-express": [],
+  "canguru-expedito": [],
   "cangyang-international": [],
   "capitol-express-and-warehousing": [],
   "cardinal-messenger": [],
@@ -124487,10 +126328,12 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "casella-express": [],
   "castle-parcels": [],
   "castores": [],
+  "categorinauta": [],
   "cathedis": [],
   "cautcurier": [],
   "cbl-logistica": [],
   "cbs-express": [],
+  "ccb-logistica": [],
   "cce-express": [],
   "ccfs": [],
   "cdek": ["cdek-1"],
@@ -124565,6 +126408,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "chunhong": [],
   "chunil": [],
   "ciciair": [],
+  "cintilante-rota": [],
   "citi-sprint": [],
   "citilink-cargo": [],
   "citilogistics": [],
@@ -124631,6 +126475,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "correos-guatemala": [],
   "correos-nicaragua": [],
   "correos-panama": ["correos-panama-s10"],
+  "corrida-do-tempo": [],
   "cosco-shipping-lines": [],
   "coship": [],
   "costco-logistics": ["costco-logistics-1"],
@@ -124747,6 +126592,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dex-i": [],
   "dex-pk": ["dex-pk-1"],
   "dg-transporte": [],
+  "dgr-transportes": [],
   "dhl-ecommerce-es": ["dhl-ecommerce-es-1","dhl-ecommerce-es-2","dhl-ecommerce-es-3"],
   "dhl-ecommerce-nl": ["dhl-ecommerce-nl-1","dhl-ecommerce-nl-2","dhl-ecommerce-nl-3","dhl-ecommerce-nl-4","dhl-ecommerce-nl-5"],
   "dhl-ecommerce-pl": ["dhl-ecommerce-pl-1"],
@@ -124759,6 +126605,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "diakon": [],
   "dialogo-logistica": [],
   "diamond-line": [],
+  "dicargo": [],
   "dida-international": [],
   "diera": [],
   "dimex": [],
@@ -124840,6 +126687,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dsv": ["dsv-stt"],
   "dt-solutions": [],
   "dtd-pk": [],
+  "duartrans": [],
   "duole-trade": [],
   "duxiu-kaixin": [],
   "duxiuexp": [],
@@ -124891,6 +126739,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ekart": ["ekart-ecommerce","ekart-merchant"],
   "ekuaiyun-supply-chain": [],
   "el-express": [],
+  "elevate-pack": [],
   "eli-express": [],
   "elianpost": [],
   "elit-post": [],
@@ -124980,8 +126829,10 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "express-ru": ["express-ru-1"],
   "express2global": ["express2global-1"],
   "expressair": [],
+  "expressdaire": [],
   "expressgodo": [],
   "expressit-delivery": [],
+  "expresso-lousaestradas": [],
   "expvia": [],
   "extrans": [],
   "ezship": [],
@@ -125050,6 +126901,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fiege-netherlands": [],
   "fillo": [],
   "fimile": [],
+  "final-mile-pt": [],
   "first-delivery-and-logistics": [],
   "first-delivery-tn": [],
   "first-flight-me": [],
@@ -125123,6 +126975,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fux-international": [],
   "fuyingda-supply-chain": [],
   "fuyuantong": [],
+  "fvp-transportes": [],
   "fwl-cargo": [],
   "fxdc-post": [],
   "fynex": [],
@@ -125174,6 +127027,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gigantexpress": [],
   "gintracom": [],
   "gio-express": [],
+  "giro-carga": [],
   "gjsguoji": [],
   "gk-global-kr": [],
   "gle-colombia": [],
@@ -125222,6 +127076,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "golilla": [],
   "gollog": ["gollog-1"],
   "golucky": [],
+  "gondostop": [],
   "gonggong-supply-chain": [],
   "good-express-us": ["good-express-us-gd"],
   "goodluck-courier": [],
@@ -125238,6 +127093,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "grenada-post": [],
   "groupe-guilbault": [],
   "gruber-logistics": [],
+  "grupinter": [],
   "gs-postbox": [],
   "gsi-express": [],
   "gsm-nton": [],
@@ -125295,6 +127151,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hcrd": [],
   "hct-logistics": [],
   "hd-express": ["hd-express-1"],
+  "hd-transportes": [],
   "hdgj": [],
   "hecny-ecom": [],
   "hecny-shipping": [],
@@ -125335,6 +127192,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hit-cargo-nicaragua": [],
   "hitch": ["hitch-1"],
   "hiyes": [],
+  "hj-transportes": [],
   "hjwl": ["hjwl-1"],
   "hjyt": [],
   "hkd-express": [],
@@ -125450,6 +127308,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hzt": [],
   "iag-cargo": [],
   "ias-ghana": [],
+  "ibero4-spain": [],
   "iberomail": [],
   "ibex-express-bo": [],
   "icasa-cargo": [],
@@ -125468,6 +127327,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ilyang-logis": [],
   "imile": ["imile-3","imile-1","imile-4","imile-5","imile-2"],
   "impact-express-uk": [],
+  "impactexpress-pt": [],
   "indah-logistik": ["indah-logistik-1"],
   "indigo-cargo": [],
   "indopaket": [],
@@ -125476,6 +127336,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "inntralog": [],
   "inposdom": [],
   "instabox": [],
+  "installog": [],
   "instapack": [],
   "integraa": [],
   "integral-pack": [],
@@ -125504,6 +127365,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "intime-hr": [],
   "intras-jp": [],
   "invete": [],
+  "invicta-cargo": [],
   "invio-home": [],
   "ipostel": [],
   "ips-logistics": [],
@@ -125550,6 +127412,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jdexpressusa": [],
   "jdiex": [],
   "jdxexpress": ["jdxexpress-1"],
+  "je-transportes": [],
   "jeebly": ["jeebly-1"],
   "jersey-post": ["jersey-post-s10"],
   "jet-delivery": [],
@@ -125911,6 +127774,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "madrooex": [],
   "maersk": [],
   "maersk-ecommerce": ["maersk-ecommerce-1"],
+  "magf-transportes": [],
   "magic-trans": [],
   "magnit-post": [],
   "magnum-transportation": [],
@@ -125940,6 +127804,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "maohong": [],
   "maotouying-international": [],
   "maple-logistics": [],
+  "mar-dafrica": [],
   "maraton": [],
   "marfret": [],
   "maris-logistics": [],
@@ -125949,6 +127814,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "marken": [],
   "maruti-air": [],
   "marvisur": [],
+  "mascas-transportes": [],
   "masspack": [],
   "matkahuolto": ["matkahuolto-1","matkahuolto-2","matkahuolto-3","matkahuolto-4"],
   "matson": [],
@@ -125998,6 +127864,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "messenger-cz": [],
   "messenger-de": [],
   "method": [],
+  "metro-frotas": [],
   "metropolitan-warehouse": ["metropolitan-warehouse-1"],
   "meyer-jumbo": [],
   "meyership": [],
@@ -126008,6 +127875,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "midland-transport": [],
   "mikropakket": [],
   "milaha": [],
+  "milan-logistica": [],
   "miles-express": [],
   "miller-deliveries": [],
   "minfeihang": [],
@@ -126031,6 +127899,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mobi-logistica": [],
   "mohe-freight": [],
   "mol-ace": [],
+  "mondego-express": [],
   "mongol-infinity-post": [],
   "mongol-post": [],
   "monsoon-logistics": [],
@@ -126099,6 +127968,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "nipost": ["nipost-s10"],
   "nippon-express": [],
   "nk-logistic": [],
+  "nmx-transportes": [],
   "no-limit": ["no-limit-1"],
   "nobordist": [],
   "noerpel": [],
@@ -126141,6 +128011,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "omniva": ["omniva-1","omniva-2","omniva-own","omniva-s10"],
   "on-the-dot": [],
   "on-time-messenger-service": [],
+  "on-time-services": [],
   "ondot-courier": [],
   "one-stop-logistics": [],
   "one-world-express": ["one-world-express-1"],
@@ -126251,6 +128122,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pearl-couriers": [],
   "pecom": [],
   "peddler": ["peddler-1","peddler-2"],
+  "pedro-cambeiro": [],
   "pegasus-logistics": [],
   "pelican-express": [],
   "pengchengda": [],
@@ -126328,6 +128200,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "poste-san-marino": [],
   "poste-srpske": [],
   "postex": [],
+  "postlog": [],
   "postmedia-parcel-services": [],
   "postnet-za": ["postnet-za-1"],
   "postplus": [],
@@ -126484,6 +128357,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "rohlig": [],
   "rohlig-suus": [],
   "rojas-express": [],
+  "roliberica": [],
   "rolling-cargo": [],
   "romfour": [],
   "romocean": [],
@@ -126494,6 +128368,8 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ronme-logistics": [],
   "rosalia-express": [],
   "ross-express": [],
+  "rota-invulgar": [],
+  "rotas-e-andancas": [],
   "route-messengers-of-pennsylvania": [],
   "route1-fulfilment": [],
   "royal-express-mm": [],
@@ -126728,6 +128604,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sol-express": [],
   "solitair": [],
   "soonstar": [],
+  "sopostal": [],
   "sorthub": [],
   "south-african-post-office": ["south-african-post-office-s10"],
   "south-post": [],
@@ -126936,6 +128813,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "today-kr": [],
   "togo-post": [],
   "tolos": [],
+  "tomadica": [],
   "tonami": [],
   "tonda-global": [],
   "tongda-supply-chain": [],
@@ -126958,6 +128836,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "topyou": ["topyou-1","topyou-2"],
   "torbon": [],
   "torrestir": ["torrestir-1"],
+  "tortuga-veloz": [],
   "total-express": ["total-express-awb","total-express-client"],
   "total-transportation": [],
   "toten-transport": [],
@@ -126986,10 +128865,15 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "transglobal-express": [],
   "transgo-mx": [],
   "transilvania-post": [],
+  "transjol": [],
+  "translamelas": [],
   "translink-shipping": [],
   "transmission": ["transmission-1"],
+  "transnate": [],
   "transnatur": [],
   "transnet-couriers": [],
+  "transnil": [],
+  "transnos": [],
   "transport-express": [],
   "transport-levasse": [],
   "transport-rdl": [],
@@ -126997,11 +128881,13 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "transporte-urgente-jaen": [],
   "transporters-logistics": [],
   "transportes-bertolini": [],
+  "transportes-cardoso-irmao": [],
   "transportes-chevalier": [],
   "transportes-condesa": [],
   "transportes-rapex": [],
   "transports-besson": [],
   "transpress": [],
+  "transsourense": [],
   "travel-express": [],
   "treggo": [],
   "trendyol-express": [],
@@ -127104,6 +128990,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "veloces": [],
   "velocite": [],
   "velocity-express-in": [],
+  "velocity-rush": [],
   "velokurier-st-gallen": [],
   "velox-express": [],
   "velta": [],
@@ -127128,8 +129015,10 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "vip-posta": [],
   "vipex": [],
   "vitran-express": [],
+  "vmr-transportes": [],
   "vnlin": [],
   "vnpost": [],
+  "voam": [],
   "volaris-cargo": [],
   "vozovoz": [],
   "vps-logistics": [],
