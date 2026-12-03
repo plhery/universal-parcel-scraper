@@ -74,6 +74,14 @@
       "note": "Import clearance at the destination port, before its release."
     },
     {
+      "wording": "Import customs inspection",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "Import customs inspecting the parcel minutes after the local carrier's pickup at the destination port, before the import release."
+    },
+    {
       "wording": "International shipment release - Import",
       "language": "en",
       "stage": "in_transit",

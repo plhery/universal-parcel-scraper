@@ -889,6 +889,7 @@ describe('status map answers', () => {
   it('answers Yanwen by its wording, and a delivery by its milestone icon', () => {
     expect(answer('yanwen', null, 'Yanwen Pickup Scan')).toEqual(mapped('accepted'));
     expect(answer('yanwen', null, 'Package return, Received by shipper')).toEqual(mapped('returned'));
+    expect(answer('yanwen', null, 'Import customs inspection')).toEqual(mapped('customs'));
     expect(answer('orian', '1-309586', 'המשלוח על שליח בדרך ליעד')).toEqual(mapped('out_for_delivery'));
     expect(answer('orian', null, 'המשלוח על שליח בדרך ליעד')).toEqual(mapped('out_for_delivery'));
     expect(answer('yanwen', null, 'Order Submited.')).toEqual(mapped('registered'));

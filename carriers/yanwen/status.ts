@@ -19,6 +19,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // The UK last mile's intake after that pickup, an hour before its depot's own acceptance: on the way, not Yanwen's.
   ['Item Received', { status: 'in_transit', stage: 'in_transit' }],
   ['Custom Clearance in process - Import', { status: 'in_transit', stage: 'customs' }],
+  // Import customs inspecting the parcel after the local carrier's pickup at the destination port, before its release.
+  ['Import customs inspection', { status: 'in_transit', stage: 'customs' }],
   ['International shipment release - Import', { status: 'in_transit', stage: 'in_transit' }],
   // DHL eCommerce's hand-over to the US last mile, relayed in its own capitals; DHL eCommerce's map reads it the same.
   ['TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US', { status: 'in_transit', stage: 'in_transit' }],
