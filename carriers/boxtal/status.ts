@@ -37,7 +37,8 @@ export function boxtalStage(state: string | null, description: string): Classifi
   return worded.source === 'none' ? null : worded;
 }
 
+/** What the map says about one scan: its letter's stage, the delivery round its text names under letter C included. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => boxtalMappedStage(code),
+  stage: (code, wording) => (boxtalMappedStage(code) === 'in_transit' ? boxtalStage(code, wording)!.stage : boxtalMappedStage(code)),
   gaps: [{ code: 'Z', note: 'Boxtal labels it "Other"; the collecting carrier\'s text decides.' }],
 };

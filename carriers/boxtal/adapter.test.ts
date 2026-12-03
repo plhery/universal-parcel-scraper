@@ -244,5 +244,8 @@ describe('Boxtal status vocabulary', () => {
     }
     const recorded = new Set([...(statuses.entries as { code: string }[]).map((entry) => entry.code), ...statusMap.gaps.map((gap) => gap.code)]);
     expect([...recorded].sort()).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'R', 'Z']);
+    // Under letter C, the map reads the delivery round the carrier's text names, as the adapter does.
+    expect(statusMapAnswer({ carrier: 'boxtal', providerCode: 'C', description: 'Mise en tournée (Distribution)' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    expect(statusMapAnswer({ carrier: 'boxtal', providerCode: 'C', description: 'Prise en charge par agence' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 });
