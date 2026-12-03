@@ -32600,6 +32600,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "domains": [
           "my.dpd.de"
         ],
+        "query": "(?:^|&)parcelno=MPS(\\d{14})\\d{8}(?=&|$)"
+      },
+      {
+        "domains": [
+          "my.dpd.de"
+        ],
         "params": [
           "parcelno"
         ]
