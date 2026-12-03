@@ -22,6 +22,8 @@ const codes: Record<string, ClassifiedStatus> = {
   'BDE/46': { status: 'exception', stage: 'failed_attempt' },
   'BDI/39': { status: 'exception', stage: 'failed_attempt' },
   'BDE/23': { status: 'exception', stage: 'returned' },
+  // Nobody collected the item before its pickup deadline ("prazo de retirada encerrado"): its return to the sender starts.
+  'BDI/26': { status: 'exception', stage: 'exception' },
   'BDE/34': { status: 'exception', stage: 'exception' },
   'BDE/47': { status: 'exception', stage: 'exception' },
   'BDI/40': { status: 'exception', stage: 'exception' },

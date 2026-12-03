@@ -2504,6 +2504,7 @@ describe('declared status maps', () => {
       ['correios-br', 'BDI/39', 'Objeto não entregue', 'failed_attempt'],
       ['correios-br', 'BDR/70', 'Objeto entregue ao destinatário', 'delivered'],
       ['correios-br', 'BDE/46', 'Tentativa de entrega não efetuada', 'failed_attempt'],
+      ['correios-br', 'BDI/26', 'Objeto não entregue - prazo de retirada encerrado', 'exception'],
       ['hermes-de', 'DELIVERY_FAILED_MISROUTED', 'Das Gepäck wurde leider fehlgeleitet, wir bringen sie bereits wieder auf den richtigen Weg. Leider verzögert sich dadurch die Zustellung.', 'in_transit'],
       ['hermes-de', 'INTERNATIONAL_DELIVERED_SAFEPLACE', 'Die Sendung wurde an einem Ablageort zugestellt.', 'delivered'],
       ['allegro-one', null, 'Uncollected parcel returned back to the sender', 'returned'],
