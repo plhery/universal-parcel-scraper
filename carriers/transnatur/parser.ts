@@ -27,7 +27,7 @@ export function normalizeTransnaturNumber(raw: string): string {
 
 /** The shipment the page's header names, `Shipment` and the number it was opened for, or '' without one. */
 function shipmentHeader($: CheerioAPI): string {
-  const headers = $('p').map((_, p) => HEADER.exec(clean($(p).text(), 200))?.[1] ?? null).get().filter(Boolean) as string[];
+  const headers = $('p').get().map((p) => HEADER.exec(clean($(p).text(), 200))?.[1]).filter((header) => header !== undefined);
   if (headers.length > 1) throw new SchemaError(PROVIDER, 'TransNatur returned more than one shipment');
   return headers[0]?.toUpperCase() ?? '';
 }
