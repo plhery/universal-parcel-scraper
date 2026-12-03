@@ -38,6 +38,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_D_DFD', { status: 'in_transit', stage: 'in_transit' }], // Left the destination's national sorting centre.
   // Handed to the delivering partner's warehouse, waiting for its first scan there.
   ['FPX_D_AAD', { status: 'in_transit', stage: 'in_transit' }],
+  // The delivering partner's facility in the destination, the minute that partner picked the parcel up.
+  ['FPX_D_TRAA', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_O_RR', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_M_IT', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_O_DW', { status: 'in_transit', stage: 'in_transit' }], // Left the origin sorting centre.
