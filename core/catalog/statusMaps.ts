@@ -1592,6 +1592,7 @@ import { statusMap as espoirer } from '../../carriers/espoirer/status.js';
 import { statusMap as ghapex } from '../../carriers/ghapex/status.js';
 import { statusMap as onlineWorldwide } from '../../carriers/online-worldwide-logistics/status.js';
 import { statusMap as ontaskExpress } from '../../carriers/ontask-express/status.js';
+import { statusMap as parceljet } from '../../carriers/parceljet/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -2315,6 +2316,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   ghapex,
   'online-worldwide-logistics': onlineWorldwide,
   'ontask-express': ontaskExpress,
+  parceljet,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,
