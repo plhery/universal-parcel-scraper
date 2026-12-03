@@ -11,7 +11,9 @@ Its tracker takes a consignment number. No public page shows a Mahex number, so 
 
 ## Why there is no adapter
 
-No public number is known to check its tracker's replies against.
+Its tracking page asks `mahex.com/website/api/web/v1/tr/<number>` without a key, and an unknown
+number gets HTTP 404 with an error code. A found reply carries the consignment's states and their
+dated history. No public number is known to check its tracker's replies against.
 
 ## Links
 

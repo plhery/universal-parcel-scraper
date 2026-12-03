@@ -11,7 +11,10 @@ No public page shows a QuickBox number, so there is no rule.
 
 ## Why there is no adapter
 
-No public number is known to check its tracker's replies against.
+Its tracking page posts the number to the `informationTrackOfMailNo` service of the borurio TMS at
+`tms.borurio.com`, with the business code and host the page names and no key. An unknown number
+gets an empty `data`; a found one carries a status code and rows with a Russian description and a
+time. No public number is known to check its tracker's replies against.
 
 ## Links
 

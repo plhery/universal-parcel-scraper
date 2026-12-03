@@ -14,7 +14,10 @@ own domestic label numbers, which no public page shows and which stay unclaimed.
 ## Why there is no adapter
 
 Its tracker is a plain page whose address names the number, answering without a session or
-CAPTCHA. No public number has shown a known item's reply yet. An adapter can follow.
+CAPTCHA. The page is an Inertia view: its `data-page` JSON names the `Desktop/TrackError` view for
+an unknown number, and the found view's script reads the item's transactions, each with a status
+code and an `action_at` time. No public number has shown a known item's reply yet. An adapter can
+follow.
 
 ## Links
 
