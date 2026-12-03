@@ -1,0 +1,73 @@
+{
+  "id": "jinlian-international",
+  "displayName": "Jinlian International Logistics",
+  "aliases": [
+    "Jinlian",
+    "Jinlian International",
+    "JLFBA",
+    "锦联国际物流",
+    "锦联国际物流有限公司",
+    "锦联国际"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0e42d2"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "jinlian-international",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country"
+  ],
+  "portal": {
+    "url": "https://www.jlfba.com/track?orderNum={trackingNumber}",
+    "searchUrl": "https://www.jlfba.com/track",
+    "canaryUrl": "https://www.jlfba.com/track",
+    "helpUrl": "https://www.jlfba.com/about",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "jlfba.com",
+        "www.jlfba.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "orderNum"
+      ]
+    }
+  ],
+  "detection": []
+}

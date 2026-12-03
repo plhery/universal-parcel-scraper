@@ -6174,6 +6174,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'weixu-international', number: '1ST00000000025',
     route: /^http:\/\/120\.55\.41\.78:8180\/track\?waybillnumber=1ST00000000025$/,
     marker: /TRACK & TRACE|一次最多支持\d+个单号查询/ },
+  // Jinlian's tracking page renders the number into its search box from the address and looks it up on load.
+  { carrier: 'jinlian-international', number: 'TEST0000000001',
+    route: /^https:\/\/www\.jlfba\.com\/track\?orderNum=TEST0000000001$/,
+    marker: /轨迹查询/ },
   { carrier: 'zhichu', number: 'TEST0000000199',
     route: /^http:\/\/szzc\.rtb56\.com\/track_query\.aspx$/,
     marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },

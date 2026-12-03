@@ -1,0 +1,32 @@
+{
+  "carrier": "jinlian-international",
+  "entries": [
+    {"code": "NOT_ONLINE", "wording": "未上网", "stage": "registered", "language": "zh", "confirmedBy": "bundle", "note": "A waybill's status, short form NO: the order is entered and no carrier has scanned it."},
+    {"code": "ONLINE", "wording": "已上网", "stage": "accepted", "language": "zh", "confirmedBy": "bundle", "note": "A waybill's status, short form AF: the shipment has its first scan."},
+    {"code": "IN_TRANSIT", "wording": "运输中", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle"},
+    {"code": "TRANSIT", "wording": "转运中", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "Short form NT."},
+    {"code": "CLEARED_CUSTOMS", "wording": "清关中", "stage": "customs", "language": "zh", "confirmedBy": "bundle"},
+    {"code": "DELIVERING", "wording": "派送中", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "bundle"},
+    {"code": "DELIVERY_ACCEPTED", "wording": "派送妥投", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "Short form CC."},
+    {"code": "CUSTOMS_EXCEPTION", "wording": "清关异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "Short form AC."},
+    {"code": "DELIVERY_EXCEPTION", "wording": "派送异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "Short form AD."},
+    {"code": "TRANSIT_EXCEPTION", "wording": "转运异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle"},
+    {"code": "PACKAGE_EXCEPTION", "wording": "包裹异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle"},
+    {"code": "TRANSPORT_EXCEPTION", "wording": "运输异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle"},
+    {"code": "OPERATION_EXCEPTION", "wording": "操作异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle"},
+    {"code": "JL_EXCEPTION", "wording": "JL异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "An exception the firm itself raised."},
+    {"code": "UNKNOWN", "wording": "暂无状态", "language": "zh", "confirmedBy": "bundle", "unmapped": true, "note": "The page's label when a waybill has no status code: no stage."},
+    {"code": "ALREADY_WAREHOUSED", "wording": "Warehouse received", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "A row's milestone: the firm's warehouse in China took the goods in (已入仓)."},
+    {"code": "ALREADY_OUT_OF_WAREHOUSE", "wording": "Warehouse released", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已出仓."},
+    {"code": "ALREADY_DECLARED", "wording": "Export declared", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "China's export declaration (已报关), a routine step before departure, not a hold."},
+    {"code": "ALREADY_RELEASED", "wording": "Export released", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已放行."},
+    {"code": "ALREADY_DEPARTED_PORT", "wording": "Departed port", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已离港."},
+    {"code": "ALREADY_ARRIVED_PORT", "wording": "Arrived port", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已到港: the destination port, before import declaration."},
+    {"code": "ALREADY_DECLARED_AGAIN", "wording": "Import declared", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "已申报: the import declaration at destination."},
+    {"code": "ALREADY_CLEARED_AND_RELEASED", "wording": "Customs released", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已清关放行: import customs released the goods."},
+    {"code": "ALREADY_PICKED_UP", "wording": "Container picked up", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已提柜: the container collected from the port."},
+    {"code": "ALREADY_ARRIVED", "wording": "Arrived at warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已到仓: the firm's warehouse abroad, before the goods are transferred on; not the delivery."},
+    {"code": "ALREADY_TRANSFERRED", "wording": "Transferred", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "已转运: handed on toward the consignee."},
+    {"code": "ALREADY_SIGNED", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "已签收."}
+  ]
+}

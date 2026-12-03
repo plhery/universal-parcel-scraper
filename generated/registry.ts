@@ -1477,6 +1477,7 @@ import { adapter as jinhaiFreight } from '../carriers/jinhai-freight/adapter.js'
 import { adapter as jinhangInternational } from '../carriers/jinhang-international/adapter.js';
 import { adapter as jinhongShipping } from '../carriers/jinhong-shipping/adapter.js';
 import { adapter as jinlanGlobal } from '../carriers/jinlan-global/adapter.js';
+import { adapter as jinlianInternational } from '../carriers/jinlian-international/adapter.js';
 import { adapter as jinshida } from '../carriers/jinshida/adapter.js';
 import { adapter as jintaida } from '../carriers/jintaida/adapter.js';
 import { adapter as jintaidaGroup } from '../carriers/jintaida-group/adapter.js';
@@ -4710,6 +4711,7 @@ export const REGISTRY: RegistryDefinition = {
     "jinhang-international": jinhangInternational,
     "jinhong-shipping": jinhongShipping,
     "jinlan-global": jinlanGlobal,
+    "jinlian-international": jinlianInternational,
     "jinshida": jinshida,
     "jintaida": jintaida,
     "jintaida-group": jintaidaGroup,
@@ -8275,6 +8277,7 @@ export const REGISTRY: RegistryDefinition = {
     "jinhong-shipping": "jinhong-shipping",
     "jinhui-express": "universal",
     "jinlan-global": "jinlan-global",
+    "jinlian-international": "jinlian-international",
     "jinshida": "jinshida",
     "jintaida": "jintaida",
     "jintaida-group": "jintaida-group",
