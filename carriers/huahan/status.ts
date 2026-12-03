@@ -142,6 +142,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // Canada Post taking the parcel from customs, and leaving its processing plant.
   ['item was released by customs and is now with canada post for processing', 'in_transit'],
   ['item departed', 'in_transit'],
+  // The export carrier's receipt in Shenzhen, relayed without a code a day after HuaHan's departure from its origin
+  // facility: a hand-over on the way, as the Canadian line's pickup is.
+  ['carrier received the shipment', 'in_transit'],
 ]);
 // Milestones in Chinese with the English after them, and lines with a day, a flight, a time or a place.
 const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [

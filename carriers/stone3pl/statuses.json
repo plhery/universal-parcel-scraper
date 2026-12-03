@@ -147,6 +147,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
       "note": "The flight abroad has left, after the wait for it at the origin airport."
+    },
+    {
+      "wording": "Your order is being processed in the warehouse",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The warehouse preparing the order, under the broad status 1, before any pickup or outbound scan: the shipment is known, nothing has moved yet."
     }
   ]
 }

@@ -1478,6 +1478,7 @@
     {"wording": "Customs clearance is in progress | Import customs clearance has started.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-02"},
     {"wording": "Shipment is out for delivery | The shipment is on the delivery route.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-02"},
     {"wording": "Shipment delivered to customer | The shipment has been successfully delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-02"},
-    {"wording": "Arrival at Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The delivering partner's destination facility in the United States, after its transit there from its origin facility."}
+    {"wording": "Arrival at Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The delivering partner's destination facility in the United States, after its transit there from its origin facility."},
+    {"wording": "The shipment arrived in the region of recipient and will be transported to the delivery base in the next step.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "DHL Paket's arrival in the recipient's region, after its international hub processed the parcel: the delivery base comes next."}
   ]
 }

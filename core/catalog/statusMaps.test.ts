@@ -2576,6 +2576,9 @@ describe('declared status maps', () => {
       ['huahan', 'IA', 'Delivery, 【Example Town】【Example Site.pdv】J&T courier Example.Courier Delivering，If there is any excption or complaint, please contact the network: 0000000000', 'out_for_delivery'],
       ['komon-express', null, 'Delivery, Route not completed', 'in_transit'],
       ['shouwu', null, 'Arrival at Destination Facility', 'in_transit'],
+      ['huahan', null, 'Carrier received the shipment', 'in_transit'],
+      ['shouwu', null, 'The shipment arrived in the region of recipient and will be transported to the delivery base in the next step.', 'in_transit'],
+      ['stone3pl', '1', 'Your order is being processed in the warehouse', 'registered'],
     ] as const) expect(answer(carrier, code, wording), `${carrier} ${wording}`).toEqual(mapped(stage));
     // A delivery to the sender is no delivery: only GOFO's support line makes the place before it a delivery.
     expect(answer('sxw-express', null, 'Delivered, to original sender.')).toEqual(unknown);
