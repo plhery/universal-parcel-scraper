@@ -123,6 +123,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Unsolicited shipment', { status: 'exception', stage: 'exception' }],
   ['Delivery is not possible', { status: 'exception', stage: 'exception' }],
   ['Parcel accepted in the unclaimed cargo area', { status: 'exception', stage: 'exception' }],
+  // The return received back by the shipper, the row the parcel's Returned category comes with.
+  ['Package return, Received by shipper', { status: 'exception', stage: 'returned' }],
   // A leg into Canada. Yanwen's terminal tenders the parcel to the line-haul minutes after its
   // outbound scan, before the export release, so the tender is no delivery round. Then the
   // release from customs, the partner's arrival and the delivering carrier's intake and terminals,

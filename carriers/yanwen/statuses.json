@@ -1311,6 +1311,7 @@
       "note": "Category on the identity field, labelled by the page's status filter."
     },
     {"wording": "Arrived at Post Office", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Package return, Received by shipper", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "The return received back by the shipper, the row the parcel's Returned category (包裹退回) comes with."},
     {
       "wording": "OUTBOUND SCANNED",
       "stage": "in_transit",
