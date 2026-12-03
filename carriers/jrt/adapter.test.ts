@@ -791,8 +791,9 @@ describe('JRT tracking adapter', () => {
     for (const description of ['货物到达口岸，预计2026/11/17号航班起飞', '货物到达口岸,预计2027/1/3号航班起飞']) {
       expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
-    for (const description of ['预计11.11号航班飞', '预计1.3号航班飞']) expect(answer(description), description).toEqual(notice);
+    for (const description of ['预计11.11号航班飞', '预计1.3号航班飞', '预计12.1号航班']) expect(answer(description), description).toEqual(notice);
     expect(jrtEnglish(null, normalizeStatusWording('预计11.11号航班飞'))).toBe('Booked on a flight');
+    expect(jrtEnglish(null, normalizeStatusWording('预计12.1号航班'))).toBe('Booked on a flight');
     expect(jrtEnglish(null, normalizeStatusWording('分拣包裹已出库'))).toBe('Sorted parcel has left the warehouse');
     // J&T Express Mexico's rows read alike whatever their towns, sites, courier and phone; its collection after the
     // clearance is no first acceptance, with its "¡" or the "?" the platform's GBK leaves of it.
