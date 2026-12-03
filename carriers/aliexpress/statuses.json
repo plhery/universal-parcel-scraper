@@ -131,6 +131,15 @@
       "note": ""
     },
     {
+      "code": "LM_DELIVERY_START",
+      "wording": "Delivery Started",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The courier starting the round, minutes after LM_DELIVERY_DEPART's \"Out for Delivery\"."
+    },
+    {
       "code": "CW_COMMON_PROCESSING2",
       "wording": "Your package is processing",
       "language": "en",
