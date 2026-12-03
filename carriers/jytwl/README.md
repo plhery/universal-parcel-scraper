@@ -27,8 +27,10 @@ Recognition asks the same lookup: a row says JYTWL holds the number.
   each such letter's place. The text is kept as received, and the status map lists it so, rather
   than guessing the letter or reading the mark as a lost space as the shared cleaning does for
   other tenants.
-- The expected-flight row (预计配载航班…) is a forecast, not a movement: it keeps the stage of the
-  scan before it.
+- The expected-flight row (预计配载航班…, or 预计….…航班 on the Spanish line) is a forecast, not a
+  movement: it keeps the stage of the scan before it.
+- On the Spanish line, the hand-over to the local agent (已交服务商) after import clearance starts
+  the last leg with CTT Express; it is not the acceptance.
 - The record carries no Posti number, so no delivery carrier is named for the last leg.
 
 ## Limitations

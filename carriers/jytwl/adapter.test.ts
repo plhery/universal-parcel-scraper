@@ -144,6 +144,11 @@ describe('JYTWL tracking adapter', () => {
       expect(statusMap.stage(null, normalizeStatusWording(entry.wording)) ?? null, entry.wording).toBe(entry.stage);
     }
     expect(statusMap.stage(null, normalizeStatusWording('预计配载航班7月16日,Expected flight on July 16th'))).toBeUndefined();
+    // The Spanish line's expected flight, by month and day, is a forecast too.
+    expect(statusMap.stage(null, normalizeStatusWording('预计12.5航班（Expected flight 12.5）'))).toBeUndefined();
+    expect(statusMap.gapNote?.(null, normalizeStatusWording('预计12.5航班（Expected flight 12.5）'))).toMatch(/forecast/);
+    // The hand-over to the local carrier after import clearance is the last leg, not the acceptance.
+    expect(statusMap.stage(null, normalizeStatusWording('已交服务商(Handed over to local agent)'))).toBe('in_transit');
     expect(statusMap.gapNote?.(null, normalizeStatusWording('Synthetic wording'))).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'jytwl', providerCode: null, description: 'L?hetys haettu noutopisteest?' }))
       .toEqual({ kind: 'mapped', stage: 'delivered' });
