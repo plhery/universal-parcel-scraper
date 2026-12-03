@@ -203,6 +203,15 @@
       "note": "An item bound for Austria leaves the sending country."
     },
     {
+      "code": "EXP",
+      "wording": "Sendung ist am Flughafen angekommen und ins Zielland unterwegs.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "An item Austrian Post sends abroad reaches Vienna airport for its flight to the destination country."
+    },
+    {
       "code": "IMP",
       "wording": "Sendung in Österreich im Logistkzentrum eingetroffen",
       "language": "de",

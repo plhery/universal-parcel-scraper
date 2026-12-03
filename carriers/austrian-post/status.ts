@@ -58,6 +58,8 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   'sendung in bearbeitung aufgabeland': SUMMARY.IV,
   'sendung für auslandstransport bereit': SUMMARY.IV,
   'sendung ins zielland unterwegs': SUMMARY.IV,
+  // An item it sends abroad at the airport (EXP), before its flight to the destination country.
+  'sendung ist am flughafen angekommen und ins zielland unterwegs': SUMMARY.IV,
   'sendung in bearbeitung österreich': SUMMARY.IV,
   eingeworfen: SUMMARY.ZU,
   // A notice (RU, reason HS) of a parcel a partner abroad keeps for its recipient to collect.
@@ -65,7 +67,8 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   // A notice (RU) that the parcel is sent on to the recipient's new address, logged with the round that takes it there.
   'sendung wird an ihre neue adresse nachgesendet': SUMMARY.IV,
 };
-const byWording = (text: string) => WORDINGS[text.trim().toLowerCase()];
+// A sentence's closing full stop does not change it.
+const byWording = (text: string) => WORDINGS[text.trim().replace(/\.$/, '').split(/\s+/).join(' ').toLowerCase()];
 // Customs scans of an item from abroad: the declaration under way (CUS), the item
 // stored while an obstacle to the declaration stands (LAG), a delay in customs
 // with its reason after "Grund:" (CUD), and the recipient's reply to the

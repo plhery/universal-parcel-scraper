@@ -113,6 +113,8 @@ describe('Austrian Post public tracking', () => {
       expect(austrianPostEventStatus('IZ', '', 'Sendung in Postkasten zugestellt')?.stage).toBe('delivered');
       expect(statusMap.stage('IZ', 'sendung in postkasten zugestellt')).toBe('delivered');
       expect(austrianPostEventStatus('IZ', '', 'Sendung in Zustellung')?.stage).toBe('out_for_delivery');
+      // An item sent abroad at Vienna airport, its sentence's full stop and all.
+      expect(austrianPostEventStatus('EXP', 'R24', 'Sendung ist am Flughafen angekommen und ins Zielland unterwegs.')?.stage).toBe('in_transit');
       // The reason decides a box scan's stage, so its wording alone does not.
       expect(statusMap.stage('PUG', 'sendung in postempfangsbox abholbereit')).toBeUndefined();
     });
