@@ -1450,6 +1450,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'four-seasons-fly': ['TEST0000000001'],
   patuen: ['TEST0000000001'],
   'superb-express': ['TEST0000000001'],
+  yoseus: ['TEST0000000001'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

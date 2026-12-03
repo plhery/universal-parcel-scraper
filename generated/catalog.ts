@@ -118020,7 +118020,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Los_Angeles",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "yoseus",
+      "localClocks": true
     },
     "canaryUrl": "https://www.yoseus.com/ylc/",
     "trackingSearchUrl": "https://www.yoseus.com/ylc/",

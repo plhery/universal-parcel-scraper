@@ -2619,6 +2619,7 @@ import { adapter as yongchengInternational } from '../carriers/yongcheng-interna
 import { adapter as yongshengda } from '../carriers/yongshengda/adapter.js';
 import { adapter as yongtongcheng } from '../carriers/yongtongcheng/adapter.js';
 import { adapter as yosenda } from '../carriers/yosenda/adapter.js';
+import { adapter as yoseus } from '../carriers/yoseus/adapter.js';
 import { adapter as youbangExpress } from '../carriers/youbang-express/adapter.js';
 import { adapter as youdaoSupplyChain } from '../carriers/youdao-supply-chain/adapter.js';
 import { adapter as youhuiSupplyChain } from '../carriers/youhui-supply-chain/adapter.js';
@@ -5377,6 +5378,7 @@ export const REGISTRY: RegistryDefinition = {
     "yongshengda": yongshengda,
     "yongtongcheng": yongtongcheng,
     "yosenda": yosenda,
+    "yoseus": yoseus,
     "youbang-express": youbangExpress,
     "youdao-supply-chain": youdaoSupplyChain,
     "youhui-supply-chain": youhuiSupplyChain,
@@ -9032,7 +9034,7 @@ export const REGISTRY: RegistryDefinition = {
     "yongshengda": "yongshengda",
     "yongtongcheng": "yongtongcheng",
     "yosenda": "yosenda",
-    "yoseus": "universal",
+    "yoseus": "yoseus",
     "youbang-express": "youbang-express",
     "youdao-supply-chain": "youdao-supply-chain",
     "youhui-supply-chain": "youhui-supply-chain",
