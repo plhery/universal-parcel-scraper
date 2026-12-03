@@ -274,6 +274,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'bluecare-express', number: 'BCEZZ9900000001YQ',
     route: /^https:\/\/www\.bluecare\.express\/Tracking\?trackingReference=BCEZZ9900000001YQ$/,
     marker: /Unfortunately, we.re unable to provide any information for this Parcel/ },
+  // The cargo tracking page fills the waybill from sn and shows the record its endpoint gives for it.
+  { carrier: 'online-worldwide-logistics', number: '99990000017',
+    route: /^https:\/\/www\.online56\.com\.cn\/cargo-tracking\/\?sn=99990000017$/,
+    marker: /Enter Waybill Number To Track Your Shipment/ },
   { carrier: 'westjet-cargo', number: '83800000000',
     route: /^https:\/\/westjet\.smartkargo\.com\/FrmAWBTracking\.aspx$/,
     marker: /Track Air Waybill/i, forwarding: 'none' },

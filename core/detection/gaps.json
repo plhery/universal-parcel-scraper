@@ -8106,5 +8106,11 @@
     "pattern": "^AUS\\d{6,8}$",
     "kind": "open",
     "reason": "AUS and digits is Forex Cargo Australia's reference form, but the tracking page's example is the one public number. A rule waits for more samples; the adapter answers explicit selection."
+  },
+  {
+    "carrier": "online-worldwide-logistics",
+    "pattern": "^\\d{11}$",
+    "kind": "collision",
+    "reason": "Online Worldwide's waybills are eleven bare digits, a shape other carriers' numeric numbers share, so the shape cannot name Online Worldwide."
   }
 ]

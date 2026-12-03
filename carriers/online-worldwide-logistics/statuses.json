@@ -1,4 +1,113 @@
 {
   "carrier": "online-worldwide-logistics",
-  "entries": []
+  "entries": [
+    {
+      "code": "0",
+      "wording": "Unknown",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "The tracker holds no status: its answer to any number it has no record of, the page's \"No tracking information\"."
+    },
+    {
+      "code": "1",
+      "wording": "In Transit",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "The page's In Transit."
+    },
+    {
+      "code": "2",
+      "wording": "Delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The page's Delivered."
+    },
+    {
+      "code": "3",
+      "wording": "Exception",
+      "stage": "exception",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "The page's Exception."
+    },
+    {
+      "wording": "Shipment picked up",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Online Worldwide collected the shipment in Guangzhou."
+    },
+    {
+      "wording": "Departed Guangzhou operation Centre",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Left Online Worldwide's Guangzhou centre."
+    },
+    {
+      "wording": "Record Created",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The delivering partner's record of the shipment was created."
+    },
+    {
+      "wording": "Received at Origin Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The delivering partner received the shipment at its origin office."
+    },
+    {
+      "wording": "Delay - Please Contact your Local Office",
+      "stage": "exception",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The delivering partner reports a delay and asks the recipient to contact it."
+    },
+    {
+      "wording": "Departed Operations facility – In Transit",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Left one of the delivering partner's facilities."
+    },
+    {
+      "wording": "Under processing at operations facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Being processed at one of the delivering partner's facilities."
+    },
+    {
+      "wording": "Cleared from Customs",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Released by the destination's customs."
+    },
+    {
+      "wording": "Out for Delivery",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Out for delivery."
+    },
+    {
+      "wording": "Shipment trip planned - Out for delivery",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The courier's delivery trip is planned and the shipment is out for delivery."
+    },
+    {
+      "wording": "Delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Delivered."
+    }
+  ]
 }

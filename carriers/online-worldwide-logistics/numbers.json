@@ -1,5 +1,38 @@
 {
   "carrier": "online-worldwide-logistics",
-  "gap": "No public page shows an Online Worldwide waybill number other than the tracker's placeholder example.",
-  "records": []
+  "records": [
+    {
+      "number": "34392751282",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://www.online56.com.cn/cargo-tracking/",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-ch",
+          "gls-fr",
+          "gls-de",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "ppl"
+        ]
+      },
+      "note": "The example waybill in the placeholder of Online Worldwide's cargo tracking page; its tracker answers it with a parcel delivered in the United Arab Emirates."
+    }
+  ]
 }

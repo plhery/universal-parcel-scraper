@@ -1590,6 +1590,7 @@ import { statusMap as khubaniAirPack } from '../../carriers/khubani-air-pack/sta
 import { statusMap as carryFlap } from '../../carriers/carry-flap/status.js';
 import { statusMap as espoirer } from '../../carriers/espoirer/status.js';
 import { statusMap as ghapex } from '../../carriers/ghapex/status.js';
+import { statusMap as onlineWorldwide } from '../../carriers/online-worldwide-logistics/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -2311,6 +2312,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'carry-flap': carryFlap,
   espoirer,
   ghapex,
+  'online-worldwide-logistics': onlineWorldwide,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,
