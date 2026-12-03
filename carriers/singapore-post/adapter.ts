@@ -4,9 +4,10 @@ import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.j
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { EXPLICIT_OFFSET_PATTERN, explicitOffsetTime } from '../../core/time/index.js';
+import { countryTimeZone, EXPLICIT_OFFSET_PATTERN, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { countryName } from '../../places/trackingLocation.js';
 import { singaporePostStatus } from './status.js';
 
 const ENDPOINT = 'https://www.singpost.com/api/services/track-events';
@@ -30,6 +31,50 @@ function eventTime(value: unknown): Pick<CarrierEvent, 'time'> & { local_time?: 
   // Speedpost scans omit offsets, including destination events. Keep that
   // uncertainty and the portal's newest-first order rather than assign +08.
   return { local_time: parsed.toISO({ suppressMilliseconds: true, includeOffset: false }) };
+}
+
+// SingPost's mark on the scans it relays from the post abroad, and on its own despatch abroad and receipt of a return: no place.
+const RELAYED_MARK = 'SGITEM';
+// The despatch abroad, after which the relayed scans are the destination post's until the item comes back.
+const DESPATCHED_ABROAD = 'DO';
+const RETURNING = new Set(['RS', 'RT']);
+// Singapore's offset, in minutes.
+const SINGAPORE_OFFSET = 480;
+
+/**
+ * A scan the destination post reported, which SingPost writes on that post's wall clock with
+ * Singapore's offset: a parcel's arrival in Norway at 19:14 there reads 19:14+08:00. Read in the
+ * destination's zone, which it keeps alone, with its wall clock. Null for a clock under another
+ * offset, or one that zone skips when its clocks go forward.
+ */
+function destinationClock(time: string, zone: string): Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis'> | null {
+  const labeled = DateTime.fromISO(time, { setZone: true });
+  if (!labeled.isValid || labeled.offset !== SINGAPORE_OFFSET) return null;
+  const wall = labeled.toISO({ includeOffset: false, suppressMilliseconds: true });
+  const placed = firstOccurrence(DateTime.fromISO(wall, { zone }));
+  if (!placed.isValid || placed.toISO({ includeOffset: false, suppressMilliseconds: true }) !== wall) return null;
+  return { time: placed.toISO({ suppressMilliseconds: true }), local_time: wall, time_zone: zone, time_zone_basis: 'destination' };
+}
+
+/**
+ * Dates the scans the destination post reported, newest first as the portal lists them: those
+ * SingPost marks as relayed after its despatch abroad and before the item comes back, for a
+ * destination of one zone. They take the destination's name as their place.
+ */
+function dateDestinationLeg(events: CarrierEvent[], destination: string): void {
+  const zone = destination !== 'SG' ? countryTimeZone(destination) : null;
+  if (!zone) return;
+  let abroad = false;
+  for (const event of [...events].reverse()) {
+    const code = event.provider_code ?? '';
+    if (code === DESPATCHED_ABROAD || RETURNING.has(code)) {
+      abroad = code === DESPATCHED_ABROAD;
+      continue;
+    }
+    if (!abroad || event.location !== RELAYED_MARK || !event.time) continue;
+    const clock = destinationClock(event.time, zone);
+    if (clock) Object.assign(event, clock, { location: countryName(destination, 'en') });
+  }
 }
 
 function isPlaceholderScan(raw: unknown): boolean {
@@ -65,9 +110,11 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     const classified = singaporePostStatus(code);
     events.push({ ...time, description, location, ...(code ? { provider_code: code } : {}), ...(classified ? { stage: classified.stage } : {}) });
   }
+  const country = clean(item.destinationCountry, 8).toUpperCase();
+  if (/^[A-Z]{2}$/.test(country)) dateDestinationLeg(events, country);
+  for (const event of events) if (event.location === RELAYED_MARK) event.location = '';
   const latest = events[0]!;
   const classified = singaporePostStatus(latest.provider_code ?? '');
-  const country = clean(item.destinationCountry, 8).toUpperCase();
   return { status: classified?.status ?? 'unknown', ...(classified ? { current_stage: classified.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(classified?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),

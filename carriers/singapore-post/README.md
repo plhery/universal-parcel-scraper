@@ -8,6 +8,15 @@ endpoint.
 Mail scans supply offsets; Speedpost scans can omit them. The adapter keeps
 offset-free scans as `local_time`, retains the portal's newest-first sequence,
 and leaves `last_update` empty when the latest scan has no verified instant.
+
+`SGITEM` in a scan's location is not a place: SingPost puts it on the scans it
+relays from the post abroad and on its own despatch abroad and receipt of a
+return. The relayed scans between the despatch (`DO`) and the return (`RS`,
+`RT`) are the destination post's, written on its wall clock with Singapore's
+offset, as Posten's own copy of a parcel to Norway shows.
+For a destination that keeps one zone, the adapter reads them in that zone
+(`time_zone_basis` `destination`) and places them in that country. For a
+destination of several zones they keep the time as written.
 Empty history for an existing item is inconclusive; only the explicit
 identity-bound missing-item response means not found. For Speedpost items that
 response carries a single row of dashes, whose status can be empty. A delivery

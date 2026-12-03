@@ -62,6 +62,48 @@ describe('Singapore Post result projection', () => {
     expect(normalizeCarrierResult(parse(fixture(), NUMBER)).delivered_at).toBeUndefined();
   });
 
+  it("reads the destination post's relayed scans on its clock and in its country, and the relayed mark as no place", () => {
+    const scan = (eventDescription: string, statusDescription: string, date: string, location = 'SGITEM') => ({ statusDescription, date, location, eventDescription });
+    const abroad = (destinationCountry: string) => {
+      const payload = fixture();
+      Object.assign(payload.items[0], { destinationCountry, events: [
+        scan('DI', 'Released from Custom', '2026-03-12T01:27:00.000+08:00'),
+        scan('LL', `Arrival at Processing Center (Country code: ${destinationCountry})`, '2026-03-11T19:14:00.000+08:00'),
+        scan('AD', `Arrival at Destination Post (Country: ${destinationCountry})`, '2026-03-08T10:14:00.000+08:00'),
+        scan('DO', `Despatched to overseas (Country code: ${destinationCountry})`, '2026-03-05T16:09:20.000+08:00'),
+        scan('PO', 'Item received by SingPost', '2026-03-05T12:52:14.000+08:00', 'Example Transit Centre'),
+      ] });
+      return payload;
+    };
+    const result = normalizeCarrierResult(parse(abroad('NO'), NUMBER));
+    expect(result).toMatchObject({ last_update: '2026-03-12T01:27:00+01:00', destination_country: 'NO' });
+    expect(result.events?.map(({ time, local_time, time_zone, time_zone_basis, location }) => ({ time, local_time, time_zone, time_zone_basis, location }))).toEqual([
+      { time: '2026-03-12T01:27:00+01:00', local_time: '2026-03-12T01:27:00', time_zone: 'Europe/Oslo', time_zone_basis: 'destination', location: 'Norway' },
+      { time: '2026-03-11T19:14:00+01:00', local_time: '2026-03-11T19:14:00', time_zone: 'Europe/Oslo', time_zone_basis: 'destination', location: 'Norway' },
+      { time: '2026-03-08T10:14:00+01:00', local_time: '2026-03-08T10:14:00', time_zone: 'Europe/Oslo', time_zone_basis: 'destination', location: 'Norway' },
+      // SingPost's own despatch keeps Singapore's clock.
+      { time: '2026-03-05T16:09:20+08:00' },
+      { time: '2026-03-05T12:52:14+08:00', location: 'Example Transit Centre' },
+    ].map((event) => ({ local_time: undefined, time_zone: undefined, time_zone_basis: undefined, location: undefined, ...event })));
+    // Once the item comes back, SingPost's receipt of the return keeps Singapore's clock.
+    const returned = abroad('NO');
+    returned.items[0].events.unshift(scan('RT', 'Returned from overseas (Country code: NO)', '2026-03-20T18:50:49.000+08:00'),
+      scan('RS', 'Item returning in progress', '2026-03-20T11:38:03.000+08:00', '-'));
+    expect(normalizeCarrierResult(parse(returned, NUMBER)).events?.slice(0, 3).map(({ time, location }) => [time, location])).toEqual([
+      ['2026-03-20T18:50:49+08:00', undefined], ['2026-03-20T11:38:03+08:00', undefined], ['2026-03-12T01:27:00+01:00', 'Norway'],
+    ]);
+    // A destination of several clocks, a clock its zone skips and Singapore itself keep the time as written.
+    const several = normalizeCarrierResult(parse(abroad('US'), NUMBER));
+    expect(several.events?.map(({ time, location }) => [time, location]).slice(0, 2)).toEqual([['2026-03-12T01:27:00+08:00', undefined], ['2026-03-11T19:14:00+08:00', undefined]]);
+    expect(several.events?.some((event) => event.time_zone)).toBe(false);
+    const skipped = abroad('NO');
+    skipped.items[0].events[0].date = '2026-03-29T02:30:00.000+08:00';
+    expect(normalizeCarrierResult(parse(skipped, NUMBER)).events?.slice(0, 2).map(({ time, location }) => [time, location]))
+      .toEqual([['2026-03-29T02:30:00+08:00', undefined], ['2026-03-11T19:14:00+01:00', 'Norway']]);
+    expect(normalizeCarrierResult(parse(abroad('SG'), NUMBER)).events?.slice(0, 1).map(({ time, location }) => [time, location]))
+      .toEqual([['2026-03-12T01:27:00+08:00', undefined]]);
+  });
+
   it('reads the Speedpost row of dashes, its status dashed or empty, as a missing item only when the marker says so', () => {
     const dashes = { statusDescription: '-', date: '-', location: '-', beatNo: '', details: '', aceStatusCode: '-' };
     const missing = fixture('not-found');
