@@ -46,6 +46,15 @@
       "note": "GOFO collected the parcel from the sender."
     },
     {
+      "code": "813",
+      "wording": "Picked up by Shipping Partner, GOFO Awaiting Item",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-20",
+      "note": "The same line as 816 under another code: a shipping partner collected the parcel for GOFO, its first scan after the label, before the regional hub's arrival."
+    },
+    {
       "code": "816",
       "wording": "Picked up by Shipping Partner, GOFO Awaiting Item",
       "language": "en",
