@@ -1,0 +1,81 @@
+{
+  "id": "uniti-courier",
+  "displayName": "Uniti Courier & Cargo",
+  "aliases": [
+    "Uniti Courier and Cargo",
+    "Uniti Courier"
+  ],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#f17e00"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "uniti-courier",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://uniticourier.com/tracking.html?txtawbno={trackingNumber}",
+    "searchUrl": "https://uniticourier.com/tracking.html",
+    "canaryUrl": "https://uniticourier.com/tracking.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "recipient_name",
+      "awb_date",
+      "delivered_at"
+    ],
+    "unavailable": [
+      "weight",
+      "service_name",
+      "origin"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "uniticourier.com",
+        "www.uniticourier.com"
+      ],
+      "pathPattern": "^/tracking\\.html$",
+      "params": [
+        "txtawbno"
+      ]
+    }
+  ],
+  "detection": []
+}

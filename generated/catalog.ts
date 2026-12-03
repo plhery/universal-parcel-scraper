@@ -94865,6 +94865,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "shipzii": {
+    "displayName": "Shipzii",
+    "color": "#0090d1",
+    "aliases": [
+      "Shipezii",
+      "Shipezii Logistics",
+      "Shipzii Courier and Cargo"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shipzii",
+      "localClocks": true
+    },
+    "canaryUrl": "https://shipezii.com/tracking.html",
+    "trackingSearchUrl": "https://shipezii.com/tracking.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "shiqi-international": {
     "displayName": "Shi Qi International",
     "color": "#7a3e9d",
@@ -96309,6 +96332,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "sky-blue-express": {
+    "displayName": "Sky Blue Express",
+    "color": "#29365b",
+    "aliases": [
+      "WELIV Sky-Blue Express",
+      "Sky-Blue Express Private Limited"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sky-blue-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://skyblueex.com/tracking.html",
+    "trackingUrlTemplate": "https://skyblueex.com/tracking.html?txtawbno={trackingNumber}",
+    "trackingSearchUrl": "https://skyblueex.com/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "skyblueex.com",
+          "www.skyblueex.com"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "txtawbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "skybox": {
     "displayName": "SkyBox",
     "color": "#3c59a8",
@@ -96713,6 +96770,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "query": "^(?=(?:[^&]*&)*stid=skyquick(?:&|$))(?:[^&]*&)*?cn=([^&]+)"
       }
     ],
+    "detectionRules": []
+  },
+  "skystock-services": {
+    "displayName": "Skystock Services",
+    "color": "#e22c2e",
+    "aliases": [
+      "SKYSTOCK SERVICES (India) Pvt. Ltd.",
+      "Skystock"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "skystock-services",
+      "localClocks": true
+    },
+    "canaryUrl": "https://skystockservices.in/tracking.html",
+    "trackingSearchUrl": "https://skystockservices.in/tracking.html",
+    "linkRules": [],
     "detectionRules": []
   },
   "slgtrax": {
@@ -98766,6 +98845,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/cgi-bin/GInfo\\.dll$",
         "params": [
           "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "sss-xpress": {
+    "displayName": "SSS Xpress",
+    "color": "#df0108",
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sss-xpress",
+      "localClocks": true
+    },
+    "canaryUrl": "https://sssxpress.in/tracking.html",
+    "trackingUrlTemplate": "https://sssxpress.in/tracking.html?awbno={trackingNumber}",
+    "trackingSearchUrl": "https://sssxpress.in/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "sssxpress.in",
+          "www.sssxpress.in"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "awbno"
         ]
       }
     ],
@@ -107951,6 +108060,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "twn-logistics": {
+    "displayName": "TWN Logistics",
+    "color": "#db2b15",
+    "aliases": [
+      "TWN - Logistics Private Limited",
+      "TWN Logistics Private Limited"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "twn-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://twnlog.com/tracking.html",
+    "trackingUrlTemplate": "https://twnlog.com/tracking.html?awbno={trackingNumber}",
+    "trackingSearchUrl": "https://twnlog.com/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "twnlog.com",
+          "www.twnlog.com"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "awbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "two-day-transportation": {
     "displayName": "2 Day Transportation",
     "color": "#282d65",
@@ -108836,6 +108979,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/TrackDetails\\.asp$",
         "params": [
           "afno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "uniti-courier": {
+    "displayName": "Uniti Courier & Cargo",
+    "color": "#f17e00",
+    "aliases": [
+      "Uniti Courier and Cargo",
+      "Uniti Courier"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "uniti-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://uniticourier.com/tracking.html",
+    "trackingUrlTemplate": "https://uniticourier.com/tracking.html?txtawbno={trackingNumber}",
+    "trackingSearchUrl": "https://uniticourier.com/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "uniticourier.com",
+          "www.uniticourier.com"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "txtawbno"
         ]
       }
     ],
@@ -113540,6 +113717,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://portal.worldcourier.com/en/FastTrack-Shipment",
     "helpUrl": "https://www.worldcourier.com/contact-us-home",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "world-first": {
+    "displayName": "World First",
+    "color": "#033863",
+    "aliases": [
+      "World First International Couriers",
+      "Worldfirst"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "world-first",
+      "localClocks": true
+    },
+    "canaryUrl": "https://worldfirst.in/tracking.html",
+    "trackingUrlTemplate": "https://worldfirst.in/tracking.html?awbno={trackingNumber}",
+    "trackingSearchUrl": "https://worldfirst.in/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "worldfirst.in",
+          "www.worldfirst.in"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "awbno"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "world-package": {
@@ -126598,6 +126809,7 @@ export const CARRIER_IDS = [
   "shipter",
   "shipways-in",
   "shipx-asia",
+  "shipzii",
   "shiqi-international",
   "shiva-innovatrix",
   "shopini-world",
@@ -126643,6 +126855,7 @@ export const CARRIER_IDS = [
   "skladusa",
   "skroutz-last-mile",
   "skuare",
+  "sky-blue-express",
   "skybox",
   "skyex-ae",
   "skyex-gr",
@@ -126654,6 +126867,7 @@ export const CARRIER_IDS = [
   "skynet-worldwide",
   "skypostal",
   "skyquick",
+  "skystock-services",
   "slgtrax",
   "slicity",
   "slkd",
@@ -126710,6 +126924,7 @@ export const CARRIER_IDS = [
   "sri-lanka-post",
   "srilankan-cargo",
   "srj",
+  "sss-xpress",
   "st-courier",
   "stack-curier",
   "stallion-express",
@@ -126992,6 +127207,7 @@ export const CARRIER_IDS = [
   "tusk-logistics",
   "tusou",
   "twb",
+  "twn-logistics",
   "two-day-transportation",
   "tws-express",
   "u-envios",
@@ -127020,6 +127236,7 @@ export const CARRIER_IDS = [
   "united-delivery-service",
   "united-pallet-network",
   "united-worldwide-couriers",
+  "uniti-courier",
   "unitrade",
   "unovy-supply-chain",
   "uof-express",
@@ -127167,6 +127384,7 @@ export const CARRIER_IDS = [
   "wooliiporter",
   "woori-taekbae",
   "world-courier",
+  "world-first",
   "world-package",
   "wp-ground",
   "wpe-freight-services",
@@ -130302,6 +130520,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shipter": ["shipter-1"],
   "shipways-in": [],
   "shipx-asia": [],
+  "shipzii": [],
   "shiqi-international": [],
   "shiva-innovatrix": [],
   "shopini-world": [],
@@ -130347,6 +130566,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "skladusa": ["skladusa-1"],
   "skroutz-last-mile": [],
   "skuare": [],
+  "sky-blue-express": [],
   "skybox": [],
   "skyex-ae": [],
   "skyex-gr": [],
@@ -130358,6 +130578,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "skynet-worldwide": [],
   "skypostal": ["skypostal-1","skypostal-2"],
   "skyquick": [],
+  "skystock-services": [],
   "slgtrax": [],
   "slicity": [],
   "slkd": [],
@@ -130414,6 +130635,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sri-lanka-post": [],
   "srilankan-cargo": [],
   "srj": [],
+  "sss-xpress": [],
   "st-courier": [],
   "stack-curier": [],
   "stallion-express": ["stallion-express-1","stallion-express-2"],
@@ -130696,6 +130918,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tusk-logistics": ["tusk-logistics-1"],
   "tusou": [],
   "twb": [],
+  "twn-logistics": [],
   "two-day-transportation": [],
   "tws-express": ["tws-express-1"],
   "u-envios": [],
@@ -130724,6 +130947,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "united-delivery-service": ["united-delivery-service-1"],
   "united-pallet-network": [],
   "united-worldwide-couriers": [],
+  "uniti-courier": [],
   "unitrade": [],
   "unovy-supply-chain": [],
   "uof-express": [],
@@ -130871,6 +131095,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "wooliiporter": ["wooliiporter-1"],
   "woori-taekbae": [],
   "world-courier": [],
+  "world-first": [],
   "world-package": [],
   "wp-ground": [],
   "wpe-freight-services": [],

@@ -1,0 +1,84 @@
+{
+  "id": "world-first",
+  "displayName": "World First",
+  "aliases": [
+    "World First International Couriers",
+    "Worldfirst"
+  ],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#033863"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "world-first",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://worldfirst.in/tracking.html?awbno={trackingNumber}",
+    "searchUrl": "https://worldfirst.in/tracking.html",
+    "canaryUrl": "https://worldfirst.in/tracking.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "origin",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "weight",
+      "service_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "worldfirst.in",
+        "www.worldfirst.in"
+      ],
+      "pathPattern": "^/tracking\\.html$",
+      "params": [
+        "awbno"
+      ]
+    }
+  ],
+  "detection": []
+}

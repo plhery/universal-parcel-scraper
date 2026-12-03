@@ -1,0 +1,83 @@
+{
+  "id": "twn-logistics",
+  "displayName": "TWN Logistics",
+  "aliases": [
+    "TWN - Logistics Private Limited",
+    "TWN Logistics Private Limited"
+  ],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#db2b15"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "twn-logistics",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://twnlog.com/tracking.html?awbno={trackingNumber}",
+    "searchUrl": "https://twnlog.com/tracking.html",
+    "canaryUrl": "https://twnlog.com/tracking.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "weight",
+      "service_name",
+      "origin"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "twnlog.com",
+        "www.twnlog.com"
+      ],
+      "pathPattern": "^/tracking\\.html$",
+      "params": [
+        "awbno"
+      ]
+    }
+  ],
+  "detection": []
+}

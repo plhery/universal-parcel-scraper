@@ -1,0 +1,83 @@
+{
+  "id": "sky-blue-express",
+  "displayName": "Sky Blue Express",
+  "aliases": [
+    "WELIV Sky-Blue Express",
+    "Sky-Blue Express Private Limited"
+  ],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#29365b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "sky-blue-express",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://skyblueex.com/tracking.html?txtawbno={trackingNumber}",
+    "searchUrl": "https://skyblueex.com/tracking.html",
+    "canaryUrl": "https://skyblueex.com/tracking.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "weight",
+      "service_name",
+      "origin"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "skyblueex.com",
+        "www.skyblueex.com"
+      ],
+      "pathPattern": "^/tracking\\.html$",
+      "params": [
+        "txtawbno"
+      ]
+    }
+  ],
+  "detection": []
+}

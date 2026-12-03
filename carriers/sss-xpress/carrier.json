@@ -1,0 +1,78 @@
+{
+  "id": "sss-xpress",
+  "displayName": "SSS Xpress",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#df0108"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "sss-xpress",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://sssxpress.in/tracking.html?awbno={trackingNumber}",
+    "searchUrl": "https://sssxpress.in/tracking.html",
+    "canaryUrl": "https://sssxpress.in/tracking.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "recipient_name",
+      "awb_date",
+      "delivered_at"
+    ],
+    "unavailable": [
+      "weight",
+      "service_name",
+      "origin"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "sssxpress.in",
+        "www.sssxpress.in"
+      ],
+      "pathPattern": "^/tracking\\.html$",
+      "params": [
+        "awbno"
+      ]
+    }
+  ],
+  "detection": []
+}

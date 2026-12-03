@@ -94860,6 +94860,29 @@
     ],
     "detectionRules": []
   },
+  "shipzii": {
+    "displayName": "Shipzii",
+    "color": "#0090d1",
+    "aliases": [
+      "Shipezii",
+      "Shipezii Logistics",
+      "Shipzii Courier and Cargo"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shipzii",
+      "localClocks": true
+    },
+    "canaryUrl": "https://shipezii.com/tracking.html",
+    "trackingSearchUrl": "https://shipezii.com/tracking.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "shiqi-international": {
     "displayName": "Shi Qi International",
     "color": "#7a3e9d",
@@ -96304,6 +96327,40 @@
     ],
     "detectionRules": []
   },
+  "sky-blue-express": {
+    "displayName": "Sky Blue Express",
+    "color": "#29365b",
+    "aliases": [
+      "WELIV Sky-Blue Express",
+      "Sky-Blue Express Private Limited"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sky-blue-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://skyblueex.com/tracking.html",
+    "trackingUrlTemplate": "https://skyblueex.com/tracking.html?txtawbno={trackingNumber}",
+    "trackingSearchUrl": "https://skyblueex.com/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "skyblueex.com",
+          "www.skyblueex.com"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "txtawbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "skybox": {
     "displayName": "SkyBox",
     "color": "#3c59a8",
@@ -96708,6 +96765,28 @@
         "query": "^(?=(?:[^&]*&)*stid=skyquick(?:&|$))(?:[^&]*&)*?cn=([^&]+)"
       }
     ],
+    "detectionRules": []
+  },
+  "skystock-services": {
+    "displayName": "Skystock Services",
+    "color": "#e22c2e",
+    "aliases": [
+      "SKYSTOCK SERVICES (India) Pvt. Ltd.",
+      "Skystock"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "skystock-services",
+      "localClocks": true
+    },
+    "canaryUrl": "https://skystockservices.in/tracking.html",
+    "trackingSearchUrl": "https://skystockservices.in/tracking.html",
+    "linkRules": [],
     "detectionRules": []
   },
   "slgtrax": {
@@ -98761,6 +98840,36 @@
         "pathPattern": "^/cgi-bin/GInfo\\.dll$",
         "params": [
           "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "sss-xpress": {
+    "displayName": "SSS Xpress",
+    "color": "#df0108",
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sss-xpress",
+      "localClocks": true
+    },
+    "canaryUrl": "https://sssxpress.in/tracking.html",
+    "trackingUrlTemplate": "https://sssxpress.in/tracking.html?awbno={trackingNumber}",
+    "trackingSearchUrl": "https://sssxpress.in/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "sssxpress.in",
+          "www.sssxpress.in"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "awbno"
         ]
       }
     ],
@@ -107946,6 +108055,40 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "twn-logistics": {
+    "displayName": "TWN Logistics",
+    "color": "#db2b15",
+    "aliases": [
+      "TWN - Logistics Private Limited",
+      "TWN Logistics Private Limited"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "twn-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://twnlog.com/tracking.html",
+    "trackingUrlTemplate": "https://twnlog.com/tracking.html?awbno={trackingNumber}",
+    "trackingSearchUrl": "https://twnlog.com/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "twnlog.com",
+          "www.twnlog.com"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "awbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "two-day-transportation": {
     "displayName": "2 Day Transportation",
     "color": "#282d65",
@@ -108831,6 +108974,40 @@
         "pathPattern": "^/TrackDetails\\.asp$",
         "params": [
           "afno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "uniti-courier": {
+    "displayName": "Uniti Courier & Cargo",
+    "color": "#f17e00",
+    "aliases": [
+      "Uniti Courier and Cargo",
+      "Uniti Courier"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "uniti-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://uniticourier.com/tracking.html",
+    "trackingUrlTemplate": "https://uniticourier.com/tracking.html?txtawbno={trackingNumber}",
+    "trackingSearchUrl": "https://uniticourier.com/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "uniticourier.com",
+          "www.uniticourier.com"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "txtawbno"
         ]
       }
     ],
@@ -113535,6 +113712,40 @@
     "trackingSearchUrl": "https://portal.worldcourier.com/en/FastTrack-Shipment",
     "helpUrl": "https://www.worldcourier.com/contact-us-home",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "world-first": {
+    "displayName": "World First",
+    "color": "#033863",
+    "aliases": [
+      "World First International Couriers",
+      "Worldfirst"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "world-first",
+      "localClocks": true
+    },
+    "canaryUrl": "https://worldfirst.in/tracking.html",
+    "trackingUrlTemplate": "https://worldfirst.in/tracking.html?awbno={trackingNumber}",
+    "trackingSearchUrl": "https://worldfirst.in/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "worldfirst.in",
+          "www.worldfirst.in"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "awbno"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "world-package": {

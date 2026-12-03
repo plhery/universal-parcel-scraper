@@ -1,0 +1,1 @@
+`not-found.json` is the service's reply for the invented number `TW0000000417`. `found.json` is synthetic, with an invented number, wording and times, in the reply layout PXC Pacific Global's Xpresion service returns, with the forwarding number in the fields TWN Logistics's page reads; names carry placeholders, which the adapter never reads.

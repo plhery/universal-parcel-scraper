@@ -2156,6 +2156,7 @@ import { adapter as shipglobalUs } from '../carriers/shipglobal-us/adapter.js';
 import { adapter as shiprocket } from '../carriers/shiprocket/adapter.js';
 import { adapter as shipter } from '../carriers/shipter/adapter.js';
 import { adapter as shipwaysIn } from '../carriers/shipways-in/adapter.js';
+import { adapter as shipzii } from '../carriers/shipzii/adapter.js';
 import { adapter as shiqiInternational } from '../carriers/shiqi-international/adapter.js';
 import { adapter as shoplazzaLogistics } from '../carriers/shoplazza-logistics/adapter.js';
 import { adapter as shouwu } from '../carriers/shouwu/adapter.js';
@@ -2194,6 +2195,7 @@ import { adapter as skifCargo } from '../carriers/skif-cargo/adapter.js';
 import { adapter as skladusa } from '../carriers/skladusa/adapter.js';
 import { adapter as skroutzLastMile } from '../carriers/skroutz-last-mile/adapter.js';
 import { adapter as skuare } from '../carriers/skuare/adapter.js';
+import { adapter as skyBlueExpress } from '../carriers/sky-blue-express/adapter.js';
 import { adapter as skybox } from '../carriers/skybox/adapter.js';
 import { adapter as skyexGr } from '../carriers/skyex-gr/adapter.js';
 import { adapter as skyjetLogistics } from '../carriers/skyjet-logistics/adapter.js';
@@ -2203,6 +2205,7 @@ import { adapter as skynetSa } from '../carriers/skynet-sa/adapter.js';
 import { adapter as skynetWorldwide } from '../carriers/skynet-worldwide/adapter.js';
 import { adapter as skypostal } from '../carriers/skypostal/adapter.js';
 import { adapter as skyquick } from '../carriers/skyquick/adapter.js';
+import { adapter as skystockServices } from '../carriers/skystock-services/adapter.js';
 import { adapter as slgtrax } from '../carriers/slgtrax/adapter.js';
 import { adapter as slicity } from '../carriers/slicity/adapter.js';
 import { adapter as slkd } from '../carriers/slkd/adapter.js';
@@ -2248,6 +2251,7 @@ import { adapter as spxTw } from '../carriers/spx-tw/adapter.js';
 import { adapter as spxVn } from '../carriers/spx-vn/adapter.js';
 import { adapter as srilankanCargo } from '../carriers/srilankan-cargo/adapter.js';
 import { adapter as srj } from '../carriers/srj/adapter.js';
+import { adapter as sssXpress } from '../carriers/sss-xpress/adapter.js';
 import { adapter as stCourier } from '../carriers/st-courier/adapter.js';
 import { adapter as stackCurier } from '../carriers/stack-curier/adapter.js';
 import { adapter as stallionExpress } from '../carriers/stallion-express/adapter.js';
@@ -2474,6 +2478,7 @@ import { adapter as turkonLine } from '../carriers/turkon-line/adapter.js';
 import { adapter as tuskLogistics } from '../carriers/tusk-logistics/adapter.js';
 import { adapter as tusou } from '../carriers/tusou/adapter.js';
 import { adapter as twb } from '../carriers/twb/adapter.js';
+import { adapter as twnLogistics } from '../carriers/twn-logistics/adapter.js';
 import { adapter as twsExpress } from '../carriers/tws-express/adapter.js';
 import { adapter as uSpeedExpress } from '../carriers/u-speed-express/adapter.js';
 import { adapter as ubiSmartParcel } from '../carriers/ubi-smart-parcel/adapter.js';
@@ -2492,6 +2497,7 @@ import { adapter as unionFreightServices } from '../carriers/union-freight-servi
 import { adapter as unipostExpress } from '../carriers/unipost-express/adapter.js';
 import { adapter as unitedAfricaFeederLine } from '../carriers/united-africa-feeder-line/adapter.js';
 import { adapter as unitedDeliveryService } from '../carriers/united-delivery-service/adapter.js';
+import { adapter as unitiCourier } from '../carriers/uniti-courier/adapter.js';
 import { adapter as unitrade } from '../carriers/unitrade/adapter.js';
 import { adapter as uniuni } from '../carriers/uniuni/adapter.js';
 import { adapter as unovySupplyChain } from '../carriers/unovy-supply-chain/adapter.js';
@@ -2604,6 +2610,7 @@ import { adapter as wodatong } from '../carriers/wodatong/adapter.js';
 import { adapter as wokexp } from '../carriers/wokexp/adapter.js';
 import { adapter as wooliiporter } from '../carriers/wooliiporter/adapter.js';
 import { adapter as wooriTaekbae } from '../carriers/woori-taekbae/adapter.js';
+import { adapter as worldFirst } from '../carriers/world-first/adapter.js';
 import { adapter as worldPackage } from '../carriers/world-package/adapter.js';
 import { adapter as wpGround } from '../carriers/wp-ground/adapter.js';
 import { adapter as wpeFreightServices } from '../carriers/wpe-freight-services/adapter.js';
@@ -5061,6 +5068,7 @@ export const REGISTRY: RegistryDefinition = {
     "shiprocket": shiprocket,
     "shipter": shipter,
     "shipways-in": shipwaysIn,
+    "shipzii": shipzii,
     "shiqi-international": shiqiInternational,
     "shoplazza-logistics": shoplazzaLogistics,
     "shouwu": shouwu,
@@ -5099,6 +5107,7 @@ export const REGISTRY: RegistryDefinition = {
     "skladusa": skladusa,
     "skroutz-last-mile": skroutzLastMile,
     "skuare": skuare,
+    "sky-blue-express": skyBlueExpress,
     "skybox": skybox,
     "skyex-gr": skyexGr,
     "skyjet-logistics": skyjetLogistics,
@@ -5108,6 +5117,7 @@ export const REGISTRY: RegistryDefinition = {
     "skynet-worldwide": skynetWorldwide,
     "skypostal": skypostal,
     "skyquick": skyquick,
+    "skystock-services": skystockServices,
     "slgtrax": slgtrax,
     "slicity": slicity,
     "slkd": slkd,
@@ -5153,6 +5163,7 @@ export const REGISTRY: RegistryDefinition = {
     "spx-vn": spxVn,
     "srilankan-cargo": srilankanCargo,
     "srj": srj,
+    "sss-xpress": sssXpress,
     "st-courier": stCourier,
     "stack-curier": stackCurier,
     "stallion-express": stallionExpress,
@@ -5379,6 +5390,7 @@ export const REGISTRY: RegistryDefinition = {
     "tusk-logistics": tuskLogistics,
     "tusou": tusou,
     "twb": twb,
+    "twn-logistics": twnLogistics,
     "tws-express": twsExpress,
     "u-speed-express": uSpeedExpress,
     "ubi-smart-parcel": ubiSmartParcel,
@@ -5397,6 +5409,7 @@ export const REGISTRY: RegistryDefinition = {
     "unipost-express": unipostExpress,
     "united-africa-feeder-line": unitedAfricaFeederLine,
     "united-delivery-service": unitedDeliveryService,
+    "uniti-courier": unitiCourier,
     "unitrade": unitrade,
     "uniuni": uniuni,
     "unovy-supply-chain": unovySupplyChain,
@@ -5509,6 +5522,7 @@ export const REGISTRY: RegistryDefinition = {
     "wokexp": wokexp,
     "wooliiporter": wooliiporter,
     "woori-taekbae": wooriTaekbae,
+    "world-first": worldFirst,
     "world-package": worldPackage,
     "wp-ground": wpGround,
     "wpe-freight-services": wpeFreightServices,
@@ -8590,6 +8604,7 @@ export const REGISTRY: RegistryDefinition = {
     "shipup": "universal",
     "shipways-in": "shipways-in",
     "shipx-asia": "universal",
+    "shipzii": "shipzii",
     "shiqi-international": "shiqi-international",
     "shiva-innovatrix": "universal",
     "shopini-world": "universal",
@@ -8636,6 +8651,7 @@ export const REGISTRY: RegistryDefinition = {
     "skladusa": "skladusa",
     "skroutz-last-mile": "skroutz-last-mile",
     "skuare": "skuare",
+    "sky-blue-express": "sky-blue-express",
     "skybox": "skybox",
     "skyex-ae": "universal",
     "skyex-gr": "skyex-gr",
@@ -8647,6 +8663,7 @@ export const REGISTRY: RegistryDefinition = {
     "skynet-worldwide": "skynet-worldwide",
     "skypostal": "skypostal",
     "skyquick": "skyquick",
+    "skystock-services": "skystock-services",
     "slgtrax": "slgtrax",
     "slicity": "slicity",
     "slkd": "slkd",
@@ -8706,6 +8723,7 @@ export const REGISTRY: RegistryDefinition = {
     "sri-lanka-post": "universal",
     "srilankan-cargo": "srilankan-cargo",
     "srj": "srj",
+    "sss-xpress": "sss-xpress",
     "st-courier": "st-courier",
     "stack-curier": "stack-curier",
     "stallion-express": "stallion-express",
@@ -8996,6 +9014,7 @@ export const REGISTRY: RegistryDefinition = {
     "tusk-logistics": "tusk-logistics",
     "tusou": "tusou",
     "twb": "twb",
+    "twn-logistics": "twn-logistics",
     "two-day-transportation": "universal",
     "tws-express": "tws-express",
     "u-envios": "universal",
@@ -9025,6 +9044,7 @@ export const REGISTRY: RegistryDefinition = {
     "united-delivery-service": "united-delivery-service",
     "united-pallet-network": "universal",
     "united-worldwide-couriers": "universal",
+    "uniti-courier": "uniti-courier",
     "unitrade": "unitrade",
     "uniuni": "uniuni",
     "unknown": "universal",
@@ -9176,6 +9196,7 @@ export const REGISTRY: RegistryDefinition = {
     "wooliiporter": "wooliiporter",
     "woori-taekbae": "woori-taekbae",
     "world-courier": "universal",
+    "world-first": "world-first",
     "world-package": "world-package",
     "wp-ground": "wp-ground",
     "wpe-freight-services": "wpe-freight-services",

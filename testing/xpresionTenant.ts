@@ -48,7 +48,7 @@ export function describeXpresionTenant({ tenant, adapter, fixtures, number, unkn
       expect(fetcher).toHaveBeenCalledOnce();
       const [url, init] = fetcher.mock.calls[0]!;
       expect(url).toBe(tenant.endpoint);
-      expect(JSON.parse(init!.body as string)).toEqual({ ...tenant.visitor, AWBNo: number, Type: 'A', RequiredUrl: 'yes' });
+      expect(JSON.parse(init!.body as string)).toEqual({ ...tenant.visitor, AWBNo: number, ...(tenant.request ?? { Type: 'A', RequiredUrl: 'yes' }) });
       expect(init).toMatchObject({ method: 'POST', signal: expect.any(AbortSignal) as unknown, headers: { 'Content-Type': 'application/json',
         Origin: tenant.origin, Referer: referer, 'User-Agent': 'SyntheticHost/1' } });
       expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: tenant.carrier, step: 'direct', outcome: 'ok' }));
