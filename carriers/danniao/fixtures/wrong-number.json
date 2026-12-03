@@ -1,0 +1,1 @@
+{"code":"2000","msg":"success","data":[{"success":false,"errorCode":"mailNoError","errorMsg":"运单号有误，请输入正确的丹鸟速递运单号","traceId":null,"asyncMessageId":null,"mailNo":"DNZZ00000001","cpCode":null,"logisticsStatus":null,"logisticsStatusDesc":null,"packageDyn":null,"fullTraceDetail":null}]}

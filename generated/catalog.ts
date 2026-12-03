@@ -27950,7 +27950,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "danniao"
     },
     "canaryUrl": "https://www.danniao.com/",
     "trackingUrlTemplate": "https://www.danniao.com/?mailNoList={trackingNumber}",

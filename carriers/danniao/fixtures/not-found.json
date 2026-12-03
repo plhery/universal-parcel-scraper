@@ -1,0 +1,1 @@
+{"code":"2000","msg":"success","data":[{"success":false,"errorCode":"mailNoNoMessage","errorMsg":"未查询到运单信息，请稍后再试","traceId":null,"asyncMessageId":null,"mailNo":"621999999999999","cpCode":null,"logisticsStatus":null,"logisticsStatusDesc":null,"packageDyn":null,"fullTraceDetail":null}]}

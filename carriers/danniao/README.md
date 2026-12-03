@@ -1,6 +1,6 @@
 # Danniao Express
 
-Danniao Express parcels use enabled universal providers. There is no dedicated adapter.
+Danniao Express parcels are tracked on its own tracker.
 
 Danniao Express (丹鸟速递), run by Zhejiang Danniao Logistics Technology in Hangzhou, delivers
 parcels in China. It began as Cainiao's own delivery brand and now runs on STO Express's
@@ -11,11 +11,30 @@ systems, with its own tracker and waybill numbers. Its site is danniao.com.
 The label example in its archived open-platform documentation shows a waybill number as 621 and
 twelve more characters. No public page shows a whole one, so there is no rule.
 
-## Why there is no adapter
+## How it works
 
-The tracker asks an open JSON service without a session, which answers several numbers at once
-and marks an unknown one as a wrong waybill number. No public number has shown a known parcel's
-reply yet. An adapter can follow.
+The home page asks `dnedi-api.sto.cn/logisticsDetails/lpcPackPubQuery?mailNoList={numbers}` without a
+session or CAPTCHA and lists the reply's row per number: the parcel's status and its scans with their
+wording, time, city and action, newest first. The adapter asks the number alone and reads its row. A lookup
+that fails to reach the tracker or hangs gets one more try.
+
+- A number of the wrong shape gets `mailNoError` (运单号有误, "wrong waybill number") and a well-shaped one
+  the service does not hold `mailNoNoMessage` (未查询到运单信息, "no waybill information found"): both are
+  not found.
+- A found row without scans has no history yet. Another error, or a reply without a row for the number, is
+  inconclusive. HTTP 429 is a rate limit, and another HTTP answer an unavailable tracker.
+
+## Notes
+
+- Scan sentences are Cainiao's and STO's, which name the courier with a mobile, the station's phone and a
+  courtesy. The adapter keeps them without those, with the reader ZTO's relayed sentences use.
+- The actions seen so far are a Cainiao station taking the parcel in for collection (`STA_INBOUND`) and the
+  recipient collecting it there (`STA_SIGN`); the shared wording rules stage the others. The parcel's
+  `SIGN` status sets it delivered.
+- Scan times are China wall clocks without an offset, read as `+08:00` times like the other Chinese domestic
+  carriers.
+- No public number is known, so the found reply is synthetic, in the layout of a live reply, and no rule
+  offers Danniao.
 
 ## Links
 
@@ -23,5 +42,6 @@ Tracking links carry the number as `mailNoList` on the home page.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `DANNIAO_TRACKING_NUMBER` outside the repository for a found parcel and run
+`npm run test:carriers:live -- carriers/danniao`. The not-found check asks an invented number, or
+`DANNIAO_UNKNOWN_NUMBER` when set.

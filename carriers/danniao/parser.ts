@@ -1,0 +1,111 @@
+/**
+ * Danniao Express's tracker. The home page at danniao.com asks
+ * `dnedi-api.sto.cn/logisticsDetails/lpcPackPubQuery?mailNoList=` and lists a row per number: the number
+ * (`mailNo`), whether it was found (`success`, with `errorCode` and `errorMsg` when not), the parcel's status
+ * (`logisticsStatus`, `logisticsStatusDesc`) and its scans (`fullTraceDetail`: `desc`, `time`, `city`,
+ * `action`), newest first. A number of the wrong shape gets `mailNoError`, a well-shaped one the service does
+ * not hold `mailNoNoMessage`.
+ *
+ * Scan sentences are Cainiao's and STO's: they can name the courier with a mobile, the station's phone and
+ * a courtesy, which are left out as in ZTO's relayed sentences. Clocks are China wall clocks.
+ */
+import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { leadingScan } from '../../core/result/unstaged.js';
+import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { zonedTime } from '../../core/time/index.js';
+import { clean } from '../../core/transport/text.js';
+import { isRecord } from '../../core/types.js';
+import { relayedZtoText } from '../zto/relayed.js';
+
+export const PROVIDER = 'Danniao Express';
+export const DANNIAO_MAX_BYTES = 512 * 1024;
+const ZONE = 'Asia/Shanghai';
+const MAX_EVENTS = 300;
+// No public page states the layout: 8 to 30 letters and digits, with a digit.
+const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{8,30}$/;
+const CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+// A number of the wrong shape, and a well-shaped one the service does not hold.
+const UNKNOWN = new Set(['mailNoError', 'mailNoNoMessage']);
+
+// The scan actions seen on Danniao's tracker: a Cainiao station taking the parcel in for collection, and the
+// recipient collecting it there. Others are staged by their wording.
+const ACTIONS = new Map<string, Stage>([
+  ['STA_INBOUND', 'ready_for_pickup'],
+  ['STA_SIGN', 'delivered'],
+]);
+// The parcel's own status, where it settles the stage: signed for.
+const PARCEL_STAGES = new Map<string, Stage>([['SIGN', 'delivered']]);
+
+/** What the map says about one scan: the stage of its action. */
+export const statusMap: CarrierStatusMap = { stage: (code) => (code ? ACTIONS.get(code) : undefined), gaps: [] };
+
+const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
+
+/** A Danniao number, upper case and without spaces, as the home page sends it. */
+export function normalizeDanniaoNumber(raw: string): string {
+  const number = typeof raw === 'string' && raw.length <= 64 ? raw.toUpperCase().replace(/\s+/gu, '') : '';
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, `${PROVIDER} numbers are 8 to 30 letters and digits`);
+  return number;
+}
+
+/** The row for one number: its scans newest first, as the page lists them, and the parcel's status. */
+export function parseDanniaoReply(body: string, raw: string): CarrierResult {
+  const number = normalizeDanniaoNumber(raw);
+  let reply: unknown;
+  try {
+    reply = JSON.parse(body);
+  } catch {
+    throw new SchemaError(PROVIDER, `${PROVIDER} returned a reply that is not JSON`);
+  }
+  if (!isRecord(reply)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid reply`);
+  if (String(reply.code) !== '2000') throw new IndeterminateError(PROVIDER, `${PROVIDER} refused the lookup`);
+  if (!Array.isArray(reply.data)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid list of parcels`);
+  const row = reply.data.find((candidate): candidate is Record<string, unknown> => isRecord(candidate)
+    && typeof candidate.mailNo === 'string' && candidate.mailNo.trim().toUpperCase() === number);
+  if (!row) throw new IndeterminateError(PROVIDER, `${PROVIDER} answered without the number`);
+  if (row.success === false) {
+    if (UNKNOWN.has(text(row.errorCode, 64))) throw new NotFoundError(PROVIDER);
+    throw new IndeterminateError(PROVIDER, `${PROVIDER} could not look the number up`);
+  }
+  if (row.success !== true) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid parcel`);
+  const scans = row.fullTraceDetail ?? [];
+  if (!Array.isArray(scans) || scans.length > MAX_EVENTS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid list of scans`);
+
+  const seen = new Set<string>();
+  const events: CarrierEvent[] = [];
+  for (const scan of scans) {
+    if (!isRecord(scan)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan`);
+    const { description, city } = relayedZtoText(text(scan.desc, 2000));
+    if (!description) continue;
+    const clock = text(scan.time, 40);
+    const parsed = CLOCK.test(clock) ? zonedTime(clock, 'yyyy-MM-dd HH:mm:ss', ZONE) : null;
+    if (!parsed) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan time`);
+    const location = text(scan.city, 100) || city;
+    const action = text(scan.action, 64);
+    const key = JSON.stringify([parsed.iso, description, location, action]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const mapped = action ? ACTIONS.get(action) : undefined;
+    const worded = mapped ? undefined : classifyWording(description, 'in_transit');
+    events.push({ time: parsed.iso, description, ...(location ? { location } : {}), ...(action ? { provider_code: action } : {}),
+      ...(mapped ? { stage: mapped, stage_source: 'carrier_map' } : worded && worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
+  }
+  if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
+
+  const latest = events[0]!;
+  const parcel = PARCEL_STAGES.get(text(row.logisticsStatus, 40).toUpperCase());
+  const lead = leadingScan(events, statusMap);
+  const stage = parcel ?? (lead?.stage as Stage | undefined);
+  return {
+    status: stage ? languageStageStatus(stage) : 'unknown',
+    ...(stage ? { current_stage: stage, current_stage_source: parcel ? 'carrier_map' : lead!.stage_source ?? 'carrier_map' } : {}),
+    last_status_text: latest.description!,
+    last_update: latest.time ?? null,
+    ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    expected_delivery: null,
+    timezone: ZONE,
+    events,
+  };
+}

@@ -500,6 +500,7 @@ import { adapter as daiPost } from '../carriers/dai-post/adapter.js';
 import { adapter as dajuxing } from '../carriers/dajuxing/adapter.js';
 import { adapter as dalotoExpress } from '../carriers/daloto-express/adapter.js';
 import { adapter as damuzhi } from '../carriers/damuzhi/adapter.js';
+import { adapter as danniao } from '../carriers/danniao/adapter.js';
 import { adapter as danskeFragtmaend } from '../carriers/danske-fragtmaend/adapter.js';
 import { adapter as danx } from '../carriers/danx/adapter.js';
 import { adapter as dao } from '../carriers/dao/adapter.js';
@@ -3259,6 +3260,7 @@ export const REGISTRY: RegistryDefinition = {
     "dajuxing": dajuxing,
     "daloto-express": dalotoExpress,
     "damuzhi": damuzhi,
+    "danniao": danniao,
     "danske-fragtmaend": danskeFragtmaend,
     "danx": danx,
     "dao": dao,
@@ -6218,7 +6220,7 @@ export const REGISTRY: RegistryDefinition = {
     "dalli-service": "universal",
     "daloto-express": "daloto-express",
     "damuzhi": "damuzhi",
-    "danniao": "universal",
+    "danniao": "danniao",
     "danske-fragtmaend": "danske-fragtmaend",
     "danx": "danx",
     "dao": "dao",

@@ -1,0 +1,27 @@
+{
+  "code": "2000",
+  "msg": "success",
+  "data": [
+    {
+      "success": true,
+      "errorCode": null,
+      "errorMsg": null,
+      "traceId": null,
+      "asyncMessageId": null,
+      "mailNo": "DN2026030200001",
+      "cpCode": "DNKD",
+      "logisticsStatus": "SIGN",
+      "logisticsStatusDesc": "已签收",
+      "packageDyn": null,
+      "fullTraceDetail": [
+        { "desc": "[菜鸟驿站]您已在杭州文三路店完成取件，感谢使用菜鸟驿站，期待再次为您服务。", "time": "2026-03-14 18:20:11", "city": "杭州市", "action": "STA_SIGN" },
+        { "desc": "[菜鸟驿站]您的快件已暂存至杭州文三路店菜鸟驿站，请凭取货码及时领取。如有疑问请联系13800000000", "time": "2026-03-14 10:05:32", "city": "杭州市", "action": "STA_INBOUND" },
+        { "desc": "【杭州市】杭州文三路营业部 的派件员【测试员,13800000000】正在为您派件，如有疑问请联系", "time": "2026-03-14 08:12:40", "city": "杭州市", "action": "SENT_SCAN" },
+        { "desc": "快件已到达【杭州转运中心】", "time": "2026-03-13 22:10:00", "city": "杭州市", "action": "ARRIVAL" },
+        { "desc": "快件已到达【杭州转运中心】", "time": "2026-03-13 22:10:00", "city": "杭州市", "action": "ARRIVAL" },
+        { "desc": "快件已从【广州转运中心】发出，下一站【杭州转运中心】", "time": "2026-03-12 23:41:05", "city": "广州市", "action": "DEPARTURE" },
+        { "desc": "【广州市】广州白云营业部 已揽收", "time": "2026-03-12 16:02:18", "city": "广州市", "action": "GOT" }
+      ]
+    }
+  ]
+}
