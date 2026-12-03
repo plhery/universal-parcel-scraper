@@ -1,0 +1,82 @@
+{
+  "id": "bnl-air",
+  "displayName": "BNL Air Service",
+  "aliases": [
+    "BNL Air"
+  ],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#ff3d45"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "bnl-air",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "http://www.bnlair.in/tracking.html?awbno={trackingNumber}",
+    "searchUrl": "http://www.bnlair.in/tracking.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "origin",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "weight",
+      "service_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "bnlair.in",
+        "www.bnlair.in"
+      ],
+      "pathPattern": "^/tracking\\.html$",
+      "params": [
+        "awbno"
+      ]
+    }
+  ],
+  "detection": []
+}

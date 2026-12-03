@@ -1,0 +1,72 @@
+{
+  "id": "ltl-couriers",
+  "displayName": "LTL Couriers",
+  "aliases": [
+    "L T L Couriers",
+    "L T L"
+  ],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#943993"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ltl-couriers",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "searchUrl": "https://ltlexpress.in/tracking.html",
+    "canaryUrl": "https://ltlexpress.in/tracking.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "origin",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "weight",
+      "service_name"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

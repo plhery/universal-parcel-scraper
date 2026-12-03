@@ -1,0 +1,84 @@
+{
+  "id": "delfast",
+  "displayName": "DelFast Online",
+  "aliases": [
+    "DelFast Online LLP",
+    "DELFAST"
+  ],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#001f3f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "delfast",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://delfast.online/tracking.html?tracking_id={trackingNumber}",
+    "searchUrl": "https://delfast.online/tracking.html",
+    "canaryUrl": "https://delfast.online/tracking.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "origin",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "weight",
+      "service_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "delfast.online",
+        "www.delfast.online"
+      ],
+      "pathPattern": "^/tracking\\.html$",
+      "params": [
+        "tracking_id"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -7523,6 +7523,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "accord-global-express": {
+    "displayName": "Accord Global Express",
+    "color": "#e31e24",
+    "aliases": [
+      "Accord Global Express Logistics"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "accord-global-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://accordglobalexpress.com/Track.html",
+    "trackingUrlTemplate": "https://accordglobalexpress.com/Track.html?txtawbno={trackingNumber}",
+    "trackingSearchUrl": "https://accordglobalexpress.com/Track.html",
+    "linkRules": [
+      {
+        "domains": [
+          "accordglobalexpress.com",
+          "www.accordglobalexpress.com"
+        ],
+        "pathPattern": "^/Track\\.html$",
+        "params": [
+          "txtawbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "accufrate": {
     "displayName": "accuFRATE",
     "color": "#891313",
@@ -8805,6 +8838,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://www.freight.aero/tracking.asp",
     "trackingSearchUrl": "https://www.freight.aero/tracking.asp",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "air-dart": {
+    "displayName": "Air Dart",
+    "color": "#046bd2",
+    "aliases": [
+      "Air Dart Logistics"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "air-dart",
+      "localClocks": true
+    },
+    "canaryUrl": "https://airdartlogistics.com/tracking/index.html",
+    "trackingSearchUrl": "https://airdartlogistics.com/tracking/index.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -16696,6 +16750,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "bhoomi-enterprises": {
+    "displayName": "Bhoomi Enterprises",
+    "color": "#d82c20",
+    "aliases": [
+      "Bhoomi"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bhoomi-enterprises",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bhoomi-enterprises.in/Tracking.html",
+    "trackingUrlTemplate": "https://bhoomi-enterprises.in/Tracking.html?awbno={trackingNumber}",
+    "trackingSearchUrl": "https://bhoomi-enterprises.in/Tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "bhoomi-enterprises.in",
+          "www.bhoomi-enterprises.in"
+        ],
+        "pathPattern": "^/Tracking\\.html$",
+        "params": [
+          "awbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "bhs-logistics": {
     "displayName": "BHS Logistics",
     "color": "#27348b",
@@ -17693,6 +17780,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/Home/OrderTracking/?$",
         "params": [
           "orderNumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "bnl-air": {
+    "displayName": "BNL Air Service",
+    "color": "#ff3d45",
+    "aliases": [
+      "BNL Air"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bnl-air",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.bnlair.in/tracking.html?awbno={trackingNumber}",
+    "trackingSearchUrl": "http://www.bnlair.in/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "bnlair.in",
+          "www.bnlair.in"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "awbno"
         ]
       }
     ],
@@ -22979,6 +23098,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "chips-international": {
+    "displayName": "Chips International",
+    "color": "#e22c2e",
+    "aliases": [
+      "Chips International Courier"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chips-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://chipsinternational.in/tracking.html",
+    "trackingUrlTemplate": "https://chipsinternational.in/tracking.html?awbno={trackingNumber}",
+    "trackingSearchUrl": "https://chipsinternational.in/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "chipsinternational.in",
+          "www.chipsinternational.in"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "awbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "chit-chats": {
     "displayName": "Chit Chats",
     "color": "#db2b35",
@@ -23834,6 +23986,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "city-runners": {
+    "displayName": "International City Runners",
+    "color": "#241332",
+    "aliases": [
+      "International City Runners (India) Pvt. Ltd.",
+      "City Runners"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "city-runners",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cityrunners.net/tracking.html",
+    "trackingSearchUrl": "https://cityrunners.net/tracking.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "citylink-express": {
     "displayName": "City-Link Express",
     "color": "#00a551",
@@ -24330,6 +24504,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/IRIS/Seguimiento(?:\\.aspx)?/?$",
         "params": [
           "s"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "clockwork-logistics": {
+    "displayName": "Clockwork Logistics",
+    "color": "#e57e19",
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "clockwork-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://clockworklogistics.net/tracking.html",
+    "trackingUrlTemplate": "https://clockworklogistics.net/tracking.html?awbno={trackingNumber}",
+    "trackingSearchUrl": "https://clockworklogistics.net/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "clockworklogistics.net",
+          "www.clockworklogistics.net"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "awbno"
         ]
       }
     ],
@@ -26361,6 +26565,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "courierwala-express": {
+    "displayName": "Courierwala Express",
+    "color": "#1c4d44",
+    "aliases": [
+      "Courierwala"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "courierwala-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://courierwalaexpress.in/track-shipment.html",
+    "trackingUrlTemplate": "https://courierwalaexpress.in/track-shipment.html?txtawbno={trackingNumber}",
+    "trackingSearchUrl": "https://courierwalaexpress.in/track-shipment.html",
+    "linkRules": [
+      {
+        "domains": [
+          "courierwalaexpress.in",
+          "www.courierwalaexpress.in"
+        ],
+        "pathPattern": "^/track-shipment\\.html$",
+        "params": [
+          "txtawbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "courrier-slr": {
     "displayName": "Courrier SLR",
     "color": "#303030",
@@ -27543,6 +27780,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "dexpress.rs"
         ],
         "path": "^/(?:rs/pracenje-posiljaka|en/track-and-trace)/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
+  "d-square-logistics": {
+    "displayName": "D Square Logistics",
+    "color": "#c8000e",
+    "aliases": [
+      "D square logistics"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "d-square-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://dsquare.co.in/track-your-shipment.html",
+    "trackingUrlTemplate": "https://dsquare.co.in/track-your-shipment.html?txtawbno={trackingNumber}",
+    "trackingSearchUrl": "https://dsquare.co.in/track-your-shipment.html",
+    "linkRules": [
+      {
+        "domains": [
+          "dsquare.co.in",
+          "www.dsquare.co.in"
+        ],
+        "pathPattern": "^/track-your-shipment\\.html$",
+        "params": [
+          "txtawbno"
+        ]
       }
     ],
     "detectionRules": []
@@ -28914,6 +29184,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/?$",
         "params": [
           "trackingNo"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "delfast": {
+    "displayName": "DelFast Online",
+    "color": "#001f3f",
+    "aliases": [
+      "DelFast Online LLP",
+      "DELFAST"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "delfast",
+      "localClocks": true
+    },
+    "canaryUrl": "https://delfast.online/tracking.html",
+    "trackingUrlTemplate": "https://delfast.online/tracking.html?tracking_id={trackingNumber}",
+    "trackingSearchUrl": "https://delfast.online/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "delfast.online",
+          "www.delfast.online"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "tracking_id"
         ]
       }
     ],
@@ -38251,6 +38555,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "exway": {
+    "displayName": "Exway",
+    "color": "#252559",
+    "aliases": [
+      "Exway Courier Services",
+      "ExWay"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "exway",
+      "localClocks": true
+    },
+    "canaryUrl": "https://exway.in/Tracking.html",
+    "trackingSearchUrl": "https://exway.in/Tracking.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ezship": {
     "displayName": "ezShip",
     "color": "#ff8000",
@@ -44758,6 +45084,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "global-express-in": {
+    "displayName": "Global Express (India)",
+    "color": "#0090d1",
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "global-express-in",
+      "localClocks": true
+    },
+    "canaryUrl": "https://globalexpresslogistic.com/tracking.html",
+    "trackingUrlTemplate": "https://globalexpresslogistic.com/tracking.html?txtawbno={trackingNumber}",
+    "trackingSearchUrl": "https://globalexpresslogistic.com/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "globalexpresslogistic.com",
+          "www.globalexpresslogistic.com"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "txtawbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "global-express-tz": {
     "displayName": "Global Express Logistics",
     "color": "#d6202b",
@@ -46737,6 +47093,35 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "gp-supply-chain": {
+    "displayName": "GP Supply Chain",
+    "color": "#031382",
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gp-supply-chain",
+      "localClocks": true
+    },
+    "canaryUrl": "https://customer.gpsupplychain.com/tracking.aspx",
+    "trackingUrlTemplate": "https://customer.gpsupplychain.com/tracking.aspx?txtAwb={trackingNumber}",
+    "trackingSearchUrl": "https://customer.gpsupplychain.com/tracking.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "customer.gpsupplychain.com"
+        ],
+        "pathPattern": "^/tracking\\.aspx$",
+        "params": [
+          "txtAwb"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "gpl-logistics": {
     "displayName": "GPL Logistics",
     "color": "#56cc9d",
@@ -46765,6 +47150,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track_query\\.aspx$",
         "params": [
           "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "gpm-xpress": {
+    "displayName": "GPM Xpress Logistics",
+    "color": "#2a3564",
+    "aliases": [
+      "GPM Xpress"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gpm-xpress",
+      "localClocks": true
+    },
+    "canaryUrl": "https://track.gpmxps.com/",
+    "trackingUrlTemplate": "https://track.gpmxps.com/?tracking_id={trackingNumber}",
+    "trackingSearchUrl": "https://track.gpmxps.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "track.gpmxps.com"
+        ],
+        "pathPattern": "^/$",
+        "params": [
+          "tracking_id"
         ]
       }
     ],
@@ -68211,6 +68628,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "ls-international": {
+    "displayName": "LS International Couriers",
+    "color": "#672d27",
+    "aliases": [
+      "LS International"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ls-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://lsinternational.in/home/tracking",
+    "trackingUrlTemplate": "https://lsinternational.in/home/tracking?awbno={trackingNumber}",
+    "trackingSearchUrl": "https://lsinternational.in/home/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "lsinternational.in",
+          "www.lsinternational.in"
+        ],
+        "pathPattern": "^/home/tracking$",
+        "params": [
+          "awbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "lso": {
     "displayName": "LSO",
     "color": "#0047ba",
@@ -68309,6 +68759,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "ltl-couriers": {
+    "displayName": "LTL Couriers",
+    "color": "#943993",
+    "aliases": [
+      "L T L Couriers",
+      "L T L"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ltl-couriers",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ltlexpress.in/tracking.html",
+    "trackingSearchUrl": "https://ltlexpress.in/tracking.html",
+    "linkRules": [],
+    "detectionRules": []
   },
   "ltl-kr": {
     "displayName": "LTL KR",
@@ -71893,6 +72365,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "merchants-courier": {
+    "displayName": "Merchants Courier",
+    "color": "#2c208a",
+    "aliases": [
+      "Merchants Courier Pvt. Ltd.",
+      "Merchants Courier Private Limited",
+      "Merchant Courier"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "merchants-courier",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.merchantscourier.in/tracking.html?awbno={trackingNumber}",
+    "trackingSearchUrl": "http://www.merchantscourier.in/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "merchantscourier.in",
+          "www.merchantscourier.in"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "awbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "mercury-express-zm": {
     "displayName": "Mercury Express Logistics",
     "color": "#0001fa",
@@ -74874,6 +75380,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "new-creation-international": {
+    "displayName": "New Creation International",
+    "color": "#ed161e",
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "new-creation-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ncintl.co.in/tracking.aspx",
+    "trackingUrlTemplate": "https://ncintl.co.in/tracking.aspx?awbno={trackingNumber}",
+    "trackingSearchUrl": "https://ncintl.co.in/tracking.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ncintl.co.in",
+          "www.ncintl.co.in"
+        ],
+        "pathPattern": "^/tracking\\.aspx$",
+        "params": [
+          "awbno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "new-post-vn": {
     "displayName": "New Post",
     "color": "#20004f",
@@ -74926,6 +75462,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://newaytransport.com.au/track/",
     "trackingSearchUrl": "https://newaytransport.com.au/track/",
     "helpUrl": "https://newaytransport.com.au/contact/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "news-pack-india": {
+    "displayName": "News Pack India",
+    "color": "#1a7efb",
+    "aliases": [
+      "Newspack India"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "news-pack-india",
+      "localClocks": true
+    },
+    "canaryUrl": "https://newspackindia.com/track-now/",
+    "trackingSearchUrl": "https://newspackindia.com/track-now/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -80430,6 +80987,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/(?:vi|en|de|ko|ja|fr|zh-CN|zh-TW)/track-trace/?$",
         "params": [
           "code"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "pcs-worldwide-express": {
+    "displayName": "PCS Worldwide Express",
+    "color": "#cd0505",
+    "aliases": [
+      "PCS Express"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "pcs-worldwide-express",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.pcsexp.in/tracking.html?awbno={trackingNumber}",
+    "trackingSearchUrl": "http://www.pcsexp.in/tracking.html",
+    "linkRules": [
+      {
+        "domains": [
+          "pcsexp.in",
+          "www.pcsexp.in"
+        ],
+        "pathPattern": "^/tracking\\.html$",
+        "params": [
+          "awbno"
         ]
       }
     ],
@@ -123214,6 +123803,7 @@ export const CARRIER_IDS = [
   "abf-freight",
   "abuja-errands",
   "abx-express",
+  "accord-global-express",
   "accufrate",
   "accurate-courier",
   "ace-ee",
@@ -123254,6 +123844,7 @@ export const CARRIER_IDS = [
   "air-algerie-cargo",
   "air-arabia-cargo",
   "air-astana-cargo",
+  "air-dart",
   "air-europa-cargo",
   "air-greenland",
   "air-inuit",
@@ -123494,6 +124085,7 @@ export const CARRIER_IDS = [
   "bft-logistik",
   "bgy",
   "bh-posta",
+  "bhoomi-enterprises",
   "bhs-logistics",
   "bhutan-post",
   "big-smart",
@@ -123524,6 +124116,7 @@ export const CARRIER_IDS = [
   "bm-cargo",
   "bm-express",
   "bmxps",
+  "bnl-air",
   "bnm-logistics",
   "bob-go",
   "bocheng-cross-border",
@@ -123687,6 +124280,7 @@ export const CARRIER_IDS = [
   "chinaqingguan",
   "chinastarlogistics",
   "chinz-logistics",
+  "chips-international",
   "chit-chats",
   "chitu-international",
   "choir-express",
@@ -123712,6 +124306,7 @@ export const CARRIER_IDS = [
   "city-air-express",
   "city-courier-gr",
   "city-express-rs",
+  "city-runners",
   "citylink-express",
   "citymail",
   "citymail-pk",
@@ -123726,6 +124321,7 @@ export const CARRIER_IDS = [
   "ckeex",
   "class-package",
   "cli-express",
+  "clockwork-logistics",
   "closer-logistics",
   "cloud-logistics-za",
   "cloudlogistics365",
@@ -123788,6 +124384,7 @@ export const CARRIER_IDS = [
   "courierit-nz",
   "couriernet",
   "couriersplease",
+  "courierwala-express",
   "courrier-slr",
   "cps-lastmile",
   "cpszy",
@@ -123825,6 +124422,7 @@ export const CARRIER_IDS = [
   "cyxfx",
   "czl-express",
   "d-express",
+  "d-square-logistics",
   "dac-uy",
   "dadi-logistics",
   "daewoo-fastex",
@@ -123867,6 +124465,7 @@ export const CARRIER_IDS = [
   "dedicated-logistic-solutions",
   "dekun-logistics",
   "deleo",
+  "delfast",
   "delibox",
   "delicate-courier",
   "deliver-e",
@@ -124132,6 +124731,7 @@ export const CARRIER_IDS = [
   "expresso-lousaestradas",
   "expvia",
   "extrans",
+  "exway",
   "ezship",
   "f-and-g-truck-and-crane",
   "f2-logistics",
@@ -124332,6 +124932,7 @@ export const CARRIER_IDS = [
   "glex",
   "global-business-tw",
   "global-delivery-network",
+  "global-express-in",
   "global-express-tz",
   "global-parcel-service",
   "global-speed-link",
@@ -124383,7 +124984,9 @@ export const CARRIER_IDS = [
   "gordom-logistika",
   "gorto",
   "gox",
+  "gp-supply-chain",
   "gpl-logistics",
+  "gpm-xpress",
   "grand-slam-express",
   "granite-state-shuttle-service",
   "greenposta",
@@ -125048,9 +125651,11 @@ export const CARRIER_IDS = [
   "lot-cargo",
   "lotte-global",
   "lousheng-international",
+  "ls-international",
   "lso",
   "lsz-logistics",
   "ltexp",
+  "ltl-couriers",
   "ltl-kr",
   "luchengjunda",
   "lucksoon",
@@ -125163,6 +125768,7 @@ export const CARRIER_IDS = [
   "mengxiangtong",
   "mensajeria-las-rozas",
   "mensajeros-urbanos",
+  "merchants-courier",
   "mercury-express-zm",
   "mercury-service",
   "meso-global",
@@ -125260,8 +125866,10 @@ export const CARRIER_IDS = [
   "nepal-post",
   "netco-post",
   "netpost-vn",
+  "new-creation-international",
   "new-post-vn",
   "neway-transport",
+  "news-pack-india",
   "next-day-express",
   "next-level-delivery",
   "next-smart-ship",
@@ -125422,6 +126030,7 @@ export const CARRIER_IDS = [
   "pbt",
   "pcp-express",
   "pcs-logistics-vn",
+  "pcs-worldwide-express",
   "pdn-express",
   "pdq-chile",
   "pds-direct",
@@ -126892,6 +127501,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "abf-freight": [],
   "abuja-errands": [],
   "abx-express": [],
+  "accord-global-express": [],
   "accufrate": [],
   "accurate-courier": [],
   "ace-ee": [],
@@ -126932,6 +127542,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "air-algerie-cargo": [],
   "air-arabia-cargo": [],
   "air-astana-cargo": [],
+  "air-dart": [],
   "air-europa-cargo": [],
   "air-greenland": [],
   "air-inuit": [],
@@ -127172,6 +127783,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "bft-logistik": [],
   "bgy": [],
   "bh-posta": ["bh-posta-s10"],
+  "bhoomi-enterprises": [],
   "bhs-logistics": [],
   "bhutan-post": [],
   "big-smart": [],
@@ -127202,6 +127814,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "bm-cargo": [],
   "bm-express": [],
   "bmxps": [],
+  "bnl-air": [],
   "bnm-logistics": [],
   "bob-go": [],
   "bocheng-cross-border": [],
@@ -127365,6 +127978,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "chinaqingguan": [],
   "chinastarlogistics": ["chinastarlogistics-1"],
   "chinz-logistics": [],
+  "chips-international": [],
   "chit-chats": ["chit-chats-1"],
   "chitu-international": [],
   "choir-express": [],
@@ -127390,6 +128004,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "city-air-express": ["city-air-express-1"],
   "city-courier-gr": [],
   "city-express-rs": ["city-express-rs-1"],
+  "city-runners": [],
   "citylink-express": [],
   "citymail": ["citymail-1","citymail-2"],
   "citymail-pk": [],
@@ -127404,6 +128019,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ckeex": [],
   "class-package": [],
   "cli-express": [],
+  "clockwork-logistics": [],
   "closer-logistics": [],
   "cloud-logistics-za": [],
   "cloudlogistics365": [],
@@ -127466,6 +128082,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "courierit-nz": [],
   "couriernet": [],
   "couriersplease": ["couriersplease-1"],
+  "courierwala-express": [],
   "courrier-slr": [],
   "cps-lastmile": [],
   "cpszy": [],
@@ -127503,6 +128120,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "cyxfx": [],
   "czl-express": [],
   "d-express": [],
+  "d-square-logistics": [],
   "dac-uy": [],
   "dadi-logistics": [],
   "daewoo-fastex": [],
@@ -127545,6 +128163,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dedicated-logistic-solutions": [],
   "dekun-logistics": [],
   "deleo": [],
+  "delfast": [],
   "delibox": [],
   "delicate-courier": [],
   "deliver-e": [],
@@ -127810,6 +128429,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "expresso-lousaestradas": [],
   "expvia": [],
   "extrans": [],
+  "exway": [],
   "ezship": [],
   "f-and-g-truck-and-crane": [],
   "f2-logistics": [],
@@ -128010,6 +128630,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "glex": [],
   "global-business-tw": [],
   "global-delivery-network": [],
+  "global-express-in": [],
   "global-express-tz": [],
   "global-parcel-service": [],
   "global-speed-link": [],
@@ -128061,7 +128682,9 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gordom-logistika": [],
   "gorto": [],
   "gox": [],
+  "gp-supply-chain": [],
   "gpl-logistics": [],
+  "gpm-xpress": [],
   "grand-slam-express": [],
   "granite-state-shuttle-service": [],
   "greenposta": [],
@@ -128726,9 +129349,11 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lot-cargo": [],
   "lotte-global": [],
   "lousheng-international": [],
+  "ls-international": [],
   "lso": ["lso-1"],
   "lsz-logistics": [],
   "ltexp": ["ltexp-1"],
+  "ltl-couriers": [],
   "ltl-kr": [],
   "luchengjunda": [],
   "lucksoon": [],
@@ -128841,6 +129466,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mengxiangtong": [],
   "mensajeria-las-rozas": [],
   "mensajeros-urbanos": [],
+  "merchants-courier": [],
   "mercury-express-zm": [],
   "mercury-service": [],
   "meso-global": ["meso-global-1"],
@@ -128938,8 +129564,10 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "nepal-post": ["nepal-post-s10"],
   "netco-post": [],
   "netpost-vn": [],
+  "new-creation-international": [],
   "new-post-vn": [],
   "neway-transport": [],
+  "news-pack-india": [],
   "next-day-express": [],
   "next-level-delivery": [],
   "next-smart-ship": ["next-smart-ship-1"],
@@ -129100,6 +129728,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pbt": [],
   "pcp-express": [],
   "pcs-logistics-vn": [],
+  "pcs-worldwide-express": [],
   "pdn-express": ["pdn-express-1"],
   "pdq-chile": [],
   "pds-direct": [],

@@ -1,0 +1,63 @@
+{
+  "Response": {
+    "ResponseCode": "TD00",
+    "ErrorCode": "0",
+    "ErrorDisc": "Success",
+    "Tracking": [
+      {
+        "AWBNo": "LT0000000001",
+        "RefNo": "PRIVATE-REFERENCE",
+        "BookingDate": "02/03/2026",
+        "BookingDate1": "2nd March 2026",
+        "Shipper_Name": "PRIVATE-SHIPPER",
+        "Consignee": "PRIVATE-CONSIGNEE",
+        "Origin": "MUMBAI",
+        "Destination": "UNITED KINGDOM",
+        "Status": "IN TRANSIT",
+        "ExpectedDeliveryDate": "07/03/2026",
+        "DeliveryDate": "",
+        "DeliveryTime": "",
+        "ReceiverName": "",
+        "PODImage": "No",
+        "VendorName": "UPS",
+        "VendorAWBNo1": "1Z999AA10123456784",
+        "VendorLinkURL": "https://www.ups.com/track?loc=en_IN&tracknum=0000000000",
+        "VendorName2": "",
+        "VendorAWBNo2": "",
+        "VendorLinkURL1": "",
+        "Weight": "1.5"
+      }
+    ],
+    "Events": [
+      {
+        "EventDate": "05/03/2026",
+        "EventDate1": "5th March 2026",
+        "EventTime": "1015",
+        "EventTime1": "10:15 AM",
+        "Location": "LONDON",
+        "Status": "Synthetic arrival at destination",
+        "Excp_Code": "AR"
+      },
+      {
+        "EventDate": "03/03/2026",
+        "EventDate1": "3rd March 2026",
+        "EventTime": "2230",
+        "EventTime1": "10:30 PM",
+        "Location": "MUMBAI",
+        "Status": "Synthetic departure from origin",
+        "Excp_Code": ""
+      },
+      {
+        "EventDate": "02/03/2026",
+        "EventDate1": "2nd March 2026",
+        "EventTime": "1742",
+        "EventTime1": "5:42 PM",
+        "Location": "MUMBAI",
+        "Status": "Shipment Picked Up"
+      }
+    ],
+    "AdditionalData": null,
+    "Dimensions": null,
+    "Performa": null
+  }
+}

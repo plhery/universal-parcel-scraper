@@ -1,0 +1,83 @@
+{
+  "id": "ls-international",
+  "displayName": "LS International Couriers",
+  "aliases": [
+    "LS International"
+  ],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#672d27"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ls-international",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://lsinternational.in/home/tracking?awbno={trackingNumber}",
+    "searchUrl": "https://lsinternational.in/home/tracking",
+    "canaryUrl": "https://lsinternational.in/home/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "origin",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "weight",
+      "service_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "lsinternational.in",
+        "www.lsinternational.in"
+      ],
+      "pathPattern": "^/home/tracking$",
+      "params": [
+        "awbno"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -1,0 +1,81 @@
+{
+  "id": "new-creation-international",
+  "displayName": "New Creation International",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#ed161e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "new-creation-international",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://ncintl.co.in/tracking.aspx?awbno={trackingNumber}",
+    "searchUrl": "https://ncintl.co.in/tracking.aspx",
+    "canaryUrl": "https://ncintl.co.in/tracking.aspx",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "origin",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "weight",
+      "service_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "ncintl.co.in",
+        "www.ncintl.co.in"
+      ],
+      "pathPattern": "^/tracking\\.aspx$",
+      "params": [
+        "awbno"
+      ]
+    }
+  ],
+  "detection": []
+}

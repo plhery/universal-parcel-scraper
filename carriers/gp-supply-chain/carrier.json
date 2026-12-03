@@ -1,0 +1,80 @@
+{
+  "id": "gp-supply-chain",
+  "displayName": "GP Supply Chain",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#031382"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "gp-supply-chain",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://customer.gpsupplychain.com/tracking.aspx?txtAwb={trackingNumber}",
+    "searchUrl": "https://customer.gpsupplychain.com/tracking.aspx",
+    "canaryUrl": "https://customer.gpsupplychain.com/tracking.aspx",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "origin",
+      "recipient_name",
+      "awb_date",
+      "delivered_at",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "weight",
+      "service_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "customer.gpsupplychain.com"
+      ],
+      "pathPattern": "^/tracking\\.aspx$",
+      "params": [
+        "txtAwb"
+      ]
+    }
+  ],
+  "detection": []
+}
