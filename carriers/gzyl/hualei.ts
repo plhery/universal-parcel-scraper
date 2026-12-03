@@ -112,7 +112,7 @@ export interface HualeiTenant {
   readonly trackOnly?: true;
   /**
    * The track interface's path on a site that relays it under a name of its own, as Jikuaida's
-   * `/selectTrack`, in place of the platform's `/selectTrack.htm`.
+   * `/selectTrack` or HZT's `/api/selectTrack`, in place of the platform's `/selectTrack.htm`.
    */
   readonly trackPath?: string;
   /**
