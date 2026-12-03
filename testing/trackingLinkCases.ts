@@ -480,6 +480,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'emirates-courier-express', number: '999999999999',
     route: /^https:\/\/www\.emiratescx\.com\/en\/tracking-details\?awb_number=999999999999$/,
     marker: /Shipment Created\s+Collected\s+In Transit\s+Out for Delivery\s+Delivered/ },
+  // The page shows the code above its "No results found" notice.
+  { carrier: 'bermuda-post', number: 'RR999999995BM',
+    route: /^https:\/\/www\.bermudapost\.bm\/track-your-item\/\?trackNumber=RR999999995BM$/,
+    marker: /RR999999995BM\s+No results found/ },
   // The page names the code in its heading and answers it with a "Not Found" row.
   { carrier: 'cambodia-post', number: 'RR999999995KH',
     route: /^https:\/\/www\.cambodiapost\.com\.kh\/tracking\/search\?search=RR999999995KH$/,

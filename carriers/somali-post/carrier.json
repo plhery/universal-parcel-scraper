@@ -16,18 +16,53 @@
   "timezone": "Africa/Mogadishu",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "somali-post",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 679
+    },
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country"
+  ],
   "portal": {
     "searchUrl": "https://www.posta.so/track",
     "helpUrl": "https://www.posta.so/",
     "canaryUrl": "https://www.posta.so/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "history",
+      "location",
+      "origin_country",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country"
+    ],
+    "discarded": [
+      "origin_country",
+      "event_details"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "signatory",
+      "delivered_at",
+      "delivery_tracking_number"
+    ]
   },
   "links": [],
   "detection": []

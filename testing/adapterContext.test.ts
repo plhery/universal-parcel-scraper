@@ -160,6 +160,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'caribe-pack': ['CP0123456789'],
   tupaq: ['TQ0123456789'],
   aeropaq: ['WR02-012345678'],
+  'bermuda-post': ['RR000000005BM'],
+  'somali-post': ['RR000000005SO'],
   hrx: ['TRK0000000001'],
   bypost: ['BYP000000001'],
   'night-star-express': ['NSE0000000001'],

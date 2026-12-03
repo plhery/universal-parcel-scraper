@@ -203,6 +203,7 @@ import { statusMap as bangladeshPost } from '../../carriers/bangladesh-post/stat
 import { statusMap as baridAlMaghrib } from '../../carriers/barid-al-maghrib/status.js';
 import { statusMap as barq } from '../../carriers/barq/status.js';
 import { statusMap as belpost } from '../../carriers/belpost/status.js';
+import { statusMap as bermudaPost } from '../../carriers/bermuda-post/status.js';
 import { statusMap as bestExpressTh } from '../../carriers/best-express-th/status.js';
 import { statusMap as bestExpressVn } from '../../carriers/best-express-vn/status.js';
 import { statusMap as bestfulfill } from '../../carriers/bestfulfill/status.js';
@@ -869,6 +870,7 @@ import { statusMap as slovakParcelService } from '../../carriers/slovak-parcel-s
 import { statusMap as slovenskaPosta } from '../../carriers/slovenska-posta/status.js';
 import { statusMap as smsaExpress } from '../../carriers/smsa-express/status.js';
 import { statusMap as smurfsExpress } from '../../carriers/smurfs-express/status.js';
+import { statusMap as somaliPost } from '../../carriers/somali-post/status.js';
 import { statusMap as southAfricanPost } from '../../carriers/south-african-post-office/status.js';
 import { statusMap as southeasternFreightLines } from '../../carriers/southeastern-freight-lines/status.js';
 import { statusMap as southwesternMotorTransport } from '../../carriers/southwestern-motor-transport/status.js';
@@ -1745,7 +1747,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   andreani, anjun, anousith, anserx, anteraja, 'apc-overnight': apcOvernight, 'apc-postal-logistics': apcPostalLogistics,
   'apple-express': appleExpress, 'aqx-logistics': aqxLogistics, aquiline, aramex, 'aramex-au': aramexAu,
   'aramex-nz': aramexNz, 'aras-kargo': arasKargo, 'arrow-xl': arrowXl, asendia, 'asl-track': aslTrack, 'asyad-express': asyadExpress, 'atlantic-courier': atlanticCourier, 'ats-healthcare': atsHealthcare, 'australia-post': australiaPost, 'austrian-post': austrianPost, averitt, aymakan, azerpost, 'azul-cargo': azulCargo, 'bangladesh-post': bangladeshPost,
-  'barid-al-maghrib': baridAlMaghrib, barq, belpost, 'bfe-express': bfeExpress, 'best-express-th': bestExpressTh, 'best-express-vn': bestExpressVn, 'best-overnite-express': bestOverniteExpress, bestfulfill, 'better-trucks': betterTrucks, 'bex-express': bexExpress, 'bjs-home-delivery': bjsHomeDelivery, blackhaul, blitznow, 'blue-dart': blueDart, 'blue-express': blueExpress, blueex, 'bluegrace-logistics': bluegraceLogistics, bombino, 'booths-logistics': boothsLogistics,
+  'barid-al-maghrib': baridAlMaghrib, barq, belpost, 'bermuda-post': bermudaPost, 'bfe-express': bfeExpress, 'best-express-th': bestExpressTh, 'best-express-vn': bestExpressVn, 'best-overnite-express': bestOverniteExpress, bestfulfill, 'better-trucks': betterTrucks, 'bex-express': bexExpress, 'bjs-home-delivery': bjsHomeDelivery, blackhaul, blitznow, 'blue-dart': blueDart, 'blue-express': blueExpress, blueex, 'bluegrace-logistics': bluegraceLogistics, bombino, 'booths-logistics': boothsLogistics,
   bookurier, 'border-express': borderExpress, bosta, 'box-now': boxNow, boxc, boxtal, bpost, brics56, 'global-express-tz': globalExpressTz, 'bring-posten': bringPosten, 'bringer-parcel': bringerParcel, brt, 'bulgarian-posts': bulgarianPosts, bulongguoji, 'burd-delivery': burdDelivery, bussgods, byt,
   byhd, 'c-chez-vous': cChezVous, c3x, cacesa, 'cambodia-post': cambodiaPost, 'canada-post': canadaPost, canpar, cargomini, cargus, 'castle-parcels': castleParcels, castores, cautcurier, 'cbl-logistica': cblLogistica, ccfs, cdek, cdl, celeritas, celero, centex,
   'central-transport': centralTransport, 'ceska-posta': ceskaPosta, 'ceva-logistics': cevaLogistics, chazki, chilexpress, 'china-post': chinaPost,
@@ -1809,7 +1811,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'shree-anjani': shreeAnjani, 'shree-maruti': shreeMaruti, 'singapore-post': singaporePost, 'skroutz-last-mile': skroutzLastMile,
   skybox, skyking, 'skynet-in': skynetIn, 'skynet-sa': skynetSa, 'skynet-worldwide': skynetWorldwide, skypostal, skyquick, slgtrax,
   'slovak-parcel-service': slovakParcelService,
-  'slovenska-posta': slovenskaPosta, 'smsa-express': smsaExpress, 'smurfs-express': smurfsExpress, 'south-african-post-office': southAfricanPost,
+  'slovenska-posta': slovenskaPosta, 'smsa-express': smsaExpress, 'smurfs-express': smurfsExpress, 'somali-post': somaliPost, 'south-african-post-office': southAfricanPost,
   'southeastern-freight-lines': southeasternFreightLines,
   'southwestern-motor-transport': southwesternMotorTransport, 'sp-express': spExpress, 'spark-kz': sparkKz, 'spee-dee': speeDee, 'speed-and-safe': speedAndSafe, speedaf, speedex, speedpak, speedx, speedy, 'spring-gds': springGds, sptexp, 'spx-br': spxBr, 'spx-id': spxId, 'spx-my': spxMy, 'spx-sg': spxSg,
   'spx-ph': spxPh, 'spx-th': spxTh, 'spx-tw': spxTw, 'spx-vn': spxVn, 'st-courier': stCourier, 'stallion-express': stallionExpress, 'starex-az': starexAz, starken, 'starlinks-global': starlinksGlobal, sto, stone3pl, straightship, 'sundarban-courier': sundarbanCourier, suhu, sunyou, suocang, 'superb-express': superbExpress, 'suteng-express': sutengExpress, swiftx, 'swiss-post': swissPost, 'swiss-post-cargo': swissPostCargo, 'sxw-express': sxwExpress, szendex,

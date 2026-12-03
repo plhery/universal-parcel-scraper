@@ -1,0 +1,68 @@
+{
+  "trackingId": "CP000000005DE",
+  "status": "Delivered",
+  "stateCode": 3,
+  "latestEventCode": "EMI",
+  "origin": "Germany",
+  "originCode": "DE",
+  "destination": "Somalia",
+  "destinationCode": "SO",
+  "history": [
+    {
+      "code": "EMA",
+      "status": "Posting/collection",
+      "location": "SAMPLE OFFICE",
+      "timestamp": "2026-10-01T08:12:00Z",
+      "explanation": "The postal operator received the parcel from the sender."
+    },
+    {
+      "code": "EMB",
+      "status": "Arrival at outward office of exchange",
+      "location": "SAMPLE EXCHANGE OFFICE",
+      "timestamp": "2026-10-02T03:40:00Z"
+    },
+    {
+      "code": "EMC",
+      "status": "Departure from outward office of exchange",
+      "location": "SAMPLE EXCHANGE OFFICE",
+      "timestamp": "2026-10-03T21:05:00Z"
+    },
+    {
+      "code": "EMD",
+      "status": "Arrival at inward office of exchange",
+      "location": "MOGADISHU",
+      "timestamp": "2026-10-09T06:30:00Z"
+    },
+    {
+      "code": "EDB",
+      "status": "Item presented to import customs",
+      "location": "MOGADISHU",
+      "timestamp": "2026-10-09T07:10:00Z"
+    },
+    {
+      "code": "EDC",
+      "status": "Item returned from customs (import)",
+      "location": "MOGADISHU",
+      "timestamp": "2026-10-10T09:45:00Z"
+    },
+    {
+      "code": "EDC",
+      "status": "Item returned from customs (import)",
+      "location": "MOGADISHU",
+      "timestamp": "2026-10-10T09:45:00Z"
+    },
+    {
+      "code": "EMG",
+      "status": "Arrival at delivery office",
+      "location": "SAMPLE DELIVERY OFFICE",
+      "timestamp": "2026-10-11T08:00:00Z"
+    },
+    {
+      "code": "EMI",
+      "status": "Final delivery",
+      "location": "SAMPLE DELIVERY OFFICE",
+      "timestamp": "2026-10-12T10:20:00Z",
+      "explanation": "The parcel has been delivered to the recipient."
+    }
+  ]
+}

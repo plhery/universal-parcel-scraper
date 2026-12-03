@@ -235,6 +235,7 @@ import { adapter as bendaLogistics } from '../carriers/benda-logistics/adapter.j
 import { adapter as benniaoExpress } from '../carriers/benniao-express/adapter.js';
 import { adapter as bergenTransportSentral } from '../carriers/bergen-transport-sentral/adapter.js';
 import { adapter as bermudaContainerLine } from '../carriers/bermuda-container-line/adapter.js';
+import { adapter as bermudaPost } from '../carriers/bermuda-post/adapter.js';
 import { adapter as bestCourierRo } from '../carriers/best-courier-ro/adapter.js';
 import { adapter as bestExpressTh } from '../carriers/best-express-th/adapter.js';
 import { adapter as bestExpressVn } from '../carriers/best-express-vn/adapter.js';
@@ -2217,6 +2218,7 @@ import { adapter as smartDeliveryService } from '../carriers/smart-delivery-serv
 import { adapter as smartpostGenova } from '../carriers/smartpost-genova/adapter.js';
 import { adapter as smsaExpress } from '../carriers/smsa-express/adapter.js';
 import { adapter as smurfsExpress } from '../carriers/smurfs-express/adapter.js';
+import { adapter as somaliPost } from '../carriers/somali-post/adapter.js';
 import { adapter as soonstar } from '../carriers/soonstar/adapter.js';
 import { adapter as sopostal } from '../carriers/sopostal/adapter.js';
 import { adapter as southAfricanPostOffice } from '../carriers/south-african-post-office/adapter.js';
@@ -3147,6 +3149,7 @@ export const REGISTRY: RegistryDefinition = {
     "benniao-express": benniaoExpress,
     "bergen-transport-sentral": bergenTransportSentral,
     "bermuda-container-line": bermudaContainerLine,
+    "bermuda-post": bermudaPost,
     "best-courier-ro": bestCourierRo,
     "best-express-th": bestExpressTh,
     "best-express-vn": bestExpressVn,
@@ -5129,6 +5132,7 @@ export const REGISTRY: RegistryDefinition = {
     "smartpost-genova": smartpostGenova,
     "smsa-express": smsaExpress,
     "smurfs-express": smurfsExpress,
+    "somali-post": somaliPost,
     "soonstar": soonstar,
     "sopostal": sopostal,
     "south-african-post-office": southAfricanPostOffice,
@@ -6148,7 +6152,7 @@ export const REGISTRY: RegistryDefinition = {
     "beone": "universal",
     "bergen-transport-sentral": "bergen-transport-sentral",
     "bermuda-container-line": "bermuda-container-line",
-    "bermuda-post": "universal",
+    "bermuda-post": "bermuda-post",
     "best-courier-ro": "best-courier-ro",
     "best-express-kh": "universal",
     "best-express-my": "universal",
@@ -8714,7 +8718,7 @@ export const REGISTRY: RegistryDefinition = {
     "sol-express": "universal",
     "solitair": "universal",
     "solomon-post": "universal",
-    "somali-post": "universal",
+    "somali-post": "somali-post",
     "soonstar": "soonstar",
     "sopostal": "sopostal",
     "sorthub": "universal",

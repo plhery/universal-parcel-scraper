@@ -1,0 +1,30 @@
+{
+  "trackingId": "LX000000005CN",
+  "status": "In Transit",
+  "stateCode": 2,
+  "latestEventCode": "EME",
+  "origin": "China",
+  "originCode": "CN",
+  "destination": "Somalia",
+  "destinationCode": "SO",
+  "history": [
+    {
+      "code": "EME",
+      "status": "Held by import customs",
+      "location": "MOGADISHU",
+      "timestamp": "2026-11-20 14:05:00"
+    },
+    {
+      "code": "EDB",
+      "status": "Item presented to import customs",
+      "location": "MOGADISHU",
+      "timestamp": "2026-11-20 11:30:00"
+    },
+    {
+      "code": "EMD",
+      "status": "Arrival at inward office of exchange",
+      "location": "MOGADISHU",
+      "timestamp": "2026-11-20 09:02:00"
+    }
+  ]
+}

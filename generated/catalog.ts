@@ -16210,12 +16210,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Atlantic/Bermuda",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "bermuda-post",
+      "recognitionRank": 676,
+      "localClocks": true
     },
-    "canaryUrl": "https://www.bermudapost.bm/",
+    "canaryUrl": "https://www.bermudapost.bm/track-your-item/",
+    "trackingUrlTemplate": "https://www.bermudapost.bm/track-your-item/?trackNumber={trackingNumber}",
     "trackingSearchUrl": "https://www.bermudapost.bm/track-your-item/",
     "helpUrl": "https://www.bermudapost.bm/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "bermudapost.bm",
+          "www.bermudapost.bm"
+        ],
+        "pathPattern": "^/track-your-item/?$",
+        "params": [
+          "trackNumber"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "best-courier-ro": {
@@ -98100,7 +98114,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Mogadishu",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "somali-post",
+      "recognitionRank": 679,
+      "localClocks": true
     },
     "canaryUrl": "https://www.posta.so/",
     "trackingSearchUrl": "https://www.posta.so/track",

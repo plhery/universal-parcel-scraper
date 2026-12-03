@@ -1,4 +1,6 @@
 {
   "carrier": "bermuda-post",
-  "entries": []
+  "entries": [
+    {"wording": "Receive item from customer (Otb)", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The posting office accepted the item; the leg names the posting country."}
+  ]
 }

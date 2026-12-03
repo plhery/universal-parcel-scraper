@@ -1,4 +1,31 @@
 {
   "carrier": "somali-post",
-  "entries": []
+  "entries": [
+    {"code": "EMA", "wording": "Posting/collection", "stage": "accepted", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EMB", "wording": "Arrival at outward office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EMC", "wording": "Departure from outward office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EXA", "wording": "Item presented to export customs/security", "stage": "customs", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EXB", "wording": "Item held by export customs/security", "stage": "customs", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EXC", "wording": "Item returned from export customs/security", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EXD", "wording": "Item held at outward office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EXX", "wording": "Export cancellation", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page explains it as an export cancelled."},
+    {"code": "EMJ", "wording": "Arrival at transit office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EMK", "wording": "Departure from transit office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EMD", "wording": "Arrival at inward office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EDA", "wording": "Held at inward office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EDB", "wording": "Item presented to import customs", "stage": "customs", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EME", "wording": "Held by import customs", "stage": "customs", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EDC", "wording": "Item returned from customs (import)", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EMF", "wording": "Departure from inward office of exchange", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EDD", "wording": "Item into sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EDE", "wording": "Item out of sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EMG", "wording": "Arrival at delivery office", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EDF", "wording": "Item held at delivery depot", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The page explains it as the item waiting at the local delivery depot."},
+    {"code": "EDG", "wording": "Item out for physical delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EDH", "wording": "Item arrival at collection point", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The page explains it as the item ready to be collected."},
+    {"code": "EMH", "wording": "Unsuccessful delivery attempt", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EMI", "wording": "Final delivery", "stage": "delivered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "EDX", "wording": "Import terminated", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page explains it as an import stopped, the item perhaps going back."},
+    {"code": "EMX", "wording": "Item out of sorting centre", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "An older code for an item leaving a sorting centre."}
+  ]
 }

@@ -17,19 +17,63 @@
   "timezone": "Atlantic/Bermuda",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "bermuda-post",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 676
+    },
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
+    "url": "https://www.bermudapost.bm/track-your-item/?trackNumber={trackingNumber}",
     "searchUrl": "https://www.bermudapost.bm/track-your-item/",
     "helpUrl": "https://www.bermudapost.bm/",
-    "canaryUrl": "https://www.bermudapost.bm/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "canaryUrl": "https://www.bermudapost.bm/track-your-item/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "next_office"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "next_office"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "offset_timestamps",
+      "proof_of_delivery",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "destination_country"
+    ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "bermudapost.bm",
+        "www.bermudapost.bm"
+      ],
+      "pathPattern": "^/track-your-item/?$",
+      "params": [
+        "trackNumber"
+      ]
+    }
+  ],
   "detection": []
 }
