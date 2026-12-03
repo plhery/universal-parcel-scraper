@@ -1,0 +1,33 @@
+{
+  "id": "malawi-post",
+  "displayName": "Malawi Posts Corporation",
+  "aliases": [
+    "Malawi Post"
+  ],
+  "region": {
+    "countries": [
+      "MW"
+    ]
+  },
+  "brand": {
+    "color": "#eb1c22"
+  },
+  "selectable": true,
+  "timezone": "Africa/Blantyre",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.malawipost.post/",
+    "canaryUrl": "https://www.malawipost.post/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

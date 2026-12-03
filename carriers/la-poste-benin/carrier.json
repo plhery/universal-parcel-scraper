@@ -1,0 +1,34 @@
+{
+  "id": "la-poste-benin",
+  "displayName": "La Poste du Bénin",
+  "aliases": [
+    "La Poste du Bénin S.A.",
+    "Benin Post"
+  ],
+  "region": {
+    "countries": [
+      "BJ"
+    ]
+  },
+  "brand": {
+    "color": "#1569ae"
+  },
+  "selectable": true,
+  "timezone": "Africa/Porto-Novo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://laposte.bj/",
+    "canaryUrl": "https://laposte.bj/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

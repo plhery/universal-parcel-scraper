@@ -1,0 +1,35 @@
+{
+  "id": "montserrat-post",
+  "displayName": "Montserrat Postal Services",
+  "aliases": [
+    "Montserrat Postal Service",
+    "Montserrat General Post Office",
+    "GPO Montserrat"
+  ],
+  "region": {
+    "countries": [
+      "MS"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "America/Montserrat",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.gov.ms/government/ministries/ministry-of-finance-economic-management/montserrat-postal-service/",
+    "canaryUrl": "https://www.gov.ms/government/ministries/ministry-of-finance-economic-management/montserrat-postal-service/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

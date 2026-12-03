@@ -1,0 +1,34 @@
+{
+  "id": "saint-helena-post",
+  "displayName": "St Helena Post Office",
+  "aliases": [
+    "St Helena's Post Office",
+    "St Helena Postal Service"
+  ],
+  "region": {
+    "countries": [
+      "SH"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Atlantic/St_Helena",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.sainthelena.gov.sh/public-services/postal/",
+    "canaryUrl": "https://www.sainthelena.gov.sh/public-services/postal/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

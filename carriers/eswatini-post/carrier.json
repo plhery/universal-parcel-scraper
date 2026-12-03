@@ -1,0 +1,34 @@
+{
+  "id": "eswatini-post",
+  "displayName": "Eswatini Post",
+  "aliases": [
+    "Eswatini Posts and Telecommunications Corporation",
+    "Swaziland Post"
+  ],
+  "region": {
+    "countries": [
+      "SZ"
+    ]
+  },
+  "brand": {
+    "color": "#ec1d27"
+  },
+  "selectable": true,
+  "timezone": "Africa/Mbabane",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.eswatinipost.co.sz/",
+    "canaryUrl": "https://www.eswatinipost.co.sz/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

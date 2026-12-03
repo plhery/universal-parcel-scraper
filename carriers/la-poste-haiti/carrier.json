@@ -1,0 +1,35 @@
+{
+  "id": "la-poste-haiti",
+  "displayName": "Office des Postes d'Haïti",
+  "aliases": [
+    "LaPoste Haïti",
+    "Postes d'Haïti",
+    "Haiti Post"
+  ],
+  "region": {
+    "countries": [
+      "HT"
+    ]
+  },
+  "brand": {
+    "color": "#1a488c"
+  },
+  "selectable": true,
+  "timezone": "America/Port-au-Prince",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://laposte.gouv.ht/",
+    "canaryUrl": "https://laposte.gouv.ht/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "wallis-and-futuna-post",
+  "displayName": "Service des Postes et Télécommunications de Wallis et Futuna",
+  "aliases": [
+    "SPT Wallis et Futuna",
+    "La Poste de Wallis et Futuna",
+    "Wallis and Futuna Post"
+  ],
+  "region": {
+    "countries": [
+      "WF"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Wallis",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.spt.wf/",
+    "canaryUrl": "https://www.spt.wf/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

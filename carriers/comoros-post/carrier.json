@@ -1,0 +1,35 @@
+{
+  "id": "comoros-post",
+  "displayName": "SNPSF",
+  "aliases": [
+    "Société Nationale des Postes et des Services Financiers",
+    "Comoros Post"
+  ],
+  "region": {
+    "countries": [
+      "KM"
+    ]
+  },
+  "brand": {
+    "color": "#053f66"
+  },
+  "selectable": true,
+  "timezone": "Indian/Comoro",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.snpsf.com/suivie",
+    "helpUrl": "https://www.snpsf.com/",
+    "canaryUrl": "https://www.snpsf.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

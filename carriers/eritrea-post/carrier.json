@@ -1,0 +1,35 @@
+{
+  "id": "eritrea-post",
+  "displayName": "Eritrean Postal Services",
+  "aliases": [
+    "Eritrean Postal Service",
+    "EriPost",
+    "Eri Postal"
+  ],
+  "region": {
+    "countries": [
+      "ER"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Africa/Asmara",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://eripostal.com/",
+    "canaryUrl": "https://eripostal.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

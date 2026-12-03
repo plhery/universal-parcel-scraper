@@ -1,0 +1,33 @@
+{
+  "id": "palau-post",
+  "displayName": "Republic of Palau Post Office",
+  "aliases": [
+    "Palau Post",
+    "Post Palau",
+    "Palau Postal Service"
+  ],
+  "region": {
+    "countries": [
+      "PW"
+    ]
+  },
+  "brand": {
+    "color": "#4ebae9"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Palau",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

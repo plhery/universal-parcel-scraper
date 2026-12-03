@@ -1,0 +1,34 @@
+{
+  "id": "falklands-post",
+  "displayName": "Falklands Post Service",
+  "aliases": [
+    "Falklands Post Service Limited",
+    "Falkland Islands Post Office"
+  ],
+  "region": {
+    "countries": [
+      "FK"
+    ]
+  },
+  "brand": {
+    "color": "#b51f2b"
+  },
+  "selectable": true,
+  "timezone": "Atlantic/Stanley",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.falklandstamps.com/",
+    "canaryUrl": "https://www.falklandstamps.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "la-poste-tchad",
+  "displayName": "STPE La Poste",
+  "aliases": [
+    "Société Tchadienne des Postes et de l'Épargne",
+    "La Poste du Tchad",
+    "Chad Post"
+  ],
+  "region": {
+    "countries": [
+      "TD"
+    ]
+  },
+  "brand": {
+    "color": "#0245ad"
+  },
+  "selectable": true,
+  "timezone": "Africa/Ndjamena",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://laposte.td/",
+    "canaryUrl": "https://laposte.td/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

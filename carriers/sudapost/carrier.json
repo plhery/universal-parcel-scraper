@@ -1,0 +1,33 @@
+{
+  "id": "sudapost",
+  "displayName": "Sudapost",
+  "aliases": [
+    "Sudan Post"
+  ],
+  "region": {
+    "countries": [
+      "SD"
+    ]
+  },
+  "brand": {
+    "color": "#204a1e"
+  },
+  "selectable": true,
+  "timezone": "Africa/Khartoum",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://sudapost.sd/wp/",
+    "canaryUrl": "https://sudapost.sd/wp/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

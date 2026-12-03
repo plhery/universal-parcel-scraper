@@ -1,0 +1,35 @@
+{
+  "id": "timor-leste-post",
+  "displayName": "Correios de Timor-Leste",
+  "aliases": [
+    "Timor-Leste Post",
+    "Correios TL",
+    "East Timor Post"
+  ],
+  "region": {
+    "countries": [
+      "TL"
+    ]
+  },
+  "brand": {
+    "color": "#005ed7"
+  },
+  "selectable": true,
+  "timezone": "Asia/Dili",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://correios.gov.tl/",
+    "canaryUrl": "https://correios.gov.tl/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

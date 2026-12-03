@@ -1,0 +1,36 @@
+{
+  "id": "saint-vincent-post",
+  "displayName": "SVG Postal Corporation",
+  "aliases": [
+    "St. Vincent and the Grenadines Postal Corporation",
+    "SVG Post",
+    "SVGPost"
+  ],
+  "region": {
+    "countries": [
+      "VC"
+    ]
+  },
+  "brand": {
+    "color": "#283891"
+  },
+  "selectable": true,
+  "timezone": "America/St_Vincent",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://svgpost.gov.vc/svgpost/",
+    "helpUrl": "https://svgpost.gov.vc/svgpost/",
+    "canaryUrl": "https://svgpost.gov.vc/svgpost/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

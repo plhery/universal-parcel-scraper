@@ -326,6 +326,7 @@ export const plainHttpFrontDoors = {
   'paijia-international': 'its tracker is an rtb56 tenant on szpj.rtb56.com, served over plain HTTP only',
   paisibo: 'its tracker is a Hualei tenant on 129.204.100.53:8082, served over plain HTTP only',
   paitongda: 'its tracker is a Hualei tenant on www.paitongda.com:8082, served over plain HTTP only',
+  'palau-post': 'its site on palaupost.pw is served over plain HTTP only',
   'panex-wd': 'its tracker is a Hualei tenant on 120.79.2.60:8082, served over plain HTTP only',
   parcelfly: 'its tracker is a jiyunamei tenant on parcelfly.jiyunamei.com:5903, served over plain HTTP only',
   pengyou: 'its tracker is a Hualei tenant on 120.77.149.241:8082, served over plain HTTP only',

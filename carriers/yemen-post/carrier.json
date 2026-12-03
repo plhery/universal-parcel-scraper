@@ -1,0 +1,35 @@
+{
+  "id": "yemen-post",
+  "displayName": "Yemen Post",
+  "aliases": [
+    "البريد اليمني",
+    "General Post and Postal Savings Authority",
+    "الهيئة العامة للبريد والتوفير البريدي"
+  ],
+  "region": {
+    "countries": [
+      "YE"
+    ]
+  },
+  "brand": {
+    "color": "#015ba7"
+  },
+  "selectable": true,
+  "timezone": "Asia/Aden",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.post.ye/web/",
+    "canaryUrl": "https://www.post.ye/web/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

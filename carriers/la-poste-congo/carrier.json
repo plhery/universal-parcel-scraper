@@ -1,0 +1,34 @@
+{
+  "id": "la-poste-congo",
+  "displayName": "La Poste Congo",
+  "aliases": [
+    "Société des Postes et de l'Épargne du Congo"
+  ],
+  "region": {
+    "countries": [
+      "CG"
+    ]
+  },
+  "brand": {
+    "color": "#f9c014"
+  },
+  "selectable": true,
+  "timezone": "Africa/Brazzaville",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.laposte.cg/global-tracking.html",
+    "helpUrl": "https://www.laposte.cg/",
+    "canaryUrl": "https://www.laposte.cg/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "solomon-post",
+  "displayName": "Solomon Post",
+  "aliases": [
+    "Solomon Islands Postal Corporation"
+  ],
+  "region": {
+    "countries": [
+      "SB"
+    ]
+  },
+  "brand": {
+    "color": "#009dd7"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Guadalcanal",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.solomonpost.com.sb/",
+    "canaryUrl": "https://www.solomonpost.com.sb/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

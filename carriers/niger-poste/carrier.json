@@ -1,0 +1,34 @@
+{
+  "id": "niger-poste",
+  "displayName": "Niger Poste",
+  "aliases": [
+    "Niger Post SA",
+    "Niger Post"
+  ],
+  "region": {
+    "countries": [
+      "NE"
+    ]
+  },
+  "brand": {
+    "color": "#004899"
+  },
+  "selectable": true,
+  "timezone": "Africa/Niamey",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://nigerposte.ne/",
+    "canaryUrl": "https://nigerposte.ne/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

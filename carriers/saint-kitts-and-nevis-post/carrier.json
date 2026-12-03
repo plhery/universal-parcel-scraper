@@ -1,0 +1,35 @@
+{
+  "id": "saint-kitts-and-nevis-post",
+  "displayName": "St. Kitts & Nevis Postal Services",
+  "aliases": [
+    "St Kitts Postal Services",
+    "St. Kitts Post",
+    "SKN Post"
+  ],
+  "region": {
+    "countries": [
+      "KN"
+    ]
+  },
+  "brand": {
+    "color": "#03a9f4"
+  },
+  "selectable": true,
+  "timezone": "America/St_Kitts",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://post.kn/",
+    "canaryUrl": "https://post.kn/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

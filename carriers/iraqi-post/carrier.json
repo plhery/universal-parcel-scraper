@@ -1,0 +1,36 @@
+{
+  "id": "iraqi-post",
+  "displayName": "Iraqi Post",
+  "aliases": [
+    "البريد العراقي",
+    "General Company for Post and Savings",
+    "الشركة العامة للبريد والتوفير",
+    "Iraq Post"
+  ],
+  "region": {
+    "countries": [
+      "IQ"
+    ]
+  },
+  "brand": {
+    "color": "#ffb500"
+  },
+  "selectable": true,
+  "timezone": "Asia/Baghdad",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://post.iq/",
+    "canaryUrl": "https://post.iq/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

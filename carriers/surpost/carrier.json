@@ -1,0 +1,35 @@
+{
+  "id": "surpost",
+  "displayName": "Surpost",
+  "aliases": [
+    "Surpost N.V.",
+    "Suriname Post"
+  ],
+  "region": {
+    "countries": [
+      "SR"
+    ]
+  },
+  "brand": {
+    "color": "#e20a0a"
+  },
+  "selectable": true,
+  "timezone": "America/Paramaribo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.surpost.com/index.php/track-and-trace",
+    "helpUrl": "https://www.surpost.com/",
+    "canaryUrl": "https://www.surpost.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

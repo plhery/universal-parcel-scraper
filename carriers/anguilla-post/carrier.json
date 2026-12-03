@@ -1,0 +1,34 @@
+{
+  "id": "anguilla-post",
+  "displayName": "Anguilla Postal Service",
+  "aliases": [
+    "General Post Office Anguilla",
+    "Anguilla Post Office"
+  ],
+  "region": {
+    "countries": [
+      "AI"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "America/Anguilla",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.gov.ai/service/anguilla-postal-service",
+    "canaryUrl": "https://www.gov.ai/service/anguilla-postal-service",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

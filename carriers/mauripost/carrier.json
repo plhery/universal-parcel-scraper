@@ -1,0 +1,35 @@
+{
+  "id": "mauripost",
+  "displayName": "Mauripost",
+  "aliases": [
+    "Société Mauritanienne des Postes",
+    "Mauritania Post"
+  ],
+  "region": {
+    "countries": [
+      "MR"
+    ]
+  },
+  "brand": {
+    "color": "#2e8b57"
+  },
+  "selectable": true,
+  "timezone": "Africa/Nouakchott",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://mauripost.post/",
+    "helpUrl": "https://mauripost.post/",
+    "canaryUrl": "https://mauripost.post/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

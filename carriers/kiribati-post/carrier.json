@@ -1,0 +1,34 @@
+{
+  "id": "kiribati-post",
+  "displayName": "Kiribati Postal Services",
+  "aliases": [
+    "Kiribati Post",
+    "Kiribati Postal Service"
+  ],
+  "region": {
+    "countries": [
+      "KI"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Tarawa",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.mict.gov.ki/postal",
+    "canaryUrl": "https://www.mict.gov.ki/postal",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

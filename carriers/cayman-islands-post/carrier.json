@@ -1,0 +1,34 @@
+{
+  "id": "cayman-islands-post",
+  "displayName": "Cayman Islands Postal Service",
+  "aliases": [
+    "Cayman Post",
+    "Cayman Islands Post Office"
+  ],
+  "region": {
+    "countries": [
+      "KY"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "America/Cayman",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://my.egov.ky/web/myegov/w/cayman-islands-postal-service",
+    "canaryUrl": "https://my.egov.ky/web/myegov/w/cayman-islands-postal-service",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

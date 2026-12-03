@@ -1,0 +1,34 @@
+{
+  "id": "la-poste-mali",
+  "displayName": "La Poste du Mali",
+  "aliases": [
+    "Office National des Postes du Mali",
+    "Mali Post"
+  ],
+  "region": {
+    "countries": [
+      "ML"
+    ]
+  },
+  "brand": {
+    "color": "#006699"
+  },
+  "selectable": true,
+  "timezone": "Africa/Bamako",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://laposte.ml/",
+    "canaryUrl": "https://laposte.ml/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

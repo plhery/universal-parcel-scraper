@@ -1,0 +1,34 @@
+{
+  "id": "socapost",
+  "displayName": "SOCAPOST",
+  "aliases": [
+    "Société Centrafricaine des Postes"
+  ],
+  "region": {
+    "countries": [
+      "CF"
+    ]
+  },
+  "brand": {
+    "color": "#003087"
+  },
+  "selectable": true,
+  "timezone": "Africa/Bangui",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://socapost.cf/track-trace",
+    "helpUrl": "https://socapost.cf/",
+    "canaryUrl": "https://socapost.cf/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

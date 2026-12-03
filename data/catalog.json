@@ -11320,6 +11320,27 @@
     ],
     "detectionRules": []
   },
+  "anguilla-post": {
+    "displayName": "Anguilla Postal Service",
+    "color": "#333333",
+    "aliases": [
+      "General Post Office Anguilla",
+      "Anguilla Post Office"
+    ],
+    "countries": [
+      "AI"
+    ],
+    "selectable": true,
+    "timezone": "America/Anguilla",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.gov.ai/service/anguilla-postal-service",
+    "helpUrl": "https://www.gov.ai/service/anguilla-postal-service",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "anhengyou": {
     "displayName": "Anhengyou International",
     "color": "#00838f",
@@ -14769,6 +14790,27 @@
     ],
     "detectionRules": []
   },
+  "bahamas-post": {
+    "displayName": "Bahamas Postal Service",
+    "color": "#333333",
+    "aliases": [
+      "Bahamas Post Office",
+      "The General Post Office Nassau"
+    ],
+    "countries": [
+      "BS"
+    ],
+    "selectable": true,
+    "timezone": "America/Nassau",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.bahamas.gov.bs/service/post-office",
+    "helpUrl": "https://www.bahamas.gov.bs/service/post-office",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "bahao-international": {
     "displayName": "Bahao International",
     "color": "#ad1457",
@@ -15891,6 +15933,27 @@
     ],
     "detectionRules": []
   },
+  "belize-post": {
+    "displayName": "Belize Postal Service",
+    "color": "#2d4c79",
+    "aliases": [
+      "Belize Post Office",
+      "Belize Post"
+    ],
+    "countries": [
+      "BZ"
+    ],
+    "selectable": true,
+    "timezone": "America/Belize",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.belizepostalservice.gov.bz/",
+    "helpUrl": "https://www.belizepostalservice.gov.bz/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "belpost": {
     "displayName": "Belpost",
     "color": "#005aa8",
@@ -16122,6 +16185,28 @@
     "trackingUrlTemplate": "https://neptunebermuda.com/track-shipment/",
     "trackingSearchUrl": "https://neptunebermuda.com/track-shipment/",
     "helpUrl": "https://neptunebermuda.com/contact-us/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "bermuda-post": {
+    "displayName": "Bermuda Post Office",
+    "color": "#f48120",
+    "aliases": [
+      "Bermuda Postal Service",
+      "Bermuda Post"
+    ],
+    "countries": [
+      "BM"
+    ],
+    "selectable": true,
+    "timezone": "Atlantic/Bermuda",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.bermudapost.bm/",
+    "trackingSearchUrl": "https://www.bermudapost.bm/track-your-item/",
+    "helpUrl": "https://www.bermudapost.bm/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -21179,6 +21264,27 @@
     ],
     "detectionRules": []
   },
+  "cayman-islands-post": {
+    "displayName": "Cayman Islands Postal Service",
+    "color": "#333333",
+    "aliases": [
+      "Cayman Post",
+      "Cayman Islands Post Office"
+    ],
+    "countries": [
+      "KY"
+    ],
+    "selectable": true,
+    "timezone": "America/Cayman",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://my.egov.ky/web/myegov/w/cayman-islands-postal-service",
+    "helpUrl": "https://my.egov.ky/web/myegov/w/cayman-islands-postal-service",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "cbl-logistica": {
     "displayName": "CBL Logística",
     "color": "#e31d1a",
@@ -25028,6 +25134,28 @@
     ],
     "detectionRules": []
   },
+  "comoros-post": {
+    "displayName": "SNPSF",
+    "color": "#053f66",
+    "aliases": [
+      "Société Nationale des Postes et des Services Financiers",
+      "Comoros Post"
+    ],
+    "countries": [
+      "KM"
+    ],
+    "selectable": true,
+    "timezone": "Indian/Comoro",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.snpsf.com/",
+    "trackingSearchUrl": "https://www.snpsf.com/suivie",
+    "helpUrl": "https://www.snpsf.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "concept-freight": {
     "displayName": "Concept Freight",
     "color": "#0B2A47",
@@ -25252,6 +25380,28 @@
     },
     "canaryUrl": "https://conwest-logistics.com/",
     "trackingSearchUrl": "https://conwest-logistics.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "cook-islands-post": {
+    "displayName": "Cook Islands Post",
+    "color": "#e60000",
+    "aliases": [
+      "Vodafone Cook Islands Postal Services",
+      "Cook Islands Postal Services",
+      "Cook Island Post"
+    ],
+    "countries": [
+      "CK"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Rarotonga",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.vodafone.co.ck/postal",
+    "helpUrl": "https://www.vodafone.co.ck/postal",
     "linkRules": [],
     "detectionRules": []
   },
@@ -36730,6 +36880,28 @@
     ],
     "detectionRules": []
   },
+  "eritrea-post": {
+    "displayName": "Eritrean Postal Services",
+    "color": "#333333",
+    "aliases": [
+      "Eritrean Postal Service",
+      "EriPost",
+      "Eri Postal"
+    ],
+    "countries": [
+      "ER"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Asmara",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://eripostal.com/",
+    "helpUrl": "https://eripostal.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ermis-gr": {
     "displayName": "Ermis",
     "color": "#000000",
@@ -37010,6 +37182,27 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "eswatini-post": {
+    "displayName": "Eswatini Post",
+    "color": "#ec1d27",
+    "aliases": [
+      "Eswatini Posts and Telecommunications Corporation",
+      "Swaziland Post"
+    ],
+    "countries": [
+      "SZ"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Mbabane",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.eswatinipost.co.sz/",
+    "helpUrl": "https://www.eswatinipost.co.sz/",
+    "linkRules": [],
     "detectionRules": []
   },
   "ethiopian-cargo": {
@@ -38663,6 +38856,27 @@
     "canaryUrl": "https://tnt.f2logistics.com/second.php",
     "trackingSearchUrl": "https://www.f2logistics.com/tnt/",
     "helpUrl": "https://www.f2logistics.com/contact/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "falklands-post": {
+    "displayName": "Falklands Post Service",
+    "color": "#b51f2b",
+    "aliases": [
+      "Falklands Post Service Limited",
+      "Falkland Islands Post Office"
+    ],
+    "countries": [
+      "FK"
+    ],
+    "selectable": true,
+    "timezone": "Atlantic/Stanley",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.falklandstamps.com/",
+    "helpUrl": "https://www.falklandstamps.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -43486,6 +43700,27 @@
     ],
     "detectionRules": []
   },
+  "gampost": {
+    "displayName": "Gampost",
+    "color": "#e30613",
+    "aliases": [
+      "Gambia Postal Services Corporation",
+      "Gambia Post"
+    ],
+    "countries": [
+      "GM"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Banjul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://gambiapost.gm/",
+    "helpUrl": "https://gambiapost.gm/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "gande": {
     "displayName": "Gande",
     "color": "#c8102e",
@@ -47901,6 +48136,28 @@
     },
     "canaryUrl": "https://www.traplus.com/profoundui/traplus",
     "trackingSearchUrl": "https://www.traplus.com/profoundui/traplus?pgm=TRAPLUSPUI/PUITRAPCL&p1=TRACKWEB%20%20----WebTrackingGUISN&l1=256&p2=fr_FR&l2=15&lang=fr_FR",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "guyana-post": {
+    "displayName": "Guyana Post Office Corporation",
+    "color": "#cd020a",
+    "aliases": [
+      "Guyana Post",
+      "GuyPost"
+    ],
+    "countries": [
+      "GY"
+    ],
+    "selectable": true,
+    "timezone": "America/Guyana",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://guypost.gy/",
+    "trackingSearchUrl": "https://guypost.gy/track-trace/",
+    "helpUrl": "https://guypost.gy/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -56363,6 +56620,29 @@
     ],
     "detectionRules": []
   },
+  "iraqi-post": {
+    "displayName": "Iraqi Post",
+    "color": "#ffb500",
+    "aliases": [
+      "البريد العراقي",
+      "General Company for Post and Savings",
+      "الشركة العامة للبريد والتوفير",
+      "Iraq Post"
+    ],
+    "countries": [
+      "IQ"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Baghdad",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://post.iq/",
+    "helpUrl": "https://post.iq/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "irs-romexpress": {
     "displayName": "International Romexpress Service",
     "color": "#0066b3",
@@ -62796,6 +63076,27 @@
     ],
     "detectionRules": []
   },
+  "kiribati-post": {
+    "displayName": "Kiribati Postal Services",
+    "color": "#333333",
+    "aliases": [
+      "Kiribati Post",
+      "Kiribati Postal Service"
+    ],
+    "countries": [
+      "KI"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Tarawa",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.mict.gov.ki/postal",
+    "helpUrl": "https://www.mict.gov.ki/postal",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "kit-tk": {
     "displayName": "TK KIT",
     "color": "#0c54a0",
@@ -64583,6 +64884,27 @@
     ],
     "detectionRules": []
   },
+  "la-poste-benin": {
+    "displayName": "La Poste du Bénin",
+    "color": "#1569ae",
+    "aliases": [
+      "La Poste du Bénin S.A.",
+      "Benin Post"
+    ],
+    "countries": [
+      "BJ"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Porto-Novo",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://laposte.bj/",
+    "helpUrl": "https://laposte.bj/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "la-poste-burkina-faso": {
     "displayName": "La Poste Burkina Faso",
     "color": "#155bab",
@@ -64652,6 +64974,70 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "la-poste-congo": {
+    "displayName": "La Poste Congo",
+    "color": "#f9c014",
+    "aliases": [
+      "Société des Postes et de l'Épargne du Congo"
+    ],
+    "countries": [
+      "CG"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Brazzaville",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.laposte.cg/",
+    "trackingSearchUrl": "https://www.laposte.cg/global-tracking.html",
+    "helpUrl": "https://www.laposte.cg/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "la-poste-haiti": {
+    "displayName": "Office des Postes d'Haïti",
+    "color": "#1a488c",
+    "aliases": [
+      "LaPoste Haïti",
+      "Postes d'Haïti",
+      "Haiti Post"
+    ],
+    "countries": [
+      "HT"
+    ],
+    "selectable": true,
+    "timezone": "America/Port-au-Prince",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://laposte.gouv.ht/",
+    "helpUrl": "https://laposte.gouv.ht/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "la-poste-mali": {
+    "displayName": "La Poste du Mali",
+    "color": "#006699",
+    "aliases": [
+      "Office National des Postes du Mali",
+      "Mali Post"
+    ],
+    "countries": [
+      "ML"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Bamako",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://laposte.ml/",
+    "helpUrl": "https://laposte.ml/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "la-poste-senegal": {
     "displayName": "La Poste du Sénégal",
     "color": "#1b5cab",
@@ -64685,6 +65071,28 @@
         "preferred": true
       }
     ]
+  },
+  "la-poste-tchad": {
+    "displayName": "STPE La Poste",
+    "color": "#0245ad",
+    "aliases": [
+      "Société Tchadienne des Postes et de l'Épargne",
+      "La Poste du Tchad",
+      "Chad Post"
+    ],
+    "countries": [
+      "TD"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Ndjamena",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://laposte.td/",
+    "helpUrl": "https://laposte.td/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "la-poste-tunisienne": {
     "displayName": "La Poste Tunisienne",
@@ -70409,6 +70817,26 @@
     ],
     "detectionRules": []
   },
+  "malawi-post": {
+    "displayName": "Malawi Posts Corporation",
+    "color": "#eb1c22",
+    "aliases": [
+      "Malawi Post"
+    ],
+    "countries": [
+      "MW"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Blantyre",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.malawipost.post/",
+    "helpUrl": "https://www.malawipost.post/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "maldives-post": {
     "displayName": "Maldives Post",
     "color": "#c02f34",
@@ -71161,6 +71589,28 @@
     "canaryUrl": "https://matyexpress.com/tracking/",
     "trackingSearchUrl": "https://matyexpress.com/tracking/",
     "helpUrl": "https://matyexpress.com/contact/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "mauripost": {
+    "displayName": "Mauripost",
+    "color": "#2e8b57",
+    "aliases": [
+      "Société Mauritanienne des Postes",
+      "Mauritania Post"
+    ],
+    "countries": [
+      "MR"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Nouakchott",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://mauripost.post/",
+    "trackingSearchUrl": "https://mauripost.post/",
+    "helpUrl": "https://mauripost.post/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -72837,6 +73287,28 @@
       }
     ]
   },
+  "micronesia-post": {
+    "displayName": "FSM Postal Service",
+    "color": "#75b2dd",
+    "aliases": [
+      "Federated States of Micronesia Postal Services",
+      "FSM Post",
+      "Micronesia Post"
+    ],
+    "countries": [
+      "FM"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Pohnpei",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://post.gov.fm/",
+    "helpUrl": "https://post.gov.fm/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "mida-freight": {
     "displayName": "Mida Freight",
     "color": "#333333",
@@ -73858,6 +74330,28 @@
     ],
     "detectionRules": []
   },
+  "montserrat-post": {
+    "displayName": "Montserrat Postal Services",
+    "color": "#333333",
+    "aliases": [
+      "Montserrat Postal Service",
+      "Montserrat General Post Office",
+      "GPO Montserrat"
+    ],
+    "countries": [
+      "MS"
+    ],
+    "selectable": true,
+    "timezone": "America/Montserrat",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.gov.ms/government/ministries/ministry-of-finance-economic-management/montserrat-postal-service/",
+    "helpUrl": "https://www.gov.ms/government/ministries/ministry-of-finance-economic-management/montserrat-postal-service/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "moova": {
     "displayName": "Moova",
     "color": "#0a8bf8",
@@ -74837,6 +75331,27 @@
     ],
     "detectionRules": []
   },
+  "nampost": {
+    "displayName": "NamPost",
+    "color": "#e30d18",
+    "aliases": [
+      "Namibia Post Limited",
+      "Namibia Post"
+    ],
+    "countries": [
+      "NA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Windhoek",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.nampost.com.na/",
+    "helpUrl": "https://www.nampost.com.na/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "nanbei-express": {
     "displayName": "Nanbei Express",
     "color": "#183883",
@@ -75707,6 +76222,27 @@
         "confidence": "low"
       }
     ]
+  },
+  "niger-poste": {
+    "displayName": "Niger Poste",
+    "color": "#004899",
+    "aliases": [
+      "Niger Post SA",
+      "Niger Post"
+    ],
+    "countries": [
+      "NE"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Niamey",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://nigerposte.ne/",
+    "helpUrl": "https://nigerposte.ne/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "night-star-express": {
     "displayName": "Night Star Express",
@@ -77019,6 +77555,28 @@
     "canaryUrl": "https://ocolchonespack.com/home.php",
     "trackingUrlTemplate": "https://ocolchonespack.com/guia.php?{trackingNumber}",
     "trackingSearchUrl": "https://ocolchonespack.com/home.php",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "ocpt-rdc": {
+    "displayName": "OCPT",
+    "color": "#3956a9",
+    "aliases": [
+      "Office Congolais des Postes et Télécommunications",
+      "Société Congolaise des Postes et Télécommunications",
+      "La Poste RDC"
+    ],
+    "countries": [
+      "CD"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Kinshasa",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://ocpt.cd/web/",
+    "helpUrl": "https://ocpt.cd/web/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -79508,6 +80066,26 @@
         "preferred": true
       }
     ]
+  },
+  "palau-post": {
+    "displayName": "Republic of Palau Post Office",
+    "color": "#4ebae9",
+    "aliases": [
+      "Palau Post",
+      "Post Palau",
+      "Palau Postal Service"
+    ],
+    "countries": [
+      "PW"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Palau",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
+    "detectionRules": []
   },
   "palletforce": {
     "displayName": "Palletforce",
@@ -83996,6 +84574,28 @@
         "preferred": true
       }
     ]
+  },
+  "posta-uganda": {
+    "displayName": "Posta Uganda",
+    "color": "#db0000",
+    "aliases": [
+      "Uganda Post Limited",
+      "Uganda Posts Limited"
+    ],
+    "countries": [
+      "UG"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Kampala",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://ugapost.co.ug/",
+    "trackingSearchUrl": "https://client.eposta.ug/tracking",
+    "helpUrl": "https://ugapost.co.ug/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "postaplus": {
     "displayName": "PostaPlus",
@@ -91035,6 +91635,49 @@
     ],
     "detectionRules": []
   },
+  "saint-helena-post": {
+    "displayName": "St Helena Post Office",
+    "color": "#333333",
+    "aliases": [
+      "St Helena's Post Office",
+      "St Helena Postal Service"
+    ],
+    "countries": [
+      "SH"
+    ],
+    "selectable": true,
+    "timezone": "Atlantic/St_Helena",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.sainthelena.gov.sh/public-services/postal/",
+    "helpUrl": "https://www.sainthelena.gov.sh/public-services/postal/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "saint-kitts-and-nevis-post": {
+    "displayName": "St. Kitts & Nevis Postal Services",
+    "color": "#03a9f4",
+    "aliases": [
+      "St Kitts Postal Services",
+      "St. Kitts Post",
+      "SKN Post"
+    ],
+    "countries": [
+      "KN"
+    ],
+    "selectable": true,
+    "timezone": "America/St_Kitts",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://post.kn/",
+    "helpUrl": "https://post.kn/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "saint-lucia-post": {
     "displayName": "Saint Lucia Post",
     "color": "#0073a8",
@@ -91055,6 +91698,29 @@
     "canaryUrl": "https://www.stluciapostal.com/",
     "trackingSearchUrl": "https://www.stluciapostal.com/services/track-and-trace/",
     "helpUrl": "https://www.stluciapostal.com/services/track-and-trace/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "saint-vincent-post": {
+    "displayName": "SVG Postal Corporation",
+    "color": "#283891",
+    "aliases": [
+      "St. Vincent and the Grenadines Postal Corporation",
+      "SVG Post",
+      "SVGPost"
+    ],
+    "countries": [
+      "VC"
+    ],
+    "selectable": true,
+    "timezone": "America/St_Vincent",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://svgpost.gov.vc/svgpost/",
+    "trackingSearchUrl": "https://svgpost.gov.vc/svgpost/",
+    "helpUrl": "https://svgpost.gov.vc/svgpost/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -91130,6 +91796,28 @@
     "trackingUrlTemplate": "https://sallaumlines.com/track-shipment/",
     "trackingSearchUrl": "https://sallaumlines.com/track-shipment/",
     "helpUrl": "https://sallaumlines.com/contact/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "salpost": {
+    "displayName": "SALPOST",
+    "color": "#c73547",
+    "aliases": [
+      "Sierra Leone Postal Services",
+      "Sierra Leone Postal Services Limited",
+      "SALPOST EMS"
+    ],
+    "countries": [
+      "SL"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Freetown",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://salpost.gov.sl/",
+    "helpUrl": "https://salpost.gov.sl/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -97264,6 +97952,27 @@
       }
     ]
   },
+  "socapost": {
+    "displayName": "SOCAPOST",
+    "color": "#003087",
+    "aliases": [
+      "Société Centrafricaine des Postes"
+    ],
+    "countries": [
+      "CF"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Bangui",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://socapost.cf/",
+    "trackingSearchUrl": "https://socapost.cf/track-trace",
+    "helpUrl": "https://socapost.cf/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "sofex-post": {
     "displayName": "SofEx Post",
     "color": "#ed6b1a",
@@ -97348,6 +98057,47 @@
         "path": "^/v2/([^/?#]+)/?$"
       }
     ],
+    "detectionRules": []
+  },
+  "solomon-post": {
+    "displayName": "Solomon Post",
+    "color": "#009dd7",
+    "aliases": [
+      "Solomon Islands Postal Corporation"
+    ],
+    "countries": [
+      "SB"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Guadalcanal",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.solomonpost.com.sb/",
+    "helpUrl": "https://www.solomonpost.com.sb/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "somali-post": {
+    "displayName": "Somali Post",
+    "color": "#0d47a1",
+    "aliases": [
+      "Somali National Postal Service"
+    ],
+    "countries": [
+      "SO"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Mogadishu",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.posta.so/",
+    "trackingSearchUrl": "https://www.posta.so/track",
+    "helpUrl": "https://www.posta.so/",
+    "linkRules": [],
     "detectionRules": []
   },
   "soonstar": {
@@ -99612,6 +100362,26 @@
     ],
     "detectionRules": []
   },
+  "sudapost": {
+    "displayName": "Sudapost",
+    "color": "#204a1e",
+    "aliases": [
+      "Sudan Post"
+    ],
+    "countries": [
+      "SD"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Khartoum",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://sudapost.sd/wp/",
+    "helpUrl": "https://sudapost.sd/wp/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "suer": {
     "displayName": "SuE",
     "color": "#06276a",
@@ -100369,6 +101139,28 @@
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "surpost": {
+    "displayName": "Surpost",
+    "color": "#e20a0a",
+    "aliases": [
+      "Surpost N.V.",
+      "Suriname Post"
+    ],
+    "countries": [
+      "SR"
+    ],
+    "selectable": true,
+    "timezone": "America/Paramaribo",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.surpost.com/",
+    "trackingSearchUrl": "https://www.surpost.com/index.php/track-and-trace",
+    "helpUrl": "https://www.surpost.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "suteng-express": {
@@ -103813,6 +104605,28 @@
         "confidence": "high"
       }
     ]
+  },
+  "timor-leste-post": {
+    "displayName": "Correios de Timor-Leste",
+    "color": "#005ed7",
+    "aliases": [
+      "Timor-Leste Post",
+      "Correios TL",
+      "East Timor Post"
+    ],
+    "countries": [
+      "TL"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Dili",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://correios.gov.tl/",
+    "helpUrl": "https://correios.gov.tl/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "tinikaa": {
     "displayName": "Tinikaa",
@@ -111673,6 +112487,28 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "wallis-and-futuna-post": {
+    "displayName": "Service des Postes et Télécommunications de Wallis et Futuna",
+    "color": "#333333",
+    "aliases": [
+      "SPT Wallis et Futuna",
+      "La Poste de Wallis et Futuna",
+      "Wallis and Futuna Post"
+    ],
+    "countries": [
+      "WF"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Wallis",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.spt.wf/",
+    "helpUrl": "https://www.spt.wf/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "waltco": {
     "displayName": "Waltco",
     "color": "#374e5a",
@@ -117469,6 +118305,28 @@
         "confidence": "high"
       }
     ]
+  },
+  "yemen-post": {
+    "displayName": "Yemen Post",
+    "color": "#015ba7",
+    "aliases": [
+      "البريد اليمني",
+      "General Post and Postal Savings Authority",
+      "الهيئة العامة للبريد والتوفير البريدي"
+    ],
+    "countries": [
+      "YE"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Aden",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.post.ye/web/",
+    "helpUrl": "https://www.post.ye/web/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "yfhex": {
     "displayName": "YFHEX",

@@ -1,0 +1,35 @@
+{
+  "id": "micronesia-post",
+  "displayName": "FSM Postal Service",
+  "aliases": [
+    "Federated States of Micronesia Postal Services",
+    "FSM Post",
+    "Micronesia Post"
+  ],
+  "region": {
+    "countries": [
+      "FM"
+    ]
+  },
+  "brand": {
+    "color": "#75b2dd"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Pohnpei",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://post.gov.fm/",
+    "canaryUrl": "https://post.gov.fm/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -11325,6 +11325,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "anguilla-post": {
+    "displayName": "Anguilla Postal Service",
+    "color": "#333333",
+    "aliases": [
+      "General Post Office Anguilla",
+      "Anguilla Post Office"
+    ],
+    "countries": [
+      "AI"
+    ],
+    "selectable": true,
+    "timezone": "America/Anguilla",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.gov.ai/service/anguilla-postal-service",
+    "helpUrl": "https://www.gov.ai/service/anguilla-postal-service",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "anhengyou": {
     "displayName": "Anhengyou International",
     "color": "#00838f",
@@ -14774,6 +14795,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "bahamas-post": {
+    "displayName": "Bahamas Postal Service",
+    "color": "#333333",
+    "aliases": [
+      "Bahamas Post Office",
+      "The General Post Office Nassau"
+    ],
+    "countries": [
+      "BS"
+    ],
+    "selectable": true,
+    "timezone": "America/Nassau",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.bahamas.gov.bs/service/post-office",
+    "helpUrl": "https://www.bahamas.gov.bs/service/post-office",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "bahao-international": {
     "displayName": "Bahao International",
     "color": "#ad1457",
@@ -15896,6 +15938,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "belize-post": {
+    "displayName": "Belize Postal Service",
+    "color": "#2d4c79",
+    "aliases": [
+      "Belize Post Office",
+      "Belize Post"
+    ],
+    "countries": [
+      "BZ"
+    ],
+    "selectable": true,
+    "timezone": "America/Belize",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.belizepostalservice.gov.bz/",
+    "helpUrl": "https://www.belizepostalservice.gov.bz/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "belpost": {
     "displayName": "Belpost",
     "color": "#005aa8",
@@ -16127,6 +16190,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingUrlTemplate": "https://neptunebermuda.com/track-shipment/",
     "trackingSearchUrl": "https://neptunebermuda.com/track-shipment/",
     "helpUrl": "https://neptunebermuda.com/contact-us/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "bermuda-post": {
+    "displayName": "Bermuda Post Office",
+    "color": "#f48120",
+    "aliases": [
+      "Bermuda Postal Service",
+      "Bermuda Post"
+    ],
+    "countries": [
+      "BM"
+    ],
+    "selectable": true,
+    "timezone": "Atlantic/Bermuda",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.bermudapost.bm/",
+    "trackingSearchUrl": "https://www.bermudapost.bm/track-your-item/",
+    "helpUrl": "https://www.bermudapost.bm/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -21184,6 +21269,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "cayman-islands-post": {
+    "displayName": "Cayman Islands Postal Service",
+    "color": "#333333",
+    "aliases": [
+      "Cayman Post",
+      "Cayman Islands Post Office"
+    ],
+    "countries": [
+      "KY"
+    ],
+    "selectable": true,
+    "timezone": "America/Cayman",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://my.egov.ky/web/myegov/w/cayman-islands-postal-service",
+    "helpUrl": "https://my.egov.ky/web/myegov/w/cayman-islands-postal-service",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "cbl-logistica": {
     "displayName": "CBL Logística",
     "color": "#e31d1a",
@@ -25033,6 +25139,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "comoros-post": {
+    "displayName": "SNPSF",
+    "color": "#053f66",
+    "aliases": [
+      "Société Nationale des Postes et des Services Financiers",
+      "Comoros Post"
+    ],
+    "countries": [
+      "KM"
+    ],
+    "selectable": true,
+    "timezone": "Indian/Comoro",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.snpsf.com/",
+    "trackingSearchUrl": "https://www.snpsf.com/suivie",
+    "helpUrl": "https://www.snpsf.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "concept-freight": {
     "displayName": "Concept Freight",
     "color": "#0B2A47",
@@ -25257,6 +25385,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://conwest-logistics.com/",
     "trackingSearchUrl": "https://conwest-logistics.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "cook-islands-post": {
+    "displayName": "Cook Islands Post",
+    "color": "#e60000",
+    "aliases": [
+      "Vodafone Cook Islands Postal Services",
+      "Cook Islands Postal Services",
+      "Cook Island Post"
+    ],
+    "countries": [
+      "CK"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Rarotonga",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.vodafone.co.ck/postal",
+    "helpUrl": "https://www.vodafone.co.ck/postal",
     "linkRules": [],
     "detectionRules": []
   },
@@ -36735,6 +36885,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "eritrea-post": {
+    "displayName": "Eritrean Postal Services",
+    "color": "#333333",
+    "aliases": [
+      "Eritrean Postal Service",
+      "EriPost",
+      "Eri Postal"
+    ],
+    "countries": [
+      "ER"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Asmara",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://eripostal.com/",
+    "helpUrl": "https://eripostal.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ermis-gr": {
     "displayName": "Ermis",
     "color": "#000000",
@@ -37015,6 +37187,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "eswatini-post": {
+    "displayName": "Eswatini Post",
+    "color": "#ec1d27",
+    "aliases": [
+      "Eswatini Posts and Telecommunications Corporation",
+      "Swaziland Post"
+    ],
+    "countries": [
+      "SZ"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Mbabane",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.eswatinipost.co.sz/",
+    "helpUrl": "https://www.eswatinipost.co.sz/",
+    "linkRules": [],
     "detectionRules": []
   },
   "ethiopian-cargo": {
@@ -38668,6 +38861,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://tnt.f2logistics.com/second.php",
     "trackingSearchUrl": "https://www.f2logistics.com/tnt/",
     "helpUrl": "https://www.f2logistics.com/contact/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "falklands-post": {
+    "displayName": "Falklands Post Service",
+    "color": "#b51f2b",
+    "aliases": [
+      "Falklands Post Service Limited",
+      "Falkland Islands Post Office"
+    ],
+    "countries": [
+      "FK"
+    ],
+    "selectable": true,
+    "timezone": "Atlantic/Stanley",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.falklandstamps.com/",
+    "helpUrl": "https://www.falklandstamps.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -43491,6 +43705,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "gampost": {
+    "displayName": "Gampost",
+    "color": "#e30613",
+    "aliases": [
+      "Gambia Postal Services Corporation",
+      "Gambia Post"
+    ],
+    "countries": [
+      "GM"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Banjul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://gambiapost.gm/",
+    "helpUrl": "https://gambiapost.gm/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "gande": {
     "displayName": "Gande",
     "color": "#c8102e",
@@ -47906,6 +48141,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://www.traplus.com/profoundui/traplus",
     "trackingSearchUrl": "https://www.traplus.com/profoundui/traplus?pgm=TRAPLUSPUI/PUITRAPCL&p1=TRACKWEB%20%20----WebTrackingGUISN&l1=256&p2=fr_FR&l2=15&lang=fr_FR",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "guyana-post": {
+    "displayName": "Guyana Post Office Corporation",
+    "color": "#cd020a",
+    "aliases": [
+      "Guyana Post",
+      "GuyPost"
+    ],
+    "countries": [
+      "GY"
+    ],
+    "selectable": true,
+    "timezone": "America/Guyana",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://guypost.gy/",
+    "trackingSearchUrl": "https://guypost.gy/track-trace/",
+    "helpUrl": "https://guypost.gy/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -56368,6 +56625,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "iraqi-post": {
+    "displayName": "Iraqi Post",
+    "color": "#ffb500",
+    "aliases": [
+      "البريد العراقي",
+      "General Company for Post and Savings",
+      "الشركة العامة للبريد والتوفير",
+      "Iraq Post"
+    ],
+    "countries": [
+      "IQ"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Baghdad",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://post.iq/",
+    "helpUrl": "https://post.iq/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "irs-romexpress": {
     "displayName": "International Romexpress Service",
     "color": "#0066b3",
@@ -62801,6 +63081,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "kiribati-post": {
+    "displayName": "Kiribati Postal Services",
+    "color": "#333333",
+    "aliases": [
+      "Kiribati Post",
+      "Kiribati Postal Service"
+    ],
+    "countries": [
+      "KI"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Tarawa",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.mict.gov.ki/postal",
+    "helpUrl": "https://www.mict.gov.ki/postal",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "kit-tk": {
     "displayName": "TK KIT",
     "color": "#0c54a0",
@@ -64588,6 +64889,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "la-poste-benin": {
+    "displayName": "La Poste du Bénin",
+    "color": "#1569ae",
+    "aliases": [
+      "La Poste du Bénin S.A.",
+      "Benin Post"
+    ],
+    "countries": [
+      "BJ"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Porto-Novo",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://laposte.bj/",
+    "helpUrl": "https://laposte.bj/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "la-poste-burkina-faso": {
     "displayName": "La Poste Burkina Faso",
     "color": "#155bab",
@@ -64657,6 +64979,70 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "la-poste-congo": {
+    "displayName": "La Poste Congo",
+    "color": "#f9c014",
+    "aliases": [
+      "Société des Postes et de l'Épargne du Congo"
+    ],
+    "countries": [
+      "CG"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Brazzaville",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.laposte.cg/",
+    "trackingSearchUrl": "https://www.laposte.cg/global-tracking.html",
+    "helpUrl": "https://www.laposte.cg/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "la-poste-haiti": {
+    "displayName": "Office des Postes d'Haïti",
+    "color": "#1a488c",
+    "aliases": [
+      "LaPoste Haïti",
+      "Postes d'Haïti",
+      "Haiti Post"
+    ],
+    "countries": [
+      "HT"
+    ],
+    "selectable": true,
+    "timezone": "America/Port-au-Prince",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://laposte.gouv.ht/",
+    "helpUrl": "https://laposte.gouv.ht/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "la-poste-mali": {
+    "displayName": "La Poste du Mali",
+    "color": "#006699",
+    "aliases": [
+      "Office National des Postes du Mali",
+      "Mali Post"
+    ],
+    "countries": [
+      "ML"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Bamako",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://laposte.ml/",
+    "helpUrl": "https://laposte.ml/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "la-poste-senegal": {
     "displayName": "La Poste du Sénégal",
     "color": "#1b5cab",
@@ -64690,6 +65076,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "preferred": true
       }
     ]
+  },
+  "la-poste-tchad": {
+    "displayName": "STPE La Poste",
+    "color": "#0245ad",
+    "aliases": [
+      "Société Tchadienne des Postes et de l'Épargne",
+      "La Poste du Tchad",
+      "Chad Post"
+    ],
+    "countries": [
+      "TD"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Ndjamena",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://laposte.td/",
+    "helpUrl": "https://laposte.td/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "la-poste-tunisienne": {
     "displayName": "La Poste Tunisienne",
@@ -70414,6 +70822,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "malawi-post": {
+    "displayName": "Malawi Posts Corporation",
+    "color": "#eb1c22",
+    "aliases": [
+      "Malawi Post"
+    ],
+    "countries": [
+      "MW"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Blantyre",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.malawipost.post/",
+    "helpUrl": "https://www.malawipost.post/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "maldives-post": {
     "displayName": "Maldives Post",
     "color": "#c02f34",
@@ -71166,6 +71594,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://matyexpress.com/tracking/",
     "trackingSearchUrl": "https://matyexpress.com/tracking/",
     "helpUrl": "https://matyexpress.com/contact/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "mauripost": {
+    "displayName": "Mauripost",
+    "color": "#2e8b57",
+    "aliases": [
+      "Société Mauritanienne des Postes",
+      "Mauritania Post"
+    ],
+    "countries": [
+      "MR"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Nouakchott",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://mauripost.post/",
+    "trackingSearchUrl": "https://mauripost.post/",
+    "helpUrl": "https://mauripost.post/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -72842,6 +73292,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "micronesia-post": {
+    "displayName": "FSM Postal Service",
+    "color": "#75b2dd",
+    "aliases": [
+      "Federated States of Micronesia Postal Services",
+      "FSM Post",
+      "Micronesia Post"
+    ],
+    "countries": [
+      "FM"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Pohnpei",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://post.gov.fm/",
+    "helpUrl": "https://post.gov.fm/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "mida-freight": {
     "displayName": "Mida Freight",
     "color": "#333333",
@@ -73863,6 +74335,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "montserrat-post": {
+    "displayName": "Montserrat Postal Services",
+    "color": "#333333",
+    "aliases": [
+      "Montserrat Postal Service",
+      "Montserrat General Post Office",
+      "GPO Montserrat"
+    ],
+    "countries": [
+      "MS"
+    ],
+    "selectable": true,
+    "timezone": "America/Montserrat",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.gov.ms/government/ministries/ministry-of-finance-economic-management/montserrat-postal-service/",
+    "helpUrl": "https://www.gov.ms/government/ministries/ministry-of-finance-economic-management/montserrat-postal-service/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "moova": {
     "displayName": "Moova",
     "color": "#0a8bf8",
@@ -74842,6 +75336,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "nampost": {
+    "displayName": "NamPost",
+    "color": "#e30d18",
+    "aliases": [
+      "Namibia Post Limited",
+      "Namibia Post"
+    ],
+    "countries": [
+      "NA"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Windhoek",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.nampost.com.na/",
+    "helpUrl": "https://www.nampost.com.na/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "nanbei-express": {
     "displayName": "Nanbei Express",
     "color": "#183883",
@@ -75712,6 +76227,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "niger-poste": {
+    "displayName": "Niger Poste",
+    "color": "#004899",
+    "aliases": [
+      "Niger Post SA",
+      "Niger Post"
+    ],
+    "countries": [
+      "NE"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Niamey",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://nigerposte.ne/",
+    "helpUrl": "https://nigerposte.ne/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "night-star-express": {
     "displayName": "Night Star Express",
@@ -77024,6 +77560,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://ocolchonespack.com/home.php",
     "trackingUrlTemplate": "https://ocolchonespack.com/guia.php?{trackingNumber}",
     "trackingSearchUrl": "https://ocolchonespack.com/home.php",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "ocpt-rdc": {
+    "displayName": "OCPT",
+    "color": "#3956a9",
+    "aliases": [
+      "Office Congolais des Postes et Télécommunications",
+      "Société Congolaise des Postes et Télécommunications",
+      "La Poste RDC"
+    ],
+    "countries": [
+      "CD"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Kinshasa",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://ocpt.cd/web/",
+    "helpUrl": "https://ocpt.cd/web/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -79513,6 +80071,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "preferred": true
       }
     ]
+  },
+  "palau-post": {
+    "displayName": "Republic of Palau Post Office",
+    "color": "#4ebae9",
+    "aliases": [
+      "Palau Post",
+      "Post Palau",
+      "Palau Postal Service"
+    ],
+    "countries": [
+      "PW"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Palau",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "linkRules": [],
+    "detectionRules": []
   },
   "palletforce": {
     "displayName": "Palletforce",
@@ -84001,6 +84579,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "preferred": true
       }
     ]
+  },
+  "posta-uganda": {
+    "displayName": "Posta Uganda",
+    "color": "#db0000",
+    "aliases": [
+      "Uganda Post Limited",
+      "Uganda Posts Limited"
+    ],
+    "countries": [
+      "UG"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Kampala",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://ugapost.co.ug/",
+    "trackingSearchUrl": "https://client.eposta.ug/tracking",
+    "helpUrl": "https://ugapost.co.ug/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "postaplus": {
     "displayName": "PostaPlus",
@@ -91040,6 +91640,49 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "saint-helena-post": {
+    "displayName": "St Helena Post Office",
+    "color": "#333333",
+    "aliases": [
+      "St Helena's Post Office",
+      "St Helena Postal Service"
+    ],
+    "countries": [
+      "SH"
+    ],
+    "selectable": true,
+    "timezone": "Atlantic/St_Helena",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.sainthelena.gov.sh/public-services/postal/",
+    "helpUrl": "https://www.sainthelena.gov.sh/public-services/postal/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "saint-kitts-and-nevis-post": {
+    "displayName": "St. Kitts & Nevis Postal Services",
+    "color": "#03a9f4",
+    "aliases": [
+      "St Kitts Postal Services",
+      "St. Kitts Post",
+      "SKN Post"
+    ],
+    "countries": [
+      "KN"
+    ],
+    "selectable": true,
+    "timezone": "America/St_Kitts",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://post.kn/",
+    "helpUrl": "https://post.kn/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "saint-lucia-post": {
     "displayName": "Saint Lucia Post",
     "color": "#0073a8",
@@ -91060,6 +91703,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://www.stluciapostal.com/",
     "trackingSearchUrl": "https://www.stluciapostal.com/services/track-and-trace/",
     "helpUrl": "https://www.stluciapostal.com/services/track-and-trace/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "saint-vincent-post": {
+    "displayName": "SVG Postal Corporation",
+    "color": "#283891",
+    "aliases": [
+      "St. Vincent and the Grenadines Postal Corporation",
+      "SVG Post",
+      "SVGPost"
+    ],
+    "countries": [
+      "VC"
+    ],
+    "selectable": true,
+    "timezone": "America/St_Vincent",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://svgpost.gov.vc/svgpost/",
+    "trackingSearchUrl": "https://svgpost.gov.vc/svgpost/",
+    "helpUrl": "https://svgpost.gov.vc/svgpost/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -91135,6 +91801,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingUrlTemplate": "https://sallaumlines.com/track-shipment/",
     "trackingSearchUrl": "https://sallaumlines.com/track-shipment/",
     "helpUrl": "https://sallaumlines.com/contact/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "salpost": {
+    "displayName": "SALPOST",
+    "color": "#c73547",
+    "aliases": [
+      "Sierra Leone Postal Services",
+      "Sierra Leone Postal Services Limited",
+      "SALPOST EMS"
+    ],
+    "countries": [
+      "SL"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Freetown",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://salpost.gov.sl/",
+    "helpUrl": "https://salpost.gov.sl/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -97269,6 +97957,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "socapost": {
+    "displayName": "SOCAPOST",
+    "color": "#003087",
+    "aliases": [
+      "Société Centrafricaine des Postes"
+    ],
+    "countries": [
+      "CF"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Bangui",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://socapost.cf/",
+    "trackingSearchUrl": "https://socapost.cf/track-trace",
+    "helpUrl": "https://socapost.cf/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "sofex-post": {
     "displayName": "SofEx Post",
     "color": "#ed6b1a",
@@ -97353,6 +98062,47 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "path": "^/v2/([^/?#]+)/?$"
       }
     ],
+    "detectionRules": []
+  },
+  "solomon-post": {
+    "displayName": "Solomon Post",
+    "color": "#009dd7",
+    "aliases": [
+      "Solomon Islands Postal Corporation"
+    ],
+    "countries": [
+      "SB"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Guadalcanal",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.solomonpost.com.sb/",
+    "helpUrl": "https://www.solomonpost.com.sb/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "somali-post": {
+    "displayName": "Somali Post",
+    "color": "#0d47a1",
+    "aliases": [
+      "Somali National Postal Service"
+    ],
+    "countries": [
+      "SO"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Mogadishu",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.posta.so/",
+    "trackingSearchUrl": "https://www.posta.so/track",
+    "helpUrl": "https://www.posta.so/",
+    "linkRules": [],
     "detectionRules": []
   },
   "soonstar": {
@@ -99617,6 +100367,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "sudapost": {
+    "displayName": "Sudapost",
+    "color": "#204a1e",
+    "aliases": [
+      "Sudan Post"
+    ],
+    "countries": [
+      "SD"
+    ],
+    "selectable": true,
+    "timezone": "Africa/Khartoum",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://sudapost.sd/wp/",
+    "helpUrl": "https://sudapost.sd/wp/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "suer": {
     "displayName": "SuE",
     "color": "#06276a",
@@ -100374,6 +101144,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "surpost": {
+    "displayName": "Surpost",
+    "color": "#e20a0a",
+    "aliases": [
+      "Surpost N.V.",
+      "Suriname Post"
+    ],
+    "countries": [
+      "SR"
+    ],
+    "selectable": true,
+    "timezone": "America/Paramaribo",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.surpost.com/",
+    "trackingSearchUrl": "https://www.surpost.com/index.php/track-and-trace",
+    "helpUrl": "https://www.surpost.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "suteng-express": {
@@ -103818,6 +104610,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "timor-leste-post": {
+    "displayName": "Correios de Timor-Leste",
+    "color": "#005ed7",
+    "aliases": [
+      "Timor-Leste Post",
+      "Correios TL",
+      "East Timor Post"
+    ],
+    "countries": [
+      "TL"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Dili",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://correios.gov.tl/",
+    "helpUrl": "https://correios.gov.tl/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "tinikaa": {
     "displayName": "Tinikaa",
@@ -111678,6 +112492,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "wallis-and-futuna-post": {
+    "displayName": "Service des Postes et Télécommunications de Wallis et Futuna",
+    "color": "#333333",
+    "aliases": [
+      "SPT Wallis et Futuna",
+      "La Poste de Wallis et Futuna",
+      "Wallis and Futuna Post"
+    ],
+    "countries": [
+      "WF"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Wallis",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.spt.wf/",
+    "helpUrl": "https://www.spt.wf/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "waltco": {
     "displayName": "Waltco",
     "color": "#374e5a",
@@ -117474,6 +118310,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "yemen-post": {
+    "displayName": "Yemen Post",
+    "color": "#015ba7",
+    "aliases": [
+      "البريد اليمني",
+      "General Post and Postal Savings Authority",
+      "الهيئة العامة للبريد والتوفير البريدي"
+    ],
+    "countries": [
+      "YE"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Aden",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://www.post.ye/web/",
+    "helpUrl": "https://www.post.ye/web/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "yfhex": {
     "displayName": "YFHEX",
@@ -124278,6 +125136,7 @@ export const CARRIER_IDS = [
   "andreani",
   "ane-logistics",
   "angelsxpress",
+  "anguilla-post",
   "anhengyou",
   "anhua-international",
   "anjiexin56",
@@ -124380,6 +125239,7 @@ export const CARRIER_IDS = [
   "azul-cargo",
   "babyxpress",
   "bafang-dingsheng",
+  "bahamas-post",
   "bahao-international",
   "baicangda",
   "baicheng-bangyun",
@@ -124417,6 +125277,7 @@ export const CARRIER_IDS = [
   "beiyi",
   "bejot",
   "bel",
+  "belize-post",
   "belpost",
   "benben",
   "benda-logistics",
@@ -124424,6 +125285,7 @@ export const CARRIER_IDS = [
   "beone",
   "bergen-transport-sentral",
   "bermuda-container-line",
+  "bermuda-post",
   "best-courier-ro",
   "best-express-kh",
   "best-express-my",
@@ -124576,6 +125438,7 @@ export const CARRIER_IDS = [
   "categorinauta",
   "cathedis",
   "cautcurier",
+  "cayman-islands-post",
   "cbl-logistica",
   "cbs-express",
   "ccb-logistica",
@@ -124693,6 +125556,7 @@ export const CARRIER_IDS = [
   "collicare",
   "commercive-parcel",
   "comone-express",
+  "comoros-post",
   "concept-freight",
   "conexiones-empresariales",
   "connect-couriers",
@@ -124700,6 +125564,7 @@ export const CARRIER_IDS = [
   "contact-cartage",
   "conveyor-uni-express",
   "conwest-logistics",
+  "cook-islands-post",
   "coordinadora",
   "cootranstame",
   "copa-airlines-cargo",
@@ -125031,6 +125896,7 @@ export const CARRIER_IDS = [
   "epx-courier",
   "equick",
   "erc-delivery-service",
+  "eritrea-post",
   "ermis-gr",
   "esbjerg-gods",
   "esm-logistica",
@@ -125040,6 +125906,7 @@ export const CARRIER_IDS = [
   "estafetas-ao-minuto",
   "estes",
   "estes-forwarding",
+  "eswatini-post",
   "ethiopian-cargo",
   "ethiopian-post",
   "etkin-dagitim",
@@ -125092,6 +125959,7 @@ export const CARRIER_IDS = [
   "ezship",
   "f-and-g-truck-and-crane",
   "f2-logistics",
+  "falklands-post",
   "famafutar",
   "famiport",
   "fan-courier",
@@ -125240,6 +126108,7 @@ export const CARRIER_IDS = [
   "gaaubesi",
   "gaint-logistic",
   "gallytrans",
+  "gampost",
   "gande",
   "gangjie-kuaikuai",
   "gaodeng-jienuo",
@@ -125366,6 +126235,7 @@ export const CARRIER_IDS = [
   "guepex",
   "guernsey-post",
   "guisnel",
+  "guyana-post",
   "gyjjwl",
   "gyujtoszallitas",
   "gzfst",
@@ -125634,6 +126504,7 @@ export const CARRIER_IDS = [
   "ips-logistics",
   "iqfulfillment",
   "iran-post",
+  "iraqi-post",
   "irs-romexpress",
   "islandwide-express",
   "isle-of-man-post",
@@ -125829,6 +126700,7 @@ export const CARRIER_IDS = [
   "king-delivery",
   "king-kong-express",
   "king-solutions",
+  "kiribati-post",
   "kit-tk",
   "kiwi-express",
   "kle-express",
@@ -125883,9 +126755,14 @@ export const CARRIER_IDS = [
   "kyrgyz-post",
   "l-post",
   "la-nuova-posta",
+  "la-poste-benin",
   "la-poste-burkina-faso",
   "la-poste-ci",
+  "la-poste-congo",
+  "la-poste-haiti",
+  "la-poste-mali",
   "la-poste-senegal",
+  "la-poste-tchad",
   "la-poste-tunisienne",
   "laar-courier",
   "labaih",
@@ -126063,6 +126940,7 @@ export const CARRIER_IDS = [
   "make-fly",
   "makesend",
   "makizto",
+  "malawi-post",
   "maldives-post",
   "maltapost",
   "mandae",
@@ -126087,6 +126965,7 @@ export const CARRIER_IDS = [
   "matkahuolto",
   "matson",
   "maty-express",
+  "mauripost",
   "mauritius-post",
   "max-express-ae",
   "max-pakket",
@@ -126140,6 +127019,7 @@ export const CARRIER_IDS = [
   "mgl-express",
   "mhi",
   "micro-express",
+  "micronesia-post",
   "mida-freight",
   "midland-transport",
   "mikropakket",
@@ -126173,6 +127053,7 @@ export const CARRIER_IDS = [
   "mongol-post",
   "monsoon-logistics",
   "montenegro-post",
+  "montserrat-post",
   "moova",
   "moovin",
   "moran-transportation",
@@ -126205,6 +127086,7 @@ export const CARRIER_IDS = [
   "myline",
   "mzz-briefdienst",
   "nale-logistics-and-expedite",
+  "nampost",
   "nanbei-express",
   "nanbotu",
   "nanpeng-international",
@@ -126233,6 +127115,7 @@ export const CARRIER_IDS = [
   "next-smart-ship",
   "ng-network",
   "nhat-tin",
+  "niger-poste",
   "night-star-express",
   "nikolas-express",
   "nim-express",
@@ -126269,6 +127152,7 @@ export const CARRIER_IDS = [
   "ocean-network-express",
   "ock-cn",
   "ocolchonespack",
+  "ocpt-rdc",
   "ocs-ana",
   "octopus-logistics",
   "odm-express",
@@ -126343,6 +127227,7 @@ export const CARRIER_IDS = [
   "paket-cl",
   "pakettipiste",
   "pakistan-post",
+  "palau-post",
   "palletforce",
   "palletonline",
   "palletways",
@@ -126471,6 +127356,7 @@ export const CARRIER_IDS = [
   "posta-shqiptare",
   "posta-slovenije",
   "posta-srbije",
+  "posta-uganda",
   "postaplus",
   "poste-san-marino",
   "poste-srpske",
@@ -126690,10 +127576,14 @@ export const CARRIER_IDS = [
   "saifei-logistics",
   "saijing",
   "sailpost",
+  "saint-helena-post",
+  "saint-kitts-and-nevis-post",
   "saint-lucia-post",
+  "saint-vincent-post",
   "saiyascm",
   "salam-pacific-indonesia-lines",
   "sallaum-lines",
+  "salpost",
   "sameday",
   "samex",
   "samoa-post",
@@ -126881,9 +127771,12 @@ export const CARRIER_IDS = [
   "smartpost-genova",
   "smsa-express",
   "smurfs-express",
+  "socapost",
   "sofex-post",
   "sol-express",
   "solitair",
+  "solomon-post",
+  "somali-post",
   "soonstar",
   "sopostal",
   "sorthub",
@@ -126946,6 +127839,7 @@ export const CARRIER_IDS = [
   "strongo",
   "stwles",
   "suda-international",
+  "sudapost",
   "suer",
   "sufan",
   "suhu",
@@ -126969,6 +127863,7 @@ export const CARRIER_IDS = [
   "supreme-systems",
   "surat-kargo",
   "surespeed-couriers",
+  "surpost",
   "suteng-express",
   "suto-logistics",
   "sutongst",
@@ -127074,6 +127969,7 @@ export const CARRIER_IDS = [
   "time-definite-logistics",
   "time-matters",
   "timely-titan",
+  "timor-leste-post",
   "tinikaa",
   "tinypack",
   "tipax",
@@ -127320,6 +128216,7 @@ export const CARRIER_IDS = [
   "walker-logistics",
   "walkers-transport",
   "wallenius-wilhelmsen",
+  "wallis-and-futuna-post",
   "waltco",
   "wan-hai",
   "wanbexpress",
@@ -127504,6 +128401,7 @@ export const CARRIER_IDS = [
   "ycex",
   "ycs-logistics",
   "ydh",
+  "yemen-post",
   "yfhex",
   "yha",
   "yhtlogistics",
@@ -127989,6 +128887,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "andreani": ["andreani-1"],
   "ane-logistics": [],
   "angelsxpress": [],
+  "anguilla-post": [],
   "anhengyou": [],
   "anhua-international": [],
   "anjiexin56": [],
@@ -128091,6 +128990,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "azul-cargo": [],
   "babyxpress": [],
   "bafang-dingsheng": [],
+  "bahamas-post": [],
   "bahao-international": [],
   "baicangda": [],
   "baicheng-bangyun": [],
@@ -128128,6 +129028,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "beiyi": [],
   "bejot": [],
   "bel": [],
+  "belize-post": [],
   "belpost": ["belpost-s10"],
   "benben": [],
   "benda-logistics": [],
@@ -128135,6 +129036,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "beone": [],
   "bergen-transport-sentral": [],
   "bermuda-container-line": [],
+  "bermuda-post": [],
   "best-courier-ro": [],
   "best-express-kh": [],
   "best-express-my": ["best-express-my-1"],
@@ -128287,6 +129189,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "categorinauta": [],
   "cathedis": [],
   "cautcurier": [],
+  "cayman-islands-post": [],
   "cbl-logistica": [],
   "cbs-express": [],
   "ccb-logistica": [],
@@ -128404,6 +129307,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "collicare": [],
   "commercive-parcel": ["commercive-parcel-1"],
   "comone-express": [],
+  "comoros-post": [],
   "concept-freight": [],
   "conexiones-empresariales": [],
   "connect-couriers": [],
@@ -128411,6 +129315,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "contact-cartage": [],
   "conveyor-uni-express": [],
   "conwest-logistics": [],
+  "cook-islands-post": [],
   "coordinadora": ["coordinadora-1"],
   "cootranstame": [],
   "copa-airlines-cargo": [],
@@ -128742,6 +129647,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "epx-courier": [],
   "equick": ["equick-eqk"],
   "erc-delivery-service": [],
+  "eritrea-post": [],
   "ermis-gr": [],
   "esbjerg-gods": [],
   "esm-logistica": [],
@@ -128751,6 +129657,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "estafetas-ao-minuto": [],
   "estes": [],
   "estes-forwarding": [],
+  "eswatini-post": [],
   "ethiopian-cargo": [],
   "ethiopian-post": [],
   "etkin-dagitim": [],
@@ -128803,6 +129710,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ezship": [],
   "f-and-g-truck-and-crane": [],
   "f2-logistics": [],
+  "falklands-post": [],
   "famafutar": [],
   "famiport": [],
   "fan-courier": ["fan-courier-2","fan-courier-1"],
@@ -128951,6 +129859,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gaaubesi": [],
   "gaint-logistic": [],
   "gallytrans": [],
+  "gampost": [],
   "gande": [],
   "gangjie-kuaikuai": [],
   "gaodeng-jienuo": [],
@@ -129077,6 +129986,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "guepex": [],
   "guernsey-post": [],
   "guisnel": [],
+  "guyana-post": [],
   "gyjjwl": [],
   "gyujtoszallitas": [],
   "gzfst": [],
@@ -129345,6 +130255,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ips-logistics": [],
   "iqfulfillment": [],
   "iran-post": [],
+  "iraqi-post": [],
   "irs-romexpress": [],
   "islandwide-express": ["islandwide-express-1"],
   "isle-of-man-post": [],
@@ -129540,6 +130451,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "king-delivery": ["king-delivery-1"],
   "king-kong-express": [],
   "king-solutions": [],
+  "kiribati-post": [],
   "kit-tk": [],
   "kiwi-express": [],
   "kle-express": [],
@@ -129594,9 +130506,14 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kyrgyz-post": ["kyrgyz-post-s10"],
   "l-post": ["l-post-1"],
   "la-nuova-posta": [],
+  "la-poste-benin": [],
   "la-poste-burkina-faso": ["la-poste-burkina-faso-s10"],
   "la-poste-ci": [],
+  "la-poste-congo": [],
+  "la-poste-haiti": [],
+  "la-poste-mali": [],
   "la-poste-senegal": ["la-poste-senegal-s10"],
+  "la-poste-tchad": [],
   "la-poste-tunisienne": [],
   "laar-courier": [],
   "labaih": [],
@@ -129774,6 +130691,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "make-fly": [],
   "makesend": [],
   "makizto": [],
+  "malawi-post": [],
   "maldives-post": [],
   "maltapost": ["maltapost-s10","maltapost-sengi"],
   "mandae": [],
@@ -129798,6 +130716,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "matkahuolto": ["matkahuolto-1","matkahuolto-2","matkahuolto-3","matkahuolto-4"],
   "matson": [],
   "maty-express": [],
+  "mauripost": [],
   "mauritius-post": [],
   "max-express-ae": [],
   "max-pakket": [],
@@ -129851,6 +130770,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mgl-express": [],
   "mhi": ["mhi-1"],
   "micro-express": ["micro-express-1"],
+  "micronesia-post": [],
   "mida-freight": [],
   "midland-transport": [],
   "mikropakket": [],
@@ -129884,6 +130804,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mongol-post": [],
   "monsoon-logistics": [],
   "montenegro-post": [],
+  "montserrat-post": [],
   "moova": [],
   "moovin": [],
   "moran-transportation": [],
@@ -129916,6 +130837,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "myline": [],
   "mzz-briefdienst": [],
   "nale-logistics-and-expedite": [],
+  "nampost": [],
   "nanbei-express": [],
   "nanbotu": [],
   "nanpeng-international": [],
@@ -129944,6 +130866,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "next-smart-ship": ["next-smart-ship-1"],
   "ng-network": [],
   "nhat-tin": ["nhat-tin-1"],
+  "niger-poste": [],
   "night-star-express": [],
   "nikolas-express": [],
   "nim-express": [],
@@ -129980,6 +130903,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ocean-network-express": [],
   "ock-cn": [],
   "ocolchonespack": [],
+  "ocpt-rdc": [],
   "ocs-ana": [],
   "octopus-logistics": [],
   "odm-express": [],
@@ -130054,6 +130978,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "paket-cl": [],
   "pakettipiste": [],
   "pakistan-post": ["pakistan-post-1","pakistan-post-s10"],
+  "palau-post": [],
   "palletforce": [],
   "palletonline": [],
   "palletways": [],
@@ -130182,6 +131107,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "posta-shqiptare": ["posta-shqiptare-own","posta-shqiptare-s10"],
   "posta-slovenije": ["posta-slovenije-own","posta-slovenije-s10"],
   "posta-srbije": ["posta-srbije-own","posta-srbije-s10"],
+  "posta-uganda": [],
   "postaplus": [],
   "poste-san-marino": [],
   "poste-srpske": [],
@@ -130401,10 +131327,14 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "saifei-logistics": [],
   "saijing": [],
   "sailpost": [],
+  "saint-helena-post": [],
+  "saint-kitts-and-nevis-post": [],
   "saint-lucia-post": [],
+  "saint-vincent-post": [],
   "saiyascm": [],
   "salam-pacific-indonesia-lines": [],
   "sallaum-lines": [],
+  "salpost": [],
   "sameday": ["sameday-1","sameday-2","sameday-3"],
   "samex": [],
   "samoa-post": [],
@@ -130592,9 +131522,12 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "smartpost-genova": [],
   "smsa-express": ["smsa-express-1"],
   "smurfs-express": ["smurfs-express-1"],
+  "socapost": [],
   "sofex-post": [],
   "sol-express": [],
   "solitair": [],
+  "solomon-post": [],
+  "somali-post": [],
   "soonstar": [],
   "sopostal": [],
   "sorthub": [],
@@ -130657,6 +131590,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "strongo": [],
   "stwles": [],
   "suda-international": [],
+  "sudapost": [],
   "suer": [],
   "sufan": [],
   "suhu": ["suhu-1"],
@@ -130680,6 +131614,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "supreme-systems": [],
   "surat-kargo": [],
   "surespeed-couriers": [],
+  "surpost": [],
   "suteng-express": [],
   "suto-logistics": [],
   "sutongst": ["sutongst-1"],
@@ -130785,6 +131720,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "time-definite-logistics": [],
   "time-matters": [],
   "timely-titan": ["timely-titan-1"],
+  "timor-leste-post": [],
   "tinikaa": [],
   "tinypack": [],
   "tipax": [],
@@ -131031,6 +131967,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "walker-logistics": [],
   "walkers-transport": [],
   "wallenius-wilhelmsen": [],
+  "wallis-and-futuna-post": [],
   "waltco": [],
   "wan-hai": [],
   "wanbexpress": ["wanbexpress-1"],
@@ -131215,6 +132152,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ycex": [],
   "ycs-logistics": [],
   "ydh": ["ydh-1"],
+  "yemen-post": [],
   "yfhex": [],
   "yha": [],
   "yhtlogistics": [],

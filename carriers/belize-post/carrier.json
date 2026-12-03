@@ -1,0 +1,34 @@
+{
+  "id": "belize-post",
+  "displayName": "Belize Postal Service",
+  "aliases": [
+    "Belize Post Office",
+    "Belize Post"
+  ],
+  "region": {
+    "countries": [
+      "BZ"
+    ]
+  },
+  "brand": {
+    "color": "#2d4c79"
+  },
+  "selectable": true,
+  "timezone": "America/Belize",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.belizepostalservice.gov.bz/",
+    "canaryUrl": "https://www.belizepostalservice.gov.bz/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

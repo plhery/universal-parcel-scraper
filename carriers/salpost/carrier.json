@@ -1,0 +1,35 @@
+{
+  "id": "salpost",
+  "displayName": "SALPOST",
+  "aliases": [
+    "Sierra Leone Postal Services",
+    "Sierra Leone Postal Services Limited",
+    "SALPOST EMS"
+  ],
+  "region": {
+    "countries": [
+      "SL"
+    ]
+  },
+  "brand": {
+    "color": "#c73547"
+  },
+  "selectable": true,
+  "timezone": "Africa/Freetown",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://salpost.gov.sl/",
+    "canaryUrl": "https://salpost.gov.sl/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

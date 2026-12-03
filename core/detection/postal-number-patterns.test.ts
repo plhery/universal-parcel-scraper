@@ -505,6 +505,106 @@ describe('Bhutan, Saint Lucia and Rwanda posts', () => {
   });
 });
 
+describe('National posts tracked only by universal providers', () => {
+  it('leaves their S10 numbers to postal detection', () => {
+    for (const code of [
+      'VC', 'WF', 'MS', 'FK', 'SH', 'KM', 'TD', 'CF', 'ER', 'SO', 'MR', 'GM',
+      'SL', 'GY', 'SR', 'BS', 'KN', 'AI', 'CK', 'TL', 'SZ', 'CG', 'CD', 'UG',
+      'ML', 'NE', 'YE', 'SB', 'HT', 'BJ', 'BZ', 'SD', 'IQ', 'MW', 'NA', 'BM',
+      'KY', 'KI', 'FM', 'PW',
+    ]) {
+      expect(detectCarrierMatch(`RR000000005${code}`), code).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
+    }
+  });
+
+  it('names them from their names', () => {
+    for (const [name, carrier] of [
+      ["SVG Postal Corporation", 'saint-vincent-post'],
+      ["SVGPost", 'saint-vincent-post'],
+      ["Service des Postes et Télécommunications de Wallis et Futuna", 'wallis-and-futuna-post'],
+      ["Wallis and Futuna Post", 'wallis-and-futuna-post'],
+      ["Montserrat Postal Services", 'montserrat-post'],
+      ["GPO Montserrat", 'montserrat-post'],
+      ["Falklands Post Service", 'falklands-post'],
+      ["Falkland Islands Post Office", 'falklands-post'],
+      ["St Helena Post Office", 'saint-helena-post'],
+      ["St Helena Postal Service", 'saint-helena-post'],
+      ["SNPSF", 'comoros-post'],
+      ["Comoros Post", 'comoros-post'],
+      ["STPE La Poste", 'la-poste-tchad'],
+      ["Chad Post", 'la-poste-tchad'],
+      ["SOCAPOST", 'socapost'],
+      ["Société Centrafricaine des Postes", 'socapost'],
+      ["Eritrean Postal Services", 'eritrea-post'],
+      ["Eri Postal", 'eritrea-post'],
+      ["Somali Post", 'somali-post'],
+      ["Somali National Postal Service", 'somali-post'],
+      ["Mauripost", 'mauripost'],
+      ["Mauritania Post", 'mauripost'],
+      ["Gampost", 'gampost'],
+      ["Gambia Post", 'gampost'],
+      ["SALPOST", 'salpost'],
+      ["SALPOST EMS", 'salpost'],
+      ["Guyana Post Office Corporation", 'guyana-post'],
+      ["GuyPost", 'guyana-post'],
+      ["Surpost", 'surpost'],
+      ["Suriname Post", 'surpost'],
+      ["Bahamas Postal Service", 'bahamas-post'],
+      ["The General Post Office Nassau", 'bahamas-post'],
+      ["St. Kitts & Nevis Postal Services", 'saint-kitts-and-nevis-post'],
+      ["SKN Post", 'saint-kitts-and-nevis-post'],
+      ["Anguilla Postal Service", 'anguilla-post'],
+      ["Anguilla Post Office", 'anguilla-post'],
+      ["Cook Islands Post", 'cook-islands-post'],
+      ["Cook Island Post", 'cook-islands-post'],
+      ["Correios de Timor-Leste", 'timor-leste-post'],
+      ["East Timor Post", 'timor-leste-post'],
+      ["Eswatini Post", 'eswatini-post'],
+      ["Swaziland Post", 'eswatini-post'],
+      ["La Poste Congo", 'la-poste-congo'],
+      ["Société des Postes et de l'Épargne du Congo", 'la-poste-congo'],
+      ["OCPT", 'ocpt-rdc'],
+      ["La Poste RDC", 'ocpt-rdc'],
+      ["Posta Uganda", 'posta-uganda'],
+      ["Uganda Posts Limited", 'posta-uganda'],
+      ["La Poste du Mali", 'la-poste-mali'],
+      ["Mali Post", 'la-poste-mali'],
+      ["Niger Poste", 'niger-poste'],
+      ["Niger Post", 'niger-poste'],
+      ["Yemen Post", 'yemen-post'],
+      ["الهيئة العامة للبريد والتوفير البريدي", 'yemen-post'],
+      ["Solomon Post", 'solomon-post'],
+      ["Solomon Islands Postal Corporation", 'solomon-post'],
+      ["Office des Postes d'Haïti", 'la-poste-haiti'],
+      ["Haiti Post", 'la-poste-haiti'],
+      ["La Poste du Bénin", 'la-poste-benin'],
+      ["Benin Post", 'la-poste-benin'],
+      ["Belize Postal Service", 'belize-post'],
+      ["Belize Post", 'belize-post'],
+      ["Sudapost", 'sudapost'],
+      ["Sudan Post", 'sudapost'],
+      ["Iraqi Post", 'iraqi-post'],
+      ["Iraq Post", 'iraqi-post'],
+      ["Malawi Posts Corporation", 'malawi-post'],
+      ["Malawi Post", 'malawi-post'],
+      ["NamPost", 'nampost'],
+      ["Namibia Post", 'nampost'],
+      ["Bermuda Post Office", 'bermuda-post'],
+      ["Bermuda Post", 'bermuda-post'],
+      ["Cayman Islands Postal Service", 'cayman-islands-post'],
+      ["Cayman Islands Post Office", 'cayman-islands-post'],
+      ["Kiribati Postal Services", 'kiribati-post'],
+      ["Kiribati Postal Service", 'kiribati-post'],
+      ["FSM Postal Service", 'micronesia-post'],
+      ["Micronesia Post", 'micronesia-post'],
+      ["Republic of Palau Post Office", 'palau-post'],
+      ["Palau Postal Service", 'palau-post'],
+    ] as const) {
+      expect(carrierIdFromName(name), name).toBe(carrier);
+    }
+  });
+});
+
 describe('La Poste thirteen-character numbers', () => {
   it('keeps a letter in the first two characters, as its tracker refuses all-digit ones as non-postal', () => {
     for (const number of ['6A00000000017', '8R00000000017', '1K00000000017', 'LA00000000017']) {

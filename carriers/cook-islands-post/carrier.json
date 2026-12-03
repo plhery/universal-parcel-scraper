@@ -1,0 +1,35 @@
+{
+  "id": "cook-islands-post",
+  "displayName": "Cook Islands Post",
+  "aliases": [
+    "Vodafone Cook Islands Postal Services",
+    "Cook Islands Postal Services",
+    "Cook Island Post"
+  ],
+  "region": {
+    "countries": [
+      "CK"
+    ]
+  },
+  "brand": {
+    "color": "#e60000"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Rarotonga",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.vodafone.co.ck/postal",
+    "canaryUrl": "https://www.vodafone.co.ck/postal",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "bahamas-post",
+  "displayName": "Bahamas Postal Service",
+  "aliases": [
+    "Bahamas Post Office",
+    "The General Post Office Nassau"
+  ],
+  "region": {
+    "countries": [
+      "BS"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "America/Nassau",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.bahamas.gov.bs/service/post-office",
+    "canaryUrl": "https://www.bahamas.gov.bs/service/post-office",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

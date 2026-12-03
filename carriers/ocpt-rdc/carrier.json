@@ -1,0 +1,35 @@
+{
+  "id": "ocpt-rdc",
+  "displayName": "OCPT",
+  "aliases": [
+    "Office Congolais des Postes et Télécommunications",
+    "Société Congolaise des Postes et Télécommunications",
+    "La Poste RDC"
+  ],
+  "region": {
+    "countries": [
+      "CD"
+    ]
+  },
+  "brand": {
+    "color": "#3956a9"
+  },
+  "selectable": true,
+  "timezone": "Africa/Kinshasa",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://ocpt.cd/web/",
+    "canaryUrl": "https://ocpt.cd/web/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

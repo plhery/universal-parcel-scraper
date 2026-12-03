@@ -1,0 +1,35 @@
+{
+  "id": "bermuda-post",
+  "displayName": "Bermuda Post Office",
+  "aliases": [
+    "Bermuda Postal Service",
+    "Bermuda Post"
+  ],
+  "region": {
+    "countries": [
+      "BM"
+    ]
+  },
+  "brand": {
+    "color": "#f48120"
+  },
+  "selectable": true,
+  "timezone": "Atlantic/Bermuda",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://www.bermudapost.bm/track-your-item/",
+    "helpUrl": "https://www.bermudapost.bm/",
+    "canaryUrl": "https://www.bermudapost.bm/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

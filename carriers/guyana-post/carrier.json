@@ -1,0 +1,35 @@
+{
+  "id": "guyana-post",
+  "displayName": "Guyana Post Office Corporation",
+  "aliases": [
+    "Guyana Post",
+    "GuyPost"
+  ],
+  "region": {
+    "countries": [
+      "GY"
+    ]
+  },
+  "brand": {
+    "color": "#cd020a"
+  },
+  "selectable": true,
+  "timezone": "America/Guyana",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://guypost.gy/track-trace/",
+    "helpUrl": "https://guypost.gy/",
+    "canaryUrl": "https://guypost.gy/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

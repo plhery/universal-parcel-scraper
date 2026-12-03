@@ -1,0 +1,35 @@
+{
+  "id": "posta-uganda",
+  "displayName": "Posta Uganda",
+  "aliases": [
+    "Uganda Post Limited",
+    "Uganda Posts Limited"
+  ],
+  "region": {
+    "countries": [
+      "UG"
+    ]
+  },
+  "brand": {
+    "color": "#db0000"
+  },
+  "selectable": true,
+  "timezone": "Africa/Kampala",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "searchUrl": "https://client.eposta.ug/tracking",
+    "helpUrl": "https://ugapost.co.ug/",
+    "canaryUrl": "https://ugapost.co.ug/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

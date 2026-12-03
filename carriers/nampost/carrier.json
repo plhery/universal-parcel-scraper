@@ -1,0 +1,34 @@
+{
+  "id": "nampost",
+  "displayName": "NamPost",
+  "aliases": [
+    "Namibia Post Limited",
+    "Namibia Post"
+  ],
+  "region": {
+    "countries": [
+      "NA"
+    ]
+  },
+  "brand": {
+    "color": "#e30d18"
+  },
+  "selectable": true,
+  "timezone": "Africa/Windhoek",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://www.nampost.com.na/",
+    "canaryUrl": "https://www.nampost.com.na/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

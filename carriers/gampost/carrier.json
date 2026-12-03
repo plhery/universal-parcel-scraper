@@ -1,0 +1,34 @@
+{
+  "id": "gampost",
+  "displayName": "Gampost",
+  "aliases": [
+    "Gambia Postal Services Corporation",
+    "Gambia Post"
+  ],
+  "region": {
+    "countries": [
+      "GM"
+    ]
+  },
+  "brand": {
+    "color": "#e30613"
+  },
+  "selectable": true,
+  "timezone": "Africa/Banjul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "helpUrl": "https://gambiapost.gm/",
+    "canaryUrl": "https://gambiapost.gm/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}
