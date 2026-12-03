@@ -1,0 +1,59 @@
+{
+  "id": "yihang-international",
+  "displayName": "Yihang International Logistics",
+  "aliases": [
+    "逸航国际物流",
+    "深圳市逸航国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "yihang-international",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "http://sz-yihang.cn/res.aspx?q={trackingNumber}",
+    "searchUrl": "http://sz-yihang.cn/",
+    "shows": [
+      "history"
+    ],
+    "scraped": [
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "location",
+      "weight"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "sz-yihang.cn",
+        "www.sz-yihang.cn"
+      ],
+      "pathPattern": "^/res\\.aspx$",
+      "params": [
+        "q"
+      ]
+    }
+  ],
+  "detection": []
+}

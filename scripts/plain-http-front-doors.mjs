@@ -490,6 +490,7 @@ export const plainHttpFrontDoors = {
   'yier-international': 'its tracker is a jiyunamei tenant on yier56.jiyunamei.com:5902, served over plain HTTP only',
   yifei: 'its tracker is a Hualei tenant on www.yf-exprss.com:8082, served over plain HTTP only',
   'yifei-yida': 'its tracker is a jiyunamei tenant on yfyd.jiyunamei.com:5902, served over plain HTTP only',
+  'yihang-international': 'its site and tracker on sz-yihang.cn are served over plain HTTP only',
   'yihua-logistics': 'its tracker is a jiyunamei tenant on ztex56.jiyunamei.com:5903, served over plain HTTP only',
   'yijin-international': 'its tracker is a Kingtrans tenant on ywyj.kingtrans.net, served over plain HTTP only',
   'yilong-logistics': 'its tracker is a Hualei tenant on www.yxhlexpress.com:8082, served over plain HTTP only',

@@ -122631,6 +122631,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "yihang-international": {
+    "displayName": "Yihang International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "逸航国际物流",
+      "深圳市逸航国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yihang-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://sz-yihang.cn/res.aspx?q={trackingNumber}",
+    "trackingSearchUrl": "http://sz-yihang.cn/",
+    "linkRules": [
+      {
+        "domains": [
+          "sz-yihang.cn",
+          "www.sz-yihang.cn"
+        ],
+        "pathPattern": "^/res\\.aspx$",
+        "params": [
+          "q"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yiheng-international": {
     "displayName": "Yiheng International Logistics",
     "color": "#0868c8",
@@ -132616,6 +132649,7 @@ export const CARRIER_IDS = [
   "yifei",
   "yifei-yida",
   "yifeng-jiyun",
+  "yihang-international",
   "yiheng-international",
   "yihua-logistics",
   "yijiangky",
@@ -136502,6 +136536,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yifei": [],
   "yifei-yida": [],
   "yifeng-jiyun": [],
+  "yihang-international": [],
   "yiheng-international": [],
   "yihua-logistics": [],
   "yijiangky": [],

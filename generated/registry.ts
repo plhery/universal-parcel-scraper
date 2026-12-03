@@ -2973,6 +2973,7 @@ import { adapter as yifanus } from '../carriers/yifanus/adapter.js';
 import { adapter as yifei } from '../carriers/yifei/adapter.js';
 import { adapter as yifeiYida } from '../carriers/yifei-yida/adapter.js';
 import { adapter as yifengJiyun } from '../carriers/yifeng-jiyun/adapter.js';
+import { adapter as yihangInternational } from '../carriers/yihang-international/adapter.js';
 import { adapter as yihengInternational } from '../carriers/yiheng-international/adapter.js';
 import { adapter as yihuaLogistics } from '../carriers/yihua-logistics/adapter.js';
 import { adapter as yijiangky } from '../carriers/yijiangky/adapter.js';
@@ -6141,6 +6142,7 @@ export const REGISTRY: RegistryDefinition = {
     "yifei": yifei,
     "yifei-yida": yifeiYida,
     "yifeng-jiyun": yifengJiyun,
+    "yihang-international": yihangInternational,
     "yiheng-international": yihengInternational,
     "yihua-logistics": yihuaLogistics,
     "yijiangky": yijiangky,
@@ -10011,6 +10013,7 @@ export const REGISTRY: RegistryDefinition = {
     "yifei": "yifei",
     "yifei-yida": "yifei-yida",
     "yifeng-jiyun": "yifeng-jiyun",
+    "yihang-international": "yihang-international",
     "yiheng-international": "yiheng-international",
     "yihua-logistics": "yihua-logistics",
     "yijiangky": "yijiangky",

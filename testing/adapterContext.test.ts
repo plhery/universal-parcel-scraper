@@ -1736,6 +1736,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'wayne-cargo-usa': ['QZXTPK9W7V4'],
   'xp-courier': ['XP0000000001'],
   yha: ['YH0000000001'],
+  'yihang-international': ['YH1234567890'],
   'yuexi-logistics': ['YX0000000001'],
   yuntor: ['YT000000000001'],
   'zengyuan-logistics': ['TEST0000000001'],
