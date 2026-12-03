@@ -1187,6 +1187,7 @@ import { adapter as jAndTUk } from '../carriers/j-and-t-uk/adapter.js';
 import { adapter as jaFrate } from '../carriers/ja-frate/adapter.js';
 import { adapter as jadlog } from '../carriers/jadlog/adapter.js';
 import { adapter as jamaicaPost } from '../carriers/jamaica-post/adapter.js';
+import { adapter as janaPost } from '../carriers/jana-post/adapter.js';
 import { adapter as jancoExpress } from '../carriers/janco-express/adapter.js';
 import { adapter as janio } from '../carriers/janio/adapter.js';
 import { adapter as japanPost } from '../carriers/japan-post/adapter.js';
@@ -3961,6 +3962,7 @@ export const REGISTRY: RegistryDefinition = {
     "ja-frate": jaFrate,
     "jadlog": jadlog,
     "jamaica-post": jamaicaPost,
+    "jana-post": janaPost,
     "janco-express": jancoExpress,
     "janio": janio,
     "japan-post": japanPost,
@@ -7131,7 +7133,7 @@ export const REGISTRY: RegistryDefinition = {
     "jakeluyhtio-suomi": "universal",
     "jamaica-post": "jamaica-post",
     "jamef": "universal",
-    "jana-post": "universal",
+    "jana-post": "jana-post",
     "janani-express": "universal",
     "janco-express": "janco-express",
     "janio": "janio",

@@ -1,0 +1,9 @@
+{"result_code":0,"result_msg":"OK","data":{"recordcount":7,"customInfo":{"transporttime":"12","orderStatus":"TRACKED"},"rows":[
+{"tracecode":"YT0000000000001","message":"Delivered to the recipient","operationtime":"2026-03-12 16:40:00","receiver":"EXAMPLE PERSON","phone":"+7 700 000 00 00"},
+{"tracecode":"YT0000000000001","message":"Arrived at the pick-up point","operationtime":"2026-03-11 10:05:00","address":"EXAMPLE STREET 1"},
+{"tracecode":"YT0000000000001","message":"Arrived at the pick-up point","operationtime":"2026-03-11 10:05:00","address":"EXAMPLE STREET 1"},
+{"tracecode":"YT0000000000001","message":"Customs clearance","operationtime":"2026-03-08 09:00:00"},
+{"tracecode":"YT0000000000001","message":"Departed from the warehouse in China","operationtime":"2026-03-04 22:15:00"},
+{"tracecode":"YT0000000000001","message":"","operationtime":"2026-03-04 21:00:00"},
+{"tracecode":"YT0000000000001","message":"Arrived at the warehouse in China","operationtime":"2026-03-03 14:30:00"}
+]}}

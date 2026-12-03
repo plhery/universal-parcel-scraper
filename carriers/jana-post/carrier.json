@@ -21,16 +21,29 @@
   "timezone": "Asia/Almaty",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "jana-post",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://janapost.kz/en/track-order?code={trackingNumber}",
     "searchUrl": "https://janapost.kz/en/track-order",
     "canaryUrl": "https://janapost.kz/en/track-order",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
     "discarded": [],
     "unavailable": []
   },

@@ -6654,6 +6654,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   xportel: 'The tracking page fills its timeline in the browser from the API reply the adapter reads, and no public number finds an order.',
   'shipways-in': 'The tracking page draws its scans in the browser from the API reply the adapter reads, and no public number finds a shipment.',
   'redbox-mv': 'The tracking page draws its log in the browser from the API reply the adapter reads, and no public number finds a parcel.',
+  'jana-post': 'The tracking page draws the order\'s history in the browser from the API reply the adapter reads, and no public code finds an order.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];

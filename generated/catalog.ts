@@ -56719,7 +56719,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Almaty",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jana-post",
+      "localClocks": true
     },
     "canaryUrl": "https://janapost.kz/en/track-order",
     "trackingUrlTemplate": "https://janapost.kz/en/track-order?code={trackingNumber}",
