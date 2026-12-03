@@ -209,6 +209,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
       "note": "The feed numbered G26 and 950: the parcel checked in at its operation center after the collection."
+    },
+    {
+      "wording": "scanned in Warehouse",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "A code-less feed dated with a space and no offset: the warehouse's first scan of the parcel, after the order's data."
+    },
+    {
+      "wording": "The Package Is Ready for Shipped Out",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The same feed: the warehouse sends the parcel off, before the airport's rows."
+    },
+    {
+      "wording": "Waiting for flight loading information",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The same feed: the parcel waits for its flight, before the departure hub."
     }
   ]
 }

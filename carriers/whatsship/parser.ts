@@ -58,7 +58,8 @@ interface Scan {
 }
 
 function scan(row: Record<string, unknown>, index: number): Scan {
-  const raw = text(row, 'ProcessDate', 64, true);
+  // A partner feed's clock can come with a space between the day and the time ("2026-01-10 09:00:00").
+  const raw = text(row, 'ProcessDate', 64, true).replace(' ', 'T');
   const parts = CLOCK.exec(raw);
   if (!parts || !calendarDay(Number(parts[1]), Number(parts[2]), Number(parts[3]))) {
     throw new SchemaError(PROVIDER, 'WhatsShip returned an invalid scan clock');

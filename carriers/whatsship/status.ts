@@ -33,6 +33,11 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['quick pick-up', 'accepted'],
   // Its check-in at the operation center after the collection, numbered G21.
   ['operation center check-in', 'in_transit'],
+  // A feed dated with a space and no offset: the warehouse's first scan of the parcel after the order data, then its
+  // dispatch and the wait for a flight, before the airport's own rows.
+  ['scanned in warehouse', 'accepted'],
+  ['the package is ready for shipped out', 'in_transit'],
+  ['waiting for flight loading information', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const));
 
 // The same feed's check of the parcel's weight against the sender's declaration, at the warehouse: a notice, no step.

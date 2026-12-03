@@ -169,6 +169,22 @@ describe('WhatsShip public order-reference parser', () => {
     expect(parseWhatsShip(reply([raw({ ProcessContent: 'Synthetic unmapped step' })]), NUMBER)).toMatchObject({ status: 'unknown' });
   });
 
+  it('reads a code-less feed dated with a space between the day and the time as its wall clock', () => {
+    const raw = (ProcessDate: string, ProcessContent: string) => ({ ProcessDate, ProcessContent, TrackingStatus: 20, ProcessLocation: null });
+    const result = parseWhatsShip(reply([raw('2026-01-10 01:27:00', 'Shipment information received'),
+      raw('2026-01-10 18:02:00', 'scanned in Warehouse'), raw('2026-01-11 03:40:00', 'The Package Is Ready for Shipped Out'),
+      raw('2026-01-11 09:15:00', 'Waiting for flight loading information'), raw('2026-01-12 06:30:00', 'Arrived at departure transport hub')]), NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: null, last_update_local: '2026-01-12T06:30:00' });
+    expect(result.events!.map(event => [event.local_time, event.stage, event.stage_source])).toEqual([
+      ['2026-01-12T06:30:00', 'in_transit', 'wording:language'], ['2026-01-11T09:15:00', 'in_transit', 'carrier_map'],
+      ['2026-01-11T03:40:00', 'in_transit', 'carrier_map'], ['2026-01-10T18:02:00', 'accepted', 'carrier_map'],
+      ['2026-01-10T01:27:00', 'registered', 'carrier_map']]);
+    expect(parseWhatsShip(reply([scan({ ProcessDate: '2026-01-10 09:00:00' })]), NUMBER).last_update).toBe('2026-01-10T09:00:00+08:00');
+    for (const ProcessDate of ['2026-01-10 T09:00:00', '2026-01-10 09:00', '2026-01-10 9:00:00']) {
+      expect(() => parseWhatsShip(reply([scan({ ProcessDate })]), NUMBER), ProcessDate).toThrow(SchemaError);
+    }
+  });
+
   it('uses comparable source order for a mixed local and explicit-offset feed', () => {
     const result = parseWhatsShip(reply([
       scan(),
