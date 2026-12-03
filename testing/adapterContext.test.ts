@@ -1553,6 +1553,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   vipex: ['TEST0000000001'],
   'yishun-supply-chain': ['ES1234567890'],
   'quicktrack-global': ['QT1234567890'],
+  'atmad-global-cargo': ['AT1234567890'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

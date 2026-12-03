@@ -14038,6 +14038,28 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "atmad-global-cargo": {
+    "displayName": "ATMAD Global Cargo",
+    "color": "#333333",
+    "aliases": [
+      "隆诚国际",
+      "深圳市隆诚国际货运代理有限公司",
+      "ATMAD"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "atmad-global-cargo",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.dtdtracking.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ats-healthcare": {
     "displayName": "ATS Healthcare",
     "color": "#e41937",

@@ -181,6 +181,7 @@ import { adapter as atlanticContainerLine } from '../carriers/atlantic-container
 import { adapter as atlanticCourier } from '../carriers/atlantic-courier/adapter.js';
 import { adapter as atlasAirCargo } from '../carriers/atlas-air-cargo/adapter.js';
 import { adapter as atlasExpressCourier } from '../carriers/atlas-express-courier/adapter.js';
+import { adapter as atmadGlobalCargo } from '../carriers/atmad-global-cargo/adapter.js';
 import { adapter as atsHealthcare } from '../carriers/ats-healthcare/adapter.js';
 import { adapter as auhawk } from '../carriers/auhawk/adapter.js';
 import { adapter as aunExpress } from '../carriers/aun-express/adapter.js';
@@ -3084,6 +3085,7 @@ export const REGISTRY: RegistryDefinition = {
     "atlantic-courier": atlanticCourier,
     "atlas-air-cargo": atlasAirCargo,
     "atlas-express-courier": atlasExpressCourier,
+    "atmad-global-cargo": atmadGlobalCargo,
     "ats-healthcare": atsHealthcare,
     "auhawk": auhawk,
     "aun-express": aunExpress,
@@ -6059,6 +6061,7 @@ export const REGISTRY: RegistryDefinition = {
     "atlas-air-cargo": "atlas-air-cargo",
     "atlas-express-courier": "atlas-express-courier",
     "atlas-shippers": "universal",
+    "atmad-global-cargo": "atmad-global-cargo",
     "ats-healthcare": "ats-healthcare",
     "atual-cargas": "universal",
     "auexpress": "universal",

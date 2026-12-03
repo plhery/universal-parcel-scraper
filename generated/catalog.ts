@@ -14043,6 +14043,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "atmad-global-cargo": {
+    "displayName": "ATMAD Global Cargo",
+    "color": "#333333",
+    "aliases": [
+      "隆诚国际",
+      "深圳市隆诚国际货运代理有限公司",
+      "ATMAD"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "atmad-global-cargo",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.dtdtracking.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "ats-healthcare": {
     "displayName": "ATS Healthcare",
     "color": "#e41937",
@@ -124104,6 +124126,7 @@ export const CARRIER_IDS = [
   "atlas-air-cargo",
   "atlas-express-courier",
   "atlas-shippers",
+  "atmad-global-cargo",
   "ats-healthcare",
   "atual-cargas",
   "auexpress",
@@ -127806,6 +127829,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "atlas-air-cargo": [],
   "atlas-express-courier": [],
   "atlas-shippers": [],
+  "atmad-global-cargo": [],
   "ats-healthcare": [],
   "atual-cargas": [],
   "auexpress": [],

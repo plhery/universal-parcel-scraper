@@ -1,0 +1,50 @@
+{
+  "id": "atmad-global-cargo",
+  "displayName": "ATMAD Global Cargo",
+  "aliases": [
+    "隆诚国际",
+    "深圳市隆诚国际货运代理有限公司",
+    "ATMAD"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "atmad-global-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "http://www.dtdtracking.com/",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
