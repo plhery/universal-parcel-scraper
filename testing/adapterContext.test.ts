@@ -1588,6 +1588,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'carry-flap': ['999900000017'],
   'czl-express': ['CZ0000000001'],
   espoirer: ['E00000000017'],
+  ghapex: ['GHX00000000017'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

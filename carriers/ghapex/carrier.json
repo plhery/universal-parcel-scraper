@@ -17,18 +17,46 @@
   "timezone": "Africa/Accra",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ghapex",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
   "portal": {
     "searchUrl": "https://ghapex.com/public-tracking",
     "helpUrl": "https://ghapex.com/contact",
     "canaryUrl": "https://ghapex.com/public-tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "sender_name",
+      "recipient_name",
+      "phone_numbers",
+      "recipient_address",
+      "staff_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "sender_name",
+      "recipient_name",
+      "phone_numbers",
+      "recipient_address",
+      "staff_details"
+    ],
+    "unavailable": [
+      "location",
+      "eta"
+    ]
   },
   "links": [],
   "detection": []

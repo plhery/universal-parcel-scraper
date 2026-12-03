@@ -1,4 +1,101 @@
 {
   "carrier": "ghapex",
-  "entries": []
+  "entries": [
+    {
+      "code": "pending",
+      "wording": "pending",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "The page shows it as Awaiting: order confirmed and awaiting pickup."
+    },
+    {
+      "code": "awaiting",
+      "wording": "awaiting",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "Awaiting: order confirmed and awaiting pickup."
+    },
+    {
+      "code": "shipped",
+      "wording": "shipped",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "Shipped: picked up and in transit."
+    },
+    {
+      "code": "in transit",
+      "wording": "in transit",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "The page shows it as Shipped: picked up and in transit."
+    },
+    {
+      "code": "at central hub",
+      "wording": "at central hub",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "At Central Hub: arrived at the central sorting facility."
+    },
+    {
+      "code": "central hub",
+      "wording": "central hub",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "The page shows it as At Central Hub."
+    },
+    {
+      "code": "at local hub",
+      "wording": "at local hub",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "At Local Hub: arrived at the local delivery hub."
+    },
+    {
+      "code": "local hub",
+      "wording": "local hub",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "The page shows it as At Local Hub."
+    },
+    {
+      "code": "assigned",
+      "wording": "assigned",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "Assigned: given to the delivery agent, the step the page shares with out for delivery."
+    },
+    {
+      "code": "out for delivery",
+      "wording": "out for delivery",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "The page shows it as Assigned, given to the delivery agent."
+    },
+    {
+      "code": "delivered",
+      "wording": "delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "Delivered: successfully delivered."
+    },
+    {
+      "code": "completed",
+      "wording": "completed",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "portal",
+      "note": "The page colours it as delivered."
+    }
+  ]
 }
