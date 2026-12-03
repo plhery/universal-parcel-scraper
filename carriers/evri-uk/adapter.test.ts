@@ -154,6 +154,8 @@ describe('Evri UK anonymous history', () => {
     ['6_INFO', 'DELAY_ONEDAY_B', 'in_transit', 'in_transit'],
     ['6_INFO', 'DELAY_WORKING_ON_IT', 'in_transit', 'in_transit'],
     ['6_INFO', 'RE_ATTEMPT_NOT_WITHIN_GEOFENCE', 'in_transit', 'in_transit'],
+    ['0', 'RECOLLECT_WORKDAY', 'registered', 'pending'],
+    ['6_INFO', 'RECOLLECT_WORKDAY', 'registered', 'pending'],
     ['6_INFO', 'NOT_DELIVERED_BUSINESS_CLOSED', 'failed_attempt', 'exception'],
   ])('files rail %s point %s as %s', (stageCode, code, stage, status) => {
     const payload = history();
