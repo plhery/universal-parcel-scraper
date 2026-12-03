@@ -6370,6 +6370,14 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'yishun-supply-chain', number: 'ESL1234567890',
     route: /^https:\/\/www\.flashexp\.com\.cn\/track\.html\?q=ESL1234567890$/,
     marker: /暂未查询到运单轨迹/ },
+  // The page fills its field with the waybill and answers an unknown one with "Không tìm thấy vận đơn".
+  { carrier: 'netco-post', number: 'CRG000000001',
+    route: /^https:\/\/netco\.com\.vn\/vi\/tracking\?code=CRG000000001$/,
+    marker: /Không tìm thấy vận đơn/ },
+  // The page lists the number it was given and says it found no track for it.
+  { carrier: 'yunant', number: 'YNT000000000001',
+    route: /^https:\/\/www\.yunant56\.com\/track\?nos=YNT000000000001$/,
+    marker: /YNT000000000001\s+未查询到/ },
 ];
 
 /**
