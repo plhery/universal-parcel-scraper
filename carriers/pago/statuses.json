@@ -1,4 +1,6 @@
 {
   "carrier": "pago",
-  "entries": []
+  "entries": [
+    {"code": "delivered", "wording": "已签收", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "The parcel status the tracking form's script labels delivered; the adapter reads the parcel as delivered on it."}
+  ]
 }

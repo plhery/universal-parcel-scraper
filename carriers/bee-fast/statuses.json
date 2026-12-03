@@ -1,4 +1,13 @@
 {
   "carrier": "bee-fast",
-  "entries": []
+  "entries": [
+    {"code": "0", "wording": "Shipment created", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's name for the code: the consignment was booked."},
+    {"code": "1", "wording": "Warehouse check-in", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The page puts the origin area beside it: the origin depot took the goods in."},
+    {"code": "21", "wording": "Loading goods", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The page puts the origin area beside it."},
+    {"code": "22", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The page puts the route between the two areas beside it."},
+    {"code": "23", "wording": "Goods arrived", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The page puts the destination area beside it."},
+    {"code": "23", "wording": "Delivery exception", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page's name for a code 23 row with a problem type, which it shows in place of the area; the adapter writes the problem type after a colon."},
+    {"code": "3", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The page puts the destination area beside it, with the signature and photos the adapter leaves out."},
+    {"code": "4", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's name for the code: the consignment was called off."}
+  ]
 }

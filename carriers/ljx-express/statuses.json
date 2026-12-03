@@ -1,4 +1,14 @@
 {
   "carrier": "ljx-express",
-  "entries": []
+  "entries": [
+    {"code": "0", "wording": "运输中", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "A tracking status the tracking page's script files under its in-transit tab; the rows give a finer stage when they have one."},
+    {"code": "10", "wording": "运输中", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "A tracking status the tracking page's script files under its in-transit tab; the rows give a finer stage when they have one."},
+    {"code": "20", "wording": "查询不到", "language": "zh", "confirmedBy": "bundle", "note": "The tab for numbers the tracker cannot find. With no rows and no countries the adapter reads it as not found."},
+    {"code": "30", "wording": "运输中", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "A tracking status the tracking page's script files under its in-transit tab; the rows give a finer stage when they have one."},
+    {"code": "40", "wording": "运输过久", "language": "zh", "confirmedBy": "bundle", "note": "The tab for parcels in transit for too long; the rows set the stage."},
+    {"code": "50", "wording": "可能异常", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The tab for parcels that may be in trouble."},
+    {"code": "60", "wording": "达到待取", "stage": "ready_for_pickup", "language": "zh", "confirmedBy": "bundle", "note": "The tab for parcels waiting for collection."},
+    {"code": "61", "wording": "成功签收", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "The tab for delivered parcels."},
+    {"code": "62", "wording": "投递失败", "stage": "failed_attempt", "language": "zh", "confirmedBy": "bundle", "note": "The tab for parcels the courier could not deliver."}
+  ]
 }

@@ -14,18 +14,46 @@
   "timezone": "America/Mexico_City",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "buho-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "delivery_partner",
+    "delivery_tracking_number"
+  ],
   "portal": {
     "url": "https://tracking.buhologistics.com/?id={trackingNumber}",
     "searchUrl": "https://tracking.buhologistics.com/",
     "canaryUrl": "https://tracking.buhologistics.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "delivery_partner",
+      "recipient",
+      "receiver_address",
+      "signed_by"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "delivery_partner",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "recipient",
+      "receiver_address",
+      "signed_by"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight"
+    ]
   },
   "links": [
     {

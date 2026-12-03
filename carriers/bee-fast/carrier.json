@@ -16,18 +16,51 @@
   "timezone": "Australia/Sydney",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "bee-fast",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
   "portal": {
     "searchUrl": "https://www.beefast.com.au/#/Tracking",
     "helpUrl": "https://www.beefast.com.au/#/ContactUs",
     "canaryUrl": "https://www.beefast.com.au/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "postcodes",
+      "parcel_count",
+      "signatory",
+      "signature",
+      "delivery_photo"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code"
+    ],
+    "discarded": [
+      "postcodes",
+      "parcel_count",
+      "signatory",
+      "signature",
+      "delivery_photo"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
   },
   "links": [],
   "detection": []

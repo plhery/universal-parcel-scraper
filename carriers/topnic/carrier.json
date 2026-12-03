@@ -17,19 +17,42 @@
   "timezone": "Asia/Hong_Kong",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "topnic",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://topnic.com.hk/order-tracking/{trackingNumber}",
     "searchUrl": "https://topnic.com.hk/order-tracking",
     "helpUrl": "https://topnic.com.hk/contact-us",
     "canaryUrl": "https://topnic.com.hk/order-tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "order_reference",
+      "origin_country",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "order_reference",
+      "origin_country",
+      "destination_country"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight"
+    ]
   },
   "links": [
     {

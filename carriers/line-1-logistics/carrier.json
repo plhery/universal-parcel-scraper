@@ -16,18 +16,41 @@
   "timezone": "Australia/Perth",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "line-1-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://www.line-1.com.au/tracking",
     "helpUrl": "https://www.line-1.com.au/contact/",
     "canaryUrl": "https://www.line-1.com.au/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "related_tracking_numbers",
+      "brand_type",
+      "destination_city"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "related_tracking_numbers",
+      "brand_type",
+      "destination_city"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight"
+    ]
   },
   "links": [],
   "detection": []

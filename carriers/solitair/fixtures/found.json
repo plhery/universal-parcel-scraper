@@ -1,0 +1,11 @@
+{"error":0,"message":"Tracking","configHash":"00000000000000000000000000000000","data_list":[{"id":"1001","awb_no":"123-20000002","pcs":2,"gross_weight":"84.50","origin_city":"Dubai","origin_iata":"DWC","dest_city":"Bahrain","dest_iata":"BAH","status":"DELIVERED","booking_confirmed":true,"booking_date":"2026-03-01T06:00:00+00:00","booking_date_local":"2026-03-01T10:00:00+00:00","delivery_confirmed":true,"delivery_date":"2026-03-03T07:15:00+00:00","delivery_date_local":"2026-03-03T10:15:00+00:00",
+  "flights":[{"call_sign":"XX101","origin_iata":"DWC","dest_iata":"BAH","pcs":2,"actype":"Plane","call_sign_valid":false,"planned_departure_date":"2026-03-02T17:00:00+00:00","planned_departure_date_local":"2026-03-02T21:00:00+00:00","actual_departure_date":"2026-03-02T17:20:00+00:00","actual_departure_date_local":"2026-03-02T21:20:00+00:00","planned_arrival_date":"2026-03-02T18:30:00+00:00","planned_arrival_date_local":"2026-03-02T21:30:00+00:00","actual_arrival_date":"2026-03-02T18:40:00+00:00","actual_arrival_date_local":"2026-03-02T21:40:00+00:00"}],
+  "messages_stages":["Booking","Departure","Arrival","Delivery"],
+  "messages":[
+    {"stage":"Booking","action_date":"2026-03-01T06:00:00+00:00","action_date_local":"2026-03-01T10:00:00+00:00","status":"BKD","airport":"DWC","message":"Booked on flight XX101"},
+    {"stage":"Departure","action_date":"2026-03-02T12:05:00+00:00","action_date_local":"2026-03-02T16:05:00+00:00","status":"RCS","airport":"DWC","message":"Received from shipper"},
+    {"stage":"Departure","action_date":"2026-03-02T17:20:00+00:00","action_date_local":"2026-03-02T21:20:00+00:00","status":"DEP","airport":"DWC","message":"Departed on flight XX101"},
+    {"stage":"Departure","action_date":"2026-03-02T17:20:00+00:00","action_date_local":"2026-03-02T21:20:00+00:00","status":"DEP","airport":"DWC","message":"Departed on flight XX101"},
+    {"stage":"Arrival","action_date":"2026-03-02T18:40:00+00:00","action_date_local":"2026-03-02T21:40:00+00:00","status":"ARR","airport":"BAH","message":""},
+    {"stage":"Delivery","action_date":"2026-03-03T07:15:00+00:00","action_date_local":"2026-03-03T10:15:00+00:00","status":"DLV","airport":"BAH","message":"Delivered to consignee"}
+  ]}]}

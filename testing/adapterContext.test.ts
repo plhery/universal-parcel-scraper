@@ -1570,6 +1570,12 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'atmad-global-cargo': ['AT1234567890'],
   'yayu-international': ['YY1234567890'],
   transnatur: ['ZZZZ00000001'],
+  pago: ['PG1234567890'],
+  'ljx-express': ['LJX1234567890'],
+  'line-1-logistics': ['L1T1234567890'],
+  'bee-fast': ['BF123456'],
+  solitair: ['123-12345675'],
+  topnic: ['AB1234567890'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

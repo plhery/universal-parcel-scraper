@@ -6907,6 +6907,10 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   brics56: 'The tracking page fills its result in the browser from the lookup reply the adapter reads, and no public number finds a parcel.',
   annto: 'The order page takes the number from its orderNoFormMain parameter and draws the rows in the browser from the reply the adapter reads, and no public number finds an order.',
   ckeex: 'The tracking page takes the number from its nos parameter and draws the waybill in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  solitair: 'The flight tracker takes the air waybill from its address fragment and draws the rows in the browser from the reply the adapter reads, and no public waybill is known to check the page against.',
+  topnic: 'The order tracking page takes the number from its path and draws the rows in the browser from the reply the adapter reads, and no public number is known to check the page against.',
+  'buho-logistics': 'The tracker takes the number from its id parameter and draws the order in the browser from the reply the adapter reads, and no rendered case records what it shows for an unknown number.',
+  pago: 'The site takes the number from its number parameter and draws the reply in the browser from the service the adapter reads, and no public number is known to check the page against.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];

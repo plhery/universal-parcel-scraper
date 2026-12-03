@@ -15659,7 +15659,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Australia/Sydney",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "bee-fast",
+      "localClocks": true
     },
     "canaryUrl": "https://www.beefast.com.au/",
     "trackingSearchUrl": "https://www.beefast.com.au/#/Tracking",
@@ -19627,7 +19628,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Mexico_City",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "buho-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.buhologistics.com/",
     "trackingUrlTemplate": "https://tracking.buhologistics.com/?id={trackingNumber}",
@@ -67378,7 +67380,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Australia/Perth",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "line-1-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://www.line-1.com.au/tracking",
     "trackingSearchUrl": "https://www.line-1.com.au/tracking",
@@ -68041,7 +68044,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ljx-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.ljxex.com/",
     "trackingSearchUrl": "https://www.ljxex.com/#/track",
@@ -79914,7 +79918,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "pago",
+      "localClocks": true
     },
     "canaryUrl": "https://www.szpago.com/",
     "trackingUrlTemplate": "https://www.szpago.com/?number={trackingNumber}",
@@ -98147,12 +98152,19 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Dubai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "solitair"
     },
     "canaryUrl": "https://flighttracker.solitairholding.com/",
-    "trackingUrlTemplate": "https://flighttracker.solitairholding.com/v2/{trackingNumber}",
+    "trackingUrlTemplate": "https://flighttracker.solitairholding.com/#{trackingNumber}",
     "trackingSearchUrl": "https://flighttracker.solitairholding.com/",
     "linkRules": [
+      {
+        "domains": [
+          "flighttracker.solitairholding.com"
+        ],
+        "pathPattern": "^/?$",
+        "fragment": "^(\\d{3}-?\\d{8})$"
+      },
       {
         "domains": [
           "flighttracker.solitairholding.com"
@@ -106009,7 +106021,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Hong_Kong",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "topnic",
+      "localClocks": true
     },
     "canaryUrl": "https://topnic.com.hk/order-tracking",
     "trackingUrlTemplate": "https://topnic.com.hk/order-tracking/{trackingNumber}",

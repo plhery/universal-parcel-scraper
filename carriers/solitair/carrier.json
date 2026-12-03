@@ -17,20 +17,56 @@
   "timezone": "Asia/Dubai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "solitair",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
-    "url": "https://flighttracker.solitairholding.com/v2/{trackingNumber}",
+    "url": "https://flighttracker.solitairholding.com/#{trackingNumber}",
     "searchUrl": "https://flighttracker.solitairholding.com/",
     "canaryUrl": "https://flighttracker.solitairholding.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps",
+      "origin",
+      "destination",
+      "parcel_count",
+      "weight",
+      "flight_schedule"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "weight",
+      "flight_schedule"
+    ],
+    "unavailable": [
+      "eta"
+    ]
   },
   "links": [
+    {
+      "domains": [
+        "flighttracker.solitairholding.com"
+      ],
+      "pathPattern": "^/?$",
+      "fragment": "^(\\d{3}-?\\d{8})$"
+    },
     {
       "domains": [
         "flighttracker.solitairholding.com"

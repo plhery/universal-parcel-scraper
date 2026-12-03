@@ -1,0 +1,7 @@
+{"code":200,"data":[{"startCountryName":"中国","startCountryCode":"CN","productName":"","waybillNo":"LJX1000000001","customerOrderNo":"","countryCode":"US","countryName":"美国","trackingStatus":61,"tracking":[
+  {"code":500,"occurTime":"2026-03-11 14:20:00","message":"Delivered, front door"},
+  {"code":200,"occurTime":"2026-03-10T08:05:00-07:00","message":"Out for delivery"},
+  {"code":200,"occurTime":"2026-03-04 22:10:00","message":"Departed from origin airport"},
+  {"code":200,"occurTime":"2026-03-04 22:10:00","message":"Departed from origin airport"},
+  {"code":100,"occurTime":"2026-03-02 09:30:00","message":"Shipment information received"}
+]}],"message":"success"}

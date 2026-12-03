@@ -226,6 +226,7 @@ import { adapter as baridAlMaghrib } from '../carriers/barid-al-maghrib/adapter.
 import { adapter as barq } from '../carriers/barq/adapter.js';
 import { adapter as basaInternational } from '../carriers/basa-international/adapter.js';
 import { adapter as bcsCourier } from '../carriers/bcs-courier/adapter.js';
+import { adapter as beeFast } from '../carriers/bee-fast/adapter.js';
 import { adapter as beeLineDeliveryService } from '../carriers/bee-line-delivery-service/adapter.js';
 import { adapter as beijieInternational } from '../carriers/beijie-international/adapter.js';
 import { adapter as beiranSupplyChain } from '../carriers/beiran-supply-chain/adapter.js';
@@ -316,6 +317,7 @@ import { adapter as brt } from '../carriers/brt/adapter.js';
 import { adapter as bruneiPost } from '../carriers/brunei-post/adapter.js';
 import { adapter as bsb } from '../carriers/bsb/adapter.js';
 import { adapter as bspTrans } from '../carriers/bsp-trans/adapter.js';
+import { adapter as buhoLogistics } from '../carriers/buho-logistics/adapter.js';
 import { adapter as bulgarianPosts } from '../carriers/bulgarian-posts/adapter.js';
 import { adapter as bulletCourier } from '../carriers/bullet-courier/adapter.js';
 import { adapter as bulongguoji } from '../carriers/bulongguoji/adapter.js';
@@ -1505,6 +1507,7 @@ import { adapter as lillebil } from '../carriers/lillebil/adapter.js';
 import { adapter as linchengda } from '../carriers/linchengda/adapter.js';
 import { adapter as lindaSupplyChain } from '../carriers/linda-supply-chain/adapter.js';
 import { adapter as lindaoExpress } from '../carriers/lindao-express/adapter.js';
+import { adapter as line1Logistics } from '../carriers/line-1-logistics/adapter.js';
 import { adapter as lineClear } from '../carriers/line-clear/adapter.js';
 import { adapter as linearLogistics } from '../carriers/linear-logistics/adapter.js';
 import { adapter as lingdong } from '../carriers/lingdong/adapter.js';
@@ -1522,6 +1525,7 @@ import { adapter as liuchen } from '../carriers/liuchen/adapter.js';
 import { adapter as lixiangInternational } from '../carriers/lixiang-international/adapter.js';
 import { adapter as lixingInternational } from '../carriers/lixing-international/adapter.js';
 import { adapter as ljs } from '../carriers/ljs/adapter.js';
+import { adapter as ljxExpress } from '../carriers/ljx-express/adapter.js';
 import { adapter as lklExpress } from '../carriers/lkl-express/adapter.js';
 import { adapter as lmLogistica } from '../carriers/lm-logistica/adapter.js';
 import { adapter as lmParcel } from '../carriers/lm-parcel/adapter.js';
@@ -1794,6 +1798,7 @@ import { adapter as packlink } from '../carriers/packlink/adapter.js';
 import { adapter as packs } from '../carriers/packs/adapter.js';
 import { adapter as pactic } from '../carriers/pactic/adapter.js';
 import { adapter as padtf } from '../carriers/padtf/adapter.js';
+import { adapter as pago } from '../carriers/pago/adapter.js';
 import { adapter as paijiaInternational } from '../carriers/paijia-international/adapter.js';
 import { adapter as paisibo } from '../carriers/paisibo/adapter.js';
 import { adapter as paitongda } from '../carriers/paitongda/adapter.js';
@@ -2224,6 +2229,7 @@ import { adapter as smartDeliveryService } from '../carriers/smart-delivery-serv
 import { adapter as smartpostGenova } from '../carriers/smartpost-genova/adapter.js';
 import { adapter as smsaExpress } from '../carriers/smsa-express/adapter.js';
 import { adapter as smurfsExpress } from '../carriers/smurfs-express/adapter.js';
+import { adapter as solitair } from '../carriers/solitair/adapter.js';
 import { adapter as somaliPost } from '../carriers/somali-post/adapter.js';
 import { adapter as soonstar } from '../carriers/soonstar/adapter.js';
 import { adapter as sopostal } from '../carriers/sopostal/adapter.js';
@@ -2419,6 +2425,7 @@ import { adapter as topPost } from '../carriers/top-post/adapter.js';
 import { adapter as topdelivery } from '../carriers/topdelivery/adapter.js';
 import { adapter as topest } from '../carriers/topest/adapter.js';
 import { adapter as topexLogistics } from '../carriers/topex-logistics/adapter.js';
+import { adapter as topnic } from '../carriers/topnic/adapter.js';
 import { adapter as topparcel } from '../carriers/topparcel/adapter.js';
 import { adapter as toptrans } from '../carriers/toptrans/adapter.js';
 import { adapter as topyou } from '../carriers/topyou/adapter.js';
@@ -3148,6 +3155,7 @@ export const REGISTRY: RegistryDefinition = {
     "barq": barq,
     "basa-international": basaInternational,
     "bcs-courier": bcsCourier,
+    "bee-fast": beeFast,
     "bee-line-delivery-service": beeLineDeliveryService,
     "beijie-international": beijieInternational,
     "beiran-supply-chain": beiranSupplyChain,
@@ -3238,6 +3246,7 @@ export const REGISTRY: RegistryDefinition = {
     "brunei-post": bruneiPost,
     "bsb": bsb,
     "bsp-trans": bspTrans,
+    "buho-logistics": buhoLogistics,
     "bulgarian-posts": bulgarianPosts,
     "bullet-courier": bulletCourier,
     "bulongguoji": bulongguoji,
@@ -4427,6 +4436,7 @@ export const REGISTRY: RegistryDefinition = {
     "linchengda": linchengda,
     "linda-supply-chain": lindaSupplyChain,
     "lindao-express": lindaoExpress,
+    "line-1-logistics": line1Logistics,
     "line-clear": lineClear,
     "linear-logistics": linearLogistics,
     "lingdong": lingdong,
@@ -4444,6 +4454,7 @@ export const REGISTRY: RegistryDefinition = {
     "lixiang-international": lixiangInternational,
     "lixing-international": lixingInternational,
     "ljs": ljs,
+    "ljx-express": ljxExpress,
     "lkl-express": lklExpress,
     "lm-logistica": lmLogistica,
     "lm-parcel": lmParcel,
@@ -4716,6 +4727,7 @@ export const REGISTRY: RegistryDefinition = {
     "packs": packs,
     "pactic": pactic,
     "padtf": padtf,
+    "pago": pago,
     "paijia-international": paijiaInternational,
     "paisibo": paisibo,
     "paitongda": paitongda,
@@ -5146,6 +5158,7 @@ export const REGISTRY: RegistryDefinition = {
     "smartpost-genova": smartpostGenova,
     "smsa-express": smsaExpress,
     "smurfs-express": smurfsExpress,
+    "solitair": solitair,
     "somali-post": somaliPost,
     "soonstar": soonstar,
     "sopostal": sopostal,
@@ -5341,6 +5354,7 @@ export const REGISTRY: RegistryDefinition = {
     "topdelivery": topdelivery,
     "topest": topest,
     "topex-logistics": topexLogistics,
+    "topnic": topnic,
     "topparcel": topparcel,
     "toptrans": toptrans,
     "topyou": topyou,
@@ -6150,7 +6164,7 @@ export const REGISTRY: RegistryDefinition = {
     "basic-shipping": "universal",
     "bauer-express": "universal",
     "bcs-courier": "bcs-courier",
-    "bee-fast": "universal",
+    "bee-fast": "bee-fast",
     "bee-line-delivery-service": "bee-line-delivery-service",
     "beexprss": "universal",
     "begad": "universal",
@@ -6272,7 +6286,7 @@ export const REGISTRY: RegistryDefinition = {
     "bts-uz": "universal",
     "budbee": "universal",
     "buffalo-ex": "universal",
-    "buho-logistics": "universal",
+    "buho-logistics": "buho-logistics",
     "bulgarian-posts": "bulgarian-posts",
     "bullet-courier": "bullet-courier",
     "bulongguoji": "bulongguoji",
@@ -7766,7 +7780,7 @@ export const REGISTRY: RegistryDefinition = {
     "linchengda": "linchengda",
     "linda-supply-chain": "linda-supply-chain",
     "lindao-express": "lindao-express",
-    "line-1-logistics": "universal",
+    "line-1-logistics": "line-1-logistics",
     "line-clear": "line-clear",
     "linear-logistics": "linear-logistics",
     "lingdong": "lingdong",
@@ -7786,7 +7800,7 @@ export const REGISTRY: RegistryDefinition = {
     "lixiang-international": "lixiang-international",
     "lixing-international": "lixing-international",
     "ljs": "ljs",
-    "ljx-express": "universal",
+    "ljx-express": "ljx-express",
     "lkl-express": "lkl-express",
     "lm-logistica": "lm-logistica",
     "lm-parcel": "lm-parcel",
@@ -8162,7 +8176,7 @@ export const REGISTRY: RegistryDefinition = {
     "packs": "packs",
     "pactic": "pactic",
     "padtf": "padtf",
-    "pago": "universal",
+    "pago": "pago",
     "paijia-international": "paijia-international",
     "paisibo": "paisibo",
     "paisley-freight": "universal",
@@ -8733,7 +8747,7 @@ export const REGISTRY: RegistryDefinition = {
     "socapost": "universal",
     "sofex-post": "universal",
     "sol-express": "universal",
-    "solitair": "universal",
+    "solitair": "solitair",
     "solomon-post": "universal",
     "somali-post": "somali-post",
     "soonstar": "soonstar",
@@ -8979,7 +8993,7 @@ export const REGISTRY: RegistryDefinition = {
     "topdelivery": "topdelivery",
     "topest": "topest",
     "topex-logistics": "topex-logistics",
-    "topnic": "universal",
+    "topnic": "topnic",
     "topparcel": "topparcel",
     "toptrans": "toptrans",
     "topyou": "topyou",
