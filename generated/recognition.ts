@@ -315,6 +315,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "la-poste-senegal": 892,
   "laar-courier": 648,
   "labaih": 788,
+  "landmark-global": 56,
   "last-one-mile-coop": 585,
   "latvijas-pasts": 100,
   "leopards-courier": 965,

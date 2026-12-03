@@ -24,6 +24,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 56
+    },
     "localClocks": true,
     "pageClock": true
   },
@@ -77,6 +80,12 @@
       "id": "landmark-global-1",
       "pattern": "^LTN\\d{8,9}(?:N1)?$",
       "confidence": "high"
+    },
+    {
+      "id": "landmark-global-u-be",
+      "pattern": "^U[A-Z]\\d{9}BE$",
+      "confidence": "low",
+      "checksum": "s10"
     }
   ]
 }

@@ -108,7 +108,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "chronopost"
+          "chronopost",
+          "landmark-global"
         ],
         "not": [
           "bpost"

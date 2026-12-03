@@ -2763,7 +2763,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "mode": "automatic",
       "adapter": "bpost",
       "recognitionRank": 810,
-      "recognitionPattern": "^(?:3232\\d{14}|(?:3232|3299)\\d{20}|[A-Z]{2}\\d{9}BE|JJBE[A-Z]\\d{18}(?:\\d{4})?)$",
+      "recognitionPattern": "^(?:3232\\d{14}|(?:3232|3299)\\d{20}|(?!U)[A-Z]{2}\\d{9}BE|JJBE[A-Z]\\d{18}(?:\\d{4})?)$",
       "localClocks": true
     },
     "canaryUrl": "https://track.bpost.cloud/",
@@ -4031,6 +4031,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "tracking": {
       "mode": "automatic",
       "adapter": "landmark-global",
+      "recognitionRank": 56,
       "localClocks": true,
       "pageClock": true
     },
@@ -4054,6 +4055,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^LTN\\d{8,9}(?:N1)?$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^U[A-Z]\\d{9}BE$",
+        "confidence": "low",
+        "checksum": "s10"
       }
     ]
   },
@@ -129139,7 +129145,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ontrac": ["ontrac-5","ontrac-1","ontrac-2","ontrac-3","ontrac-4"],
   "speedx": ["speedx-1","speedx-2"],
   "uniuni": ["uniuni-1","uniuni-2","uniuni-3","uniuni-4","uniuni-9","uniuni-5","uniuni-7","uniuni-6","uniuni-8"],
-  "landmark-global": ["landmark-global-1"],
+  "landmark-global": ["landmark-global-1","landmark-global-u-be"],
   "old-dominion": ["old-dominion-1","old-dominion-2","old-dominion-3"],
   "spee-dee": ["spee-dee-1"],
   "gofo": ["gofo-1","gofo-2","gofo-3","gofo-4","gofo-fc"],

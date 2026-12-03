@@ -53,6 +53,16 @@ delivers. Of the ship-to place, only the country is read. Order references, pack
 references and payment actions are excluded.
 Deposit permission alone does not establish delivery; only a completion scan does.
 
+## Numbers
+
+LTN and eight or nine digits, with `N1` or without, selects Landmark Global. A `U` barcode
+that bpost issues for customs, `U`, a letter, nine digits and `BE`, is a suggestion: bpost
+does not track it, and the parcels the app tracked under one were Landmark's, which its
+tracker found by their LTN. So a low rule with the S10 check offers Landmark beside
+Chronopost's rule for any S10 code, and recognition asks Landmark's tracker. Landmark's
+tracker does not find the one public barcode, in bpost's corpus, so the corpus also holds a
+synthetic one.
+
 ## Live test
 
 Set `LANDMARK_GLOBAL_TRACKING_NUMBER` outside the repository and run

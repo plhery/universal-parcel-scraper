@@ -23,7 +23,8 @@ eighteen- and twenty-four-digit barcodes only with those prefixes, so
 recognition asks bpost about no other run of digits, and those stay a
 suggestion.
 bpost does not name a `U` barcode ending in `BE`: bpost issues those only to
-clear customs and does not track them.
+clear customs and does not track them, so recognition does not ask bpost about them.
+[Landmark Global](../landmark-global/README.md)'s tracker answers them.
 bpost's licence plate, `JJBE`, a letter and eighteen digits, as on a
 registered letter, selects bpost: every JJBE plate found so far, in bpost
 tracking lookups archived by the Wayback Machine, was answered by bpost's

@@ -202,6 +202,14 @@
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps bpost BE numbers; the country-specific high-confidence rule decides."
   },
   {
+    "shape": "UA9{9}BE",
+    "carriers": [
+      "chronopost",
+      "landmark-global"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps the U barcodes bpost issues for customs, which Landmark Global's tracker answers; recognition decides."
+  },
+  {
     "shape": "9{18}",
     "carriers": [
       "bpost",
