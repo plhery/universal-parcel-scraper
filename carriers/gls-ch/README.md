@@ -53,7 +53,8 @@ upstream error.
   goes stale (a locker drop reads "Delivered" while the parcel still waits).
   `DELIVEREDPS` is `ready_for_pickup`. `retourFlag` forces a return. The bar has
   no hand-over step: an `INTRANSIT` heading over a newest scan that is the
-  acceptance keeps `accepted`, so the result is never a step ahead of every scan.
+  acceptance keeps `accepted`, so the result is never a step ahead of every scan,
+  also when GLS picked the parcel up from its sender before the hand-over.
   When an older scan, the sender's ParcelShop drop-off, already accepted the
   parcel, GLS collecting it from the shop is its first move: that scan reads as
   transit, so the heading and the newest scan agree.

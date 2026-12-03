@@ -306,6 +306,10 @@ describe('GLS Switzerland response normalization', () => {
     // That collection reads as transit, so the result never runs ahead of its newest scan.
     expect(read('INTRANSIT', dropped).events?.map((event) => event.stage)).toEqual(['in_transit', 'accepted', 'registered']);
     expect(read('', dropped)).toMatchObject({ current_stage: 'in_transit' });
+    // GLS picking the parcel up at the sender's before the hand-over has not moved it past acceptance either.
+    const picked = [handedOver!, { date: '2026-06-19', time: '12:26:47', evtDscr: 'The parcel has been picked up by GLS.' }, entered!];
+    expect(read('INTRANSIT', picked)).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'The parcel was handed over to GLS.' });
+    expect(read('INTRANSIT', picked).events?.map((event) => event.stage)).toEqual(['accepted', 'accepted', 'registered']);
   });
 
   it('reads a parcel the parcel centre keeps for its address details as that hold, through its daily rows', () => {
