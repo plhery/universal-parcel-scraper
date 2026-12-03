@@ -64,6 +64,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Departed USPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at USPS Regional Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed USPS Regional Facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at USPS Regional Destination Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['In Transit to Next Facility, Arriving On Time', { status: 'in_transit', stage: 'in_transit' }],
   ['Your shipment has been accepted by delivery carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel Picked Up', { status: 'in_transit', stage: 'in_transit' }],

@@ -283,7 +283,8 @@ describe('Yanwen result projection', () => {
   });
 
   it("reads USPS's relayed facility scans on the way to the delivering office as transit", () => {
-    for (const wording of ['Arrived at USPS Facility', 'Departed USPS Facility', 'Arrived at USPS Regional Facility', 'Departed USPS Regional Facility']) {
+    for (const wording of ['Arrived at USPS Facility', 'Departed USPS Facility', 'Arrived at USPS Regional Facility', 'Departed USPS Regional Facility',
+      'Arrived at USPS Regional Destination Facility']) {
       expect(yanwenStatus(wording)?.stage, wording).toBe('in_transit');
       expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe('in_transit');
     }

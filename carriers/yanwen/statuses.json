@@ -372,6 +372,14 @@
       "note": "USPS's departure from a regional sorting centre on the way to the delivering office."
     },
     {
+      "wording": "Arrived at USPS Regional Destination Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "USPS's arrival at the regional sorting centre that serves the delivering office, beside its Arrived at USPS Facility."
+    },
+    {
       "wording": "In Transit to Next Facility, Arriving On Time",
       "language": "en",
       "stage": "in_transit",

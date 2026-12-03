@@ -160,6 +160,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['package departed from sorting center', 'in_transit'],
   // GOFO's last mile getting the parcel ready for its round, hours or days before the round itself.
   ['preparing for delivery', 'in_transit'],
+  // Then GOFO's round itself.
+  ['courier is out for delivery', 'out_for_delivery'],
   // After the pickup at the destination airport, the consolidation broken down for import clearance: a delay at
   // that step holds the parcel in customs, while the pallets' breakdown itself is handling before clearance.
   ['customs deconsolidation delay', 'customs'],

@@ -373,6 +373,26 @@
       "note": "Official Taiwan routes opCode; the remark, after \"[Security check passed.]\", says the shipment passed a distribution centre's security check, or the several it needed, beside the centre's loading scan (30)."
     },
     {
+      "code": "1051",
+      "wording": "无人机已起飞",
+      "stage": "in_transit",
+      "language": "zh",
+      "english": "The drone has taken off",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "A drone's hop between two stations, after the first station's loading scan (30) and before its departure (36). Not a flight that can take the parcel abroad."
+    },
+    {
+      "code": "1061",
+      "wording": "无人机已降落",
+      "stage": "in_transit",
+      "language": "zh",
+      "english": "The drone has landed",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The drone's landing, before the next station's arrival scan (31)."
+    },
+    {
       "code": "8000 / stayWhyCode 1",
       "stage": "delivered",
       "confirmedBy": "bundle",
@@ -496,6 +516,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-21",
       "note": "The return the customer asked for, accepted: SF turns the parcel back at its current or next hub, and scans may still follow before it does. Read by its remark."
+    },
+    {
+      "code": "517",
+      "wording": "At the recipient’s request, the shipment forwarding application has been submitted and is currently under processing. We have accepted your request. The forwarding arrangement will be completed at our current or the next transit hub. The logistics tracking information may still be updated during this period, which will not affect the forwarding process. Please rest assured.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The recipient's request to send the parcel on to another address, accepted at its current or next hub: still on its way. Read by its remark; its \"accepted your request\" is not the acceptance."
     },
     {
       "code": "70",

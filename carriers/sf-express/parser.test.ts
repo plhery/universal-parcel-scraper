@@ -121,6 +121,8 @@ describe('SF Express public route parsing', () => {
       ['1105', '', 'in_transit', 'in_transit'], // In transit at an airport or town, please wait
       ['1106', '', 'in_transit', 'in_transit'],
       ['1635', '', 'in_transit', 'in_transit'], // Security check passed at a centre, beside its loading scan
+      ['1051', '', 'in_transit', 'in_transit'], // A drone took off between two stations
+      ['1061', '', 'in_transit', 'in_transit'], // The drone landed
       ['70', '4', 'failed_attempt', 'exception'], // The receiver's address could not be reached
       ['70', '222', 'ready_for_pickup', 'out_for_delivery'], // Left at a post office or pickup point
       ['70', '5', 'out_for_delivery', 'out_for_delivery'], // The frontend's delivery-round group
@@ -139,6 +141,9 @@ describe('SF Express public route parsing', () => {
       "At the customer's request, the shipment return application has been submitted"]) {
       expect(sfExpressEventStatus('517', '', remark), remark).toEqual({ stage: 'returned', status: 'exception' });
     }
+    // The recipient's request to send it on to another address, accepted: still on its way, not a new acceptance.
+    expect(sfExpressEventStatus('517', '', 'At the recipient’s request, the shipment forwarding application has been submitted and is currently '
+      + 'under processing. We have accepted your request.')).toEqual({ stage: 'in_transit', status: 'in_transit' });
     expect(sfExpressEventStatus('517', '', 'Status updated')).toBeUndefined();
     expect(sfExpressEventStatus('77', '', 'Status updated')).toBeUndefined();
     // Code 70 with a reason it does not know is read by its remark.

@@ -44,6 +44,9 @@ const CODES = new Map<string, ClassifiedStatus>([
   ...['10', '11', '1105', '1106'].map((code) => [code, TRANSIT] as const),
   // A distribution centre's security check passed, logged beside its loading scan (30).
   ['1635', TRANSIT],
+  // A drone's hop between two stations, taken off (无人机已起飞) and landed (无人机已降落), between the first
+  // station's departure and the next one's arrival. Not a flight that can take the parcel abroad.
+  ...['1051', '1061'].map((code) => [code, TRANSIT] as const),
   // Under customs clearance, or held there for an inspection (15) before code 14's clearance completed.
   ...['605', '15', '16', '18'].map((code) => [code, { stage: 'customs', status: 'in_transit' } as const] as const),
 ]);
@@ -66,8 +69,12 @@ const FLIGHT_WAITS: readonly RegExp[] = [/^The shipment is queuing up for flight
   /^Due to the public holidays, reference transit time of your parcel is expected to be increased\b/i];
 
 // Code 517 is read by its remark: the return the customer asked for, accepted, which SF arranges at its
-// current or next hub. Scans may still follow before the parcel turns back.
-const RETURN_REQUESTS: readonly RegExp[] = [/^At the customer['’]s request, the shipment return application has been submitted\b/i];
+// current or next hub. Scans may still follow before the parcel turns back. The recipient's request to send
+// the parcel on to another address, accepted the same way, keeps it on its way.
+const REQUESTS: readonly (readonly [RegExp, ClassifiedStatus])[] = [
+  [/^At the customer['’]s request, the shipment return application has been submitted\b/i, RETURNED],
+  [/^At the recipient['’]s request, the shipment forwarding application has been submitted\b/i, TRANSIT],
+];
 
 /** Codes 8000 and 70 are ambiguous without their reason, 70, 77, 99 and 517 without their remark; do not default them to signed. */
 export function sfExpressEventStatus(code: string, reason: string, remark = ''): ClassifiedStatus | undefined {
@@ -80,7 +87,7 @@ export function sfExpressEventStatus(code: string, reason: string, remark = ''):
   }
   if (code === '99') return NOTICES.find(([wording]) => wording.test(remark.trim()))?.[1];
   if (code === '77') return FLIGHT_WAITS.some((wording) => wording.test(remark.trim())) ? TRANSIT : undefined;
-  if (code === '517') return RETURN_REQUESTS.some((wording) => wording.test(remark.trim())) ? RETURNED : undefined;
+  if (code === '517') return REQUESTS.find(([wording]) => wording.test(remark.trim()))?.[1];
   return CODES.get(code);
 }
 
