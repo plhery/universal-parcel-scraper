@@ -289,6 +289,24 @@ describe('DPD France rendered tracking', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
 
+  it('reads a delivery put off by a routing error as transit, expected the next weekday after the day it was planned', () => {
+    const booking = 'Les instructions de livraison ont bien été prises en compte. Le destinataire a programmé une nouvelle livraison à son adresse pour le 06.03.2026';
+    const putOff = "La livraison de votre colis est reportée d'un jour ouvré à cause d'une erreur d'acheminement";
+    const rows: [string, string, string, string][] = [
+      ['06/03/2026', '09:25', putOff, 'Agence DPD de Exemple (998)'],
+      ['06/03/2026', '09:14', 'Votre colis est en transit dans notre réseau', 'Agence DPD de Exemple (998)'],
+      ['05/03/2026', '17:43', booking, ''],
+    ];
+    const result = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: rows }), TEST_TRACKING_NUMBER);
+    // Put off on Friday the 6th, the day booked: Monday the 9th.
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', expected_delivery: '2026-03-09' });
+    expect(result.events?.[0]).toMatchObject({ stage: 'in_transit' });
+    expect(statusMap.stage(null, normalizeStatusWording(putOff))).toBe('in_transit');
+    // A later day the recipient booked is not moved.
+    const later = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [rows[0]!, rows[1]!, [rows[2]![0], rows[2]![1], booking.replace('06.03', '11.03'), '']] }), TEST_TRACKING_NUMBER);
+    expect(later.expected_delivery).toBe('2026-03-11');
+  });
+
   it('reads a round that did not deliver, the notice to book again and the booked day', () => {
     const rows: [string, string, string, string][] = [
       ['05/03/2026', '17:43', 'Les instructions de livraison ont bien été prises en compte. Le destinataire a programmé une nouvelle livraison à son adresse pour le 09.03.2026', ''],

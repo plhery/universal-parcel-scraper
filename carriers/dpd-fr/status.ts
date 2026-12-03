@@ -71,6 +71,14 @@ function isScheduleNotice(value: string): boolean {
   return value.includes('la livraison de votre colis est programmee');
 }
 
+/**
+ * The delivery put off by a working day, by its `comparableText` form: "La livraison de votre colis est reportée d'un
+ * jour ouvré", not the warning that it may be ("Votre livraison risque d'être reportée d'un jour ouvré").
+ */
+export function isPutOffByAWorkingDay(value: string): boolean {
+  return value.includes('est reportee d un jour ouvre');
+}
+
 /** The recipient's booking of a new day, by its `comparableText` form. */
 export function isRebooking(value: string): boolean {
   return value.includes('a programme une nouvelle livraison');
@@ -113,7 +121,9 @@ export function classifyStatus(description: string): ClassifiedStatus {
 
   // "Votre livraison risque d'être reportée d'un jour ouvré à cause d'un retard d'acheminement": a delay on the way,
   // announced before any round. No delivery was tried, so the "retard" of a failed round below does not read it.
-  if (value.includes('retard d acheminement')) return { status: 'in_transit', stage: 'in_transit' };
+  // "La livraison de votre colis est reportée d'un jour ouvré à cause d'une erreur d'acheminement": the parcel was
+  // sent to the wrong depot, and is still on its way.
+  if (includesAny(value, ['retard d acheminement', 'erreur d acheminement'])) return { status: 'in_transit', stage: 'in_transit' };
 
   if (includesAny(value, [
     'echec de livraison',

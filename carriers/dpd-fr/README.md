@@ -105,7 +105,11 @@ non-2xx statuses are indeterminate.
   The planned delivery date is a calendar day, dropped once delivered or in
   exception. When the newest recognized row is the recipient's booking of a new
   day ("… a programmé une nouvelle livraison à son adresse pour le 09.03.2026"),
-  that day is the expected delivery, and the row is `in_transit`. `delivered_at` is the newest delivery row of a delivered parcel.
+  that day is the expected delivery, and the row is `in_transit`. When it is a delivery
+  put off by a working day ("La livraison de votre colis est reportée d'un jour ouvré à
+  cause d'une erreur d'acheminement"), which DPD posts on the day it planned, the expected
+  delivery is the next weekday, or a later day already booked or given; DPD names no new
+  day, and public holidays are not known. `delivered_at` is the newest delivery row of a delivered parcel.
 - "Poids du colis" in the details block, when the page lists it, is the weight.
 
 ## Rejected approaches

@@ -12,7 +12,7 @@ import { calendarDay, zonedTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, type TrawlClient } from '../../core/transport/index.js';
 import { DPDTracker } from '../dpd/adapter.js';
 import { isDeliveryStatusCell } from './identity.js';
-import { classifyStatus, comparableText, includesAny, isRebooking, isRecipientNotice } from './status.js';
+import { classifyStatus, comparableText, includesAny, isPutOffByAWorkingDay, isRebooking, isRecipientNotice } from './status.js';
 
 // Protocol provenance:
 // - DPD France publishes a server-rendered recipient page rather than a
@@ -88,6 +88,13 @@ function bookedDeliveryDate(description: string): string | null {
   const value = comparableText(description);
   const match = isRebooking(value) ? / pour le (\d{2}) (\d{2}) (\d{4})$/.exec(value) : null;
   return match ? calendarDay(Number(match[3]), Number(match[2]), Number(match[1])) : null;
+}
+
+/** The first weekday after a day. Public holidays are not known, so they count as working days. */
+function nextWorkingDay(day: string): string {
+  const date = new Date(`${day}T12:00:00Z`);
+  do date.setUTCDate(date.getUTCDate() + 1); while (date.getUTCDay() === 0 || date.getUTCDay() === 6);
+  return date.toISOString().slice(0, 10);
 }
 
 /**
@@ -249,11 +256,18 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
     const row = $(element);
     return { label: comparableText(row.find('strong').text()), value: row.find('.tdInfos').text() };
   });
-  // A booking newer than every other recognized row names the day the recipient chose, over the details block's.
-  const expectedDelivery = (latest ? bookedDeliveryDate(latest.event.description ?? '') : null) ?? details
+  const detailsDay = details
     .filter(({ label }) => includesAny(label, ['livraison prevue', 'date de livraison prevue']))
     .map(({ value }) => expectedDeliveryDate(value))
     .find(Boolean) ?? null;
+  // A booking newer than every other recognized row names the day the recipient chose, over the details block's.
+  // A delivery put off by a working day as the newest one, which DPD posts on the day it planned, moves to the next
+  // weekday, unless the recipient's newest booking or the details block names a later day.
+  const putOffOn = latest && isPutOffByAWorkingDay(comparableText(latest.event.description ?? ''))
+    ? /^\d{4}-\d{2}-\d{2}/.exec(latest.event.time ?? '')?.[0] : undefined;
+  const planned = putOffOn ? parsedEvents.map(({ event }) => bookedDeliveryDate(event.description ?? '')).find(Boolean) ?? detailsDay : null;
+  const expectedDelivery = putOffOn ? [nextWorkingDay(putOffOn), planned].filter((day): day is string => !!day).sort().at(-1)!
+    : (latest ? bookedDeliveryDate(latest.event.description ?? '') : null) ?? detailsDay;
   const weight = details
     .filter(({ label }) => label.startsWith('poids'))
     .map(({ value }) => weightKg(value))
