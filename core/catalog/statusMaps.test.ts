@@ -325,7 +325,9 @@ describe('status map answers', () => {
 
   it('reads the last segment of a Swiss Post code, and a revoked scan has no stage', () => {
     expect(answer('swiss-post', 'PARCEL.*.1.2101', 'Ready for pick-up at PickPost / My Post 24 point')).toEqual(mapped('ready_for_pickup'));
-    expect(answer('swiss-post', 'LETTER.*.106.859', 'Your shipment will shortly be handed over to the Swiss Post')).toEqual(mapped('registered'));
+    // A sender's data moves nothing: it keeps the stage of the scan before it.
+    expect(answer('swiss-post', 'LETTER.*.106.859', 'Your shipment will shortly be handed over to the Swiss Post')).toEqual(gap);
+    expect(answer('swiss-post', 'LETTER.*.89.620', 'Consignment recorded by the foreign sender (data delivered)')).toEqual(gap);
     expect(answer('swiss-post', 'LETTER.*.93.9112', 'Enquiry initiated')).toEqual(gap);
     expect(answer('swiss-post', 'PARCEL.*.1.4000', 'Delivered — Revocation')).toEqual(unknown);
     // The tracker's other languages: the code still decides, and a revoked scan has no stage in any of them.

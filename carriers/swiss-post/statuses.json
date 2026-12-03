@@ -129,10 +129,9 @@
       "code": "620",
       "wording": "Consignment recorded by the foreign sender (data delivered)",
       "language": "en",
-      "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-10",
-      "note": "The wording would otherwise read as a delivery."
+      "note": "The foreign sender's data, often received after the posting abroad: a notice in the stage of the scan before it, registered when it comes first. Its wording would otherwise read as a delivery."
     },
     {
       "code": "803",
@@ -229,9 +228,9 @@
       "code": "859",
       "wording": "Your shipment will shortly be handed over to the Swiss Post",
       "language": "en",
-      "stage": "registered",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "note": "Can follow the posting it announces: a notice in the stage of the scan before it, registered when it comes first."
     },
     {
       "code": "901",

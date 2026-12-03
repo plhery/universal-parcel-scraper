@@ -9,8 +9,8 @@ import { withNetworkRetry } from '../../core/runner/networkRetry.js';
 import { decodeText, fetchBounded, parseJsonBytes } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import {
-  FALLBACK_EVENT_LABELS, GLOBAL_STATUS_STAGE, STAGE_STATUS, STATUS_MAP, SWISS_POST_LANGUAGES, swissPostEventStage, swissPostRevoked,
-  type SwissPostLanguage,
+  FALLBACK_EVENT_LABELS, GLOBAL_STATUS_STAGE, SENDER_NOTICES, STAGE_STATUS, STATUS_MAP, SWISS_POST_LANGUAGES, swissPostEventStage,
+  swissPostRevoked, type SwissPostLanguage,
 } from './status.js';
 import { DESTINATION_EVENTS, PRE_ADVICE, PRE_ADVICE_ZONE, swissPostOriginZone } from './clock.js';
 
@@ -349,13 +349,14 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
   // The whole history is ordered before it is capped, so the newest scans are the ones kept.
   if (listsNewestFirst(events) === false) events.reverse();
   events.sort((left, right) => timestamp(right.time ?? '') - timestamp(left.time ?? ''));
-  // The sender's electronic notice that the item will shortly be handed over (859) can reach Swiss Post after the
-  // posting it announces: it moves nothing, so it keeps the stage of the scan before it.
-  events.forEach((event, index) => {
-    if (!event.provider_code?.endsWith(`.${PRE_ADVICE}`) && event.provider_code !== PRE_ADVICE) return;
+  // A sender's data (`SENDER_NOTICES`) can reach Swiss Post after the posting it announces: it moves nothing, so it
+  // keeps the stage of the scan before it, oldest first so that one notice can follow another.
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const event = events[index]!;
+    if (!SENDER_NOTICES.has(event.provider_code?.split('.').at(-1) ?? '') || swissPostRevoked(event.description ?? '')) continue;
     const before = events.slice(index + 1).find((older) => older.stage)?.stage;
-    if (before && before !== 'registered') Object.assign(event, { stage: before, stage_source: 'none' });
-  });
+    Object.assign(event, { stage: before ?? 'registered', stage_source: 'none' });
+  }
   const truncated = rawEvents.length > MAX_EVENTS_TO_INSPECT || events.length > MAX_EVENTS_TO_RETURN;
   // The newest scan's own stage leads; the shipment summary fills in when that
   // scan has none (an enquiry note, an unmapped code, or no scans at all), and

@@ -45,7 +45,6 @@ export const EVENT_STAGE_BY_CODE: Record<string, Stage> = {
   '501': 'accepted',
   '502': 'accepted',
   '600': 'registered',
-  '620': 'registered',
   '803': 'customs',
   '804': 'in_transit',
   '805': 'in_transit',
@@ -57,7 +56,6 @@ export const EVENT_STAGE_BY_CODE: Record<string, Stage> = {
   '842': 'customs',
   '847': 'in_transit',
   '854': 'registered',
-  '859': 'registered',
   '901': 'customs',
   '902': 'customs',
   '904': 'in_transit',
@@ -148,6 +146,13 @@ export const STAGE_STATUS: Record<string, CarrierStatus> = {
 };
 
 /**
+ * A sender's data for an item, which reaches Swiss Post after the posting it announces as often as
+ * before: a post abroad's (620) and a consolidator's that its letters will shortly be handed over
+ * (859). Each is a notice in the stage of the scan before it, registered when it comes first.
+ */
+export const SENDER_NOTICES: ReadonlySet<string> = new Set(['620', '859']);
+
+/**
  * The stage for an event code, bare or dotted, or undefined when the code is
  * not mapped. A revoked scan takes none: the caller checks its wording
  * (`swissPostRevoked`).
@@ -202,5 +207,7 @@ export const statusMap: CarrierStatusMap = {
     { code: '9224', note: "The recipient's order to forward the shipment, not a movement: the shipment summary decides the stage." },
     { code: '811', note: "The destination country's import process cancelled: no source says whether the item goes on or its import failed, so the shipment summary decides the stage." },
     { code: '911', note: "The destination post's own report of 811, with its wording: the shipment summary decides the stage." },
+    { code: '620', note: "The foreign sender's data, often received after the posting abroad: a notice that keeps the stage of the scan before it." },
+    { code: '859', note: 'The notice that the item will shortly be handed over, which can follow its posting: it keeps the stage of the scan before it.' },
   ],
 };

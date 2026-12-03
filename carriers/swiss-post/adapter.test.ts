@@ -67,13 +67,11 @@ describe('Swiss Post event codes', () => {
     ['500', 'Picked up at the sender', 'accepted'],
     ['501', 'Picked up at the client', 'accepted'],
     ['502', 'Picked up', 'accepted'],
-    ['620', 'Consignment recorded by the foreign sender (data delivered)', 'registered'],
     ['803', 'Customs clearance process underway', 'customs'],
     ['804', 'Completion of customs clearance process', 'in_transit'],
     ['805', 'Completion of customs clearance process', 'in_transit'],
     ['818', 'Arrival in destination country', 'in_transit'],
     ['854', 'Your shipment will shortly be handed over to the Swiss Post', 'registered'],
-    ['859', 'Your shipment will shortly be handed over to Swiss Post', 'registered'],
     ['910', 'Registered for collection', 'ready_for_pickup'],
     ['912', 'Time at which your consignment was mailed', 'accepted'],
     ['915', 'The consignment has left the border point', 'in_transit'],
@@ -116,6 +114,35 @@ describe('Swiss Post event codes', () => {
       .toMatchObject({ provider_code: '4000', stage: 'delivered' });
     expect(parseSwissPostShipment(item({ product: { code: ['1'] } }), [scan('4000', '2026-09-10T07:00:00+02:00')]).events?.[0])
       .toMatchObject({ provider_code: '4000' });
+  });
+
+  it("reads a sender's data as a notice in the stage of the scan before it, registered when it comes first", () => {
+    const notices = [['620', 'Consignment recorded by the foreign sender (data delivered)'],
+      ['859', 'Your shipment will shortly be handed over to Swiss Post']];
+    for (const [code, title] of notices) {
+      expect(swissPostEventStage(code!)).toBeUndefined();
+      const first = parseSwissPostShipment(item({ status: { status: 'NOT_YET_SENT' } }), [scan(code!, '2026-09-10T07:00:00+02:00', { title })]);
+      expect(first).toMatchObject({ status: 'pending', current_stage: 'registered' });
+      expect(first.events?.[0]).toMatchObject({ description: title, stage: 'registered', stage_source: 'none' });
+    }
+    // A post abroad's data received after the item left that country's border point.
+    const late = parseSwissPostShipment(item({ international: 'IMPORT' }), [
+      scan('620', '2026-11-20T19:10:05+01:00', { title: notices[0]![1] }),
+      scan('915', '2026-11-20T17:40+01:00'), scan('913', '2026-11-20T17:35+01:00'), scan('912', '2026-11-20T16:05+01:00'),
+    ]);
+    expect(late.events?.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['PARCEL.*.1.620', 'in_transit', 'none'], ['PARCEL.*.1.915', 'in_transit', undefined],
+      ['PARCEL.*.1.913', 'in_transit', undefined], ['PARCEL.*.1.912', 'accepted', undefined],
+    ]);
+    expect(late).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    // Its data right after the posting, as most such parcels have it, is a notice on the posting.
+    const usual = parseSwissPostShipment(item({ international: 'IMPORT' }), [
+      scan('913', '2026-11-20T17:35+01:00'), scan('620', '2026-11-20T16:20+01:00', { title: notices[0]![1] }), scan('912', '2026-11-20T16:05+01:00'),
+    ]);
+    expect(usual.events?.[1]).toMatchObject({ stage: 'accepted', stage_source: 'none' });
+    // A revoked notice takes no stage.
+    expect(parseSwissPostShipment(item(), [scan('620', '2026-11-20T16:20+01:00', { title: 'Consignment recorded — Revocation' })])
+      .events?.[0]).not.toHaveProperty('stage');
   });
 
   it('leaves unknown codes, enquiry and delay notes and recipient orders to the wording', () => {

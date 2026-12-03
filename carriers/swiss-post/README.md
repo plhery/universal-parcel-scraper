@@ -138,9 +138,14 @@ is revoked.
   on its system's Beijing wall clock under Swiss Post's offset: one came at
   `18:12+01:00` in a reply given at 13:58 Swiss time. It is read on Beijing's
   clock whoever the reply names as sender. Read so, it can follow the posting it
-  announces; it then moves nothing and keeps the stage of the scan before it.
-  Senders in Switzerland, for letters and parcels alike, give their pre-advice as
-  `600`, which keeps Swiss Post's offset.
+  announces. Senders in Switzerland, for letters and parcels alike, give their
+  pre-advice as `600`, which keeps Swiss Post's offset.
+- A sender's data (`859`, and a post abroad's `620`, "recorded by the foreign
+  sender") reaches Swiss Post after the posting as often as before, even after
+  the item left that country's border point. Each moves nothing: it keeps the
+  stage of the scan before it, with the source `none`, and is registered only
+  when it comes first. The map leaves both without a stage, noting that they keep
+  it, so a consumer shows them under the scan before them.
 - Wording is only trimmed, not whitespace-collapsed, so `core/transport`'s
   `clean()` is not used.
 - A scan's location is the facility's name and postcode ("Härkingen
