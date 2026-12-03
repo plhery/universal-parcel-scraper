@@ -1,4 +1,117 @@
 {
   "carrier": "qiantong-hk",
-  "entries": []
+  "entries": [
+    {
+      "code": "0",
+      "wording": "在途",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "In Transit in the page's English."
+    },
+    {
+      "code": "1",
+      "wording": "揽收",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "Picked Up in the page's English."
+    },
+    {
+      "code": "2",
+      "wording": "疑难",
+      "stage": "exception",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "Exception in the page's English. A problem shipment the firm has to look into."
+    },
+    {
+      "code": "3",
+      "wording": "签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "Delivered in the page's English."
+    },
+    {
+      "code": "4",
+      "wording": "退签",
+      "stage": "returned",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "Returned in the page's English. The page's English calls it Returned: the return signed for by the sender."
+    },
+    {
+      "code": "5",
+      "wording": "派件",
+      "stage": "out_for_delivery",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "Out for Delivery in the page's English."
+    },
+    {
+      "code": "6",
+      "wording": "退回",
+      "stage": "returned",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "Returned in the page's English. On its way back to the sender."
+    },
+    {
+      "code": "7",
+      "wording": "转单",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "Redirected in the page's English. Handed to another carrier under its number, which the reply does not give."
+    },
+    {
+      "code": "8",
+      "wording": "未发货",
+      "stage": "registered",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "Not Shipped in the page's English. Booked, not yet handed over."
+    },
+    {
+      "code": "10",
+      "wording": "待清关",
+      "stage": "customs",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "Pending Customs in the page's English."
+    },
+    {
+      "code": "11",
+      "wording": "清关中",
+      "stage": "customs",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "Customs Clearance in the page's English."
+    },
+    {
+      "code": "12",
+      "wording": "已清关",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "Customs Cleared in the page's English. Released by customs: the shipment moves on, though the page colours it like a delivery."
+    },
+    {
+      "code": "13",
+      "wording": "清关异常",
+      "stage": "exception",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "Customs Exception in the page's English."
+    },
+    {
+      "code": "14",
+      "wording": "收件人拒签",
+      "stage": "exception",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "note": "Recipient Rejected in the page's English. Refused by the recipient; a return, if any, follows as its own status."
+    }
+  ]
 }

@@ -1593,6 +1593,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   parceljet: ['PJ00000000017'],
   'tonda-global': ['TG0000000001'],
   yha: ['YH0000000001'],
+  'qiantong-hk': ['QT0000000001'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

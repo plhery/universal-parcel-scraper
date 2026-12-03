@@ -1,0 +1,24 @@
+{
+  "body": [
+    {
+      "id": 1000001,
+      "orderNumber": "QT0000000001",
+      "origin": "HK",
+      "destCountry": "CN",
+      "status": 5,
+      "getDayDiff": 3,
+      "hkunitedflyExpressDetailTableList": [
+        { "id": 3, "expressId": 1000001, "statusTime": "2026-11-28 09:15:00", "statusLocation": "深圳", "statusInfo": "快件派送中" },
+        { "id": 2, "expressId": 1000001, "statusTime": "2026-11-27 18:40:00", "statusLocation": "深圳", "statusInfo": "海关已放行" },
+        { "id": 1, "expressId": 1000001, "statusTime": "2026-11-26 11:05:00", "statusLocation": "香港", "statusInfo": "已收件" }
+      ]
+    }
+  ],
+  "code": 200,
+  "message": "成功",
+  "enMsg": "success",
+  "token": null,
+  "map": null,
+  "address": null,
+  "date": null
+}
