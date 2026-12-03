@@ -9,6 +9,9 @@ site is tianyun.com.my.
    as the site's order tracking page loads it for each number, with no cookie or token.
 2. `retry`: one more request when the first fails to reach the tracker or hangs. The first gets half of the budget.
 
+The reader, [`orderTracking.ts`](orderTracking.ts), serves every jiyun.info OpenCart store with its own lookup route;
+Shenghang International Logistics uses it too.
+
 ## Notes
 
 - A number the firm does not hold leaves the reply's `data` empty: only that is not found. The reply does not name

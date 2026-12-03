@@ -4831,6 +4831,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'tian-yun', number: 'TEST0000000001',
     route: /^https:\/\/tianyun\.com\.my\/index\.php\?route=information\/order_tracking\/search&order_tracking_search=TEST0000000001$/,
     marker: /还没有该物流追踪信息/, renderTimeoutMs: 30_000 },
+  // Shenghang's consolidation query renders the number's tab and loads the store's answer for it.
+  { carrier: 'shenghang', number: 'TEST0000000001',
+    route: /^https:\/\/www\.shenghanggj\.com\/checkexpress\?act=cx&order_tracking_search=TEST0000000001$/,
+    marker: /还没有该物流追踪信息/, renderTimeoutMs: 30_000 },
   // Jet Pass's parcel tracking page asks its lookup for the number on load and shows its no-record row.
   { carrier: 'jet-pass', number: 'TEST0000000001',
     route: /^https:\/\/www\.jet-pass-logistics\.com\/cservices\/tracking\?num=TEST0000000001$/,
