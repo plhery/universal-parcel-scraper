@@ -1,0 +1,47 @@
+{
+  "status": 200,
+  "message": "Registros encontrados",
+  "data": [
+    [
+      {
+        "guia": "OCO0100000001",
+        "idPaqueteria": "12"
+      }
+    ],
+    [
+      {
+        "statusEnvio": "Por Recolectar",
+        "ubicacion": "Guadalupe, Zacatecas",
+        "fecha": "2026-03-02 10:15:00"
+      },
+      {
+        "statusEnvio": "Completado",
+        "ubicacion": "Ciudad de México",
+        "fecha": "2026-03-06 13:05:00"
+      },
+      {
+        "statusEnvio": "En Transito",
+        "ubicacion": "Guadalupe, Zacatecas",
+        "fecha": "2026-03-03 18:40:00"
+      }
+    ],
+    [
+      {
+        "comentario": "Recolección programada en el almacén con unidad propia",
+        "fecha": "2026-03-02 12:00:00"
+      },
+      {
+        "comentario": "Llegó al centro de distribución",
+        "fecha": "2026-03-05 09:30:00"
+      },
+      {
+        "comentario": "Llegó al centro de distribución",
+        "fecha": "2026-03-05 09:30:00"
+      }
+    ],
+    "1001",
+    null,
+    null,
+    "EXAMPLE-0001"
+  ]
+}

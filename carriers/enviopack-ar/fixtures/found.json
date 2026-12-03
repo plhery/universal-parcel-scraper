@@ -1,0 +1,40 @@
+[
+  {
+    "tracking_number": "TEST0000000001",
+    "correo": {
+      "id": "andreani",
+      "nombre": "Andreani",
+      "telefono": "0800-000-0000"
+    },
+    "modalidad": "D",
+    "localidad": "Ciudad Ejemplo",
+    "provincia": "Buenos Aires",
+    "fecha_estimada_de_entrega": "16/03/2026",
+    "tracking": [
+      {
+        "fecha": "10 de marzo 09:12",
+        "mensaje": "El envío está en el depósito del vendedor"
+      },
+      {
+        "fecha": "10 de marzo 17:40",
+        "mensaje": "El envío está listo para ser despachado"
+      },
+      {
+        "fecha": "11 de marzo 08:05",
+        "mensaje": "El envío fue retirado por el correo"
+      },
+      {
+        "fecha": "11 de marzo 08:05",
+        "mensaje": "El envío fue retirado por el correo"
+      },
+      {
+        "fecha": "12 de marzo 14:22",
+        "mensaje": "En sucursal de destino"
+      },
+      {
+        "fecha": "13 de marzo 10:32",
+        "mensaje": "El envío ha sido entregado exitosamente"
+      }
+    ]
+  }
+]

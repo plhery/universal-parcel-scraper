@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><link rel="stylesheet" type="text/css" href="/fe/DXR.axd?r=0_1910,1_33,1_35,1_18,0_1912-RqkBc" /><title>
+	iPlus ERP
+</title><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /><meta charset="utf-8" /><link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.3.1/css/all.css" integrity="sha384-9ralMzdK1QYsk4yBY680hmsb4/hJ98xK3w0TIaJ3ll4POWpWUYaA2bRjGGujGT8w" crossorigin="anonymous" /><link href="../../css/iplus-global.css?v=20" rel="stylesheet" /><link href="../../zz/ccs/iplus-site.css?v=20" rel="stylesheet" /><link href="../../zz/ccs/iplus-site-m1024.css?v=20" rel="stylesheet" media="only screen and (max-width: 1024px)" /><link href="../../zz/ccs/iplus-site-m0768.css?v=20" rel="stylesheet" media="only screen and (max-width: 768px)" /><link href="../../zz/ccs/iplus-site-m0480.css?v=20" rel="stylesheet" media="only screen and (max-width: 480px)" /><link href="../../zz/ccs/iplus-site-m0335.css?v=20" rel="stylesheet" media="only screen and (max-width: 335px)" /><link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400" rel="stylesheet" />
+    <script src="../../js/jquery-1.12.3.min.js"></script>
+    <meta name="robots" content="noindex" />
+    <script type="text/javascript">
+        function GetPBFill(iTrack) {
+            var pb = document.getElementById("ippbfill");
+            if (iTrack == 'Recibido') {
+                pb.style.width = '25%';
+                var ftRecibido = document.getElementById("ippbRecibido");
+                ftRecibido.style.color = 'white';
+                ftRecibido.style.fontWeight = 'normal';
+                ftRecibido.innerHTML = 'Recibido <i class="fal fa-check"></i>'
+                var ftITrack = document.getElementById("div1Track");
+                ftITrack.innerHTML = 'Recibido <i class="fal fa-check"></i>'
+            }
+            if (iTrack == 'Transito') {
+                pb.style.width = '50%';
+                var ftRecibido = document.getElementById("ippbRecibido");
+                ftRecibido.style.color = 'white';
+                ftRecibido.style.fontWeight = 'normal';
+                var ftTransito = document.getElementById("ippbTransito");
+                ftTransito.style.color = 'white';
+                ftTransito.style.fontWeight = 'normal';
+                ftTransito.innerHTML = 'Tránsito <i class="fal fa-check"></i>'
+                var ftITrack = document.getElementById("div1Track");
+                ftITrack.innerHTML = 'Tránsito <i class="fal fa-check"></i>'
+            }
+            if (iTrack == 'Disponible') {
+                pb.style.width = '75%';
+                var ftRecibido = document.getElementById("ippbRecibido");
+                ftRecibido.style.color = 'white';
+                ftRecibido.style.fontWeight = 'normal';
+                var ftTransito = document.getElementById("ippbTransito");
+                ftTransito.style.color = 'white';
+                ftTransito.style.fontWeight = 'normal';
+                var ftDisponible= document.getElementById("ippbDisponible");
+                ftDisponible.style.color = 'white';
+                ftDisponible.style.fontWeight = 'normal';
+                ftDisponible.innerHTML = 'Disponible <i class="fal fa-check"></i>'
+                var ftITrack = document.getElementById("div1Track");
+                ftITrack.innerHTML = 'Disponible <i class="fal fa-check"></i>'
+            }
+            if (iTrack == 'Entregado') {
+                pb.style.width = '100%';
+                var ftRecibido = document.getElementById("ippbRecibido");
+                ftRecibido.style.color = 'white';
+                ftRecibido.style.fontWeight = 'normal';
+                var ftTransito = document.getElementById("ippbTransito");
+                ftTransito.style.color = 'white';
+                ftTransito.style.fontWeight = 'normal';
+                var ftDisponible = document.getElementById("ippbDisponible");
+                ftDisponible.style.color = 'white';
+                ftDisponible.style.fontWeight = 'normal';
+                var ftEntregado = document.getElementById("ippbEntregado");
+                ftEntregado.style.color = 'white';
+                ftEntregado.style.fontWeight = 'normal';
+                ftEntregado.innerHTML = 'Entegado <i class="fal fa-check"></i>'
+                var ftITrack = document.getElementById("div1Track");
+                ftITrack.innerHTML = 'Entegado <i class="fal fa-check"></i>'
+            }
+        }    
+    </script>
+    <style>
+        #divEstatus {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+        }
+
+        .ip-cabecera-estatus {
+            margin: 0;
+            padding: 10px 0;
+            background-color: #FBFCFD;
+            color: #034c79;
+            height: 20px;
+            width: 100%;
+        }        
+
+        /*Movil Screen 480*/
+        @media only screen and (max-width: 480px) {
+            .ip-cabecera {
+                text-align: center;
+            }
+            #div4Track {
+                display: none;
+            }
+            #div1Track {
+            display: unset !important;
+            color: white;
+            }
+        }
+
+        /*DevExpress*/
+
+        .dxgvControl_MetropolisBlue {
+            border-bottom: none !important;
+            border-top: 1px solid #333;
+        }
+    </style>
+    <style>
+        .ip-site-cuerpo {
+            max-width:480px;
+        }
+        html {
+            overflow: hidden !important;
+        }
+    </style>
+    
+</head>
+<body>
+    
+    <form method="post" action="./Estatus.aspx?id=CP0000000001" id="frmDatos">
+<div class="aspNetHidden">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="dPiJXnI+sB/8hQa3ZGcgp2o9THFejccpHhz0m13v9UAYuwMf1KLrbimq0gRRWtGLRPBYIA6qeqhIuLYSl59sVrEMK0YYO0H4efYVhWFNgKzOPvkvwbI3n6JHmhT4DykYajZLXOFRWNDW/TFtJwTE2zyDCbDuWUg8BWiGoA76TBjRR0Qxp1pu5lMs+iF1jBe0y/2HRu3iZnZSHUr9mxDvoFcq9cnrM8T9SRXZDzwQzDICdR9Jxs0umelCsD+lmq3fsvOfzwFLKtPpNwm/6xNUY2QkG5wEDa9marVzL+e0kH2B3EhK2QgHVsYI2gyDIXOu6Qbdstefu2CgjOA8MkAuMuOfe80nxqPKFY3IqWd7c18X/JpBDv6/1ztfhUoUY8QD9s7+EYSsrBMpb7vJS3yH0AxH/LhRjMTHBdNKCRw8prIhkxj5Fj9VR7LvJ5nb6QddFVNSvFDL7HllWOTKP4hbJ8IlB0Ovw5jVbkk4mjKBtc4rdXXcVYfkekdN016p/DuKGcJg0wRAXmkga0eWgGNsPW/XCFrOIIMFEkWBqQN5OExtGtnAAHfEceypHHpkfBlu" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['frmDatos'];
+if (!theForm) {
+    theForm = document.frmDatos;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/fe/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZMS97wXY0fyfnzBxWskgLpXeHMypGbTaPVKW2YQSb1nIhoxLf8IOSLfNyMWy86JjhA2&amp;t=639190689332169432" type="text/javascript"></script>
+
+
+<script src="/fe/ScriptResource.axd?d=uHIkleVeDJf4xS50Krz-yFoscCeSGmfPJFpnM9DHmV1vRhmkFyzKd9kQm-t-MC0DEPm60UZuWRv_YA0pgsYFBcY7ZIaMNpf7LCDeY37MhyQ25Ml6C_D5l6CxFdG6FrRuji-G9FQM9Nb94qX9W7mT345mb5sh4ICgV66oyUtUIGo1&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<script src="/fe/ScriptResource.axd?d=Jw6tUGWnA15YEa3ai3FadOl9tkRMlPI6P3i8CRFzFp9WVe25SFSc90TulOawjm6EytlD0gulXy2FdNSYcekwxy7h8E0WzpCFVkeKzG2erg1BIh1S0xQOkJNYvK8J8nxh0L-O5sN5VuOfv7L30lButXso8dH8cbl5bFg0nQ_EL_E1&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<div class="aspNetHidden">
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="BC53F901" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="5uaVLdipHKRs9bIhIg4wdJPn/w2VRtgGafjqBmfPhiRsPMim3T8HH/4svowW00rbjyCJ03hmYZDwCFksYI+zBKKigp1xonFazlvIVBYnfgzLmIttrJJ2cZ7ypSZSRncV" />
+</div>
+        <div class="ip-outer-wrapper">
+            <div class="ip-wrapper">
+                <header style="height:42px;">
+                    <div class="ip-menu-logo"></div>
+                </header>
+                <div class="ip-site-titulo">
+                    
+    <span class="ip-titulo-l"><i class="fal fa-cube"></i>Rastreo</span>
+
+                </div>
+                <div>
+                    <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ctl00$smDatos', 'frmDatos', ['tctl00$upDatos','upDatos'], [], [], 90, 'ctl00');
+//]]>
+</script>
+
+                    <div id="upDatos">
+	
+                            <div id="upProcesando" style="display:none;">
+		
+                                    <div class="ip-cargando-animacion">
+                                        <i class="fal fa-spinner fa-pulse fa-3x fa-fw margin-bottom" aria-hidden="true"></i>
+                                    </div>
+                                
+	</div>
+                            <div class="ip-site-info">
+                                
+    <span id="cphInfo_lInfo">Tracking inválido</span>
+
+                            </div>
+                            <div class="ip-site-menu">
+                                
+
+                            </div>
+                            <div class="ip-site-cuerpo">
+                                
+    <div id="pFiltro">
+        <div class="ip-etiqueta">Tracking</div>
+        <div class="ip-campo">
+            <script id="dxis_441718033" src="/fe/DXR.axd?r=1_232,1_134,1_225,1_169,1_167,1_175-RqkBc" type="text/javascript"></script><table class="dxeTextBoxSys dxeTextBox_MetropolisBlue dxeTextBoxDefaultWidthSys" id="cphCuerpo_tbTracking" style="width:100%;">
+		<tr>
+			<td class="dxic" style="width:100%;"><input class="dxeEditArea_MetropolisBlue dxeEditAreaSys" id="cphCuerpo_tbTracking_I" name="ctl00$cphCuerpo$tbTracking" onfocus="ASPx.EGotFocus(&#39;cphCuerpo_tbTracking&#39;)" onblur="ASPx.ELostFocus(&#39;cphCuerpo_tbTracking&#39;)" onchange="ASPx.EValueChanged(&#39;cphCuerpo_tbTracking&#39;)" type="text" /></td>
+		</tr>
+	</table><script id="dxss_1204613628" type="text/javascript">
+<!--
+ASPx.AddDisabledItems('cphCuerpo_tbTracking',[[['dxeDisabled_MetropolisBlue'],[''],['','I']]]);
+
+var dxo = new ASPxClientTextBox('cphCuerpo_tbTracking');
+dxo.InitGlobalVariable('tbTracking');
+dxo.uniqueID = 'ctl00$cphCuerpo$tbTracking';
+dxo.initialFocused = true;
+dxo.RequireStyleDecoration();
+dxo.styleDecoration.AddStyle('F','dxeFocused_MetropolisBlue','');
+dxo.AfterCreate();
+
+//-->
+</script>
+        </div>
+        <div class="ip-campo">
+            <input type="submit" name="ctl00$cphCuerpo$bRastrear" value="Rastrear" id="cphCuerpo_bRastrear" class="ip-boton-m" />                
+        </div>
+    </div>    
+        
+
+                            </div>
+                        
+</div>
+                    <div class="ip-site-cuerpo">
+                        
+                        
+                    </div>
+                </div>
+                <div class="ip-site-accion">
+                    
+                            
+                </div>    
+                <div class="ip-site-pie">
+                    
+
+                </div>
+            </div>
+        </div>
+    
+
+<script type="text/javascript">
+//<![CDATA[
+Sys.Application.add_init(function() {
+    $create(Sys.UI._UpdateProgress, {"associatedUpdatePanelId":null,"displayAfter":500,"dynamicLayout":true}, null, null, $get("upProcesando"));
+});
+//]]>
+</script>
+</form>
+    <div class="ip-site-cuerpo" style="padding:10px 0;">
+        <a href="https://iplus.do/" target="_blank" style="color:#333;font-size:12px;">Powered by iPlus Technology</a>
+    </div>
+    
+</body>
+</html>

@@ -1,4 +1,28 @@
 {
   "carrier": "magnum-transportation",
-  "entries": []
+  "entries": [
+    {"code": "ENTRY", "wording": "FREIGHT BILL ENTERED", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The first row of a bill's status history in the quick track's reply."},
+    {"code": "AVAIL", "wording": "AVAILABLE", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The order can be dispatched for its pickup; seen right after the bill's entry."},
+    {"code": "PICKCL", "wording": "PICK UP FROM A CONNECTING LINE", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Magnum takes the freight over from another carrier at its terminal."},
+    {"code": "DOCKED", "wording": "DOCKED FOR MANIFESTING", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The freight is on a terminal's dock."},
+    {"code": "LOADINGMAN", "wording": "MANIFESTING THE TRAILER", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "LOADEDTOGO", "wording": "TRAILER NOW LOADED TO GO", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "LHDISP", "wording": "LINEHAUL DISPATCH", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The trailer leaves for the next terminal."},
+    {"code": "TERMINAL", "wording": "TERMINAL SWITCH", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "PENDAPPT2", "wording": "PENDING APPTMENT DOCKS ORDER", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The freight waits on the delivering terminal's dock for a delivery appointment."},
+    {"code": "ARRCONS", "wording": "ARRIVE CONSIGNEE", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The truck reaches the consignee, minutes before the delivery."},
+    {"code": "ATMPTDLVRY", "wording": "ATTEMPTED DELIVERY", "stage": "failed_attempt", "language": "en", "confirmedBy": "live"},
+    {"code": "DELVD", "wording": "DELIVERED", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"code": "COMPLETE", "wording": "THE TRIP IS DONE", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Written a second after the delivery; the header's actual delivery takes its time."},
+    {"code": "CANCL", "wording": "CANCELLED", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The freight bill was cancelled; the freight will not move under it."},
+    {"code": "ASSGN", "wording": "ASSIGNED", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "An assignment to a trip, the pickup's or the delivery's; it does not move the freight."},
+    {"code": "LOSENT", "wording": "LOAD OFFER SENT TO TRUCK", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "A load offer sent to a truck, for the pickup or the delivery; it does not move the freight."},
+    {"code": "DISP", "wording": "DISPATCHED", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "A dispatch can be the pickup's or the delivery's."},
+    {"code": "EDLAPPT", "wording": "Earliest Delivery Appointment", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "Says when the freight will be delivered, not where it is; written without a place."},
+    {"code": "LDLAPPT", "wording": "Latest Delivery Appointment", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "Says when the freight will be delivered, not where it is; written without a place."},
+    {"code": "DLAPTENTRY", "wording": "Delivery Appointment Entry", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "Says when the freight will be delivered, not where it is; written without a place."},
+    {"code": "AAUDITED", "wording": "Bill has been Audited", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "A back-office row the adapter drops: it says nothing of the freight."},
+    {"code": "APPRVD", "wording": "APPROVED FOR BILLING", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "A back-office row written days after the delivery, which the adapter drops."},
+    {"code": "BILLD", "wording": "BILLED", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "A back-office row written days after the delivery, which the adapter drops."}
+  ]
 }

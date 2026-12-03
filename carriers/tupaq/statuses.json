@@ -1,4 +1,26 @@
 {
   "carrier": "tupaq",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Tránsito",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "A milestone of the progress bar the iPlus status page's script fills; no Tupaq scan has been seen."
+    },
+    {
+      "wording": "Disponible",
+      "stage": "ready_for_pickup",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "A milestone of the progress bar the iPlus status page's script fills, between Tránsito and Entregado; no Tupaq scan has been seen. Domex Expreso and BM Cargo scans on the same platform word a parcel waiting at the branch so."
+    },
+    {
+      "wording": "Entregado",
+      "stage": "delivered",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "The last milestone of the progress bar the iPlus status page's script fills, which it labels Entegado; no Tupaq scan has been seen. BM Cargo scans on the same platform word a delivery so."
+    }
+  ]
 }

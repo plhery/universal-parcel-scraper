@@ -22,14 +22,15 @@ newest first; it skips the progress bar, which lags the scans.
 - An empty form without a notice leaves the answer open; a page for another guide is a changed
   reply, and a block page a challenge.
 
-BM Cargo, Tupaq, Aeropaq and Caribe Pack run on the same platform.
+BM Cargo, Tupaq, Aeropaq and Caribe Pack run on the same platform. Tupaq, Aeropaq and Caribe Pack
+share the page's reader, in `iplus.ts`, each with its own status map.
 
 ## Status
 
 The scans have Spanish wordings and, for most, the branch or warehouse. Receipt in Miami is accepted,
 the customs scan is customs, the hand-over at the counter is delivered, and `Disponible` with its
 repeated day reminders (`Disponible (D03)`) is ready for pickup. Billing and payment scans get no
-stage.
+stage, and the shared wording rules stage a wording the map does not know.
 
 ## Clocks
 

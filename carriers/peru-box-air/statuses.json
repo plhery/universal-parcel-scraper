@@ -1,4 +1,21 @@
 {
   "carrier": "peru-box-air",
-  "entries": []
+  "entries": [
+    {
+      "code": "12",
+      "wording": "Aduana: canal verde",
+      "stage": "customs",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "The tracking page's script names motive 12 so: customs gave the parcel's declaration the green channel."
+    },
+    {
+      "code": "15",
+      "wording": "Entregado",
+      "stage": "delivered",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "The tracking page's script reads motive 15 as the delivery."
+    }
+  ]
 }

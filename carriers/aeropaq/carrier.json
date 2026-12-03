@@ -14,18 +14,36 @@
   "timezone": "America/Santo_Domingo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "aeropaq",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://aeropaq.com/",
     "helpUrl": "https://aeropaq.com/contacto/",
     "canaryUrl": "https://aeropaq.com/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "offset_timestamps",
+      "provider_code"
+    ]
   },
   "links": [],
   "detection": []

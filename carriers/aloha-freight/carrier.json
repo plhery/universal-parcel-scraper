@@ -17,17 +17,41 @@
   "timezone": "America/Los_Angeles",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "aloha-freight",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "dateOnlyScans": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://www.alohafreight.com/portal/",
     "helpUrl": "https://www.alohafreight.com/company-directory",
     "canaryUrl": "https://www.alohafreight.com/portal/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "vessel",
+      "port",
+      "eta",
+      "scheduled_delivery",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "vessel",
+      "eta",
+      "scheduled_delivery"
+    ],
+    "discarded": [
+      "port",
+      "remarks"
+    ],
     "unavailable": []
   },
   "links": [],

@@ -1,5 +1,36 @@
 {
   "carrier": "polar-air-cargo",
-  "gap": "No public page shows a Polar Air Cargo air waybill.",
-  "records": []
+  "records": [
+    {
+      "number": "403-39423171",
+      "role": "quarantined",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://www.polaraircargo.com/track-and-trace/",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "service": "Polar Air Cargo tracking page default",
+        "assessment": "quarantine"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-ch",
+          "gls-fr",
+          "gls-de",
+          "coordinadora",
+          "dhl-ecommerce-pl",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "ppl"
+        ]
+      },
+      "note": "The air waybill the tracking page's embedded tracker opens by default. The tracker answers it with an empty record, and no Polar Air Cargo waybill with history is known."
+    }
+  ]
 }

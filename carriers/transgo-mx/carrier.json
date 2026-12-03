@@ -17,17 +17,42 @@
   "timezone": "America/Mexico_City",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "transgo-mx",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://www.transgo.mx/",
     "helpUrl": "https://www.transgo.mx/contacto.html",
     "canaryUrl": "https://www.transgo.mx/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "progress_rail",
+      "signatory",
+      "driver_name",
+      "origin",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "progress_rail",
+      "signatory",
+      "driver_name",
+      "origin",
+      "destination"
+    ],
     "unavailable": []
   },
   "links": [],

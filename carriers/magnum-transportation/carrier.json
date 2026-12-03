@@ -17,17 +17,54 @@
   "timezone": "America/Chicago",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "magnum-transportation",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta",
+    "eta_window",
+    "delivered_at",
+    "offset_timestamps",
+    "weight"
+  ],
   "portal": {
     "searchUrl": "https://magnumlog.com/track-shipment",
     "helpUrl": "https://magnumlog.com/contact",
     "canaryUrl": "https://magnumlog.com/track-shipment",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "delivered_at",
+      "departure_date",
+      "origin",
+      "destination",
+      "weight",
+      "parcel_count",
+      "event_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "delivered_at",
+      "weight"
+    ],
+    "discarded": [
+      "departure_date",
+      "origin",
+      "destination",
+      "parcel_count",
+      "event_details"
+    ],
     "unavailable": []
   },
   "links": [],

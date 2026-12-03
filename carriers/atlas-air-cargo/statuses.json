@@ -1,4 +1,19 @@
 {
   "carrier": "atlas-air-cargo",
-  "entries": []
+  "entries": [
+    {"code": "BKD", "wording": "Booked Shipment", "language": "en", "confirmedBy": "portal", "note": "A booked flight, which the tracker lists under the current booking rather than among the statuses; the adapter leaves it out of the scans."},
+    {"code": "RCS", "wording": "Received Cargo from Shipper", "stage": "accepted", "language": "en", "confirmedBy": "portal"},
+    {"code": "FOH", "wording": "Freight On Hand", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "The goods are in the airline's warehouse at origin."},
+    {"code": "RCT", "wording": "Received From Another Carrier", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Taken over from another airline at a transfer. Right after an acceptance at the waybill's origin the tracker does not show it, and neither does the adapter."},
+    {"code": "DEP", "wording": "Departed Flight", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
+    {"code": "DEP", "wording": "Departed Truck", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "A departure on a road feeder service, which the reply marks with the flight type T."},
+    {"code": "ULD", "wording": "Departed Flight", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The tracker shows it as DEP."},
+    {"code": "ULD", "wording": "Departed Truck", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The tracker shows it as DEP."},
+    {"code": "ARR", "wording": "Arrived", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The tracker shows the code alone; the wording is the adapter's."},
+    {"code": "RCF", "wording": "Received Cargo from Flight", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
+    {"code": "RCF", "wording": "Received Cargo from Truck", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
+    {"code": "TFD", "wording": "Transferred Cargo to Another Airline", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Handed to another airline at a transfer."},
+    {"code": "NFD", "wording": "Notification of Freight & Documents Ready", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "portal", "note": "The consignee or its agent collects the goods from the cargo terminal. Away from the waybill's destination the parser files it in transit."},
+    {"code": "DLV", "wording": "Delivered Cargo to Consignee", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "A delivery of part of the pieces delivers the waybill only once all its pieces are delivered. Away from the waybill's destination the parser files it in transit."}
+  ]
 }

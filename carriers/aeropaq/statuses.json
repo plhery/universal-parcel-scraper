@@ -1,4 +1,80 @@
 {
   "carrier": "aeropaq",
-  "entries": []
+  "entries": [
+    {
+      "wording": "recibido miami",
+      "stage": "accepted",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "Listed among the statuses Aeropaq's tracking script on aeropaq.com shows, in lower case as it compares them, also with two spaces. Receipt at the Miami warehouse, the first step of the site's progress bar."
+    },
+    {
+      "wording": "empacado",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "Listed among the statuses Aeropaq's tracking script on aeropaq.com shows, in lower case as it compares them. Packed, as Domex Expreso and BM Cargo scans on the same platform word it."
+    },
+    {
+      "wording": "embarcado",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "Listed among the statuses Aeropaq's tracking script on aeropaq.com shows, in lower case as it compares them. Shipped, as on Domex Expreso and BM Cargo."
+    },
+    {
+      "wording": "tránsito",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "Listed among the statuses Aeropaq's tracking script on aeropaq.com shows, in lower case as it compares them; also a milestone of the iPlus status page's progress bar."
+    },
+    {
+      "wording": "liberado de aduanas",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "Listed among the statuses Aeropaq's tracking script on aeropaq.com shows, in lower case as it compares them. Released by customs."
+    },
+    {
+      "wording": "liberado",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "Listed among the statuses Aeropaq's tracking script on aeropaq.com shows, in lower case as it compares them, beside liberado de aduanas: a release, read as one after customs."
+    },
+    {
+      "wording": "en distribución",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "Listed among the statuses Aeropaq's tracking script on aeropaq.com shows, in lower case as it compares them, which shows it once though several can come: a movement, not a delivery round."
+    },
+    {
+      "wording": "disponible",
+      "stage": "ready_for_pickup",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "Listed among the statuses Aeropaq's tracking script on aeropaq.com shows, in lower case as it compares them; its Disponible step on the site's progress bar, waiting at the terminal."
+    },
+    {
+      "wording": "entregado",
+      "stage": "delivered",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "Listed among the statuses Aeropaq's tracking script on aeropaq.com shows, in lower case as it compares them; its Entregado step on the site's progress bar."
+    },
+    {
+      "wording": "facturado",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "Listed among the statuses Aeropaq's tracking script on aeropaq.com shows, in lower case as it compares them. Billing, which moves nothing."
+    },
+    {
+      "wording": "pago confirmado",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "Listed among the statuses Aeropaq's tracking script on aeropaq.com shows, in lower case as it compares them. Payment, which moves nothing."
+    }
+  ]
 }

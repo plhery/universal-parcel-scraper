@@ -1,0 +1,98 @@
+{
+  "code": 200,
+  "msg": "ok",
+  "i18nCode": null,
+  "data": [
+    {
+      "trackingNumber": "FM2026031000001",
+      "businessType": null,
+      "exists": true,
+      "canManage": null,
+      "events": [
+        {
+          "eventType": "ORDER_CREATED",
+          "eventTime": "2026-03-10T02:15:00Z",
+          "eventStatus": null,
+          "rawEventText": "Order created",
+          "city": "Ontario",
+          "state": "CA",
+          "country": "US"
+        },
+        {
+          "eventType": "WAREHOUSE_RECEIVED",
+          "eventTime": "2026-03-11T16:40:12Z",
+          "eventStatus": "AF",
+          "rawEventText": "Arrived at warehouse",
+          "city": "Ontario",
+          "state": "CA",
+          "country": "US"
+        },
+        {
+          "eventType": "WAREHOUSE_RECEIVED",
+          "eventTime": "2026-03-11T16:40:12Z",
+          "eventStatus": "AF",
+          "rawEventText": "Arrived at warehouse",
+          "city": "Ontario",
+          "state": "CA",
+          "country": "US"
+        },
+        {
+          "eventType": "TRUNK_TRANSPORT",
+          "eventTime": "2026-03-11T19:00:00Z",
+          "eventStatus": null,
+          "rawEventText": "Trunk transport",
+          "city": "Ontario",
+          "state": "CA",
+          "country": "US"
+        },
+        {
+          "eventType": "OUT_FOR_DELIVERY",
+          "eventTime": "2026-03-12T15:05:41Z",
+          "eventStatus": "OD",
+          "rawEventText": "Out for delivery",
+          "city": "Example City",
+          "state": "CA",
+          "country": "US"
+        },
+        {
+          "eventType": "DELIVERY_FAILED",
+          "eventTime": "2026-03-12T22:10:00Z",
+          "eventStatus": null,
+          "rawEventText": "Delivery attempted",
+          "exceptionReasonCode": "CCR",
+          "city": "Example City",
+          "state": "CA",
+          "country": "US"
+        },
+        {
+          "eventType": null,
+          "eventTime": "2026-03-13T15:00:00Z",
+          "eventStatus": "OD",
+          "rawEventText": "Out for delivery",
+          "city": "Example City",
+          "state": "CA",
+          "country": "US"
+        },
+        {
+          "eventType": "DELIVERED",
+          "eventTime": "2026-03-13T20:32:05Z",
+          "eventStatus": "D1",
+          "rawEventText": "Delivered",
+          "city": "Example City",
+          "state": "CA",
+          "country": "US",
+          "deliveryLocation": "frontdoor"
+        },
+        {
+          "eventType": "DELIVERY_DOCUMENTATION",
+          "eventTime": "2026-03-13T20:33:00Z",
+          "eventStatus": null,
+          "rawEventText": "Delivery documentation",
+          "city": "Example City",
+          "state": "CA",
+          "country": "US"
+        }
+      ]
+    }
+  ]
+}

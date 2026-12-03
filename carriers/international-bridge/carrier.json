@@ -18,18 +18,46 @@
   "timezone": "America/Denver",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "international-bridge",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "eta",
+    "delivered_at",
+    "offset_timestamps"
+  ],
   "portal": {
     "url": "https://tracking.myib.com/?trackingnumber={trackingNumber}",
     "searchUrl": "https://tracking.myib.com/",
     "helpUrl": "https://myib.com/contact-us",
     "canaryUrl": "https://tracking.myib.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "delivered_at",
+      "related_tracking_numbers",
+      "delivery_comments",
+      "contact_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "delivered_at"
+    ],
+    "discarded": [
+      "related_tracking_numbers",
+      "delivery_comments",
+      "contact_details"
+    ],
     "unavailable": []
   },
   "links": [

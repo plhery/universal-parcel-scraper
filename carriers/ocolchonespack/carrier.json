@@ -17,17 +17,45 @@
   "timezone": "America/Mexico_City",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ocolchonespack",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://ocolchonespack.com/guia.php?{trackingNumber}",
     "searchUrl": "https://ocolchonespack.com/home.php",
     "canaryUrl": "https://ocolchonespack.com/home.php",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "remarks",
+      "eta",
+      "delivery_partner",
+      "order_reference",
+      "office_contact_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "remarks"
+    ],
+    "discarded": [
+      "eta",
+      "delivery_partner",
+      "order_reference",
+      "office_contact_details"
+    ],
     "unavailable": []
   },
   "links": [],

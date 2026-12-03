@@ -1,0 +1,118 @@
+{
+  "id": "64cdaa80-f87e-11ee-b920-25d5b7a15e43",
+  "status": "DELIVERED",
+  "created_at": "2024-04-12 03:40:23",
+  "status_history": [
+    {
+      "id": 69090372,
+      "shipping_id": "64cdaa80-f87e-11ee-b920-25d5b7a15e43",
+      "user_id": 27473,
+      "status": "DELIVERED",
+      "shipping_status_reasons_id": null,
+      "details": {
+        "receiver_uid": "",
+        "receiver_phone": "",
+        "courierPosition": {
+          "lat": "0.00000000",
+          "lng": "0.00000000"
+        },
+        "receiver_type_id": 1,
+        "receiver_last_name": "",
+        "receiver_signature": "",
+        "receiver_first_name": "",
+        "receiver_address_extra": "",
+        "receiver_address_number": "",
+        "receiver_address_street": ""
+      },
+      "meta": null,
+      "courier_id": 27473,
+      "created_at": "2024-04-13 00:27:36"
+    },
+    {
+      "id": 69079108,
+      "shipping_id": "64cdaa80-f87e-11ee-b920-25d5b7a15e43",
+      "user_id": 27473,
+      "status": "INTRANSIT",
+      "shipping_status_reasons_id": null,
+      "details": {
+        "courierPosition": {
+          "lat": "0.00000000",
+          "lng": "0.00000000"
+        }
+      },
+      "meta": null,
+      "courier_id": 27473,
+      "created_at": "2024-04-12 20:26:51"
+    },
+    {
+      "id": 69079107,
+      "shipping_id": "64cdaa80-f87e-11ee-b920-25d5b7a15e43",
+      "user_id": 27473,
+      "status": "PICKEDUP",
+      "shipping_status_reasons_id": null,
+      "details": {
+        "courierPosition": {
+          "lat": "0.00000000",
+          "lng": "0.00000000"
+        }
+      },
+      "meta": null,
+      "courier_id": 27473,
+      "created_at": "2024-04-12 20:26:51"
+    },
+    {
+      "id": 69078733,
+      "shipping_id": "64cdaa80-f87e-11ee-b920-25d5b7a15e43",
+      "user_id": 27473,
+      "status": "ATPICKUPPOINT",
+      "shipping_status_reasons_id": null,
+      "details": {
+        "courierPosition": {
+          "lat": "0.00000000",
+          "lng": "0.00000000"
+        }
+      },
+      "meta": null,
+      "courier_id": 27473,
+      "created_at": "2024-04-12 20:23:54"
+    },
+    {
+      "id": 69058928,
+      "shipping_id": "64cdaa80-f87e-11ee-b920-25d5b7a15e43",
+      "user_id": 25614,
+      "status": "CONFIRMED",
+      "shipping_status_reasons_id": null,
+      "details": null,
+      "meta": null,
+      "courier_id": 27473,
+      "created_at": "2024-04-12 17:51:43"
+    },
+    {
+      "id": 69056230,
+      "shipping_id": "64cdaa80-f87e-11ee-b920-25d5b7a15e43",
+      "user_id": 15196,
+      "status": "READY",
+      "shipping_status_reasons_id": null,
+      "details": null,
+      "meta": null,
+      "courier_id": null,
+      "created_at": "2024-04-12 17:25:01"
+    },
+    {
+      "id": 69023077,
+      "shipping_id": "64cdaa80-f87e-11ee-b920-25d5b7a15e43",
+      "user_id": null,
+      "status": "DRAFT",
+      "shipping_status_reasons_id": null,
+      "details": null,
+      "meta": null,
+      "courier_id": null,
+      "created_at": "2024-04-12 03:40:23"
+    }
+  ],
+  "shipping_type": {
+    "id": 1,
+    "name": "regular",
+    "notify_revision_needs": 0
+  }
+}

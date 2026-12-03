@@ -22,17 +22,47 @@
   "timezone": "America/Argentina/Buenos_Aires",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "moova",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "offset_timestamps"
+  ],
   "portal": {
     "url": "https://dashboard.moova.io/external?id={trackingNumber}",
     "searchUrl": "https://www.moova.io/",
     "canaryUrl": "https://www.moova.io/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "recipient_name",
+      "recipient_address",
+      "sender_name",
+      "driver_name",
+      "coordinates",
+      "eta_window"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "recipient_name",
+      "recipient_address",
+      "sender_name",
+      "driver_name",
+      "coordinates",
+      "eta_window"
+    ],
     "unavailable": []
   },
   "links": [

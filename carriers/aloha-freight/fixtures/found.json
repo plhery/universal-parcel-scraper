@@ -1,0 +1,25 @@
+{
+  "data": {
+    "status": "1",
+    "pro": "1234567",
+    "port": "HONOLULU",
+    "vsl_vyg": "EXAMPLE VESSEL 123",
+    "sail_date": "03/02/2026",
+    "unload_date": "03/09/2026",
+    "appointment_date": "03/11/2026",
+    "delivery_date": "03/11/2026",
+    "eta": "03/09/2026",
+    "delivery_information": {}
+  },
+  "api": [
+    {
+      "parameters": {
+        "keyword": "1234567"
+      },
+      "host": "10.11.0.10",
+      "service": "aloha",
+      "program": "PORTAL.SHIPMENT.STATUS",
+      "result": "{\n    &quot;status&quot;: &quot;1&quot;,\n    &quot;pro&quot;: &quot;1234567&quot;\n}"
+    }
+  ]
+}

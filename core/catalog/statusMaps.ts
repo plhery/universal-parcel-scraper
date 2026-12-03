@@ -1522,6 +1522,14 @@ import { statusMap as ctcExpress } from '../../carriers/ctc-express/status.js';
 import { statusMap as kerryExpressTw } from '../../carriers/kerry-express-tw/status.js';
 import { statusMap as xportel } from '../../carriers/xportel/status.js';
 import { statusMap as firstLogistics } from '../../carriers/first-logistics/status.js';
+import { statusMap as fimile } from '../../carriers/fimile/status.js';
+import { statusMap as magnumTransportation } from '../../carriers/magnum-transportation/status.js';
+import { statusMap as internationalBridge } from '../../carriers/international-bridge/status.js';
+import { statusMap as atlasAirCargo } from '../../carriers/atlas-air-cargo/status.js';
+import { statusMap as peruBoxAir } from '../../carriers/peru-box-air/status.js';
+import { statusMap as caribePack } from '../../carriers/caribe-pack/status.js';
+import { statusMap as tupaq } from '../../carriers/tupaq/status.js';
+import { statusMap as aeropaq } from '../../carriers/aeropaq/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -2192,6 +2200,14 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'kerry-express-tw': kerryExpressTw,
   xportel,
   'first-logistics': firstLogistics,
+  fimile,
+  'magnum-transportation': magnumTransportation,
+  'international-bridge': internationalBridge,
+  'atlas-air-cargo': atlasAirCargo,
+  'peru-box-air': peruBoxAir,
+  'caribe-pack': caribePack,
+  tupaq,
+  aeropaq,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,

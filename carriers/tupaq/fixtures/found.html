@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><link rel="stylesheet" type="text/css" href="/tupaq/fe/DXR.axd?r=0_1910,1_33,1_35,1_18,0_1912-RqkBc" /><title>
+	iPlus ERP
+</title><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /><meta charset="utf-8" /><link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.3.1/css/all.css" integrity="sha384-9ralMzdK1QYsk4yBY680hmsb4/hJ98xK3w0TIaJ3ll4POWpWUYaA2bRjGGujGT8w" crossorigin="anonymous" /><link href="../../css/iplus-global.css?v=19" rel="stylesheet" /><link href="../../zz/ccs/iplus-site.css?v=19" rel="stylesheet" /><link href="../../zz/ccs/iplus-site-m1024.css?v=19" rel="stylesheet" media="only screen and (max-width: 1024px)" /><link href="../../zz/ccs/iplus-site-m0768.css?v=19" rel="stylesheet" media="only screen and (max-width: 768px)" /><link href="../../zz/ccs/iplus-site-m0480.css?v=19" rel="stylesheet" media="only screen and (max-width: 480px)" /><link href="../../zz/ccs/iplus-site-m0335.css?v=19" rel="stylesheet" media="only screen and (max-width: 335px)" /><link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400" rel="stylesheet" />
+    <script src="../../js/jquery-1.12.3.min.js"></script>
+    <meta name="robots" content="noindex" />
+    <script type="text/javascript">
+        function GetPBFill(iTrack) {
+            var pb = document.getElementById("ippbfill");
+            if (iTrack == 'Recibido') {
+                pb.style.width = '25%';
+                var ftRecibido = document.getElementById("ippbRecibido");
+                ftRecibido.style.color = 'white';
+                ftRecibido.style.fontWeight = 'normal';
+                ftRecibido.innerHTML = 'Recibido <i class="fal fa-check"></i>'
+                var ftITrack = document.getElementById("div1Track");
+                ftITrack.innerHTML = 'Recibido <i class="fal fa-check"></i>'
+            }
+            if (iTrack == 'Transito') {
+                pb.style.width = '50%';
+                var ftRecibido = document.getElementById("ippbRecibido");
+                ftRecibido.style.color = 'white';
+                ftRecibido.style.fontWeight = 'normal';
+                var ftTransito = document.getElementById("ippbTransito");
+                ftTransito.style.color = 'white';
+                ftTransito.style.fontWeight = 'normal';
+                ftTransito.innerHTML = 'Tránsito <i class="fal fa-check"></i>'
+                var ftITrack = document.getElementById("div1Track");
+                ftITrack.innerHTML = 'Tránsito <i class="fal fa-check"></i>'
+            }
+            if (iTrack == 'Disponible') {
+                pb.style.width = '75%';
+                var ftRecibido = document.getElementById("ippbRecibido");
+                ftRecibido.style.color = 'white';
+                ftRecibido.style.fontWeight = 'normal';
+                var ftTransito = document.getElementById("ippbTransito");
+                ftTransito.style.color = 'white';
+                ftTransito.style.fontWeight = 'normal';
+                var ftDisponible= document.getElementById("ippbDisponible");
+                ftDisponible.style.color = 'white';
+                ftDisponible.style.fontWeight = 'normal';
+                ftDisponible.innerHTML = 'Disponible <i class="fal fa-check"></i>'
+                var ftITrack = document.getElementById("div1Track");
+                ftITrack.innerHTML = 'Disponible <i class="fal fa-check"></i>'
+            }
+            if (iTrack == 'Entregado') {
+                pb.style.width = '100%';
+                var ftRecibido = document.getElementById("ippbRecibido");
+                ftRecibido.style.color = 'white';
+                ftRecibido.style.fontWeight = 'normal';
+                var ftTransito = document.getElementById("ippbTransito");
+                ftTransito.style.color = 'white';
+                ftTransito.style.fontWeight = 'normal';
+                var ftDisponible = document.getElementById("ippbDisponible");
+                ftDisponible.style.color = 'white';
+                ftDisponible.style.fontWeight = 'normal';
+                var ftEntregado = document.getElementById("ippbEntregado");
+                ftEntregado.style.color = 'white';
+                ftEntregado.style.fontWeight = 'normal';
+                ftEntregado.innerHTML = 'Entegado <i class="fal fa-check"></i>'
+                var ftITrack = document.getElementById("div1Track");
+                ftITrack.innerHTML = 'Entegado <i class="fal fa-check"></i>'
+            }
+        }    
+    </script>
+    <style>
+        #divEstatus {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+        }
+
+        .ip-cabecera-estatus {
+            margin: 0;
+            padding: 10px 0;
+            background-color: #FBFCFD;
+            color: #034c79;
+            height: 20px;
+            width: 100%;
+        }        
+
+        /*Movil Screen 480*/
+        @media only screen and (max-width: 480px) {
+            .ip-cabecera {
+                text-align: center;
+            }
+            #div4Track {
+                display: none;
+            }
+            #div1Track {
+            display: unset !important;
+            color: white;
+            }
+        }
+
+        /*DevExpress*/
+
+        .dxgvControl_MetropolisBlue {
+            border-bottom: none !important;
+            border-top: 1px solid #333;
+        }
+    </style>
+    <style>
+        .ip-site-cuerpo {
+            max-width:480px;
+        }
+        html {
+            overflow: hidden !important;
+        }
+    </style>
+    
+</head>
+<body>
+    
+    <form method="post" action="./Estatus.aspx?id=TQ0123456789" id="frmDatos">
+<div class="aspNetHidden">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="QQ4rBmiH3bTYXg0C1/vsxQJVCXE4I7H5Zzn0vvM00+g5zAfR8k1KewizdOpodc97kL2nhgdNsfMmNRqlcHpCzxuNBfNxH53xweJcRhJUGaLV5ZhuBBLvLpVwF3kHJ95bP87FDk+7+VWTDt/unZAimsmNQ7Ni7iGOcg4v8aBO30lVMWoyoFwCkFTZ7UDdjRDaLqhZglQRM5mrJAgyRvQ+SzZA30ticUR6Dr/Z1UJ3jgCbYu2+35ixB6KpgRDF6+D3+hMLtwo8nKBRQfBQHmZJBq3kM/ipM0K4a8YENLTNuCOqBdkLuZtMPHpHz+/vUN8bdhEq/sVEjkIW2XcMHxjByYkhAYsNhjdySY/gQ8rBBmaPG5mhrhX051PGHDmXFMqYWoHYlhSV80gEeArxmjz+V77ozo2ND9tAQx+RNEY0EQ9EBWCuR0iwQwYVPDUszWpHJZTWKMo6YKkvZ9Iyvgd6MiMQlSPsEHapv8/863uJgizPCJE4+QmtLHsemwzNyy5vw0lgdPb2nt1NlqsUASm61wZ7pyH6IjN5ymELxoBi9KluKTnN6CWJug2g4W3qDhG/" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['frmDatos'];
+if (!theForm) {
+    theForm = document.frmDatos;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/tupaq/fe/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZBlJGNXlhlEIMhdu8seDO82SxD01zHMQJwuvim1PEIh5FO15BXlRgzPGarIvpfLikQ2&amp;t=639190689332169432" type="text/javascript"></script>
+
+
+<script src="/tupaq/fe/ScriptResource.axd?d=uHIkleVeDJf4xS50Krz-yEei9ai0w1K_aFSvtKWjWHK3vxaqgpX23NNQfXj5Wab-Ohuw1ZDEVB-ekhXbX385Ay45AYaG0755H5p7aEqYuu27zsBlQf846x3AaqIw5oWBEhA83JfoP96np7mM6CVpe1mYGOwIisgtTOMO0jOJB2E1&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<script src="/tupaq/fe/ScriptResource.axd?d=Jw6tUGWnA15YEa3ai3FadDIgs4aI-7LSzygx4Ge51AWzCBO6rcg_zYtOmQc295RfpPqRGNE2sPudRvIy3tjqoBfdsViZ-YxP2G1x2V-_kpV1Ynsd6MZKy25sJ9CA4jBkp0ZjZfmkbXlr3VrOMbUjcG06Q8QeG7u6-gEMDNtSark1&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<div class="aspNetHidden">
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="B0A03574" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="SREqawh/q7JujKN9CgmTnDaFjUQieqCdyC0Dm1G00cFTdX9WTVR8jZP62XFdI0aLP1L4EAWf/stk/AEa9Y9kPNPhQ9nY2Yuu8Xru+CgIVfcsGm9inpLgzJCCvLoYMcAH" />
+</div>
+        <div class="ip-outer-wrapper">
+            <div class="ip-wrapper">
+                <header style="height:42px;">
+                    <div class="ip-menu-logo"></div>
+                </header>
+                <div class="ip-site-titulo">
+                    
+    <span class="ip-titulo-l"><i class="fal fa-cube"></i>Rastreo</span>
+
+                </div>
+                <div>
+                    <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ctl00$smDatos', 'frmDatos', ['tctl00$upDatos','upDatos'], [], [], 90, 'ctl00');
+//]]>
+</script>
+
+                    <div id="upDatos">
+	
+                            <div id="upProcesando" style="display:none;">
+		
+                                    <div class="ip-cargando-animacion">
+                                        <i class="fal fa-spinner fa-pulse fa-3x fa-fw margin-bottom" aria-hidden="true"></i>
+                                    </div>
+                                
+	</div>
+                            <div class="ip-site-info">
+                                
+    <span id="cphInfo_lInfo"></span>
+
+                            </div>
+                            <div class="ip-site-menu">
+                                
+
+                            </div>
+                            <div class="ip-site-cuerpo">
+                                
+    <div id="pFiltro">
+        <div class="ip-etiqueta">Tracking</div>
+        <div class="ip-campo">
+            <script id="dxis_96684881" src="/tupaq/fe/DXR.axd?r=1_232,1_134,1_225,1_169,1_167,1_175-RqkBc" type="text/javascript"></script><table class="dxeTextBoxSys dxeTextBox_MetropolisBlue dxeTextBoxDefaultWidthSys" id="cphCuerpo_tbTracking" style="width:100%;">
+		<tr>
+			<td class="dxic" style="width:100%;"><input class="dxeEditArea_MetropolisBlue dxeEditAreaSys" id="cphCuerpo_tbTracking_I" name="ctl00$cphCuerpo$tbTracking" onfocus="ASPx.EGotFocus(&#39;cphCuerpo_tbTracking&#39;)" onblur="ASPx.ELostFocus(&#39;cphCuerpo_tbTracking&#39;)" onchange="ASPx.EValueChanged(&#39;cphCuerpo_tbTracking&#39;)" type="text" /></td>
+		</tr>
+	</table><script id="dxss_1204613628" type="text/javascript">
+<!--
+ASPx.AddDisabledItems('cphCuerpo_tbTracking',[[['dxeDisabled_MetropolisBlue'],[''],['','I']]]);
+
+var dxo = new ASPxClientTextBox('cphCuerpo_tbTracking');
+dxo.InitGlobalVariable('tbTracking');
+dxo.uniqueID = 'ctl00$cphCuerpo$tbTracking';
+dxo.initialFocused = true;
+dxo.RequireStyleDecoration();
+dxo.styleDecoration.AddStyle('F','dxeFocused_MetropolisBlue','');
+dxo.AfterCreate();
+
+//-->
+</script>
+        </div>
+        <div class="ip-campo">
+            <input type="submit" name="ctl00$cphCuerpo$bRastrear" value="Rastrear" id="cphCuerpo_bRastrear" class="ip-boton-m" />                
+        </div>
+    </div>    
+    <div id="cphCuerpo_pDatos">
+        <div id="divEstatus">
+            <div>
+                <span id="cphCuerpo_lRecepcion" style="font-weight:normal;">TQ0123456789</span>
+            </div>
+            <div class="ip-cabecera-estatus">            
+                <div id="div1Track" style="color: #FFFFFF">ITrack</div>
+                <div id="div4Track">
+                    <div class="ip-pb-block">
+                        <div class="ip-pb-progress">
+                            <div id="ippbfill" class="ip-pb-fill" style="width:25%"></div>
+                        </div>                    
+                        <span id="ippbRecibido" class="ip-pb-recibido" style="color: #FFFFFF">Recibido</span>
+                        <span id="ippbTransito" class="ip-pb-transito" style="color: #000000">Tránsito</span>
+                        <span id="ippbDisponible" class="ip-pb-disponible" style="color: #000000">Disponible</span>
+                        <span id="ippbEntregado" class="ip-pb-entregado" style="color: #000000">Entregado</span>                                
+                    </div>
+                </div>
+            </div>
+            <table class="dxgvControl_MetropolisBlue" id="cphCuerpo_gvEstatus" style="width:100%;border-collapse:separate;">
+			<tr>
+				<td><div class="dxgvCSD" style="height:420px;width:100%;position:relative;overflow-x:hidden;overflow-y:auto;">
+					<table id="cphCuerpo_gvEstatus_DXMainTable" class="dxgvTable_MetropolisBlue dxgvRBB" onclick="ASPx.GTableClick(&#39;cphCuerpo_gvEstatus&#39;, event);" style="width:100%;empty-cells:show;table-layout:fixed;overflow:hidden;">
+						<tr class="dxgvArm">
+							<td></td><td class="dxgvDI dxgvAIC" style="width:22px;"></td>
+						</tr><tr id="cphCuerpo_gvEstatus_DXADRow" class="dxgvDetailRow_MetropolisBlue dxgvADR" style="display:none;">
+							<td class="dxgv dxgvDetailCell_MetropolisBlue"></td><td class="dxgvAIC dxgv" style="border-left-width:0px;border-right-width:0px;">&nbsp;</td>
+						</tr><tr id="cphCuerpo_gvEstatus_DXDataRow0" class="dxgvDataRow_MetropolisBlue">
+							<td id="cphCuerpo_gvEstatus_tccell0_0" class="dxgv" style="padding-top:10px;padding-bottom:10px;border-left-width:0px;border-right-width:0px;">
+                            <div><span style="font-weight:400;">Entregado</span></div><div>2026.03.14  &nbsp;&nbsp;<b>|</b>&nbsp;&nbsp;  10:32 AM&nbsp;&nbsp;<b>|</b>&nbsp;&nbsp;Santo Domingo</div>
+                        </td><td class="dxgvAIC dxgv" style="width:0px;border-left-width:0px;"></td>
+						</tr><tr id="cphCuerpo_gvEstatus_DXDataRow1" class="dxgvDataRow_MetropolisBlue dxgvDataRowAlt_MetropolisBlue" style="background-color:#FBFCFD;">
+							<td id="cphCuerpo_gvEstatus_tccell1_0" class="dxgv" style="padding-top:10px;padding-bottom:10px;border-left-width:0px;border-right-width:0px;">
+                            <div><span style="font-weight:400;">Disponible</span></div><div>2026.03.13  &nbsp;&nbsp;<b>|</b>&nbsp;&nbsp;  04:15 PM&nbsp;&nbsp;<b>|</b>&nbsp;&nbsp;Santo Domingo</div>
+                        </td><td class="dxgvAIC dxgv" style="width:0px;border-left-width:0px;"></td>
+						</tr><tr id="cphCuerpo_gvEstatus_DXDataRow2" class="dxgvDataRow_MetropolisBlue">
+							<td id="cphCuerpo_gvEstatus_tccell2_0" class="dxgv" style="padding-top:10px;padding-bottom:10px;border-left-width:0px;border-right-width:0px;">
+                            <div><span style="font-weight:400;">Aduana</span></div><div>2026.03.12  &nbsp;&nbsp;<b>|</b>&nbsp;&nbsp;  09:20 AM&nbsp;&nbsp;<b>|</b>&nbsp;&nbsp;Santo Domingo</div>
+                        </td><td class="dxgvAIC dxgv" style="width:0px;border-left-width:0px;"></td>
+						</tr><tr id="cphCuerpo_gvEstatus_DXDataRow3" class="dxgvDataRow_MetropolisBlue dxgvDataRowAlt_MetropolisBlue" style="background-color:#FBFCFD;">
+							<td id="cphCuerpo_gvEstatus_tccell3_0" class="dxgv" style="padding-top:10px;padding-bottom:10px;border-left-width:0px;border-right-width:0px;">
+                            <div><span style="font-weight:400;">Tránsito</span></div><div>2026.03.11  &nbsp;&nbsp;<b>|</b>&nbsp;&nbsp;  02:46 PM&nbsp;&nbsp;<b>|</b>&nbsp;&nbsp;Miami</div>
+                        </td><td class="dxgvAIC dxgv" style="width:0px;border-left-width:0px;"></td>
+						</tr><tr id="cphCuerpo_gvEstatus_DXDataRow4" class="dxgvDataRow_MetropolisBlue">
+							<td id="cphCuerpo_gvEstatus_tccell4_0" class="dxgv" style="padding-top:10px;padding-bottom:10px;border-left-width:0px;border-right-width:0px;">
+                            <div><span style="font-weight:400;">Recibido</span></div><div>2026.03.10  &nbsp;&nbsp;<b>|</b>&nbsp;&nbsp;  11:42 AM</div>
+                        </td><td class="dxgvAIC dxgv" style="width:0px;border-left-width:0px;"></td>
+						</tr>
+					</table>
+				</div><table id="cphCuerpo_gvEstatus_LP" class="dxgvLoadingPanel_MetropolisBlue" style="left:0px;top:0px;z-index:30000;display:none;">
+					<tr>
+						<td class="dx" style="padding-right:0px;"><img class="dxlp-loadingImage dxlp-imgPosLeft" src="/tupaq/fe/DXR.axd?r=1_37-RqkBc" alt="" style="vertical-align:middle;" /></td><td class="dx" style="padding-left:0px;"><span id="cphCuerpo_gvEstatus_TL">Loading&hellip;</span></td>
+					</tr>
+				</table><div id="cphCuerpo_gvEstatus_LD" class="dxgvLoadingDiv_MetropolisBlue" style="display:none;z-index:29999;position:absolute;">
+				</div><img id="cphCuerpo_gvEstatus_IADD" class="dxGridView_gvDragAndDropArrowDown_MetropolisBlue" src="/tupaq/fe/DXR.axd?r=1_37-RqkBc" alt="|" style="position:absolute;visibility:hidden;top:-100px;" /><img id="cphCuerpo_gvEstatus_IADU" class="dxGridView_gvDragAndDropArrowUp_MetropolisBlue" src="/tupaq/fe/DXR.axd?r=1_37-RqkBc" alt="|" style="position:absolute;visibility:hidden;top:-100px;" /><img id="cphCuerpo_gvEstatus_IDHF" class="dxGridView_gvDragAndDropHideColumn_MetropolisBlue" src="/tupaq/fe/DXR.axd?r=1_37-RqkBc" alt="Hide" style="position:absolute;visibility:hidden;top:-100px;" /></td>
+			</tr>
+		</table>
+        </div>
+	</div>    
+        
+
+                            </div>
+                        
+</div>
+                    <div class="ip-site-cuerpo">
+                        
+                        
+                    </div>
+                </div>
+                <div class="ip-site-accion">
+                    
+                            
+                </div>    
+                <div class="ip-site-pie">
+                    
+
+                </div>
+            </div>
+        </div>
+    
+
+<script type="text/javascript">
+//<![CDATA[
+Sys.Application.add_init(function() {
+    $create(Sys.UI._UpdateProgress, {"associatedUpdatePanelId":null,"displayAfter":500,"dynamicLayout":true}, null, null, $get("upProcesando"));
+});
+//]]>
+</script>
+</form>
+    <div class="ip-site-cuerpo" style="padding:10px 0;">
+        <a href="https://iplus.do/" target="_blank" style="color:#333;font-size:12px;">Powered by iPlus Technology</a>
+    </div>
+    
+</body>
+</html>

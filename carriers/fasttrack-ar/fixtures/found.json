@@ -1,0 +1,37 @@
+{
+  "status": "ok",
+  "guia": {
+    "estado": "Entregado",
+    "fechas": [
+      {
+        "estado": "Ingresado",
+        "hora": "09:12",
+        "descripcion": "",
+        "fecha": "02/03/2026",
+        "receptor": ""
+      },
+      {
+        "estado": "En distribución",
+        "hora": "08:05",
+        "descripcion": "Salió a reparto",
+        "fecha": "05/03/2026",
+        "receptor": ""
+      },
+      {
+        "estado": "En distribución",
+        "hora": "08:05",
+        "descripcion": "Salió a reparto",
+        "fecha": "05/03/2026",
+        "receptor": ""
+      },
+      {
+        "estado": "Entregado",
+        "hora": "14:32",
+        "descripcion": null,
+        "fecha": "05/03/2026",
+        "receptor": "EXAMPLE RECEIVER"
+      }
+    ]
+  },
+  "fecha_pactada": "06/03/2026"
+}

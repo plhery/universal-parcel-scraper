@@ -16,17 +16,46 @@
   "timezone": "America/Monterrey",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "dylo-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://dashboard-parner.dylo.com/rastreo",
     "helpUrl": "https://dylo.com/overland-2/",
     "canaryUrl": "https://dashboard-parner.dylo.com/rastreo",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "progress_rail",
+      "service_name",
+      "origin",
+      "destination",
+      "eta",
+      "delivered_at",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "progress_rail",
+      "service_name",
+      "origin",
+      "destination",
+      "eta",
+      "delivered_at",
+      "remarks"
+    ],
     "unavailable": []
   },
   "links": [],

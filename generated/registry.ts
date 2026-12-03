@@ -50,6 +50,7 @@ import { adapter as adiexpress } from '../carriers/adiexpress/adapter.js';
 import { adapter as adlDelivery } from '../carriers/adl-delivery/adapter.js';
 import { adapter as adsIntl } from '../carriers/ads-intl/adapter.js';
 import { adapter as aerolineasArgentinasCargo } from '../carriers/aerolineas-argentinas-cargo/adapter.js';
+import { adapter as aeropaq } from '../carriers/aeropaq/adapter.js';
 import { adapter as aeropost } from '../carriers/aeropost/adapter.js';
 import { adapter as aetosCourier } from '../carriers/aetos-courier/adapter.js';
 import { adapter as aexParaguay } from '../carriers/aex-paraguay/adapter.js';
@@ -82,6 +83,7 @@ import { adapter as algeriePoste } from '../carriers/algerie-poste/adapter.js';
 import { adapter as aliexpress } from '../carriers/aliexpress/adapter.js';
 import { adapter as allegroOne } from '../carriers/allegro-one/adapter.js';
 import { adapter as alliedCouriersAndLogistics } from '../carriers/allied-couriers-and-logistics/adapter.js';
+import { adapter as alohaFreight } from '../carriers/aloha-freight/adapter.js';
 import { adapter as alphastline } from '../carriers/alphastline/adapter.js';
 import { adapter as altcampExpress } from '../carriers/altcamp-express/adapter.js';
 import { adapter as altexCurier } from '../carriers/altex-curier/adapter.js';
@@ -169,6 +171,7 @@ import { adapter as athensOneCourier } from '../carriers/athens-one-courier/adap
 import { adapter as atlCourier } from '../carriers/atl-courier/adapter.js';
 import { adapter as atlanticContainerLine } from '../carriers/atlantic-container-line/adapter.js';
 import { adapter as atlanticCourier } from '../carriers/atlantic-courier/adapter.js';
+import { adapter as atlasAirCargo } from '../carriers/atlas-air-cargo/adapter.js';
 import { adapter as atlasExpressCourier } from '../carriers/atlas-express-courier/adapter.js';
 import { adapter as atsHealthcare } from '../carriers/ats-healthcare/adapter.js';
 import { adapter as auhawk } from '../carriers/auhawk/adapter.js';
@@ -326,6 +329,7 @@ import { adapter as cargolux } from '../carriers/cargolux/adapter.js';
 import { adapter as cargomini } from '../carriers/cargomini/adapter.js';
 import { adapter as cargox } from '../carriers/cargox/adapter.js';
 import { adapter as cargus } from '../carriers/cargus/adapter.js';
+import { adapter as caribePack } from '../carriers/caribe-pack/adapter.js';
 import { adapter as carrybee } from '../carriers/carrybee/adapter.js';
 import { adapter as casellaExpress } from '../carriers/casella-express/adapter.js';
 import { adapter as castleParcels } from '../carriers/castle-parcels/adapter.js';
@@ -635,6 +639,7 @@ import { adapter as dxPartners } from '../carriers/dx-partners/adapter.js';
 import { adapter as dybExpress } from '../carriers/dyb-express/adapter.js';
 import { adapter as dyexpress } from '../carriers/dyexpress/adapter.js';
 import { adapter as dyjExpress } from '../carriers/dyj-express/adapter.js';
+import { adapter as dyloExpress } from '../carriers/dylo-express/adapter.js';
 import { adapter as dynalogic } from '../carriers/dynalogic/adapter.js';
 import { adapter as dypaq } from '../carriers/dypaq/adapter.js';
 import { adapter as eCommerceInternational } from '../carriers/e-commerce-international/adapter.js';
@@ -687,6 +692,8 @@ import { adapter as enset } from '../carriers/enset/adapter.js';
 import { adapter as enviaColombia } from '../carriers/envia-colombia/adapter.js';
 import { adapter as envialia } from '../carriers/envialia/adapter.js';
 import { adapter as enviamosComunicaciones } from '../carriers/enviamos-comunicaciones/adapter.js';
+import { adapter as enviopackAr } from '../carriers/enviopack-ar/adapter.js';
+import { adapter as enviopackMx } from '../carriers/enviopack-mx/adapter.js';
 import { adapter as eparcelKr } from '../carriers/eparcel-kr/adapter.js';
 import { adapter as epexColombia } from '../carriers/epex-colombia/adapter.js';
 import { adapter as episodioVolumoso } from '../carriers/episodio-volumoso/adapter.js';
@@ -759,6 +766,7 @@ import { adapter as fastdrop } from '../carriers/fastdrop/adapter.js';
 import { adapter as fasterShipe } from '../carriers/faster-shipe/adapter.js';
 import { adapter as fastfrate } from '../carriers/fastfrate/adapter.js';
 import { adapter as fastgo } from '../carriers/fastgo/adapter.js';
+import { adapter as fasttrackAr } from '../carriers/fasttrack-ar/adapter.js';
 import { adapter as fastwayZa } from '../carriers/fastway-za/adapter.js';
 import { adapter as fedex } from '../carriers/fedex/adapter.js';
 import { adapter as fedexFreight } from '../carriers/fedex-freight/adapter.js';
@@ -787,6 +795,7 @@ import { adapter as ferryboatLogistics } from '../carriers/ferryboat-logistics/a
 import { adapter as fezDelivery } from '../carriers/fez-delivery/adapter.js';
 import { adapter as fftm } from '../carriers/fftm/adapter.js';
 import { adapter as fgDelivery } from '../carriers/fg-delivery/adapter.js';
+import { adapter as fimile } from '../carriers/fimile/adapter.js';
 import { adapter as finalMilePt } from '../carriers/final-mile-pt/adapter.js';
 import { adapter as firstDeliveryAndLogistics } from '../carriers/first-delivery-and-logistics/adapter.js';
 import { adapter as firstFlightMe } from '../carriers/first-flight-me/adapter.js';
@@ -1110,6 +1119,7 @@ import { adapter as huayingtong } from '../carriers/huayingtong/adapter.js';
 import { adapter as huayoutong } from '../carriers/huayoutong/adapter.js';
 import { adapter as huayueInternational } from '../carriers/huayue-international/adapter.js';
 import { adapter as huayutong } from '../carriers/huayutong/adapter.js';
+import { adapter as hubDelivery } from '../carriers/hub-delivery/adapter.js';
 import { adapter as hubologistics } from '../carriers/hubologistics/adapter.js';
 import { adapter as huicheng } from '../carriers/huicheng/adapter.js';
 import { adapter as huidaInternational } from '../carriers/huida-international/adapter.js';
@@ -1164,6 +1174,7 @@ import { adapter as interCompanyDespatch } from '../carriers/inter-company-despa
 import { adapter as interCourier } from '../carriers/inter-courier/adapter.js';
 import { adapter as interlogistica } from '../carriers/interlogistica/adapter.js';
 import { adapter as intermountainExpress } from '../carriers/intermountain-express/adapter.js';
+import { adapter as internationalBridge } from '../carriers/international-bridge/adapter.js';
 import { adapter as internetExpress } from '../carriers/internet-express/adapter.js';
 import { adapter as interparcelAu } from '../carriers/interparcel-au/adapter.js';
 import { adapter as interparcelUk } from '../carriers/interparcel-uk/adapter.js';
@@ -1510,9 +1521,11 @@ import { adapter as maersk } from '../carriers/maersk/adapter.js';
 import { adapter as maerskEcommerce } from '../carriers/maersk-ecommerce/adapter.js';
 import { adapter as magfTransportes } from '../carriers/magf-transportes/adapter.js';
 import { adapter as magicTrans } from '../carriers/magic-trans/adapter.js';
+import { adapter as magnumTransportation } from '../carriers/magnum-transportation/adapter.js';
 import { adapter as magyarPosta } from '../carriers/magyar-posta/adapter.js';
 import { adapter as maifengInternational } from '../carriers/maifeng-international/adapter.js';
 import { adapter as mailamericas } from '../carriers/mailamericas/adapter.js';
+import { adapter as mailex } from '../carriers/mailex/adapter.js';
 import { adapter as mailpak } from '../carriers/mailpak/adapter.js';
 import { adapter as mailplusAu } from '../carriers/mailplus-au/adapter.js';
 import { adapter as maimaiLogistics } from '../carriers/maimai-logistics/adapter.js';
@@ -1597,10 +1610,12 @@ import { adapter as mondegoExpress } from '../carriers/mondego-express/adapter.j
 import { adapter as mondialRelay } from '../carriers/mondial-relay/adapter.js';
 import { adapter as mongolInfinityPost } from '../carriers/mongol-infinity-post/adapter.js';
 import { adapter as monsoonLogistics } from '../carriers/monsoon-logistics/adapter.js';
+import { adapter as moova } from '../carriers/moova/adapter.js';
 import { adapter as moranTransportation } from '../carriers/moran-transportation/adapter.js';
 import { adapter as morelink56 } from '../carriers/morelink56/adapter.js';
 import { adapter as morningGlobal } from '../carriers/morning-global/adapter.js';
 import { adapter as mountainMovers } from '../carriers/mountain-movers/adapter.js';
+import { adapter as movicarga } from '../carriers/movicarga/adapter.js';
 import { adapter as mrlGlobal } from '../carriers/mrl-global/adapter.js';
 import { adapter as mrw } from '../carriers/mrw/adapter.js';
 import { adapter as msc } from '../carriers/msc/adapter.js';
@@ -1655,6 +1670,7 @@ import { adapter as obibox } from '../carriers/obibox/adapter.js';
 import { adapter as oca } from '../carriers/oca/adapter.js';
 import { adapter as ocasa } from '../carriers/ocasa/adapter.js';
 import { adapter as oceanNetworkExpress } from '../carriers/ocean-network-express/adapter.js';
+import { adapter as ocolchonespack } from '../carriers/ocolchonespack/adapter.js';
 import { adapter as ocsAna } from '../carriers/ocs-ana/adapter.js';
 import { adapter as octopusLogistics } from '../carriers/octopus-logistics/adapter.js';
 import { adapter as odmExpress } from '../carriers/odm-express/adapter.js';
@@ -1761,6 +1777,7 @@ import { adapter as pennStarTransport } from '../carriers/penn-star-transport/ad
 import { adapter as performWorldwide } from '../carriers/perform-worldwide/adapter.js';
 import { adapter as performanceFreight } from '../carriers/performance-freight/adapter.js';
 import { adapter as personalTouchCourier } from '../carriers/personal-touch-courier/adapter.js';
+import { adapter as peruBoxAir } from '../carriers/peru-box-air/adapter.js';
 import { adapter as pfcExpress } from '../carriers/pfc-express/adapter.js';
 import { adapter as pflogistics } from '../carriers/pflogistics/adapter.js';
 import { adapter as phantomCouriers } from '../carriers/phantom-couriers/adapter.js';
@@ -2270,6 +2287,7 @@ import { adapter as tiki } from '../carriers/tiki/adapter.js';
 import { adapter as timeDefiniteLogistics } from '../carriers/time-definite-logistics/adapter.js';
 import { adapter as timeMatters } from '../carriers/time-matters/adapter.js';
 import { adapter as timelyTitan } from '../carriers/timely-titan/adapter.js';
+import { adapter as tinypack } from '../carriers/tinypack/adapter.js';
 import { adapter as tipsa } from '../carriers/tipsa/adapter.js';
 import { adapter as tirupatiCourier } from '../carriers/tirupati-courier/adapter.js';
 import { adapter as titanFreightSystems } from '../carriers/titan-freight-systems/adapter.js';
@@ -2323,6 +2341,7 @@ import { adapter as transcorp } from '../carriers/transcorp/adapter.js';
 import { adapter as transcruzado } from '../carriers/transcruzado/adapter.js';
 import { adapter as transdirect } from '../carriers/transdirect/adapter.js';
 import { adapter as transglobalExpress } from '../carriers/transglobal-express/adapter.js';
+import { adapter as transgoMx } from '../carriers/transgo-mx/adapter.js';
 import { adapter as transjol } from '../carriers/transjol/adapter.js';
 import { adapter as translamelas } from '../carriers/translamelas/adapter.js';
 import { adapter as translinkShipping } from '../carriers/translink-shipping/adapter.js';
@@ -2356,6 +2375,7 @@ import { adapter as tuodatong } from '../carriers/tuodatong/adapter.js';
 import { adapter as tuojieSupplyChain } from '../carriers/tuojie-supply-chain/adapter.js';
 import { adapter as tuomeida } from '../carriers/tuomeida/adapter.js';
 import { adapter as tuoshengInternational } from '../carriers/tuosheng-international/adapter.js';
+import { adapter as tupaq } from '../carriers/tupaq/adapter.js';
 import { adapter as turkonLine } from '../carriers/turkon-line/adapter.js';
 import { adapter as tuskLogistics } from '../carriers/tusk-logistics/adapter.js';
 import { adapter as tusou } from '../carriers/tusou/adapter.js';
@@ -2832,6 +2852,7 @@ export const REGISTRY: RegistryDefinition = {
     "adl-delivery": adlDelivery,
     "ads-intl": adsIntl,
     "aerolineas-argentinas-cargo": aerolineasArgentinasCargo,
+    "aeropaq": aeropaq,
     "aeropost": aeropost,
     "aetos-courier": aetosCourier,
     "aex-paraguay": aexParaguay,
@@ -2864,6 +2885,7 @@ export const REGISTRY: RegistryDefinition = {
     "aliexpress": aliexpress,
     "allegro-one": allegroOne,
     "allied-couriers-and-logistics": alliedCouriersAndLogistics,
+    "aloha-freight": alohaFreight,
     "alphastline": alphastline,
     "altcamp-express": altcampExpress,
     "altex-curier": altexCurier,
@@ -2951,6 +2973,7 @@ export const REGISTRY: RegistryDefinition = {
     "atl-courier": atlCourier,
     "atlantic-container-line": atlanticContainerLine,
     "atlantic-courier": atlanticCourier,
+    "atlas-air-cargo": atlasAirCargo,
     "atlas-express-courier": atlasExpressCourier,
     "ats-healthcare": atsHealthcare,
     "auhawk": auhawk,
@@ -3108,6 +3131,7 @@ export const REGISTRY: RegistryDefinition = {
     "cargomini": cargomini,
     "cargox": cargox,
     "cargus": cargus,
+    "caribe-pack": caribePack,
     "carrybee": carrybee,
     "casella-express": casellaExpress,
     "castle-parcels": castleParcels,
@@ -3417,6 +3441,7 @@ export const REGISTRY: RegistryDefinition = {
     "dyb-express": dybExpress,
     "dyexpress": dyexpress,
     "dyj-express": dyjExpress,
+    "dylo-express": dyloExpress,
     "dynalogic": dynalogic,
     "dypaq": dypaq,
     "e-commerce-international": eCommerceInternational,
@@ -3469,6 +3494,8 @@ export const REGISTRY: RegistryDefinition = {
     "envia-colombia": enviaColombia,
     "envialia": envialia,
     "enviamos-comunicaciones": enviamosComunicaciones,
+    "enviopack-ar": enviopackAr,
+    "enviopack-mx": enviopackMx,
     "eparcel-kr": eparcelKr,
     "epex-colombia": epexColombia,
     "episodio-volumoso": episodioVolumoso,
@@ -3541,6 +3568,7 @@ export const REGISTRY: RegistryDefinition = {
     "faster-shipe": fasterShipe,
     "fastfrate": fastfrate,
     "fastgo": fastgo,
+    "fasttrack-ar": fasttrackAr,
     "fastway-za": fastwayZa,
     "fedex": fedex,
     "fedex-freight": fedexFreight,
@@ -3569,6 +3597,7 @@ export const REGISTRY: RegistryDefinition = {
     "fez-delivery": fezDelivery,
     "fftm": fftm,
     "fg-delivery": fgDelivery,
+    "fimile": fimile,
     "final-mile-pt": finalMilePt,
     "first-delivery-and-logistics": firstDeliveryAndLogistics,
     "first-flight-me": firstFlightMe,
@@ -3892,6 +3921,7 @@ export const REGISTRY: RegistryDefinition = {
     "huayoutong": huayoutong,
     "huayue-international": huayueInternational,
     "huayutong": huayutong,
+    "hub-delivery": hubDelivery,
     "hubologistics": hubologistics,
     "huicheng": huicheng,
     "huida-international": huidaInternational,
@@ -3946,6 +3976,7 @@ export const REGISTRY: RegistryDefinition = {
     "inter-courier": interCourier,
     "interlogistica": interlogistica,
     "intermountain-express": intermountainExpress,
+    "international-bridge": internationalBridge,
     "internet-express": internetExpress,
     "interparcel-au": interparcelAu,
     "interparcel-uk": interparcelUk,
@@ -4292,9 +4323,11 @@ export const REGISTRY: RegistryDefinition = {
     "maersk-ecommerce": maerskEcommerce,
     "magf-transportes": magfTransportes,
     "magic-trans": magicTrans,
+    "magnum-transportation": magnumTransportation,
     "magyar-posta": magyarPosta,
     "maifeng-international": maifengInternational,
     "mailamericas": mailamericas,
+    "mailex": mailex,
     "mailpak": mailpak,
     "mailplus-au": mailplusAu,
     "maimai-logistics": maimaiLogistics,
@@ -4379,10 +4412,12 @@ export const REGISTRY: RegistryDefinition = {
     "mondial-relay": mondialRelay,
     "mongol-infinity-post": mongolInfinityPost,
     "monsoon-logistics": monsoonLogistics,
+    "moova": moova,
     "moran-transportation": moranTransportation,
     "morelink56": morelink56,
     "morning-global": morningGlobal,
     "mountain-movers": mountainMovers,
+    "movicarga": movicarga,
     "mrl-global": mrlGlobal,
     "mrw": mrw,
     "msc": msc,
@@ -4437,6 +4472,7 @@ export const REGISTRY: RegistryDefinition = {
     "oca": oca,
     "ocasa": ocasa,
     "ocean-network-express": oceanNetworkExpress,
+    "ocolchonespack": ocolchonespack,
     "ocs-ana": ocsAna,
     "octopus-logistics": octopusLogistics,
     "odm-express": odmExpress,
@@ -4543,6 +4579,7 @@ export const REGISTRY: RegistryDefinition = {
     "perform-worldwide": performWorldwide,
     "performance-freight": performanceFreight,
     "personal-touch-courier": personalTouchCourier,
+    "peru-box-air": peruBoxAir,
     "pfc-express": pfcExpress,
     "pflogistics": pflogistics,
     "phantom-couriers": phantomCouriers,
@@ -5052,6 +5089,7 @@ export const REGISTRY: RegistryDefinition = {
     "time-definite-logistics": timeDefiniteLogistics,
     "time-matters": timeMatters,
     "timely-titan": timelyTitan,
+    "tinypack": tinypack,
     "tipsa": tipsa,
     "tirupati-courier": tirupatiCourier,
     "titan-freight-systems": titanFreightSystems,
@@ -5105,6 +5143,7 @@ export const REGISTRY: RegistryDefinition = {
     "transcruzado": transcruzado,
     "transdirect": transdirect,
     "transglobal-express": transglobalExpress,
+    "transgo-mx": transgoMx,
     "transjol": transjol,
     "translamelas": translamelas,
     "translink-shipping": translinkShipping,
@@ -5138,6 +5177,7 @@ export const REGISTRY: RegistryDefinition = {
     "tuojie-supply-chain": tuojieSupplyChain,
     "tuomeida": tuomeida,
     "tuosheng-international": tuoshengInternational,
+    "tupaq": tupaq,
     "turkon-line": turkonLine,
     "tusk-logistics": tuskLogistics,
     "tusou": tusou,
@@ -5633,7 +5673,7 @@ export const REGISTRY: RegistryDefinition = {
     "ads-intl": "ads-intl",
     "aerolineas-argentinas-cargo": "aerolineas-argentinas-cargo",
     "aeronet": "universal",
-    "aeropaq": "universal",
+    "aeropaq": "aeropaq",
     "aeropost": "aeropost",
     "aetos-courier": "aetos-courier",
     "aex-paraguay": "aex-paraguay",
@@ -5697,7 +5737,7 @@ export const REGISTRY: RegistryDefinition = {
     "allied-express": "universal",
     "alljoy": "universal",
     "aloha-air-cargo": "universal",
-    "aloha-freight": "universal",
+    "aloha-freight": "aloha-freight",
     "alpha-cargo-th": "universal",
     "alphastline": "alphastline",
     "altcamp-express": "altcamp-express",
@@ -5811,7 +5851,7 @@ export const REGISTRY: RegistryDefinition = {
     "atl-courier": "atl-courier",
     "atlantic-container-line": "atlantic-container-line",
     "atlantic-courier": "atlantic-courier",
-    "atlas-air-cargo": "universal",
+    "atlas-air-cargo": "atlas-air-cargo",
     "atlas-express-courier": "atlas-express-courier",
     "atlas-shippers": "universal",
     "ats-healthcare": "ats-healthcare",
@@ -6029,7 +6069,7 @@ export const REGISTRY: RegistryDefinition = {
     "cargomini": "cargomini",
     "cargox": "cargox",
     "cargus": "cargus",
-    "caribe-pack": "universal",
+    "caribe-pack": "caribe-pack",
     "carry-flap": "universal",
     "carrybee": "carrybee",
     "casella-express": "casella-express",
@@ -6425,7 +6465,7 @@ export const REGISTRY: RegistryDefinition = {
     "dyb-express": "dyb-express",
     "dyexpress": "dyexpress",
     "dyj-express": "dyj-express",
-    "dylo-express": "universal",
+    "dylo-express": "dylo-express",
     "dynalogic": "dynalogic",
     "dypaq": "dypaq",
     "e-cargo": "universal",
@@ -6497,8 +6537,8 @@ export const REGISTRY: RegistryDefinition = {
     "envia-colombia": "envia-colombia",
     "envialia": "envialia",
     "enviamos-comunicaciones": "enviamos-comunicaciones",
-    "enviopack-ar": "universal",
-    "enviopack-mx": "universal",
+    "enviopack-ar": "enviopack-ar",
+    "enviopack-mx": "enviopack-mx",
     "epaka": "universal",
     "eparcel-kr": "eparcel-kr",
     "epex-colombia": "epex-colombia",
@@ -6598,7 +6638,7 @@ export const REGISTRY: RegistryDefinition = {
     "fastfrate": "fastfrate",
     "fastgo": "fastgo",
     "fastship-th": "universal",
-    "fasttrack-ar": "universal",
+    "fasttrack-ar": "fasttrack-ar",
     "fastway-za": "fastway-za",
     "fastwl": "universal",
     "favorita-transportes": "universal",
@@ -6633,7 +6673,7 @@ export const REGISTRY: RegistryDefinition = {
     "fg-delivery": "fg-delivery",
     "fiege-netherlands": "universal",
     "fillo": "universal",
-    "fimile": "universal",
+    "fimile": "fimile",
     "final-mile-pt": "final-mile-pt",
     "first-delivery-and-logistics": "first-delivery-and-logistics",
     "first-delivery-tn": "universal",
@@ -7029,7 +7069,7 @@ export const REGISTRY: RegistryDefinition = {
     "huayoutong": "huayoutong",
     "huayue-international": "huayue-international",
     "huayutong": "huayutong",
-    "hub-delivery": "universal",
+    "hub-delivery": "hub-delivery",
     "hub-group-final-mile": "universal",
     "hubologistics": "hubologistics",
     "huicheng": "huicheng",
@@ -7101,7 +7141,7 @@ export const REGISTRY: RegistryDefinition = {
     "interfjord": "universal",
     "interlogistica": "interlogistica",
     "intermountain-express": "intermountain-express",
-    "international-bridge": "universal",
+    "international-bridge": "international-bridge",
     "internet-express": "internet-express",
     "interparcel-au": "interparcel-au",
     "interparcel-uk": "interparcel-uk",
@@ -7536,7 +7576,7 @@ export const REGISTRY: RegistryDefinition = {
     "magf-transportes": "magf-transportes",
     "magic-trans": "magic-trans",
     "magnit-post": "universal",
-    "magnum-transportation": "universal",
+    "magnum-transportation": "magnum-transportation",
     "magyar-posta": "magyar-posta",
     "mahex": "universal",
     "maifeng-international": "maifeng-international",
@@ -7544,7 +7584,7 @@ export const REGISTRY: RegistryDefinition = {
     "mail-express-it": "universal",
     "mail-runner": "universal",
     "mailamericas": "mailamericas",
-    "mailex": "universal",
+    "mailex": "mailex",
     "mailpak": "mailpak",
     "mailplus-au": "mailplus-au",
     "maimai-logistics": "maimai-logistics",
@@ -7664,7 +7704,7 @@ export const REGISTRY: RegistryDefinition = {
     "mongol-post": "universal",
     "monsoon-logistics": "monsoon-logistics",
     "montenegro-post": "universal",
-    "moova": "universal",
+    "moova": "moova",
     "moovin": "universal",
     "moran-transportation": "moran-transportation",
     "more-logistics": "universal",
@@ -7672,7 +7712,7 @@ export const REGISTRY: RegistryDefinition = {
     "morning-global": "morning-global",
     "motorex": "universal",
     "mountain-movers": "mountain-movers",
-    "movicarga": "universal",
+    "movicarga": "movicarga",
     "movin": "universal",
     "movvi": "universal",
     "mr-courier-al": "universal",
@@ -7761,7 +7801,7 @@ export const REGISTRY: RegistryDefinition = {
     "ocasa": "ocasa",
     "ocean-network-express": "ocean-network-express",
     "ock-cn": "universal",
-    "ocolchonespack": "universal",
+    "ocolchonespack": "ocolchonespack",
     "ocs-ana": "ocs-ana",
     "octopus-logistics": "octopus-logistics",
     "odm-express": "odm-express",
@@ -7910,7 +7950,7 @@ export const REGISTRY: RegistryDefinition = {
     "perform-worldwide": "perform-worldwide",
     "performance-freight": "performance-freight",
     "personal-touch-courier": "personal-touch-courier",
-    "peru-box-air": "universal",
+    "peru-box-air": "peru-box-air",
     "peshkariki": "universal",
     "pfc-express": "pfc-express",
     "pflogistics": "pflogistics",
@@ -7943,7 +7983,7 @@ export const REGISTRY: RegistryDefinition = {
     "pmm": "universal",
     "poczta-polska": "poczta-polska",
     "pointpack": "universal",
-    "polar-air-cargo": "universal",
+    "polar-air-cargo": "atlas-air-cargo",
     "polar-express": "polar-express",
     "polaris-transport": "polaris-transport",
     "polonez": "polonez",
@@ -8591,7 +8631,7 @@ export const REGISTRY: RegistryDefinition = {
     "time-matters": "time-matters",
     "timely-titan": "timely-titan",
     "tinikaa": "universal",
-    "tinypack": "universal",
+    "tinypack": "tinypack",
     "tipax": "universal",
     "tipsa": "tipsa",
     "tiptop": "universal",
@@ -8664,7 +8704,7 @@ export const REGISTRY: RegistryDefinition = {
     "transdirect": "transdirect",
     "transfera": "universal",
     "transglobal-express": "transglobal-express",
-    "transgo-mx": "universal",
+    "transgo-mx": "transgo-mx",
     "transilvania-post": "universal",
     "transjol": "transjol",
     "translamelas": "translamelas",
@@ -8717,7 +8757,7 @@ export const REGISTRY: RegistryDefinition = {
     "tuojie-supply-chain": "tuojie-supply-chain",
     "tuomeida": "tuomeida",
     "tuosheng-international": "tuosheng-international",
-    "tupaq": "universal",
+    "tupaq": "tupaq",
     "turbo-eg": "universal",
     "turkmenpost": "universal",
     "turkon-line": "turkon-line",

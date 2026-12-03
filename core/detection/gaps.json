@@ -3156,6 +3156,12 @@
     "reason": "The MOLU-prefixed manifest bills match the carrier's numeric form. Detection is pending a review of historical and current MOL formats."
   },
   {
+    "carrier": "moova",
+    "pattern": "^[0-9A-F]{32}$",
+    "kind": "by_design",
+    "reason": "A Moova shipment id is a UUID, which carries no mark of the carrier."
+  },
+  {
     "carrier": "morning-global",
     "pattern": "^HK\\d{9}PH\\d{2}$",
     "kind": "by_design",

@@ -16,17 +16,40 @@
   "timezone": "America/Lima",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "peru-box-air",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://www.peruboxair.pe/seguimiento-de-envios/",
     "helpUrl": "https://www.peruboxair.pe/contacto/",
     "canaryUrl": "https://www.peruboxair.pe/seguimiento-de-envios/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "weight",
+      "parcel_count",
+      "progress_rail",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "weight",
+      "parcel_count",
+      "progress_rail",
+      "remarks"
+    ],
     "unavailable": []
   },
   "links": [],

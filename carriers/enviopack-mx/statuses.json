@@ -1,4 +1,10 @@
 {
   "carrier": "enviopack-mx",
-  "entries": []
+  "entries": [
+    {"wording": "El envío está en el depósito del vendedor", "stage": "registered", "language": "es", "confirmedBy": "bundle", "note": "The tracking page's text for a shipment still at the seller's warehouse (shipmentInSellerDepot). The Mexican tracker falls back to the Argentine texts for it."},
+    {"wording": "El envío está listo para ser despachado", "stage": "registered", "language": "es", "confirmedBy": "bundle", "note": "The tracking page's text for a shipment ready to leave the seller (shipmentReadyForDispatch). The Mexican tracker falls back to the Argentine texts for it."},
+    {"wording": "El envío fue retirado por el correo", "stage": "accepted", "language": "es", "confirmedBy": "bundle", "note": "The tracking page's text for a shipment the courier collected (shipmentRetiredByCourier). The Mexican tracker falls back to the Argentine texts for it."},
+    {"wording": "El correo ya tiene tu paquete", "stage": "accepted", "language": "es", "confirmedBy": "bundle", "note": "The tracking page's text for a shipment the courier holds (courierHasYourPackage). The Mexican tracker falls back to the Argentine texts for it."},
+    {"wording": "El envío ha sido entregado exitósamente", "stage": "delivered", "language": "es", "confirmedBy": "bundle", "note": "The tracking page's text for a delivered shipment (shipmentDeliveredSuccessfully), accent as the page writes it. The Mexican tracker falls back to the Argentine texts for it."}
+  ]
 }

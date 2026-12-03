@@ -1,0 +1,74 @@
+{
+  "referenceNumber": "00000000-0000-4000-8000-000000000001",
+  "screen": "trackingScreen",
+  "showTracking": true,
+  "callToFE": false,
+  "messageToFE": false,
+  "showFE": false,
+  "processStatusLogDomainList": [
+    {
+      "referenceNumber": [
+        "TEST0000000001"
+      ],
+      "processStatusLogDto": [
+        {
+          "processMasterId": 100,
+          "referenceNumber": "TEST0000000001",
+          "companyId": 1,
+          "status": "Pedido confirmado",
+          "statusCategory": "pending",
+          "statusTime": "2026-03-02 09:10:00",
+          "statusIcon": "fa-check",
+          "statusClientTime": "2026-03-02 15:10:00"
+        },
+        {
+          "processMasterId": 100,
+          "referenceNumber": "TEST0000000001",
+          "companyId": 1,
+          "status": "Recibido en almacén",
+          "statusCategory": "pending",
+          "statusTime": "2026-03-02 16:41:12",
+          "statusIcon": "fa-info",
+          "statusClientTime": "2026-03-02 22:41:12"
+        },
+        {
+          "processMasterId": 100,
+          "referenceNumber": "TEST0000000001",
+          "companyId": 1,
+          "status": "Asignado al repartidor",
+          "statusCategory": "pending",
+          "statusTime": "2026-03-03 07:05:40",
+          "statusIcon": "fa-info",
+          "statusClientTime": "2026-03-03 13:05:40"
+        },
+        {
+          "processMasterId": 100,
+          "referenceNumber": "TEST0000000001",
+          "companyId": 1,
+          "status": "En ruta de entrega",
+          "statusCategory": "pending",
+          "statusTime": "2026-03-03 08:02:09",
+          "statusIcon": "fa-info",
+          "statusClientTime": "2026-03-03 14:02:09"
+        },
+        {
+          "processMasterId": 100,
+          "referenceNumber": "TEST0000000001",
+          "companyId": 1,
+          "status": "Entregado",
+          "statusCategory": "success",
+          "statusTime": "2026-03-03 13:47:31",
+          "statusIcon": "fa-check",
+          "statusClientTime": "2026-03-03 19:47:31"
+        }
+      ]
+    }
+  ],
+  "eventProcessMasterId": 100,
+  "status": "Delivery Success",
+  "language": "spa",
+  "showEta": false,
+  "browserTimeZone": true,
+  "hidePOD": false,
+  "hideRating": false
+}

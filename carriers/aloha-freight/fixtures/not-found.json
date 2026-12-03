@@ -1,0 +1,1 @@
+{"data":{"status":"0","error":"No shipments found."},"api":[{"parameters":{"keyword":"99999901"},"host":"10.11.0.10","service":"aloha","program":"PORTAL.SHIPMENT.STATUS","result":"{\n    &quot;status&quot;: &quot;0&quot;,\n    &quot;error&quot;: &quot;No shipments found.&quot;\n}"}]}

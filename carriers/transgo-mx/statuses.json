@@ -1,4 +1,15 @@
 {
   "carrier": "transgo-mx",
-  "entries": []
+  "entries": [
+    {"code": "SUC01", "wording": "Envío Documentado", "stage": "registered", "language": "es", "confirmedBy": "bundle", "note": "The page's progress rail names the last movement with this code a documented shipment."},
+    {"code": "REC01", "wording": "Envío Recolectado", "stage": "accepted", "language": "es", "confirmedBy": "bundle", "note": "The page's progress rail names the last movement with this code a collected shipment."},
+    {"code": "RUT02", "wording": "En Ruta", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "The page's progress rail puts it between collection and delivery without saying whether it is the delivery round, so it is read as in transit; a wording that says more stages the movement."},
+    {"code": "RUT10", "wording": "Entregado", "stage": "delivered", "language": "es", "confirmedBy": "bundle", "note": "The page shows the delivery's details with this code."},
+    {"code": "BOX40", "wording": "Excepción", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "One of the six codes the page's progress rail draws as an exception."},
+    {"code": "RUX01", "wording": "Excepción", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "One of the six codes the page's progress rail draws as an exception."},
+    {"code": "RUX07", "wording": "Excepción", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "One of the six codes the page's progress rail draws as an exception."},
+    {"code": "RUX08", "wording": "Excepción", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "One of the six codes the page's progress rail draws as an exception."},
+    {"code": "RUX09", "wording": "Excepción", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "One of the six codes the page's progress rail draws as an exception."},
+    {"code": "RUX11", "wording": "Excepción", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "One of the six codes the page's progress rail draws as an exception."}
+  ]
 }

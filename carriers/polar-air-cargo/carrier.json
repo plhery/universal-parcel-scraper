@@ -16,17 +16,58 @@
   "timezone": "America/New_York",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "atlas-air-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
   "portal": {
     "searchUrl": "https://www.polaraircargo.com/track-and-trace/",
     "canaryUrl": "https://www.polaraircargo.com/track-and-trace/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "origin",
+      "destination",
+      "flight",
+      "flight_schedule",
+      "parcel_count",
+      "weight",
+      "delivery_partner",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "flight",
+      "parcel_count"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "flight_schedule",
+      "weight",
+      "delivery_partner",
+      "remarks"
+    ],
+    "unavailable": [
+      "offset_timestamps",
+      "eta",
+      "proof_of_delivery",
+      "recipient_name",
+      "sender_name"
+    ]
   },
   "links": [],
   "detection": []

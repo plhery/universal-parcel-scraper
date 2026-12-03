@@ -1,0 +1,2 @@
+{"OrderRetrievalResponse":[{"HeaderInfo":{"Bill_Number":null,"Origin":null,"Destination":null,"Pickup_by":null,"Pickup_by_end":null,"Deliver_by":null,"Deliver_by_end":null,"Actual_Pickup":null,"Actual_Delivery":null,"Total_Pallets":null,"Total_Weight_LBS":null},"StatusHistory":[{"STATUS_CODE":null,"SHORT_DESCRIPTION":null,"CHANGED":null,"ZONE_ID":null,"CITY":null,"PROVINCE":null}]}]}
+

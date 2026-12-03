@@ -1,4 +1,9 @@
 {
   "carrier": "ocolchonespack",
-  "entries": []
+  "entries": [
+    {"wording": "Por Recolectar", "stage": "registered", "language": "es", "confirmedBy": "bundle", "note": "A status the guide page's script colours: the shipment waits to be collected, before Ocolchonespack or its partner has it. The page cuts comments made under it short."},
+    {"wording": "En Transito", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "A status the guide page's script colours; the page counts its delivery estimate from it."},
+    {"wording": "Cancelado", "stage": "exception", "language": "es", "confirmedBy": "bundle", "note": "A status the guide page's script colours red: the shipment was cancelled."},
+    {"wording": "Completado", "stage": "delivered", "language": "es", "confirmedBy": "bundle", "note": "A status the guide page's script colours green: the shipment was completed, delivered to the buyer."}
+  ]
 }

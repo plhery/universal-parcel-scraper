@@ -8239,7 +8239,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Santo_Domingo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "aeropaq",
+      "localClocks": true
     },
     "canaryUrl": "https://aeropaq.com/",
     "trackingSearchUrl": "https://aeropaq.com/",
@@ -10171,7 +10172,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Los_Angeles",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "aloha-freight",
+      "localClocks": true,
+      "dateOnlyScans": true
     },
     "canaryUrl": "https://www.alohafreight.com/portal/",
     "trackingSearchUrl": "https://www.alohafreight.com/portal/",
@@ -13887,7 +13890,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "atlas-air-cargo",
+      "localClocks": true
     },
     "canaryUrl": "https://jumpseat.atlasair.com/aa/tracktracehtml/TrackTrace.html",
     "trackingSearchUrl": "https://jumpseat.atlasair.com/aa/tracktracehtml/TrackTrace.html",
@@ -20670,7 +20674,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Santo_Domingo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "caribe-pack",
+      "localClocks": true
     },
     "canaryUrl": "https://caribepack-erp.iplus.app/fe/lg-es/ut/Estatus.aspx",
     "trackingSearchUrl": "https://caribepack-erp.iplus.app/fe/lg-es/ut/Estatus.aspx",
@@ -33501,7 +33506,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Monterrey",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "dylo-express",
+      "localClocks": true
     },
     "canaryUrl": "https://dashboard-parner.dylo.com/rastreo",
     "trackingSearchUrl": "https://dashboard-parner.dylo.com/rastreo",
@@ -35950,7 +35956,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Argentina/Buenos_Aires",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "enviopack-ar",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.enviopack.com.ar/",
     "trackingUrlTemplate": "https://tracking.enviopack.com.ar/{trackingNumber}",
@@ -35979,7 +35986,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Mexico_City",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "enviopack-mx",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.enviopack.com.mx/",
     "trackingUrlTemplate": "https://tracking.enviopack.com.mx/{trackingNumber}",
@@ -39255,7 +39263,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Argentina/Buenos_Aires",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "fasttrack-ar",
+      "localClocks": true
     },
     "canaryUrl": "https://fasttrack.com.ar/",
     "trackingSearchUrl": "https://fasttrack.com.ar/tracking/",
@@ -40359,7 +40368,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Los_Angeles",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "fimile",
+      "localClocks": true
     },
     "canaryUrl": "https://www.fimile.com/website/tracking",
     "trackingUrlTemplate": "https://www.fimile.com/website/tracking?trackingNumber={trackingNumber}",
@@ -52793,7 +52803,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hub-delivery",
+      "localClocks": true,
+      "dateOnlyScans": true
     },
     "canaryUrl": "https://www.hubdelivery.com/HubDelivery/PackageTracking.html",
     "trackingUrlTemplate": "https://www.hubdelivery.com/HubDelivery/PackageTracking.html?search={trackingNumber}",
@@ -55125,7 +55137,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Denver",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "international-bridge"
     },
     "canaryUrl": "https://tracking.myib.com/",
     "trackingUrlTemplate": "https://tracking.myib.com/?trackingnumber={trackingNumber}",
@@ -69113,7 +69125,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Chicago",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "magnum-transportation"
     },
     "canaryUrl": "https://magnumlog.com/track-shipment",
     "trackingSearchUrl": "https://magnumlog.com/track-shipment",
@@ -69394,7 +69406,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Toronto",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "mailex"
     },
     "canaryUrl": "https://www.mailexglobal.com/",
     "trackingSearchUrl": "https://www.mailexglobal.com/",
@@ -73144,7 +73156,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Argentina/Buenos_Aires",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "moova"
     },
     "canaryUrl": "https://www.moova.io/",
     "trackingUrlTemplate": "https://dashboard.moova.io/external?id={trackingNumber}",
@@ -73425,7 +73437,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Mexico_City",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "movicarga"
     },
     "canaryUrl": "https://tracking-ca.fareye.co/universal-search",
     "trackingSearchUrl": "https://tracking-ca.fareye.co/universal-search?encodedString=kyPd3DxzWOLuBmsT2unwGrN0GE2EX1gHltF6ATHwGaqxK0GP1g==",
@@ -76225,7 +76237,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Mexico_City",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ocolchonespack",
+      "localClocks": true
     },
     "canaryUrl": "https://ocolchonespack.com/home.php",
     "trackingUrlTemplate": "https://ocolchonespack.com/guia.php?{trackingNumber}",
@@ -81054,7 +81067,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Lima",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "peru-box-air",
+      "localClocks": true
     },
     "canaryUrl": "https://www.peruboxair.pe/seguimiento-de-envios/",
     "trackingSearchUrl": "https://www.peruboxair.pe/seguimiento-de-envios/",
@@ -82122,7 +82136,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "atlas-air-cargo",
+      "localClocks": true
     },
     "canaryUrl": "https://www.polaraircargo.com/track-and-trace/",
     "trackingSearchUrl": "https://www.polaraircargo.com/track-and-trace/",
@@ -102851,7 +102866,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Mexico_City",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tinypack",
+      "localClocks": true,
+      "dateOnlyScans": true
     },
     "canaryUrl": "https://tinypack.mx/rastreo/",
     "trackingUrlTemplate": "https://tinypack.mx/rastreo?codigo={trackingNumber}",
@@ -105193,7 +105210,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Mexico_City",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "transgo-mx",
+      "localClocks": true
     },
     "canaryUrl": "https://www.transgo.mx/",
     "trackingSearchUrl": "https://www.transgo.mx/",
@@ -106807,7 +106825,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Santo_Domingo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tupaq",
+      "localClocks": true
     },
     "canaryUrl": "https://app.iplus.com.do/tupaq/fe/lg-es/ut/Estatus.aspx",
     "trackingUrlTemplate": "https://app.iplus.com.do/tupaq/fe/lg-es/ut/Estatus.aspx?id={trackingNumber}",

@@ -1,0 +1,24 @@
+{
+  "valid": true,
+  "data": {
+    "guide": {
+      "numero_guia": "DYL-26030201",
+      "carrier": "DYLO EXPRESS",
+      "servicio": "TERRESTRE",
+      "estatus": "ENTREGADO",
+      "fecha": "2026-03-02",
+      "eta_real": "2026-03-05"
+    },
+    "tags": ["1 PAQUETE"],
+    "origin": { "city": "MONTERREY", "state": "NUEVO LEON" },
+    "destination": { "city": "SALTILLO", "state": "COAHUILA" },
+    "events": [
+      { "date": "2026-03-02", "time": "09:14", "description": "Guía creada" },
+      { "date": "2026-03-02", "time": "17:40", "description": "Paquete recolectado" },
+      { "date": "2026-03-04", "time": "06:12", "description": "En tránsito a plaza destino" },
+      { "date": "2026-03-05", "time": "08:05", "description": "En reparto" },
+      { "date": "2026-03-05", "time": "13:22", "description": "Entregado" },
+      { "date": "2026-03-05", "time": "13:22", "description": "Entregado" }
+    ]
+  }
+}

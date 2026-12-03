@@ -16,17 +16,33 @@
   "timezone": "America/Mexico_City",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "enviopack-mx",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "delivery_partner",
+    "destination_country"
+  ],
   "portal": {
     "url": "https://tracking.enviopack.com.mx/{trackingNumber}",
     "searchUrl": "https://tracking.enviopack.com.mx/",
     "helpUrl": "https://ayuda.enviopack.com/es/articles/10581745-soy-consumidor-final",
     "canaryUrl": "https://tracking.enviopack.com.mx/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "history",
+      "scan_times",
+      "delivery_partner"
+    ],
+    "scraped": [
+      "history",
+      "scan_times",
+      "delivery_partner"
+    ],
     "discarded": [],
     "unavailable": []
   },

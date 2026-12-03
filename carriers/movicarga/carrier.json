@@ -16,16 +16,33 @@
   "timezone": "America/Mexico_City",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "movicarga",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "offset_timestamps"
+  ],
   "portal": {
     "searchUrl": "https://tracking-ca.fareye.co/universal-search?encodedString=kyPd3DxzWOLuBmsT2unwGrN0GE2EX1gHltF6ATHwGaqxK0GP1g==",
     "canaryUrl": "https://tracking-ca.fareye.co/universal-search",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "offset_timestamps",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "proof_of_delivery"
+    ],
     "unavailable": []
   },
   "links": [],

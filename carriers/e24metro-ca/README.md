@@ -30,6 +30,9 @@ anything else a changed reply.
 
 There is no recognition: no detection rule offers E24 for a number, so preflight never asks it.
 
+The requests and the reply's reading are in [`fareye.ts`](fareye.ts), which [Movicarga](../movicarga/README.md)
+shares with its own key.
+
 ## Status
 
 Statuses carry wording only. The tracking page words them in English, in French, or in both joined by a

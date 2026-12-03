@@ -1,4 +1,18 @@
 {
   "carrier": "moova",
-  "entries": []
+  "entries": [
+    {"code": "DRAFT", "wording": "Esperando el paquete", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "The shipment is created and waits for the merchant's package. On a return pickup the page says Creado en el sistema. The page adds it at the shipment's creation when no row says so."},
+    {"code": "READYATSTORE", "wording": "Listo en tienda", "language": "es", "stage": "registered", "confirmedBy": "bundle", "note": "The package waits at the merchant's store."},
+    {"code": "READY", "wording": "Listo para ser programado", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "The merchant marked the package ready for a route."},
+    {"code": "WAITING", "wording": "Buscando un Moover", "language": "es", "stage": "registered", "confirmedBy": "bundle", "note": "Moova looks for a courier, a Moover, to take the shipment."},
+    {"code": "CONFIRMED", "wording": "Moover en viaje hacia origen", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "A courier took the shipment and travels to the pickup address."},
+    {"code": "ATPICKUPPOINT", "wording": "El Moover ya está en origen", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "The courier reached the pickup address."},
+    {"code": "PICKEDUP", "wording": "Envío recogido en origen", "language": "es", "stage": "accepted", "confirmedBy": "live", "note": "The courier collected the package."},
+    {"code": "INTRANSIT", "wording": "Moover en viaje hacia destino", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The courier carries the package to the recipient; the page warns of other stops first and, in Argentina and Uruguay, shows the day's delivery window."},
+    {"code": "DELIVERED", "wording": "Envío entregado", "language": "es", "stage": "delivered", "confirmedBy": "live", "note": "On a return pickup, the package reached the merchant's warehouse."},
+    {"code": "INCIDENCE", "wording": "En incidencia", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "The page adds the reason, such as Cliente ausente. A recipient or client absent is a visit, a failed delivery attempt."},
+    {"code": "CANCELED", "wording": "Cancelado", "language": "es", "stage": "exception", "confirmedBy": "bundle", "note": "The shipment was cancelled."},
+    {"code": "TOBERETURNED", "wording": "Para ser devuelto a origen", "language": "es", "stage": "returned", "confirmedBy": "bundle", "note": "The package goes back to the sender."},
+    {"code": "RETURNED", "wording": "Devuelto a origen", "language": "es", "stage": "returned", "confirmedBy": "bundle", "note": "The package is back with the sender."}
+  ]
 }

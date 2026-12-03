@@ -1,0 +1,45 @@
+{
+    "details": {
+        "origin": "LEON",
+        "destination": "QUERETARO"
+    },
+    "items": [
+        {
+            "oder": 1,
+            "code": "SUC01",
+            "text": "Envío documentado",
+            "created_at": "2026-03-02 09:14:22",
+            "updated_at": "2026-03-02 09:14:22"
+        },
+        {
+            "oder": 2,
+            "code": "REC01",
+            "text": "Envío recolectado",
+            "created_at": "2026-03-02 17:40:05",
+            "updated_at": "2026-03-02 17:40:05"
+        },
+        {
+            "oder": 3,
+            "code": "RUT02",
+            "text": "En ruta de entrega",
+            "created_at": "2026-03-04 08:05:51",
+            "updated_at": "2026-03-04 08:05:51"
+        },
+        {
+            "oder": 4,
+            "code": "RUT10",
+            "text": "Entregado",
+            "created_at": "2026-03-04 13:22:10",
+            "updated_at": "2026-03-04 13:22:10"
+        },
+        {
+            "oder": 4,
+            "code": "RUT10",
+            "text": "Entregado",
+            "created_at": "2026-03-04 13:22:10",
+            "updated_at": "2026-03-04 13:22:10"
+        }
+    ],
+    "message": "Movements: 5",
+    "total": 5
+}

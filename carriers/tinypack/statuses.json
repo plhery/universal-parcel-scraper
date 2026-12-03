@@ -1,4 +1,10 @@
 {
   "carrier": "tinypack",
-  "entries": []
+  "entries": [
+    {"code": "3", "wording": "En Origen", "language": "es", "stage": "accepted", "confirmedBy": "bundle", "note": "The guía is at the origin branch."},
+    {"code": "8", "wording": "En transito", "language": "es", "stage": "in_transit", "confirmedBy": "bundle", "note": "The guía travels between branches."},
+    {"code": "1", "wording": "En Destino", "language": "es", "stage": "in_transit", "confirmedBy": "bundle", "note": "The guía is at the destination branch. A guía the recipient collects there (OCURRE) is ready for pickup."},
+    {"code": "6", "wording": "En Ruta", "language": "es", "stage": "out_for_delivery", "confirmedBy": "bundle", "note": "The guía is on the delivery round."},
+    {"code": "4", "wording": "Entregado", "language": "es", "stage": "delivered", "confirmedBy": "live", "note": "The guía is delivered; the record gives the day and time of delivery."}
+  ]
 }

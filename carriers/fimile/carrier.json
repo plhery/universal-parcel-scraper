@@ -16,18 +16,38 @@
   "timezone": "America/Los_Angeles",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "fimile",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://www.fimile.com/website/tracking?trackingNumber={trackingNumber}",
     "searchUrl": "https://www.fimile.com/website/tracking",
     "helpUrl": "https://www.fimile.com/website/contact",
     "canaryUrl": "https://www.fimile.com/website/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "proof_of_delivery"
+    ],
     "unavailable": []
   },
   "links": [

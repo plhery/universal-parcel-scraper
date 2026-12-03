@@ -1,0 +1,36 @@
+{
+  "Results": [
+    {
+      "searchingFor": "HUB2026031000001",
+      "recordsFound": 1,
+      "errorCode": "0",
+      "records": [
+        {
+          "[PRO_NUMBER]": "HUB2026031000001",
+          "[BOL_NUMBER]": "",
+          "[DATE_SHIPPED]": "03/10/2026",
+          "[DATE_SCHEDULED]": "03/12/2026",
+          "[DATE_SCHEDULED_TIME]": "8:00 AM - 12:00 PM",
+          "[OSD_O]": "",
+          "[OSD_S]": "",
+          "[OSD_D]": "",
+          "[BOL_PLT]": "1",
+          "[BOL_PCS]": "4",
+          "[BOL_LBS]": "212",
+          "[Status_Service]": "DELIVERED",
+          "[Status_Service_Comment]": "",
+          "[DATE_DELIVERED]": "03/12/2026",
+          "[POD_RECTIME]": "10:42:00",
+          "[MODIFICATION_TIMESTAMP]": "03/12/2026 10:45:13",
+          "[ID_NUMBER]": ["HUB2026031000001-1", "HUB2026031000001-2"],
+          "[ID_REF]": ["", ""],
+          "[ID_OSD_O]": ["", ""],
+          "[ID_OSD_S]": ["", ""],
+          "[ID_OSD_D]": ["", ""]
+        }
+      ]
+    }
+  ],
+  "DisplayType": "",
+  "SearchName": "HUB2026031000001"
+}

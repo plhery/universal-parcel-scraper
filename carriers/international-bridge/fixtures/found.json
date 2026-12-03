@@ -1,0 +1,34 @@
+[
+  {
+    "packageReference": "IB1000000001",
+    "companyId": 1234,
+    "success": true,
+    "packageId": 5550001,
+    "trackingCode": "IB1000000001",
+    "currentTrackingCode": "9400100000000000000000",
+    "edd": "2026-03-14T00:00:00",
+    "closestFacility": {
+      "name": "EXAMPLE POST OFFICE",
+      "address": "1 EXAMPLE ST",
+      "city": "HONOLULU",
+      "state": "HI",
+      "zip": "96813",
+      "phoneNumber": "8085550100"
+    },
+    "uspsLocation": null,
+    "events": [
+      {"status": {"id": 100, "name": "ORDERED"}, "time": {"utc": "2026-03-09T18:22:41", "local": "2026-03-09T12:22:41"}, "location": {"city": "PROVO", "state": "UT", "zip": "84601", "country": "US"}, "comment": null},
+      {"status": {"id": 110, "name": "PACKAGE RECEIVED BY IB"}, "time": {"utc": "2026-03-10T16:05:12.48", "local": "2026-03-10T10:05:12.48"}, "location": {"city": "PROVO", "state": "UT", "zip": "84601", "country": "US"}, "comment": null},
+      {"status": {"id": 120, "name": "DEPARTED WAREHOUSE"}, "time": {"utc": "2026-03-10T23:40:00", "local": "2026-03-10T17:40:00"}, "location": {"city": "PROVO", "state": "UT", "zip": "84601", "country": "US"}, "comment": null},
+      {"status": {"id": 130, "name": "ARRIVED AT AIRPORT"}, "time": {"utc": "2026-03-11T05:10:00", "local": "2026-03-10T23:10:00"}, "location": {"city": "SALT LAKE CITY", "state": "UT", "zip": "84122", "country": "US"}, "comment": null},
+      {"status": {"id": 140, "name": "AWB TRACK COMMENT (ON BOARD)"}, "time": {"utc": "2026-03-11T15:30:00", "local": "2026-03-11T09:30:00"}, "location": {"city": "SALT LAKE CITY", "state": "UT", "zip": "84122", "country": "US"}, "comment": null},
+      {"status": {"id": 150, "name": "ETA CHANGED"}, "time": {"utc": "2026-03-11T16:00:00", "local": "2026-03-11T10:00:00"}, "location": {"city": "SALT LAKE CITY", "state": "UT", "zip": "84122", "country": "US"}, "comment": null},
+      {"status": {"id": 254, "name": "ACCEPTED AT USPS FACILITY"}, "time": {"utc": "2026-03-12T19:45:00", "local": "2026-03-12T09:45:00"}, "location": {"city": "HONOLULU", "state": "HI", "zip": "96820", "country": "US"}, "comment": null},
+      {"status": {"id": 28, "name": "TENDERED TO POSTAL SERVICE"}, "time": {"utc": "2026-03-12T19:45:00", "local": "2026-03-12T09:45:00"}, "location": {"city": "HONOLULU", "state": "HI", "zip": "96820", "country": "US"}, "comment": null},
+      {"status": {"id": 160, "name": "ARRIVED AT USPS FACILITY"}, "time": {"utc": "2026-03-13T02:10:00", "local": "2026-03-12T16:10:00"}, "location": {"city": "HONOLULU", "state": "HI", "zip": "96820", "country": "US"}, "comment": null},
+      {"status": {"id": 170, "name": "OUT FOR DELIVERY"}, "time": {"utc": "2026-03-13T17:02:00", "local": "2026-03-13T07:02:00"}, "location": {"city": "HONOLULU", "state": "HI", "zip": "96813", "country": "US"}, "comment": null},
+      {"status": {"id": 1, "name": "DELIVERED"}, "time": {"utc": "2026-03-13T23:18:00Z", "local": "2026-03-13T13:18:00"}, "location": {"city": "HONOLULU", "state": "HI", "zip": "96813", "country": "US"}, "comment": "FRONT DOOR/PORCH"},
+      {"status": {"id": 180, "name": "DELIVERY CONFIRMATION NOTICE SENT"}, "time": {"utc": "2026-03-14T02:00:00", "local": "2026-03-13T16:00:00"}, "location": {"city": "HONOLULU", "state": "HI", "zip": "96813", "country": "US"}, "comment": null}
+    ]
+  }
+]

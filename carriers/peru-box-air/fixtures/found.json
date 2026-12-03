@@ -1,0 +1,78 @@
+[
+  {
+    "cFecha": "2026-03-02 10:15:00",
+    "cWareh": "WR0000001",
+    "cBulto": "1",
+    "cPeso": "3.20",
+    "cConten": "ARTICULOS VARIOS",
+    "cTracki": "TBA000000000001",
+    "cEstado": "ENTREGADO",
+    "cMaestro": "000-00000000"
+  },
+  {
+    "fecha": "2026-03-02 10:15:00",
+    "desmot": "RECIBIDO EN ALMACEN MIAMI",
+    "obser": "SU PAQUETE A SIDO RECEPCIONADO EN NUESTRA BODEGA",
+    "nomusu": "USUARIO EJEMPLO",
+    "estado": "1",
+    "cdocu": "GUI",
+    "ndocu": "PBA0000001",
+    "codmot": "1",
+    "ordmot": 1
+  },
+  {
+    "fecha": "2026-03-03 18:40:00",
+    "desmot": "LISTO PARA EMBARQUE",
+    "obser": "SU PAQUETE ESTA PREPARADO PARA EMBARQUE",
+    "nomusu": "USUARIO EJEMPLO",
+    "estado": "1",
+    "cdocu": "GUI",
+    "ndocu": "PBA0000001",
+    "codmot": "2",
+    "ordmot": 2
+  },
+  {
+    "fecha": "2026-03-04 23:05:00",
+    "desmot": "EN TRANSITO A LIMA",
+    "obser": null,
+    "nomusu": "USUARIO EJEMPLO",
+    "estado": "1",
+    "cdocu": "GUI",
+    "ndocu": "PBA0000001",
+    "codmot": "5",
+    "ordmot": 3
+  },
+  {
+    "fecha": "2026-03-06 09:30:00",
+    "desmot": "NUMERADO CANAL VERDE",
+    "obser": "PAQUETE SE ENCUENTRA NUMERADO CON CANAL VERDE",
+    "nomusu": "USUARIO EJEMPLO",
+    "estado": "1",
+    "cdocu": "GUI",
+    "ndocu": "PBA0000001",
+    "codmot": "12",
+    "ordmot": 4
+  },
+  {
+    "fecha": "2026-03-07 08:10:00",
+    "desmot": "EN RUTA DE ENTREGA",
+    "obser": null,
+    "nomusu": "USUARIO EJEMPLO",
+    "estado": "1",
+    "cdocu": "GUI",
+    "ndocu": "PBA0000001",
+    "codmot": "14",
+    "ordmot": 5
+  },
+  {
+    "fecha": "2026-03-07 15:22:00",
+    "desmot": "ENTREGADO",
+    "obser": "ENTREGADO A PERSONA EJEMPLO",
+    "nomusu": "USUARIO EJEMPLO",
+    "estado": "1",
+    "cdocu": "GUI",
+    "ndocu": "PBA0000001",
+    "codmot": "15",
+    "ordmot": 6
+  }
+]

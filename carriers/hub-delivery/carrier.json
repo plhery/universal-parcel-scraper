@@ -19,18 +19,52 @@
   "timezone": "America/New_York",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "hub-delivery",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "dateOnlyScans": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://www.hubdelivery.com/HubDelivery/PackageTracking.html?search={trackingNumber}",
     "searchUrl": "https://www.hubdelivery.com/HubDelivery/PackageTracking.html",
     "helpUrl": "https://www.hubdelivery.com/HubDelivery/contacts.html",
     "canaryUrl": "https://www.hubdelivery.com/HubDelivery/PackageTracking.html",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scheduled_delivery",
+      "sender_name",
+      "recipient_name",
+      "addresses",
+      "weight",
+      "pieces",
+      "proof_of_delivery",
+      "signature",
+      "references",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scheduled_delivery"
+    ],
+    "discarded": [
+      "sender_name",
+      "recipient_name",
+      "addresses",
+      "weight",
+      "pieces",
+      "proof_of_delivery",
+      "signature",
+      "references",
+      "remarks"
+    ],
     "unavailable": []
   },
   "links": [

@@ -1,0 +1,36 @@
+[
+  [
+    {
+      "NRASTREO": "MZL123456",
+      "NPREGUIA": "N/A",
+      "NOMBREO": "EXAMPLE SENDER",
+      "NOMBRED": "EXAMPLE RECIPIENT",
+      "FECHA_ENV": "2026-03-02",
+      "CP_FECHA": "2026-03-02",
+      "SUCPrefijoOrigen": "MZ",
+      "SUCPrefijoDestino": "GD",
+      "CIUDADO": "MAZATLAN",
+      "CIUDADD": "GUADALAJARA",
+      "GESUOrigen": 1,
+      "GESUDestino": 9,
+      "TIPOENVIO": "E.A.D.",
+      "EVENTO": "Tu mercancía ha sido entregada exitosamente",
+      "EVENTO2": "",
+      "CONDPAGO": "PAGADO",
+      "QUIEN_REC": "EXAMPLE RECEIVER",
+      "FECHA_REC": "2026-03-04",
+      "FECHA_ENT": "2026-03-05",
+      "HORA_ENT": "13:45:10",
+      "MOT_NO_ENT": "",
+      "CODIGO_EVENTO": 4,
+      "EVENTOREAL": "La mercancía ya le fue entregada al cliente"
+    }
+  ],
+  [
+    {"CYDTipoMov": 1, "CYDSucursal": "MAZATLAN", "GESUCodigo": 1, "CYDFecha": "2026-03-02"},
+    {"CYDTipoMov": 0, "CYDSucursal": "CULIACAN", "GESUCodigo": 3, "CYDFecha": "2026-03-03"},
+    {"CYDTipoMov": 1, "CYDSucursal": "CULIACAN", "GESUCodigo": 3, "CYDFecha": "2026-03-03"},
+    {"CYDTipoMov": 0, "CYDSucursal": "GUADALAJARA", "GESUCodigo": 9, "CYDFecha": "2026-03-04"},
+    {"CYDTipoMov": 0, "CYDSucursal": "GUADALAJARA", "GESUCodigo": 9, "CYDFecha": "2026-03-04"}
+  ]
+]

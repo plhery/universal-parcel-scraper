@@ -17,18 +17,53 @@
   "timezone": "America/Mexico_City",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "tinypack",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "dateOnlyScans": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://tinypack.mx/rastreo?codigo={trackingNumber}",
     "searchUrl": "https://tinypack.mx/rastreo/",
     "helpUrl": "https://tinypack.mx/contacto/",
     "canaryUrl": "https://tinypack.mx/rastreo/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "delivered_at",
+      "origin",
+      "destination",
+      "service_name",
+      "payment_details",
+      "recipient_name",
+      "sender_name",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "delivered_at"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "service_name",
+      "payment_details",
+      "recipient_name",
+      "sender_name",
+      "signatory"
+    ],
     "unavailable": []
   },
   "links": [

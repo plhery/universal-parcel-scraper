@@ -1,5 +1,24 @@
 {
   "carrier": "moova",
-  "gap": "No public page shows a Moova shipment id.",
-  "records": []
+  "records": [
+    {
+      "number": "64cdaa80-f87e-11ee-b920-25d5b7a15e43",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/cdx/search/cdx?url=dashboard.moova.io/external*",
+        "date": "2024-04-12",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The Wayback Machine archived a recipient's tracking link on Moova's dashboard with this id in its path. Moova's guest service answers it with a shipment in Chile, delivered the day after it was created."
+    }
+  ]
 }
