@@ -77,6 +77,7 @@ import { statusMap as laserLogistics } from '../../carriers/laser-logistics/stat
 import { statusMap as puntopost } from '../../carriers/puntopost/status.js';
 import { statusMap as southPost } from '../../carriers/south-post/status.js';
 import { statusMap as flechaAmarilla } from '../../carriers/flecha-amarilla/status.js';
+import { statusMap as forexCargoAu } from '../../carriers/forex-cargo-au/status.js';
 import { statusMap as yandexDelivery } from '../../carriers/yandex-delivery/status.js';
 import { statusMap as amazonOrder } from '../../carriers/amazon-order/status.js';
 import { statusMap as whatsShip } from '../../carriers/whatsship/status.js';
@@ -1690,6 +1691,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'south-post': southPost,
   flechacarga,
   'flecha-amarilla': flechaAmarilla,
+  'forex-cargo-au': forexCargoAu,
   'yandex-delivery': yandexDelivery,
   'amazon-order': amazonOrder,
   whatsship: whatsShip,

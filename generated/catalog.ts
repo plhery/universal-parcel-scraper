@@ -42289,7 +42289,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Australia/Sydney",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "forex-cargo-au",
+      "localClocks": true
     },
     "canaryUrl": "https://forexcargo.com.au/box-tracking",
     "trackingSearchUrl": "https://forexcargo.com.au/box-tracking",

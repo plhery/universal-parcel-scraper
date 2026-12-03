@@ -8104,5 +8104,11 @@
     "pattern": "^GEL\\d{10}$",
     "kind": "open",
     "reason": "GEL, the year and a six-digit sequence is Global Express Logistics's own number form, but the tracking form's example is the one public number. A rule waits for more samples; the adapter answers explicit selection."
+  },
+  {
+    "carrier": "forex-cargo-au",
+    "pattern": "^AUS\\d{6,8}$",
+    "kind": "open",
+    "reason": "AUS and digits is Forex Cargo Australia's reference form, but the tracking page's example is the one public number. A rule waits for more samples; the adapter answers explicit selection."
   }
 ]

@@ -1,0 +1,28 @@
+{
+  "component": "box-tracking",
+  "props": {
+    "errors": {},
+    "flash": {
+      "success": "Box details fetched successfully.",
+      "error": null,
+      "info": null,
+      "warning": null
+    },
+    "boxDetails": {
+      "invoiceNumber": "AUS000000",
+      "status": "ACCEPTED AT FOREX WORLD PTY LTD (AUSTRALIA) OFFICE",
+      "statusUpdatedOn": "2020-10-06 00:00:00.000",
+      "sentFrom": null,
+      "destination": null,
+      "history": [
+        {
+          "date": "Oct 06, 2020",
+          "time": "10:52AM",
+          "status": "ACCEPTED AT FOREX WORLD PTY LTD (AUSTRALIA) OFFICE"
+        }
+      ]
+    }
+  },
+  "url": "/box-tracking",
+  "version": "1502c1a2ee3b7d8110fb8b2796510d5d"
+}

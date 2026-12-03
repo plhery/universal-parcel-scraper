@@ -1,5 +1,24 @@
 {
   "carrier": "forex-cargo-au",
-  "gap": "No public page shows a Forex Cargo Australia shipment number.",
-  "records": []
+  "records": [
+    {
+      "number": "AUS000000",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://forexcargo.com.au/box-tracking",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The reference the tracking page names in its history heading before a search. The tracker answers it with a box accepted at its Australian office."
+    }
+  ]
 }

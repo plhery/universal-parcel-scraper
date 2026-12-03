@@ -88598,6 +88598,12 @@
     "candidates": []
   },
   {
+    "input": "AUS000000",
+    "carrier": "unknown",
+    "confidence": "none",
+    "candidates": []
+  },
+  {
     "input": "AUSAA1999999980YQ",
     "carrier": "unknown",
     "confidence": "low",

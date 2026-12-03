@@ -1,0 +1,15 @@
+{
+  "component": "box-tracking",
+  "props": {
+    "errors": {},
+    "flash": {
+      "success": null,
+      "error": "Please enter a valid reference number.",
+      "info": null,
+      "warning": null
+    },
+    "boxDetails": null
+  },
+  "url": "/box-tracking",
+  "version": "1502c1a2ee3b7d8110fb8b2796510d5d"
+}

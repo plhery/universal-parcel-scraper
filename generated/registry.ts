@@ -865,6 +865,7 @@ import { adapter as fmdDistribution } from '../carriers/fmd-distribution/adapter
 import { adapter as fmx } from '../carriers/fmx/adapter.js';
 import { adapter as followmont } from '../carriers/followmont/adapter.js';
 import { adapter as forestLeopard } from '../carriers/forest-leopard/adapter.js';
+import { adapter as forexCargoAu } from '../carriers/forex-cargo-au/adapter.js';
 import { adapter as forwardAir } from '../carriers/forward-air/adapter.js';
 import { adapter as forzaDelivery } from '../carriers/forza-delivery/adapter.js';
 import { adapter as fourPx } from '../carriers/four-px/adapter.js';
@@ -3784,6 +3785,7 @@ export const REGISTRY: RegistryDefinition = {
     "fmx": fmx,
     "followmont": followmont,
     "forest-leopard": forestLeopard,
+    "forex-cargo-au": forexCargoAu,
     "forward-air": forwardAir,
     "forza-delivery": forzaDelivery,
     "four-px": fourPx,
@@ -6970,7 +6972,7 @@ export const REGISTRY: RegistryDefinition = {
     "followmont": "followmont",
     "forest-leopard": "forest-leopard",
     "forex-cargo": "universal",
-    "forex-cargo-au": "universal",
+    "forex-cargo-au": "forex-cargo-au",
     "forward-air": "forward-air",
     "forza-delivery": "forza-delivery",
     "four-px": "four-px",
