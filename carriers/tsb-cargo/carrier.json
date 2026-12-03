@@ -1,0 +1,56 @@
+{
+  "id": "tsb-cargo",
+  "displayName": "TSB Cargo",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "PA",
+      "US",
+      "VE"
+    ]
+  },
+  "brand": {
+    "color": "#0033a0"
+  },
+  "selectable": true,
+  "timezone": "America/Panama",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "tsb-cargo",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://tsbcargo.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://tsbcargo.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://tsbcargo.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "TSB Cargo TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

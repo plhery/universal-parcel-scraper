@@ -1,0 +1,55 @@
+{
+  "id": "drago-expreso",
+  "displayName": "Drago Expreso",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US",
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#6e721d"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "drago-expreso",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://dragoexpreso.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://dragoexpreso.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://dragoexpreso.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Drago Expreso TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

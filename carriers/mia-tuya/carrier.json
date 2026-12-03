@@ -1,0 +1,57 @@
+{
+  "id": "mia-tuya",
+  "displayName": "Mia Tuya",
+  "aliases": [
+    "MiaTuya Sales"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "VE"
+    ]
+  },
+  "brand": {
+    "color": "#603090"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "mia-tuya",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://miatuyasales.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://miatuyasales.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://miatuyasales.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Mia Tuya TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

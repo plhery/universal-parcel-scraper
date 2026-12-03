@@ -1,0 +1,59 @@
+{
+  "id": "cargo-lake-logistic",
+  "displayName": "Cargo Lake Logistic",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US",
+      "VE",
+      "CO",
+      "EC",
+      "CL",
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#000000"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "cargo-lake-logistic",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://cargolakelogistic.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://cargolakelogistic.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://cargolakelogistic.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Cargo Lake Logistic TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

@@ -1677,6 +1677,17 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'xp-courier': ['XP0000000001'],
   'icc-courier-gr': ['ICC0000000001'],
   'asap-couriers': ['AS00000001'],
+  'jdg-cargo': ['QZXTPK9W7V4'],
+  'hg-global-cargo': ['QZXTPK9W7V4'],
+  'mia-tuya': ['QZXTPK9W7V4'],
+  traigotodo: ['QZXTPK9W7V4'],
+  'multi-compras-usa': ['QZXTPK9W7V4'],
+  'veneson-express': ['QZXTPK9W7V4'],
+  'la-fuente-cargo': ['QZXTPK9W7V4'],
+  'drago-expreso': ['QZXTPK9W7V4'],
+  'cargo-lake-logistic': ['QZXTPK9W7V4'],
+  'envios-para-nicaragua': ['QZXTPK9W7V4'],
+  'tsb-cargo': ['QZXTPK9W7V4'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

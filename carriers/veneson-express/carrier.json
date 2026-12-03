@@ -1,0 +1,68 @@
+{
+  "id": "veneson-express",
+  "displayName": "Veneson Express",
+  "aliases": [
+    "Envios Veneson Express"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "VE",
+      "CO",
+      "MX",
+      "EC",
+      "CL",
+      "DO",
+      "HN",
+      "GT",
+      "NI",
+      "SV",
+      "PA",
+      "CR"
+    ]
+  },
+  "brand": {
+    "color": "#009090"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "veneson-express",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://venesonexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://venesonexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://venesonexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Veneson Express TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

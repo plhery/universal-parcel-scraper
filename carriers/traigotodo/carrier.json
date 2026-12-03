@@ -1,0 +1,55 @@
+{
+  "id": "traigotodo",
+  "displayName": "Traigotodo",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US",
+      "VE"
+    ]
+  },
+  "brand": {
+    "color": "#ffd200"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "traigotodo",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://traigotodo.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://traigotodo.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://traigotodo.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Traigotodo TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

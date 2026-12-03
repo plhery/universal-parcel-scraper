@@ -1,0 +1,61 @@
+{
+  "id": "la-fuente-cargo",
+  "displayName": "La Fuente Cargo",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US",
+      "MX",
+      "GT",
+      "HN",
+      "SV",
+      "NI",
+      "DO",
+      "VE"
+    ]
+  },
+  "brand": {
+    "color": "#d81830"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "la-fuente-cargo",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://lafuentecargo.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://lafuentecargo.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://lafuentecargo.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "La Fuente Cargo TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

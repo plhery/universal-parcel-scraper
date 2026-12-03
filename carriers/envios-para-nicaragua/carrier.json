@@ -1,0 +1,55 @@
+{
+  "id": "envios-para-nicaragua",
+  "displayName": "Envíos para Nicaragua",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US",
+      "NI"
+    ]
+  },
+  "brand": {
+    "color": "#0072ff"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "envios-para-nicaragua",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://enviosparanicaragua.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://enviosparanicaragua.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://enviosparanicaragua.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Envíos para Nicaragua TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

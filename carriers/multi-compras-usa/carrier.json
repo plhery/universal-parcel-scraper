@@ -1,0 +1,55 @@
+{
+  "id": "multi-compras-usa",
+  "displayName": "Multi Compras USA",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US",
+      "VE"
+    ]
+  },
+  "brand": {
+    "color": "#0a1e40"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "multi-compras-usa",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://multicomprasusa.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://multicomprasusa.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://multicomprasusa.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Multi Compras USA TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

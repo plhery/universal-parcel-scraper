@@ -7190,6 +7190,17 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'qiantong-hk': 'The page reads the number from its address fragment and draws the waybill the adapter reads, and no public waybill is known to check the page against.',
   'yuexi-logistics': 'The tracking page takes the number from its no parameter and draws the shipment the adapter reads, and no public waybill is known to check the page against.',
   sumxpress: 'The query page reads the number from its address fragment and draws the order the adapter reads, and no public waybill is known to check the page against.',
+  'jdg-cargo': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'hg-global-cargo': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'mia-tuya': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  traigotodo: 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'multi-compras-usa': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'veneson-express': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'la-fuente-cargo': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'drago-expreso': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'cargo-lake-logistic': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'envios-para-nicaragua': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'tsb-cargo': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];
