@@ -1,4 +1,12 @@
 {
   "carrier": "conwest-logistics",
-  "entries": []
+  "entries": [
+    {"code": "YCJ", "wording": "Preadvice", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The home page's script shows this code as Preadvice, before the parcel is in transit."},
+    {"code": "YDD", "wording": "Preadvice", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The home page's script shows this code as Preadvice, before the parcel is in transit."},
+    {"code": "YZC", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The home page's script shows this code as In transit."},
+    {"code": "QR", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The home page's script shows this code as In transit."},
+    {"code": "YTQ", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The home page's script shows this code as In transit."},
+    {"code": "YSZ", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The home page's script shows this code as In transit."},
+    {"code": "YQS", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The home page's script shows this code as Delivered."}
+  ]
 }

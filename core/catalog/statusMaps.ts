@@ -284,6 +284,7 @@ import { statusMap as commerciveParcel } from '../../carriers/commercive-parcel/
 import { statusMap as comoneExpress } from '../../carriers/comone-express/status.js';
 import { statusMap as connectCouriers } from '../../carriers/connect-couriers/status.js';
 import { statusMap as consegnia } from '../../carriers/consegnia/status.js';
+import { statusMap as conwestLogistics } from '../../carriers/conwest-logistics/status.js';
 import { statusMap as coordinadora } from '../../carriers/coordinadora/status.js';
 import { statusMap as copaCourier } from '../../carriers/copa-courier/status.js';
 import { statusMap as copeSensitiveFreight } from '../../carriers/cope-sensitive-freight/status.js';
@@ -1682,7 +1683,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   byhd, 'c-chez-vous': cChezVous, c3x, cacesa, 'cambodia-post': cambodiaPost, 'canada-post': canadaPost, canpar, cargomini, cargus, 'castle-parcels': castleParcels, castores, cautcurier, 'cbl-logistica': cblLogistica, ccfs, cdek, cdl, celeritas, celero, centex,
   'central-transport': centralTransport, 'ceska-posta': ceskaPosta, 'ceva-logistics': cevaLogistics, chazki, chilexpress, 'china-post': chinaPost,
   'chit-chats': chitChats, chronodiali, chronopost, 'chronopost-ma': chronopostMa, chukou1, 'chunghwa-post': chunghwaPost, chunil, ciblex, citilogistics, 'city-air-express': cityAirExpress, 'city-express-rs': cityExpressRs, 'citylink-express': citylinkExpress, citymail, 'citymail-pk': citymailPk,
-  'cj-logistics': cjLogistics, 'cj-packet': cjPacket, 'closer-logistics': closerLogistics, 'cmt-express': cmtExpress, cne, codexpress, 'colis-prive': colisPrive, colisweb, 'commercive-parcel': commerciveParcel, 'comone-express': comoneExpress, 'connect-couriers': connectCouriers, consegnia, coordinadora,
+  'cj-logistics': cjLogistics, 'cj-packet': cjPacket, 'closer-logistics': closerLogistics, 'cmt-express': cmtExpress, cne, codexpress, 'colis-prive': colisPrive, colisweb, 'commercive-parcel': commerciveParcel, 'comone-express': comoneExpress, 'connect-couriers': connectCouriers, consegnia, 'conwest-logistics': conwestLogistics, coordinadora,
   'copa-courier': copaCourier, 'cope-sensitive-freight': copeSensitiveFreight, corre, coretrails, coship,
   'correios-br': correiosBr, 'correo-argentino': correoArgentino, 'correo-uruguayo': correoUruguayo, 'correos-bolivia': correosBolivia, 'correos-chile': correosChile, 'correos-cuba': correosCuba, 'correos-de-mexico': correosDeMexico, 'correos-el-salvador': correosElSalvador, 'correos-express': correosExpress, 'correos-guatemala': correosGuatemala, 'correos-spain': correosSpain,
   'courier-center': courierCenter, 'courier-it': courierIt, couriersplease: couriersPlease, 'cruz-del-sur': cruzDelSur, 'cse-russia': cseRussia, 'ctm-messagerie': ctmMessagerie, ctt, 'ctt-express': cttExpress, cttyex,

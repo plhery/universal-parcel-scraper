@@ -24797,7 +24797,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Berlin",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "conwest-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://conwest-logistics.com/",
     "trackingSearchUrl": "https://conwest-logistics.com/",

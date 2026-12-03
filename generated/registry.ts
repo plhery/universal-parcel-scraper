@@ -430,6 +430,7 @@ import { adapter as conexionesEmpresariales } from '../carriers/conexiones-empre
 import { adapter as connectCouriers } from '../carriers/connect-couriers/adapter.js';
 import { adapter as consegnia } from '../carriers/consegnia/adapter.js';
 import { adapter as contactCartage } from '../carriers/contact-cartage/adapter.js';
+import { adapter as conwestLogistics } from '../carriers/conwest-logistics/adapter.js';
 import { adapter as coordinadora } from '../carriers/coordinadora/adapter.js';
 import { adapter as cootranstame } from '../carriers/cootranstame/adapter.js';
 import { adapter as copaAirlinesCargo } from '../carriers/copa-airlines-cargo/adapter.js';
@@ -3175,6 +3176,7 @@ export const REGISTRY: RegistryDefinition = {
     "connect-couriers": connectCouriers,
     "consegnia": consegnia,
     "contact-cartage": contactCartage,
+    "conwest-logistics": conwestLogistics,
     "coordinadora": coordinadora,
     "cootranstame": cootranstame,
     "copa-airlines-cargo": copaAirlinesCargo,
@@ -6083,7 +6085,7 @@ export const REGISTRY: RegistryDefinition = {
     "consegnia": "consegnia",
     "contact-cartage": "contact-cartage",
     "conveyor-uni-express": "universal",
-    "conwest-logistics": "universal",
+    "conwest-logistics": "conwest-logistics",
     "coordinadora": "coordinadora",
     "cootranstame": "cootranstame",
     "copa-airlines-cargo": "copa-airlines-cargo",
