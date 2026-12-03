@@ -220,6 +220,15 @@
       "note": "The feed numbered G26 and 950: the parcel checked in at its operation center after the collection."
     },
     {
+      "code": "30",
+      "wording": "[…] Express Has Been Loaded and Ready to Be Sent to the next Station.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The same feed: the parcel loaded for the next station after its operation center check-in, at the place the row names in brackets, read as an ellipsis."
+    },
+    {
       "wording": "scanned in Warehouse",
       "language": "en",
       "stage": "accepted",

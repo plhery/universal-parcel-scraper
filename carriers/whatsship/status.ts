@@ -33,12 +33,18 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['quick pick-up', 'accepted'],
   // Its check-in at the operation center after the collection, numbered G21.
   ['operation center check-in', 'in_transit'],
+  // Then its loading for the next station, numbered 30, at the place it names in brackets, read as an ellipsis:
+  // "[ EXAMPLE BUSINESS POINT, , ] Express Has Been Loaded and Ready to Be Sent to the next Station."
+  ['[…] express has been loaded and ready to be sent to the next station.', 'in_transit'],
   // A feed dated with a space and no offset: the warehouse's first scan of the parcel after the order data, then its
   // dispatch and the wait for a flight, before the airport's own rows.
   ['scanned in warehouse', 'accepted'],
   ['the package is ready for shipped out', 'in_transit'],
   ['waiting for flight loading information', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const));
+
+// The place a row of the feed numbered G26 and 950 names in brackets before its wording.
+const BRACKETED_PLACE = /^\[[^\]]{0,120}\] /;
 
 // The same feed's check of the parcel's weight against the sender's declaration, at the warehouse: a notice, no step.
 const WEIGHT_CHECK = normalizeStatusWording("Due to the Difference between the Weighing Weight and the Customer's Reporting Weight, "
@@ -51,7 +57,7 @@ const NODE_CODE = /^[A-Z][A-Z_ ]*$/;
 
 /** The scan code, with explicit delivery wording where the code is ambiguous; a code-less scan by its wording. */
 export function whatsShipStage(code: string | null, wording: string): Stage | undefined {
-  if (!code || !NODE_CODE.test(code)) return CODELESS.get(normalizeStatusWording(wording));
+  if (!code || !NODE_CODE.test(code)) return CODELESS.get(normalizeStatusWording(wording).replace(BRACKETED_PLACE, '[…] '));
   const text = wording.trim();
   if (code === 'DELIVERY_ATTEMPT') {
     if (/^(?:your (?:shipment|parcel|package) is )?out for delivery[.!]?$/i.test(text)) return 'out_for_delivery';

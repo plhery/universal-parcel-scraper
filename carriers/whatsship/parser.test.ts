@@ -284,6 +284,8 @@ describe('WhatsShip public order-reference parser', () => {
     }
     expect(statusMap.stage('UNSEEN_CODE', 'Delivered')).toBeUndefined();
     expect(statusMap.stage(null, 'Delivered')).toBeUndefined();
+    // The loading for the next station reads whatever place it names in brackets.
+    expect(statusMap.stage('30', '[ example business point, , ] express has been loaded and ready to be sent to the next station.')).toBe('in_transit');
   });
 
   it('reads the export clearance done at origin as transit, not customs', () => {
