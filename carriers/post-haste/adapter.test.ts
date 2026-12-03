@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer, STATUS_MAPS } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { NZ_COURIERS_API } from '../nz-couriers/adapter.js';
@@ -229,6 +230,18 @@ describe('Post Haste HTTP adapter', () => {
     await expect(tracker.track({ number: DELIVERED, carrier: 'post-haste' }, { budgetMs: 3000 }))
       .resolves.toMatchObject({ carrier: 'post-haste', source: 'post-haste', result: { current_stage: 'delivered' } });
     expect(fetcher.mock.calls.some(([url]) => String(url).startsWith(POST_HASTE_API))).toBe(true);
+  });
+});
+
+describe('Post Haste numbers', () => {
+  it('suggests Post Haste for PHC and nine digits beside the carriers that share three letters and nine digits', () => {
+    for (const number of ['PHC999999998', 'phc 999 999 998']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+      expect(detectCarrierMatch(number).candidates, number).toContain('post-haste');
+    }
+    for (const other of ['PHC99999999', 'PHC9999999988', 'PHX999999998', 'XPHC999999998']) {
+      expect(detectCarrierMatch(other).candidates, other).not.toContain('post-haste');
+    }
   });
 });
 

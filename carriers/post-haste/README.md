@@ -63,8 +63,10 @@ shared by many carriers, so no rule claims either. A consignment number is the s
 Four letters and seven digits, the layout of parcels app readers tracked that the lookup
 answered, make Post Haste a low-confidence candidate in New Zealand, beside
 [Team Global Express](../team-global-express/README.md), whose New Zealand consignments share it.
-Recognition asks Post Haste about them, as above. A container number's layout, with `U`, `J` or `Z` as its fourth letter, is left
-out.
+Recognition asks Post Haste about them, as above. A container number's layout, with `U`, `J` or
+`Z` as its fourth letter, is left out. PHC and nine digits, the layout of New Zealand parcels Post
+Haste's tracker followed to delivery, makes Post Haste a low-confidence candidate in New Zealand
+too (`post-haste-2`); Freightways Global's guest route does not take it.
 
 ## Links
 

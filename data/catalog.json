@@ -49481,7 +49481,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^HC\\d{10}RD$",
+        "confidence": "high"
+      }
+    ]
   },
   "hct-logistics": {
     "displayName": "HCT Logistics",
@@ -83962,6 +83967,11 @@
     "detectionRules": [
       {
         "pattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      },
+      {
+        "pattern": "^PHC\\d{9}$",
         "confidence": "low",
         "servedCountriesOnly": true
       }

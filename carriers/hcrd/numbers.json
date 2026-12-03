@@ -15,8 +15,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "hcrd",
+        "confidence": "high"
       },
       "note": "One of the example tracking numbers a tracking directory's HCRD page shows, a different one on each load. HCRD's tracker answers it with a parcel on its HC-FEDEX4 line to the United States, handed to GOFO and delivered."
     },
@@ -34,8 +34,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "hcrd",
+        "confidence": "high"
       },
       "note": "Another example the same page showed. HCRD's tracker answers it with a parcel on its HC-FEDEX4 line to the United States, its scripted rows done and one row of its own."
     },
@@ -53,8 +53,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "hcrd",
+        "confidence": "high"
       },
       "note": "Another example the same page showed. HCRD's tracker answers it with a parcel on its HC-FEDEX6 line to the United States, with a row naming FedEx beside the scripted rows."
     },
@@ -72,8 +72,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "hcrd",
+        "confidence": "high"
       },
       "note": "Another example the same page showed. HCRD's tracker answers it with a parcel on its HC-FEDEX4 line to the United States that holds only the platform's scripted rows so far."
     }

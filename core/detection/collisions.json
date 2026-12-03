@@ -9052,6 +9052,15 @@
     "reason": "A New Zealand sender's consignment number: a prefix and seven digits are the layout of Team Global Express's New Zealand consignments and of Post Haste parcels app readers tracked. Recognition asks Team Global Express; Post Haste has none and is only suggested."
   },
   {
+    "shape": "PHC and nine digits",
+    "carriers": [
+      "post-haste",
+      "purolator",
+      "tnt-au"
+    ],
+    "reason": "Post Haste's New Zealand parcels with PHC and nine digits fit the three letters and nine digits Purolator's and TNT Australia's low rules suggest. All three rules are low confidence; direct tracking must confirm the carrier."
+  },
+  {
     "shape": "WEBN and seven digits",
     "carriers": [
       "express-ru",

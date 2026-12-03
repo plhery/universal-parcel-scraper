@@ -38,8 +38,9 @@ The FedEx lines name neither FedEx's number nor its scans. No delivery estimate 
 
 ## Numbers
 
-The samples come from a tracking directory's HCRD page. No detection rule claims HCRD's layout
-yet.
+HCRD's numbers are HC, ten digits and RD, the forwarder's initials around the serial. The samples
+come from a tracking directory's HCRD page, and 17TRACK names HCRD for readers' numbers of the same
+layout. No other carrier's number in the corpus has it, so `hcrd-1` claims it with high confidence.
 
 ## Links
 

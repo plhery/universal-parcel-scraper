@@ -30,8 +30,12 @@ const without = (drop: (row: { track_content: string; track_location: string }) 
 };
 
 describe('HCRD numbers', () => {
-  it('claims no number by its shape and reads the number out of a link to its tracker', () => {
-    expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'unknown', confidence: 'none' });
+  it('claims HC, ten digits and RD and reads the number out of a link to its tracker', () => {
+    expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'hcrd', confidence: 'high' });
+    expect(detectCarrierMatch(DELIVERED.toLowerCase())).toMatchObject({ carrier: 'hcrd', confidence: 'high' });
+    for (const other of ['HC000000000RD', 'HC00000000000RD', 'HX0000000000RD', 'HC0000000000RX', 'HC0000000000RDX']) {
+      expect(detectCarrierMatch(other).candidates, other).not.toContain('hcrd');
+    }
     expect(parseTrackingInput(`http://www.xchcrd.com:8082/trackIndex.htm?documentCode=${DELIVERED}`))
       .toMatchObject({ trackingNumber: DELIVERED, carrier: 'hcrd' });
   });

@@ -7216,11 +7216,6 @@
     "reason": "CTM Messagerie's receipt numbers are bare digits, seven in the public sample, a shape many carriers print, and CTM publishes no layout, so nothing in the number points to it."
   },
   {
-    "carrier": "hcrd",
-    "kind": "open",
-    "reason": "HCRD numbers are HC, ten digits and RD, and the only public samples come from one tracking directory page, too few to claim the shape from other forwarders' numbers, so the adapter answers explicit selection or a link to its tracker."
-  },
-  {
     "carrier": "vyang",
     "kind": "open",
     "reason": "VYANG numbers are VY, twelve digits and YQ, and the only public sample comes from one tracking directory page, too few to claim the shape from other forwarders' numbers ending in YQ, so the adapter answers explicit selection or a link to its tracker."

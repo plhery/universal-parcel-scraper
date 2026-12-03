@@ -139,6 +139,12 @@
       "pattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$",
       "confidence": "low",
       "servedCountriesOnly": true
+    },
+    {
+      "id": "post-haste-2",
+      "pattern": "^PHC\\d{9}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
     }
   ]
 }

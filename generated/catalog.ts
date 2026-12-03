@@ -49486,7 +49486,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^HC\\d{10}RD$",
+        "confidence": "high"
+      }
+    ]
   },
   "hct-logistics": {
     "displayName": "HCT Logistics",
@@ -83967,6 +83972,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^[A-Z]{3}[A-IK-TV-Y]\\d{7}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      },
+      {
+        "pattern": "^PHC\\d{9}$",
         "confidence": "low",
         "servedCountriesOnly": true
       }
@@ -130061,7 +130071,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hart2hart-express": [],
   "hartmann-international": [],
   "haypost": ["haypost-s10"],
-  "hcrd": [],
+  "hcrd": ["hcrd-1"],
   "hct-logistics": [],
   "hd-express": ["hd-express-1"],
   "hd-transportes": [],
@@ -131123,7 +131133,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pos-indonesia": ["pos-indonesia-1","pos-indonesia-s10"],
   "post-anatolia": [],
   "post-and-post": [],
-  "post-haste": ["post-haste-1"],
+  "post-haste": ["post-haste-1","post-haste-2"],
   "post-international": [],
   "post-luxembourg": ["post-luxembourg-s10"],
   "post-modern": [],

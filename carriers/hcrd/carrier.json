@@ -97,5 +97,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "hcrd-1",
+      "pattern": "^HC\\d{10}RD$",
+      "confidence": "high"
+    }
+  ]
 }
