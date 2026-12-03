@@ -11,14 +11,18 @@ No public page shows a whole number or its layout, so there is no rule.
 
 ## Why there is no adapter
 
-The tracker at `standardcargoexpress.co.ke/t2/tracking.aspx` is the ASP.NET page that
-[Holden Logistics](../holden-logistics/README.md) runs, on the same server; the two sites also give
-the same postal address and WhatsApp number. It takes up to 25 consignment or reference numbers
-through a form postback. With no public number to check its replies against, there is no adapter.
+The tracker at `standardcargoexpress.co.ke/t2/tracking.aspx` is the ASP.NET page that [Holden
+Logistics](../holden-logistics/README.md) runs, on the same server; the two sites also give the same
+postal address and WhatsApp number. It takes up to 25 consignment or reference numbers through a
+form postback; the header box sends a number to `t2/tracking.aspx?url=<number>&mode=Shipment`
+instead. Every lookup, through the form or that address, fails with HTTP 500 and a database error
+(`Invalid column name`), so neither a shipment's reply nor a not-found answer can be read, and there
+is no adapter.
 
 ## Links
 
-The tracker takes numbers only through its form, so no address opens one shipment.
+The header box's address opens one shipment, but it fails like the form, so the catalog sends people
+to the tracking page.
 
 ## Testing
 
