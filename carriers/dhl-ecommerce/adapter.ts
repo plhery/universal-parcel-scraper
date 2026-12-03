@@ -296,13 +296,24 @@ function webtrackClock(event: JsonObject): { time?: string; local_time?: string 
   return instant ? { time: instant } : { local_time: raw };
 }
 
-/** Whether two spellings name one place: the parts of one, in order, among the other's. */
+/** The country a Webtrack place ends with, the United States for "Town ST US". */
+function placeCountry(parts: readonly string[]): string | null {
+  const last = parts.at(-1)?.toUpperCase() ?? '';
+  return namesUS(last) || /\s(?:US|USA)$/.test(last) ? 'US' : countryCode(last);
+}
+
+/**
+ * Whether two spellings name one place: the parts of one, in order, among the other's, or the
+ * country alone ("UNITED STATES") and a place in it ("Town, ST, US").
+ */
 function samePlace(left: string, right: string): boolean {
   const parts = (place: string) => place.toLowerCase().split(',').map((part) => part.trim()).filter(Boolean);
   const [short, long] = [parts(left), parts(right)].sort((a, b) => a.length - b.length) as [string[], string[]];
   let at = 0;
   for (const part of long) if (part === short[at]) at += 1;
-  return at === short.length;
+  if (at === short.length) return true;
+  const country = short.length === 1 && long.length > 1 ? countryCode(short[0]) : null;
+  return country !== null && country === placeCountry(long);
 }
 
 /** The last-mile partner Webtrack names, never DHL eCommerce itself. */
@@ -364,9 +375,11 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
     const stage = stageFor({ description });
     const scan: CarrierEvent = { ...clock, description: stage === 'delivered' ? 'Delivered' : description, location, stage };
     // Webtrack can list one scan twice, under one id with two spellings of its place
-    // ("Town, AU" and "Town, City, AU"). The row with an instant, then the fuller place, is kept.
+    // ("Town, AU" and "Town, City, AU"), or with the country alone on its local clock
+    // ("UNITED STATES" at LT) beside the town on a zone's ("Town, ST, US" at ET). The row
+    // with an instant, then the fuller place, is kept.
     const id = clean(event.primaryEventId, 80);
-    const key = [id, clean(event.date, 32), clean(event.time, 32), clean(event.timeZone, 16), description].join('|');
+    const key = [id, clean(event.date, 32), clean(event.time, 32), description].join('|');
     const twin = id ? keys.indexOf(key) : -1;
     if (twin >= 0 && samePlace(events[twin]!.location ?? '', location)) {
       const kept = events[twin]!;

@@ -71,7 +71,8 @@ beside it, as other partner names are. `MIRROR` means DHL delivers itself.
 While a parcel is en route, Webtrack adds an `EN ROUTE` row without a place,
 stamped with the time of each request. It is an echo of the status, not a scan,
 so it is skipped. Webtrack can also list a scan twice under one event id, with two
-spellings of its place; one row is kept, with the fuller place. The handover to the
+spellings of its place, or with the country alone on its local clock beside the town
+on a zone's; one row is kept, with an instant and the fuller place. The handover to the
 last-mile partner ("TENDERED TO DELIVERY SERVICE PROVIDER", "HANDED OVER TO PARTNER
 CARRIER") is in transit, and so is USPS accepting the parcel after it. USPS's scans
 that follow keep USPS's words, and a round they end reads as USPS's own map reads it:

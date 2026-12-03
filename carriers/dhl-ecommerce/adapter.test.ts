@@ -533,6 +533,21 @@ describe('DHL eCommerce Webtrack', () => {
       ['PROCESSED AT TRANSIT FACILITY', 'Otherton, AU', 'in_transit'],
       ['PROCESSED AT TRANSIT FACILITY', 'Elsewhere, AU', 'in_transit'],
     ]);
+    // The country alone on the local clock and the town on a zone's are one scan, kept with its instant.
+    const usPayload = webtrack();
+    usPayload.packages[0]!.events = [
+      { ...scan('540', 'PROCESSED THROUGH USPS SORT FACILITY', '11:20:00', 'UNITED STATES') },
+      { ...scan('540', 'PROCESSED THROUGH USPS SORT FACILITY', '11:20:00', 'Sampleton, NY, US'), timeZone: 'ET' },
+      // Another country, or the same wording at another time, is another scan.
+      { ...scan('540', 'PROCESSED THROUGH USPS SORT FACILITY', '11:20:00', 'CANADA') },
+      { ...scan('540', 'PROCESSED THROUGH USPS SORT FACILITY', '10:20:00', 'UNITED STATES') },
+    ];
+    expect(parseDHLEcommerceWebtrackResponse(usPayload, NUMBER).events?.map((event) => [event.location, event.time ?? event.local_time]))
+      .toEqual([
+        ['Sampleton, NY, US', '2026-07-08T15:20:00.000Z'],
+        ['CANADA', expect.any(String)],
+        ['UNITED STATES', '2026-07-08T10:20:00'],
+      ]);
     // A code it does not list is read with its link; without one, no partner is named.
     Object.assign(payload.packages[0]!, { dspName: 'NEW_PARTNER', dspUrl: 'https://daipost.com/track?tracknbr=00399999999999999999999' });
     expect(parseDHLEcommerceWebtrackResponse(payload, NUMBER)).toMatchObject({ delivery_carrier: 'dai-post' });
