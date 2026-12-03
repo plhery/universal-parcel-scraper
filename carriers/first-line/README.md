@@ -61,9 +61,10 @@ neither knows every waybill the tracker answers, so the adapter keeps the tracke
 
 ## Numbers
 
-The group's waybills are 1ST and eleven digits. The prefix is the group's name and no other
-carrier issues the layout, so the rule has high confidence. A number the tracker does not know
-may belong to another of the group's forwarders.
+The group's waybills are 1ST and eleven digits. The prefix is the group's name, so the rule has
+high confidence. A number the tracker does not know may belong to another of the group's
+forwarders, or to [Weixu International Logistics](../weixu-international/README.md), whose own
+tracker answers waybills of the same layout.
 
 ## Links
 

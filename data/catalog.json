@@ -120483,6 +120483,41 @@
     ],
     "detectionRules": []
   },
+  "weixu-international": {
+    "displayName": "Weixu International Logistics",
+    "color": "#008ae6",
+    "aliases": [
+      "Weixu",
+      "Weixu International",
+      "威旭国际物流",
+      "威旭国际",
+      "威旭国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "weixu-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://120.55.41.78:8180/track?waybillnumber={trackingNumber}",
+    "trackingSearchUrl": "http://www.wexugjwl.com/kuaidi.html",
+    "linkRules": [
+      {
+        "domains": [
+          "120.55.41.78"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybillnumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "weiyida": {
     "displayName": "Weiyida International Supply Chain",
     "color": "#333333",

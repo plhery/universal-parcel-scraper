@@ -1,0 +1,24 @@
+{
+  "carrier": "weixu-international",
+  "records": [
+    {
+      "number": "1ST08280080856",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "http://www.wexugjwl.com/kuaidi.html",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "first-line",
+        "confidence": "high"
+      },
+      "note": "Weixu's tracking page gives it as the layout of its waybills. Its T6 tracker answers it with a parcel picked up in Xuchang, flown from Zhengzhou to New York and delivered by FedEx in Atlanta; FIRST LINE's tracker does not know it. FIRST LINE's high rule claims the layout."
+    }
+  ]
+}

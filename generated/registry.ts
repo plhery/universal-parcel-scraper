@@ -2881,6 +2881,7 @@ import { adapter as wedo } from '../carriers/wedo/adapter.js';
 import { adapter as weidaInternational } from '../carriers/weida-international/adapter.js';
 import { adapter as weijie } from '../carriers/weijie/adapter.js';
 import { adapter as weitongLogistics } from '../carriers/weitong-logistics/adapter.js';
+import { adapter as weixuInternational } from '../carriers/weixu-international/adapter.js';
 import { adapter as weiyida } from '../carriers/weiyida/adapter.js';
 import { adapter as wensuyi } from '../carriers/wensuyi/adapter.js';
 import { adapter as westernBid } from '../carriers/western-bid/adapter.js';
@@ -6113,6 +6114,7 @@ export const REGISTRY: RegistryDefinition = {
     "weida-international": weidaInternational,
     "weijie": weijie,
     "weitong-logistics": weitongLogistics,
+    "weixu-international": weixuInternational,
     "weiyida": weiyida,
     "wensuyi": wensuyi,
     "western-bid": westernBid,
@@ -10076,6 +10078,7 @@ export const REGISTRY: RegistryDefinition = {
     "weijie": "weijie",
     "weisa-international": "universal",
     "weitong-logistics": "weitong-logistics",
+    "weixu-international": "weixu-international",
     "weiyida": "weiyida",
     "welivery": "universal",
     "wensuyi": "wensuyi",

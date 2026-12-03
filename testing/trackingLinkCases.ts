@@ -6170,6 +6170,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'meiyi', number: 'ZQ58301746XK',
     route: /^http:\/\/8\.129\.30\.247:9999\/track\?waybillnumber=ZQ58301746XK$/,
     marker: /可输入多个单号查询/ },
+  // Weixu's T6 tracker renders the number into its search field from the address and looks it up on load.
+  { carrier: 'weixu-international', number: '1ST00000000025',
+    route: /^http:\/\/120\.55\.41\.78:8180\/track\?waybillnumber=1ST00000000025$/,
+    marker: /TRACK & TRACE|一次最多支持\d+个单号查询/ },
   { carrier: 'zhichu', number: 'TEST0000000199',
     route: /^http:\/\/szzc\.rtb56\.com\/track_query\.aspx$/,
     marker: /输入查询单号|一次支持30条/, forwarding: 'none', renderTimeoutMs: 25_000 },

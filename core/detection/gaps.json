@@ -5376,6 +5376,12 @@
     "reason": "WARP's shipment and order numbers, S or P, a serial and four digits for the year and week, lose their hyphens in a shape other carriers' numbers share, and three public samples are too few to give the shape a rule; select WARP explicitly or use its tracking link."
   },
   {
+    "carrier": "weixu-international",
+    "pattern": "^1ST\\d{11}$",
+    "kind": "open",
+    "reason": "Weixu's waybills are 1ST and eleven digits, the layout FIRST LINE's high rule claims for the 1ST group, whose tracker does not know Weixu's example; nothing in the number tells them apart. The adapter answers explicit selection."
+  },
+  {
     "carrier": "western-post",
     "pattern": "^WP\\d{13}$",
     "kind": "collision",
