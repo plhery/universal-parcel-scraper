@@ -111,6 +111,11 @@ export interface HualeiTenant {
    */
   readonly trackOnly?: true;
   /**
+   * The track interface's path on a site that relays it under a name of its own, as Jikuaida's
+   * `/selectTrack`, in place of the platform's `/selectTrack.htm`.
+   */
+  readonly trackPath?: string;
+  /**
    * The tenant's own numbers. Once the delivery carrier's number has taken
    * `trackingNumber`, the track interface still finds an order by its own
    * number but returns it in no field: a lone record that holds none of the
@@ -285,7 +290,7 @@ const hualeiUrl = (path: string, origin: string): URL => new URL(path.slice(1), 
 
 /** The address of the track interface for one number. */
 export function hualeiTrackUrl(tenant: HualeiTenant, raw: string): string {
-  const url = hualeiUrl(HUALEI_TRACK_PATH, tenant.origin);
+  const url = hualeiUrl(tenant.trackPath ?? HUALEI_TRACK_PATH, tenant.origin);
   url.searchParams.set('documentCode', normalizeHualeiNumber(raw, tenant.provider));
   return url.toString();
 }

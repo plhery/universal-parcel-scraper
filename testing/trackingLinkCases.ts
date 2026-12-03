@@ -4843,6 +4843,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'shenghang', number: 'TEST0000000001',
     route: /^https:\/\/www\.shenghanggj\.com\/checkexpress\?act=cx&order_tracking_search=TEST0000000001$/,
     marker: /还没有该物流追踪信息/, renderTimeoutMs: 30_000 },
+  // Jikuaida's tracking page asks the site's relay for each number in its address and shows a number without scans.
+  { carrier: 'jikuaida', number: 'TEST0000000001',
+    route: /^https:\/\/www\.jikuaida\.com\/track\.html\?nums=TEST0000000001$/,
+    marker: /暂无轨迹|未查询到物流信息/, renderTimeoutMs: 30_000 },
   // Jet Pass's parcel tracking page asks its lookup for the number on load and shows its no-record row.
   { carrier: 'jet-pass', number: 'TEST0000000001',
     route: /^https:\/\/www\.jet-pass-logistics\.com\/cservices\/tracking\?num=TEST0000000001$/,
