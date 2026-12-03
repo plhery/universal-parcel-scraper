@@ -783,6 +783,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // DHL's simplified delivery to a business customer, booked at the parcel center ("Vereinfachte Zustellung",
   // its "vereinfachte Firmenzustellung" as ParcelsApp relays it): DHL counts the parcel delivered there.
   if (/^vereinfachte (?:firmen)?zustellung$/.test(text)) return 'delivered';
+  // A substitute delivery in German, the parcel handed to another person present at the address, after its reason as
+  // ParcelsApp relays it without the carrier ("Andere Gründe / Zustellung an andere anwesende Person").
+  if (/(?:^|\/ )zustellung an (?:eine )?andere anwesende person$/.test(text)) return 'delivered';
   // Left in the recipient's letterbox, as Postal Ninja relays PostNL's "Shipment in letterbox".
   if (/^(?:the |your )?(?:shipment|parcel|package|item) (?:(?:is|was|has been) )?(?:(?:placed|left|put) )?in (?:the |your |a )?(?:letter|mail) ?box$/.test(text)) return 'delivered';
   // GLS's ParcelShop handing the parcel to its recipient, as ParcelsApp relays it without the carrier: the GLS maps read

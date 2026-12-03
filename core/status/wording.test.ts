@@ -126,6 +126,13 @@ describe('classifyWording', () => {
     }
   });
 
+  it('reads a German substitute delivery to another person present at the address as delivered', () => {
+    for (const wording of ['Andere Gründe / Zustellung an andere anwesende Person', 'Zustellung an eine andere anwesende Person']) {
+      expect(classifyWording(wording), wording).toEqual({ stage: 'delivered', source: 'wording:language' });
+    }
+    expect(classifyWording('Keine Zustellung an andere anwesende Person gewünscht').stage).not.toBe('delivered');
+  });
+
   it('classifies carrier-reported problems as exception', () => {
     expect(classifyWording('Colis endommagé')).toEqual({ stage: 'exception', source: 'wording:language' });
     expect(classifyWording('Package refused by the recipient')).toEqual({ stage: 'exception', source: 'wording:language' });

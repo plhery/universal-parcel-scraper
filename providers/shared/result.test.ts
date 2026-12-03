@@ -347,6 +347,10 @@ describe('shared provider result', () => {
     expect(event('2026-01-07T12:45:00Z', 'Keine weiteren Details erforderlich, Entladung')).not.toBeNull();
   });
 
+  it('reads a German substitute delivery relayed without its carrier as delivered', () => {
+    expect(event('2026-01-07T12:45:00Z', 'Andere Gründe / Zustellung an andere anwesende Person')).toMatchObject({ stage: 'delivered', stage_source: 'wording:language' });
+  });
+
   it("leaves out DPD Portugal's note of an expected delivery day it set, as its own adapter does", () => {
     expect(event('2026-01-07T18:16:00Z', 'DATA PREVISTA DE ENTREGA')).toBeNull();
     expect(event('2026-01-07T18:16:00Z', 'Data prevista de entrega alterada pelo destinatário')).not.toBeNull();
