@@ -49763,6 +49763,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "hengxun-logistics": {
+    "displayName": "Hengxun Logistics",
+    "color": "#333333",
+    "aliases": [
+      "恒巽物流",
+      "深圳市恒巽物流有限公司",
+      "HXLOG"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hengxun-logistics",
+      "localClocks": true
+    },
+    "trackingSearchUrl": "http://www.hxlog.net/track",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "hengyi-international": {
     "displayName": "Hengyi International Logistics",
     "color": "#333333",
@@ -125091,6 +125113,7 @@ export const CARRIER_IDS = [
   "hengsuda-international",
   "hengtong-supply-chain",
   "hengxin-freight",
+  "hengxun-logistics",
   "hengyi-international",
   "hengyuan-jiayun",
   "hengyun-cross-border",
@@ -128790,6 +128813,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hengsuda-international": [],
   "hengtong-supply-chain": [],
   "hengxin-freight": [],
+  "hengxun-logistics": [],
   "hengyi-international": [],
   "hengyuan-jiayun": [],
   "hengyun-cross-border": [],

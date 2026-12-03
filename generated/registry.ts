@@ -1054,6 +1054,7 @@ import { adapter as hengshuCloudWarehouse } from '../carriers/hengshu-cloud-ware
 import { adapter as hengsudaInternational } from '../carriers/hengsuda-international/adapter.js';
 import { adapter as hengtongSupplyChain } from '../carriers/hengtong-supply-chain/adapter.js';
 import { adapter as hengxinFreight } from '../carriers/hengxin-freight/adapter.js';
+import { adapter as hengxunLogistics } from '../carriers/hengxun-logistics/adapter.js';
 import { adapter as hengyiInternational } from '../carriers/hengyi-international/adapter.js';
 import { adapter as hengyuanJiayun } from '../carriers/hengyuan-jiayun/adapter.js';
 import { adapter as hengyunCrossBorder } from '../carriers/hengyun-cross-border/adapter.js';
@@ -3954,6 +3955,7 @@ export const REGISTRY: RegistryDefinition = {
     "hengsuda-international": hengsudaInternational,
     "hengtong-supply-chain": hengtongSupplyChain,
     "hengxin-freight": hengxinFreight,
+    "hengxun-logistics": hengxunLogistics,
     "hengyi-international": hengyiInternational,
     "hengyuan-jiayun": hengyuanJiayun,
     "hengyun-cross-border": hengyunCrossBorder,
@@ -7160,6 +7162,7 @@ export const REGISTRY: RegistryDefinition = {
     "hengsuda-international": "hengsuda-international",
     "hengtong-supply-chain": "hengtong-supply-chain",
     "hengxin-freight": "hengxin-freight",
+    "hengxun-logistics": "hengxun-logistics",
     "hengyi-international": "hengyi-international",
     "hengyuan-jiayun": "hengyuan-jiayun",
     "hengyun-cross-border": "hengyun-cross-border",

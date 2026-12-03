@@ -1549,6 +1549,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'shaq-express': ['TEST0000000001'],
   tumaboda: ['TEST0000000001'],
   twb: ['TEST0000000001'],
+  'hengxun-logistics': ['HX1234567890'],
   vipex: ['TEST0000000001'],
 };
 
