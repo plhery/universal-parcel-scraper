@@ -121441,7 +121441,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "yunant",
+      "localClocks": true
     },
     "canaryUrl": "https://www.yunant56.com/track",
     "trackingUrlTemplate": "https://www.yunant56.com/track?nos={trackingNumber}",

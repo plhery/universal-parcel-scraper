@@ -2813,6 +2813,7 @@ import { adapter as yufengSupplyChain } from '../carriers/yufeng-supply-chain/ad
 import { adapter as yuhongInternational } from '../carriers/yuhong-international/adapter.js';
 import { adapter as yulidaInternational } from '../carriers/yulida-international/adapter.js';
 import { adapter as yulongwuliu } from '../carriers/yulongwuliu/adapter.js';
+import { adapter as yunant } from '../carriers/yunant/adapter.js';
 import { adapter as yunda } from '../carriers/yunda/adapter.js';
 import { adapter as yundatongTruck } from '../carriers/yundatong-truck/adapter.js';
 import { adapter as yunexpress } from '../carriers/yunexpress/adapter.js';
@@ -5728,6 +5729,7 @@ export const REGISTRY: RegistryDefinition = {
     "yuhong-international": yuhongInternational,
     "yulida-international": yulidaInternational,
     "yulongwuliu": yulongwuliu,
+    "yunant": yunant,
     "yunda": yunda,
     "yundatong-truck": yundatongTruck,
     "yunexpress": yunexpress,
@@ -9464,7 +9466,7 @@ export const REGISTRY: RegistryDefinition = {
     "yuhong-international": "yuhong-international",
     "yulida-international": "yulida-international",
     "yulongwuliu": "yulongwuliu",
-    "yunant": "universal",
+    "yunant": "yunant",
     "yunda": "yunda",
     "yundatong-truck": "yundatong-truck",
     "yunexpress": "yunexpress",
