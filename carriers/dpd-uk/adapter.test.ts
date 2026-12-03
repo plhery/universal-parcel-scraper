@@ -253,6 +253,17 @@ describe('DPD UK public history projection', () => {
     expect(project(payload).delivered_at).toBeUndefined();
   });
 
+  it('keeps the order record\'s stage while the summary reads "In transit" before DPD has the parcel', () => {
+    const payload = fixture();
+    payload.history.data = [{ eventDate: '2026-01-05 17:16:00', eventLocation: 'DPD', eventText: "We've received your order details, but have not yet received your parcel" }];
+    payload.detail.data.trackingStatusCurrent = 'In transit';
+    expect(project(payload)).toMatchObject({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
+      last_status_text: "We've received your order details, but have not yet received your parcel" });
+    // Once DPD has collected the parcel, the summary's stage stands.
+    payload.history.data.unshift({ eventDate: '2026-01-05 20:22:00', eventLocation: 'DPD', eventText: "We have your parcel and it's on its way to our depot" });
+    expect(project(payload)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'In transit' });
+  });
+
   it('uses the authoritative current summary and preserves unknown wording as unknown', () => {
     const payload = fixture(); payload.detail.data.trackingStatusCurrent = 'Your parcel will be with you today';
     expect(project(payload)).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });

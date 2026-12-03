@@ -51,7 +51,10 @@ on HTTP.
   collection from the sender, so it reads as the acceptance. After a drop-off
   at a Pickup shop it is the collection from the shop, in transit. The current
   summary restates the newest scan with its time and takes that scan's stage,
-  so the two never read the same words differently.
+  so the two never read the same words differently. Its bare "In transit", shown
+  from the shipping day while the newest scan is still the order record saying
+  DPD has not received the parcel, leaves that record's stage and words until
+  the collection, which comes hours later.
 - A cancellation by the sender is an exception, and a missed round, which names
   the day of the next, a failed attempt.
 - A partner network abroad, as DPD France, words its own rows. Its Pickup point

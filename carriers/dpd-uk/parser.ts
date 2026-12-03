@@ -247,11 +247,15 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
   const summaryClassification = latest.stage && summaryWording === dpdUkWording(latest.description!)
     ? { stage: latest.stage as Stage, source: latest.stage_source ?? 'carrier_map' }
     : outbound && summaryWording === BACK_TO_SENDER ? { stage: 'in_transit' as Stage, source: 'carrier_map' } : classifyDpdUkWording(summary);
-  const current = summary ? summaryClassification
+  // The summary turns to a bare "In transit" on the shipping day while the newest scan is still the order record, which
+  // says DPD has not received the parcel; the collection comes hours later. The scan's stage and words stand until then.
+  // A summary that names a scan, such as the collection with its time, keeps its own reading.
+  const ahead = latest.stage === 'registered' && /^in transit$/i.test(summary.trim());
+  const current = summary && !ahead ? summaryClassification
     : latest.stage ? { stage: latest.stage as Stage, source: latest.stage_source ?? 'carrier_map' } : classifyDpdUkWording(latest.description!);
   return { status: current.source !== 'none' ? languageStageStatus(current.stage) : 'unknown',
     ...(current.source !== 'none' ? { current_stage: current.stage, current_stage_source: current.source } : {}),
-    last_status_text: summary || latest.description, last_update: latest.time ?? null,
+    last_status_text: (!ahead && summary) || latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(handedIn ? { sender_name: null } : sender ? { sender_name: sender } : {}),
     ...(current.stage === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}), events: retained };
