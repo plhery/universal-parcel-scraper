@@ -34,6 +34,8 @@ const EVENTS: Readonly<Record<string, Stage>> = {
   35: 'in_transit',
   69: 'in_transit',
   72: 'in_transit',
+  // A foreign post's delivery facility holds the item: it does not say the recipient can collect it (75 does).
+  73: 'in_transit',
   77: 'in_transit',
   1113: 'in_transit',
   1120: 'in_transit',
