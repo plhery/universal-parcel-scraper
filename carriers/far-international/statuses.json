@@ -36,6 +36,7 @@
     {"wording": "Recipient Absent", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-23"},
     {"wording": "Delivery Failure - Recipient Unreachable", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-23"},
     {"wording": "Delivery Failure - Recipient Could Not Be Reached", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-23"},
+    {"wording": "Arrived at Carrier Processing Center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The last-mile carrier's processing centre in Argentina, after the hand-over to it at Ezeiza and before it receives the parcel for the round."},
     {"wording": "包裹开始派送", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-10-24", "note": "The last-mile carrier takes the parcel on: it comes before that carrier's own facility scans, not on the delivery round."},
     {"wording": "Left FedEx origin facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24"},
     {"wording": "At local FedEx facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-24"},
