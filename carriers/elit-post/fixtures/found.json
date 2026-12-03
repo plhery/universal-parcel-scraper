@@ -1,0 +1,57 @@
+{
+  "tracking_number": "EP2026030200001",
+  "logs": [
+    {
+      "id": 1001,
+      "status": "pending",
+      "created_at": "2026-03-02T08:14:00.000000Z"
+    },
+    {
+      "id": 1002,
+      "status": "pick_up_scheduled",
+      "created_at": "2026-03-02T08:14:00.000000Z"
+    },
+    {
+      "id": 1003,
+      "status": "picked_up",
+      "created_at": "2026-03-03T11:40:12.000000Z"
+    },
+    {
+      "id": 1004,
+      "status": "in_departure_warehouse",
+      "created_at": "2026-03-03T15:02:47.000000Z"
+    },
+    {
+      "id": 1005,
+      "status": "departed_from_origin",
+      "created_at": "2026-03-06T06:30:00.000000Z"
+    },
+    {
+      "id": 1006,
+      "status": "arrived_to_destination",
+      "created_at": "2026-03-12T09:05:21.000000Z"
+    },
+    {
+      "id": 1007,
+      "status": "in_destination_customs",
+      "created_at": "2026-03-12T09:20:00.000000Z"
+    },
+    {
+      "id": 1008,
+      "status": "in_destination_warehouse",
+      "created_at": "2026-03-14T07:45:09.000000Z"
+    },
+    {
+      "id": 1009,
+      "status": "out_for_delivery",
+      "created_at": "2026-03-16T06:10:33.000000Z"
+    },
+    {
+      "id": 1010,
+      "status": "out_for_delivery",
+      "created_at": "2026-03-16T06:10:33.000000Z"
+    }
+  ],
+  "system": "example",
+  "incident": null
+}

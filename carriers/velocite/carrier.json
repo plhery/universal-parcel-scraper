@@ -18,17 +18,35 @@
   "timezone": "Europe/Zurich",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "velocite",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
   "capabilities": [],
   "portal": {
     "searchUrl": "https://www.velocite.ch/",
     "canaryUrl": "https://www.velocite.ch/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "scan_times",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "scan_times"
+    ],
+    "discarded": [
+      "signatory"
+    ],
+    "unavailable": [
+      "history",
+      "location",
+      "eta",
+      "offset_timestamps"
+    ]
   },
   "links": [],
   "detection": []

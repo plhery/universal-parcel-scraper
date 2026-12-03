@@ -1,0 +1,25 @@
+<br />
+<b>Warning</b>:  Undefined array key "visier_datum" in <b>/home/clients/4176ee5e5c22639b15f43ac7667e2731/sites/dispo.velocite.ch/api/apitrack.php</b> on line <b>57</b><br />
+<br />
+<b>Warning</b>:  Undefined array key "status" in <b>/home/clients/4176ee5e5c22639b15f43ac7667e2731/sites/dispo.velocite.ch/api/apitrack.php</b> on line <b>62</b><br />
+<br />
+<b>Warning</b>:  Undefined array key "status" in <b>/home/clients/4176ee5e5c22639b15f43ac7667e2731/sites/dispo.velocite.ch/api/apitrack.php</b> on line <b>62</b><br />
+<br />
+<b>Warning</b>:  Undefined array key "status" in <b>/home/clients/4176ee5e5c22639b15f43ac7667e2731/sites/dispo.velocite.ch/api/apitrack.php</b> on line <b>62</b><br />
+<br />
+<b>Warning</b>:  Undefined array key "status" in <b>/home/clients/4176ee5e5c22639b15f43ac7667e2731/sites/dispo.velocite.ch/api/apitrack.php</b> on line <b>62</b><br />
+<br />
+<b>Warning</b>:  Undefined array key "status" in <b>/home/clients/4176ee5e5c22639b15f43ac7667e2731/sites/dispo.velocite.ch/api/apitrack.php</b> on line <b>62</b><br />
+<br />
+<b>Warning</b>:  Undefined array key "status" in <b>/home/clients/4176ee5e5c22639b15f43ac7667e2731/sites/dispo.velocite.ch/api/apitrack.php</b> on line <b>62</b><br />
+<br />
+<b>Warning</b>:  Undefined array key "status" in <b>/home/clients/4176ee5e5c22639b15f43ac7667e2731/sites/dispo.velocite.ch/api/apitrack.php</b> on line <b>62</b><br />
+<br />
+<b>Warning</b>:  Undefined array key "status" in <b>/home/clients/4176ee5e5c22639b15f43ac7667e2731/sites/dispo.velocite.ch/api/apitrack.php</b> on line <b>62</b><br />
+<br />
+<b>Warning</b>:  Undefined array key "status" in <b>/home/clients/4176ee5e5c22639b15f43ac7667e2731/sites/dispo.velocite.ch/api/apitrack.php</b> on line <b>62</b><br />
+<br />
+<b>Warning</b>:  Undefined array key "status" in <b>/home/clients/4176ee5e5c22639b15f43ac7667e2731/sites/dispo.velocite.ch/api/apitrack.php</b> on line <b>62</b><br />
+<br />
+<b>Warning</b>:  Undefined array key "status" in <b>/home/clients/4176ee5e5c22639b15f43ac7667e2731/sites/dispo.velocite.ch/api/apitrack.php</b> on line <b>62</b><br />
+{"status":"L'envoi n'a pas \u00e9t\u00e9 trouv\u00e9. Appelez v\u00e9locit\u00e9 pour plus informations ou v\u00e9rifiez la saisie de votre num\u00e9ro de suivi.","date":"","signature":""}

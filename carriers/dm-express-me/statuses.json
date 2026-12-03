@@ -1,4 +1,13 @@
 {
   "carrier": "dm-express-me",
-  "entries": []
+  "entries": [
+    {"wording": "Kod pošiljaoca", "stage": "registered", "language": "sr", "confirmedBy": "bundle", "note": "With the sender: one of the statuses the tracking page's script gives a colour; the parcel is not yet with DM Express."},
+    {"wording": "Preuzeto", "stage": "accepted", "language": "sr", "confirmedBy": "bundle", "note": "Picked up from the sender, in the tracking page's script."},
+    {"wording": "U magacinu", "stage": "in_transit", "language": "sr", "confirmedBy": "bundle", "note": "In the warehouse, in the tracking page's script."},
+    {"wording": "U transportu", "stage": "in_transit", "language": "sr", "confirmedBy": "bundle", "note": "In transport, in the tracking page's script."},
+    {"wording": "Dostavljen", "stage": "delivered", "language": "sr", "confirmedBy": "bundle", "note": "Delivered, in the tracking page's script, which colours it green."},
+    {"wording": "Odbijeno primanje", "stage": "exception", "language": "sr", "confirmedBy": "bundle", "note": "The recipient refused the parcel, in the tracking page's script, which colours it red."},
+    {"wording": "Odloženo dostavljanje", "stage": "failed_attempt", "language": "sr", "confirmedBy": "bundle", "note": "Delivery postponed, in the tracking page's script: the delivery did not happen on its round."},
+    {"wording": "U magacinu - vratiti pošiljaocu", "stage": "exception", "language": "sr", "confirmedBy": "bundle", "note": "In the warehouse, to be returned to the sender, in the tracking page's script: the return has not reached the sender yet."}
+  ]
 }

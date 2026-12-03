@@ -17,16 +17,32 @@
   "timezone": "Europe/Chisinau",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "elit-post",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://elitpost.com/en/tracking",
     "helpUrl": "https://elitpost.com/en/support",
     "canaryUrl": "https://elitpost.com/en/tracking",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "notices"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "notices"
+    ],
     "discarded": [],
     "unavailable": []
   },

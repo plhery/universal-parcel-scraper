@@ -1,0 +1,26 @@
+{
+  "package": {
+    "tracking_id": "EDXX10XX01",
+    "status": "Dostavljen",
+    "sender_name": null,
+    "sender_phone": null,
+    "sender_city": "Podgorica",
+    "receiver_name": null,
+    "receiver_address": null,
+    "receiver_city": "Bar",
+    "pickup_date": "2026-03-02",
+    "delivery_date": "2026-03-03",
+    "last_known_lat": null,
+    "last_known_lng": null,
+    "last_known_location_at": null,
+    "return_shipment": null
+  },
+  "timeline": [
+    {"status": "Kod pošiljaoca", "date": "2026-03-02 09:15:00", "color": "blue"},
+    {"status": "Preuzeto", "date": "2026-03-02 14:40:12", "color": "cyan"},
+    {"status": "U magacinu", "date": "2026-03-02 18:05:00", "color": "orange"},
+    {"status": "U magacinu", "date": "2026-03-02 18:05:00", "color": "orange"},
+    {"status": "U transportu", "date": "2026-03-03 08:30:00", "color": "geekblue"},
+    {"status": "Dostavljen", "date": "2026-03-03 11:52:47", "color": "green"}
+  ]
+}

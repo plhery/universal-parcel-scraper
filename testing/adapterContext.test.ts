@@ -147,6 +147,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'mvp-courier': ['TEST0000000001'], hopexpress: ['TEST00000001'], 'adex-al': ['TEST0000000001'], 'express-one-me': ['49900100000001'],
   'globex-post': ['GP2026030200001'], 'ics-couriers-ua': ['ICS2026030200001'], 'atc-express': ['ATC2026030200001'],
   'mail-express-it': ['00000000000001'], 'jas-fbg': ['0000000001'], 'highlight-express': ['TEST0000000001'],
+  velocite: ['1231234567'], 'swiss-worldcargo': ['72412345675'], 'dm-express-me': ['EDXX10XX01'],
+  'courier-express-malta': ['TEST0000000001'], 'elit-post': ['EP0000000001'],
   mailex: ['20110000001'],
   'transgo-mx': ['TG0000000001'],
   'dylo-express': ['DYL-00000001'],

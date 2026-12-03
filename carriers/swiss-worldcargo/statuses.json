@@ -1,4 +1,18 @@
 {
   "carrier": "swiss-worldcargo",
-  "entries": []
+  "entries": [
+    {"code": "BKD", "wording": "Booked on Flight", "stage": "registered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "FOH", "wording": "Freight on hand", "stage": "accepted", "language": "en", "confirmedBy": "bundle"},
+    {"code": "RCS", "wording": "Ready for Carriage", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "Received from the shipper or its agent."},
+    {"code": "MAN", "wording": "Manifested on Flight", "stage": null, "language": "en", "confirmedBy": "prior-art", "note": "A flight manifest records an assignment, sometimes after the departure, so it keeps the stage before it. Seen on Emirates SkyCargo's copy of the same portal."},
+    {"code": "DEP", "wording": "Departed", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "ARR", "wording": "Arrived", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "RCF", "wording": "Received from Flight", "stage": "in_transit", "language": "en", "confirmedBy": "prior-art", "note": "Seen on Emirates SkyCargo's copy of the same portal."},
+    {"code": "AWR", "wording": "Shipment documentation received from flight", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "It concerns the papers, not the goods."},
+    {"code": "AWD", "wording": "Physical delivery of shipment documentation to consignee or consignee's agent", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "It concerns the papers, not the goods."},
+    {"code": "NFD", "wording": "Shipment arrival notified to consignee or consignee's agent", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The consignee or its agent collects the goods from the cargo terminal. Away from the waybill's destination the parser files it in transit."},
+    {"code": "DLV", "wording": "Physical delivery of shipment to consignee or consignee's agent", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "Away from the waybill's destination the parser files it in transit."},
+    {"code": "DDL", "wording": "Physical delivery of shipment to consignee's door", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "Away from the waybill's destination the parser files it in transit."},
+    {"code": "DIS", "wording": "Shipment Discrepancy", "stage": null, "language": "en", "confirmedBy": "prior-art", "note": "A discrepancy concerns some pieces; the rest of the waybill moves on, so it keeps the stage before it. Seen on Emirates SkyCargo's copy of the same portal."}
+  ]
 }

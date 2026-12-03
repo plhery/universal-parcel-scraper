@@ -1,4 +1,32 @@
 {
   "carrier": "courier-express-malta",
-  "entries": []
+  "entries": [
+    {"code": "Pending", "wording": "Pending", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "An order status the Onro tracker's script lists; the order is booked and not yet collected."},
+    {"code": "Confirmed", "wording": "Confirmed", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "An order status in the Onro tracker's script, before collection."},
+    {"code": "Unassigned", "wording": "Unassigned", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "An order status in the Onro tracker's script: no driver yet."},
+    {"code": "Assigned", "wording": "Assigned", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "An order status in the Onro tracker's script: a driver has the order, not yet the parcel."},
+    {"code": "PickupRouted", "wording": "PickupRouted", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "An order status in the Onro tracker's script: the collection is on a route."},
+    {"code": "ReadyForPickup", "wording": "ReadyForPickup", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "An order status in the Onro tracker's script: the parcel waits for collection."},
+    {"code": "Started", "wording": "Started", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "An on-demand order status in the Onro tracker's script, whose pickup step it shows in progress."},
+    {"code": "Arrived", "wording": "Arrived", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "An on-demand order status in the Onro tracker's script, whose pickup step it shows in progress."},
+    {"code": "PickedUp", "wording": "PickedUp", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The Onro tracker's script shows the pickup step done."},
+    {"code": "AtPickupServicePoint", "wording": "AtPickupServicePoint", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The Onro tracker's script shows the pickup step done: the parcel was left at a service point."},
+    {"code": "AtWarehouse", "wording": "AtWarehouse", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "An order status in the Onro tracker's script."},
+    {"code": "ReadyForTransit", "wording": "ReadyForTransit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "An order status in the Onro tracker's script."},
+    {"code": "InTransit", "wording": "InTransit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "An order status in the Onro tracker's script."},
+    {"code": "DeliveryRouted", "wording": "DeliveryRouted", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "An order status in the Onro tracker's script: the delivery is on a route, not yet out."},
+    {"code": "ReadyForDelivery", "wording": "ReadyForDelivery", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "An order status in the Onro tracker's script."},
+    {"code": "OutForDelivery", "wording": "OutForDelivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The Onro tracker's script shows the delivery step in progress."},
+    {"code": "AtDeliveryServicePoint", "wording": "AtDeliveryServicePoint", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "An order status in the Onro tracker's script: the parcel waits at a service point."},
+    {"code": "Delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The Onro tracker's script shows the delivery step done."},
+    {"code": "Done", "wording": "Done", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "An on-demand order's last status; the Onro tracker's script shows its delivery step done."},
+    {"code": "NotDelivered", "wording": "NotDelivered", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "The Onro tracker's script shows the delivery step failed."},
+    {"code": "PickupFailed", "wording": "PickupFailed", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The Onro tracker's script shows the pickup step failed: the parcel never left the sender."},
+    {"code": "ForReturn", "wording": "ForReturn", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The Onro tracker's script shows the parcel on its return, not yet back with the sender."},
+    {"code": "Returned", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The Onro tracker's script shows the parcel returned."},
+    {"code": "Lost", "wording": "Lost", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The Onro tracker's script shows the step failed."},
+    {"code": "CustomerCanceled", "wording": "CustomerCanceled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The Onro tracker's script shows the order failed: cancelled by the customer."},
+    {"code": "DriverCanceled", "wording": "DriverCanceled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The Onro tracker's script shows the order failed: cancelled by the driver."},
+    {"code": "SupportCanceled", "wording": "SupportCanceled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The Onro tracker's script shows the order failed: cancelled by support."}
+  ]
 }

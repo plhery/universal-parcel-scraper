@@ -16,19 +16,51 @@
   "timezone": "Europe/Malta",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "courier-express-malta",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://track.courierexpressmalta.com/{trackingNumber}",
     "searchUrl": "https://track.courierexpressmalta.com/",
     "helpUrl": "https://www.courierexpressmalta.com/contact",
     "canaryUrl": "https://track.courierexpressmalta.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "eta",
+      "driver_name",
+      "phone_numbers",
+      "driver_position",
+      "map",
+      "stops",
+      "recipient_name",
+      "recipient_address",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "eta",
+      "driver_name",
+      "phone_numbers",
+      "driver_position",
+      "map",
+      "stops",
+      "recipient_name",
+      "recipient_address",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "location"
+    ]
   },
   "links": [
     {

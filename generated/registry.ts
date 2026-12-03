@@ -510,6 +510,7 @@ import { adapter as coship } from '../carriers/coship/adapter.js';
 import { adapter as costcoLogistics } from '../carriers/costco-logistics/adapter.js';
 import { adapter as cotaxi } from '../carriers/cotaxi/adapter.js';
 import { adapter as courierCenter } from '../carriers/courier-center/adapter.js';
+import { adapter as courierExpressMalta } from '../carriers/courier-express-malta/adapter.js';
 import { adapter as courierIt } from '../carriers/courier-it/adapter.js';
 import { adapter as courierNow } from '../carriers/courier-now/adapter.js';
 import { adapter as courierPlusNg } from '../carriers/courier-plus-ng/adapter.js';
@@ -630,6 +631,7 @@ import { adapter as diwuzhouInternational } from '../carriers/diwuzhou-internati
 import { adapter as dixinInternational } from '../carriers/dixin-international/adapter.js';
 import { adapter as diyiSupplyChain } from '../carriers/diyi-supply-chain/adapter.js';
 import { adapter as dkLogisticsEe } from '../carriers/dk-logistics-ee/adapter.js';
+import { adapter as dmExpressMe } from '../carriers/dm-express-me/adapter.js';
 import { adapter as dmcLogistics } from '../carriers/dmc-logistics/adapter.js';
 import { adapter as dniproLlc } from '../carriers/dnipro-llc/adapter.js';
 import { adapter as dobleExpressTransport } from '../carriers/doble-express-transport/adapter.js';
@@ -730,6 +732,7 @@ import { adapter as ekart } from '../carriers/ekart/adapter.js';
 import { adapter as ekuaiyunSupplyChain } from '../carriers/ekuaiyun-supply-chain/adapter.js';
 import { adapter as elExpress } from '../carriers/el-express/adapter.js';
 import { adapter as elevatePack } from '../carriers/elevate-pack/adapter.js';
+import { adapter as elitPost } from '../carriers/elit-post/adapter.js';
 import { adapter as ellermanCityLiners } from '../carriers/ellerman-city-liners/adapter.js';
 import { adapter as elta } from '../carriers/elta/adapter.js';
 import { adapter as emDistribusjon } from '../carriers/em-distribusjon/adapter.js';
@@ -2387,6 +2390,7 @@ import { adapter as swireShipping } from '../carriers/swire-shipping/adapter.js'
 import { adapter as swissPost } from '../carriers/swiss-post/adapter.js';
 import { adapter as swissPostCargo } from '../carriers/swiss-post-cargo/adapter.js';
 import { adapter as swissUniversalExpress } from '../carriers/swiss-universal-express/adapter.js';
+import { adapter as swissWorldcargo } from '../carriers/swiss-worldcargo/adapter.js';
 import { adapter as swissconnect } from '../carriers/swissconnect/adapter.js';
 import { adapter as sxwExpress } from '../carriers/sxw-express/adapter.js';
 import { adapter as syd } from '../carriers/syd/adapter.js';
@@ -2619,6 +2623,7 @@ import { adapter as vaspExpresso } from '../carriers/vasp-expresso/adapter.js';
 import { adapter as vauExpress } from '../carriers/vau-express/adapter.js';
 import { adapter as veho } from '../carriers/veho/adapter.js';
 import { adapter as veloces } from '../carriers/veloces/adapter.js';
+import { adapter as velocite } from '../carriers/velocite/adapter.js';
 import { adapter as velocityExpressIn } from '../carriers/velocity-express-in/adapter.js';
 import { adapter as velocityRush } from '../carriers/velocity-rush/adapter.js';
 import { adapter as veloxExpress } from '../carriers/velox-express/adapter.js';
@@ -3520,6 +3525,7 @@ export const REGISTRY: RegistryDefinition = {
     "costco-logistics": costcoLogistics,
     "cotaxi": cotaxi,
     "courier-center": courierCenter,
+    "courier-express-malta": courierExpressMalta,
     "courier-it": courierIt,
     "courier-now": courierNow,
     "courier-plus-ng": courierPlusNg,
@@ -3640,6 +3646,7 @@ export const REGISTRY: RegistryDefinition = {
     "dixin-international": dixinInternational,
     "diyi-supply-chain": diyiSupplyChain,
     "dk-logistics-ee": dkLogisticsEe,
+    "dm-express-me": dmExpressMe,
     "dmc-logistics": dmcLogistics,
     "dnipro-llc": dniproLlc,
     "doble-express-transport": dobleExpressTransport,
@@ -3740,6 +3747,7 @@ export const REGISTRY: RegistryDefinition = {
     "ekuaiyun-supply-chain": ekuaiyunSupplyChain,
     "el-express": elExpress,
     "elevate-pack": elevatePack,
+    "elit-post": elitPost,
     "ellerman-city-liners": ellermanCityLiners,
     "elta": elta,
     "em-distribusjon": emDistribusjon,
@@ -5397,6 +5405,7 @@ export const REGISTRY: RegistryDefinition = {
     "swiss-post": swissPost,
     "swiss-post-cargo": swissPostCargo,
     "swiss-universal-express": swissUniversalExpress,
+    "swiss-worldcargo": swissWorldcargo,
     "swissconnect": swissconnect,
     "sxw-express": sxwExpress,
     "syd": syd,
@@ -5629,6 +5638,7 @@ export const REGISTRY: RegistryDefinition = {
     "vau-express": vauExpress,
     "veho": veho,
     "veloces": veloces,
+    "velocite": velocite,
     "velocity-express-in": velocityExpressIn,
     "velocity-rush": velocityRush,
     "velox-express": veloxExpress,
@@ -6674,7 +6684,7 @@ export const REGISTRY: RegistryDefinition = {
     "coupang-logistics": "universal",
     "courier-center": "courier-center",
     "courier-connection": "universal",
-    "courier-express-malta": "universal",
+    "courier-express-malta": "courier-express-malta",
     "courier-it": "courier-it",
     "courier-now": "courier-now",
     "courier-plus-ng": "courier-plus-ng",
@@ -6829,7 +6839,7 @@ export const REGISTRY: RegistryDefinition = {
     "diyi-supply-chain": "diyi-supply-chain",
     "dk-express-gr": "universal",
     "dk-logistics-ee": "dk-logistics-ee",
-    "dm-express-me": "universal",
+    "dm-express-me": "dm-express-me",
     "dmc-logistics": "dmc-logistics",
     "dnipro-llc": "dnipro-llc",
     "dnx-cargo": "universal",
@@ -6947,7 +6957,7 @@ export const REGISTRY: RegistryDefinition = {
     "elevate-pack": "elevate-pack",
     "eli-express": "universal",
     "elianpost": "universal",
-    "elit-post": "universal",
+    "elit-post": "elit-post",
     "elite-post-al": "universal",
     "ellerman-city-liners": "ellerman-city-liners",
     "elog-luxembourg": "universal",
@@ -9025,7 +9035,7 @@ export const REGISTRY: RegistryDefinition = {
     "swiss-post": "swiss-post",
     "swiss-post-cargo": "swiss-post-cargo",
     "swiss-universal-express": "swiss-universal-express",
-    "swiss-worldcargo": "universal",
+    "swiss-worldcargo": "swiss-worldcargo",
     "swissconnect": "swissconnect",
     "sxjd-freight": "universal",
     "sxw-express": "sxw-express",
@@ -9327,7 +9337,7 @@ export const REGISTRY: RegistryDefinition = {
     "veho": "veho",
     "veloblitz": "universal",
     "veloces": "veloces",
-    "velocite": "universal",
+    "velocite": "velocite",
     "velocity-express-in": "velocity-express-in",
     "velocity-rush": "velocity-rush",
     "velokurier-st-gallen": "universal",

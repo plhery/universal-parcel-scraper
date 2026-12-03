@@ -1,0 +1,33 @@
+{
+  "code": 0,
+  "message": "",
+  "data": {
+    "language": "en",
+    "order": {
+      "id": "000000000000000000000001",
+      "code": "TEST0000000001",
+      "trackOrderCode": "tEsT0trK01",
+      "type": "PickupDelivery",
+      "status": "Delivered",
+      "statusDescription": { "en": "Delivered", "it": "Consegnato" },
+      "realETA": 0,
+      "stage": null,
+      "remainingQueuePosition": null,
+      "isLastDropOff": true,
+      "customFields": null,
+      "customFieldDefinitions": [],
+      "driver": { "avatarPhoto": null, "name": null, "phone": null, "rate": null, "vehicle": { "plate": null, "model": null, "color": null } },
+      "pickup": { "id": "pickup", "address": null, "coordinates": [14.5, 35.9], "fullName": null, "phone": null, "proofs": [] },
+      "dropoffs": [
+        { "id": "dropoff-0", "address": null, "coordinates": [14.5, 35.9], "fullName": null, "phone": null, "status": "Delivered", "deliveryDate": null, "proofs": [] }
+      ]
+    },
+    "events": [
+      { "id": "e1", "orderStatusDescription": { "en": "Order created", "it": "Ordine creato" }, "createdAt": 1772438700000, "source": "system" },
+      { "id": "e3", "orderStatusDescription": { "en": "Out for delivery", "it": "In consegna" }, "createdAt": 1772521920000, "source": "driver" },
+      { "id": "e2", "orderStatusDescription": { "en": "Picked up", "it": "Ritirato" }, "createdAt": 1772448090000, "source": "driver" },
+      { "id": "e4", "orderStatusDescription": { "en": "Delivered", "it": "Consegnato" }, "createdAt": 1772539100000, "source": "driver" },
+      { "id": "e4", "orderStatusDescription": { "en": "Delivered", "it": "Consegnato" }, "createdAt": 1772539100000, "source": "driver" }
+    ]
+  }
+}

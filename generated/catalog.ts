@@ -26576,7 +26576,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Malta",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "courier-express-malta"
     },
     "canaryUrl": "https://track.courierexpressmalta.com/",
     "trackingUrlTemplate": "https://track.courierexpressmalta.com/{trackingNumber}",
@@ -31495,7 +31495,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Podgorica",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "dm-express-me",
+      "localClocks": true
     },
     "canaryUrl": "https://track.dmexpress.me/",
     "trackingUrlTemplate": "https://track.dmexpress.me/track?code={trackingNumber}",
@@ -35719,7 +35720,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Chisinau",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "elit-post",
+      "localClocks": true
     },
     "canaryUrl": "https://elitpost.com/en/tracking",
     "trackingSearchUrl": "https://elitpost.com/en/tracking",
@@ -102035,7 +102037,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Zurich",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "swiss-worldcargo",
+      "localClocks": true
     },
     "canaryUrl": "https://offerandorder.swissworldcargo.com/app/offerandorder/",
     "trackingSearchUrl": "https://offerandorder.swissworldcargo.com/app/offerandorder/",
@@ -111489,7 +111492,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Zurich",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "velocite",
+      "localClocks": true
     },
     "canaryUrl": "https://www.velocite.ch/",
     "trackingSearchUrl": "https://www.velocite.ch/",

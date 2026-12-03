@@ -1,4 +1,19 @@
 {
   "carrier": "elit-post",
-  "entries": []
+  "entries": [
+    {"code": "pending", "wording": "Application received", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's first status, Заявка принята in Russian: the sender's order, before Elit Post has the parcel."},
+    {"code": "reserved", "wording": "Reserved", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "Зарезервировано in Russian, between the order and the pickup steps in the page's list: before Elit Post has the parcel."},
+    {"code": "in_transit_to_client", "wording": "In transit to client", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "В пути к клиенту in Russian. It comes before the scheduled pickup in the page's list, so the client is the sender in Israel and the parcel is not yet handed over; not a delivery round."},
+    {"code": "with_client", "wording": "With client", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "У клиента in Russian, before the scheduled pickup in the page's list: still with the sender."},
+    {"code": "pick_up_scheduled", "wording": "Pick-up scheduled", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "Запланирован забор in Russian: the collection from the sender is booked."},
+    {"code": "picked_up", "wording": "Package handed over to delivery service", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "Посылка передана в службу доставки in Russian: the sender's handover to Elit Post's courier."},
+    {"code": "in_departure_warehouse", "wording": "Arrived at warehouse in Israel", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Доставлено на склад в Израиле in Russian."},
+    {"code": "in_departure_customs", "wording": "In departure customs", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "На таможне отправления in Russian: export clearance in Israel."},
+    {"code": "departed_from_origin", "wording": "Shipped from warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Отправлено со склада in Russian."},
+    {"code": "arrived_to_destination", "wording": "Arrived at destination", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Прибыло в страну назначения in Russian: the destination country, before its customs."},
+    {"code": "in_destination_customs", "wording": "In destination customs", "stage": "customs", "language": "en", "confirmedBy": "bundle", "note": "На таможне назначения in Russian."},
+    {"code": "in_destination_warehouse", "wording": "Arrived at destination warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Прибыло на склад назначения in Russian."},
+    {"code": "out_for_delivery", "wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "Передано на доставку in Russian."},
+    {"code": "delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "Доставлено in Russian."}
+  ]
 }

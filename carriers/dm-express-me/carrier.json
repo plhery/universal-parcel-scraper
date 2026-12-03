@@ -16,18 +16,52 @@
   "timezone": "Europe/Podgorica",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "dm-express-me",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://track.dmexpress.me/track?code={trackingNumber}",
     "searchUrl": "https://track.dmexpress.me/",
     "canaryUrl": "https://track.dmexpress.me/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "phone_numbers",
+      "sender_town",
+      "destination_town",
+      "sending_date",
+      "delivery_date",
+      "map"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "phone_numbers",
+      "sender_town",
+      "destination_town",
+      "sending_date",
+      "delivery_date",
+      "map"
+    ],
+    "unavailable": [
+      "location",
+      "eta"
+    ]
   },
   "links": [
     {
