@@ -12,14 +12,17 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
    `code` is the MD5 of the number followed by a salt from the same script. Both values are the
    same for every visitor and ship with the adapter. No cookie, account or browser. The JSON
    reply has the shipment and its scans, newest first, in English.
-2. `retry`: the same read once more when the first did not reach the site, or a second and a
-   half after iMile throttled it, when the wait and a request fit in the budget. iMile refuses
-   a lookup that comes within about a second of the one before it, with HTTP 429 and
-   `TRACK_QUERY_RATE_LIMIT`, naming no wait; recognition's read and the lookup after it come
-   that close, and so do two parcels' checks. So the lookups sent through one fetcher, by every
-   tracker in the process, take turns 1.1 seconds apart; one whose turn leaves no time for its
-   request fails as our own pacing (`self_paced`), with the wait, and sends nothing. A read
-   throttled again stays rate limited.
+2. `retry`: the same read once more when the first did not reach the site, or after iMile
+   throttled it, a second and a half later or after the longer wait iMile names, when the wait
+   and a request fit in the budget. iMile refuses a lookup that comes within about a second of
+   its answer to the one before it, with HTTP 429, `TRACK_QUERY_RATE_LIMIT` and a `Retry-After`
+   of 30 seconds, though it answers again a second later; recognition's read and the lookup
+   after it come that close, and so do two parcels' checks. iMile counts that second from its
+   answer, not from the request: a lookup sent 1.1 seconds after one that took half a second
+   was refused. So the lookups sent through one fetcher, by every tracker in the process, take
+   turns 1.1 seconds apart and 1.1 seconds after iMile's last answer; one whose turn leaves no
+   time for its request fails as our own pacing (`self_paced`), with the wait, and sends
+   nothing. A read throttled again stays rate limited.
 3. `cainiao`: once iMile has answered with scans, Cainiao's
    `GET https://global.cainiao.com/global/detail.json?mailNos={number}&lang=en-US`, read as the
    AliExpress adapter reads it, within the same pacing. For a parcel Cainiao carries out of China, it has the pickup,

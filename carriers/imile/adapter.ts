@@ -47,21 +47,27 @@ const DEFAULT_BUDGET_MS = 20_000;
 const CAINIAO_MS = 8_000;
 // Less than this left for Cainiao is no time for a request.
 const CAINIAO_MIN_MS = 250;
-// iMile refuses a lookup that comes within about a second of the one before it, with HTTP 429
-// and `TRACK_QUERY_RATE_LIMIT`, naming no wait. Recognition's read and the lookup after it come
-// that close, and so do two parcels' lookups. A refused read is sent once more after this long.
+// iMile refuses a lookup that comes within about a second of its answer to the one before it, with
+// HTTP 429, `TRACK_QUERY_RATE_LIMIT` and a `Retry-After` of 30 seconds, though it answers again a
+// second after. Recognition's read and the lookup after it come that close, and so do two parcels'
+// lookups. A refused read is sent once more after this long, or after the wait iMile names when
+// that still fits.
 const THROTTLE_WAIT_MS = 1_500;
 // What the read sent again after the throttle keeps at least for its request.
 const RESEND_MS = 2_000;
-// How far apart one transport's lookups go out, so that its own do not meet that throttle.
+// How far apart one transport's lookups go out, and how long after iMile's answer to the one before,
+// so that its own do not meet that throttle: iMile counts its second from its answer, so a lookup
+// sent 1.1 seconds after a slow one went out was refused.
 const TURN_MS = 1_100;
 
 /**
- * When each transport may next send iMile a lookup. iMile judges an address, so every tracker in
- * the process that sends through the same fetcher takes turns: two parcels' checks, and
- * recognition's read and the lookup after it. A restart forgets them.
+ * When each transport may next send iMile a lookup (`next`), and not before iMile's last answer to
+ * it has rested (`rested`). iMile judges an address, so every tracker in the process that sends
+ * through the same fetcher takes turns: two parcels' checks, and recognition's read and the lookup
+ * after it. A restart forgets them.
  */
-const turns = new WeakMap<object, { next: number }>();
+interface Turn { next: number; rested: number }
+const turns = new WeakMap<object, Turn>();
 const GLOBAL_FETCH = {};
 
 /** How long Cainiao's answer that it has no record of a number spares the number Cainiao's read. */
@@ -101,21 +107,33 @@ function selfPaced(waitMs: number): RateLimitedError {
   return new RateLimitedError(PROVIDER, waitMs, 'iMile was asked less than a second ago; no lookup until its turn', { reason: 'self_paced' });
 }
 
-/**
- * Waits for the transport's next turn and takes it; the time waited. A lookup whose turn leaves
- * no time for its request fails as our own pacing, with the wait, and sends nothing.
- */
-async function takeTurn(fetcher: typeof fetch | undefined, signal: AbortSignal, timeoutMs: number): Promise<number> {
+function turnOf(fetcher: typeof fetch | undefined): Turn {
   const key = transportOf(fetcher) ?? GLOBAL_FETCH;
   let turn = turns.get(key);
-  if (!turn) turns.set(key, turn = { next: 0 });
-  const now = Date.now();
-  const wait = Math.max(0, turn.next - now);
+  if (!turn) turns.set(key, turn = { next: 0, rested: 0 });
+  return turn;
+}
+
+/**
+ * Waits for the transport's next turn and takes it; the time waited. An answer that came during
+ * the wait, to the lookup before, can make it longer. A lookup whose turn leaves no time for its
+ * request fails as our own pacing, with the wait, and sends nothing.
+ */
+async function takeTurn(turn: Turn, signal: AbortSignal, timeoutMs: number): Promise<number> {
+  const started = Date.now();
+  let wait = Math.max(0, turn.next - started, turn.rested - started);
   if (wait > 0 && wait + RESEND_MS > timeoutMs) throw selfPaced(wait);
-  turn.next = now + wait + TURN_MS;
-  // A wait the lookup's end cuts short leaves the pacing as the answer; the turn stays taken.
-  if (wait > 0 && !await paused(wait, signal)) throw selfPaced(Math.max(1, now + wait - Date.now()));
-  return wait;
+  turn.next = started + wait + TURN_MS;
+  while (wait > 0) {
+    const now = Date.now();
+    // A wait the lookup's end cuts short leaves the pacing as the answer; the turn stays taken.
+    if (!await paused(wait, signal)) throw selfPaced(Math.max(1, now + wait - Date.now()));
+    wait = Math.max(0, turn.rested - Date.now());
+    if (wait === 0) break;
+    if (Date.now() - started + wait + RESEND_MS > timeoutMs) throw selfPaced(wait);
+    turn.next = Math.max(turn.next, Date.now() + wait + TURN_MS);
+  }
+  return Date.now() - started;
 }
 
 /** The wait before a throttled read is sent again: iMile's own, when it names a longer one. Null for any other failure. */
@@ -255,11 +273,12 @@ export class ImileTracker {
 
   async #query(number: string, signing: ImileSigning, signal: AbortSignal, timeoutMs: number): Promise<unknown> {
     const { code, sign } = imileSignature(number, signing);
-    const waited = await takeTurn(this.options.fetcher, signal, timeoutMs);
+    const turn = turnOf(this.options.fetcher);
+    const waited = await takeTurn(turn, signal, timeoutMs);
     const { response, bytes } = await fetchBounded(`${IMILE_API}?waybillNo=${encodeURIComponent(number)}&code=${code}`, { method: 'GET', signal,
       headers: { Accept: 'application/json', lang: 'en_US', sign, 'User-Agent': userAgentOf(this.options.userAgent) } },
     { provider: PROVIDER, timeoutMs: timeoutMs - waited, maxBytes: IMILE_MAX_BYTES, redirect: 'manual', fetcher: this.options.fetcher,
-      allowHttpStatuses: [...REDIRECTS, 404, 410] });
+      allowHttpStatuses: [...REDIRECTS, 404, 410] }).finally(() => { turn.rested = Math.max(turn.rested, Date.now() + TURN_MS); });
     if (REDIRECTS.includes(response.status)) throw new TransportError(PROVIDER, 'iMile redirected its tracking lookup');
     // The page reads a missing parcel from a 200 reply; a 404 is a moved route.
     if (response.status === 404 || response.status === 410) throw new TransportError(PROVIDER, 'iMile tracking lookup is unavailable');

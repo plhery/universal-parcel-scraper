@@ -566,6 +566,41 @@ describe('iMile HTTP adapter', () => {
     expect(sent.map((at) => at - sent[0]!)).toEqual([0, 1_100, 2_200]);
   });
 
+  it("sends a lookup 1.1 seconds after iMile's answer to the one before, which iMile counts its throttle from", async () => {
+    vi.useFakeTimers();
+    const sent: number[] = [];
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => {
+      sent.push(Date.now());
+      // The first answer takes half a second, as iMile's can in production.
+      if (sent.length === 1) await new Promise((resolve) => setTimeout(resolve, 500));
+      return reply(fixture('in-transit'));
+    });
+    // Recognition's read, then the lookup that follows it at once.
+    const first = new ImileTracker({ fetcher }).fetch(IN_TRANSIT, {}, { cainiao: false });
+    await vi.advanceTimersByTimeAsync(500);
+    await first;
+    const second = new ImileTracker({ fetcher }).fetch(IN_TRANSIT, {}, { cainiao: false });
+    await vi.advanceTimersByTimeAsync(1_099);
+    expect(sent).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await second;
+    expect(sent.map((at) => at - sent[0]!)).toEqual([0, 1_600]);
+  });
+
+  it('waits again for an answer that came while a lookup waited for its turn', async () => {
+    vi.useFakeTimers();
+    const sent: number[] = [];
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => {
+      sent.push(Date.now());
+      if (sent.length === 1) await new Promise((resolve) => setTimeout(resolve, 800));
+      return reply(fixture('in-transit'));
+    });
+    const lookups = Promise.all([0, 1].map(() => new ImileTracker({ fetcher }).fetch(IN_TRANSIT, {}, { cainiao: false })));
+    await vi.advanceTimersByTimeAsync(1_900);
+    await expect(lookups).resolves.toHaveLength(2);
+    expect(sent.map((at) => at - sent[0]!)).toEqual([0, 1_900]);
+  });
+
   it('fails a lookup whose turn leaves no time for its request as its own pacing, and sends nothing', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('in-transit')));
     await new ImileTracker({ fetcher }).fetch(IN_TRANSIT, {}, { cainiao: false });
