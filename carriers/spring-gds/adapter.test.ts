@@ -860,6 +860,48 @@ describe('PostNL domestic tracker', () => {
     expect(parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 4, message: 'Synthetic phase' } })), barcode).status).toBe('out_for_delivery');
   });
 
+  it('reads the observations the reply keeps only for its analytics, without the notes on changing the delivery', () => {
+    // A parcel bound abroad: the reply's own list stops at the transport, the analytics list, oldest first, goes on to the border.
+    const all = [
+      { observationDate: '2026-05-04T10:00:00+02:00', observationCode: 'A98', description: 'Pre-alerted shipment enriched by PostNL management.' },
+      { observationDate: '2026-05-04T10:00:00.250+02:00', observationCode: 'A01', description: 'Shipment expected, but not yet arrived or processed at PostNL' },
+      { observationDate: '2026-05-04T10:00:02.500+02:00', observationCode: 'A95', description: 'Delivery cannot be changed' },
+      { observationDate: '2026-05-05T12:00:00+02:00', observationCode: 'B01', description: 'Shipment received by PostNL' },
+      { observationDate: '2026-05-05T12:00:00+02:00', observationCode: 'P13', description: 'Shipment checked. Additional payment completed' },
+      { observationDate: '2026-05-05T21:00:00+02:00', observationCode: 'B01', description: 'Shipment received by PostNL' },
+      { observationDate: '2026-05-06T18:00:00.500+02:00', observationCode: 'X17', description: 'Shipment weighed and weight determined at IMEC.' },
+      { observationDate: '2026-05-08T06:00:00.750+02:00', observationCode: 'X01', description: 'Shipment is ready for transport to the country of destination' },
+      { observationDate: '2026-05-11T15:00:00+02:00', observationCode: 'X19', description: 'Your parcel has crossed the border' },
+    ];
+    const abroad = parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 99, message: 'Your parcel has crossed the border' },
+      observations: [all[7], all[3], all[1]], analyticsInfo: { allObservations: all, features: [] } })), barcode);
+    expect(abroad).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      last_status_text: 'Your parcel has crossed the border', last_update: '2026-05-11T15:00:00+02:00' });
+    expect(abroad.events?.map((event) => [event.provider_code, event.stage])).toEqual([
+      ['X19', 'in_transit'], ['X01', 'in_transit'], ['X17', 'in_transit'], ['B01', 'in_transit'], ['B01', 'accepted'], ['P13', 'accepted'],
+      ['A01', 'registered'], ['A98', 'registered'],
+    ]);
+    // The check of the postage paid, in the same second as the receipt, leaves the parcel accepted.
+    const checked = parsePostNLDomesticResponse(reply(collo({ statusPhase: { index: 2, message: 'Synthetic phase' },
+      observations: [all[3], all[1]], analyticsInfo: { allObservations: all.slice(0, 5) } })), barcode);
+    expect(checked).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_update: '2026-05-05T12:00:00+02:00' });
+    // The delivery the analytics list reports at the delivery's instant is not added again.
+    const delivered = parsePostNLDomesticResponse(reply(collo({ isDelivered: true, deliveryDate: '2026-05-12T11:21:20+02:00',
+      statusPhase: { index: 4, message: 'Shipment in letterbox' }, analyticsInfo: { allObservations: [...observations].reverse().concat([
+        { observationDate: '2026-05-12T07:49:00+02:00', observationCode: 'J40', description: 'Pre-alerted and sorted on journey' },
+        { observationDate: '2026-05-12T08:38:33+02:00', observationCode: 'A19', description: 'ETA changed' },
+        { observationDate: '2026-05-12T11:21:20+02:00', observationCode: 'I11', description: 'Shipment in letterbox' },
+      ]) } })), barcode);
+    expect(delivered).toMatchObject({ status: 'delivered', delivered_at: '2026-05-12T11:21:20+02:00', last_status_text: 'Shipment in letterbox' });
+    expect(delivered.events?.map((event) => [event.provider_code, event.stage])).toEqual([
+      ['I11', 'delivered'], ['J05', 'out_for_delivery'], ['J40', 'in_transit'], ['J01', 'in_transit'], ['B01', 'accepted'], ['A01', 'registered'],
+    ]);
+    // An analytics list of another shape leaves the reply's own list alone.
+    for (const analyticsInfo of [{ allObservations: [null] }, { allObservations: {} }, 'Synthetic']) {
+      expect(parsePostNLDomesticResponse(reply(collo({ analyticsInfo })), barcode).events?.map((event) => event.provider_code)).toEqual(['J05', 'J01', 'B01', 'A01']);
+    }
+  });
+
   it('reads the delivery slot or day until delivery or a pick-up point', () => {
     const slot = { type: 'Specific', start: '2026-05-12T14:30:00+02:00', end: '2026-05-12T16:30:00+02:00', minutesOverdue: null };
     const onTheWay = parsePostNLDomesticResponse(reply(collo({ eta: slot })), barcode);

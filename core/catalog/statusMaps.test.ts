@@ -630,6 +630,14 @@ describe('status map answers', () => {
     expect(answer('spring-gds', '37', 'Shipment delivered')).toEqual(unknown);
   });
 
+  it("answers Spring GDS by the domestic labels PostNL keeps for its analytics: the pre-advice, the postage check, the weighing abroad and a round's sort", () => {
+    expect(answer('spring-gds', 'A98', 'Pre-alerted shipment enriched by PostNL management.')).toEqual(mapped('registered'));
+    expect(answer('spring-gds', 'P13', 'Shipment checked. Additional payment completed')).toEqual(mapped('accepted'));
+    expect(answer('spring-gds', 'X17', 'Shipment weighed and weight determined at IMEC.')).toEqual(mapped('in_transit'));
+    expect(answer('spring-gds', null, 'Pre-alerted and sorted on journey')).toEqual(mapped('in_transit'));
+    expect(relayedWordingStage('spring-gds', 'Shipment weighed and weight determined at IMEC.')).toBe('in_transit');
+  });
+
   it("answers Amazon Shipping by the description it writes for a rule, and leaves an exception open", () => {
     expect(answer('amazon-shipping', 'CreationConfirmed', 'Shipment information received')).toEqual(mapped('registered'));
     expect(answer('amazon-shipping', 'Departed', 'Departed facility')).toEqual(mapped('in_transit'));

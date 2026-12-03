@@ -46,7 +46,7 @@ import { countryTimeZone, explicitOffsetTime, firstOccurrence, mislabeledWallTim
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { postNLCode, postNLDomesticStage, postNLStatus } from './status.js';
+import { postNLCode, postNLDomesticNotice, postNLDomesticStage, postNLStatus } from './status.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 /** Stages that show the parcel has moved. */
@@ -290,12 +290,39 @@ function domesticEstimate(collo: JsonObject): { estimate: WindowEstimate; unread
     'eta.minutesOverdue': estimate.expected_delivery ? null : eta.minutesOverdue }) };
 }
 
+/** An observation's instant, for ordering: its timestamp, or the oldest possible without a stated offset. */
+function observedAt(observation: JsonObject): number {
+  return explicitOffsetTime(observation.observationDate)?.timestamp ?? Number.NEGATIVE_INFINITY;
+}
+
 /**
- * Projects one domestic tracker reply, keyed by barcode under `colli`. The
- * delivery is not among its observations: `isDelivered` says it happened and
- * `deliveryDate`, when present, when. The estimate holds until delivery, a
- * pick-up point or a return. Recipient, sender and route details are not read.
- * Pure: the offline tests target this.
+ * The domestic reply's observations, newest first, with those it lists only under
+ * `analyticsInfo.allObservations`, oldest first: the reply's own list keeps a few, and leaves out
+ * the crossing of the border of a parcel bound abroad, its weighing at the exchange office, a second
+ * receipt and the delivery itself. An analytics list of another shape is not read. The notes on
+ * whether the delivery can still be changed are left out.
+ */
+function domesticObservations(collo: JsonObject, observations: readonly JsonObject[]): JsonObject[] {
+  const all = record(collo.analyticsInfo).allObservations;
+  const listed = Array.isArray(all) && all.length <= 500 && all.every(isRecord) ? [...all].reverse() : [];
+  const seen = new Set<string>();
+  return [...observations, ...listed].filter((observation) => {
+    const description = domesticText(observation.description);
+    const at = observedAt(observation);
+    const key = JSON.stringify([text(observation.observationCode).trim(), at > Number.NEGATIVE_INFINITY ? at : text(observation.observationDate).trim(), description]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return !postNLDomesticNotice(description);
+  }).sort((a, b) => Math.sign(observedAt(b) - observedAt(a)) || 0);
+}
+
+/**
+ * Projects one domestic tracker reply, keyed by barcode under `colli`. Its
+ * observations can leave the delivery out: `isDelivered` says it happened and
+ * `deliveryDate`, when present, when, which is also the instant of the
+ * observation that reports it when there is one. The estimate holds until
+ * delivery, a pick-up point or a return. Recipient, sender and route details are
+ * not read. Pure: the offline tests target this.
  */
 export function parsePostNLDomesticResponse(value: unknown, trackingNumber: string): CarrierResult {
   const colli = record(value).colli;
@@ -316,7 +343,7 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
   if (observations.length > 500) throw new SchemaError(PROVIDER, 'PostNL returned excessive tracking history');
   const phase = record(collo.statusPhase);
   const phaseMessage = domesticText(phase.message);
-  const scans = observations.slice(0, 100).map((observation) => {
+  const scans = domesticObservations(collo, observations).slice(0, 100).map((observation) => {
     const description = domesticText(observation.description);
     const mapped = postNLDomesticStage(description);
     const classified: ClassifiedWording | null = mapped ? { stage: mapped, source: 'carrier_map' }
@@ -336,12 +363,17 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
   const delivered = collo.isDelivered === true;
   const deliveredAt = delivered ? explicitOffsetTime(collo.deliveryDate) : null;
   const { estimate, unread } = domesticEstimate(collo);
-  // The observations come newest first; the delivery, when dated, ends them.
+  // The delivery, when dated, ends the observations: the one at its instant that reads as a delivery, or the only one
+  // there, reports it; otherwise it is added.
   if (deliveredAt) {
-    scans.unshift({ observation: {}, description: phaseMessage || 'Delivered', time: deliveredAt, classified: { stage: 'delivered', source: 'carrier_map' } });
+    const atDelivery = scans.filter((scan) => scan.time?.timestamp === deliveredAt.timestamp);
+    const reported = atDelivery.find((scan) => scan.classified?.stage === 'delivered') ?? (atDelivery.length === 1 ? atDelivery[0] : undefined);
+    if (reported) reported.classified = { stage: 'delivered', source: 'carrier_map' };
+    else scans.unshift({ observation: {}, description: phaseMessage || 'Delivered', time: deliveredAt, classified: { stage: 'delivered', source: 'carrier_map' } });
   }
-  const latest = scans.reduce<(typeof scans)[number] | undefined>((newest, scan) => (
-    !newest || (scan.time && (!newest.time || scan.time.timestamp > newest.time.timestamp)) ? scan : newest), undefined);
+  const newest = (list: typeof scans) => list.reduce<(typeof scans)[number] | undefined>((held, scan) => (
+    !held || (scan.time && (!held.time || scan.time.timestamp > held.time.timestamp)) ? scan : held), undefined);
+  const latest = newest(scans);
   if (!latest) {
     // An announced parcel PostNL has not received yet has no observations.
     if (phase.index !== 0 || !phaseMessage) throw new NoHistoryError(PROVIDER, 'PostNL lists the parcel without scans', { reason: 'listed' });

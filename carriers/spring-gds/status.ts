@@ -95,9 +95,15 @@ export function postNLStatus(category: unknown, description?: unknown, status?: 
 const DOMESTIC_STAGE = new Map<string, Stage>([
   ['shipment expected, but not yet arrived or processed at postnl', 'registered'],
   ['not yet processed by postnl', 'registered'],
+  // Observation code A98: the sender's pre-advice, completed by PostNL, beside the announcement.
+  ['pre-alerted shipment enriched by postnl management', 'registered'],
   ['shipment received by postnl', 'accepted'],
   // PostNL's check of the parcel it takes in, with the surcharge it asked for settled, at the minute of its receipt.
   ['shipment checked. additional payment completed', 'accepted'],
+  // Observation code X17: weighed at PostNL's exchange office for mail abroad, before the transport there.
+  ['shipment weighed and weight determined at imec', 'in_transit'],
+  // Observation code J40: sorted into a driver's round, minutes after the sorting centre's scan.
+  ['pre-alerted and sorted on journey', 'in_transit'],
   // The sender's drop-off at a PostNL parcel machine, observation code C02, after the pre-advice: PostNL's first scan.
   ['scanned at postnl self-service point', 'accepted'],
   ['driver is en route', 'out_for_delivery'],
@@ -120,6 +126,17 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
 /** The stage of one domestic tracker observation, or undefined when unmapped. Its labels write the apostrophe either way. */
 export function postNLDomesticStage(description: string): Stage | undefined {
   return DOMESTIC_STAGE.get(labelKey(description));
+}
+
+/**
+ * The domestic tracker's notes on whether the recipient can still change the delivery (codes A95
+ * and A96) and on a new estimate (A19, in the same second as the driver's scan): not scans.
+ */
+const DOMESTIC_NOTICES = new Set(['delivery can be changed', 'delivery cannot be changed', 'eta changed']);
+
+/** Whether a domestic tracker observation is one of its notes rather than a scan. */
+export function postNLDomesticNotice(description: string): boolean {
+  return DOMESTIC_NOTICES.has(labelKey(description));
 }
 
 /**

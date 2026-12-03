@@ -20,10 +20,17 @@ it; everything user-facing says PostNL.
      postcode alike, so it stays inconclusive and the next step runs. So does any other
      failure of this step: it gets at most half of the budget.
    - `observations` come newest first with a stated offset, an `observationCode` kept as
-     `provider_code` and an English `description`. The delivery is not among them:
-     `isDelivered` says it happened and `deliveryDate`, when present, dates it. The status
-     phase alone is not read as delivered, because it already reads so while a parcel waits
-     at a pick-up point. An announced parcel without observations is kept as a summary.
+     `provider_code` and an English `description`. They are a selection: PostNL's page
+     shows the rest, kept oldest first under `analyticsInfo.allObservations`, which holds
+     the crossing of the border of a parcel bound abroad, its weighing at the exchange office,
+     a second receipt and the delivery. The adapter reads both lists, once each scan, unless
+     the analytics list has another shape, and leaves out the notes on whether the delivery
+     can still be changed and on a new estimate. The check of the postage paid, in the
+     receipt's second, reads as the acceptance. `isDelivered` says the delivery happened and
+     `deliveryDate`, when present, dates it: the observation at that instant reports it, or
+     the adapter adds one. The status phase alone is not read as delivered, because it
+     already reads so while a parcel waits at a pick-up point. An announced parcel without
+     observations is kept as a summary.
    - An acceptance after an earlier one, such as a second `Shipment received by PostNL` a day
      later or the receipt after a parcel machine drop-off, reads in transit: PostNL received the
      parcel again in its network, so the parcel does not step back after a notice read in transit.
