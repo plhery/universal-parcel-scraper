@@ -191,6 +191,14 @@
       "note": "A facility's arrival scan, read as its other facility scans are."
     },
     {
+      "wording": "Arrivalscan at City Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "A city hub's arrival scan, written as one word, read as the other arrival scans are."
+    },
+    {
       "wording": "Grouped when pallet scanned to crossing (… #…)",
       "language": "en",
       "stage": "in_transit",

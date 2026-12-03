@@ -25,6 +25,8 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     'Crossing border and in transit to carrier hub', 'Scanned at Landmark crossdock facility', 'Processed',
     'Shipment received at originating postal facility', 'Departure to country of destination', 'Shipment has arrived at depot',
     'Received at international processing center', 'Incoming scan at facility', 'Outgoing scan at facility', 'Arrival Scan',
+    // A city hub's arrival scan, the two words run together.
+    'Arrivalscan at City Hub',
     'Shipment has departed from airport',
     'Shipment has departed from depot',
     // A delivery partner's hub after Landmark's export, not the parcel's acceptance.
