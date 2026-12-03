@@ -6647,6 +6647,9 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   deliveright: 'The tracking page fills its result in the browser from the order reply the adapter reads, and no public order id finds an order.',
   jetpak: 'The tracking app fills its result in the browser from the booking reply the adapter reads, and no public waybill finds a shipment.',
   'superb-express': 'The tracking page fills its list in the browser from the search reply the adapter reads, and no public number finds a parcel.',
+  'chic-express': 'The tracking page fills its list in the browser from the query reply the adapter reads, and no public number finds a parcel.',
+  danniao: 'The home page fills its list in the browser from the package query reply the adapter reads, and no public number finds a parcel.',
+  'dex-i': 'The tracking page fills its list in the browser from the list reply the adapter reads, and no public number finds a parcel.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];
