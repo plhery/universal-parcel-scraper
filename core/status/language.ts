@@ -1035,6 +1035,11 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // after the order and before the flight: BUFFALO's tracker calls them "Enter Warehouse" and "Out of Warehouse".
   if (/^scanned in at buffalo china warehouse(?:: ?\[[^\]]{1,40}\])?$/.test(text)) return 'accepted';
   if (/^outbound from buffalo china warehouse$/.test(text)) return 'in_transit';
+  // A Shenzhen forwarder's warehouse taking in the seller's parcel, then sending it off to wait for a flight, as
+  // ParcelsApp relays JTHQ's warehouse and the partner feed WhatsShip carries ("scanned in Warehouse", "The Package Is
+  // Ready for Shipped Out", "Waiting for flight loading information"); SFC's driver collecting the parcel from the shop.
+  if (/^scanned in warehouse$|^sfc driver pick ?-?up$/.test(text)) return 'accepted';
+  if (/^the package is ready for shipped out$|^waiting for flight loading information$/.test(text)) return 'in_transit';
   // The pallets broken down after that pickup, before clearance, as DHLink's map reads its own and ParcelsApp relays them
   // for a Juxi Express parcel on that US line: "Pallet deconsolidation in progress".
   if (/^(?:flight arrived, )?pallet (?:breakdown|deconsolidation) in progress\.?$/.test(text)) return 'in_transit';

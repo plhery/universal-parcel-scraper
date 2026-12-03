@@ -897,6 +897,9 @@ describe('classifyWording', () => {
       ['The parcel has been picked up from Buffalo. Site: CIT JHB', 'in_transit'],
       // BUFFALO's warehouse in China taking in the seller's parcel and sending it to the airport, as ParcelsApp relays them.
       ['Scanned in at Buffalo China warehouse: [Guangzhou]', 'accepted'], ['Outbound from BUFFALO China warehouse', 'in_transit'],
+      // A Shenzhen forwarder's warehouse and its wait for a flight, and SFC's collection from the shop, relayed without the carrier.
+      ['scanned in Warehouse', 'accepted'], ['The Package Is Ready for Shipped Out', 'in_transit'],
+      ['Waiting for flight loading information', 'in_transit'], ['SFC driver pick-up', 'accepted'],
       ['Pallet deconsolidation in progress', 'in_transit'], ['Flight arrived, pallet breakdown in progress', 'in_transit'],
       // BUFFALO's depot taking back a parcel from its local courier, which gave up on the delivery.
       ['Returned to BUFFALO warehouse[JHBDC]', 'exception'],
