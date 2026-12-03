@@ -282,6 +282,7 @@ import { adapter as boxinda } from '../carriers/boxinda/adapter.js';
 import { adapter as boxtal } from '../carriers/boxtal/adapter.js';
 import { adapter as boyueInternational } from '../carriers/boyue-international/adapter.js';
 import { adapter as bpost } from '../carriers/bpost/adapter.js';
+import { adapter as bqcLogistics } from '../carriers/bqc-logistics/adapter.js';
 import { adapter as bridgeIntl } from '../carriers/bridge-intl/adapter.js';
 import { adapter as brightDeliveryService } from '../carriers/bright-delivery-service/adapter.js';
 import { adapter as bringPosten } from '../carriers/bring-posten/adapter.js';
@@ -3047,6 +3048,7 @@ export const REGISTRY: RegistryDefinition = {
     "boxtal": boxtal,
     "boyue-international": boyueInternational,
     "bpost": bpost,
+    "bqc-logistics": bqcLogistics,
     "bridge-intl": bridgeIntl,
     "bright-delivery-service": brightDeliveryService,
     "bring-posten": bringPosten,
@@ -5926,7 +5928,7 @@ export const REGISTRY: RegistryDefinition = {
     "boyuan": "universal",
     "boyue-international": "boyue-international",
     "bpost": "bpost",
-    "bqc-logistics": "universal",
+    "bqc-logistics": "bqc-logistics",
     "branding-worldwide": "universal",
     "braspress": "universal",
     "brauns-express": "universal",

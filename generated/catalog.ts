@@ -18677,7 +18677,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "bqc-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://www.1001000.com/newwl/unLogin/track",
     "trackingSearchUrl": "https://www.1001000.com/newwl/unLogin/track",

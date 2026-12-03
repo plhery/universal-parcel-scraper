@@ -1,0 +1,23 @@
+{
+  "code": 0,
+  "msg": null,
+  "count": 1,
+  "data": [
+    {
+      "strCwcustomerewbcode": "ORDER-000001",
+      "strHawbcode": "BQ260302000001",
+      "strCwserverewbcode": "1234567890",
+      "strDtcode": "US",
+      "strLatesttrackdesc": "Delivered",
+      "listWBTColumns": [
+        { "wbtwbtoccurdate": "2026-03-09 14:32", "wbtwbtlocation": "NEW YORK, NY - USA", "wbtwbtdescription": "Delivered" },
+        { "wbtwbtoccurdate": "2026-03-09 08:10", "wbtwbtlocation": "NEW YORK, NY - USA", "wbtwbtdescription": "Out for delivery" },
+        { "wbtwbtoccurdate": "2026-03-07 21:45", "wbtwbtlocation": "CINCINNATI HUB, OH - USA", "wbtwbtdescription": "Arrived at the sort facility" },
+        { "wbtwbtoccurdate": "2026-03-05 02:15:00", "wbtwbtlocation": "HONG KONG - HONG KONG SAR, CHINA", "wbtwbtdescription": "Departed from the facility" },
+        { "wbtwbtoccurdate": "2026-03-05 02:15:00", "wbtwbtlocation": "HONG KONG - HONG KONG SAR, CHINA", "wbtwbtdescription": "Departed from the facility" },
+        { "wbtwbtoccurdate": "2026-03-04 16:20:00", "wbtwbtlocation": "深圳", "wbtwbtdescription": "货物已入库" },
+        { "wbtwbtoccurdate": "2026-03-04 11:05:00", "wbtwbtlocation": "", "wbtwbtdescription": "" }
+      ]
+    }
+  ]
+}
