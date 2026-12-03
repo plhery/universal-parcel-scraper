@@ -116,6 +116,12 @@ export interface HualeiTenant {
    */
   readonly trackPath?: string;
   /**
+   * The address of a relay the carrier's own tracking page posts to in place of `selectTrack.htm`, with
+   * the number as the form field `documentCode` ended by a line break, as that page sends it. It answers
+   * in the interface's layout. Only with `trackOnly`.
+   */
+  readonly relay?: string;
+  /**
    * The tenant's own numbers. Once the delivery carrier's number has taken
    * `trackingNumber`, the track interface still finds an order by its own
    * number but returns it in no field: a lone record that holds none of the
@@ -986,10 +992,15 @@ export class HualeiTracker {
 
   private async track(number: string, signal: AbortSignal, left: () => number): Promise<CarrierResult | null> {
     const { provider } = this.tenant;
-    const { response, bytes } = await fetchBounded(hualeiTrackUrl(this.tenant, number), { method: 'GET', signal, headers: {
-      Accept: 'application/json, text/plain, */*', 'User-Agent': userAgentOf(this.options.userAgent),
-    } }, { provider, timeoutMs: left(), maxBytes: TRACK_MAX_BYTES, redirect: 'manual', fetcher: this.options.fetcher,
-      allowHttpStatuses: [...REDIRECTS, ...GONE, 429] });
+    const { relay } = this.tenant;
+    const headers = { Accept: 'application/json, text/plain, */*', 'User-Agent': userAgentOf(this.options.userAgent) };
+    const request: RequestInit = relay
+      ? { method: 'POST', headers: { ...headers, 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        body: `documentCode=${encodeURIComponent(number)}%0D%0A` }
+      : { method: 'GET', headers };
+    const { response, bytes } = await fetchBounded(relay ?? hualeiTrackUrl(this.tenant, number), { ...request, signal },
+      { provider, timeoutMs: left(), maxBytes: TRACK_MAX_BYTES, redirect: 'manual', fetcher: this.options.fetcher,
+        allowHttpStatuses: [...REDIRECTS, ...GONE, 429] });
     this.refuse(response);
     const body = trackText(response, bytes);
     let payload: unknown;

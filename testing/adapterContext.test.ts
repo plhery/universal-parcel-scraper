@@ -1586,6 +1586,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   swftbox: ['QX7K2M9P'],
   'tapuz-delivery': ['987654321098'],
   'carry-flap': ['999900000017'],
+  'czl-express': ['CZ0000000001'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {
