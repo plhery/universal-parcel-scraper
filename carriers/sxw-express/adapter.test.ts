@@ -251,6 +251,30 @@ describe('SXW Express tracking adapter', () => {
     expect(result.events?.[4]).toMatchObject({ local_time: '2026-11-19T11:30:00', time_zone_basis: 'carrier' });
   });
 
+  it("dates GOFO Canada's rows at the wall clock SXW copies, Pacific time in British Columbia, and shows them on the station's zone", () => {
+    // A synthetic record shaped like a parcel GOFO Canada delivers: SXW writes each scan at its station's wall clock,
+    // British Columbia's on Pacific time, an hour behind Vancouver's clock since BC stays on UTC-7.
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, content: string, location: string) =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: '2026-11-28 08:30:00', track_content: content, track_location: location });
+    Object.assign(payload[0].data[0], { consigneeCountry: 'CA', trackDetails: [
+      row('2026-11-27 14:40:00', 'Delivered, Front Door. For Delivery Issues & Tracking Support, Contact GOFO at +1 000 000-', 'Victoria, British Columbia'),
+      row('2026-11-27 09:10:00', 'Out for Delivery', 'Victoria, British Columbia'),
+      row('2026-11-27 09:00:00', 'Arrived at GOFO Delivery Station', 'Victoria, British Columbia'),
+      row('2026-11-26 21:30:00', 'Loaded on Vehicle', ''),
+      row('2026-11-26 18:30:00', 'Arrived at GOFO Regional Hub', 'Mississauga, Ontario'),
+      row('2026-11-24 07:30:00', 'Parcel arrives at Airport, Parcel Arrival', ''),
+    ] });
+    const result = parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-11-29T00:00:00Z'))!;
+    // A row with no place takes the zone of the first station placed in Canada.
+    expect(result.events?.map((event) => [event.time, event.time_zone, event.stage])).toEqual([
+      ['2026-11-27T15:40:00-07:00', 'America/Vancouver', 'delivered'], ['2026-11-27T10:10:00-07:00', 'America/Vancouver', 'out_for_delivery'],
+      ['2026-11-27T10:00:00-07:00', 'America/Vancouver', 'in_transit'], ['2026-11-26T21:30:00-05:00', 'America/Toronto', 'in_transit'],
+      ['2026-11-26T18:30:00-05:00', 'America/Toronto', 'in_transit'], ['2026-11-24T07:30:00+08:00', undefined, 'in_transit'],
+    ]);
+    expect(result.events?.[0]).toMatchObject({ local_time: '2026-11-27T15:40:00', time_zone_basis: 'carrier', stage_source: 'carrier_map' });
+  });
+
   it('reads the rows after the shipper took the parcel back as the parcel sent again', () => {
     const payload = JSON.parse(own('track.json'));
     const row = (date: string, content: string, location: string) =>

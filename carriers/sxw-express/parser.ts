@@ -3,7 +3,7 @@ import { airportTimeZone, locatePlace, placeTimeZone } from '../../places/index.
 import { countryZones, mainZone } from '../../places/zones.js';
 import { gofoScanZone } from '../gofo/clock.js';
 import { GOFO_CLOCK_ZONE } from '../gofo/parser.js';
-import type { HualeiRow, HualeiTenant, HualeiZoneClock } from '../gzyl/hualei.js';
+import { HUALEI_ZONE, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import { sxwEnglish, sxwStage } from './status.js';
 
 export const PROVIDER = 'SXW Express';
@@ -65,8 +65,31 @@ const gofoClock = (row: HualeiRow): HualeiZoneClock => ({
   zone: gofoScanZone(row.location, row.content) ?? GOFO_CLOCK_ZONE, basis: 'carrier', misread: { zone: GOFO_CLOCK_ZONE, as: 'America/New_York' },
 });
 
-const arrivals = new WeakMap<readonly HualeiRow[], { abroad: string | null; gofo: string | null }>();
+// GOFO Canada's rows, placed by a town and its province: SXW writes each at the wall clock of the zone GOFO names for
+// the scan, unconverted, on a calendar that still keeps British Columbia on Pacific time. Its copies of a parcel's hub,
+// station, round and delivery there came an hour before GOFO Canada's own scans on Vancouver's clock, which has stayed
+// on UTC-7 since BC ended its clock changes, and its copy of a scan GOFO put on Denver's clock at the same hub at
+// Denver's minute. A row is dated on Pacific time in British Columbia, on its station's zone elsewhere, and shown on
+// the station's zone, as GOFO Canada's adapter shows it.
+const CANADIAN_PROVINCE = /,\s*(?:alberta|british columbia|manitoba|new brunswick|newfoundland and labrador|nova scotia|ontario|prince edward island|qu[eé]bec|saskatchewan|northwest territories|nunavut|yukon)$/i;
+function canadianZone(location: string): string | null {
+  const place = location.trim();
+  if (!CANADIAN_PROVINCE.test(place)) return null;
+  const found = locatePlace(place, { countries: ['CA'], carriers: ['sxw-express'] });
+  return found?.country === 'CA' ? placeTimeZone(found) : null;
+}
+const canadianClock = (zone: string): HualeiZoneClock => ({
+  zone, basis: 'carrier', misread: { zone: zone === 'America/Vancouver' ? GOFO_CLOCK_ZONE : zone, as: HUALEI_ZONE },
+});
+
+const arrivals = new WeakMap<readonly HualeiRow[], { abroad: string | null; gofo: string | null; canada: string | null }>();
 const earliest = (rows: readonly HualeiRow[], test: (row: HualeiRow) => boolean) => rows.filter(test).map((row) => row.clock).sort()[0] ?? null;
+
+/** The zone of the earliest row from GOFO's first on that a Canadian station places, if any. */
+function canadianStation(rows: readonly HualeiRow[], gofo: string | null): string | null {
+  return gofo === null ? null : rows.filter((row) => row.clock >= gofo).map((row) => ({ clock: row.clock, zone: canadianZone(row.location) }))
+    .filter((row) => row.zone).sort((a, b) => a.clock.localeCompare(b.clock))[0]?.zone ?? null;
+}
 
 /**
  * The partner abroad gives its rows on the destination's wall clock, and SXW
@@ -75,14 +98,18 @@ const earliest = (rows: readonly HualeiRow[], test: (row: HualeiRow) => boolean)
  * clock, an Australian row would come before the platform wrote it, and Royal
  * Mail dates the acceptance SXW copies at that wall clock in the UK. Australia
  * Post's rows are on Australia's east coast clock, whatever their place. GOFO's
- * rows, from the first that names GOFO on, are on GOFO's clock.
+ * rows, from the first that names GOFO on, are on GOFO's clock; GOFO Canada's
+ * on the station's.
  */
 function sxwClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock {
   if (!arrivals.has(rows)) {
-    arrivals.set(rows, { abroad: earliest(rows, (other) => abroad(other.location)), gofo: earliest(rows, (other) => GOFO_ROW.test(other.content)) });
+    const gofo = earliest(rows, (other) => GOFO_ROW.test(other.content));
+    arrivals.set(rows, { abroad: earliest(rows, (other) => abroad(other.location)), gofo, canada: canadianStation(rows, gofo) });
   }
   const arrival = arrivals.get(rows)!;
-  if (arrival.gofo && row.clock >= arrival.gofo) return gofoClock(row);
+  if (arrival.gofo && row.clock >= arrival.gofo) {
+    return arrival.canada ? canadianClock(canadianZone(row.location) ?? arrival.canada) : gofoClock(row);
+  }
   if (!arrival.abroad || row.clock < arrival.abroad) return 'platform';
   return australiaPost(row.location.trim()) ? AUSTRALIA_POST_CLOCK : 'wall';
 }

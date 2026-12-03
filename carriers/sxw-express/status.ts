@@ -19,8 +19,11 @@ export function sxwStage(_code: string | null, wording: string): Stage | undefin
 }
 
 // Rows that name a depot, a branch or a reference, each found by the entry that holds them as an ellipsis or without
-// the reference: Packeta's depots and branches, PPL's depot, and the delivering carrier's waybill.
+// the reference: Packeta's depots and branches, PPL's depot, the delivering carrier's waybill, and GOFO's delivery
+// with where it left the parcel and its support contact, which the platform can cut short.
 const PLACED: readonly (readonly [RegExp, string])[] = [
+  [/^delivered, [^.]{1,60}\. for delivery issues (?:&|and) tracking support, contact gofo\b/,
+    'delivered, …. for delivery issues & tracking support, contact gofo at …'],
   [/^packet has been prepared to be dispatched from .{1,160} to .{1,160}\.$/, 'packet has been prepared to be dispatched from … to ….'],
   [/^packet has been dispatched to branch .{1,160}\.$/, 'packet has been dispatched to branch ….'],
   [/^your parcel has arrived at the depot .{1,160}\. we[’']re now preparing it for delivery\.?$/,

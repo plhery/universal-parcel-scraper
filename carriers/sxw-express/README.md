@@ -49,6 +49,12 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   came three hours before GOFO's own scans. The row's clock is put back on Eastern time and read
   as Pacific, then shown on the station's zone as GOFO's adapter shows it; a row with no place
   stays on Pacific time.
+- GOFO Canada's rows, placed by a town and its province, are at the wall clock of the zone GOFO
+  names for the scan, unconverted, with British Columbia still on Pacific time: SXW's copies there
+  came an hour before GOFO Canada's own scans on Vancouver's clock, which stays on UTC-7. They are
+  dated on Pacific time in British Columbia and on the station's zone elsewhere, and shown on the
+  station's zone; a row with no place takes the first Canadian station's. GOFO can name another
+  zone for one scan, such as Denver's at a hub near Vancouver, and that row comes an hour late.
 - The seller can take a parcel back at the origin ("Returned parcel has been recieved by shipper")
   and send it again under the same waybill. The row reads as returned while it is the newest; once
   rows follow it, it is an exception and the rows after it lead, since an app holds a return over
