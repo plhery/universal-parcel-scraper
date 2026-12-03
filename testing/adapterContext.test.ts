@@ -1518,6 +1518,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'china-railway-express': ['K1000000000'],
   'go-rush': ['GR100000000'],
   annto: ['AN1000000000'],
+  ckeex: ['CK100000000001'],
   'shaq-express': ['TEST0000000001'],
   tumaboda: ['TEST0000000001'],
   vipex: ['TEST0000000001'],

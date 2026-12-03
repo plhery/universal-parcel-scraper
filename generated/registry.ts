@@ -432,6 +432,7 @@ import { adapter as cityxpress } from '../carriers/cityxpress/adapter.js';
 import { adapter as cjLogistics } from '../carriers/cj-logistics/adapter.js';
 import { adapter as cjPacket } from '../carriers/cj-packet/adapter.js';
 import { adapter as ckLine } from '../carriers/ck-line/adapter.js';
+import { adapter as ckeex } from '../carriers/ckeex/adapter.js';
 import { adapter as classPackage } from '../carriers/class-package/adapter.js';
 import { adapter as cliExpress } from '../carriers/cli-express/adapter.js';
 import { adapter as closerLogistics } from '../carriers/closer-logistics/adapter.js';
@@ -3304,6 +3305,7 @@ export const REGISTRY: RegistryDefinition = {
     "cj-logistics": cjLogistics,
     "cj-packet": cjPacket,
     "ck-line": ckLine,
+    "ckeex": ckeex,
     "class-package": classPackage,
     "cli-express": cliExpress,
     "closer-logistics": closerLogistics,
@@ -6318,7 +6320,7 @@ export const REGISTRY: RegistryDefinition = {
     "cj-logistics": "cj-logistics",
     "cj-packet": "cj-packet",
     "ck-line": "ck-line",
-    "ckeex": "universal",
+    "ckeex": "ckeex",
     "class-package": "class-package",
     "cli-express": "cli-express",
     "closer-logistics": "closer-logistics",

@@ -24216,7 +24216,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ckeex",
+      "localClocks": true
     },
     "canaryUrl": "https://www.ckeex.com/",
     "trackingUrlTemplate": "https://www.ckeex.com/track.html?nos={trackingNumber}",
