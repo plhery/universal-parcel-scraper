@@ -95,6 +95,14 @@ describe('carrier-scoped wording', () => {
     expect(read.events?.[1]).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
   });
 
+  it("reads Correios's import authorization, relayed without its code, as Correios's map reads it", () => {
+    const wording = 'Análise concluída - importação autorizada';
+    expect(statusMapAnswer({ carrier: 'correios-br', providerCode: 'PAR/07', description: wording })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(scopedWordingStage(wording, { carrier: 'correios-br', provider: 'Ship24' })).toBe('in_transit');
+    expect(scopedWordingStage(wording, { carrier: 'ctt', provider: 'Ship24' })).toBeUndefined();
+    expect(classifyEvent(wording)).toMatchObject({ stage: 'pending', stage_source: 'none' });
+  });
+
   it("reads PTT's statuses in 17TRACK's English as PTT's map reads the Turkish", () => {
     for (const [wording, stage] of [
       ['PTT in the workplace', 'ready_for_pickup'],

@@ -93,6 +93,11 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "forwards again, with transfers after it, as Correios's own map reads the code. The shared rules leave the words open.",
   },
   {
+    carrier: 'correios-br', wording: 'análise concluída - importação autorizada', stage: 'in_transit',
+    note: "Correios's PAR/07, as providers relay its wording without the code: customs has finished its analysis and lets the "
+      + "import through, so the parcel moves on, as Correios's own map reads the code. The shared rules leave the words open.",
+  },
+  {
     carrier: 'topyou', wording: 'customs clearance warehouse entry', stage: 'in_transit',
     note: "TopYou's clearance warehouse taking the parcel in hours after its import clearance and release, as TopYou's own map "
       + "reads it and universal providers relay it. Elsewhere a parcel entering a clearance warehouse can be held for customs.",
