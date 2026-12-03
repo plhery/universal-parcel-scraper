@@ -1487,6 +1487,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'abuja-errands': ['AE-NG-TEST0001'],
   makizto: ['000001'],
   tinikaa: ['TIN-PD-TEST2345'],
+  macspeedys: ['TEST0000000001'],
   'conwest-logistics': ['TEST0000000001'],
   'four-seasons-fly': ['TEST0000000001'],
   patuen: ['TEST0000000001'],

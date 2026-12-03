@@ -1538,6 +1538,7 @@ import { adapter as mAndP } from '../carriers/m-and-p/adapter.js';
 import { adapter as mOne } from '../carriers/m-one/adapter.js';
 import { adapter as m24Logistics } from '../carriers/m24-logistics/adapter.js';
 import { adapter as maamEnvios } from '../carriers/maam-envios/adapter.js';
+import { adapter as macspeedys } from '../carriers/macspeedys/adapter.js';
 import { adapter as madhurCourier } from '../carriers/madhur-courier/adapter.js';
 import { adapter as madrooex } from '../carriers/madrooex/adapter.js';
 import { adapter as maersk } from '../carriers/maersk/adapter.js';
@@ -4400,6 +4401,7 @@ export const REGISTRY: RegistryDefinition = {
     "m-one": mOne,
     "m24-logistics": m24Logistics,
     "maam-envios": maamEnvios,
+    "macspeedys": macspeedys,
     "madhur-courier": madhurCourier,
     "madrooex": madrooex,
     "maersk": maersk,
@@ -7688,7 +7690,7 @@ export const REGISTRY: RegistryDefinition = {
     "m5-continent": "universal",
     "maam-envios": "maam-envios",
     "macau-post": "universal",
-    "macspeedys": "universal",
+    "macspeedys": "macspeedys",
     "madhur-courier": "madhur-courier",
     "madrooex": "madrooex",
     "maersk": "maersk",

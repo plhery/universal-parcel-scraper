@@ -18,17 +18,41 @@
   "timezone": "Africa/Lusaka",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "macspeedys",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "provider_code"
+  ],
   "portal": {
     "searchUrl": "https://www.macspeedys.com/",
     "canaryUrl": "https://www.macspeedys.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "origin",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "provider_code"
+    ],
+    "discarded": [
+      "origin",
+      "destination"
+    ],
+    "unavailable": [
+      "history",
+      "scan_times",
+      "location",
+      "eta",
+      "delivered_at",
+      "weight",
+      "recipient_name",
+      "signatory"
+    ]
   },
   "links": [],
   "detection": []

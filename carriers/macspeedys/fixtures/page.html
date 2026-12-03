@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><title>Home - MacSpeedy&#039;s</title></head>
+<body>
+<form id="tracking-form" class="ms-tracking-form">
+  <div class="ms-input-container">
+    <input type="text" id="tracking_number" placeholder="Enter Your Tracking ID Here" required>
+    <input type="submit" class="tracking_button" value="TRACK PARCEL">
+  </div>
+</form>
+<script>
+  jQuery(document).ready(function() {
+
+    jQuery('#tracking-form').submit(function(event) {
+      event.preventDefault();
+
+      jQuery('.lds-hourglass').css('display', 'inline-block');
+
+      var url = "/wp-content/plugins/Macspeedys/public/ajax.php";
+      var params = {
+          action: 'track_parcels',
+          token: '0a1b2c3d4e',
+          tracking_number: jQuery('#tracking_number').val()
+      };
+
+      jQuery.getJSON(url, params)
+      .done(function(data) {
+        jQuery('.lds-hourglass').css('display', 'none');
+
+        if (!data || data.length === 0){
+          jQuery('#no_tracking_info').css('display', 'block');
+          jQuery('#ms_tracking_info').css('display', 'none');
+        } else {
+          jQuery('#tracking_number_display').html(data[0].tracking_number);
+          jQuery('#origin').html(data[0].origin_name);
+          jQuery('#destination').html(data[0].destination_name);
+          jQuery('#status').html(data[0].status);
+          jQuery("#ms_link").prop("href", '/parcel-details?id=' + data[0].tracking_number);
+          jQuery('#no_tracking_info').css('display', 'none');
+          jQuery('#ms_tracking_info').css('display', 'block');
+        }
+      });
+    });
+
+  });
+</script>
+</body>
+</html>

@@ -68958,7 +68958,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Lusaka",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "macspeedys"
     },
     "canaryUrl": "https://www.macspeedys.com/",
     "trackingSearchUrl": "https://www.macspeedys.com/",
