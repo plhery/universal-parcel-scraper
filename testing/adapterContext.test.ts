@@ -1594,6 +1594,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'tonda-global': ['TG0000000001'],
   yha: ['YH0000000001'],
   'qiantong-hk': ['QT0000000001'],
+  'red-express': ['RE000001'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

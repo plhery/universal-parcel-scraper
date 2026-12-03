@@ -1597,6 +1597,7 @@ import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as tondaGlobal } from '../../carriers/tonda-global/status.js';
 import { statusMap as yha } from '../../carriers/yha/status.js';
 import { statusMap as qiantongHk } from '../../carriers/qiantong-hk/status.js';
+import { statusMap as redExpress } from '../../carriers/red-express/status.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
@@ -2357,6 +2358,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'tonda-global': tondaGlobal,
   yha,
   'qiantong-hk': qiantongHk,
+  'red-express': redExpress,
 };
 
 /** The carrier the app files the universal providers' scans under. */

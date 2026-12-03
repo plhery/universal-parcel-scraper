@@ -22,18 +22,42 @@
   "timezone": "Asia/Bishkek",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "red-express",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "eta",
+    "pickup_point"
+  ],
   "portal": {
     "searchUrl": "https://redexpress.kg/",
     "helpUrl": "https://redexpress.kg/support",
     "canaryUrl": "https://redexpress.kg/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "location",
+      "pickup_point",
+      "eta",
+      "route_number",
+      "phone_numbers"
+    ],
+    "scraped": [
+      "status",
+      "pickup_point",
+      "eta"
+    ],
+    "discarded": [
+      "location",
+      "route_number",
+      "phone_numbers"
+    ],
+    "unavailable": [
+      "history",
+      "destination_country"
+    ]
   },
   "links": [],
   "detection": []
