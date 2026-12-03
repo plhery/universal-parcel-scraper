@@ -2937,6 +2937,11 @@ const moreCases: TrackingLinkCase[] = [
     route: /^https:\/\/clientes\.transaher\.es\/webclient\/h?tracking\/-5,0,103000000000000000000000000$/,
     marker: /No se ha encontrado la expedición indicada/i,
     forwarding: { notFound: /No se ha encontrado la expedición indicada/i } },
+  // The portal looks the number in the path up as the page opens and renders over Blazor's connection; the header
+  // names the number, and an unknown one gets an alert in place of the history.
+  { carrier: 'transnatur', number: 'ZZZZ00000009',
+    route: /^https:\/\/portal\.transnatur\.com\/crm\/track\/ZZZZ00000009\/?$/,
+    marker: /Invalid reference/ },
   // The server looks the reference up while it renders; an unknown one gets the backend's message under the form.
   { carrier: 'transcorp', number: '0000000000',
     route: /^https:\/\/app\.elite-co\.com\/shipments\/track\?references=0000000000$/,
