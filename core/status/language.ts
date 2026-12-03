@@ -1003,6 +1003,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // beside the arrival where the item is handed out: "Kept at the branch until and including December 27th".
   if (/^kept at the branch until (?:and including )?[a-z]+ \d{1,2}(?:st|nd|rd|th)?$/.test(text)) return 'ready_for_pickup';
   if (/^released from (?!(?:the|a|an|our|your)\b)(?!.*\b(?:customs|hold|storage|warehouse|office|branch|depot|hub|facility|cent(?:er|re)|point|locker|quarantine|inspection|sender|shipper)\b)[a-z][a-z .'-]{1,40}$/.test(text)) return 'in_transit';
+  // Deutsche Post's posting in a history dated by the day, "Die Sendung wurde am <day> eingeliefert.", in DHL's
+  // English, which DHL gives and universal providers relay.
+  if (/^the item was posted on \d{2}\.\d{2}\.\d{4}$/.test(text)) return 'accepted';
   if (/^(?:posting\/collection|posted|origin scan)$|received at (?:our |the )?(?:[a-z]+ )?origin (?:office|facility|hub)|dropped off (?:after|before) (?:the )?latest drop ?off time/.test(text)) return 'accepted';
   // Turned away rather than taken in: "Package not accepted by sorting center", which ParcelsApp words
   // "Inbound failure in sorting center" (Cainiao's SC_INBOUND_FAILURE).

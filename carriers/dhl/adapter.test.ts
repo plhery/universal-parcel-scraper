@@ -438,6 +438,8 @@ describe('DHL public tracking normalization', () => {
     ['The shipment will be transported to the destination country/destination area and, from there, handed over to the delivery organization.', 'in_transit', 'in_transit'],
     ['The shipment was handed over to DHL.', 'accepted', 'in_transit'],
     ['The shipment has been posted by the sender at the retail outlet', 'accepted', 'in_transit'],
+    // The posting in a history dated by the day, in English: "Die Sendung wurde am 17.11.2026 eingeliefert."
+    ['The item was posted on 17.11.2026.', 'accepted', 'in_transit'],
     ['The shipment is being prepared for delivery in the delivery depot', 'in_transit', 'in_transit'],
     ['The shipment is returning to sender', 'returned', 'exception'],
     ['The recipient has not picked up the shipment from the retail outlet within the seven-day storage period', 'exception', 'exception'],

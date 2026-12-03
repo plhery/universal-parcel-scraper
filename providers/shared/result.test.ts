@@ -54,6 +54,8 @@ describe('shared provider result', () => {
 
   it("reads the posts' IPS event names after the office's country as PHLPost's map reads them", () => {
     expect(classifyEvent('China Posting of item')).toEqual({ stage: 'accepted', stage_source: 'wording:provider' });
+    // Deutsche Post's posting in DHL's English, as Ship24 relays it without DHL's name.
+    expect(classifyEvent('The item was posted on 17.11.2026.')).toEqual({ stage: 'accepted', stage_source: 'wording:language' });
     for (const wording of ['China Receive item at origin country gateway', 'China Dispatch item to destination country',
       'China Dispatch to country of destination', 'Philippines Receive at country of destination', 'Philippines Enroute to delivery office',
       'Hong Kong Dispatch item to destination country']) {

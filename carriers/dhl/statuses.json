@@ -28,6 +28,7 @@
     { "wording": "Die Sendung liegt zur Abholung bereit.", "language": "de", "stage": "ready_for_pickup", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "", "template": "ready_for_pickup" },
     { "wording": "The shipment has been delivered", "language": "en", "stage": "delivered", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "", "template": "delivered" },
     { "wording": "Die Sendung wurde erfolgreich zugestellt.", "language": "de", "stage": "delivered", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "The negated form maps to failed_attempt, not delivery.", "template": "delivered" },
+    { "wording": "The item was posted on <day>.", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A day-dated history's posting, \"Die Sendung wurde am <day> eingeliefert.\" in German." },
     { "wording": "Die Sendung wurde am <day> ausgeliefert.", "language": "de", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "A day-dated history's delivery; the negated form is not a delivery." },
     { "wording": "Die Sendung befindet sich in der Zustellung.", "language": "de", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "The round before a day-dated history's delivery.", "template": "out_for_delivery" },
     { "wording": "The shipment could not be delivered", "language": "en", "stage": "failed_attempt", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "" },
