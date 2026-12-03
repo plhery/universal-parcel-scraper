@@ -61,6 +61,9 @@ export const CAINIAO_ACTION_STATUS = new Map<string, CarrierStatus>([
   ['CW_SIGN_IN_SUCCESS', 'in_transit'],
   ['CW_OUTBOUND', 'in_transit'],
   ['CW_COMMON_PROCESSING1', 'in_transit'],
+  // "Your package is processing": the consolidation warehouse still has the parcel, between its "Processing at warehouse"
+  // and "Departed from warehouse".
+  ['CW_COMMON_PROCESSING2', 'in_transit'],
   ['PU_PICKUP_SUCCESS', 'in_transit'],
   // "Received by logistics company", as Cainiao also words PU_PICKUP_SUCCESS: the first carrier signing the parcel in from
   // the seller, after "Awaiting seller dispatch" and before the sorting center.

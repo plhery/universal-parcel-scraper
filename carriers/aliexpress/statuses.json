@@ -131,6 +131,15 @@
       "note": ""
     },
     {
+      "code": "CW_COMMON_PROCESSING2",
+      "wording": "Your package is processing",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The consolidation warehouse still has the parcel, between \"Processing at warehouse\" (CW_COMMON_PROCESSING1) and \"Departed from warehouse\"."
+    },
+    {
       "code": "PU_PICKUP_SUCCESS",
       "stage": "accepted",
       "confirmedBy": "live",
