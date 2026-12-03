@@ -27,7 +27,10 @@ partner. GOFO's `GFUS` waybills in the United States are GOFO's from the label, 
 names GOFO and lists AliExpress in `origins`; while GOFO holds only the label, the tracker asks
 Cainiao, and its movement files the parcel under AliExpress with GOFO proposed. UniUni's `UUSC`
 numbers list AliExpress in `origins` the same way: Cainiao's tracker follows them from China, and
-UniUni lists one it has not received as invalid. GFS Express's `CGD` waybills list AliExpress in
+UniUni lists one it has not received as invalid. Detection suggests AliExpress beside UniUni for
+the JY shipper's Canadian references, `JY`, two digits, `CAA0`, a letter and nine digits: Cainiao's
+tracker followed one from Yiwu while UniUni did not know it yet, so Cainiao's answer for a parcel
+bound for Canada proposes UniUni, and the ones UniUni's own rule names list AliExpress in `origins`. GFS Express's `CGD` waybills list AliExpress in
 `origins` too: Cainiao's tracker follows the AliExpress orders GFS delivers in Saudi Arabia from
 China, with more scans than GFS's own leg. Detection also
 suggests AliExpress for `HRBC` and ten digits, numbers universal providers file under YFH and Cainiao: Cainiao's tracker answered

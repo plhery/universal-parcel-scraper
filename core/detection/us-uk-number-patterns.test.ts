@@ -276,7 +276,13 @@ it('names UniUni for Canadian cross-border shipper references marked U and only 
   for (const number of ['GV00CAA0U000000001', 'JY00CAA0U000000001']) {
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'uniuni', confidence: 'high' });
   }
-  for (const number of ['JY00CAA0D000000001', 'JY00CAA0T000000001', 'GV00USA0U999999980', 'JY00CA00A999999980']) {
+  // Cainiao follows the JY shipper's CAA0 references from China before UniUni has the parcel.
+  expect(detectCarrierMatch('GV00CAA0U000000001').origins).toBeUndefined();
+  expect(detectCarrierMatch('JY00CAA0U000000001').origins).toEqual(['aliexpress']);
+  for (const number of ['JY00CAA0D000000001', 'JY00CAA0T000000001']) {
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['aliexpress', 'uniuni'] });
+  }
+  for (const number of ['GV00CAA0D000000001', 'GV00USA0U999999980', 'JY00USA0D000000001', 'JY00CA00A999999980']) {
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['uniuni'] });
   }
   for (const number of ['GV00CAA1U000000001', 'GV00CAA0U00000001', 'G100CAA0U000000001', 'GV00CAA0U0000000001', 'GV00UKA0U000000001',
