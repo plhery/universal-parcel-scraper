@@ -163,6 +163,14 @@
       "note": "This code also names the delivery round; explicit wording identifies it as out for delivery."
     },
     {
+      "code": "DELIVERY_ATTEMPT",
+      "wording": "Your shipment is out for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "note": "The delivery carrier's round, hours after its acceptance of the parcel; the same code names failed attempts."
+    },
+    {
       "code": "DELIVERED",
       "wording": "Delivered, Door/Yard.",
       "language": "en",

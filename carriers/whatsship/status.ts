@@ -49,7 +49,7 @@ export function whatsShipStage(code: string | null, wording: string): Stage | un
   if (!code || !NODE_CODE.test(code)) return CODELESS.get(normalizeStatusWording(wording));
   const text = wording.trim();
   if (code === 'DELIVERY_ATTEMPT') {
-    if (/^out for delivery[.!]?$/i.test(text)) return 'out_for_delivery';
+    if (/^(?:your (?:shipment|parcel|package) is )?out for delivery[.!]?$/i.test(text)) return 'out_for_delivery';
     if (/^(?:delivery attempt (?:failed|unsuccessful)|delivery failed)(?:[,:.]|$)/i.test(text)) return 'failed_attempt';
     return undefined;
   }

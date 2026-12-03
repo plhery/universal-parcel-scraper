@@ -202,6 +202,7 @@ describe('WhatsShip public order-reference parser', () => {
     expect(handoff).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     expect(handoff.delivered_at).toBeUndefined();
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Out for Delivery')).toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
+    expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Your shipment is out for delivery')).toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Delivery attempt failed, recipient unavailable')).toEqual({ status: 'exception', stage: 'failed_attempt' });
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Delivery attempt')).toBeUndefined();
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Delivery attempt scheduled')).toBeUndefined();
