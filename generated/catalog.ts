@@ -33697,7 +33697,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "eac-cn",
+      "localClocks": true
     },
     "canaryUrl": "https://www.szeac.com/",
     "trackingSearchUrl": "https://www.szeac.com/track.html",

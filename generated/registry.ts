@@ -633,6 +633,7 @@ import { adapter as dypaq } from '../carriers/dypaq/adapter.js';
 import { adapter as eCommerceInternational } from '../carriers/e-commerce-international/adapter.js';
 import { adapter as eFunLogistics } from '../carriers/e-fun-logistics/adapter.js';
 import { adapter as e24metroCa } from '../carriers/e24metro-ca/adapter.js';
+import { adapter as eacCn } from '../carriers/eac-cn/adapter.js';
 import { adapter as eagleAirFreight } from '../carriers/eagle-air-freight/adapter.js';
 import { adapter as earlyBird } from '../carriers/early-bird/adapter.js';
 import { adapter as easternMedicalCourier } from '../carriers/eastern-medical-courier/adapter.js';
@@ -3395,6 +3396,7 @@ export const REGISTRY: RegistryDefinition = {
     "e-commerce-international": eCommerceInternational,
     "e-fun-logistics": eFunLogistics,
     "e24metro-ca": e24metroCa,
+    "eac-cn": eacCn,
     "eagle-air-freight": eagleAirFreight,
     "early-bird": earlyBird,
     "eastern-medical-courier": easternMedicalCourier,
@@ -6392,7 +6394,7 @@ export const REGISTRY: RegistryDefinition = {
     "e-fun-logistics": "e-fun-logistics",
     "e-pick": "universal",
     "e24metro-ca": "e24metro-ca",
-    "eac-cn": "universal",
+    "eac-cn": "eac-cn",
     "eagle-air-freight": "eagle-air-freight",
     "early-bird": "early-bird",
     "eastern-medical-courier": "eastern-medical-courier",
