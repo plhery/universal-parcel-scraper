@@ -1,6 +1,6 @@
 import { recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { dpdParcelNumber } from '../../core/detection/dpd.js';
-import { carrierErrorKind, InvalidInputError, NotFoundError } from '../../core/errors/index.js';
+import { carrierErrorKind, InvalidInputError, NoHistoryError, NotFoundError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -26,10 +26,17 @@ export class JadlogTracker {
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const { number, collection } = parcelNumber(raw);
+    // A shipment the tracker is still preparing, which Geopost may already date.
+    let preparing: CarrierResult | undefined;
     return runSteps({ carrier: 'jadlog', budgetMs: context.budgetMs ?? 30_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [{
       id: 'direct',
-      run: ({ signal, remainingMs }) => this.site(number, { signal, remainingMs }),
+      run: async ({ signal, remainingMs }) => {
+        const result = await this.site(number, { signal, remainingMs });
+        if (collection || !result.summary_only) return result;
+        preparing = result;
+        throw new NoHistoryError(JADLOG_PROVIDER, 'Jadlog is preparing the shipment', { reason: 'listed' });
+      },
     }, {
       id: 'group',
       // The group's guest service when the tracker does not show the parcel. Its answer is a summary,
@@ -42,6 +49,8 @@ export class JadlogTracker {
           return await this.geopost.fetch(number, '', { signal, budgetMs: remainingMs });
         } catch (error) {
           context.signal?.throwIfAborted();
+          // The tracker's own answer stands for a shipment it is preparing.
+          if (preparing) return preparing;
           // A number neither knows is Geopost's answer; a tracker that could not answer stays the failure.
           throw previousError instanceof NotFoundError ? error : previousError;
         }
@@ -61,7 +70,11 @@ export class JadlogTracker {
     const started = performance.now();
     const remainingMs = () => Math.max(1, (context.budgetMs ?? 15_000) - (performance.now() - started));
     const signal = context.signal ?? new AbortController().signal;
-    const lookup = () => this.site((number ?? collection)!, { signal, remainingMs: remainingMs() });
+    // A shipment the tracker is preparing is one it holds.
+    const lookup = () => this.site((number ?? collection)!, { signal, remainingMs: remainingMs() }).then((result) => {
+      if (result.summary_only) throw new NoHistoryError(JADLOG_PROVIDER, 'Jadlog is preparing the shipment', { reason: 'listed' });
+      return result;
+    });
     if (collection) return recognizeFromLookup(lookup);
     const listed = await recognizeFromLookup(lookup).catch(() => {
       context.signal?.throwIfAborted();

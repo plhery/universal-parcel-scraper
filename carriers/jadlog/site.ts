@@ -20,6 +20,8 @@ const QUERY = /Status referente à consulta:\s*([^<]*)</;
 const PANEL = /id="heading([^"]*)"/g;
 const ROW = /class="txt-status"[^>]*>([\s\S]*?)<br\s*\/?>\s*<small class="txt-data"[^>]*>([^<]*)<\/small>/g;
 const CLOCK = /^(\d{2})\/(\d{2})\/(\d{4}) - (\d{2}):(\d{2})$/;
+// A shipment the tracker holds without rows yet: "Remessa em Processamento. Estamos preparando sua remessa."
+const PREPARING = /<p class=['"]text-center['"]>\s*(Remessa em Processamento)\.\s*Estamos preparando sua remessa/;
 
 /** A row's stage: Jadlog's map, else the shared wording rules. */
 function stageOf(description: string): { stage: Stage; source: string } | undefined {
@@ -42,6 +44,13 @@ export function parseJadlogPage(html: string, number: string): CarrierResult {
   const panels = [...html.matchAll(PANEL)].length;
   if (panels > 1) throw new IndeterminateError(JADLOG_PROVIDER, 'Jadlog listed several shipments for the number', { reason: 'several_parcels' });
   const rows = [...html.matchAll(ROW)];
+  const preparing = panels ? undefined : PREPARING.exec(html)?.[1];
+  if (preparing) {
+    // The tracker names the shipment it is preparing in place of its panel: registered, without rows yet.
+    const stage = statusMap.stage(null, preparing) as Stage;
+    return { status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map', last_status_text: preparing,
+      last_update: null, expected_delivery: null, tracking_url: JADLOG_SEARCH_URL, events: [], summary_only: true };
+  }
   if (!panels || !rows.length) throw new NoHistoryError(JADLOG_PROVIDER, 'Jadlog has no scans for the shipment yet', { reason: 'listed' });
   if (rows.length > MAX_EVENTS) throw new SchemaError(JADLOG_PROVIDER, 'Jadlog returned too many scans');
   const events: CarrierEvent[] = rows.map(([, wording, clock]) => {

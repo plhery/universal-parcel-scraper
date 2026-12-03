@@ -20,6 +20,9 @@ reads, with Jadlog's business unit.
   number, or has no result, is a schema error. Several panels, as for a sender's CNPJ, which the
   same field takes, are inconclusive, and a panel without rows has no history yet. Cloudflare's
   challenge page is a challenge.
+- In place of a panel, the tracker can say it is preparing the shipment ("Remessa em
+  Processamento"). That notice reads as registered, without events. A parcel number still asks
+  Geopost, whose answer wins; a collection code takes the notice alone.
 - Any failure of the tracker goes on to Geopost. When Geopost fails too, the tracker's failure
   stands, unless the tracker did not know the number: then Geopost's answer does.
 - Geopost's reply must name the requested parcel and list dated milestones. A details 404, or a

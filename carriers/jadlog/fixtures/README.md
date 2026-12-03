@@ -18,3 +18,4 @@ its rows, oldest first, in the tracker's own wording.
 
 - `site-delivered.html`: a parcel the sender left at a Jadlog point, delivered.
 - `site-transit.html`: a parcel Jadlog took in, on its way between units.
+- `site-preparing.html`: a shipment the tracker holds without rows yet, its notice in place of the panel.

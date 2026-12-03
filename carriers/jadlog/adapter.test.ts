@@ -219,6 +219,25 @@ describe("Jadlog's tracker", () => {
     await expect(failure).rejects.toMatchObject(kind === 'error' ? { status: 500 } : { kind });
   });
 
+  it('reads a shipment the tracker is preparing as registered, after Geopost for a parcel number', async () => {
+    const preparing = () => html(page('site-preparing.html'));
+    const code = routed(() => html(page('site-preparing.html').replace(NUMBER, COLLECTION)));
+    await expect(jadlog(code).track({ number: COLLECTION })).resolves.toMatchObject({ status: 'pending', current_stage: 'registered',
+      current_stage_source: 'carrier_map', last_status_text: 'Remessa em Processamento', last_update: null, events: [], summary_only: true });
+    expect(geopostCalls(code)).toHaveLength(0);
+    // Geopost may date the order; the tracker's notice stands when it does not know the parcel.
+    await expect(jadlog(routed(preparing, Response.json(fixture('registered.json')))).track({ number: NUMBER }))
+      .resolves.toMatchObject({ current_stage: 'registered', source: 'mydpd_guest_api' });
+    await expect(jadlog(routed(preparing, new Response('', { status: 404 }))).track({ number: NUMBER }))
+      .resolves.toMatchObject({ current_stage: 'registered', last_status_text: 'Remessa em Processamento', summary_only: true });
+    await expect(jadlog(routed(() => html(page('site-preparing.html').replace(NUMBER, COLLECTION)))).recognize!(COLLECTION))
+      .resolves.toMatchObject({ known: true });
+    // The notice beside a panel is not this shipment's.
+    const panelled = page('site-transit.html').replace('<div class="panel-group no-rounded" id="accordion" role="tablist" aria-multiselectable="true">',
+      `$&<p class='text-center'>Remessa em Processamento. Estamos preparando sua remessa.</p>`);
+    await expect(jadlog(routed(() => html(panelled))).track({ number: NUMBER })).resolves.toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it('knows a number the tracker lists without asking Geopost', async () => {
     const fetcher = routed(() => html(page('site-transit.html')));
     await expect(jadlog(fetcher).recognize!(NUMBER)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-03-10T09:53:00' });
