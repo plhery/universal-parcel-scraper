@@ -1,0 +1,14 @@
+{"trackingNumber":"GR100000001","status":"Completed","recipientName":"EXAMPLE PERSON","recipientPhone":"0000000","address":"EXAMPLE STREET","history":[
+  {"statusHistory":"Info Received","reason":"N/A","dateUpdated":"2026-03-02T01:15:00.000Z"},
+  {"statusHistory":"Custom Clearance","reason":null,"dateUpdated":"2026-03-02T03:40:00.000Z"},
+  {"statusHistory":"At Warehouse","reason":"","dateUpdated":"2026-03-03T00:05:00.000Z"},
+  {"statusHistory":"At Warehouse","reason":"","dateUpdated":"2026-03-03T00:05:00.000Z"},
+  {"statusHistory":"Assigned to Driver","reason":"EXAMPLE PERSON","dateUpdated":"2026-03-03T00:30:00.000Z"},
+  {"statusHistory":null,"reason":"Address updated by EXAMPLE PERSON","dateUpdated":"2026-03-03T00:40:00.000Z"},
+  {"statusHistory":"Out For Delivery","reason":"N/A","dateUpdated":"2026-03-03T01:10:00.000Z"},
+  {"statusHistory":"Failed Delivery","reason":"Recipient not available","dateUpdated":"2026-03-03T05:20:00.000Z"},
+  {"statusHistory":"Return to Warehouse","reason":"N/A","dateUpdated":"2026-03-03T09:00:00.000Z"},
+  {"statusHistory":"Out For Delivery","reason":"N/A","dateUpdated":"2026-03-04T01:00:00.000Z"},
+  {"statusHistory":"Completed","reason":"N/A","dateUpdated":"2026-03-04T04:22:00.000Z"},
+  {"statusHistory":"At Warehouse","reason":"N/A","dateUpdated":"2026-03-04T08:00:00.000Z"}
+]}

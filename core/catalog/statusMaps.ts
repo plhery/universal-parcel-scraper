@@ -1569,6 +1569,7 @@ import { statusMap as blueskyParcel } from '../../carriers/bluesky-parcel/status
 import { statusMap as bftLogistik } from '../../carriers/bft-logistik/status.js';
 import { statusMap as totenTransport } from '../../carriers/toten-transport/status.js';
 import { statusMap as fennoroad } from '../../carriers/fennoroad/status.js';
+import { statusMap as goRush } from '../../carriers/go-rush/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -2274,6 +2275,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'bft-logistik': bftLogistik,
   'toten-transport': totenTransport,
   fennoroad,
+  'go-rush': goRush,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,

@@ -1,4 +1,20 @@
 {
   "carrier": "go-rush",
-  "entries": []
+  "entries": [
+    {"code": "Info Received", "wording": "Info Received", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "The tracker's script shows rows with this status."},
+    {"code": "At Warehouse", "wording": "At Warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The tracker's script shows rows with this status."},
+    {"code": "In Sorting Area", "wording": "In Sorting Area", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The tracker's script shows rows with this status."},
+    {"code": "Custom Clearance", "wording": "Custom Clearance", "stage": "customs", "language": "en", "confirmedBy": "portal", "note": "The tracker's script shows rows with this status."},
+    {"code": "Custom Clearing", "wording": "Custom Clearing", "stage": "customs", "language": "en", "confirmedBy": "portal", "note": "The tracker's script shows rows with this status."},
+    {"code": "On Hold", "wording": "On Hold", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "The tracker's script shows rows with this status."},
+    {"code": "Out For Delivery", "wording": "Out For Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "The tracker's script shows rows with this status."},
+    {"code": "Self Collect", "wording": "Self Collect", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "portal", "note": "The parcel waits at Go Rush for the recipient to collect it."},
+    {"code": "Failed Delivery", "wording": "Failed Delivery", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "The tracker's script shows rows with this status."},
+    {"code": "Failed", "wording": "Failed", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "The script shows a row without a status but with a reason as Failed."},
+    {"code": "Completed", "wording": "Completed", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "The tracker's script shows rows with this status."},
+    {"code": "Return", "wording": "Return", "stage": "returned", "language": "en", "confirmedBy": "portal", "note": "The tracker's script shows rows with this status."},
+    {"code": "Cancelled", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "The tracker's script shows rows with this status."},
+    {"code": "Disposed", "wording": "Disposed", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "The tracker's script shows rows with this status."},
+    {"code": "Return to Warehouse", "wording": "Return to Warehouse", "language": "en", "confirmedBy": "portal", "note": "Back at Go Rush's warehouse after a delivery round: neither a return to the sender nor a new attempt."}
+  ]
 }

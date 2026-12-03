@@ -45794,7 +45794,7 @@
     "timezone": "Asia/Brunei",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "go-rush"
     },
     "canaryUrl": "https://gorushbn.com/",
     "trackingSearchUrl": "https://gorushbn.com/",

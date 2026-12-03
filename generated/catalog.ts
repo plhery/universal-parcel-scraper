@@ -45799,7 +45799,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Brunei",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "go-rush"
     },
     "canaryUrl": "https://gorushbn.com/",
     "trackingSearchUrl": "https://gorushbn.com/",

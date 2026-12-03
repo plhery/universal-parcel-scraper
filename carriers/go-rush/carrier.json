@@ -16,16 +16,28 @@
   "timezone": "Asia/Brunei",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "go-rush",
+    "steps": [
+      "direct"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://gorushbn.com/",
     "helpUrl": "https://gorushbn.com/contact-us",
     "canaryUrl": "https://gorushbn.com/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
     "discarded": [],
     "unavailable": []
   },

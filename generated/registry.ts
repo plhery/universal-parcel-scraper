@@ -940,6 +940,7 @@ import { adapter as gmsWorldwide } from '../carriers/gms-worldwide/adapter.js';
 import { adapter as goExpress } from '../carriers/go-express/adapter.js';
 import { adapter as goGirlCouriers } from '../carriers/go-girl-couriers/adapter.js';
 import { adapter as goLogisticsAu } from '../carriers/go-logistics-au/adapter.js';
+import { adapter as goRush } from '../carriers/go-rush/adapter.js';
 import { adapter as goWorldExpress } from '../carriers/go-world-express/adapter.js';
 import { adapter as goXpressit } from '../carriers/go-xpressit/adapter.js';
 import { adapter as go4 } from '../carriers/go4/adapter.js';
@@ -3810,6 +3811,7 @@ export const REGISTRY: RegistryDefinition = {
     "go-express": goExpress,
     "go-girl-couriers": goGirlCouriers,
     "go-logistics-au": goLogisticsAu,
+    "go-rush": goRush,
     "go-world-express": goWorldExpress,
     "go-xpressit": goXpressit,
     "go4": go4,
@@ -6974,7 +6976,7 @@ export const REGISTRY: RegistryDefinition = {
     "go-express": "go-express",
     "go-girl-couriers": "go-girl-couriers",
     "go-logistics-au": "go-logistics-au",
-    "go-rush": "universal",
+    "go-rush": "go-rush",
     "go-world-express": "go-world-express",
     "go-xpressit": "go-xpressit",
     "go4": "go4",
