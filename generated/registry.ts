@@ -2012,6 +2012,7 @@ import { adapter as rush247Courier } from '../carriers/rush-247-courier/adapter.
 import { adapter as russianPost } from '../carriers/russian-post/adapter.js';
 import { adapter as rxo } from '../carriers/rxo/adapter.js';
 import { adapter as ryderLastMile } from '../carriers/ryder-last-mile/adapter.js';
+import { adapter as s7Cargo } from '../carriers/s7-cargo/adapter.js';
 import { adapter as sacoShippingLine } from '../carriers/saco-shipping-line/adapter.js';
 import { adapter as safewayExpressCargo } from '../carriers/safeway-express-cargo/adapter.js';
 import { adapter as safexpress } from '../carriers/safexpress/adapter.js';
@@ -2134,6 +2135,7 @@ import { adapter as sicepat } from '../carriers/sicepat/adapter.js';
 import { adapter as sijiInternational } from '../carriers/siji-international/adapter.js';
 import { adapter as sijieExpress } from '../carriers/sijie-express/adapter.js';
 import { adapter as sijitongInternational } from '../carriers/sijitong-international/adapter.js';
+import { adapter as silkWayWest } from '../carriers/silk-way-west/adapter.js';
 import { adapter as silk56 } from '../carriers/silk56/adapter.js';
 import { adapter as sinapseria } from '../carriers/sinapseria/adapter.js';
 import { adapter as singaporePost } from '../carriers/singapore-post/adapter.js';
@@ -2447,11 +2449,13 @@ import { adapter as unionFreightServices } from '../carriers/union-freight-servi
 import { adapter as unipostExpress } from '../carriers/unipost-express/adapter.js';
 import { adapter as unitedAfricaFeederLine } from '../carriers/united-africa-feeder-line/adapter.js';
 import { adapter as unitedDeliveryService } from '../carriers/united-delivery-service/adapter.js';
+import { adapter as unitrade } from '../carriers/unitrade/adapter.js';
 import { adapter as uniuni } from '../carriers/uniuni/adapter.js';
 import { adapter as unovySupplyChain } from '../carriers/unovy-supply-chain/adapter.js';
 import { adapter as uofExpress } from '../carriers/uof-express/adapter.js';
 import { adapter as upaya } from '../carriers/upaya/adapter.js';
 import { adapter as ups } from '../carriers/ups/adapter.js';
+import { adapter as uralAirlinesCargo } from '../carriers/ural-airlines-cargo/adapter.js';
 import { adapter as uralExpress } from '../carriers/ural-express/adapter.js';
 import { adapter as urbano } from '../carriers/urbano/adapter.js';
 import { adapter as urbanoAr } from '../carriers/urbano-ar/adapter.js';
@@ -4867,6 +4871,7 @@ export const REGISTRY: RegistryDefinition = {
     "russian-post": russianPost,
     "rxo": rxo,
     "ryder-last-mile": ryderLastMile,
+    "s7-cargo": s7Cargo,
     "saco-shipping-line": sacoShippingLine,
     "safeway-express-cargo": safewayExpressCargo,
     "safexpress": safexpress,
@@ -4989,6 +4994,7 @@ export const REGISTRY: RegistryDefinition = {
     "siji-international": sijiInternational,
     "sijie-express": sijieExpress,
     "sijitong-international": sijitongInternational,
+    "silk-way-west": silkWayWest,
     "silk56": silk56,
     "sinapseria": sinapseria,
     "singapore-post": singaporePost,
@@ -5302,11 +5308,13 @@ export const REGISTRY: RegistryDefinition = {
     "unipost-express": unipostExpress,
     "united-africa-feeder-line": unitedAfricaFeederLine,
     "united-delivery-service": unitedDeliveryService,
+    "unitrade": unitrade,
     "uniuni": uniuni,
     "unovy-supply-chain": unovySupplyChain,
     "uof-express": uofExpress,
     "upaya": upaya,
     "ups": ups,
+    "ural-airlines-cargo": uralAirlinesCargo,
     "ural-express": uralExpress,
     "urbano": urbano,
     "urbano-ar": urbanoAr,
@@ -8328,7 +8336,7 @@ export const REGISTRY: RegistryDefinition = {
     "rwanda-post": "universal",
     "rxo": "rxo",
     "ryder-last-mile": "ryder-last-mile",
-    "s7-cargo": "universal",
+    "s7-cargo": "s7-cargo",
     "saco-shipping-line": "saco-shipping-line",
     "saee": "universal",
     "saetta-verde": "universal",
@@ -8490,7 +8498,7 @@ export const REGISTRY: RegistryDefinition = {
     "siji-international": "siji-international",
     "sijie-express": "sijie-express",
     "sijitong-international": "sijitong-international",
-    "silk-way-west": "universal",
+    "silk-way-west": "silk-way-west",
     "silk56": "silk56",
     "silpo-pack": "universal",
     "sinapseria": "sinapseria",
@@ -8899,7 +8907,7 @@ export const REGISTRY: RegistryDefinition = {
     "united-delivery-service": "united-delivery-service",
     "united-pallet-network": "universal",
     "united-worldwide-couriers": "universal",
-    "unitrade": "universal",
+    "unitrade": "unitrade",
     "uniuni": "uniuni",
     "unknown": "universal",
     "unovy-supply-chain": "unovy-supply-chain",
@@ -8908,7 +8916,7 @@ export const REGISTRY: RegistryDefinition = {
     "upaya": "upaya",
     "upela": "universal",
     "ups": "ups",
-    "ural-airlines-cargo": "universal",
+    "ural-airlines-cargo": "ural-airlines-cargo",
     "ural-express": "ural-express",
     "urbano": "urbano",
     "urbano-ar": "urbano-ar",

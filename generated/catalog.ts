@@ -89786,7 +89786,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Novosibirsk",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "s7-cargo",
+      "localClocks": true
     },
     "canaryUrl": "https://cargo.s7.ru/cargo-tracking",
     "trackingSearchUrl": "https://cargo.s7.ru/cargo-tracking",
@@ -94956,7 +94957,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Baku",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "silk-way-west",
+      "localClocks": true
     },
     "canaryUrl": "https://www.silkwaywest.com/e-services/shipment-tracking/",
     "trackingSearchUrl": "https://www.silkwaywest.com/e-services/shipment-tracking/",
@@ -108087,7 +108089,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Moscow",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "unitrade",
+      "localClocks": true
     },
     "canaryUrl": "https://unitrade.youtrack.info/",
     "trackingSearchUrl": "https://unitrade.youtrack.info/",
@@ -108285,7 +108288,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Yekaterinburg",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ural-airlines-cargo",
+      "localClocks": true
     },
     "canaryUrl": "https://cargo.uralairlines.ru/services/tracking/",
     "trackingSearchUrl": "https://cargo.uralairlines.ru/services/tracking/",
