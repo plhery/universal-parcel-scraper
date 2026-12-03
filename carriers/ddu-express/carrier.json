@@ -16,19 +16,62 @@
   "timezone": "Asia/Dubai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ddu-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "service_name",
+    "weight"
+  ],
   "portal": {
     "url": "https://ddu-express.com/track-shipment/?trackno={trackingNumber}",
     "searchUrl": "https://ddu-express.com/track-shipment/",
     "helpUrl": "https://ddu-express.com/contact/",
     "canaryUrl": "https://ddu-express.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "progress_rail",
+      "origin",
+      "destination_country",
+      "service_name",
+      "weight",
+      "pieces",
+      "signed_by"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "destination_country",
+      "service_name",
+      "weight"
+    ],
+    "discarded": [
+      "progress_rail",
+      "origin",
+      "pieces",
+      "signed_by"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "delivery_partner",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {

@@ -6285,6 +6285,13 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'deliver-e', number: 'ZZZ00000003',
     route: /^https:\/\/www\.deliver-e\.com\/ecomtracking\?axb=ZZZ00000003$/,
     marker: /No tracking records/, forwarding: { notFound: /Please review the tracking or order number you have entered/ } },
+  // TSS Smart's courier build reads the number from its trackno parameter and answers an unknown one in its panel.
+  { carrier: 'max-express-ae', number: '99999917',
+    route: /^https:\/\/maxexuae\.com\/tracking\/\?trackno=99999917$/,
+    marker: /Invalid airwaybill or booking number/, forwarding: { notFound: /Invalid airwaybill or booking number/ } },
+  { carrier: 'ddu-express', number: '99999917',
+    route: /^https:\/\/ddu-express\.com\/track-shipment\/\?trackno=99999917$/,
+    marker: /Invalid airwaybill or booking number/ },
 ];
 
 /**

@@ -16,19 +16,74 @@
   "timezone": "Asia/Dubai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "max-express-ae",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "service_name",
+    "weight"
+  ],
   "portal": {
+    "url": "https://maxexuae.com/tracking/?trackno={trackingNumber}",
     "searchUrl": "https://maxexuae.com/tracking/",
     "helpUrl": "https://maxexuae.com/contact/",
     "canaryUrl": "https://maxexuae.com/tracking/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "progress_rail",
+      "origin",
+      "destination_country",
+      "service_name",
+      "weight",
+      "pieces",
+      "signed_by"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "destination_country",
+      "service_name",
+      "weight"
+    ],
+    "discarded": [
+      "progress_rail",
+      "origin",
+      "pieces",
+      "signed_by"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "delivery_partner",
+      "proof_of_delivery"
+    ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "maxexuae.com",
+        "www.maxexuae.com"
+      ],
+      "pathPattern": "^/tracking/?$",
+      "params": [
+        "trackno"
+      ]
+    }
+  ],
   "detection": []
 }

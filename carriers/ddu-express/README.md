@@ -1,25 +1,48 @@
 # DDU Express
 
-DDU Express parcels use enabled universal providers. There is no dedicated adapter.
+Tracks shipments of DDU Express, run by DDU Shipping & Logistics in Dubai, on its own tracking
+page. It is mainly a freight forwarder for air, sea and land freight and customs clearance, and also
+sends international courier shipments and parcels within the United Arab Emirates. Its site is
+ddu-express.com.
 
-DDU Express, run by DDU Shipping & Logistics in Dubai, is mainly a freight forwarder for air, sea
-and land freight and customs clearance, and also sends international courier shipments and
-parcels within the United Arab Emirates. Its site is ddu-express.com.
+## How it works
+
+1. `direct`: `POST https://ddu-express.com/track-shipment/` with `trackno={number}`, as the page's
+   form sends it. It needs no cookie, key or CAPTCHA.
+2. `retry`: the same post once more when DDU Express cannot be reached.
+
+- The site is TSS Smart's courier build, read by the shared reader in
+  [FyNEX's tssSmart.ts](../fynex/tssSmart.ts), with DDU Express's host, number layout and status
+  map. The page renders its answer on the server; the adapter keeps a panel only when it names the
+  number asked.
+- For a number it does not know, the panel says "Invalid airwaybill or booking number", read as not
+  found. An empty panel, a bot check, a 401 or 403, a 503, a redirect or another page is never read
+  as not found.
+
+## Notes
+
+- No public DDU Express number is known, so the found fixture is synthetic: the build's layout as
+  FyNEX's tracker returns it. The live check covers the request and the not-found answer.
+- Scans are staged by their whole wording; the recorded wordings are FyNEX's on the same build.
+  Clocks are wall clocks without an offset, kept local.
+- A delivery scan's "Received By" and who took the shipment are cut off and never read. The
+  destination's country, the shipment type and the weight are read; the origin, the pieces and the
+  progress rail are not.
 
 ## Numbers
 
-Its tracker takes air waybill and booking numbers. No public page shows one, so there is no rule.
-
-## Why there is no adapter
-
-The tracking page reads the number from its address and draws its answer on the server without a
-session. No public number has shown a known shipment's reply yet.
+Its tracker takes air waybill, booking and reference numbers. No public page shows one, so there is
+no rule. The adapter takes 5 to 30 letters and digits.
 
 ## Links
 
-Tracking links carry the number as `trackno` on the tracking page.
+Tracking links carry the number as `trackno` on the tracking page, which answers it as the form
+does.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+```sh
+DDU_EXPRESS_TRACKING_NUMBER=… npm run test:carriers:live -- carriers/ddu-express
+```
+
+`DDU_EXPRESS_UNKNOWN_NUMBER` replaces the invented number.

@@ -1573,6 +1573,8 @@ import { statusMap as totenTransport } from '../../carriers/toten-transport/stat
 import { statusMap as fennoroad } from '../../carriers/fennoroad/status.js';
 import { statusMap as goRush } from '../../carriers/go-rush/status.js';
 import { statusMap as annto } from '../../carriers/annto/status.js';
+import { statusMap as maxExpressAe } from '../../carriers/max-express-ae/status.js';
+import { statusMap as dduExpress } from '../../carriers/ddu-express/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -2282,6 +2284,8 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   fennoroad,
   'go-rush': goRush,
   annto,
+  'max-express-ae': maxExpressAe,
+  'ddu-express': dduExpress,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,

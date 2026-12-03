@@ -543,6 +543,7 @@ import { adapter as daytonFreight } from '../carriers/dayton-freight/adapter.js'
 import { adapter as daytonaExpress } from '../carriers/daytona-express/adapter.js';
 import { adapter as dcCourrier } from '../carriers/dc-courrier/adapter.js';
 import { adapter as ddExpress } from '../carriers/dd-express/adapter.js';
+import { adapter as dduExpress } from '../carriers/ddu-express/adapter.js';
 import { adapter as deSousaLogistics } from '../carriers/de-sousa-logistics/adapter.js';
 import { adapter as deadlineCouriers } from '../carriers/deadline-couriers/adapter.js';
 import { adapter as dealersend } from '../carriers/dealersend/adapter.js';
@@ -1583,6 +1584,7 @@ import { adapter as masspack } from '../carriers/masspack/adapter.js';
 import { adapter as matkahuolto } from '../carriers/matkahuolto/adapter.js';
 import { adapter as matson } from '../carriers/matson/adapter.js';
 import { adapter as mauritiusPost } from '../carriers/mauritius-post/adapter.js';
+import { adapter as maxExpressAe } from '../carriers/max-express-ae/adapter.js';
 import { adapter as maxPakket } from '../carriers/max-pakket/adapter.js';
 import { adapter as maxway } from '../carriers/maxway/adapter.js';
 import { adapter as mayiyinfu } from '../carriers/mayiyinfu/adapter.js';
@@ -3418,6 +3420,7 @@ export const REGISTRY: RegistryDefinition = {
     "daytona-express": daytonaExpress,
     "dc-courrier": dcCourrier,
     "dd-express": ddExpress,
+    "ddu-express": dduExpress,
     "de-sousa-logistics": deSousaLogistics,
     "deadline-couriers": deadlineCouriers,
     "dealersend": dealersend,
@@ -4458,6 +4461,7 @@ export const REGISTRY: RegistryDefinition = {
     "matkahuolto": matkahuolto,
     "matson": matson,
     "mauritius-post": mauritiusPost,
+    "max-express-ae": maxExpressAe,
     "max-pakket": maxPakket,
     "maxway": maxway,
     "mayiyinfu": mayiyinfu,
@@ -6470,7 +6474,7 @@ export const REGISTRY: RegistryDefinition = {
     "daytona-express": "daytona-express",
     "dc-courrier": "dc-courrier",
     "dd-express": "dd-express",
-    "ddu-express": "universal",
+    "ddu-express": "ddu-express",
     "de-sousa-logistics": "de-sousa-logistics",
     "deadline-couriers": "deadline-couriers",
     "dealersend": "dealersend",
@@ -7767,7 +7771,7 @@ export const REGISTRY: RegistryDefinition = {
     "matson": "matson",
     "maty-express": "universal",
     "mauritius-post": "mauritius-post",
-    "max-express-ae": "universal",
+    "max-express-ae": "max-express-ae",
     "max-pakket": "max-pakket",
     "maxway": "maxway",
     "maxzeego": "universal",

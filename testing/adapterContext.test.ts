@@ -1521,6 +1521,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   ckeex: ['CK100000000001'],
   agroxpress: ['AX9900001'],
   'kawan-hantar': ['KH9900001'],
+  'ddu-express': ['99999917'],
+  'max-express-ae': ['99999917'],
   'shaq-express': ['TEST0000000001'],
   tumaboda: ['TEST0000000001'],
   vipex: ['TEST0000000001'],

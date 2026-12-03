@@ -1,4 +1,8 @@
 {
   "carrier": "max-express-ae",
-  "entries": []
+  "entries": [
+    {"wording": "Shipment Collected at Despatch Center", "stage": "accepted", "language": "en", "confirmedBy": "prior-art", "note": "FyNEX's tracker, on the same TSS Smart build, words its first scan so. No MAX Express shipment has been seen."},
+    {"wording": "Shipment out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "prior-art", "note": "FyNEX's tracker, on the same TSS Smart build, words this scan so. No MAX Express shipment has been seen."},
+    {"wording": "Shipment Delivered", "stage": "delivered", "language": "en", "confirmedBy": "prior-art", "note": "FyNEX's tracker, on the same TSS Smart build, words this scan so and goes on with \"Received By\" and who took the shipment, which the reader cuts off. No MAX Express shipment has been seen."}
+  ]
 }

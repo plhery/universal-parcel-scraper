@@ -28683,7 +28683,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Dubai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ddu-express",
+      "localClocks": true
     },
     "canaryUrl": "https://ddu-express.com/",
     "trackingUrlTemplate": "https://ddu-express.com/track-shipment/?trackno={trackingNumber}",
@@ -70697,12 +70698,25 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Dubai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "max-express-ae",
+      "localClocks": true
     },
     "canaryUrl": "https://maxexuae.com/tracking/",
+    "trackingUrlTemplate": "https://maxexuae.com/tracking/?trackno={trackingNumber}",
     "trackingSearchUrl": "https://maxexuae.com/tracking/",
     "helpUrl": "https://maxexuae.com/contact/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "maxexuae.com",
+          "www.maxexuae.com"
+        ],
+        "pathPattern": "^/tracking/?$",
+        "params": [
+          "trackno"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "max-pakket": {
