@@ -1,0 +1,10 @@
+{
+  "carrier": "potatoship",
+  "entries": [
+    {"code": "PROCESSING", "wording": "訂單處理中", "language": "zh", "english": "Order Processing", "stage": "registered", "confirmedBy": "bundle", "note": "The page's first stage: the order is received and being prepared for shipment."},
+    {"code": "LEFT", "wording": "貨物出庫", "language": "zh", "english": "Left origin facility", "stage": "in_transit", "confirmedBy": "bundle", "note": "The parcel left the firm's warehouse."},
+    {"code": "FLIGHT", "wording": "航班起飛", "language": "zh", "english": "Flight Departed", "stage": "in_transit", "confirmedBy": "bundle", "note": "The flight to the destination left."},
+    {"code": "CUSTOMS", "wording": "貨物清關中", "language": "zh", "english": "Customs Clearance", "stage": "customs", "confirmedBy": "bundle", "note": "The parcel is clearing customs at the destination; the page then names the local carrier and its number."},
+    {"code": "LASTMILE", "wording": "尾程物流", "language": "zh", "english": "Local carrier", "stage": "in_transit", "confirmedBy": "bundle", "note": "The page's last progress step: the local carrier has the parcel, which its own tracker follows."}
+  ]
+}

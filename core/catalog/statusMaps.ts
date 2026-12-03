@@ -1603,6 +1603,7 @@ import { statusMap as redExpress } from '../../carriers/red-express/status.js';
 import { statusMap as yuexiLogistics } from '../../carriers/yuexi-logistics/status.js';
 import { statusMap as sumxpress } from '../../carriers/sumxpress/status.js';
 import { statusMap as yuntor } from '../../carriers/yuntor/status.js';
+import { statusMap as potatoship } from '../../carriers/potatoship/status.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
@@ -2369,6 +2370,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'yuexi-logistics': yuexiLogistics,
   sumxpress,
   yuntor,
+  potatoship,
 };
 
 /** The carrier the app files the universal providers' scans under. */

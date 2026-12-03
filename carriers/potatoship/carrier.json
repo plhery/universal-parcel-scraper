@@ -1,0 +1,76 @@
+{
+  "id": "potatoship",
+  "displayName": "PotatoShip",
+  "aliases": [
+    "小薯物流",
+    "PotatoShip 小薯物流",
+    "Potato Group Company Limited",
+    "小薯集團有限公司",
+    "Potatoship"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "CN",
+      "JP",
+      "GB",
+      "AU",
+      "CA",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#f2a33a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "potatoship",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "dateOnlyScans": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://trackorder.potatoship.com/?order={trackingNumber}",
+    "searchUrl": "https://trackorder.potatoship.com/",
+    "canaryUrl": "https://trackorder.potatoship.com/",
+    "shows": [
+      "status",
+      "history",
+      "delivery_carrier",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "delivery_carrier",
+      "delivery_tracking_number"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "trackorder.potatoship.com"
+      ],
+      "pathPattern": "^/$",
+      "params": [
+        "order"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -4810,6 +4810,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'xlty56', number: 'TEST0000000001',
     route: /^http:\/\/xlty56\.ytdns\.net:5656\/member\/ViewTracking\.aspx\?no=TEST0000000001$/,
     marker: /运单不存在/ },
+  // PotatoShip's page looks up the order in its address and answers an unknown one in the page.
+  { carrier: 'potatoship', number: 'B00000',
+    route: /^https:\/\/trackorder\.potatoship\.com\/\?order=B00000$/,
+    marker: /查無此單/ },
   { carrier: 'renxin-logistics', number: 'TEST0000000001',
     route: /^http:\/\/shrx56\.ytdns\.net\/member\/ViewTracking\.aspx\?no=TEST0000000001$/,
     marker: /运单不存在/ },
