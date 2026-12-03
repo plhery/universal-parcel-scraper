@@ -20,19 +20,38 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "yha",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://www.yha56.com/page/indexDetail/indexDetail2.html?manifestId={trackingNumber}",
     "searchUrl": "https://www.yha56.com/",
     "helpUrl": "https://www.yha56.com/page/aboutYha/aboutYha6.html",
     "canaryUrl": "https://www.yha56.com/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "eta",
+      "destination_country",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

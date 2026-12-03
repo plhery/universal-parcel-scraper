@@ -1,0 +1,21 @@
+{
+  "code": 0,
+  "message": "操作成功",
+  "url": null,
+  "data": {
+    "list": [
+      {
+        "manifestId": "1000000001",
+        "result": [
+          { "scanDatetime": "2026-11-27 14:20:00", "scanStation": "Los Angeles, US", "remark": "Delivered, front door", "scanStatus": "已签收" },
+          { "scanDatetime": "2026-11-27 08:02:00", "scanStation": "Los Angeles, US", "remark": "Out for delivery", "scanStatus": "派送中" },
+          { "scanDatetime": "2026-11-24 23:40:00", "scanStation": "深圳", "remark": "航班已起飞 Flight departed", "scanStatus": "运输中" },
+          { "scanDatetime": "2026-11-23 16:10:00", "scanStation": "深圳", "remark": "货物已入仓 Received at warehouse", "scanStatus": "已收货" }
+        ]
+      }
+    ]
+  },
+  "expectResponse": true,
+  "success": true,
+  "fail": false
+}

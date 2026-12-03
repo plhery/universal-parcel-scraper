@@ -1595,6 +1595,7 @@ import { statusMap as ontaskExpress } from '../../carriers/ontask-express/status
 import { statusMap as parceljet } from '../../carriers/parceljet/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as tondaGlobal } from '../../carriers/tonda-global/status.js';
+import { statusMap as yha } from '../../carriers/yha/status.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
@@ -2353,6 +2354,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   kart2door: deliverdirect,
   'deliver-e': deliverdirect,
   'tonda-global': tondaGlobal,
+  yha,
 };
 
 /** The carrier the app files the universal providers' scans under. */
