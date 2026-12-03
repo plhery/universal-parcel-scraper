@@ -21,14 +21,16 @@ export function linkParcel(number: string, named?: CarrierId, courierCode?: stri
 }
 
 /**
- * The parcel a carrier's tracking link names by the catalog's link rules, as the paste parser reads it. Any other
- * address names none, even one holding a number.
+ * The parcel a carrier's tracking link names by the catalog's link rules, as the paste parser reads it. A page on a
+ * carrier's own host whose rules give no number, as another of its tracking pages, names the number it holds when
+ * that number's shape is surely that carrier's. Any other address names none, even one holding a number.
  */
 export function carrierLinkParcel(url: URL): ShopLinkParcel | undefined {
-  const ruled = linkRulesForHost(url.hostname.toLowerCase())
-    .some((rule) => (!rule.pathPattern || rule.pathPattern.test(url.pathname)) && numberFromRule(url, rule));
-  if (!ruled) return undefined;
+  const hostRules = linkRulesForHost(url.hostname.toLowerCase());
+  if (!hostRules.length) return undefined;
+  const ruled = hostRules.some((rule) => (!rule.pathPattern || rule.pathPattern.test(url.pathname)) && numberFromRule(url, rule));
   const match = parseTrackingInput(url.href);
   if (match.source !== 'link' || !match.trackingNumber) return undefined;
+  if (!ruled && (match.confidence !== 'high' || !hostRules.some((rule) => rule.carrier === match.carrier))) return undefined;
   return { trackingNumber: match.trackingNumber, carrier: match.carrier, confidence: match.confidence };
 }

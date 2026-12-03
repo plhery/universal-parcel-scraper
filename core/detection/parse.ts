@@ -10,7 +10,7 @@
 import type { CarrierId } from '../../generated/catalog.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { TRACKING_LINK_RULES, matchesDomain, type TrackingLinkRule } from '../catalog/linkRules.js';
-import { ALTERNATIVE_WORDS, candidateScan, isDateToken, keywordNumberInText, recognizedNumberInScan } from './candidates.js';
+import { ALTERNATIVE_WORDS, candidateScan, isDateToken, keywordNumberMatchInText, recognizedNumberInScan } from './candidates.js';
 import { detectCarrierMatch } from './detect.js';
 import { normalizeTrackingNumber } from './normalize.js';
 import { ruleFits } from './rules.js';
@@ -265,8 +265,8 @@ export function parseTrackingInput(raw: string): TrackingInputMatch {
   const whole = numberEnteredWhole(input);
   if (whole) return trackingMatch(whole.number, whole.labelled ? 'text' : 'number');
 
-  const keywordNumber = keywordNumberInText(input);
-  if (keywordNumber) return trackingMatch(keywordNumber, 'text');
+  const labelled = keywordNumberMatchInText(input);
+  if (labelled) return labelled;
 
   return {
     trackingNumber: '',

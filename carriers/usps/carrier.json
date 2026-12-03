@@ -67,7 +67,9 @@
         "usps.com"
       ],
       "params": [
-        "tLabels"
+        "tLabels",
+        "qtc_tLabels1",
+        "origTrackNum"
       ],
       "path": "^/tracking/(\\d{20}|\\d{22}|\\d{26}|[A-Z]{2}\\d{9}[A-Z]{2})/?$"
     }

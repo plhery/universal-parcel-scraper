@@ -2527,7 +2527,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ],
         "params": [
           "trackNumber"
-        ]
+        ],
+        "fragment": "^/tracking-results/([A-Za-z0-9]{8,32})/?$"
       }
     ],
     "detectionRules": [
@@ -3638,7 +3639,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
           "usps.com"
         ],
         "params": [
-          "tLabels"
+          "tLabels",
+          "qtc_tLabels1",
+          "origTrackNum"
         ],
         "path": "^/tracking/(\\d{20}|\\d{22}|\\d{26}|[A-Z]{2}\\d{9}[A-Z]{2})/?$"
       }

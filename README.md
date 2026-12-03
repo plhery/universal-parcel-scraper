@@ -107,7 +107,7 @@ parseTrackingInput('1Z999AA10123456784');
 
 Detection has no Node imports and makes no requests.
 
-A shop's tracking-page link, from parcelLab's `delivery-status.com`, Narvar, AfterShip,
+A shop's tracking-page link, from parcelLab's `delivery-status.com` or its plugin, Narvar, AfterShip,
 Sendcloud or ParcelPanel, resolves to its carrier and number with `resolveShopTrackingLink(url)`,
 which makes at most four read-only requests. Given its words, `shopTrackingLink(url, words)` also
 takes a mailing tool's click redirect worded like tracking ("Track your parcel"), whose redirects

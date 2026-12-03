@@ -97,6 +97,43 @@ describe('shop tracking-page links', () => {
     expect(Object.fromEntries(api.searchParams)).toEqual({ orderNo: '9900000000001', user: '1613380', lang: 'en', s: '0000aaaa1111bbbb2222cccc3333dddd' });
   });
 
+  it('reads the link parcelLab\'s click counter wraps with no request, and a shop\'s own page by the keys its query gives the plugin', async () => {
+    // Synthetic: the counter's `to` is base64url JSON whose `url` is the shop's own page with parcelLab's plugin.
+    const page = 'https://www.example-shop.de/sendungsverfolgung?u=1234567&orderNo=7654321&selectedTrackingNo=&lang=de&s=0123abcd';
+    const to = btoa(JSON.stringify({ id: 'x1', url: page })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const wrapped = `https://parcel-api.versand-status.de/click/0a1b2c3d/forward?to=${to}&sig=00ff00ff`;
+    const shopPage = { platform: 'parcellab', shop: 'example-shop.de', url: page };
+    expect(shopTrackingLinks(`<a href="${wrapped.replace(/&/g, '&amp;')}">Sendung verfolgen</a>`)).toEqual([shopPage]);
+    expect(shopTrackingLink(wrapped)).toEqual(shopPage);
+    expect(shopTrackingLink(page)).toEqual(shopPage);
+    // The account and hash are in the link, so only parcelLab's API is asked; an order not yet shipped lists no number.
+    const { urls, fetcher } = recording({ 'https://api.parcellab.com/v2/checkpoints/': json(reply([])) });
+    await expect(resolveShopTrackingLink(wrapped, { fetcher })).resolves.toEqual({
+      platform: 'parcellab', shop: 'example-shop.de', status: 'unresolved', reason: 'no_tracking_yet',
+    });
+    expect(urls.map((url) => new URL(url).host)).toEqual(['api.parcellab.com']);
+    expect(Object.fromEntries(new URL(urls[0]!).searchParams)).toEqual({ orderNo: '7654321', user: '1234567', lang: 'en', s: '0123abcd' });
+    // A number with parcelLab's courier code, on a shop's page or parcelLab's German domain, needs no request.
+    for (const link of [`https://shop.example/tracking?trackingNo=${DHL}&courier=dhl-germany`, `https://www.versand-status.de/?trackingNo=${DHL}&courier=dhl-germany`]) {
+      await expect(resolveShopTrackingLink(link, { fetcher: recording({}).fetcher }), link).resolves.toMatchObject({
+        platform: 'parcellab', status: 'resolved', parcels: [{ trackingNumber: DHL, carrier: 'dhl', courierCode: 'dhl-germany' }],
+      });
+    }
+    // A carrier's link the counter wraps is read with no request too, when the link's words read like tracking.
+    const carrier = `https://parcel-api.versand-status.de/click/0a1b2c3d/forward?to=${btoa(JSON.stringify({ url: `https://www.ups.com/track?tracknum=${UPS}` }))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}&sig=00ff00ff`;
+    expect(shopTrackingLink(carrier)).toBeUndefined();
+    expect(shopTrackingLink(carrier, 'Sendung verfolgen')).toEqual({ platform: 'redirect', url: carrier });
+    await expect(resolveShopTrackingLink({ platform: 'redirect', url: carrier }, { fetcher: recording({}).fetcher })).resolves.toEqual({
+      platform: 'redirect', status: 'resolved', parcels: [{ trackingNumber: UPS, carrier: 'ups', confidence: 'high' }],
+    });
+    // A page whose query lacks the account or hash, a counter whose `to` is no address, and the counter's host itself are none.
+    for (const link of ['https://www.example-shop.de/sendungsverfolgung?orderNo=7654321&lang=de', 'https://www.example-shop.de/konto?u=1234567&orderNo=7654321',
+      'https://parcel-api.versand-status.de/click/0a1b2c3d/forward?to=bm90IGEgbGluaw&sig=00ff00ff', 'https://parcel-api.versand-status.de/click/0a1b2c3d/forward']) {
+      expect(shopTrackingLink(link), link).toBeUndefined();
+    }
+  });
+
   it('reads the account from a script the page loads from its own host, never from a table of other accounts', async () => {
     const { urls, fetcher } = recording({
       'https://hm.delivery-status.com/ch/fr/index.js': script(SCRIPT),

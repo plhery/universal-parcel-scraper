@@ -2,13 +2,15 @@
  * Mailing tools' click redirects. A shipping email's "Track your parcel" button often opens the mailing tool's own
  * address, which counts the click and redirects to the carrier's or the shop platform's page: Emarsys' `nrd.php`,
  * SendGrid's `ls/click` and `ss/c`, Mailchimp's `list-manage.com/track/click`, Klaviyo's `klclick`, Salesforce
- * Marketing Cloud's `?qs=` on its `click.` hosts and `exct.net`, Amazon SES' `awstrack.me`, Shopify's `/_t/c/`, and
- * the `/lnk/` links of DHL eCommerce's notification emails, on `secure.dhlecommerce.nl`.
+ * Marketing Cloud's `?qs=` on its `click.` hosts and `exct.net`, Amazon SES' `awstrack.me`, Shopify's `/_t/c/`,
+ * the `/lnk/` links of DHL eCommerce's notification emails, on `secure.dhlecommerce.nl`, and parcelLab's click
+ * counter, `parcel-api.versand-status.de/click/<id>/forward`.
  * Such a link is taken only with its words, and only when they read like tracking and nothing in it reads like
  * unsubscribing. Its redirects are followed with no cookie and no body read, up to the first address that is no
- * mailing tool's: that page is never loaded. Amazon SES and the `/lnk/` links write the address into the link, which
- * is read with no request.
+ * mailing tool's: that page is never loaded. Amazon SES, the `/lnk/` links and parcelLab's counter write the address
+ * into the link, which is read with no request; a shop platform's page so written is that platform's link, words or not.
  */
+import { parcelLabClickDestination } from './parcellab.js';
 import type { ShopLinkFailure, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
 
 /** The requests one link's redirects take: a branded address may hand over to the tool's own, which redirects. */
@@ -34,13 +36,13 @@ function clickRedirect(url: URL): boolean {
 const BASE64_CARRIED = /^\/lnk\/[\w-]+\/\d+\/[\w-]+\/(aHR0[\w-]+)=*\/?$/;
 
 /**
- * The address a link writes into itself: Amazon SES' `…awstrack.me/L0/<the address, escaped>/1/…`, and a `/lnk/`
- * link's, in base64 as its last segment.
+ * The address a link writes into itself: Amazon SES' `…awstrack.me/L0/<the address, escaped>/1/…`, a `/lnk/`
+ * link's, in base64 as its last segment, and parcelLab's counter's, in its `to`.
  */
-function carriedDestination(url: URL): URL | undefined {
+export function carriedDestination(url: URL): URL | undefined {
   const escaped = under(url.hostname.toLowerCase(), 'awstrack.me') ? /^\/L0\/([^/]+)\//.exec(url.pathname)?.[1] : undefined;
   const encoded = escaped ? undefined : BASE64_CARRIED.exec(url.pathname)?.[1];
-  if (!escaped && !encoded) return undefined;
+  if (!escaped && !encoded) return parcelLabClickDestination(url);
   try {
     const address = escaped
       ? decodeURIComponent(escaped)

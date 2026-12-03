@@ -93,6 +93,7 @@
       "isValidUspsPackageBarcode",
       "isoTime",
       "keywordNumberInText",
+      "keywordNumberMatchInText",
       "languageStageStatus",
       "localizedCarrierUrl",
       "matchesDomain",

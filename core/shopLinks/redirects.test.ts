@@ -80,6 +80,29 @@ describe('mailing tools\' click redirects', () => {
     expect(urls().map((url) => new URL(url).host)).toEqual(['links.notifications.shop.example', 'u1234567.ct.sendgrid.net', 'api.parcellab.com']);
   });
 
+  it('names the parcel of a carrier\'s other tracking pages a redirect ends on', async () => {
+    const usps = '9400100000000000000017';
+    const pages: [string, string, string][] = [
+      // USPS's notification links, `TrackConfirmAction_input?origTrackNum=` and the older `qtc_tLabels1`.
+      [`https://tools.usps.com/go/TrackConfirmAction_input?origTrackNum=${usps}&lid=0a1b2c`, usps, 'usps'],
+      [`https://tools.usps.com/go/TrackConfirmAction?qtc_tLabels1=${usps}`, usps, 'usps'],
+      [`https://www.royalmail.com/track-your-item#/tracking-results/ZZ123456785GB`, 'ZZ123456785GB', 'royal-mail'],
+      // A page of the carrier's own site no link rule reads names a number only that carrier issues.
+      [`https://www.ups.com/mobile/track?trackingNumber=${UPS}`, UPS, 'ups'],
+    ];
+    for (const [destination, trackingNumber, carrier] of pages) {
+      const { fetcher } = recording({ [BRANDED]: to(destination) });
+      await expect(resolveShopTrackingLink({ platform: 'redirect', url: BRANDED }, { fetcher }), destination).resolves.toEqual({
+        platform: 'redirect', status: 'resolved', parcels: [{ trackingNumber, carrier, confidence: 'high' }],
+      });
+    }
+    // Another carrier's number, or a number on a page no carrier owns, names no parcel.
+    for (const destination of [`https://www.ups.com/track?loc=en_US&ref=${usps}`, `https://www.shop.example/orders?n=${UPS}`]) {
+      const { fetcher } = recording({ [BRANDED]: to(destination) });
+      await expect(resolveShopTrackingLink({ platform: 'redirect', url: BRANDED }, { fetcher }), destination).resolves.toMatchObject({ reason: 'unsupported' });
+    }
+  });
+
   it('reads the address Amazon SES writes into its link with no request', async () => {
     const dhl = `https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=${DHL}`;
     const ses = `https://0a1b2c.r.eu-west-1.awstrack.me/L0/${encodeURIComponent(dhl)}/1/0102018c-0a1b/0a1b2c=345`;

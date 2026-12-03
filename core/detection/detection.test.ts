@@ -15,6 +15,7 @@ import {
   isValidMondialRelayBarcode,
   isValidS10TrackingNumber,
   keywordNumberInText,
+  keywordNumberMatchInText,
   normalizeTrackingNumber,
   parseTrackingInput,
   recognizedNumberInText,
@@ -901,13 +902,52 @@ describe('the detection engine', () => {
       expect(keywordNumberInText(text), text).toBe('01234567890128');
     }
     expect(keywordNumberInText('Colissimo : 6A12345678901')).toBe('6A12345678901');
-    expect(parseTrackingInput('DPD: 01234567890128')).toMatchObject({ trackingNumber: '01234567890128', source: 'text', confidence: 'low' });
+    // The name narrows the number's carriers to the brand's networks and names the one its shape prefers.
+    expect(parseTrackingInput('DPD: 01234567890128')).toMatchObject({ trackingNumber: '01234567890128', source: 'text', carrier: 'dpd-de', confidence: 'high' });
     expect(parseTrackingInput('DPD: 01234567890128').candidates).toContain('dpd');
     // A phone line, a name that is no carrier's, a name inside a sentence, two numbers, and a number in another carrier's shape.
     for (const text of [
       'DPD: 0800 123 456', 'DPD: 0800123456', 'UPS: 1-800-742-5877', 'Order: 01234567890128', 'Sent by DPD\n01234567890128',
       'DPD: 01234567890128 or 01234567890135', 'DPD: LX12345678',
     ]) expect(keywordNumberInText(text), text).toBeUndefined();
+  });
+
+  it('names the carrier a label names, by the words before it, after it or as the label', () => {
+    // Synthetic numbers: a DPD parcel number with a German depot and a valid check character, and twelve digits FedEx's shape fits.
+    const dpd = '01234567890128';
+    const fedex = '123456789012';
+    expect(detectCarrierMatch(dpd, { inText: true })).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['dpd-de'] });
+    expect(detectCarrierMatch(fedex, { inText: true })).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    for (const text of [`DPD tracking number: ${dpd}`, `Your DPD tracking number: ${dpd}`, `N° de suivi DPD : ${dpd}`, `DPD: ${dpd}`,
+      `Order shipped\nDPD parcel number ${dpd}`]) {
+      const match = keywordNumberMatchInText(text);
+      expect(match, text).toMatchObject({ trackingNumber: dpd, source: 'text', carrier: 'dpd-de', confidence: 'high', preferred: ['dpd-de'] });
+      // Only the brand's networks stay candidates.
+      expect(match!.candidates.every((carrier) => carrier.startsWith('dpd')), text).toBe(true);
+    }
+    // A label that names no carrier leaves detection as it is; so does a name the number's shape does not fit.
+    expect(keywordNumberMatchInText(`Tracking number: ${dpd}`)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(keywordNumberMatchInText(`Your tracking number: ${dpd}`)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(keywordNumberMatchInText(`Royal Mail tracking number: ${dpd}`)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    // A number a carrier surely issues keeps that carrier.
+    expect(keywordNumberMatchInText('DPD tracking number: 1Z999AA10123456784')).toMatchObject({ carrier: 'ups', confidence: 'high' });
+    expect(keywordNumberMatchInText('Nothing to read here')).toBeUndefined();
+
+    // A line that starts with the carrier's name and ends with its number, as a marketplace prints its delivery option.
+    for (const text of [`FedEx Fulfilled by Example Shop - Standard Shipping: ${fedex}`, `FedEx: ${fedex}`,
+      `Your order is on its way\n  FedEx Fulfilled by Example Shop - Standard Shipping: ${fedex}\nThanks`]) {
+      expect(keywordNumberInText(text), text).toBe(fedex);
+      expect(keywordNumberMatchInText(text), text).toMatchObject({ trackingNumber: fedex, carrier: 'fedex', confidence: 'high' });
+      expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: fedex, carrier: 'fedex', source: 'text' });
+    }
+    // No name, a name inside the line, another kind of number, a phone line, more after the number, or a number in no
+    // shape of the named carrier's.
+    for (const text of [`Standard Shipping: ${fedex}`, `Fulfilled by FedEx - Standard Shipping: ${fedex}`,
+      `FedEx Fulfilled by Example Shop - Order: ${fedex}`, `FedEx Customer Service: ${fedex}`, `FedEx Ground - Total: ${fedex}`,
+      'FedEx Support - Phone: 0800123456', `FedEx Fulfilled by Example Shop - Standard Shipping: ${fedex} (2 items)`,
+      'FedEx Fulfilled by Example Shop - Standard Shipping: LX12345678']) {
+      expect(keywordNumberInText(text), text).toBeUndefined();
+    }
   });
 
   it("reads no tax number after its label, though it has a tracking number's shape", () => {

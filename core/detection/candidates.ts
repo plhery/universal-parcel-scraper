@@ -6,10 +6,12 @@
  * What it is not: no carrier decision of its own (it defers to the detection
  * engine) and no provider I/O.
  */
+import type { CarrierId } from '../../generated/catalog.js';
 import { calendarDay } from '../time/index.js';
 import { brandCarrierIds, carrierIdFromName, isKnownCarrierName } from '../catalog/hints.js';
 import { TRACKING_CANDIDATE_PATTERNS } from './candidatePatterns.js';
 import { detectCarrierMatch } from './detect.js';
+import type { CarrierDetection, TrackingInputMatch } from './types.js';
 import { validTrackingNumberInText } from './valid.js';
 
 /**
@@ -159,15 +161,75 @@ export function isDateToken(token: string): boolean {
  * whole when a carrier claims it or when its groups are short and make eight
  * characters or more: "0034 0434 1234 5678". A text with no such label can
  * still use a carrier's name as one, for a number in that carrier's shape:
- * "DPD: 01234567890128".
+ * "DPD: 01234567890128", or a line that starts with the name and ends with the
+ * number: "FedEx Fulfilled by Example Shop - Standard Shipping: 123456789012".
  */
 export function keywordNumberInText(raw: string): string | undefined {
+  return labelledTrackingNumber(raw)?.number;
+}
+
+/**
+ * The number `keywordNumberInText` reads, and what detection makes of it. When the label names a carrier or a
+ * brand, by the words before it ("DPD tracking number:"), between it and the number ("N° de suivi DPD :") or as
+ * the label itself ("FedEx:"), the candidates narrow to the carriers the name stands for, and the one the number
+ * fits, or the one its shape prefers, is named: a DPD number whose depot is German names DPD Germany. A number
+ * whose shape is surely another carrier's keeps that carrier.
+ */
+export function keywordNumberMatchInText(raw: string): TrackingInputMatch | undefined {
+  const labelled = labelledTrackingNumber(raw);
+  return labelled && { trackingNumber: labelled.number, source: 'text', ...namedDetection(labelled.number, labelled.carriers) };
+}
+
+/** A number a label introduces, and the carriers the label names: none, a carrier, or a brand's networks. */
+interface LabelledNumber { number: string; carriers: CarrierId[] }
+
+function labelledTrackingNumber(raw: string): LabelledNumber | undefined {
   const labelled = labelledNumberInText(raw);
-  return labelled === undefined ? namedNumberInText(raw) : labelled ?? undefined;
+  return labelled === undefined ? namedNumberInText(raw) ?? namedLineNumberInText(raw) : labelled ?? undefined;
+}
+
+/** The carriers a name stands for: its own carrier, and every network of a brand named bare ("DPD", "GLS"). */
+function namedCarriers(name: string): CarrierId[] {
+  const own = carrierIdFromName(name) as CarrierId | undefined;
+  return [...new Set([...(own ? [own] : []), ...brandCarrierIds(name) as CarrierId[]])];
+}
+
+// Up to three words of letters that end a text, as they stand before a label: "Your DPD", "DHL Express".
+const WORDS_BEFORE = /(?:^|[^\p{L}'’&-])(\p{L}[\p{L}'’&-]{0,19}(?:[ \t]+\p{L}[\p{L}'’&-]{0,19}){0,2})[ \t]*$/u;
+
+/** The carriers the words that end a text name, the most words that name any first: "DHL Express" before "DHL". */
+function carriersNamedLast(text: string): CarrierId[] {
+  const words = WORDS_BEFORE.exec(text)?.[1]?.split(/[ \t]+/) ?? [];
+  for (let count = words.length; count > 0; count--) {
+    const carriers = namedCarriers(words.slice(-count).join(' '));
+    if (carriers.length) return carriers;
+  }
+  return [];
+}
+
+/** The carriers the words that start a text name, the most words that name any first: "Royal Mail" before "Royal". */
+function carriersNamedFirst(words: string[]): CarrierId[] {
+  for (let count = words.length; count > 0; count--) {
+    const carriers = namedCarriers(words.slice(0, count).join(' '));
+    if (carriers.length) return carriers;
+  }
+  return [];
+}
+
+/** Detection narrowed to the carriers a label names (`keywordNumberMatchInText`). */
+function namedDetection(number: string, carriers: readonly CarrierId[]): CarrierDetection {
+  const detected = detectCarrierMatch(number, { inText: true });
+  if (!carriers.length || detected.confidence !== 'low') return detected;
+  const fits = detected.candidates.filter((carrier) => carriers.includes(carrier));
+  if (!fits.length) return detected;
+  const preferred = detected.preferred.filter((carrier) => fits.includes(carrier));
+  const named = fits.length === 1 ? fits[0] : preferred.length === 1 ? preferred[0] : undefined;
+  if (!named) return { ...detected, candidates: fits, preferred };
+  return { carrier: named, confidence: 'high', candidates: [named, ...fits.filter((carrier) => carrier !== named)], preferred };
 }
 
 // The number a tracking label introduces; null when a label introduces none and decides the text holds none.
-function labelledNumberInText(raw: string): string | null | undefined {
+function labelledNumberInText(raw: string): LabelledNumber | null | undefined {
   const labels = new RegExp(LABELLED_NUMBER);
   for (let match = labels.exec(raw); match; match = labels.exec(raw)) {
     const { carrier, number } = match.groups!;
@@ -203,7 +265,11 @@ function labelledNumberInText(raw: string): string | null | undefined {
       ? joins.at(-1) : undefined;
     const candidate = claimed ?? grouped ?? joins[0]!;
     if (candidate.length < 4 || isDateToken(candidate)) return null;
-    return validTrackingNumberInText(candidate) ? candidate : null;
+    if (!validTrackingNumberInText(candidate)) return null;
+    // The label's carrier, between it and the number, or else the words on its line before it: "DPD tracking number:".
+    const lineStart = raw.lastIndexOf('\n', match.index - 1) + 1;
+    const carriers = carrier !== undefined ? namedCarriers(carrier) : carriersNamedLast(raw.slice(lineStart, match.index));
+    return { number: candidate, carriers };
   }
   return undefined;
 }
@@ -224,19 +290,44 @@ const WHOLE_PHONE = /^0\d{8,10}$/;
  * A number after a carrier's name used as its label, read only when the number's shape fits a carrier the name
  * stands for: the name's own carrier, or one of its brand's networks for a brand such as DPD or GLS.
  */
-function namedNumberInText(raw: string): string | undefined {
+function namedNumberInText(raw: string): LabelledNumber | undefined {
   const labels = new RegExp(NAMED_NUMBER);
   for (let match = labels.exec(raw); match; match = labels.exec(raw)) {
     const { name, alone, number } = match.groups!;
     labels.lastIndex = match.index + 1;
-    const named = name ?? alone!;
-    const own = carrierIdFromName(named);
-    const carriers = own ? [own] : brandCarrierIds(named);
+    const carriers = namedCarriers(name ?? alone!);
     if (carriers.length === 0 || WHOLE_PHONE.test(number!)) continue;
     const detected = detectCarrierMatch(number!, { inText: true });
     if (![detected.carrier, ...detected.candidates].some((carrier) => carriers.includes(carrier))) continue;
     if (ALTERNATIVE_NUMBER.test(raw.slice(match.index + match[0].length))) return undefined;
-    return validTrackingNumberInText(number!) ? number : undefined;
+    return validTrackingNumberInText(number!) ? { number: number!, carriers } : undefined;
+  }
+  return undefined;
+}
+
+// A line that starts with a carrier's name and ends with a number after a colon, whatever words stand between, as a
+// marketplace's shipping email prints its delivery option: "FedEx Fulfilled by Example Shop - Standard Shipping: 123456789012".
+const NAMED_LINE = new RegExp(
+  String.raw`(?:^|\n)[ \t]*(?<head>${NAME_WORD}(?:[ \t]+${NAME_WORD}){0,2})(?![\p{L}'’&-])(?<between>[^\n:：]{0,80}?)[ \t]*[:：][ \t]*`
+  + String.raw`(?<number>(?=[A-Z]*\d)[A-Z0-9]{8,40})[ \t.]*(?=\r?\n|$)`,
+  'giu',
+);
+// Words that say the number after them is no tracking number: an order's, an invoice's, a customer's or an account's
+// number, a phone number, or a price.
+const NOT_TRACKING_WORDS = /(?<!\p{L})(?:order|commande|bestell|pedido|ordine|zam[oó]wieni|invoice|rechnung|factur|fattura|phone|tel|t[eé]l[eé]phone|telefon|hotline|fax|customer|kunde|client|account|konto|compte|iban|vat|tva|tax|steuer|amount|total|price|preis|prix)/iu;
+
+/** A number ending a line that starts with a carrier's name, read only when the number's shape fits a carrier the name stands for. */
+function namedLineNumberInText(raw: string): LabelledNumber | undefined {
+  const lines = new RegExp(NAMED_LINE);
+  for (let match = lines.exec(raw); match; match = lines.exec(raw)) {
+    const { head, between, number } = match.groups!;
+    lines.lastIndex = match.index + 1;
+    const words = head!.split(/[ \t]+/);
+    const carriers = carriersNamedFirst(words);
+    if (carriers.length === 0 || WHOLE_PHONE.test(number!) || NOT_TRACKING_WORDS.test(`${head} ${between}`)) continue;
+    const detected = detectCarrierMatch(number!, { inText: true });
+    if (![detected.carrier, ...detected.candidates].some((carrier) => carriers.includes(carrier))) continue;
+    return validTrackingNumberInText(number!) ? { number: number!, carriers } : undefined;
   }
   return undefined;
 }

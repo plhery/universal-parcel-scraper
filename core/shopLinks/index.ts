@@ -14,7 +14,7 @@
 import { carrierLinkParcel } from './parcel.js';
 import { parcelLabLink, resolveParcelLabLink } from './parcellab.js';
 import { platformLink, resolvePlatformLink } from './platforms.js';
-import { followRedirectLink, redirectLink } from './redirects.js';
+import { carriedDestination, followRedirectLink, redirectLink } from './redirects.js';
 import type { ShopLinkResolution, ShopLinkResolveOptions, ShopTrackingLink } from './types.js';
 
 export type {
@@ -25,7 +25,8 @@ export type {
 const MOST_LINKS = 200;
 
 /**
- * The shop tracking-page link a URL is, if it is one. With the link's `words`, its text or the words written just
+ * The shop tracking-page link a URL is, if it is one. A link that writes a shop platform's page into itself, as
+ * parcelLab's click counter does, is that page's link. With the link's `words`, its text or the words written just
  * before it, a mailing tool's click redirect is one too when they read like tracking ("Track your parcel",
  * "Sendung verfolgen") and nothing reads like unsubscribing.
  */
@@ -37,7 +38,9 @@ export function shopTrackingLink(raw: string, words?: string): ShopTrackingLink 
     return undefined;
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return undefined;
-  return parcelLabLink(url) ?? platformLink(url) ?? (words === undefined ? undefined : redirectLink(url, words));
+  const carried = carriedDestination(url);
+  const shop = carried ? parcelLabLink(carried) ?? platformLink(carried) : parcelLabLink(url) ?? platformLink(url);
+  return shop ?? (words === undefined ? undefined : redirectLink(url, words));
 }
 
 /**

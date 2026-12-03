@@ -1,6 +1,9 @@
 /**
- * parcelLab's shop tracking pages: `<shop>.delivery-status.com`, as H&M's "Follow package" opens, and the older
- * `prtl.parcellab.com/trackings/details`. Their script (`cdn.parcellab.com/js/v3/parcelLab.min.js`) reads the
+ * parcelLab's shop tracking pages: `<shop>.delivery-status.com`, as H&M's "Follow package" opens, its German
+ * `versand-status.de` (the example of parcelLab's plugin, https://www.npmjs.com/package/@parcellab/js-plugin), the
+ * older `prtl.parcellab.com/trackings/details`, and a shop's own page with parcelLab's plugin, known by the keys its
+ * query gives the plugin. parcelLab's emails wrap their links in a click counter that writes the link into itself,
+ * `parcel-api.versand-status.de/click/<id>/forward?to=…`, read with no request. Their script (`cdn.parcellab.com/js/v3/parcelLab.min.js`) reads the
  * shipment from the link's query: a tracking number and parcelLab's courier code (`trackingNo`/`tno`,
  * `courier`/`c`), or an order (`orderNo`, or `xid`) with the shop's parcelLab user id (`plUserId`/`u`/`userId`,
  * else the page's own `userId` option, else the `plUserId` option of a script the page loads from its own host, as
@@ -37,13 +40,48 @@ const param = (url: URL, names: string[]): string | undefined => {
   return undefined;
 };
 
+/** parcelLab's own domains for shops' tracking pages, which its emails' click counter shares. */
+const DOMAINS = ['delivery-status.com', 'versand-status.de'];
+const CLICK_PATH = /^\/click\/[\w-]+\/forward\/?$/i;
+
+/**
+ * The link parcelLab's click counter wraps, `parcel-api.versand-status.de/click/<id>/forward?to=<base64url>&sig=…`,
+ * whose `to` is JSON with the link as its `url`, read with no request.
+ */
+export function parcelLabClickDestination(url: URL): URL | undefined {
+  const host = url.hostname.toLowerCase();
+  if (!DOMAINS.some((domain) => host.endsWith(`.${domain}`)) || !CLICK_PATH.test(url.pathname)) return undefined;
+  const to = url.searchParams.get('to')?.trim().replace(/=+$/, '');
+  if (!to || to.length > 8192 || !/^[\w-]+$/.test(to)) return undefined;
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(to.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0)));
+    const address = text.trimStart().startsWith('{') ? (JSON.parse(text) as { url?: unknown } | null)?.url : text;
+    if (typeof address !== 'string') return undefined;
+    const destination = new URL(address.trim());
+    return destination.protocol === 'https:' || destination.protocol === 'http:' ? destination : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Whether a page's query carries the keys parcelLab's plugin reads a shipment from: an order with the shop's account
+ * and the link's secure hash (`u`, `orderNo`, `s`), or a number with parcelLab's courier code (`trackingNo`, `courier`).
+ */
+function pluginQuery(url: URL): boolean {
+  return (/^\d{3,12}$/.test(param(url, ['u']) ?? '') && Boolean(param(url, ['orderNo'])) && Boolean(param(url, ['s'])))
+    || (Boolean(param(url, ['trackingNo'])) && Boolean(param(url, ['courier'])));
+}
+
 /** A parcelLab tracking page's link, read without fetching it. */
 export function parcelLabLink(url: URL): ShopTrackingLink | undefined {
   const host = url.hostname.toLowerCase();
-  const shopPage = host === 'delivery-status.com' || host.endsWith('.delivery-status.com');
+  const domain = DOMAINS.find((candidate) => host === candidate || host.endsWith(`.${candidate}`));
+  const shopPage = domain !== undefined && !CLICK_PATH.test(url.pathname);
   const portal = host === 'prtl.parcellab.com' && /^\/trackings\//i.test(url.pathname);
-  if (!shopPage && !portal) return undefined;
-  const shop = shopPage && host !== 'delivery-status.com' ? host.slice(0, -'.delivery-status.com'.length).replace(/^www\./, '') || undefined : undefined;
+  // A shop's own page names the shop by its domain, as ParcelPanel's do.
+  if (!shopPage && !portal) return domain === undefined && pluginQuery(url) ? { platform: 'parcellab', url: url.href, shop: host.replace(/^www\./, '') } : undefined;
+  const shop = shopPage && host !== domain ? host.slice(0, -(domain.length + 1)).replace(/^www\./, '') || undefined : undefined;
   return { platform: 'parcellab', url: url.href, ...(shop ? { shop } : {}) };
 }
 

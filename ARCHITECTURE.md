@@ -465,8 +465,16 @@ can still identify its own operation. A link marked `ownNumbersOnly` names its c
 only for a number that carrier's detection rules offer; any other number it holds
 is detected on its own. A link printed without its scheme, as text messages give
 them, is read as a link only on a host a link rule names.
+In prose, a number its label introduces ("Tracking number:", "Sendungsnummer") keeps the
+carrier or brand the label names, by the words before it, between it and the number or as the
+label itself ("DPD tracking number:", "N° de suivi DPD :", "FedEx:"), and so does a number that
+ends a line starting with a carrier's name ("FedEx Fulfilled by … - Standard Shipping: …") when
+its shape fits that carrier and no word before it names an order, phone, customer or price.
+Detection then narrows to the carriers the name stands for and names the one the number fits,
+or the one its shape prefers; a number surely another carrier's keeps that carrier.
 A shop's own tracking page, run by a platform such as parcelLab
-(`<shop>.delivery-status.com`), Narvar, AfterShip, Sendcloud or ParcelPanel, is no carrier's
+(`<shop>.delivery-status.com`, `versand-status.de`, or the shop's own page with parcelLab's
+plugin, known by the keys its query gives it), Narvar, AfterShip, Sendcloud or ParcelPanel, is no carrier's
 link. `shopTrackingLinks` finds such links in a text or an HTML email and
 `resolveShopTrackingLink` reads each parcel's number and carrier from the link, or, for a
 parcelLab link that carries only an order and its hash, from parcelLab's anonymous API, with
@@ -482,15 +490,18 @@ the carrier left to the number.
 A shipping email's tracking button often opens a mailing tool's click redirect instead (Emarsys'
 `nrd.php`, SendGrid's `ls/click` and `ss/c`, Mailchimp's `list-manage.com`, Klaviyo's
 `klclick`, Salesforce Marketing Cloud's `?qs=`, Amazon SES' `awstrack.me`, Shopify's `/_t/c/`,
-the `/lnk/` links that end with their address in base64, as DHL eCommerce's notifications do).
+the `/lnk/` links that end with their address in base64, as DHL eCommerce's notifications do,
+and parcelLab's click counter on `versand-status.de`).
 Every link of such an email, unsubscribing included, goes through it, so `shopTrackingLink`
 takes one only with the link's words, its text or the words written before it, when they read
 like tracking and neither they nor the address read like unsubscribing; words that also follow
 a shop on social networks or offer free shipping don't count. The resolver follows its
 redirects with no cookie, referrer or body read, for at most four requests, and stops at the
 first address that is no mailing tool's without loading it: a carrier's link names its parcel by
-the link rules, a shop platform's link is resolved as above, any other page is unsupported.
-Amazon SES and the `/lnk/` links write the address into the link, which is read with no request. Following a
+the link rules, or, on a page of the carrier's own host no rule reads, by a number only that
+carrier issues; a shop platform's link is resolved as above, any other page is unsupported.
+Amazon SES, the `/lnk/` links and parcelLab's counter write the address into the link, which is
+read with no request; a shop platform's page written so is that platform's link, words or not. Following a
 redirect counts as the reader's click in the shop's mailing statistics. A browser's fetch
 hides where a redirect leads, so these links stay unresolved there.
 Consumers bound concurrency, cache answers and
