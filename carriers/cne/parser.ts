@@ -19,6 +19,8 @@ const WORDING: Readonly<Record<string, Stage>> = {
   'Arrived Export Airport': 'in_transit', 'Released From Export Customs': 'in_transit',
   'Shipment Departed From Original Country': 'in_transit', 'Arrived At Transit Airport': 'in_transit',
   'Shipment Depart From Transit Airport': 'in_transit', 'Arrived at Import Airport': 'in_transit',
+  // Its last-mile partner's arrival at the destination airport, as CNE relays Sengi's row.
+  'Arrived at Destinated Airport': 'in_transit',
   'The shipment is picked up by customs broker': 'customs', 'Released From Import Customs': 'in_transit',
   'Pickup from airport': 'in_transit', 'Arrived At The Delivery Company': 'in_transit',
   // Last-mile labels the shared rules miss; the courier's van takes the parcel on board.

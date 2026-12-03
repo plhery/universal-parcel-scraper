@@ -111,6 +111,14 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "Arrived at Destinated Airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "Sengi's arrival at the destination airport, as CNE relays it beside Sengi's own row."
+    },
+    {
       "wording": "Arrived at destination",
       "language": "en",
       "stage": "in_transit",
