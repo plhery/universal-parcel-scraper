@@ -6,6 +6,7 @@ import type { JsonObject } from '../../core/types.js';
 import {
   GLSSwitzerlandTracker,
   GLSSwitzerlandTrackingError,
+  glsDetailParcelNumber,
   glsSwitzerlandDetailApiUrl,
   glsSwitzerlandOverviewApiUrl,
   glsSwitzerlandTrackingUrl,
@@ -452,6 +453,23 @@ describe('GLS Switzerland tracker', () => {
       redirect: 'error',
       headers: expect.objectContaining({ Accept: 'application/json' }),
     });
+  });
+
+  it('asks the details for the Track ID itself when GLS keeps it as the parcel number', async () => {
+    // GLS keeps some parcels, such as GLS Denmark's, under their Track ID and lists their own numbers as references.
+    const row = (deliveredOverviewFixture().tuStatus as JsonObject[])[0]!;
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ tuStatus: [{ ...row, tuNo: OFFICIAL_TEST_TRACK_ID, owners: [] }] }))
+      .mockResolvedValueOnce(Response.json(detailedFixture(OFFICIAL_TEST_TRACK_ID)));
+    await expect(new GLSSwitzerlandTracker({ timeoutMs: 1_000, now: () => FIXED_MILLIS, fetcher })
+      .fetch(OFFICIAL_TEST_TRACK_ID, '8000')).resolves.toMatchObject({ status: 'delivered' });
+    expect(String(fetcher.mock.calls[1]?.[0])).toBe(glsSwitzerlandDetailApiUrl(OFFICIAL_TEST_TRACK_ID, '8000', FIXED_MILLIS));
+    // Another Track ID, or a notification card's letters, is no parcel number to ask for.
+    expect(glsDetailParcelNumber({ tuNo: OFFICIAL_TEST_PARCEL_NUMBER }, OFFICIAL_TEST_TRACK_ID)).toBe(OFFICIAL_TEST_PARCEL_NUMBER);
+    expect(glsDetailParcelNumber({ tuNo: OFFICIAL_TEST_TRACK_ID.toLowerCase() }, OFFICIAL_TEST_TRACK_ID)).toBe(OFFICIAL_TEST_TRACK_ID);
+    expect(glsDetailParcelNumber({ tuNo: 'ZZ9ZZ99Z' }, OFFICIAL_TEST_TRACK_ID)).toBeNull();
+    expect(glsDetailParcelNumber({ tuNo: 'ABCDEF' }, 'ABCDEF')).toBeNull();
+    expect(() => glsSwitzerlandDetailApiUrl('ABCDEF', '8000')).toThrow('numeric parcel number');
   });
 
   it.each(['E609', 'E800'])('asks for the postcode again when GLS has the parcel but not for that postcode (%s)', async (lastError) => {

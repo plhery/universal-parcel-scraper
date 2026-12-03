@@ -16,8 +16,11 @@ request gets at most half of the time left, so the retry fits in the rest.
 1. `rstt029?match={number}`: anonymous overview. Progress bar, status and
    delivery owner, no history. It also translates a Track ID into the numeric
    parcel number the detail call needs. A Track ID is 8 characters, or the 6
-   letters of a notification card. Without a stored postcode, this is the whole
-   result.
+   letters of a notification card. GLS keeps some parcels, such as GLS Denmark's,
+   under their 8-character Track ID: the overview gives it back as the parcel
+   number, with no owner, and the detail call is asked for it, listing the
+   network's own numbers as references. Without a stored postcode, this is the
+   whole result.
 2. `rstt028/{parcelNumber}?postalCode=…&tuOwnerCode=…`: detailed history, gated
    by the recipient postcode. `tuOwnerCode` is the overview's `REQUEST` owner.
 

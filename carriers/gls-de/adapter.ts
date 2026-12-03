@@ -13,6 +13,7 @@ import {
   glsPostcodeMismatch,
   glsSwitzerlandDetailApiUrl,
   glsDeliveryReference,
+  glsDetailParcelNumber,
   glsSwitzerlandOverviewApiUrl,
   GLSSwitzerlandTrackingError,
   normalizeGLSSwitzerlandPostcode,
@@ -87,16 +88,18 @@ export class GLSGermanyTracker {
       throw new SchemaError(CARRIER, 'GLS Germany returned an invalid overview');
     }
     const parcel = selectGLSParcel(overview, number);
-    if (!parcel || !/^\d{11,14}$/.test(String(parcel.tuNo))) {
+    // The parcel number, or the Track ID asked when GLS keeps it as the parcel's own number.
+    const parcelNumber = parcel ? glsDetailParcelNumber(parcel, number) : null;
+    if (!parcelNumber) {
       throw new SchemaError(CARRIER, 'GLS Germany did not return a numeric parcel number');
     }
     const owners = Array.isArray(parcel.owners) ? parcel.owners.filter(isRecord) : [];
     const owner = owners.find((row) => row.type === 'REQUEST');
     const detail = await this.request(glsSwitzerlandDetailApiUrl(
-      String(parcel.tuNo), postcode, this.now(), cleanScalar(owner?.code, 64), 'any',
+      parcelNumber, postcode, this.now(), cleanScalar(owner?.code, 64), 'any',
     ), budget, true);
     try {
-      const result = parseGLSSwitzerlandTrackingResponse(detail, String(parcel.tuNo));
+      const result = parseGLSSwitzerlandTrackingResponse(detail, parcelNumber);
       // Both services use CET/CEST; expose the regional timezone to clients.
       return { ...result, ...glsDeliveryReference(summary), timezone: 'Europe/Berlin' };
     } catch (error) {

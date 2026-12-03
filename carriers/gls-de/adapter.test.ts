@@ -159,6 +159,20 @@ describe('GLS Germany', () => {
     expect(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get('match')).toBe('ABCDEFGH');
   });
 
+  it('asks the details for the Track ID itself when GLS keeps it as the parcel number', async () => {
+    // As for a GLS Denmark parcel: no translation, no owner, the Danish numbers only as references.
+    const trackId = 'AB1CDEFG';
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ tuStatus: [{ ...parcel(trackId), owners: [] }] }))
+      .mockResolvedValueOnce(Response.json(parcel(trackId)));
+    await expect(new GLSGermanyTracker({ fetcher }).fetch(trackId.toLowerCase(), '1000'))
+      .resolves.toMatchObject({ status: 'delivered', timezone: 'Europe/Berlin' });
+    const detail = new URL(String(fetcher.mock.calls[1]![0]));
+    expect(detail.pathname).toContain(`/rstt028/${trackId}`);
+    expect(detail.searchParams.get('postalCode')).toBe('1000');
+    expect(detail.searchParams.has('tuOwnerCode')).toBe(false);
+  });
+
   it('keeps the positional timeout the carrier-detection route passes', async () => {
     const tracker = new GLSGermanyTracker(5_000);
     expect(tracker.timeoutMs).toBe(5_000);

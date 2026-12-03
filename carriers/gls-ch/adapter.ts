@@ -149,7 +149,7 @@ export function glsSwitzerlandDetailApiUrl(
   postcodeShape: GLSPostcodeShape = 4,
 ): string {
   const parcelNumber = normalizeGLSSwitzerlandTrackingNumber(rawParcelNumber);
-  if (!/^\d{11,14}$/.test(parcelNumber)) {
+  if (!/^\d{11,14}$/.test(parcelNumber) && trackIdKind(parcelNumber) !== 'track_id') {
     throw new InputRequiredError('GLS', 'the numeric parcel number', 'GLS details require the numeric parcel number');
   }
   const url = new URL(`${TRACKING_API}/rstt028/${encodeURIComponent(parcelNumber)}`);
@@ -202,6 +202,17 @@ function parcelRows(payload: unknown): JsonObject[] {
   if (Array.isArray(payload.tuStatus)) return records(payload.tuStatus);
   if (payload.tuNo) return [payload];
   throw new SchemaError(PROVIDER, 'GLS did not return tracking details');
+}
+
+/**
+ * The number the detail request asks for: the parcel number the overview translated the
+ * request into, or the eight-character Track ID asked when GLS keeps it as the parcel's unit
+ * number, as for a GLS Denmark parcel whose Danish numbers are only references. Null otherwise.
+ */
+export function glsDetailParcelNumber(parcel: JsonObject, rawTrackingNumber: string): string | null {
+  const unit = normalizedResponseIdentifier(parcel.tuNo);
+  if (/^\d{11,14}$/.test(unit)) return unit;
+  return trackIdKind(unit) === 'track_id' && unit === normalizeGLSSwitzerlandTrackingNumber(rawTrackingNumber) ? unit : null;
 }
 
 export function selectGLSParcel(payload: unknown, rawTrackingNumber: string): JsonObject {
@@ -541,8 +552,8 @@ export class GLSSwitzerlandTracker {
     const parcel = selectGLSParcel(overview, trackingNumber);
     if (!rawPostcode.trim()) return parseGLSSwitzerlandTrackingResponse(overview, trackingNumber);
 
-    const parcelNumber = normalizedResponseIdentifier(parcel.tuNo);
-    if (!/^\d{11,14}$/.test(parcelNumber)) {
+    const parcelNumber = glsDetailParcelNumber(parcel, trackingNumber);
+    if (!parcelNumber) {
       throw new SchemaError(PROVIDER, 'GLS did not return a numeric parcel number');
     }
     const detail = await this.request(glsSwitzerlandDetailApiUrl(
