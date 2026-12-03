@@ -6652,6 +6652,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'dex-i': 'The tracking page fills its list in the browser from the list reply the adapter reads, and no public number finds a parcel.',
   'kerry-express-tw': 'The list page fills its table in the browser from the handler reply the adapter reads, and the tracker keeps three months, past every public number.',
   xportel: 'The tracking page fills its timeline in the browser from the API reply the adapter reads, and no public number finds an order.',
+  'shipways-in': 'The tracking page draws its scans in the browser from the API reply the adapter reads, and no public number finds a shipment.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];

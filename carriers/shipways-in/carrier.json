@@ -16,16 +16,38 @@
   "timezone": "Asia/Kolkata",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "shipways-in",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "service_name",
+    "canonical_tracking_number"
+  ],
   "portal": {
     "url": "https://app.shipways.in/track?awb={trackingNumber}",
     "searchUrl": "https://app.shipways.in/track/",
     "canaryUrl": "https://app.shipways.in/track/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "service_name",
+      "canonical_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "service_name",
+      "canonical_tracking_number"
+    ],
     "discarded": [],
     "unavailable": []
   },

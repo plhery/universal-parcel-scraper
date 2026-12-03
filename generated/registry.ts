@@ -2047,6 +2047,7 @@ import { adapter as shipglobalIn } from '../carriers/shipglobal-in/adapter.js';
 import { adapter as shipglobalUs } from '../carriers/shipglobal-us/adapter.js';
 import { adapter as shiprocket } from '../carriers/shiprocket/adapter.js';
 import { adapter as shipter } from '../carriers/shipter/adapter.js';
+import { adapter as shipwaysIn } from '../carriers/shipways-in/adapter.js';
 import { adapter as shiqiInternational } from '../carriers/shiqi-international/adapter.js';
 import { adapter as shoplazzaLogistics } from '../carriers/shoplazza-logistics/adapter.js';
 import { adapter as shouwu } from '../carriers/shouwu/adapter.js';
@@ -4817,6 +4818,7 @@ export const REGISTRY: RegistryDefinition = {
     "shipglobal-us": shipglobalUs,
     "shiprocket": shiprocket,
     "shipter": shipter,
+    "shipways-in": shipwaysIn,
     "shiqi-international": shiqiInternational,
     "shoplazza-logistics": shoplazzaLogistics,
     "shouwu": shouwu,
@@ -8292,7 +8294,7 @@ export const REGISTRY: RegistryDefinition = {
     "shiprocket": "shiprocket",
     "shipter": "shipter",
     "shipup": "universal",
-    "shipways-in": "universal",
+    "shipways-in": "shipways-in",
     "shipx-asia": "universal",
     "shiqi-international": "shiqi-international",
     "shiva-innovatrix": "universal",

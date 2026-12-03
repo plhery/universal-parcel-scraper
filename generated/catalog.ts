@@ -93875,7 +93875,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Kolkata",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "shipways-in",
+      "localClocks": true
     },
     "canaryUrl": "https://app.shipways.in/track/",
     "trackingUrlTemplate": "https://app.shipways.in/track?awb={trackingNumber}",
