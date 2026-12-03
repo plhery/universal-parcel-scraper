@@ -1,0 +1,48 @@
+{
+  "id": "cpost-international",
+  "displayName": "Cpost International",
+  "aliases": [
+    "Cpost",
+    "Cpost International N.V.",
+    "Curaçao Post",
+    "Curacao Post"
+  ],
+  "region": {
+    "countries": [
+      "CW"
+    ]
+  },
+  "brand": {
+    "color": "#003fad"
+  },
+  "selectable": true,
+  "timezone": "America/Curacao",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "universal",
+    "steps": []
+  },
+  "capabilities": [],
+  "portal": {
+    "url": "https://tracking.cpostinternational.com/?tracking_number={trackingNumber}",
+    "searchUrl": "https://tracking.cpostinternational.com/",
+    "helpUrl": "https://www.cpostinternational.com/contact-us/",
+    "canaryUrl": "https://tracking.cpostinternational.com/",
+    "shows": [],
+    "scraped": [],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "tracking.cpostinternational.com"
+      ],
+      "pathPattern": "^/$",
+      "params": [
+        "tracking_number"
+      ]
+    }
+  ],
+  "detection": []
+}

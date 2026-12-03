@@ -7166,6 +7166,7 @@ export const REGISTRY: RegistryDefinition = {
     "couriersplease": "couriersplease",
     "courierwala-express": "courierwala-express",
     "courrier-slr": "courrier-slr",
+    "cpost-international": "universal",
     "cps-lastmile": "universal",
     "cpszy": "universal",
     "crane-worldwide": "crane-worldwide",

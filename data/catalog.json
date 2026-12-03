@@ -28177,6 +28177,41 @@
     ],
     "detectionRules": []
   },
+  "cpost-international": {
+    "displayName": "Cpost International",
+    "color": "#003fad",
+    "aliases": [
+      "Cpost",
+      "Cpost International N.V.",
+      "Curaçao Post",
+      "Curacao Post"
+    ],
+    "countries": [
+      "CW"
+    ],
+    "selectable": true,
+    "timezone": "America/Curacao",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "universal"
+    },
+    "canaryUrl": "https://tracking.cpostinternational.com/",
+    "trackingUrlTemplate": "https://tracking.cpostinternational.com/?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.cpostinternational.com/",
+    "helpUrl": "https://www.cpostinternational.com/contact-us/",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.cpostinternational.com"
+        ],
+        "pathPattern": "^/$",
+        "params": [
+          "tracking_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "cps-lastmile": {
     "displayName": "CPS Last Mile",
     "color": "#f88f1c",
