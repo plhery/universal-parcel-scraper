@@ -1,4 +1,11 @@
 {
   "carrier": "annto",
-  "entries": []
+  "entries": [
+    {"code": "ORDER", "wording": "订单处理", "stage": "registered", "language": "zh", "confirmedBy": "portal", "note": "The order page draws it as order processing (订单处理)."},
+    {"code": "TASK", "wording": "仓库作业", "stage": "accepted", "language": "zh", "confirmedBy": "portal", "note": "The order page draws it as warehouse work (仓库作业): ANNTO holds the goods."},
+    {"code": "DISPATCH", "wording": "排车调度", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "The order page draws it as vehicle scheduling (排车调度)."},
+    {"code": "TRANSPORT", "wording": "运输中", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "The order page draws it as in transit (运输中)."},
+    {"code": "DISTRIBUTING", "wording": "派送中", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "portal", "note": "The order page draws it as out for delivery (派送中)."},
+    {"code": "SIGN", "wording": "已签收", "stage": "delivered", "language": "zh", "confirmedBy": "portal", "note": "The order page draws it as signed for (已签收)."}
+  ]
 }

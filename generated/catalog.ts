@@ -11510,7 +11510,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "annto",
+      "localClocks": true
     },
     "canaryUrl": "https://www.annto.com/order",
     "trackingUrlTemplate": "https://www.annto.com/order?orderNoFormMain={trackingNumber}",

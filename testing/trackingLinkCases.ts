@@ -6796,6 +6796,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'ads-intl': 'The tracking page draws the shipment in the browser from the API reply the adapter reads, and no public waybill finds one.',
   'emole-express': 'The tracking page fills its result in the browser from the tracking reply the adapter reads, and no public number finds a parcel.',
   brics56: 'The tracking page fills its result in the browser from the lookup reply the adapter reads, and no public number finds a parcel.',
+  annto: 'The order page takes the number from its orderNoFormMain parameter and draws the rows in the browser from the reply the adapter reads, and no public number finds an order.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];

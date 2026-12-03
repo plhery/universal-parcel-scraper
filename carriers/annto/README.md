@@ -1,6 +1,6 @@
 # ANNTO
 
-ANNTO parcels use enabled universal providers. There is no dedicated adapter.
+ANNTO orders and waybills are tracked on the waybill query of its order page.
 
 ANNTO (安得智联), the logistics arm of the Midea group, stores, carries and delivers goods across China,
 including last-mile delivery and installation of appliances. Its site is annto.com.
@@ -9,16 +9,26 @@ including last-mile delivery and installation of appliances. Its site is annto.c
 
 No public page shows one of its numbers, so there is no rule.
 
-## Why there is no adapter
+## How it works
 
-Its waybill query on annto.com takes numbers separated by commas and looks them up without a login, as a GET
-of `anapi.annto.com/api-lots/public/waybill/tracking/portal` with the numbers as `keyword`. An unknown number
-gets code `"0"` and an empty `data`. Frequent lookups get code `"2"`: the page then asks
-`/api-lots/public/check/captcha/pic` for a 90×30 JPEG of four letters, which the shared text model reads, and
-sends its `messageId` and the answer as `code` with the search.
+The order page asks `anapi.annto.com/api-lots/public/waybill/tracking/portal` with the number as `keyword`,
+without a login, and the adapter does the same.
 
-A found reply lists the related orders, each with its waybills and their `trackings` rows. No public number is
-known to see one, so how a keyword picks among them is not known.
+- A known number gets code `"0"` and its related orders, each with its customer order number and its waybills,
+  or rows of its own. The adapter reads the waybill the number names; for an order number, every waybill of
+  that order; and when the number names none of them, every related order, as the page lists them all.
+- An unknown number gets code `"0"` and no orders: not found.
+- After frequent lookups the query answers code `"2"`. The page then asks `check/captcha/pic` for a 90×30 JPEG
+  of four capitals and sends its `messageId` and the answer as `code`. The adapter reads the picture with the
+  shared text model and tries up to four pictures; a lookup that solves none is a challenge.
+- Each row has a stage code, which the page draws as a heading, a time, and a remark shown under it. A row
+  without a remark takes its description, or the heading.
+
+## Notes
+
+- The rows' times have no offset and are kept as wall clocks.
+- With one waybill, its status is the status, as the page shows it; with several, the latest row.
+- No public number finds an order, so the found reply is synthetic, in the layout the page's script draws.
 
 ## Links
 
@@ -26,5 +36,6 @@ Tracking links carry the number as `orderNoFormMain` on its order page.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `ANNTO_TRACKING_NUMBER` outside the repository for a found order or waybill and run
+`npm run test:carriers:live -- carriers/annto`. The not-found check asks an invented number, or
+`ANNTO_UNKNOWN_NUMBER` when set.

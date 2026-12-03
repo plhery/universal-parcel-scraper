@@ -119,6 +119,7 @@ import { adapter as anjiexin56 } from '../carriers/anjiexin56/adapter.js';
 import { adapter as anjieyun } from '../carriers/anjieyun/adapter.js';
 import { adapter as anjun } from '../carriers/anjun/adapter.js';
 import { adapter as annengyuntong } from '../carriers/annengyuntong/adapter.js';
+import { adapter as annto } from '../carriers/annto/adapter.js';
 import { adapter as anousith } from '../carriers/anousith/adapter.js';
 import { adapter as anserx } from '../carriers/anserx/adapter.js';
 import { adapter as anshuoSupplyChain } from '../carriers/anshuo-supply-chain/adapter.js';
@@ -2990,6 +2991,7 @@ export const REGISTRY: RegistryDefinition = {
     "anjieyun": anjieyun,
     "anjun": anjun,
     "annengyuntong": annengyuntong,
+    "annto": annto,
     "anousith": anousith,
     "anserx": anserx,
     "anshuo-supply-chain": anshuoSupplyChain,
@@ -5916,7 +5918,7 @@ export const REGISTRY: RegistryDefinition = {
     "anjieyun": "anjieyun",
     "anjun": "anjun",
     "annengyuntong": "annengyuntong",
-    "annto": "universal",
+    "annto": "annto",
     "anousith": "anousith",
     "anserx": "anserx",
     "anshuo-supply-chain": "anshuo-supply-chain",

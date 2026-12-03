@@ -1,0 +1,19 @@
+{"code":"0","msg":"Success","errMsg":null,"data":[
+  {"customerOrderNo":"OM1000000001","waybills":[
+    {"expressNo":"AN1000000001","orderStatus":"已签收","expressCode":"ANNTO","trackingSource":"","expectedArrivalTime":"","dotList":[{"longitude":121.0,"latitude":31.0,"businessTime":"2026-03-03 09:00:00"}],"trackings":[
+      {"stage":"SIGN","acceptTime":"2026-03-03 15:22:00","nodeDesc":"已签收","remark":"您的订单已签收，感谢使用安得智联"},
+      {"stage":"DISTRIBUTING","acceptTime":"2026-03-03 08:05:30","nodeDesc":"派送中","remark":"您的订单正在派送中"},
+      {"stage":"TRANSPORT","acceptTime":"2026-03-02 21:40:00","nodeDesc":"运输中","remark":"运输中"},
+      {"stage":"TRANSPORT","acceptTime":"2026-03-02 21:40:00","nodeDesc":"运输中","remark":"运输中"},
+      {"stage":"TASK","acceptTime":"2026-03-02 14:10:00","nodeDesc":"出库","remark":"您的订单已出库"},
+      {"stage":"ORDER","acceptTime":"2026-03-02 09:15:00","nodeDesc":"订单已接收","remark":""}
+    ]},
+    {"expressNo":"AN1000000002","orderStatus":"运输中","expressCode":"ANNTO","trackings":[
+      {"stage":"TRANSPORT","acceptTime":"2026-03-03 11:00:00","nodeDesc":"运输中","remark":"您的订单已发往【上海】"},
+      {"stage":"ORDER","acceptTime":"2026-03-02 09:15:00","nodeDesc":"订单已接收","remark":""}
+    ]}
+  ]},
+  {"customerOrderNo":"OM1000000009","trackings":[
+    {"stage":"ORDER","acceptTime":"2026-03-01 10:00:00","nodeDesc":"订单已接收","remark":""}
+  ]}
+]}
