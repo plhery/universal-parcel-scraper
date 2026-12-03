@@ -910,10 +910,11 @@ export class UPSTracker {
   }
 
   async fetch(trackingNumber: string, context: TrackingContext = {}): Promise<CarrierResult> {
-    // A number of another shape is refused before the lookup waits for its turn.
+    // A number of another shape is refused before the lookup waits for its turn. UPS's tracker
+    // also answers the 18-digit sequence numbers UPS Mail Innovations and WorldShip assign.
     const number = trackingNumber.toUpperCase();
-    if (!/^1Z[A-Z0-9]{16}$/.test(number)) {
-      throw new InvalidInputError('UPS', 'UPS tracking numbers must start with 1Z and contain 18 characters');
+    if (!/^(?:1Z[A-Z0-9]{16}|\d{18})$/.test(number)) {
+      throw new InvalidInputError('UPS', 'UPS tracking numbers start with 1Z and contain 18 characters, or are 18-digit sequence numbers');
     }
     // One lookup at a time: the cached session's cookies and XSRF token are
     // shared state and must never be refreshed by two lookups at once.

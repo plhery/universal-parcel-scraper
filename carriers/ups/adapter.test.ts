@@ -862,6 +862,18 @@ describe('UPS lookup steps', () => {
     expect(records).toEqual(['trawl:ok', 'lookup:trawl:ok']);
   });
 
+  it('looks up the 18-digit sequence numbers UPS Mail Innovations assigns', async () => {
+    const sequence = '809999999999990001';
+    const reply = JSON.stringify(fixture()).replaceAll(TRACKING_NUMBER, sequence);
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({
+      tier: 2, statusCode: 200, url: upsTrackingUrl(sequence), html: RENDERED_PAGE, cookies: [],
+      capturedResponses: [{ url: STATUS_API, status: 200, headers: {}, body: reply, truncated: false, base64Encoded: false, error: null }],
+    }));
+    await expect(new UPSTracker({ timeoutMs: 2_000, trawl: new TrawlClient(TRAWL_URL) }).fetch(sequence)).resolves.toMatchObject({
+      status: 'out_for_delivery', tracking_source: 'structured-web-response', tracking_url: upsTrackingUrl(sequence),
+    });
+  });
+
   it('falls back to the page the browser rendered when no status reply was captured', async () => {
     const fetcher = vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(new Response(JSON.stringify({
@@ -970,11 +982,12 @@ describe('UPS lookup steps', () => {
     const fetcher = vi.spyOn(globalThis, 'fetch')
       .mockRejectedValue(new Error('must not fetch'));
     const lookup = new UPSTracker({ trawl: null }).fetch('1Z999');
-    await expect(lookup).rejects.toThrow('UPS tracking numbers must start with 1Z');
+    await expect(lookup).rejects.toThrow('UPS tracking numbers start with 1Z');
     await expect(lookup).rejects.toMatchObject({ kind: 'invalid_input' });
     // Before the lookup waits for its turn, so an ended signal does not hide it.
     await expect(new UPSTracker({ trawl: null }).fetch('H9000000000', { signal: AbortSignal.abort() }))
       .rejects.toMatchObject({ kind: 'invalid_input' });
+    await expect(new UPSTracker({ trawl: null }).fetch('80999999999999000')).rejects.toMatchObject({ kind: 'invalid_input' });
     expect(fetcher).not.toHaveBeenCalled();
   });
 });
