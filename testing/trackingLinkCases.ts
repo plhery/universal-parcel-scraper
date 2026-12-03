@@ -2313,6 +2313,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'jetspeed', number: 'JSD000000000199',
     route: /^https:\/\/www\.jetspeed-express\.com\/search_kuai_di\/search\/orderid\/JSD000000000199$/,
     marker: /未查询到对应订单/, forwarding: { notFound: /未查询到对应订单/ }, reads: 1 },
+  // Horche Global's site runs JETSPEED's tracker, with the same notice for an unknown number.
+  { carrier: 'horche-global', number: 'HRC000000000199',
+    route: /^https:\/\/www\.horche-global\.com\/search_kuai_di\/search\/orderid\/HRC000000000199$/,
+    marker: /未查询到对应订单/, forwarding: { notFound: /未查询到对应订单/ }, reads: 1 },
   // The tracking page carries the waybill form and reads no number from its address.
   { carrier: 'pdu', number: 'CO00000001PD',
     route: /^https:\/\/www\.pduni\.com\/MV\/en\/customer-services\/waybill-inquiry$/,

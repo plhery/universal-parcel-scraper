@@ -1,0 +1,74 @@
+{
+  "id": "horche-global",
+  "displayName": "Horche Global",
+  "aliases": [
+    "HORCHE GLOBAL",
+    "寰驰国际",
+    "寰驰國際快運",
+    "寰驰國際快運有限公司"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0a4f87"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "horche-global",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "recognition": {
+      "rank": 673
+    }
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://www.horche-global.com/search_kuai_di/search/orderid/{trackingNumber}",
+    "searchUrl": "https://www.horche-global.com/cms/c/orders",
+    "helpUrl": "https://www.horche-global.com/cms/c/contactus",
+    "canaryUrl": "https://www.horche-global.com/cms/c/orders",
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.horche-global.com",
+        "horche-global.com"
+      ],
+      "path": "^/search_kuai_di/search/orderid/([^/?#]+)/?$"
+    }
+  ],
+  "detection": [
+    {
+      "id": "horche-global-1",
+      "pattern": "^HRC\\d{12}$",
+      "confidence": "high"
+    }
+  ]
+}

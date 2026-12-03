@@ -1116,6 +1116,7 @@ import { adapter as honorLogistics } from '../carriers/honor-logistics/adapter.j
 import { adapter as honourLaneShipping } from '../carriers/honour-lane-shipping/adapter.js';
 import { adapter as honzaLogistics } from '../carriers/honza-logistics/adapter.js';
 import { adapter as hopEnvios } from '../carriers/hop-envios/adapter.js';
+import { adapter as horcheGlobal } from '../carriers/horche-global/adapter.js';
 import { adapter as horoz } from '../carriers/horoz/adapter.js';
 import { adapter as hosto } from '../carriers/hosto/adapter.js';
 import { adapter as hotlineDeliverySystems } from '../carriers/hotline-delivery-systems/adapter.js';
@@ -4037,6 +4038,7 @@ export const REGISTRY: RegistryDefinition = {
     "honour-lane-shipping": honourLaneShipping,
     "honza-logistics": honzaLogistics,
     "hop-envios": hopEnvios,
+    "horche-global": horcheGlobal,
     "horoz": horoz,
     "hosto": hosto,
     "hotline-delivery-systems": hotlineDeliverySystems,
@@ -7284,6 +7286,7 @@ export const REGISTRY: RegistryDefinition = {
     "hop-envios": "hop-envios",
     "hop-nhat": "universal",
     "hopexpress": "universal",
+    "horche-global": "horche-global",
     "horoz": "horoz",
     "hosto": "hosto",
     "hotline-delivery-systems": "hotline-delivery-systems",

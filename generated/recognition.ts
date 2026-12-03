@@ -259,6 +259,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "hermes-at": 876,
   "hermes-de": 840,
   "hitch": 117,
+  "horche-global": 673,
   "houng-ah-loun": 637,
   "hovership": 687,
   "hr-parcel": 887,

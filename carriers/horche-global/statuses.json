@@ -1,0 +1,160 @@
+{
+  "carrier": "horche-global",
+  "entries": [
+    {
+      "wording": "[HONGKONG CHN] The order information has been sent",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The order’s data, at the Hong Kong hub."
+    },
+    {
+      "wording": "[HONGKONG CHN] Consignment Received At Transit Point",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The parcel received at the Hong Kong hub."
+    },
+    {
+      "wording": "HONGKONG Processing Center has received it [HONGKONG]",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03"
+    },
+    {
+      "wording": "Package has been sorted and is ready to be sent [HONGKONG]",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03"
+    },
+    {
+      "wording": "Package leaves processing center [HONGKONG]",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03"
+    },
+    {
+      "wording": "Export customs/release [HONGKONG]",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The export’s clearance at the origin, not the destination’s customs."
+    },
+    {
+      "wording": "Express delivery arrives at the International processing center [HONGKONG]",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03"
+    },
+    {
+      "wording": "The shipment leaves the International processing center [HONGKONG]",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03"
+    },
+    {
+      "wording": "Handed over to the carrier for transportation [HONGKONG]",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03"
+    },
+    {
+      "wording": "Departure International Airport",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03"
+    },
+    {
+      "wording": "In air transportation",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03"
+    },
+    {
+      "wording": "Arrive at Airport [FR]",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The destination airport, by its country’s code."
+    },
+    {
+      "wording": "During the panel removal process",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The air freight taken off its pallet at the destination airport."
+    },
+    {
+      "wording": "The panel has been removed and is awaiting customs inspection.",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "Held for the import’s inspection."
+    },
+    {
+      "wording": "customs clearance is in progress",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03"
+    },
+    {
+      "wording": "Inspection documents are being submitted",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03"
+    },
+    {
+      "wording": "The customs clearance is in good condition",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03"
+    },
+    {
+      "wording": "Clearance in the destination country has been completed",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The import cleared."
+    },
+    {
+      "wording": "About to be sent to the [FR] warehouse",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03"
+    },
+    {
+      "wording": "Arrived at [FR] warehouse, Sorting in progress",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03"
+    },
+    {
+      "wording": "Move to the next lower-level branch office",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The last mile sending the parcel on to its branch."
+    }
+  ]
+}

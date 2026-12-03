@@ -51973,6 +51973,47 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "horche-global": {
+    "displayName": "Horche Global",
+    "color": "#0a4f87",
+    "aliases": [
+      "HORCHE GLOBAL",
+      "寰驰国际",
+      "寰驰國際快運",
+      "寰驰國際快運有限公司"
+    ],
+    "countries": [
+      "HK",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Hong_Kong",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "horche-global",
+      "recognitionRank": 673,
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.horche-global.com/cms/c/orders",
+    "trackingUrlTemplate": "https://www.horche-global.com/search_kuai_di/search/orderid/{trackingNumber}",
+    "trackingSearchUrl": "https://www.horche-global.com/cms/c/orders",
+    "helpUrl": "https://www.horche-global.com/cms/c/contactus",
+    "linkRules": [
+      {
+        "domains": [
+          "www.horche-global.com",
+          "horche-global.com"
+        ],
+        "path": "^/search_kuai_di/search/orderid/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^HRC\\d{12}$",
+        "confidence": "high"
+      }
+    ]
+  },
   "horoz": {
     "displayName": "Horoz Lojistik",
     "color": "#c31f3f",

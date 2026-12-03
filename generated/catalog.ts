@@ -51978,6 +51978,47 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "horche-global": {
+    "displayName": "Horche Global",
+    "color": "#0a4f87",
+    "aliases": [
+      "HORCHE GLOBAL",
+      "寰驰国际",
+      "寰驰國際快運",
+      "寰驰國際快運有限公司"
+    ],
+    "countries": [
+      "HK",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Hong_Kong",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "horche-global",
+      "recognitionRank": 673,
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.horche-global.com/cms/c/orders",
+    "trackingUrlTemplate": "https://www.horche-global.com/search_kuai_di/search/orderid/{trackingNumber}",
+    "trackingSearchUrl": "https://www.horche-global.com/cms/c/orders",
+    "helpUrl": "https://www.horche-global.com/cms/c/contactus",
+    "linkRules": [
+      {
+        "domains": [
+          "www.horche-global.com",
+          "horche-global.com"
+        ],
+        "path": "^/search_kuai_di/search/orderid/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^HRC\\d{12}$",
+        "confidence": "high"
+      }
+    ]
+  },
   "horoz": {
     "displayName": "Horoz Lojistik",
     "color": "#c31f3f",
@@ -126423,6 +126464,7 @@ export const CARRIER_IDS = [
   "hop-envios",
   "hop-nhat",
   "hopexpress",
+  "horche-global",
   "horoz",
   "hosto",
   "hotline-delivery-systems",
@@ -130174,6 +130216,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hop-envios": [],
   "hop-nhat": [],
   "hopexpress": [],
+  "horche-global": ["horche-global-1"],
   "horoz": [],
   "hosto": [],
   "hotline-delivery-systems": [],

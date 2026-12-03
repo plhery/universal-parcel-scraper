@@ -1,0 +1,37 @@
+{
+  "carrier": "horche-global",
+  "gap": "No public page shows a Horche Global parcel's number: the tracker's own example is not a parcel.",
+  "records": [
+    {
+      "number": "HRC000000000199",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-03",
+      "expect": {
+        "carrier": "horche-global",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a parcel the app tracked, which Horche Global's tracker holds and 17TRACK filed under Horche Global: HRC and twelve digits, the shape of the tracker's own example."
+    },
+    {
+      "number": "HRC000000000000",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://www.horche-global.com/cms/c/orders",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "horche-global",
+        "confidence": "high"
+      },
+      "note": "The example Horche Global's tracking page prints in its search box and under it, as its home page does. The tracker does not know it."
+    }
+  ]
+}
