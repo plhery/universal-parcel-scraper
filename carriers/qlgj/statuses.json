@@ -159,6 +159,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
       "note": "Copied from DHL in Germany, before the parcel leaves for the destination country."
+    },
+    {
+      "wording": "shipment information received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The parcel's data received, without a place, before the Shenzhen sorting centre's first scan."
+    },
+    {
+      "wording": "your parcel will soon be handed over to us! it is being prepared by the sender.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "A French partner's pre-advice, copied before the Shenzhen sorting centre's first scan."
     }
   ]
 }
