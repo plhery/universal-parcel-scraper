@@ -1,0 +1,70 @@
+{
+  "id": "renxin-logistics",
+  "displayName": "Renxin Logistics",
+  "aliases": [
+    "上海任鑫物流有限公司",
+    "任鑫物流",
+    "任鑫国际",
+    "Shanghai Renxin Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1e5aa8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "renxin-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "http://shrx56.ytdns.net/member/ViewTracking.aspx?no={trackingNumber}",
+    "searchUrl": "http://shrx56.ytdns.net/member/ViewTracking.aspx",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "related_tracking_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "destination_country",
+      "related_tracking_numbers"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "shrx56.ytdns.net"
+      ],
+      "pathPattern": "^/member/[Vv]iew[Tt]racking\\.aspx$",
+      "params": [
+        "no"
+      ]
+    }
+  ],
+  "detection": []
+}

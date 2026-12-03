@@ -160,6 +160,7 @@ export const plainHttpFrontDoors = {
   'qimeng-international': 'its tracker is a Hualei tenant on 175.178.155.64:8082, served over plain HTTP only',
   'qqgyl-supply-chain': 'its tracker is an rtb56 tenant on hzyt.rtb56.com, served over plain HTTP only',
   'raydo-logistics': 'its tracking page, www.raydoexp.cn/tracking.html, is served over plain HTTP only; the site\'s certificate does not verify',
+  'renxin-logistics': 'its tracker is a YUNTISOFT tenant on shrx56.ytdns.net, served over plain HTTP only',
   safida: 'its tracker is a Hualei tenant on 1.14.153.52:8082, served over plain HTTP only',
   'saifei-logistics': 'its tracker is a Hualei tenant on 121.4.210.109:8082, served over plain HTTP only',
   senfan: 'its tracker is an rtb56 tenant on zjsf.rtb56.com, served over plain HTTP only',

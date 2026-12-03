@@ -4810,6 +4810,9 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'xlty56', number: 'TEST0000000001',
     route: /^http:\/\/xlty56\.ytdns\.net:5656\/member\/ViewTracking\.aspx\?no=TEST0000000001$/,
     marker: /运单不存在/ },
+  { carrier: 'renxin-logistics', number: 'TEST0000000001',
+    route: /^http:\/\/shrx56\.ytdns\.net\/member\/ViewTracking\.aspx\?no=TEST0000000001$/,
+    marker: /运单不存在/ },
   // Europai's 宇腾 tracking page searches the number in its fragment's query and answers an unknown one in the page,
   // once its many plain HTTP chunks have loaded from Hong Kong.
   { carrier: 'europai', number: 'TEST0000000001',
