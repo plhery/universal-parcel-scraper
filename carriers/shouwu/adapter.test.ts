@@ -69,6 +69,7 @@ it.each([
   ['The shipment has been loaded onto the delivery vehicle | The shipment is on the delivery route.', 'out_for_delivery'],
   ['The shipment has been loaded onto the delivery vehicle | The shipment has not been signed for.', 'out_for_delivery'],
   ['Delivered, Front Door/Porch -> Your item was delivered at the front door or porch at noon.', 'delivered'],
+  ['Delivered, In/At Mailbox -> Your item was delivered in or at the mailbox at 9:15 am on December 1, 2026 in EXAMPLE TOWN, NY 10001.', 'delivered'],
   ['On the way in transit, arriving on time -> Your package is moving within the USPS network.', 'in_transit'],
   ['On the way, Departed USPS facility -> Your item departed our USPS facility.', 'in_transit'],
   ['On the way, Arrived at USPS facility -> Your item arrived at our USPS facility in EXAMPLE TOWN IL DISTRIBUTION CENTER.', 'in_transit'],

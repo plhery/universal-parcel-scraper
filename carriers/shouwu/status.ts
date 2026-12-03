@@ -47,6 +47,7 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   [/^the shipment has been loaded onto the delivery vehicle \| (?:delivery to the recipient address is in progress|the courier has the shipment for delivery|the courier is heading to the delivery address|the delivery round is still open|the out-for-delivery scan is on record|the parcel is still out with the courier|the shipment has not been signed for|the shipment is on the delivery route|the shipment has been processed in the parcel center of origin)\.?$/, 'out_for_delivery'],
   // USPS's status title can be followed by its free-text description with the time and place.
   [/^delivered, front door\/porch -> your item was delivered at the front door or porch\b/, 'delivered'],
+  [/^delivered, in\/at mailbox -> your item was delivered in or at the mailbox\b/, 'delivered'],
   [/^on the way in transit, arriving on time -> your package is moving within the usps network\b/, 'in_transit'],
   [/^on the way, departed usps facility -> your item departed our usps facility\b/, 'in_transit'],
   [/^on the way, arrived at usps facility -> your item arrived at our usps facility\b/, 'in_transit'],
