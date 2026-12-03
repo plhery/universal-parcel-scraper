@@ -1,0 +1,75 @@
+{
+  "id": "hotcheer",
+  "displayName": "Hotcheer International Freight",
+  "aliases": [
+    "昊琪运通",
+    "深圳市昊琪运通国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "hotcheer",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://hotcheer.qzlinks.com/web/tms/track?language=zh&numbers={trackingNumber}",
+    "searchUrl": "https://hotcheer.qzlinks.com/web/tms/track",
+    "canaryUrl": "https://hotcheer.qzlinks.com/web/tms/track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "related_tracking_numbers",
+      "customer_reference",
+      "parcel_count",
+      "postcodes"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "destination_country",
+      "related_tracking_numbers",
+      "customer_reference",
+      "parcel_count",
+      "postcodes"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "hotcheer.qzlinks.com"
+      ],
+      "pathPattern": "^/web/tms/track$",
+      "params": [
+        "numbers"
+      ]
+    }
+  ],
+  "detection": []
+}

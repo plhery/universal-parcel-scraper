@@ -1224,6 +1224,7 @@ import { adapter as hopexpress } from '../carriers/hopexpress/adapter.js';
 import { adapter as horcheGlobal } from '../carriers/horche-global/adapter.js';
 import { adapter as horoz } from '../carriers/horoz/adapter.js';
 import { adapter as hosto } from '../carriers/hosto/adapter.js';
+import { adapter as hotcheer } from '../carriers/hotcheer/adapter.js';
 import { adapter as hotlineDeliverySystems } from '../carriers/hotline-delivery-systems/adapter.js';
 import { adapter as hotwms } from '../carriers/hotwms/adapter.js';
 import { adapter as houndExpress } from '../carriers/hound-express/adapter.js';
@@ -4393,6 +4394,7 @@ export const REGISTRY: RegistryDefinition = {
     "horche-global": horcheGlobal,
     "horoz": horoz,
     "hosto": hosto,
+    "hotcheer": hotcheer,
     "hotline-delivery-systems": hotlineDeliverySystems,
     "hotwms": hotwms,
     "hound-express": houndExpress,
@@ -7842,6 +7844,7 @@ export const REGISTRY: RegistryDefinition = {
     "horche-global": "horche-global",
     "horoz": "horoz",
     "hosto": "hosto",
+    "hotcheer": "hotcheer",
     "hotline-delivery-systems": "hotline-delivery-systems",
     "hotwms": "hotwms",
     "hound-express": "hound-express",

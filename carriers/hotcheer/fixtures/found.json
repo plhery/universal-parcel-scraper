@@ -1,0 +1,11 @@
+{"code":200,"message":"","data":[{"searchNo":"HC1234567890","orderNo":"HQ260300001","trackingNumber":"1Z0000000000000001","status":"Delivered","data":[],"subTracking":[
+  {"trackingNumber":"1Z0000000000000001","status":"Delivered","data":[
+    {"localDate":"2026-03-12 15:20:00","info":"Delivered","location":"LOS ANGELES, CA 90001"},
+    {"localDate":"2026-03-12 09:05:00","info":"Out for delivery","location":"LOS ANGELES, CA"},
+    {"localDate":"2026-03-09 18:40:00","info":"已从深圳发出","location":"深圳"},
+    {"localDate":"2026-03-09 18:40:00","info":"已从深圳发出","location":"深圳"},
+    {"localDate":"2026/3/7 11:00","info":"已入库","location":""},
+    {"localDate":"2026-03-07 10:00:00","info":"","location":"深圳"}
+  ]},
+  {"trackingNumber":"1Z0000000000000002","status":"InTransit","data":[{"localDate":"2026-03-10 08:00:00","info":"Departed","location":"ONTARIO, CA"}]}
+]}]}

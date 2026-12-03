@@ -53899,6 +53899,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "hotcheer": {
+    "displayName": "Hotcheer International Freight",
+    "color": "#333333",
+    "aliases": [
+      "昊琪运通",
+      "深圳市昊琪运通国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hotcheer",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hotcheer.qzlinks.com/web/tms/track",
+    "trackingUrlTemplate": "https://hotcheer.qzlinks.com/web/tms/track?language=zh&numbers={trackingNumber}",
+    "trackingSearchUrl": "https://hotcheer.qzlinks.com/web/tms/track",
+    "linkRules": [
+      {
+        "domains": [
+          "hotcheer.qzlinks.com"
+        ],
+        "pathPattern": "^/web/tms/track$",
+        "params": [
+          "numbers"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "hotline-delivery-systems": {
     "displayName": "Hotline Delivery Systems",
     "color": "#990000",
@@ -130530,6 +130563,7 @@ export const CARRIER_IDS = [
   "horche-global",
   "horoz",
   "hosto",
+  "hotcheer",
   "hotline-delivery-systems",
   "hotwms",
   "hound-express",
@@ -134417,6 +134451,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "horche-global": ["horche-global-1"],
   "horoz": [],
   "hosto": [],
+  "hotcheer": [],
   "hotline-delivery-systems": [],
   "hotwms": [],
   "hound-express": [],
