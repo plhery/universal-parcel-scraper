@@ -14,17 +14,43 @@
   "timezone": "Europe/Tallinn",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "bluesky-parcel",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://blueskyparcel.com/tracking/{trackingNumber}",
     "searchUrl": "https://blueskyparcel.com/tracking",
     "canaryUrl": "https://blueskyparcel.com/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "provider_code",
+      "progress_rail",
+      "origin",
+      "delivered_at"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "provider_code",
+      "progress_rail"
+    ],
+    "discarded": [
+      "origin",
+      "delivered_at"
+    ],
     "unavailable": []
   },
   "links": [

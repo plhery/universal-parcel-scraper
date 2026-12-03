@@ -17521,7 +17521,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Tallinn",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "bluesky-parcel",
+      "localClocks": true
     },
     "canaryUrl": "https://blueskyparcel.com/tracking",
     "trackingUrlTemplate": "https://blueskyparcel.com/tracking/{trackingNumber}",
@@ -36388,7 +36389,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Copenhagen",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "esbjerg-gods"
     },
     "canaryUrl": "https://t.alicetms.dk/",
     "trackingUrlTemplate": "https://t.alicetms.dk/#/Esbjerg-gods/TrackAndTrace/{trackingNumber}",
@@ -74523,7 +74524,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Vilnius",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "nege",
+      "localClocks": true
     },
     "canaryUrl": "https://sst.lt/",
     "trackingUrlTemplate": "https://sst.lt/sekti/{trackingNumber}",
@@ -80661,7 +80663,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Prague",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "penguin-box",
+      "localClocks": true
     },
     "canaryUrl": "https://www.penguinbox.cz/",
     "trackingUrlTemplate": "https://www.penguinbox.cz/sledovani-zasilky?track={trackingNumber}",
@@ -103086,7 +103089,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Copenhagen",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tjw-fragt"
     },
     "canaryUrl": "https://t.alicetms.dk/",
     "trackingUrlTemplate": "https://t.alicetms.dk/#/romming/TrackAndTrace/{trackingNumber}",

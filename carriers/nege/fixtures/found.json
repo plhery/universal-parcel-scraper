@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-03-09 16:04:12",
+  "number": "SST0000000001",
+  "recipient_country_code": "LV",
+  "delivery_terminal": "Riga",
+  "picked_up_from_sender": true,
+  "picked_up_from_sender_date_time": "2026-03-10 14:21:37",
+  "delivered_to_terminal": true,
+  "delivered_to_terminal_date_time": "2026-03-10 18:05:02",
+  "delivered_to_warehouse": true,
+  "delivered_to_warehouse_date_time": "2026-03-10 23:47:55",
+  "picked_up_from_terminal": true,
+  "picked_up_from_terminal_date_time": "2026-03-11 06:12:40",
+  "delivered_to_country": true,
+  "delivered_to_country_date_time": "2026-03-11 13:30:18",
+  "delivered_to_recipient": false,
+  "delivered_to_recipient_date_time": null,
+  "overhead": false
+}

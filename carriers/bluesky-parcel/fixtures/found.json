@@ -1,0 +1,19 @@
+{
+  "ready": true,
+  "tracking": {
+    "state": true,
+    "items": [
+      {"datetime": "2026-03-10T13:21:37.000000Z", "location": "Shenzhen", "description": null, "label": "99"},
+      {"datetime": "2026-03-12T03:30:00.000000Z", "location": "HKG", "description": null, "label": "DEP"},
+      {"datetime": "2026-03-13T22:15:00.000000Z", "location": "TLL", "description": null, "label": "DLV"},
+      {"datetime": "2026-03-14T09:05:00.000000Z", "location": "TLL", "description": null, "label": "213"},
+      {"datetime": "2026-03-14T19:40:00.000000Z", "location": "Tallinn", "description": "Parcel has reached a depot", "label": "3000"},
+      {"datetime": "2026-03-14T19:40:00.000000Z", "location": "Tallinn", "description": "Parcel has reached a depot", "label": "3000"},
+      {"datetime": "2026-03-16T08:12:00.000000Z", "location": "Tallinn", "description": "Parcel is out for delivery to recipient", "label": "5001"}
+    ],
+    "carrierInformation": {
+      "delivered": false,
+      "deliverDate": null
+    }
+  }
+}

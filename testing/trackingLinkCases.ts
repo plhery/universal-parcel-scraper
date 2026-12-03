@@ -3885,6 +3885,15 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'schoeni', number: '99999999',
     route: /^https:\/\/my\.schoeni\.ch\/public\/de-ch\/track-and-trace\/99999999$/,
     marker: /Auftrag konnte nicht gefunden werden/ },
+  { carrier: 'nege', number: 'ZZ00000001',
+    route: /^https:\/\/sst\.lt\/sekti\/ZZ00000001$/,
+    marker: /Klaida gaunant siuntos informaciją/ },
+  { carrier: 'bluesky-parcel', number: 'BSZZ0000000006',
+    route: /^https:\/\/blueskyparcel\.com\/tracking\/BSZZ0000000006$/,
+    marker: /Not found/ },
+  { carrier: 'penguin-box', number: 'ZZ00000001',
+    route: /^https:\/\/www\.penguinbox\.cz\/sledovani-zasilky\?track=ZZ00000001$/,
+    marker: /Zásilka nebyla nalezena/ },
   { carrier: 'tuffnells', number: 'TN0000000001',
     route: /^https:\/\/www\.tuffnells\.co\.uk\/track\/TN0000000001$/,
     marker: /find a booked consignment TN0000000001/ },
@@ -6254,6 +6263,8 @@ const laterCases: TrackingLinkCase[] = [
  * tracking comes from shared providers, not the page the link opens.
  */
 export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
+  'esbjerg-gods': "The AliceTMS page posts the number from its address to the tracker and, for an unknown one, shows only its header and the company's logo, with no notice and no number on the page, and no public shipment is known to check the page against.",
+  'tjw-fragt': "The AliceTMS page posts the number from its address to the tracker and, for an unknown one, shows only its header and the company's logo, with no notice and no number on the page, and no public shipment is known to check the page against.",
   'southwest-cargo': "Southwest's results page asks its cargo API for the waybill in its address and shows only an empty table for an unknown one, with no notice and no number on the page, and no public waybill is known to check the page against.",
   'pallex-it': "Pallex Italia's numbers share the layout of Amazon's Italian ones, so the app links them to Amazon's orders; the tracker refuses any other number in its form before looking it up.",
   'bafang-dingsheng': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',

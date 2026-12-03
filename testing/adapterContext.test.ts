@@ -134,6 +134,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'nk-logistic': ['NKTEST0000000001'], crosswin: ['CWTEST0000000001'], paxy: ['TEST0000000001'], epaka: ['TEST0000000001'],
   citytrans: ['CT2026000001'], schoeni: ['TA20260001'], 'southwest-cargo': ['52612345675'],
   'aloha-air-cargo': ['687-00000000'], 'northern-air-cargo': ['345-00000000'], 'union-express': ['TEST0000000001'],
+  'esbjerg-gods': ['EG0000000001'], 'tjw-fragt': ['RDK0000000001'], nege: ['SST0000000001'], 'bluesky-parcel': ['BS2026031000001'],
+  'penguin-box': ['Y-000000'],
   mailex: ['20110000001'],
   'transgo-mx': ['TG0000000001'],
   'dylo-express': ['DYL-00000001'],

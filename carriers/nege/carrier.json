@@ -21,18 +21,39 @@
   "timezone": "Europe/Vilnius",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "nege",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://sst.lt/sekti/{trackingNumber}",
     "searchUrl": "https://sst.lt/",
     "helpUrl": "https://sst.lt/kontaktai",
     "canaryUrl": "https://sst.lt/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "progress_rail",
+      "destination_country",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "progress_rail",
+      "destination_country"
+    ],
+    "discarded": [
+      "destination"
+    ],
     "unavailable": []
   },
   "links": [

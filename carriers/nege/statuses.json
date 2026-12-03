@@ -1,4 +1,12 @@
 {
   "carrier": "nege",
-  "entries": []
+  "entries": [
+    {"code": "picked_up_from_sender", "wording": "Paimta iš siuntėjo.", "stage": "accepted", "language": "lt", "confirmedBy": "bundle", "note": "Picked up from the sender: the first milestone of the tracking page's script."},
+    {"code": "delivered_to_terminal", "wording": "Pristatyta į terminalą.", "stage": "in_transit", "language": "lt", "confirmedBy": "bundle", "note": "Brought to a regional terminal."},
+    {"code": "delivered_to_warehouse", "wording": "Pristatyta į sandėlį.", "stage": "in_transit", "language": "lt", "confirmedBy": "bundle", "note": "Brought to the central warehouse."},
+    {"code": "picked_up_from_terminal", "wording": "Paimta iš terminalo.", "stage": "in_transit", "language": "lt", "confirmedBy": "bundle", "note": "Taken from the terminal, the page's wording for a parcel within Lithuania. The script does not say it is the delivery round, so it stays in transit."},
+    {"code": "picked_up_from_terminal", "wording": "Išvyko iš Lietuvos.", "stage": "in_transit", "language": "lt", "confirmedBy": "bundle", "note": "Left Lithuania: the page's wording for the same milestone when the recipient's country is not Lithuania."},
+    {"code": "delivered_to_country", "wording": "Atvyko į paskirties šalį.", "stage": "in_transit", "language": "lt", "confirmedBy": "bundle", "note": "Arrived in the destination country; the page shows it only for a recipient abroad."},
+    {"code": "delivered_to_recipient", "wording": "Pristatyta gavėjui.", "stage": "delivered", "language": "lt", "confirmedBy": "bundle", "note": "Delivered to the recipient."}
+  ]
 }

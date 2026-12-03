@@ -1552,6 +1552,8 @@ import { statusMap as southwestCargo } from '../../carriers/southwest-cargo/stat
 import { statusMap as alohaAirCargo } from '../../carriers/aloha-air-cargo/status.js';
 import { statusMap as northernAirCargo } from '../../carriers/northern-air-cargo/status.js';
 import { statusMap as unionExpress } from '../../carriers/union-express/status.js';
+import { statusMap as nege } from '../../carriers/nege/status.js';
+import { statusMap as blueskyParcel } from '../../carriers/bluesky-parcel/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -2252,6 +2254,8 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'aloha-air-cargo': alohaAirCargo,
   'northern-air-cargo': northernAirCargo,
   'union-express': unionExpress,
+  nege,
+  'bluesky-parcel': blueskyParcel,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,

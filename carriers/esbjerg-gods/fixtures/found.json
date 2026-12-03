@@ -1,0 +1,120 @@
+{
+  "ContentEncoding": null,
+  "ContentType": null,
+  "Data": [
+    {
+      "ShipmentRef": "EG0000000001",
+      "SenderShipmentRef": null,
+      "FK_Omex_In_ID": null,
+      "IsPickup": false,
+      "Note": "Example note",
+      "Reference1": "EXAMPLE-ORDER-1",
+      "Reference2": "",
+      "Reference3": null,
+      "PickupPoint": {
+        "Address": {
+          "Zipcode": "0000",
+          "City": "Example Town",
+          "Country": "DK"
+        }
+      },
+      "DeliveryPoint": {
+        "Address": {
+          "Zipcode": "0000",
+          "City": "Example City",
+          "Country": "DK"
+        }
+      },
+      "Collies": [
+        {
+          "Amount": 1,
+          "Description": "Example goods"
+        }
+      ],
+      "ResultShipments": [],
+      "Events": [
+        {
+          "Date": "/Date(1773061500000)/",
+          "EventTypeName": "Oprettet",
+          "Note": null,
+          "Latitude": null,
+          "Longitude": null,
+          "Image": null,
+          "LocationText": null,
+          "Signature": null,
+          "SignatureName": null,
+          "PalletSignature": null,
+          "PalletSignatureName": null
+        },
+        {
+          "Date": "/Date(1773070920000)/",
+          "EventTypeName": "Afhentet",
+          "Note": "Example driver note",
+          "Latitude": 55.0,
+          "Longitude": 9.0,
+          "Image": null,
+          "LocationText": null,
+          "Signature": "00000000-0000-0000-0000-000000000001",
+          "SignatureName": "Example Sender",
+          "PalletSignature": null,
+          "PalletSignatureName": null
+        },
+        {
+          "Date": "/Date(1773116280000)/",
+          "EventTypeName": "Ankommet til terminal",
+          "Note": null,
+          "Latitude": null,
+          "Longitude": null,
+          "Image": null,
+          "LocationText": null,
+          "Signature": null,
+          "SignatureName": null,
+          "PalletSignature": null,
+          "PalletSignatureName": null
+        },
+        {
+          "Date": "/Date(1773116280000)/",
+          "EventTypeName": "Ankommet til terminal",
+          "Note": null,
+          "Latitude": null,
+          "Longitude": null,
+          "Image": null,
+          "LocationText": null,
+          "Signature": null,
+          "SignatureName": null,
+          "PalletSignature": null,
+          "PalletSignatureName": null
+        },
+        {
+          "Date": null,
+          "EventTypeName": "Planlagt",
+          "Note": null,
+          "Latitude": null,
+          "Longitude": null,
+          "Image": null,
+          "LocationText": null,
+          "Signature": null,
+          "SignatureName": null,
+          "PalletSignature": null,
+          "PalletSignatureName": null
+        },
+        {
+          "Date": "/Date(1773151500000)/",
+          "EventTypeName": "Leveret",
+          "Note": "Example delivery note",
+          "Latitude": 55.5,
+          "Longitude": 9.5,
+          "Image": "00000000-0000-0000-0000-000000000002",
+          "LocationText": "Example Street 1, Example City",
+          "Signature": "00000000-0000-0000-0000-000000000003",
+          "SignatureName": "Example Recipient",
+          "PalletSignature": null,
+          "PalletSignatureName": null
+        }
+      ]
+    }
+  ],
+  "JsonRequestBehavior": 1,
+  "MaxJsonLength": null,
+  "RecursionLimit": null
+}

@@ -264,6 +264,7 @@ import { adapter as bluebull } from '../carriers/bluebull/adapter.js';
 import { adapter as bluecareExpress } from '../carriers/bluecare-express/adapter.js';
 import { adapter as blueex } from '../carriers/blueex/adapter.js';
 import { adapter as bluegraceLogistics } from '../carriers/bluegrace-logistics/adapter.js';
+import { adapter as blueskyParcel } from '../carriers/bluesky-parcel/adapter.js';
 import { adapter as bmCargo } from '../carriers/bm-cargo/adapter.js';
 import { adapter as bmxps } from '../carriers/bmxps/adapter.js';
 import { adapter as bnmLogistics } from '../carriers/bnm-logistics/adapter.js';
@@ -711,6 +712,7 @@ import { adapter as epxCourier } from '../carriers/epx-courier/adapter.js';
 import { adapter as equick } from '../carriers/equick/adapter.js';
 import { adapter as ercDeliveryService } from '../carriers/erc-delivery-service/adapter.js';
 import { adapter as ermisGr } from '../carriers/ermis-gr/adapter.js';
+import { adapter as esbjergGods } from '../carriers/esbjerg-gods/adapter.js';
 import { adapter as esmLogistica } from '../carriers/esm-logistica/adapter.js';
 import { adapter as esoway } from '../carriers/esoway/adapter.js';
 import { adapter as estafeta } from '../carriers/estafeta/adapter.js';
@@ -1650,6 +1652,7 @@ import { adapter as nationex } from '../carriers/nationex/adapter.js';
 import { adapter as nationwideCourierService } from '../carriers/nationwide-courier-service/adapter.js';
 import { adapter as navex } from '../carriers/navex/adapter.js';
 import { adapter as navlungo } from '../carriers/navlungo/adapter.js';
+import { adapter as nege } from '../carriers/nege/adapter.js';
 import { adapter as neighbourExpress } from '../carriers/neighbour-express/adapter.js';
 import { adapter as nepalPost } from '../carriers/nepal-post/adapter.js';
 import { adapter as nextDayExpress } from '../carriers/next-day-express/adapter.js';
@@ -1786,6 +1789,7 @@ import { adapter as peddler } from '../carriers/peddler/adapter.js';
 import { adapter as pedroCambeiro } from '../carriers/pedro-cambeiro/adapter.js';
 import { adapter as pelicanExpress } from '../carriers/pelican-express/adapter.js';
 import { adapter as pengchengda } from '../carriers/pengchengda/adapter.js';
+import { adapter as penguinBox } from '../carriers/penguin-box/adapter.js';
 import { adapter as pengyiCrossBorder } from '../carriers/pengyi-cross-border/adapter.js';
 import { adapter as pengyou } from '../carriers/pengyou/adapter.js';
 import { adapter as pengyuntong } from '../carriers/pengyuntong/adapter.js';
@@ -2320,6 +2324,7 @@ import { adapter as tipsa } from '../carriers/tipsa/adapter.js';
 import { adapter as tirupatiCourier } from '../carriers/tirupati-courier/adapter.js';
 import { adapter as titanFreightSystems } from '../carriers/titan-freight-systems/adapter.js';
 import { adapter as tiui } from '../carriers/tiui/adapter.js';
+import { adapter as tjwFragt } from '../carriers/tjw-fragt/adapter.js';
 import { adapter as tjzSupplyChain } from '../carriers/tjz-supply-chain/adapter.js';
 import { adapter as tmeLogisticsInnovation } from '../carriers/tme-logistics-innovation/adapter.js';
 import { adapter as tmmExpress } from '../carriers/tmm-express/adapter.js';
@@ -3098,6 +3103,7 @@ export const REGISTRY: RegistryDefinition = {
     "bluecare-express": bluecareExpress,
     "blueex": blueex,
     "bluegrace-logistics": bluegraceLogistics,
+    "bluesky-parcel": blueskyParcel,
     "bm-cargo": bmCargo,
     "bmxps": bmxps,
     "bnm-logistics": bnmLogistics,
@@ -3545,6 +3551,7 @@ export const REGISTRY: RegistryDefinition = {
     "equick": equick,
     "erc-delivery-service": ercDeliveryService,
     "ermis-gr": ermisGr,
+    "esbjerg-gods": esbjergGods,
     "esm-logistica": esmLogistica,
     "esoway": esoway,
     "estafeta": estafeta,
@@ -4484,6 +4491,7 @@ export const REGISTRY: RegistryDefinition = {
     "nationwide-courier-service": nationwideCourierService,
     "navex": navex,
     "navlungo": navlungo,
+    "nege": nege,
     "neighbour-express": neighbourExpress,
     "nepal-post": nepalPost,
     "next-day-express": nextDayExpress,
@@ -4620,6 +4628,7 @@ export const REGISTRY: RegistryDefinition = {
     "pedro-cambeiro": pedroCambeiro,
     "pelican-express": pelicanExpress,
     "pengchengda": pengchengda,
+    "penguin-box": penguinBox,
     "pengyi-cross-border": pengyiCrossBorder,
     "pengyou": pengyou,
     "pengyuntong": pengyuntong,
@@ -5154,6 +5163,7 @@ export const REGISTRY: RegistryDefinition = {
     "tirupati-courier": tirupatiCourier,
     "titan-freight-systems": titanFreightSystems,
     "tiui": tiui,
+    "tjw-fragt": tjwFragt,
     "tjz-supply-chain": tjzSupplyChain,
     "tme-logistics-innovation": tmeLogisticsInnovation,
     "tmm-express": tmmExpress,
@@ -6029,7 +6039,7 @@ export const REGISTRY: RegistryDefinition = {
     "bluecare-express": "bluecare-express",
     "blueex": "blueex",
     "bluegrace-logistics": "bluegrace-logistics",
-    "bluesky-parcel": "universal",
+    "bluesky-parcel": "bluesky-parcel",
     "bluestreak-couriers": "universal",
     "bm-cargo": "bm-cargo",
     "bm-express": "universal",
@@ -6613,7 +6623,7 @@ export const REGISTRY: RegistryDefinition = {
     "equick": "equick",
     "erc-delivery-service": "erc-delivery-service",
     "ermis-gr": "ermis-gr",
-    "esbjerg-gods": "universal",
+    "esbjerg-gods": "esbjerg-gods",
     "esm-logistica": "esm-logistica",
     "esoway": "esoway",
     "espeedpost": "universal",
@@ -7815,7 +7825,7 @@ export const REGISTRY: RegistryDefinition = {
     "navex": "navex",
     "navlungo": "navlungo",
     "ncs-courier": "universal",
-    "nege": "universal",
+    "nege": "nege",
     "neighbour-express": "neighbour-express",
     "nepal-can-move": "universal",
     "nepal-post": "nepal-post",
@@ -8001,7 +8011,7 @@ export const REGISTRY: RegistryDefinition = {
     "pegasus-logistics": "universal",
     "pelican-express": "pelican-express",
     "pengchengda": "pengchengda",
-    "penguin-box": "universal",
+    "penguin-box": "penguin-box",
     "pengyi-cross-border": "pengyi-cross-border",
     "pengyou": "pengyou",
     "pengyuntong": "pengyuntong",
@@ -8702,7 +8712,7 @@ export const REGISTRY: RegistryDefinition = {
     "tirupati-courier": "tirupati-courier",
     "titan-freight-systems": "titan-freight-systems",
     "tiui": "tiui",
-    "tjw-fragt": "universal",
+    "tjw-fragt": "tjw-fragt",
     "tjz-supply-chain": "tjz-supply-chain",
     "tm-cargo-pk": "universal",
     "tma-companies": "universal",

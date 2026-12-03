@@ -17,18 +17,50 @@
   "timezone": "Europe/Copenhagen",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "tjw-fragt",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://t.alicetms.dk/#/romming/TrackAndTrace/{trackingNumber}",
     "searchUrl": "https://tjwfragt.dk/track-trace/",
     "helpUrl": "https://tjwfragt.dk/kontakt/",
     "canaryUrl": "https://t.alicetms.dk/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "history",
+      "scan_times",
+      "origin",
+      "destination",
+      "postcodes",
+      "customer_reference",
+      "parcel_count",
+      "event_details",
+      "proof_of_delivery",
+      "signature",
+      "signatory",
+      "eta_window"
+    ],
+    "scraped": [
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "postcodes",
+      "customer_reference",
+      "parcel_count",
+      "event_details",
+      "proof_of_delivery",
+      "signature",
+      "signatory",
+      "eta_window"
+    ],
     "unavailable": []
   },
   "links": [],

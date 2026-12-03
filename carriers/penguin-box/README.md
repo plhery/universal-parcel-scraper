@@ -1,6 +1,6 @@
 # Penguin Box
 
-Penguin Box parcels use enabled universal providers. There is no dedicated adapter.
+Penguin Box parcels are tracked on its own tracker.
 
 Penguin Box s.r.o., based in Brno, runs solar-powered Penguin Box parcel lockers and partner pickup
 points in Czech towns, carries parcels between them in electric vans, and handles returns for the
@@ -11,12 +11,29 @@ Genesis online shop. Its site is penguinbox.cz.
 Penguin Box gives each shipment an ID when the sender pays, which the sender writes or prints on the
 parcel. No public page shows one or states its layout, so there is no rule.
 
-## Why there is no adapter
+## How it works
 
-The tracking page asks an open JSON service without a session, which answers an unknown ID with not
-found. A shipment's states are a dated title in Czech, without a code the page reads, so a
-status map needs the wording of real replies, and no public ID has shown a known parcel's
-reply yet.
+The tracking page asks `app.penguinbox.cz/api/trace?shipment=` for one ID without a session or CAPTCHA. The reply
+echoes the ID and lists the shipment's states oldest first, each a Czech title and its time, with the time an
+extension of the reservation added, and the terms for extending it again while that is possible. The adapter
+keeps the states newest first in the page's wording, which adds the extension's days and hours to its title. A
+lookup that fails to reach the tracker or hangs gets one more try.
+
+- HTTP 404 with the type `NotFound`, "Trace not found", is not found. So is an ID echoed with no states and no
+  terms: the tracker answers a run of digits it holds nothing for that way, and the page shows it as
+  "Zásilka nebyla nalezena", "shipment not found".
+- A shipment with no states that can still be extended has no history yet.
+- A reply for another ID is inconclusive: a run of digits can resolve to another shipment. HTTP 429 is a rate
+  limit, and another HTTP answer, or a 404 without the tracker's `NotFound`, an unavailable tracker.
+
+## Notes
+
+- The titles are free Czech text without a code, and the page has no table of them. The shared wording rules
+  do not read Czech, so the states keep no stage and the status stays unknown until real replies show the
+  titles.
+- A state's time without an offset is kept as a wall clock.
+- The tracker writes its IDs with a `Y-` prefix; the adapter compares the echoed ID without hyphens.
+- No public ID is known, so the found reply is synthetic, in the layout the tracking page's script reads.
 
 ## Links
 
@@ -24,5 +41,6 @@ Tracking links carry the ID as `track` on the tracking page.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `PENGUIN_BOX_TRACKING_NUMBER` outside the repository for a found shipment and run
+`npm run test:carriers:live -- carriers/penguin-box`. The not-found check asks an invented ID, or
+`PENGUIN_BOX_UNKNOWN_NUMBER` when set.

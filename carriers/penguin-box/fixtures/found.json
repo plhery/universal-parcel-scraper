@@ -1,0 +1,40 @@
+{
+  "history": [
+    {
+      "title": "Zásilka byla zaplacena a čeká na předání",
+      "created_at": "2026-03-10T08:14:22.000000Z",
+      "renewal": null
+    },
+    {
+      "title": "Zásilka byla vložena do Penguin Boxu",
+      "created_at": "2026-03-10T15:02:47.000000Z",
+      "renewal": null
+    },
+    {
+      "title": "Zásilka je na cestě do cílového Penguin Boxu",
+      "created_at": "2026-03-11T06:40:05.000000Z",
+      "renewal": null
+    },
+    {
+      "title": "Zásilka je připravena k vyzvednutí",
+      "created_at": "2026-03-11T13:21:37.000000Z",
+      "renewal": null
+    },
+    {
+      "title": "Rezervace byla prodloužena",
+      "created_at": "2026-03-12T09:05:00.000000Z",
+      "renewal": {
+        "minutes": 1560
+      }
+    }
+  ],
+  "renewal_data": {
+    "minutes": 1440,
+    "price": {
+      "CZK": {
+        "formatted": "29 Kč"
+      }
+    }
+  },
+  "reservation_id": "Y-000000"
+}
