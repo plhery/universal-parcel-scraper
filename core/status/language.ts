@@ -1023,6 +1023,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // BUFFALO's local courier collecting a parcel from BUFFALO's depot in South Africa, as Yanwen relays it after the
   // depot's receipt: "The parcel has been picked up from Buffalo. Site: <courier and depot>". The round follows.
   if (/^(?:the |your )?(?:parcel|package|shipment) (?:has been |was )?picked up from buffalo\b/.test(text)) return 'in_transit';
+  // BUFFALO's warehouse in China taking in the seller's parcel, then sending it to the airport, as ParcelsApp relays them
+  // after the order and before the flight: BUFFALO's tracker calls them "Enter Warehouse" and "Out of Warehouse".
+  if (/^scanned in at buffalo china warehouse(?:: ?\[[^\]]{1,40}\])?$/.test(text)) return 'accepted';
+  if (/^outbound from buffalo china warehouse$/.test(text)) return 'in_transit';
   // The pallets broken down after that pickup, before clearance, as DHLink's map reads its own and ParcelsApp relays them
   // for a Juxi Express parcel on that US line: "Pallet deconsolidation in progress".
   if (/^(?:flight arrived, )?pallet (?:breakdown|deconsolidation) in progress\.?$/.test(text)) return 'in_transit';

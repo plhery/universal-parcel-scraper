@@ -888,6 +888,8 @@ describe('classifyWording', () => {
       ['Picked up at destination airport', 'in_transit'],
       // BUFFALO's local courier collecting a parcel from BUFFALO's depot, as Yanwen relays it.
       ['The parcel has been picked up from Buffalo. Site: CIT JHB', 'in_transit'],
+      // BUFFALO's warehouse in China taking in the seller's parcel and sending it to the airport, as ParcelsApp relays them.
+      ['Scanned in at Buffalo China warehouse: [Guangzhou]', 'accepted'], ['Outbound from BUFFALO China warehouse', 'in_transit'],
       ['Pallet deconsolidation in progress', 'in_transit'], ['Flight arrived, pallet breakdown in progress', 'in_transit'],
       // BUFFALO's depot taking back a parcel from its local courier, which gave up on the delivery.
       ['Returned to BUFFALO warehouse[JHBDC]', 'exception'],
