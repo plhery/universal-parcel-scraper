@@ -61078,6 +61078,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "jiameixing": {
+    "displayName": "Jiameixing E-commerce Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "伽美星",
+      "伽美星（广州）电商供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jiameixing",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.nextsls.com/trace",
+    "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=647ae7d773f042696068cdc7",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "jianzhan": {
     "displayName": "Jianzhan Logistics",
     "color": "#cc0000",
@@ -84805,6 +84827,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "pengbida": {
+    "displayName": "Pengbida International Logistics",
+    "color": "#333333",
+    "aliases": [
+      "鹏必达国际物流",
+      "鹏必达"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "pengbida",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.nextsls.com/trace",
+    "trackingSearchUrl": "https://tracking.nextsls.com/trace?app=62b913c669c1d623992457d8",
+    "linkRules": [],
     "detectionRules": []
   },
   "pengchengda": {
@@ -130646,6 +130690,7 @@ export const CARRIER_IDS = [
   "jiajisong",
   "jialin-yuntong",
   "jialin56",
+  "jiameixing",
   "jianzhan",
   "jiashenghong",
   "jiashida",
@@ -131381,6 +131426,7 @@ export const CARRIER_IDS = [
   "pedro-cambeiro",
   "pegasus-logistics",
   "pelican-express",
+  "pengbida",
   "pengchengda",
   "penguin-box",
   "pengyi-cross-border",
@@ -134529,6 +134575,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jiajisong": [],
   "jialin-yuntong": [],
   "jialin56": [],
+  "jiameixing": [],
   "jianzhan": [],
   "jiashenghong": [],
   "jiashida": [],
@@ -135264,6 +135311,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pedro-cambeiro": [],
   "pegasus-logistics": [],
   "pelican-express": [],
+  "pengbida": [],
   "pengchengda": [],
   "penguin-box": [],
   "pengyi-cross-border": [],

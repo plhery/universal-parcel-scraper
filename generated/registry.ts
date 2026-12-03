@@ -1407,6 +1407,7 @@ import { adapter as jiaheFreight } from '../carriers/jiahe-freight/adapter.js';
 import { adapter as jiajisong } from '../carriers/jiajisong/adapter.js';
 import { adapter as jialinYuntong } from '../carriers/jialin-yuntong/adapter.js';
 import { adapter as jialin56 } from '../carriers/jialin56/adapter.js';
+import { adapter as jiameixing } from '../carriers/jiameixing/adapter.js';
 import { adapter as jianzhan } from '../carriers/jianzhan/adapter.js';
 import { adapter as jiashenghong } from '../carriers/jiashenghong/adapter.js';
 import { adapter as jiashida } from '../carriers/jiashida/adapter.js';
@@ -2006,6 +2007,7 @@ import { adapter as peddler } from '../carriers/peddler/adapter.js';
 import { adapter as pedroCambeiro } from '../carriers/pedro-cambeiro/adapter.js';
 import { adapter as pegasusLogistics } from '../carriers/pegasus-logistics/adapter.js';
 import { adapter as pelicanExpress } from '../carriers/pelican-express/adapter.js';
+import { adapter as pengbida } from '../carriers/pengbida/adapter.js';
 import { adapter as pengchengda } from '../carriers/pengchengda/adapter.js';
 import { adapter as penguinBox } from '../carriers/penguin-box/adapter.js';
 import { adapter as pengyiCrossBorder } from '../carriers/pengyi-cross-border/adapter.js';
@@ -4572,6 +4574,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiajisong": jiajisong,
     "jialin-yuntong": jialinYuntong,
     "jialin56": jialin56,
+    "jiameixing": jiameixing,
     "jianzhan": jianzhan,
     "jiashenghong": jiashenghong,
     "jiashida": jiashida,
@@ -5171,6 +5174,7 @@ export const REGISTRY: RegistryDefinition = {
     "pedro-cambeiro": pedroCambeiro,
     "pegasus-logistics": pegasusLogistics,
     "pelican-express": pelicanExpress,
+    "pengbida": pengbida,
     "pengchengda": pengchengda,
     "penguin-box": penguinBox,
     "pengyi-cross-border": pengyiCrossBorder,
@@ -8055,6 +8059,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiajisong": "jiajisong",
     "jialin-yuntong": "jialin-yuntong",
     "jialin56": "jialin56",
+    "jiameixing": "jiameixing",
     "jianzhan": "jianzhan",
     "jiashenghong": "jiashenghong",
     "jiashida": "jiashida",
@@ -8803,6 +8808,7 @@ export const REGISTRY: RegistryDefinition = {
     "pedro-cambeiro": "pedro-cambeiro",
     "pegasus-logistics": "pegasus-logistics",
     "pelican-express": "pelican-express",
+    "pengbida": "pengbida",
     "pengchengda": "pengchengda",
     "penguin-box": "penguin-box",
     "pengyi-cross-border": "pengyi-cross-border",
