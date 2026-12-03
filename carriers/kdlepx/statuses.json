@@ -1,0 +1,11 @@
+{
+  "carrier": "kdlepx",
+  "entries": [
+    {"code": "received", "wording": "深圳仓已收货", "language": "zh", "english": "Received at the Shenzhen warehouse", "stage": "accepted", "confirmedBy": "portal", "note": "The line's first stage in the back office's stage list: the parcel is in its Shenzhen warehouse."},
+    {"code": "outbound", "wording": "出仓", "language": "zh", "english": "Left the warehouse", "stage": "in_transit", "confirmedBy": "portal", "note": "The second stage in the back office's stage list."},
+    {"code": "flight_departed", "wording": "航班起飞", "language": "zh", "english": "Flight departed", "stage": "in_transit", "confirmedBy": "portal", "note": "The third stage in the back office's stage list."},
+    {"code": "arrived_jp_airport", "wording": "抵达日本", "language": "zh", "english": "Arrived in Japan", "stage": "in_transit", "confirmedBy": "portal", "note": "The fourth stage in the back office's stage list."},
+    {"code": "jp_cleared", "wording": "清关完成", "language": "zh", "english": "Customs clearance completed", "stage": "in_transit", "confirmedBy": "portal", "note": "The fifth stage: Japanese customs have released the parcel, so it moves on."},
+    {"code": "arrived_warehouse", "wording": "到达海外仓", "language": "zh", "english": "Arrived at the overseas warehouse", "stage": "in_transit", "confirmedBy": "portal", "note": "The last stage before a Japanese carrier takes the parcel."}
+  ]
+}

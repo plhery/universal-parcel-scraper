@@ -3006,6 +3006,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'quicksilver-sa', number: 'QS000000000',
     route: /^https:\/\/erp\.quick-silver\.express\/v2\/tracking\/QS000000000$/,
     marker: /Tracking number not found|Place an order|Ready For Dispatch|Out For Delivery/ },
+  // KDLEPX's Japan line tracker looks up the number from its address and says when it holds no shipment for it.
+  { carrier: 'kdlepx', number: 'TEST0000000001',
+    route: /^https:\/\/track\.kdlepx\.com\/\?no=TEST0000000001$/,
+    marker: /未查询到该单号/, renderTimeoutMs: 30_000 },
   // The tracker looks up the order number in its address on load and answers an unknown one with a notice without the number.
   { carrier: 'quiqup', number: '0000000',
     route: /^https:\/\/track-parcel\.quiqup\.com\/0000000$/,

@@ -1,0 +1,69 @@
+{
+  "id": "kdlepx",
+  "displayName": "KDLEPX",
+  "aliases": [
+    "KDLEPX Japan Line",
+    "kdlepx.com"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#1a73e8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "kdlepx",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://track.kdlepx.com/?no={trackingNumber}",
+    "searchUrl": "https://track.kdlepx.com/",
+    "canaryUrl": "https://track.kdlepx.com/",
+    "shows": [
+      "status",
+      "history",
+      "delivery_carrier",
+      "delivery_tracking_number",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "delivery_carrier",
+      "delivery_tracking_number",
+      "location"
+    ],
+    "discarded": [
+      "query_time"
+    ],
+    "unavailable": [
+      "weight",
+      "eta"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "track.kdlepx.com"
+      ],
+      "pathPattern": "^/$",
+      "params": [
+        "no"
+      ]
+    }
+  ],
+  "detection": []
+}
