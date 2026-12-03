@@ -61784,12 +61784,25 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Taipei",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "kerry-express-tw",
+      "localClocks": true
     },
     "canaryUrl": "https://www.kerryexpress.com.tw/",
+    "trackingUrlTemplate": "https://www.kerryexpress.com.tw/tools/positchecking_listForKtj.aspx?searchNumber={trackingNumber}",
     "trackingSearchUrl": "https://www.kerryexpress.com.tw/tools/positchecking.html",
     "helpUrl": "https://www.kerryexpress.com.tw/contact.aspx",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "www.kerryexpress.com.tw",
+          "kerryexpress.com.tw"
+        ],
+        "pathPattern": "^/tools/positchecking_listForKtj\\.aspx$",
+        "params": [
+          "searchNumber"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "kerry-tj": {

@@ -1320,6 +1320,7 @@ import { adapter as kdgjExpress } from '../carriers/kdgj-express/adapter.js';
 import { adapter as kecEcommerce } from '../carriers/kec-ecommerce/adapter.js';
 import { adapter as kekeInternational } from '../carriers/keke-international/adapter.js';
 import { adapter as kenyaAirwaysCargo } from '../carriers/kenya-airways-cargo/adapter.js';
+import { adapter as kerryExpressTw } from '../carriers/kerry-express-tw/adapter.js';
 import { adapter as kex } from '../carriers/kex/adapter.js';
 import { adapter as kexExpressHk } from '../carriers/kex-express-hk/adapter.js';
 import { adapter as kilbourne } from '../carriers/kilbourne/adapter.js';
@@ -4088,6 +4089,7 @@ export const REGISTRY: RegistryDefinition = {
     "kec-ecommerce": kecEcommerce,
     "keke-international": kekeInternational,
     "kenya-airways-cargo": kenyaAirwaysCargo,
+    "kerry-express-tw": kerryExpressTw,
     "kex": kex,
     "kex-express-hk": kexExpressHk,
     "kilbourne": kilbourne,
@@ -7279,7 +7281,7 @@ export const REGISTRY: RegistryDefinition = {
     "kec-ecommerce": "kec-ecommerce",
     "keke-international": "keke-international",
     "kenya-airways-cargo": "kenya-airways-cargo",
-    "kerry-express-tw": "universal",
+    "kerry-express-tw": "kerry-express-tw",
     "kerry-tj": "universal",
     "kex": "kex",
     "kex-express-hk": "kex-express-hk",
