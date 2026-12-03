@@ -1,4 +1,20 @@
 {
   "carrier": "tinikaa",
-  "entries": []
+  "entries": [
+    {"code": "Draft", "wording": "Request received", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A booking request before its fare is set."},
+    {"code": "Quoted", "wording": "Fare quoted", "stage": "registered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "AwaitingPayment", "wording": "Booking confirmed", "stage": "registered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "Paid", "wording": "Payment arranged", "stage": "registered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "Dispatching", "wording": "Finding a courier", "stage": "registered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "CourierAssigned", "wording": "Courier assigned", "stage": "registered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "PickupArrived", "wording": "Courier at pickup", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The courier is at the sender's, before the pickup."},
+    {"code": "PickedUp", "wording": "Picked up", "stage": "accepted", "language": "en", "confirmedBy": "bundle"},
+    {"code": "InTransit", "wording": "On the way", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "DeliveryFailed", "wording": "Delivery failed", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "The wording is the code in words; the server's own label is not in the page's script."},
+    {"code": "Returned", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The wording is the code in words; the server's own label is not in the page's script."},
+    {"code": "Delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "Completed", "wording": "Completed", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "Delivered and closed; the page's progress bar shows it as delivered. The wording is the code in words."},
+    {"code": "Cancelled", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The booking was called off. The wording is the code in words."},
+    {"code": "Disputed", "wording": "Disputed", "language": "en", "confirmedBy": "bundle", "note": "A complaint about the delivery, which says nothing of where the parcel is. The wording is the code in words."}
+  ]
 }

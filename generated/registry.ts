@@ -2337,6 +2337,7 @@ import { adapter as tiki } from '../carriers/tiki/adapter.js';
 import { adapter as timeDefiniteLogistics } from '../carriers/time-definite-logistics/adapter.js';
 import { adapter as timeMatters } from '../carriers/time-matters/adapter.js';
 import { adapter as timelyTitan } from '../carriers/timely-titan/adapter.js';
+import { adapter as tinikaa } from '../carriers/tinikaa/adapter.js';
 import { adapter as tinypack } from '../carriers/tinypack/adapter.js';
 import { adapter as tipsa } from '../carriers/tipsa/adapter.js';
 import { adapter as tirupatiCourier } from '../carriers/tirupati-courier/adapter.js';
@@ -5198,6 +5199,7 @@ export const REGISTRY: RegistryDefinition = {
     "time-definite-logistics": timeDefiniteLogistics,
     "time-matters": timeMatters,
     "timely-titan": timelyTitan,
+    "tinikaa": tinikaa,
     "tinypack": tinypack,
     "tipsa": tipsa,
     "tirupati-courier": tirupatiCourier,
@@ -8748,7 +8750,7 @@ export const REGISTRY: RegistryDefinition = {
     "time-definite-logistics": "time-definite-logistics",
     "time-matters": "time-matters",
     "timely-titan": "timely-titan",
-    "tinikaa": "universal",
+    "tinikaa": "tinikaa",
     "tinypack": "tinypack",
     "tipax": "universal",
     "tipsa": "tipsa",

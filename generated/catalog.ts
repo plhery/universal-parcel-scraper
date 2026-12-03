@@ -102978,7 +102978,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Lusaka",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tinikaa"
     },
     "canaryUrl": "https://tinikaa.com/track",
     "trackingUrlTemplate": "https://tinikaa.com/track?ref={trackingNumber}",

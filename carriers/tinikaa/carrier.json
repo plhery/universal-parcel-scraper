@@ -16,18 +16,49 @@
   "timezone": "Africa/Lusaka",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "tinikaa",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://tinikaa.com/track?ref={trackingNumber}",
     "searchUrl": "https://tinikaa.com/track",
     "canaryUrl": "https://tinikaa.com/track",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "service_name",
+      "location",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code"
+    ],
+    "discarded": [
+      "service_name",
+      "location",
+      "remarks"
+    ],
+    "unavailable": [
+      "eta",
+      "delivered_at",
+      "origin",
+      "destination",
+      "weight",
+      "recipient_name",
+      "signatory",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {
