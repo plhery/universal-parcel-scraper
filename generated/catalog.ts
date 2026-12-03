@@ -86902,7 +86902,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Indian/Maldives",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "redbox-mv",
+      "localClocks": true
     },
     "canaryUrl": "https://redbox.mv/",
     "trackingUrlTemplate": "https://redbox.mv/tracking?tracking_number={trackingNumber}",

@@ -1876,6 +1876,7 @@ import { adapter as rapidDespatch } from '../carriers/rapid-despatch/adapter.js'
 import { adapter as raydoLogistics } from '../carriers/raydo-logistics/adapter.js';
 import { adapter as rayspeed } from '../carriers/rayspeed/adapter.js';
 import { adapter as recibelo } from '../carriers/recibelo/adapter.js';
+import { adapter as redboxMv } from '../carriers/redbox-mv/adapter.js';
 import { adapter as redecarga } from '../carriers/redecarga/adapter.js';
 import { adapter as redpack } from '../carriers/redpack/adapter.js';
 import { adapter as redur } from '../carriers/redur/adapter.js';
@@ -4647,6 +4648,7 @@ export const REGISTRY: RegistryDefinition = {
     "raydo-logistics": raydoLogistics,
     "rayspeed": rayspeed,
     "recibelo": recibelo,
+    "redbox-mv": redboxMv,
     "redecarga": redecarga,
     "redpack": redpack,
     "redur": redur,
@@ -8073,7 +8075,7 @@ export const REGISTRY: RegistryDefinition = {
     "red-courier-gr": "universal",
     "red-express": "universal",
     "red-star-express": "universal",
-    "redbox-mv": "universal",
+    "redbox-mv": "redbox-mv",
     "redecarga": "redecarga",
     "redpack": "redpack",
     "redur": "redur",

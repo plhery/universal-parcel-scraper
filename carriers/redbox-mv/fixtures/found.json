@@ -1,0 +1,18 @@
+{
+  "tracking_number": "RB2603010001",
+  "medium": "Air",
+  "package_type": "Parcel",
+  "sender": "Example Store",
+  "origin": "Example Street 1, Shenzhen",
+  "consignee": "Example Recipient",
+  "destination": "Example House, Male",
+  "tracking_logs": [
+    { "icon": "Delivery01", "timestamp": "2026-03-01T06:30:00.000000Z", "description": "Order created", "location": "", "public_remarks": null },
+    { "icon": "Delivery05", "timestamp": "2026-03-03T10:15:00.000000Z", "description": "Received at origin warehouse", "location": "Shenzhen", "public_remarks": "" },
+    { "icon": "Delivery09", "timestamp": "2026-03-05T02:00:00.000000Z", "description": "Departed origin", "location": "Shenzhen", "public_remarks": null },
+    { "icon": "Delivery09", "timestamp": "2026-03-05T02:00:00.000000Z", "description": "Departed origin", "location": "Shenzhen", "public_remarks": null },
+    { "icon": "Delivery14", "timestamp": "2026-03-07T09:40:00.000000Z", "description": "Arrived at Male", "location": "Male", "public_remarks": null },
+    { "icon": "Delivery20", "timestamp": "2026-03-09T07:05:00.000000Z", "description": "Out for delivery", "location": "Male", "public_remarks": "Rider will call 7000000" },
+    { "icon": "Delivery30", "timestamp": "2026-03-09T09:32:00.000000Z", "description": "Delivered", "location": "Male", "public_remarks": "Received by Example Recipient" }
+  ]
+}

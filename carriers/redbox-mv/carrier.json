@@ -18,17 +18,47 @@
   "timezone": "Indian/Maldives",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "redbox-mv",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "service_name"
+  ],
   "portal": {
     "url": "https://redbox.mv/tracking?tracking_number={trackingNumber}",
     "helpUrl": "https://redbox.mv/contact",
     "canaryUrl": "https://redbox.mv/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "service_name",
+      "sender",
+      "recipient",
+      "origin",
+      "destination",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "service_name"
+    ],
+    "discarded": [
+      "sender",
+      "recipient",
+      "origin",
+      "destination",
+      "remarks"
+    ],
     "unavailable": []
   },
   "links": [
