@@ -61,9 +61,9 @@ export function pttStage(wording: string): ClassifiedWording | null {
 
 // "Talimat Verildi (Bekleme Süresini Değiştirme)": an instruction given for the item, such as a
 // new holding period at the office that keeps it, then "Talimat Etiketi Üretildi (…)", the label
-// printed for it. They move nothing.
+// printed for it. They move nothing, so the office's store exit after them keeps the stage the item had too.
 const INSTRUCTION = /^talimat (?:verildi|etiketi uretildi)\b/;
-const INSTRUCTION_NOTE = 'An instruction given for the item, such as a new holding period at the office that keeps it: the item does not move.';
+const INSTRUCTION_NOTE = 'An instruction given for the item, such as a new holding period at the office that keeps it: the item does not move, so it keeps the stage of the scan before it.';
 // "Depodan Gönderi Çıkartıldı": the office taking the item out of its store, at the same minute as its wait at
 // the office ("PTT İşyerinde Bekliyor"). The item stays at the office.
 const OUT_OF_STORE = /^depodan gonderi cikartildi$/;
