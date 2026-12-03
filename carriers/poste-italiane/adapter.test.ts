@@ -961,6 +961,19 @@ describe('Poste Italiane before Poste has a 5P code', () => {
     expect(sengi).toHaveBeenCalledWith(CODE, expect.objectContaining({ budgetMs: 15_000, signal: expect.any(AbortSignal) }));
   });
 
+  it("asks SENGI Express about an SDA C waybill Poste does not know yet, as about a 5P code", async () => {
+    // Synthetic: an SDA C waybill's shape, on SENGI's line to Poste as a Yanwen parcel for Italy showed it.
+    const WAYBILL = '9C9900A000001';
+    const sengi = vi.fn(async () => parseSengiExpress({ [WAYBILL]: [row({ trackingNumber: WAYBILL, serviceCode: 'CP' })] }, WAYBILL));
+    const notFound = async () => response({ idTracciatura: WAYBILL, esitoRicerca: '1' });
+    await expect(new PosteItalianeTracker({ fetcher: notFound, sengi }).fetch(WAYBILL))
+      .resolves.toMatchObject({ events: [expect.objectContaining({ provider_code: '10' })] });
+    expect(sengi).toHaveBeenCalledWith(WAYBILL, expect.anything());
+    sengi.mockClear();
+    await expect(new PosteItalianeTracker({ fetcher: notFound, sengi }).fetch('9C9900A00000')).rejects.toBeDefined();
+    expect(sengi).not.toHaveBeenCalled();
+  });
+
   it('ends a cancelled lookup as cancelled, not as not found', async () => {
     const controller = new AbortController();
     const sengi = vi.fn(async () => {

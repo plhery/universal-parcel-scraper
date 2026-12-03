@@ -103,8 +103,10 @@ it is its receipt from that post and reads as transit.
   `{"trackingNumberList": [number], "type": 1}` to `https://portal.sengiexpress.com/api-v2/tracking/web`,
   answers with the line's channel (`PI`) and its rows up to the hand-over to the last mile, which
   [AliExpress / Cainiao](../aliexpress/README.md) also gives as the earlier leg, and with an
-  empty object for a number it does not know. While Poste answers not found for a `5P` code,
-  tracking asks that tracker with what is left of the budget, fifteen seconds at most, and its
+  empty object for a number it does not know. The line also gives parcels SDA `C` waybills
+  (`1C`, `3C` or `9C`, four digits, a letter and six digits) before SDA has them. While Poste
+  answers not found for a `5P` code or such a waybill, tracking asks that tracker with what is
+  left of the budget, fifteen seconds at most, and its
   rows stand for Poste's answer only when all of them are on the line to Poste. Any other
   answer, or none, leaves Poste's not found. Recognition reads Poste alone. Those rows carry
   SENGI's codes, which Poste's own rows never do, and take SENGI's map.

@@ -35,8 +35,11 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const TRANSIENT_RETRY_DELAY_MS = 1_000;
 const MAX_RESPONSE_BYTES = 1_000_000;
 const MAX_EVENTS_TO_RETURN = 20;
-/** A `5P` code, which SENGI Express's line from China to Poste ("PI") gives a parcel before Poste has it. */
-const SENGI_LINE_CODE = /^5P[A-Z0-9]{11}$/;
+/**
+ * A `5P` code or an SDA `C` waybill, which SENGI Express's line from China to Poste ("PI") gives a
+ * parcel before Poste has it.
+ */
+const SENGI_LINE_CODE = /^(?:5P[A-Z0-9]{11}|[139]C\d{4}[A-Z]\d{6})$/;
 /** The most of a lookup's budget SENGI Express's tracker gets. */
 const SENGI_BUDGET_MS = 15_000;
 
@@ -364,7 +367,7 @@ export class PosteItalianeTracker {
   constructor(private readonly options: { timeoutMs?: number; fetcher?: typeof fetch; userAgent?: string; trawl?: TrawlClient | null; recorder?: StepRecorder; browserWsEndpoint?: string | null;
     /** Other egresses the searches spread over once the host's own one has no turn. */
     egressPool?: readonly Egress[];
-    /** SENGI Express's lookup, asked about a `5P` code Poste does not know yet. */
+    /** SENGI Express's lookup, asked about a code of its line Poste does not know yet. */
     sengi?: PosteItalianeSengiLookup } = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.fetcher = options.fetcher;
@@ -392,7 +395,7 @@ export class PosteItalianeTracker {
           return parsePosteItalianeTrackingResponse(payload, trackingNumber);
         } },
       { id: 'sengi',
-        // A `5P` code Poste does not know yet can be on SENGI Express's line to Poste, whose
+        // A `5P` code or an SDA `C` waybill Poste does not know yet can be on SENGI Express's line to Poste, whose
         // tracker holds the parcel from China until the hand-over. Only an answer on that
         // line stands for Poste's; any other leaves Poste's not found.
         enabled: !!this.options.sengi && SENGI_LINE_CODE.test(trackingNumber),
