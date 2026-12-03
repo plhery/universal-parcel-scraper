@@ -14,17 +14,50 @@
   "timezone": "Africa/Nairobi",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "karibu-parcels",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://karibuparcels.com/#tracking",
     "canaryUrl": "https://karibuparcels.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "location",
+      "origin",
+      "destination",
+      "phone"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "location"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "phone"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "delivered_at",
+      "proof_of_delivery",
+      "service_name",
+      "recipient_name",
+      "pickup_point",
+      "delivery_tracking_number"
+    ]
   },
   "links": [],
   "detection": []

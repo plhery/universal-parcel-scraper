@@ -1,4 +1,16 @@
 {
   "carrier": "karibu-parcels",
-  "entries": []
+  "entries": [
+    {"code": "created", "wording": "Created", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The first status the tracking form's script names: the parcel was entered."},
+    {"code": "booked", "wording": "Booked", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The parcel was booked and has not yet been handed in."},
+    {"code": "accepted", "wording": "Accepted", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "A station took the parcel in."},
+    {"code": "assigned", "wording": "Assigned", "language": "en", "confirmedBy": "bundle", "note": "The parcel was assigned for its next move, by the form's order after acceptance; it keeps the stage of the step before it."},
+    {"code": "in_transit", "wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The parcel is on its way between towns."},
+    {"code": "warehouse", "wording": "At Warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The parcel is held at a warehouse on its way."},
+    {"code": "arrived_at_destination", "wording": "Arrived", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The parcel reached its destination town; the form does not say whether it waits for collection."},
+    {"code": "picked", "wording": "Picked Up", "language": "en", "confirmedBy": "bundle", "note": "Named between arrival and delivery, without saying whether a rider or the receiver took the parcel; it keeps the stage of the step before it."},
+    {"code": "delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The parcel was delivered."},
+    {"code": "failed", "wording": "Failed", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The form's status for a parcel whose delivery failed."},
+    {"wording": "No parcel found with the provided details. Please check your phone number and tracking ID.", "language": "en", "confirmedBy": "live", "note": "Not a scan: the tracker's HTTP 404 answer for a number it holds nothing for, read as not found."}
+  ]
 }

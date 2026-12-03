@@ -61505,7 +61505,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Nairobi",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "karibu-parcels",
+      "localClocks": true
     },
     "canaryUrl": "https://karibuparcels.com/",
     "trackingSearchUrl": "https://karibuparcels.com/#tracking",
