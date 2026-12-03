@@ -107858,6 +107858,27 @@
     ],
     "detectionRules": []
   },
+  "twb": {
+    "displayName": "TWB",
+    "color": "#333333",
+    "aliases": [
+      "伯聚世通"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "twb",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.twbgo.com/web/track.html",
+    "trackingSearchUrl": "https://www.twbgo.com/web/track.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "two-day-transportation": {
     "displayName": "2 Day Transportation",
     "color": "#282d65",

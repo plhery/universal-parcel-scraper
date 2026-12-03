@@ -2470,6 +2470,7 @@ import { adapter as tupaq } from '../carriers/tupaq/adapter.js';
 import { adapter as turkonLine } from '../carriers/turkon-line/adapter.js';
 import { adapter as tuskLogistics } from '../carriers/tusk-logistics/adapter.js';
 import { adapter as tusou } from '../carriers/tusou/adapter.js';
+import { adapter as twb } from '../carriers/twb/adapter.js';
 import { adapter as twsExpress } from '../carriers/tws-express/adapter.js';
 import { adapter as uSpeedExpress } from '../carriers/u-speed-express/adapter.js';
 import { adapter as ubiSmartParcel } from '../carriers/ubi-smart-parcel/adapter.js';
@@ -5369,6 +5370,7 @@ export const REGISTRY: RegistryDefinition = {
     "turkon-line": turkonLine,
     "tusk-logistics": tuskLogistics,
     "tusou": tusou,
+    "twb": twb,
     "tws-express": twsExpress,
     "u-speed-express": uSpeedExpress,
     "ubi-smart-parcel": ubiSmartParcel,
@@ -8980,6 +8982,7 @@ export const REGISTRY: RegistryDefinition = {
     "tusass": "universal",
     "tusk-logistics": "tusk-logistics",
     "tusou": "tusou",
+    "twb": "twb",
     "two-day-transportation": "universal",
     "tws-express": "tws-express",
     "u-envios": "universal",

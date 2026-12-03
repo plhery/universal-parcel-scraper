@@ -107863,6 +107863,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "twb": {
+    "displayName": "TWB",
+    "color": "#333333",
+    "aliases": [
+      "伯聚世通"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "twb",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.twbgo.com/web/track.html",
+    "trackingSearchUrl": "https://www.twbgo.com/web/track.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "two-day-transportation": {
     "displayName": "2 Day Transportation",
     "color": "#282d65",
@@ -126843,6 +126864,7 @@ export const CARRIER_IDS = [
   "tusass",
   "tusk-logistics",
   "tusou",
+  "twb",
   "two-day-transportation",
   "tws-express",
   "u-envios",
@@ -130541,6 +130563,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tusass": [],
   "tusk-logistics": ["tusk-logistics-1"],
   "tusou": [],
+  "twb": [],
   "two-day-transportation": [],
   "tws-express": ["tws-express-1"],
   "u-envios": [],

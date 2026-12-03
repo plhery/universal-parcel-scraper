@@ -1548,6 +1548,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'max-express-ae': ['99999917'],
   'shaq-express': ['TEST0000000001'],
   tumaboda: ['TEST0000000001'],
+  twb: ['TEST0000000001'],
   vipex: ['TEST0000000001'],
 };
 
