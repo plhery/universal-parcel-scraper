@@ -17,18 +17,69 @@
   "timezone": "Africa/Dar_es_Salaam",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "global-express-tz",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "offset_timestamps"
+  ],
   "portal": {
     "url": "https://globalexpress.co.tz/tracking?number={trackingNumber}",
     "searchUrl": "https://globalexpress.co.tz/tracking",
     "canaryUrl": "https://globalexpress.co.tz/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "location",
+      "offset_timestamps",
+      "event_details",
+      "sender_name",
+      "recipient_name",
+      "driver_name",
+      "driver_phone",
+      "signatory",
+      "delivered_at",
+      "origin",
+      "destination",
+      "item_category"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "location",
+      "offset_timestamps",
+      "provider_code"
+    ],
+    "discarded": [
+      "event_details",
+      "sender_name",
+      "recipient_name",
+      "driver_name",
+      "driver_phone",
+      "signatory",
+      "delivered_at",
+      "origin",
+      "destination",
+      "item_category"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "destination_country",
+      "service_name",
+      "pickup_point",
+      "proof_of_delivery",
+      "delivery_tracking_number",
+      "parcel_count"
+    ]
   },
   "links": [
     {

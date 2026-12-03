@@ -889,6 +889,7 @@ import { adapter as giroCarga } from '../carriers/giro-carga/adapter.js';
 import { adapter as gjsguoji } from '../carriers/gjsguoji/adapter.js';
 import { adapter as glex } from '../carriers/glex/adapter.js';
 import { adapter as globalDeliveryNetwork } from '../carriers/global-delivery-network/adapter.js';
+import { adapter as globalExpressTz } from '../carriers/global-express-tz/adapter.js';
 import { adapter as globalSpeedLink } from '../carriers/global-speed-link/adapter.js';
 import { adapter as global99 } from '../carriers/global99/adapter.js';
 import { adapter as globalexp } from '../carriers/globalexp/adapter.js';
@@ -3670,6 +3671,7 @@ export const REGISTRY: RegistryDefinition = {
     "gjsguoji": gjsguoji,
     "glex": glex,
     "global-delivery-network": globalDeliveryNetwork,
+    "global-express-tz": globalExpressTz,
     "global-speed-link": globalSpeedLink,
     "global99": global99,
     "globalexp": globalexp,
@@ -6768,7 +6770,7 @@ export const REGISTRY: RegistryDefinition = {
     "glex": "glex",
     "global-business-tw": "universal",
     "global-delivery-network": "global-delivery-network",
-    "global-express-tz": "universal",
+    "global-express-tz": "global-express-tz",
     "global-parcel-service": "universal",
     "global-speed-link": "global-speed-link",
     "global99": "global99",

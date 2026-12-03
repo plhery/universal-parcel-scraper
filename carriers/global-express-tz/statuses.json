@@ -1,4 +1,13 @@
 {
   "carrier": "global-express-tz",
-  "entries": []
+  "entries": [
+    {"code": "pending", "wording": "Order Created", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The tracking page's script shows this code as Order Created: the parcel is registered and waiting for a courier."},
+    {"code": "assigned", "wording": "Courier Assigned", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "A courier is assigned and on the way to collect the parcel, which is not collected yet."},
+    {"code": "picked_up", "wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The courier collected the parcel and scanned it into the network."},
+    {"code": "in_transit", "wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The parcel is moving toward its delivery point."},
+    {"code": "delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The courier delivered the parcel."},
+    {"code": "confirmed", "wording": "Confirmed", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The delivery is confirmed and its proof of delivery generated, after the Delivered step."},
+    {"code": "cancelled", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's script shows this code as Cancelled: the shipment was cancelled."},
+    {"code": "failed", "wording": "Delivery Failed", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "The tracking page's script shows this code as Delivery Failed: the delivery could not be completed and the courier's team gets in touch."}
+  ]
 }

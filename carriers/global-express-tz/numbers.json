@@ -1,5 +1,24 @@
 {
   "carrier": "global-express-tz",
-  "gap": "No public page shows a Global Express Logistics tracking number.",
-  "records": []
+  "records": [
+    {
+      "number": "GEL-2026-000001",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://globalexpress.co.tz/tracking",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The example the tracking form prints in its search box. The tracker answers it with a parcel delivered in Dar es Salaam."
+    }
+  ]
 }

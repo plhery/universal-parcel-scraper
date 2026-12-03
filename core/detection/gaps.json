@@ -8080,5 +8080,11 @@
     "pattern": "^XDL\\d{8,11}$",
     "kind": "collision",
     "reason": "SmartKargo's specification gives DeliverDirect's air waybills as XDL and 8 to 11 digits. With nine digits that is the three letters and nine digits Purolator's and TNT Australia's rules offer, so a rule for the whole shape would take those numbers from them."
+  },
+  {
+    "carrier": "global-express-tz",
+    "pattern": "^GEL\\d{10}$",
+    "kind": "open",
+    "reason": "GEL, the year and a six-digit sequence is Global Express Logistics's own number form, but the tracking form's example is the one public number. A rule waits for more samples; the adapter answers explicit selection."
   }
 ]

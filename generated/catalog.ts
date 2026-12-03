@@ -44684,7 +44684,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Dar_es_Salaam",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "global-express-tz"
     },
     "canaryUrl": "https://globalexpress.co.tz/tracking",
     "trackingUrlTemplate": "https://globalexpress.co.tz/tracking?number={trackingNumber}",
