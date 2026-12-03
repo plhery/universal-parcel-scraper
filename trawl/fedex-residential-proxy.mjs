@@ -165,29 +165,43 @@ export function retryPoolSize(value) {
  * start: lookups running at once leave from different addresses, and each address takes its share.
  */
 export class GatewayRotation {
-  #uses; #next;
-  constructor(gateways, { start = Math.floor(Math.random() * gateways.length) } = {}) {
+  #uses; #next; #benched; #now;
+  constructor(gateways, { start = Math.floor(Math.random() * gateways.length), now = Date.now, benchMs = 60 * 60_000 } = {}) {
     if (!gateways.length) throw new Error('Set FEDEX_RETRY_PROXY_URL to the proxy gateway');
     this.gateways = gateways;
+    this.benchMs = benchMs;
     this.#uses = gateways.map(() => 0);
+    this.#benched = gateways.map(() => -Infinity);
+    this.#now = now;
     this.#next = ((start % gateways.length) + gateways.length) % gateways.length;
   }
 
   /** The live contexts on each gateway, by position. */
   get uses() { return [...this.#uses]; }
 
-  /** A gateway for a new context, and the release its context calls once, when it closes. */
+  /**
+   * Sets the gateway at `index` aside for `benchMs`: one that refuses the login, as an exit dropped from the account's
+   * list does, would refuse every context given it. While every gateway is set aside, each is taken again.
+   */
+  bench(index) {
+    if (Number.isInteger(index) && index >= 0 && index < this.gateways.length) this.#benched[index] = this.#now() + this.benchMs;
+  }
+
+  /** A gateway for a new context, its position in the list from 0, and the release its context calls once, when it closes. */
   take() {
     const count = this.gateways.length;
-    let best = this.#next;
-    for (let step = 1; step < count; step++) {
+    const now = this.#now();
+    const open = this.#benched.map(until => until <= now);
+    const usable = open.includes(true) ? open : open.map(() => true);
+    let best = -1;
+    for (let step = 0; step < count; step++) {
       const index = (this.#next + step) % count;
-      if (this.#uses[index] < this.#uses[best]) best = index;
+      if (usable[index] && (best < 0 || this.#uses[index] < this.#uses[best])) best = index;
     }
     this.#uses[best]++;
     this.#next = (best + 1) % count;
     let released = false;
-    return { gateway: this.gateways[best], release: () => { if (!released) { released = true; this.#uses[best]--; } } };
+    return { gateway: this.gateways[best], index: best, release: () => { if (!released) { released = true; this.#uses[best]--; } } };
   }
 }
 

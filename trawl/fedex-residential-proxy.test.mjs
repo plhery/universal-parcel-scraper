@@ -269,6 +269,23 @@ test('new contexts take the gateway fewest live contexts use, in turn, and give 
   assert.deepEqual(rotation.uses, [1, 1, 2]);
 });
 
+test('a gateway that refused the login is set aside for a while, unless every gateway is', () => {
+  let now = 0;
+  const rotation = new GatewayRotation(['g0', 'g1', 'g2'], { start: 0, now: () => now, benchMs: 1000 });
+  const first = rotation.take();
+  assert.deepEqual([first.gateway, first.index], ['g0', 0]);
+  rotation.bench(1);
+  assert.deepEqual([rotation.take(), rotation.take(), rotation.take()].map(item => item.gateway), ['g2', 'g0', 'g2']);
+  rotation.bench(0); rotation.bench(2);
+  // Every gateway is set aside: the one fewest contexts use comes back first.
+  assert.equal(rotation.take().gateway, 'g1');
+  now = 1000;
+  assert.deepEqual(rotation.uses, [2, 1, 2]);
+  assert.equal(rotation.take().gateway, 'g1');
+  rotation.bench(-1); rotation.bench(3); rotation.bench(0.5);
+  assert.deepEqual(rotation.uses, [2, 2, 2]);
+});
+
 test('browser waits are counted in cumulative buckets', () => {
   const histogram = new WaitHistogram([0.1, 1]);
   for (const seconds of [0.05, 0.5, 3, -1, Number.NaN]) histogram.observe(seconds);

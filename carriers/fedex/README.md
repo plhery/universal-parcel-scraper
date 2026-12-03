@@ -263,7 +263,11 @@ Each worker requires `FEDEX_RETRY_PROXY_URL`, names its route in `FEDEX_RETRY_RO
 tunnels every browser connection through its authenticated gateway without direct
 fallback, and attests page and API tunnels; a reply without that proof, or from the other
 route, is a transport failure (`datacenter_unverified`, `residential_unverified`). The
-exit's IP family remains unknown. Accepted sessions retain their original proxy context;
+exit's IP family remains unknown. A list of gateways gives each new browser context the one
+fewest live contexts use. A gateway that refuses the login (407), as an exit dropped from the
+account's list does, is set aside for an hour unless every gateway is, and the worker's
+`fedex.gateway-refusal` log names a refusing gateway by its position in the list, never by its
+address or login. Accepted sessions retain their original proxy context;
 rejected contexts are discarded. A context opens tunnels only while a lookup runs under its
 lease, so it carries nothing between lookups. Tunnel bytes count both directions and include
 browser dependencies; a lookup's are reported with its lease, and the worker's private

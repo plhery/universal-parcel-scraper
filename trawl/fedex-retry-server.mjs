@@ -22,11 +22,12 @@ let active = 0;
 const requests = { accepted: 0, busy: 0 };
 const browserWait = new WaitHistogram();
 
-// A gateway refusing tunnels, as when a pinned exit goes offline, otherwise shows only as a failed lookup.
+// A gateway refusing tunnels, as when a pinned exit goes offline, otherwise shows only as a failed lookup. The gateway is
+// named by its position in FEDEX_RETRY_PROXY_URL, from 1, never by its address or login.
 function reportRefusals(refused) {
   if (!refused?.tunnels) return;
   console.warn(JSON.stringify({ level: 'warn', event: 'fedex.gateway-refusal', tunnels: refused.tunnels,
-    pageTunnels: refused.page, apiTunnels: refused.api, status: refused.status, reason: refused.reason }));
+    pageTunnels: refused.page, apiTunnels: refused.api, status: refused.status, reason: refused.reason, gateway: refused.gateway }));
 }
 
 // A lookup's budget and its lease's grace: the lookups running at SIGTERM finish within it.
@@ -68,16 +69,18 @@ async function bind(browser) {
   const original = browser.newContext.bind(browser);
   const binding = { lease: null, refused: null, bytes: 0 };
   browser.newContext = async options => {
-    const { gateway, release } = rotation.take();
+    const { gateway, index, release } = rotation.take();
     let proxy;
     try {
       proxy = await createFedExResidentialProxy(gateway, { route,
         onBytes: n => { proxyBytes += n; binding.bytes += n; },
         onRefusal: ({ target, status, reason }) => {
+          // A gateway that refuses the login refuses every context given it: later contexts take another for a while.
+          if (status === 407) rotation.bench(index);
           const refused = binding.refused;
           if (!refused) return;
           refused.tunnels++; if (target === 'page' || target === 'api') refused[target]++;
-          refused.status = status; refused.reason = reason;
+          refused.status = status; refused.reason = reason; refused.gateway = index + 1;
         },
         lease: () => binding.lease, onUnleased: () => { unleasedTunnels++; } });
     } catch (error) { release(); throw error; }
@@ -136,7 +139,7 @@ async function lookup(body, signal, counted = true) {
       // lookup's tunnels. The browser stays: the session code keeps the context only if the lookup was accepted.
       const cancel = () => { lease.close(); };
       signal.addEventListener('abort', cancel, { once: true });
-      binding.lease = lease; binding.refused = { tunnels: 0, page: 0, api: 0, status: null, reason: null };
+      binding.lease = lease; binding.refused = { tunnels: 0, page: 0, api: 0, status: null, reason: null, gateway: null };
       const before = binding.bytes;
       let result;
       try {
