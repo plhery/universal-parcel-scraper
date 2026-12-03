@@ -3,7 +3,7 @@ import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
-import { BrtTracker, adapter, type BrtOriginLookup } from './adapter.js';
+import { BrtTracker, adapter, type BrtOriginLookup, type BrtRelabelLookup } from './adapter.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { isBrtCarrierDepot } from './depot.js';
 import { groupShipment, normalizeBrtNumber, parseBrt, partnerShipment, readBrt, stagedDpdLeg, withOnwardLeg, withOriginLeg } from './parser.js';
@@ -305,6 +305,26 @@ describe('BRT direct tracking', () => {
     expect(at('25.10.2026', '03.00').last_update).toBe('2026-10-25T03:00:00+01:00');
     expect(at('29.03.2026', '03.00').last_update).toBe('2026-03-29T03:00:00+02:00');
     expect(at('5.11.2026', '9.30').last_update).toBe('2026-11-05T09:30:00+01:00');
+  });
+
+  it('reads a code BRT labelled again on the page of the BRTcode the DPD group files it under', async () => {
+    const pages = (alias: string) => vi.fn<typeof fetch>(async (url) => response(String(url).includes(`brtCode=${OTHER}`) ? alias : negative()));
+    const relabeled = vi.fn<BrtRelabelLookup>(async () => OTHER);
+    const result = await new BrtTracker({ fetcher: pages(html.replaceAll(NUMBER, OTHER)), relabeled }).fetch(NUMBER, { budgetMs: 10_000 });
+    expect(relabeled).toHaveBeenCalledTimes(1);
+    expect(relabeled.mock.calls[0]![0]).toBe(NUMBER);
+    expect(relabeled.mock.calls[0]![1].budgetMs).toBeLessThan(10_000);
+    expect(result).toEqual(parseBrt(html.replaceAll(NUMBER, OTHER), OTHER));
+    // A code neither knows, a BRTcode BRT does not know either, or no answer from the group leaves BRT's negative.
+    for (const [lookup, alias] of [[async () => null, html], [async () => OTHER, negative(OTHER)], [async () => { throw new Error('Sample outage'); }, html]] as const) {
+      await expect(new BrtTracker({ fetcher: pages(alias), relabeled: vi.fn<BrtRelabelLookup>(lookup) }).fetch(NUMBER))
+        .rejects.toMatchObject({ kind: 'not_found' });
+    }
+    // Any other answer is BRT's own.
+    const found = vi.fn<BrtRelabelLookup>();
+    await new BrtTracker({ fetcher: vi.fn<typeof fetch>().mockResolvedValue(response()), relabeled: found }).fetch(NUMBER);
+    await expect(new BrtTracker({ fetcher: vi.fn<typeof fetch>().mockResolvedValue(response(notFoundPage)), relabeled: found }).fetch(NUMBER)).rejects.toThrow();
+    expect(found).not.toHaveBeenCalled();
   });
 
   it('reports only the scoped matching TIS0868 parcel-label negative', () => {

@@ -162,6 +162,12 @@ search reaches, so these exact replies stay inconclusive with the reason
 `portal_not_found`, unless a partner shows a BRTcode bound for Italy. A shipment shown with an empty scan table is a `NoHistoryError`.
 Empty replies, redirects and generic HTTP errors remain inconclusive.
 
+BRT labels some parcels again under a BRTcode of its own, and answers the fourteen-digit code the
+sender printed with the parcel-label error. The DPD group's guest service finds such a parcel by
+that code and names it as the parcel's original code: tracking then reads BRT's page for the
+BRTcode DPD gives, when DPD places the parcel in Italy. A reply naming another original code, as
+one for another parcel of the shipment can, leaves BRT's negative. Recognition reads BRT alone.
+
 Links to the shipment pages (`/vas/sped_…`) and the root of vas.brt.it name
 BRT; its other pages, such as pickup orders and help, name none. Any link to
 mybrt.it, the consumer portal, names BRT: La Poste names its partner DPD with

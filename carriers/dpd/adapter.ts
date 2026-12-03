@@ -437,6 +437,20 @@ function newestFirst(events: CarrierEvent[]): CarrierEvent[] {
     .map(({ event }) => event);
 }
 
+/**
+ * The parcel a guest reply files a sender's own code under: DPD found it by that code
+ * (`BY_SHIPMENT_ID`), names the code as the parcel's original one and places the parcel in
+ * `country`. A reply naming another original code, as one for another parcel of the shipment
+ * can, binds nothing.
+ */
+export function dpdOriginalCodeParcel(payload: unknown, code: string, country: string): string | null {
+  if (!isRecord(payload)) return null;
+  const parcel = clean(payload.parcelNumber ?? payload.shipmentId);
+  const current = isRecord(payload.status) ? payload.status : {};
+  return payload.parcelSearchType === 'BY_SHIPMENT_ID' && clean(payload.shipmentOriginalCode) === code
+    && /^\d{14}$/.test(parcel) && parcel !== code && known(current.countryCode).toUpperCase() === country ? parcel : null;
+}
+
 export function parseDPDTrackingApi(
   payload: unknown,
   trackingNumber: string,
@@ -1048,6 +1062,23 @@ export class DPDTracker {
       return true;
     } catch (error) {
       if (error instanceof DPDTrackingError) return false;
+      throw this.reported(error);
+    }
+  }
+
+  /**
+   * The parcel number the guest service files a sender's own code under, as BRT's are when it
+   * labels a parcel again. Null when DPD does not answer with the parcel that code belongs to.
+   * Guest API only; a positive not-found is null, and any other failure stays a failure.
+   */
+  async originalCodeParcel(raw: string, context: TrackingContext = {}): Promise<string | null> {
+    const code = dpdParcelNumber(raw);
+    if (!code) return null;
+    const lookup = lookupBudget(context, this.budgetMs, UNITS[this.country].carrier);
+    try {
+      return dpdOriginalCodeParcel(await this.detailsWithFreshToken(code, undefined, lookup), code, this.country);
+    } catch (error) {
+      if (error instanceof DPDTrackingError) return null;
       throw this.reported(error);
     }
   }

@@ -1,5 +1,5 @@
 import { accepted, readerLanguage, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { BudgetExceededError, IndeterminateError, MaintenanceError, SchemaError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
+import { BudgetExceededError, IndeterminateError, MaintenanceError, NotFoundError, SchemaError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
@@ -26,6 +26,9 @@ const PAGE_BEFORE_GROUP_MS = 8_000;
 /** A partner's lookup of the number BRT tracks a parcel under. */
 export type BrtOriginLookup = (number: string, context: TrackingContext) => Promise<CarrierResult>;
 
+/** The BRTcode BRT gave a parcel it labelled again, from the code the sender printed, or null. */
+export type BrtRelabelLookup = (code: string, context: TrackingContext) => Promise<string | null>;
+
 /** The languages BRT's pages label scans in. */
 export type BrtLanguage = 'en' | 'it';
 
@@ -34,13 +37,15 @@ export class BrtTracker {
     /** The lookups of partners that bring parcels from abroad, by the BRTcode they share. */
     origins?: Partial<Record<BrtOriginPartner, BrtOriginLookup>>;
     /** The DPD group's guest service, read while BRT's tracker is down. */
-    group?: BrtOriginLookup } = {}) {}
+    group?: BrtOriginLookup;
+    /** The DPD group's guest service, read for a fourteen-digit code BRT's labels do not carry. */
+    relabeled?: BrtRelabelLookup } = {}) {}
 
   /**
    * `language` labels the scans. A page in Italian with a label the map has no
    * English for is asked again in English, which the map reads in full.
    */
-  fetch(raw: string, context: TrackingContext = {}, language: BrtLanguage = 'en') {
+  fetch(raw: string, context: TrackingContext = {}, language: BrtLanguage = 'en'): Promise<CarrierResult> {
     const number = normalizeBrtNumber(raw);
     const budgetMs = context.budgetMs ?? 15_000;
     const groupRoute = number.length === 14 && Boolean(this.options.group);
@@ -161,6 +166,26 @@ export class BrtTracker {
         if (!answer) throw previousError;
         return groupShipment(answer);
       },
+    }, {
+      id: 'relabel',
+      // BRT labels some parcels again under a BRTcode of its own, and its page then knows nothing of the code the
+      // sender printed. The DPD group's guest service files the parcel under that code: BRT's page for the BRTcode it
+      // names is the parcel's history. When neither knows the code, BRT's negative stands.
+      enabled: number.length === 14 && Boolean(this.options.relabeled),
+      recovers: (error) => error instanceof NotFoundError && error.provider === 'BRT',
+      run: async ({ signal, remainingMs, previousError }) => {
+        const deadline = performance.now() + remainingMs;
+        const code = await this.options.relabeled!(number, { signal, budgetMs: Math.floor(remainingMs / 2) }).catch(() => {
+          context.signal?.throwIfAborted();
+          return null;
+        });
+        const left = Math.floor(deadline - performance.now());
+        if (!code || code === number || left <= 0) throw previousError;
+        const { fetcher, userAgent, origins, group } = this.options;
+        return new BrtTracker({ fetcher, userAgent, origins, group }).fetch(code, { signal, budgetMs: left }, language).catch((error: unknown) => {
+          throw error instanceof NotFoundError ? previousError : error;
+        });
+      },
     }]);
   }
 }
@@ -176,8 +201,9 @@ export const adapter: AdapterFactory = environment => {
   const tracking = new BrtTracker({ ...transport, recorder: environment.recorder, origins: {
     chronopost: (number, context) => chronopost.fetch(number, context),
     dpd: (number, context) => dpd.fetch(number, '', context).then(stagedDpdLeg),
-  }, group: (number, context) => group.fetch(number, '', context) });
-  return { id: 'brt', recordsSteps: true, steps: ['direct', 'partner', 'group'],
+  }, group: (number, context) => group.fetch(number, '', context),
+  relabeled: (code, context) => group.originalCodeParcel(code, context) });
+  return { id: 'brt', recordsSteps: true, steps: ['direct', 'partner', 'group', 'relabel'],
     track: (input, context) => tracking.fetch(input.number, context, readerLanguage(input, ['it']) ?? 'en'),
     recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeBrtNumber(number))) };
 };

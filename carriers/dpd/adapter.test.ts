@@ -10,6 +10,7 @@ import {
   DPDTracker,
   DPDTrackingError,
   adapter,
+  dpdOriginalCodeParcel,
   parseDPDTrackingApi,
   parseDPDTrackingHtml,
 } from './adapter.js';
@@ -1005,6 +1006,22 @@ describe('DPD status vocabulary', () => {
 });
 
 describe('DPDTracker steps', () => {
+  it('names the parcel a sender\'s own code is filed under only when DPD found it by that code', async () => {
+    const parcel = '08400000000001';
+    const filed = { ...READY_FOR_COLLECTION, parcelNumber: parcel, shipmentId: parcel, parcelSearchType: 'BY_SHIPMENT_ID',
+      shipmentOriginalCode: TRACKING_NUMBER, status: { ...READY_FOR_COLLECTION.status, countryCode: 'IT' } };
+    expect(dpdOriginalCodeParcel(filed, TRACKING_NUMBER, 'IT')).toBe(parcel);
+    // Another original code, as another parcel of the shipment has, another search, another country or the code itself bind nothing.
+    for (const reply of [{ ...filed, shipmentOriginalCode: '26300000000001' }, { ...filed, parcelSearchType: 'BY_PARCEL_NUMBER' },
+      { ...filed, status: { ...filed.status, countryCode: 'FR' } }, { ...filed, parcelNumber: TRACKING_NUMBER, shipmentId: TRACKING_NUMBER }, null]) {
+      expect(dpdOriginalCodeParcel(reply, TRACKING_NUMBER, 'IT')).toBeNull();
+    }
+    mockGuestApi(Response.json(filed));
+    await expect(new DPDTracker({ country: 'IT', timeoutMs: 1_000, trawl: null }).originalCodeParcel(TRACKING_NUMBER)).resolves.toBe(parcel);
+    mockGuestApi(refusal('PARCEL_NOT_FOUND'));
+    await expect(new DPDTracker({ country: 'IT', timeoutMs: 1_000, trawl: null }).originalCodeParcel(TRACKING_NUMBER)).resolves.toBeNull();
+  });
+
   it('serves the lookup from the direct guest protocol and records one step', async () => {
     const fetcher = mockGuestApi(Response.json(READY_FOR_COLLECTION));
     const { recorder, steps } = recordingRecorder();
