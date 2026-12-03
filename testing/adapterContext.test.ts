@@ -1598,6 +1598,13 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'yuexi-logistics': ['YX0000000001'],
   hzt: ['TEST0000000001'],
   sumxpress: ['SM0000000001'],
+  shenghang: ['TEST0000000001'],
+  'cn-express-za': ['CN0000000000001'],
+  'jet-global': ['TEST0000000001'],
+  jikuaida: ['TEST0000000001'],
+  'branding-worldwide': ['TEST0000000001'],
+  'kym-express': ['TEST0000000001'],
+  yuntor: ['YT000000000001'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {
