@@ -61950,7 +61950,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^JYD[A-Z]{2}\\d{10}YQ$",
+        "confidence": "high"
+      }
+    ]
   },
   "jytwl": {
     "displayName": "JYTWL",
@@ -130470,7 +130475,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "juxin-international": [],
   "juyuanwuliu": [],
   "jy-express": [],
-  "jytd": [],
+  "jytd": ["jytd-1"],
   "jytwl": ["jytwl-1"],
   "k-line-roro": [],
   "kaishengda": [],

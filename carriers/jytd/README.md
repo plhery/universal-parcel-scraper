@@ -22,6 +22,10 @@ is needed.
 
 - The record's tracking number is the forwarder's own waybill. On the Israel line the record copies
   Israel Post's scans under it and names no other number, so nothing is handed on.
+- On the line to France the delivery carrier's twelve-character number takes the tracking number.
+  The interface then holds no row for the waybill, and the tracking page finds the order by it
+  without showing it: the page's lone shipment, its form echoing the waybill alone, answers it, and
+  the number it shows is passed on as the delivery carrier's.
 - The warehouse's rows, which carry a kind code, the order's rows, placed nowhere, and the export and
   departure rows placed in China or at Hong Kong's airport are on the platform's Beijing clock, which
   is Hong Kong's too. Rows placed abroad, Israel Post's copies and the landing at Tel Aviv, keep their
@@ -43,8 +47,8 @@ cannot be read or does not show the number. No delivery estimate or weight.
 
 ## Numbers
 
-The sample comes from a tracking directory's JYTD page. No detection rule claims a Jieyi Tongda
-layout.
+Jieyi Tongda's waybills are `JYD`, two letters, ten digits and `YQ`, and `jytd-1` selects them.
+The public sample comes from a tracking directory's JYTD page.
 
 ## Links
 

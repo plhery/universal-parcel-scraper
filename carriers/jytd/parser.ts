@@ -45,13 +45,15 @@ export function jytdClock(row: HualeiRow): 'platform' | 'wall' {
 }
 
 /**
- * Jieyi Tongda's (捷易通达, JYTD) tenant of the Hualei platform. Its line to Israel copies Israel
- * Post's scans into the record under the forwarder's own waybill, which the record's tracking
- * number holds; the record names no other number.
+ * Jieyi Tongda's (捷易通达, JYTD) tenant of the Hualei platform. Its waybills are JYD, two letters,
+ * ten digits and YQ. Its line to Israel copies Israel Post's scans into the record under the
+ * waybill, which the record's tracking number holds; the record names no other number. On its line
+ * to France the delivery carrier's number takes the tracking number, and the tracking page finds
+ * the order by the waybill without showing it.
  */
 export const JYTD: HualeiTenant = {
   carrier: 'jytd', provider: PROVIDER, origin: JYTD_ORIGIN, stage: jytdStage, split: splitJytdRow, clock: jytdClock,
-  notice: (_code, wording) => isJytdNotice(wording),
+  notice: (_code, wording) => isJytdNotice(wording), ownNumber: /^JYD[A-Z]{2}\d{10}YQ$/,
 };
 
 /** The track interface's reply, its rows lost to GBK taken from the tracking page when given, or null when it holds no row for the number. */

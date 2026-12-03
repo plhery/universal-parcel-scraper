@@ -12,6 +12,9 @@ import statuses from './statuses.json' with { type: 'json' };
 // The public sample from a tracking directory's JYTD page, and a number in a shape the tracker cannot hold.
 const NUMBER = 'JYDIL5000307459YQ';
 const UNKNOWN = 'ZZ0000000000ZZ';
+// A made-up waybill on the line to France, and the delivery carrier's number its record shows instead.
+const FRANCE = 'JYDXB9999999990YQ';
+const PARTNER = 'XB9999999991';
 // The lookup's moment, after the fixture's newest row.
 const READ_AT = Date.parse('2026-11-25T00:00:00Z');
 type Reply = ReturnType<typeof JSON.parse>;
@@ -23,8 +26,13 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 const row = (clock: string, content: string, location = '', code = '') => ({ clock, content, location, code });
 
 describe('Jieyi Tongda numbers', () => {
-  it('leaves the waybill to detection and reads the number out of a link to its tracker', () => {
-    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'none' });
+  it('selects JYD, two letters, ten digits and YQ, and reads the number out of a link to its tracker', () => {
+    for (const waybill of [NUMBER, FRANCE]) {
+      expect(detectCarrierMatch(waybill), waybill).toMatchObject({ carrier: 'jytd', confidence: 'high', candidates: ['jytd'] });
+    }
+    for (const other of ['JYDXB999999999YQ', 'JYDXB99999999900YQ', 'JYDX19999999990YQ', 'JXDXB9999999990YQ', 'JYDXB9999999990YR']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('jytd');
+    }
     expect(parseTrackingInput(`http://123.207.50.250:8082/trackIndex.htm?documentCode=${NUMBER}`))
       .toMatchObject({ trackingNumber: NUMBER, carrier: 'jytd' });
   });
@@ -143,6 +151,21 @@ describe('Jieyi Tongda tracking adapter', () => {
       row('2026-07-17 15:31:51', 'The package leaves the operation center', 'SHENZHEN', 'SHIPMENT'),
       row('2026-07-15 13:21:23', 'The electronic information of the package has been received')].map((each) => jytdClock(each)))
       .toEqual(['wall', 'wall', 'platform', 'platform', 'platform', 'platform']);
+  });
+
+  it('answers a waybill to France by the page’s lone shipment, whose number is the delivery carrier’s', async () => {
+    // The page found the order by the waybill, echoing it in its form, and shows the partner's number in its place.
+    const france = (echo: string, shown = PARTNER) => page('page-delivered').replaceAll(NUMBER, shown).replace(`id='codes' value='${shown}`, `id='codes' value='${echo}`);
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(france(FRANCE)));
+    const result = await adapter(environment(fetcher)).track({ number: FRANCE });
+    expect(result).toMatchObject({ current_stage: 'delivered', delivery_tracking_number: PARTNER });
+    expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'POST', body: new URLSearchParams({ documentCode: FRANCE }) });
+    // Another echoed number, or a shipment under another of its waybills, is no answer.
+    for (const [echo, shown] of [['JYDXB9999999992YQ', PARTNER], [FRANCE, 'JYDXB9999999992YQ']] as const) {
+      expect(() => parseJytdPage(france(echo, shown), FRANCE, READ_AT), `${echo} ${shown}`).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    }
+    // On the line to Israel the record's tracking number is the waybill itself, and nothing is handed on.
+    expect(parseJytdPage(page('page-delivered'), NUMBER, READ_AT)).not.toHaveProperty('delivery_tracking_number');
   });
 
   it('reads the no-row answer for an unknown number, which the page settles as not found', async () => {

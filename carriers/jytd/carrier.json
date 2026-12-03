@@ -80,5 +80,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "jytd-1",
+      "pattern": "^JYD[A-Z]{2}\\d{10}YQ$",
+      "confidence": "high"
+    }
+  ]
 }

@@ -15,10 +15,22 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "jytd",
+        "confidence": "high"
       },
       "note": "The example tracking number a tracking directory's JYTD page shows. Jieyi Tongda's tracker answers it with a parcel flown from Shenzhen through Hong Kong to Israel and delivered by Israel Post, whose scans the record copies under the forwarder's waybill."
+    },
+    {
+      "number": "JYDXB9999999990YQ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-03",
+      "expect": {
+        "carrier": "jytd",
+        "confidence": "high"
+      },
+      "note": "Made-up waybill in the shape of one Jieyi Tongda's tracking page found an order to France by: JYD, two letters, ten digits and YQ. The page showed the delivery carrier's twelve-character number in its place."
     }
   ]
 }
