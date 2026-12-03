@@ -1,0 +1,58 @@
+{
+  "id": "ylt-global-cargo",
+  "displayName": "YLT Global Cargo",
+  "aliases": [
+    "YLT Global",
+    "YLT Cargo",
+    "亿俐缇国际货运",
+    "亿俐缇国际货运代理",
+    "广州亿俐缇国际货运",
+    "亿俐缇"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#ff6637"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ylt-global-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://web.gosun2.com/#/queryTrack",
+    "canaryUrl": "https://web.gosun2.com/",
+    "helpUrl": "https://www.ylt-global.com/",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location",
+      "destination_country",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

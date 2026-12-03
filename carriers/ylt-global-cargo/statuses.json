@@ -1,0 +1,6 @@
+{
+  "carrier": "ylt-global-cargo",
+  "entries": [
+    {"wording": "货物已派送并签收", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "The delivery: the track query offers the signed receipt on the track whose wording holds it."}
+  ]
+}

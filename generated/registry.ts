@@ -3077,6 +3077,7 @@ import { adapter as yiyaInternational } from '../carriers/yiya-international/ada
 import { adapter as yji } from '../carriers/yji/adapter.js';
 import { adapter as yjsChina } from '../carriers/yjs-china/adapter.js';
 import { adapter as ylexp } from '../carriers/ylexp/adapter.js';
+import { adapter as yltGlobalCargo } from '../carriers/ylt-global-cargo/adapter.js';
 import { adapter as yolKargo } from '../carriers/yol-kargo/adapter.js';
 import { adapter as yongchengInternational } from '../carriers/yongcheng-international/adapter.js';
 import { adapter as yongmaLogis } from '../carriers/yongma-logis/adapter.js';
@@ -6312,6 +6313,7 @@ export const REGISTRY: RegistryDefinition = {
     "yji": yji,
     "yjs-china": yjsChina,
     "ylexp": ylexp,
+    "ylt-global-cargo": yltGlobalCargo,
     "yol-kargo": yolKargo,
     "yongcheng-international": yongchengInternational,
     "yongma-logis": yongmaLogis,
@@ -10319,6 +10321,7 @@ export const REGISTRY: RegistryDefinition = {
     "yji": "yji",
     "yjs-china": "yjs-china",
     "ylexp": "ylexp",
+    "ylt-global-cargo": "ylt-global-cargo",
     "yme": "universal",
     "yol-kargo": "yol-kargo",
     "yongcheng-international": "yongcheng-international",
