@@ -28,19 +28,41 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "yuexi-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country"
+  ],
   "portal": {
     "url": "https://www.yxlg.com/track.html?no={trackingNumber}",
     "searchUrl": "https://www.yxlg.com/track.html",
     "helpUrl": "https://www.yxlg.com/contact.html",
     "canaryUrl": "https://www.yxlg.com/track.html",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "origin"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [
+      "origin"
+    ],
+    "unavailable": [
+      "eta"
+    ]
   },
   "links": [
     {

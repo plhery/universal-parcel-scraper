@@ -6957,6 +6957,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'tonda-global': 'The tracking page takes the numbers from its q parameter and draws the rows the adapter reads, and no public waybill is known to check the page against.',
   yha: 'The tracking page takes the number from its manifestId parameter and draws the rows the adapter reads, and no public waybill is known to check the page against.',
   'qiantong-hk': 'The page reads the number from its address fragment and draws the waybill the adapter reads, and no public waybill is known to check the page against.',
+  'yuexi-logistics': 'The tracking page takes the number from its no parameter and draws the shipment the adapter reads, and no public waybill is known to check the page against.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];

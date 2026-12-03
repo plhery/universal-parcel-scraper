@@ -1,0 +1,41 @@
+{
+  "code": "0",
+  "data": [
+    {
+      "trackNo": "YX0000000001",
+      "orderState": "派送中",
+      "withStatName": "深圳",
+      "destName": "MY",
+      "lastPodDatetime": 1795824900000,
+      "podList": [
+        {
+          "podDatetime": 1795144200000,
+          "podStatusRemark": "仓库已收货",
+          "podStatName": "深圳"
+        },
+        {
+          "podDatetime": 1795336200000,
+          "podStatusRemark": "货物已装柜出运",
+          "podStatName": "深圳"
+        },
+        {
+          "podDatetime": 1795657500000,
+          "podStatusRemark": "已到达目的港",
+          "podStatName": "Port Klang"
+        },
+        {
+          "podDatetime": 1795746000000,
+          "podStatusRemark": "清关中",
+          "podStatName": "Port Klang"
+        },
+        {
+          "podDatetime": 1795824900000,
+          "podStatusRemark": "派送中",
+          "podStatName": "Kuala Lumpur"
+        }
+      ]
+    }
+  ],
+  "msg": "请求成功",
+  "solution": "请求成功"
+}
