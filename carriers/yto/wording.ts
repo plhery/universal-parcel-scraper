@@ -23,14 +23,18 @@ export function ytoRelayedWording(description: string): string {
 // An overseas centre's scan names the centre before its label: "<centre>,已收入".
 const OVERSEAS = /^([^,，【】]{1,100})[,，]([^,，【】]{1,60})$/u;
 
+// The city a parcel passes through on its way between centres, "快件途径<city>" (code 123), as YTO writes 途经.
+const PASSING = /^快件途[径经]【?([^【】，,。；;\s]{1,40})】?[。.]?$/u;
+
 /**
  * The place a transit scan's description names first, "您的快件已经到达【<place>】…" or
- * "您的快件离开【<place>】，已发往【…】", or, on an overseas centre's scan, the centre
- * "<centre>,<label>" names, for a scan the feed sends without its place.
+ * "您的快件离开【<place>】，已发往【…】", the city "快件途径<city>" names, or, on an overseas
+ * centre's scan, the centre "<centre>,<label>" names, for a scan the feed sends without its place.
  */
 export function ytoDescribedPlace(description: string, overseas = false): string | undefined {
   const text = description.trim();
-  const place = (/^您的快件(?:已经)?(?:到达|离开)【([^【】]{1,100})】/u.exec(text) ?? (overseas ? overseasScan(text) : null))?.[1]?.trim();
+  const place = (/^您的快件(?:已经)?(?:到达|离开)【([^【】]{1,100})】/u.exec(text) ?? PASSING.exec(text)
+    ?? (overseas ? overseasScan(text) : null))?.[1]?.trim();
   return place && !CONTACT.test(place) ? place : undefined;
 }
 

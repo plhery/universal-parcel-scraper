@@ -143,6 +143,18 @@ describe('YTO domestic parser', () => {
       { provider_code: '131', stage: 'in_transit', description: 'Loaded for transport', location: 'Example departure hub' },
     ]);
     expect(JSON.stringify(result)).not.toMatch(/95000|热线/);
+    // The city a parcel passes through between centres is the place of its city information.
+    const passing = structuredClone(value);
+    passing[0].waybillProcessInfo = [{ waybillNo: NUMBER, opTime: '2026-01-04 12:59:34', opCode: '123', description: '快件途径示例市' },
+      { waybillNo: NUMBER, opTime: '2026-01-04 06:50:03', opCode: '123', description: '快件途经示例自治州' }];
+    expect(parseYto(passing, NUMBER).events?.map(({ provider_code, stage, description, location }) => ({ provider_code, stage, description, location }))).toEqual([
+      { provider_code: '123', stage: 'in_transit', description: 'In transit', location: '示例市' },
+      { provider_code: '123', stage: 'in_transit', description: 'In transit', location: '示例自治州' },
+    ]);
+    for (const description of ['快件途径示例市，请联系派件员13000000000', '快件途径', '快件城市信息']) {
+      passing[0].waybillProcessInfo[0].description = description;
+      expect(parseYto(passing, NUMBER).events?.[0]!.location, description).toBeUndefined();
+    }
     // A contact in the first bracket is no place, and a code without a label of its own stays malformed.
     value[0].waybillProcessInfo[0].description = '您的快件已经到达【派件员 Example 13000000000】';
     expect(parseYto(value, NUMBER).events?.[0]!.location).toBeUndefined();
