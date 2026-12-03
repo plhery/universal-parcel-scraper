@@ -1,0 +1,12 @@
+[
+  { "status": "closed_normal", "created_at": "2026-03-10T09:00:00.000+08:00", "station": "台中站" },
+  { "status": "delivery_arrived", "created_at": "2026-03-09T15:20:00.000+08:00", "station": "台中站" },
+  { "status": "delivery_departure", "created_at": "2026-03-09T08:40:00.000+08:00", "station": "台中站" },
+  { "status": "transfer_arrived", "created_at": "2026-03-08T23:10:00.000+08:00", "station": "台中站" },
+  { "status": "transfer_departure", "created_at": "2026-03-08T19:05:00.000+08:00", "station": "台北站" },
+  { "status": "transfer_departure", "created_at": "2026-03-08T19:05:00.000+08:00", "station": "台北站" },
+  { "status": "pickup_arrived", "created_at": "2026-03-08T17:30:00.000+08:00", "station": "台北站" },
+  { "status": "pickup_departure", "created_at": "2026-03-08T14:00:00.000+08:00", "station": "台北站" },
+  { "status": "dispatched", "created_at": "2026-03-08T10:15:00.000+08:00", "station": "台北站" },
+  { "status": "new_order", "created_at": "2026-03-08T09:50:00.000+08:00", "station": null }
+]

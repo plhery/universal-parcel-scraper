@@ -19,6 +19,8 @@ const profiles = {
   chinaqingguan: { width: 50, height: 24, format: 'gif', crop: { left: 1, top: 1, width: 48, height: 22 }, keepAspect: true },
   'professional-couriers': { width: 160, height: 44, format: 'png' },
   sunspeedy: { width: 90, height: 30, format: 'png' },
+  // CTC Express's Rucaptcha letters, spread across a wide picture, read best stretched whole to the input.
+  'ctc-express': { width: 220, height: 70, format: 'png', fit: 'fill' },
   // MoreLink's letters read best kept to the picture's proportions.
   morelink56: { width: 131, height: 41, format: 'jpeg', keepAspect: true },
   // Zhengxin Xiaofeixia's four digits, on a picture as small as PAD's.

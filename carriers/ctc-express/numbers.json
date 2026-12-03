@@ -32,7 +32,7 @@
           "sending"
         ]
       },
-      "note": "TrackShip's CTC Express page gives it as a tracking number example. CTC Express's tracker asks for an image CAPTCHA, so it has not been looked up.",
+      "note": "TrackShip's CTC Express page gives it as a tracking number example. CTC Express's tracker does not hold it.",
       "quarantine": true
     }
   ]

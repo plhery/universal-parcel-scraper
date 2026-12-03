@@ -1514,6 +1514,7 @@ import { statusMap as haixinExpress } from '../../carriers/haixin-express/status
 import { statusMap as skyjetLogistics } from '../../carriers/skyjet-logistics/status.js';
 import { statusMap as yunyiExpress } from '../../carriers/yunyi-express/status.js';
 import { statusMap as quanminJiyun } from '../../carriers/quanmin-jiyun/status.js';
+import { statusMap as ctcExpress } from '../../carriers/ctc-express/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
@@ -2180,6 +2181,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'skyjet-logistics': skyjetLogistics,
   'yunyi-express': yunyiExpress,
   'quanmin-jiyun': quanminJiyun,
+  'ctc-express': ctcExpress,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,

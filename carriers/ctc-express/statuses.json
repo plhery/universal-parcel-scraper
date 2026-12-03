@@ -1,4 +1,16 @@
 {
   "carrier": "ctc-express",
-  "entries": []
+  "entries": [
+    {"code": "new_order", "wording": "新單", "stage": "registered", "language": "zh", "confirmedBy": "bundle", "note": "Status code and label the tracking page's script gives."},
+    {"code": "pickup_exception", "wording": "取件異常", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "Status code and label the tracking page's script gives."},
+    {"code": "pickup_departure", "wording": "已取件", "stage": "accepted", "language": "zh", "confirmedBy": "bundle", "note": "Status code and label the tracking page's script gives."},
+    {"code": "pickup_arrived", "wording": "取件到站", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "Status code and label the tracking page's script gives. The parcel reached the station after its pickup."},
+    {"code": "transfer_departure", "wording": "轉運中", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "Status code and label the tracking page's script gives."},
+    {"code": "transfer_arrived", "wording": "轉運到站", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "Status code and label the tracking page's script gives."},
+    {"code": "back_to_station", "wording": "回站保管", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "Status code and label the tracking page's script gives. Kept at the station, as after a delivery round that did not hand the parcel over."},
+    {"code": "delivery_departure", "wording": "配送中", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "bundle", "note": "Status code and label the tracking page's script gives."},
+    {"code": "delivery_exception", "wording": "配送異常", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "Status code and label the tracking page's script gives."},
+    {"code": "delivery_arrived", "wording": "配送完成", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "Status code and label the tracking page's script gives."},
+    {"code": "cancelled", "wording": "取消", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "Status code and label the tracking page's script gives."}
+  ]
 }

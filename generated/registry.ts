@@ -479,6 +479,7 @@ import { adapter as crossLogistics } from '../carriers/cross-logistics/adapter.j
 import { adapter as crosstownCourierService } from '../carriers/crosstown-courier-service/adapter.js';
 import { adapter as cruzDelSur } from '../carriers/cruz-del-sur/adapter.js';
 import { adapter as cseRussia } from '../carriers/cse-russia/adapter.js';
+import { adapter as ctcExpress } from '../carriers/ctc-express/adapter.js';
 import { adapter as ctlGroupPl } from '../carriers/ctl-group-pl/adapter.js';
 import { adapter as ctmMessagerie } from '../carriers/ctm-messagerie/adapter.js';
 import { adapter as ctt } from '../carriers/ctt/adapter.js';
@@ -3245,6 +3246,7 @@ export const REGISTRY: RegistryDefinition = {
     "crosstown-courier-service": crosstownCourierService,
     "cruz-del-sur": cruzDelSur,
     "cse-russia": cseRussia,
+    "ctc-express": ctcExpress,
     "ctl-group-pl": ctlGroupPl,
     "ctm-messagerie": ctmMessagerie,
     "ctt": ctt,
@@ -6197,7 +6199,7 @@ export const REGISTRY: RegistryDefinition = {
     "cse-russia": "cse-russia",
     "csomagpiac": "universal",
     "cst-italia": "universal",
-    "ctc-express": "universal",
+    "ctc-express": "ctc-express",
     "ctl-group-pl": "ctl-group-pl",
     "ctm-messagerie": "ctm-messagerie",
     "cts-group": "universal",

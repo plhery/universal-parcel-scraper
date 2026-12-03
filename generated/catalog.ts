@@ -26937,7 +26937,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Taipei",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ctc-express",
+      "localClocks": true
     },
     "canaryUrl": "https://a.ctc-expresstms2.com.tw/",
     "trackingSearchUrl": "https://a.ctc-expresstms2.com.tw/",

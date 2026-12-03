@@ -21,16 +21,32 @@
   "timezone": "Asia/Taipei",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ctc-express",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://a.ctc-expresstms2.com.tw/",
     "helpUrl": "https://www.ctc-express.com.tw/location.html",
     "canaryUrl": "https://a.ctc-expresstms2.com.tw/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
     "discarded": [],
     "unavailable": []
   },
