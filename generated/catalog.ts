@@ -29430,7 +29430,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "dex-i",
+      "localClocks": true
     },
     "canaryUrl": "https://www.dex-i.com/",
     "trackingUrlTemplate": "https://www.dex-i.com/site/tracking?trackingNums={trackingNumber}",

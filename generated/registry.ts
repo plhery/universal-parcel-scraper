@@ -539,6 +539,7 @@ import { adapter as derochersTruckingAndCourierServices } from '../carriers/dero
 import { adapter as deshaoInternational } from '../carriers/deshao-international/adapter.js';
 import { adapter as despatchPoint } from '../carriers/despatch-point/adapter.js';
 import { adapter as devtrans } from '../carriers/devtrans/adapter.js';
+import { adapter as dexI } from '../carriers/dex-i/adapter.js';
 import { adapter as dexPk } from '../carriers/dex-pk/adapter.js';
 import { adapter as dgrTransportes } from '../carriers/dgr-transportes/adapter.js';
 import { adapter as dhl } from '../carriers/dhl/adapter.js';
@@ -3300,6 +3301,7 @@ export const REGISTRY: RegistryDefinition = {
     "deshao-international": deshaoInternational,
     "despatch-point": despatchPoint,
     "devtrans": devtrans,
+    "dex-i": dexI,
     "dex-pk": dexPk,
     "dgr-transportes": dgrTransportes,
     "dhl": dhl,
@@ -6269,7 +6271,7 @@ export const REGISTRY: RegistryDefinition = {
     "designer-transport": "universal",
     "despatch-point": "despatch-point",
     "devtrans": "devtrans",
-    "dex-i": "universal",
+    "dex-i": "dex-i",
     "dex-pk": "dex-pk",
     "dg-transporte": "universal",
     "dgr-transportes": "dgr-transportes",

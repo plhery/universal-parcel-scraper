@@ -1,0 +1,20 @@
+[
+  {
+    "trackingNumber": "DX2026030200001",
+    "displayStatus": "已签收",
+    "location": "Singapore",
+    "shippingMethod": 1,
+    "isPickup": true,
+    "isInTransit": true,
+    "isDelivered": true,
+    "isSign": true,
+    "trackingItemList": [
+      { "id": 6, "actionTime": "2026-03-14 16:32:05", "displayStatus": "已签收", "location": "Singapore" },
+      { "id": 5, "actionTime": "2026-03-14 09:05:41", "displayStatus": "派送中", "location": "Singapore" },
+      { "id": 4, "actionTime": "2026-03-10 22:15:00", "displayStatus": "清关完成", "location": "Singapore" },
+      { "id": 4, "actionTime": "2026-03-10 22:15:00", "displayStatus": "清关完成", "location": "Singapore" },
+      { "id": 3, "actionTime": "2026-03-06 01:20:00", "displayStatus": "航班已起飞", "location": "Guangzhou" },
+      { "id": 1, "actionTime": "2026-03-04 11:12:00", "displayStatus": "Shipment information received", "location": "" }
+    ]
+  }
+]
