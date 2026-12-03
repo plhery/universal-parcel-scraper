@@ -35,6 +35,8 @@ const CODES: Readonly<Record<string, Stage>> = {
   'Hz': 'ready_for_pickup',
   'G3': 'ready_for_pickup',
   '91': 'delivered',
+  // Delivered abroad, as the destination post reports it.
+  'I1': 'delivered',
   '9V': 'returned',
   // A return under way, for the reason the code gives: not delivered and not back yet.
   '95': 'exception',
