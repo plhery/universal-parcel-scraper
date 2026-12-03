@@ -1555,6 +1555,7 @@ import { adapter as maimaiLogistics } from '../carriers/maimai-logistics/adapter
 import { adapter as mainfreight } from '../carriers/mainfreight/adapter.js';
 import { adapter as makatiExpress } from '../carriers/makati-express/adapter.js';
 import { adapter as makeFly } from '../carriers/make-fly/adapter.js';
+import { adapter as makizto } from '../carriers/makizto/adapter.js';
 import { adapter as maltapost } from '../carriers/maltapost/adapter.js';
 import { adapter as mandae } from '../carriers/mandae/adapter.js';
 import { adapter as mandalop } from '../carriers/mandalop/adapter.js';
@@ -4415,6 +4416,7 @@ export const REGISTRY: RegistryDefinition = {
     "mainfreight": mainfreight,
     "makati-express": makatiExpress,
     "make-fly": makeFly,
+    "makizto": makizto,
     "maltapost": maltapost,
     "mandae": mandae,
     "mandalop": mandalop,
@@ -7709,7 +7711,7 @@ export const REGISTRY: RegistryDefinition = {
     "makati-express": "makati-express",
     "make-fly": "make-fly",
     "makesend": "universal",
-    "makizto": "universal",
+    "makizto": "makizto",
     "maldives-post": "universal",
     "maltapost": "maltapost",
     "mandae": "mandae",

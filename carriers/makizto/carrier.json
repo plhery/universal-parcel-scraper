@@ -18,18 +18,56 @@
   "timezone": "Africa/Kampala",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "makizto",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "eta"
+  ],
   "portal": {
     "url": "https://makizto-track-and-tr-bbgb.bolt.host/#/track/{trackingNumber}",
     "searchUrl": "https://makizto-track-and-tr-bbgb.bolt.host/",
     "canaryUrl": "https://makizto-track-and-tr-bbgb.bolt.host/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "recipient_name",
+      "destination",
+      "ship_date",
+      "eta",
+      "delivered_at",
+      "driver_name",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code",
+      "eta"
+    ],
+    "discarded": [
+      "recipient_name",
+      "destination",
+      "ship_date",
+      "delivered_at",
+      "driver_name",
+      "remarks"
+    ],
+    "unavailable": [
+      "location",
+      "origin",
+      "weight",
+      "service_name",
+      "signatory",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {

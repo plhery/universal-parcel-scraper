@@ -69808,7 +69808,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Kampala",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "makizto"
     },
     "canaryUrl": "https://makizto-track-and-tr-bbgb.bolt.host/",
     "trackingUrlTemplate": "https://makizto-track-and-tr-bbgb.bolt.host/#/track/{trackingNumber}",

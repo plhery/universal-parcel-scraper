@@ -1,4 +1,9 @@
 {
   "carrier": "makizto",
-  "entries": []
+  "entries": [
+    {"code": "Pending", "wording": "Pending", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "Booked and waiting for its pickup; a new shipment starts here."},
+    {"code": "In Transit", "wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "Delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "Failed", "wording": "Failed", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle", "note": "The app's message to the recipient calls it a delivery attempt that was unsuccessful."}
+  ]
 }
