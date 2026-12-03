@@ -92291,6 +92291,31 @@
     ],
     "detectionRules": []
   },
+  "quanjing-supply-chain": {
+    "displayName": "Quanjing Supply Chain",
+    "color": "#304156",
+    "aliases": [
+      "Quanjing",
+      "Quanjing Logistics",
+      "QuanJing Logistics",
+      "权璟供应链",
+      "权璟物流"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "quanjing-supply-chain",
+      "localClocks": true
+    },
+    "canaryUrl": "https://logistics.zjquanjing.com/client/",
+    "trackingSearchUrl": "https://logistics.zjquanjing.com/client/#/track",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "quanmin-jiyun": {
     "displayName": "Quanmin Jiyun",
     "color": "#f06622",

@@ -1,0 +1,55 @@
+{
+  "id": "quanjing-supply-chain",
+  "displayName": "Quanjing Supply Chain",
+  "aliases": [
+    "Quanjing",
+    "Quanjing Logistics",
+    "QuanJing Logistics",
+    "权璟供应链",
+    "权璟物流"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#304156"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "quanjing-supply-chain",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://logistics.zjquanjing.com/client/#/track",
+    "canaryUrl": "https://logistics.zjquanjing.com/client/",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location",
+      "destination_country",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
