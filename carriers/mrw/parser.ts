@@ -96,9 +96,12 @@ function officeLabel(value: string): string {
   return /^(?:\d{5}|\d{4}-\d{3})\s+[\p{L} .'-]{2,70}(?: \([\p{L} ]{2,30}\))?$/u.test(text) ? text : '';
 }
 
+/** An office's label as readers see it: its town, with a hub's bracketed kind, without the office's code before it. */
+const mrwShownPlace = (label: string): string => label.replace(/^\d{5}\s+/, '');
+
 /**
- * The zone of an office's clock, read from its code, which opens with its
- * province's number: 001 to 048 for mainland Spain and the Balearic Islands,
+ * The zone of an office's clock, read from its code, which opens with MRW's
+ * number for its province: 001 to 048 for mainland Spain and the Balearic Islands,
  * Ceuta's and Melilla's offices among them, 052 for Gibraltar and 060 for
  * Andorra, all on Madrid's clock. The Canary Islands' 049 and 050 and
  * Portugal's 070 to 089 keep clocks of their own, and nothing shows whether
@@ -198,7 +201,7 @@ export function parseMrwHistory(html: string, raw: string, summary: MrwSummary):
     const mapped = classifyMrwStatus(rawStatus);
     events.push({ description: mapped ? rawStatus : MRW_NEUTRAL_STATUS,
       ...(mapped ? { provider_status: rawStatus, stage: mapped.stage } : {}),
-      ...clock, ...(location ? { location } : {}) });
+      ...clock, ...(location ? { location: mrwShownPlace(location) } : {}) });
   }
   const latest = events[0]!;
   const listed = rows.toArray().map((row) => {

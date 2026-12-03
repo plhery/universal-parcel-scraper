@@ -1203,7 +1203,7 @@ describe('same-instant identity policies', () => {
     expect(anPost?.matches?.(leaving, { ...leaving, description: `${leaving.description} in`, providerCode: '49' })).toBe(false);
   });
 
-  it('lets an MRW hub scan gain its bracketed label', () => {
+  it('lets an MRW hub scan gain its bracketed label, and a scan lose its office\'s code', () => {
     expect(sameInstantIdentityPolicy('mrw')).toBeUndefined();
     const policy = sameInstantIdentityPolicy('mrw', { supportsScanMatching: true });
     expect(policy).toMatchObject({ storedSources: ['mrw'], requireProviderCode: false, matchEachScan: true });
@@ -1216,6 +1216,10 @@ describe('same-instant identity policies', () => {
       { ...stored, location: '00001 Example' },
     ]) expect(policy?.matches?.(incoming, different)).toBe(false);
     expect(policy?.matches?.({ ...incoming, location: '00000 Example' }, stored)).toBe(false);
+    // A scan stored with its office's code before the town loses the code in place.
+    expect(policy?.matches?.({ ...stored, location: 'Example (Plataforma)' }, incoming)).toBe(true);
+    expect(policy?.matches?.({ ...stored, location: 'Example' }, { ...stored, location: '00001 Example' })).toBe(true);
+    expect(policy?.matches?.({ ...stored, location: 'Example' }, { ...stored, location: '00001 Another' })).toBe(false);
   });
 
   it('lets a Correos Express scan stored as a neutral update take its recognized label', () => {

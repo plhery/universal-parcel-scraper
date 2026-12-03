@@ -36,10 +36,12 @@ Some history rows are followed by a breakdown of each parcel's own scans. Only
 the shipment's rows are read. Hub offices keep their bracketed kind, such as
 "(Plataforma)".
 
-History rows name their office by a code and a town. The code opens with the
-office's province number: 001 to 048 for mainland Spain and the Balearic
-Islands, Ceuta and Melilla included, 052 for Gibraltar and 060 for Andorra, all
-on Madrid's clock. Their rows are written on it: a hand-over to a pickup point,
+History rows name their office by a code and a town. Results keep the town, and
+a hub's bracketed kind, without the code, which readers take for a postcode. It
+is MRW's own: it opens with MRW's number for the office's province, not the
+official one: 001 to 048 for mainland Spain and the Balearic Islands, Ceuta
+and Melilla included, 052 for Gibraltar and 060 for Andorra, all on Madrid's
+clock. Their rows are written on it: a hand-over to a pickup point,
 scanned by the courier's office and the point a minute apart, falls within the
 point's opening hours on that clock, and not on UTC or Lisbon's. These rows are
 dated in `Europe/Madrid`, `Europe/Gibraltar` or `Europe/Andorra`. A clock

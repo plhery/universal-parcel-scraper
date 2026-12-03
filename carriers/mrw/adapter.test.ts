@@ -33,11 +33,11 @@ describe('MRW anonymous tracking', () => {
     expect(parsed.events).toHaveLength(5);
     expect(parsed.events?.map(event => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'failed_attempt', 'in_transit', 'registered']);
     expect(parsed.events?.[0]).toEqual({ description: 'Envío entregado', provider_status: 'Envío entregado', stage: 'delivered',
-      time: '2026-09-10T19:29:00+02:00', location: '02600 Ejemplo' });
+      time: '2026-09-10T19:29:00+02:00', location: 'Ejemplo' });
     // A pickup point's code names no province, and no office of the history is in its town, so its scan keeps its wall clock.
     expect(parsed.events?.map(event => event.time ?? event.local_time)).toEqual(['2026-09-10T19:29:00+02:00', '2026-09-10T13:40:00',
       '2026-09-09T16:47:00+02:00', '2026-09-07T14:03:00+02:00', '2026-09-04T17:10:00+02:00']);
-    expect(parsed.events?.[1]).toMatchObject({ local_time: '2026-09-10T13:40:00', location: '40000 Muestra' });
+    expect(parsed.events?.[1]).toMatchObject({ local_time: '2026-09-10T13:40:00', location: 'Muestra' });
     // The host and aggregators relaying the wall clocks left read them in Spanish time.
     expect(resultTimezone('mrw', parsed)).toBe('Europe/Madrid');
     expect(JSON.stringify(parsed)).not.toContain('PRIVATE_SYNTHETIC_ADDRESS');
@@ -99,9 +99,9 @@ describe('MRW anonymous tracking', () => {
       `<td>07/09/2026</td><td>14:03</td><td>En tránsito</td><td>00000 Example (Plataforma)</td></tr>${breakdown}`);
     const result = parseMrwHistory(html, NUMBER, summary());
     expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'failed_attempt', 'in_transit', 'registered']);
-    expect(result.events?.[3]).toMatchObject({ local_time: '2026-09-07T14:03:00', location: '00000 Example (Plataforma)' });
+    expect(result.events?.[3]).toMatchObject({ local_time: '2026-09-07T14:03:00', location: 'Example (Plataforma)' });
     expect(parseMrwHistory(fixture('history'), NUMBER, summary()).events?.[3])
-      .toMatchObject({ time: '2026-09-07T14:03:00+02:00', location: '02699 Ejemplo (Plataforma)' });
+      .toMatchObject({ time: '2026-09-07T14:03:00+02:00', location: 'Ejemplo (Plataforma)' });
     const loose = html.replace('title="Desglose de bultos"', 'title="Otro"');
     expect(() => parseMrwHistory(loose, NUMBER, summary())).toThrowError(expect.objectContaining({ kind: 'schema' }));
   });
@@ -182,7 +182,7 @@ describe('MRW anonymous tracking', () => {
       const result = latestAt(location);
       expect(result, location).toMatchObject({ status: 'delivered', last_update: time, delivered_at: time });
       expect(result.last_update_local, location).toBeUndefined();
-      expect(result.events?.[0], location).toMatchObject({ time, location });
+      expect(result.events?.[0], location).toMatchObject({ time, location: location.replace(/^\d{5} /, '') });
       expect(result.events?.[0]?.local_time, location).toBeUndefined();
     }
     expect(latestAt('02600 Ejemplo', '15/01/2026').last_update).toBe('2026-01-15T19:29:00+01:00');
@@ -210,8 +210,8 @@ describe('MRW anonymous tracking', () => {
     NUMBER, summary());
     expect(atPoint).toMatchObject({ status: 'delivered', last_update: null, last_update_local: '2026-09-10T19:29:00' });
     expect(atPoint.events?.slice(0, 3).map(event => [event.location, event.time, event.local_time])).toEqual([
-      ['02650 Muestra', undefined, '2026-09-10T19:29:00'], ['02650 Muestra', undefined, '2026-09-10T13:40:00'],
-      ['02600 Ejemplo', '2026-09-09T16:47:00+02:00', undefined]]);
+      ['Muestra', undefined, '2026-09-10T19:29:00'], ['Muestra', undefined, '2026-09-10T13:40:00'],
+      ['Ejemplo', '2026-09-09T16:47:00+02:00', undefined]]);
   });
 
   it('dates a pickup point on the clock of an office of its town in the same history', () => {
@@ -220,12 +220,12 @@ describe('MRW anonymous tracking', () => {
       .replace(newest, newest.replace('02600 Ejemplo', '40000 Ejemplo')), NUMBER, summary());
     expect(atPoint).toMatchObject({ status: 'delivered', last_update: '2026-09-10T19:29:00+02:00', delivered_at: '2026-09-10T19:29:00+02:00' });
     expect(atPoint.events?.slice(0, 2).map(event => [event.location, event.time])).toEqual([
-      ['40000 Ejemplo', '2026-09-10T19:29:00+02:00'], ['40000 Ejemplo', '2026-09-10T13:40:00+02:00']]);
+      ['Ejemplo', '2026-09-10T19:29:00+02:00'], ['Ejemplo', '2026-09-10T13:40:00+02:00']]);
     // An office of that town whose code does not settle its clock leaves the point on its wall clock.
     for (const office of ['04900 Ejemplo', '08000 Ejemplo']) {
       const unsettled = parseMrwHistory(fixture('history').replace('>40000 Muestra</a>', '>40000 Ejemplo</a>')
         .replace(newest, newest.replace('02600 Ejemplo', office)), NUMBER, summary());
-      expect(unsettled.events?.[1], office).toMatchObject({ location: '40000 Ejemplo', local_time: '2026-09-10T13:40:00' });
+      expect(unsettled.events?.[1], office).toMatchObject({ location: 'Ejemplo', local_time: '2026-09-10T13:40:00' });
       expect(unsettled.events?.[1]?.time, office).toBeUndefined();
     }
   });
