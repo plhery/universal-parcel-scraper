@@ -24,7 +24,7 @@
           "ozon-logistics"
         ]
       },
-      "note": "TrackShip's M Xpress page gives it as a tracking number example. M Xpress's tracker resets connections from outside Malaysia, so it has not been looked up.",
+      "note": "TrackShip's M Xpress page gives it as a tracking number example. M Xpress's tracker accepts no connection, so it has not been looked up.",
       "quarantine": true
     }
   ]

@@ -14,8 +14,10 @@ rule shares the shape.
 
 ## Why there is no adapter
 
-Its trackers read a JSON API without a session, but no public parcel number is known to confirm
-an answer.
+Both trackers ask `GET https://scs.thelorry.com/api/tracking/{number}` without a session. The parcel
+page draws the reply's `data`: its `milestone` steps and its `timelines` rows (`datetime`, `name`,
+`status`); the bookings tracker reads HTTP 404 as an unknown number. That host accepts no connection,
+from Malaysian networks either, while the tracking pages answer, so no reply can be read.
 
 ## Links
 

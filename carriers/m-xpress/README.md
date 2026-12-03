@@ -16,8 +16,9 @@ by other carriers, so there is no rule. The tracker also takes shippers' referen
 
 Its tracker posts the numbers to an open JSON endpoint without a login or CAPTCHA:
 `POST goldv2.mxpress2u.net/goldv2webtracking/TrackShipment`, with the antiforgery token its page and cookie
-carry. The host resets connections from outside Malaysia, so an adapter would need a Malaysian network path. No
-public number has been looked up to see a reply.
+carry. That host, which also serves the older tracker the site's footer links
+(`gold.mxpress2u.net/gold/PublicShipmentTracking.aspx`), accepts no connection, from Malaysian networks either,
+while mxpress2u.com answers. No reply can be read, so no public number has been looked up.
 
 ## Links
 

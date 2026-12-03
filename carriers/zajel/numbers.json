@@ -31,7 +31,7 @@
           "gls-es"
         ]
       },
-      "note": "The indexed Zajel Z-Lite guide shows the carrier assigning this air waybill in a successful booking screenshot. The current public result page returned its application shell without shipment history."
+      "note": "The indexed Zajel Z-Lite guide shows the carrier assigning this air waybill in a successful booking screenshot. The results page's lookup answers it HTTP 502, as it does an invented number."
     }
   ]
 }

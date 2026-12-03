@@ -12,8 +12,11 @@ Its tracker gives no layout or example, and no public number is known, so there 
 
 ## Why there is no adapter
 
-The tracker is a plain page without a login or CAPTCHA that answers an unknown number as not found.
-No public number has shown a known parcel's reply yet. An adapter can follow.
+The tracker is a server-rendered page without a login or CAPTCHA. Its form posts the number to `/track`, which
+redirects to `/track/<number>`; an unknown number gets HTTP 404 with "Tracking ID <number> not found". No script asks
+a JSON service, and the page answers the same HTML when JSON is asked for. Its stylesheet names the parts of a found
+page, shipments with a status badge and dated events, but their markup only shows for a found number, and no public
+number is known to see one.
 
 ## Links
 
