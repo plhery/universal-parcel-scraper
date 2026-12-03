@@ -11,8 +11,10 @@ No public page shows one of its numbers, so there is no rule.
 
 ## Why there is no adapter
 
-Its waybill query asks for a slider CAPTCHA and posts the numbers with a token. No public number is known to
-see a found reply.
+Its waybill query asks for a slider CAPTCHA and posts the numbers with a token. The page then opens each
+waybill's rows with `home/queryLogisticsDetail.htm`, which takes `expressNo` without a token and answers JSON:
+`stepList` rows of `time` and `context`, oldest first, or the number alone when it finds nothing. No public
+number is known to see a found reply, so it is not known whether the rows need the token's session.
 
 ## Links
 

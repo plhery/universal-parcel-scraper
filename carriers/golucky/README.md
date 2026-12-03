@@ -12,8 +12,11 @@ No public page shows a GoLucky number, so there is no rule.
 
 ## Why there is no adapter
 
-The tracker posts numbers to `erp.goluckyvip.com/ems/api/shipment/routes` with an Alibaba Cloud
-CAPTCHA token, and no public number is known to check its replies against.
+The tracker posts numbers to `erp.goluckyvip.com/ems/api/shipment/routes` as `shipmentNos` with an
+Alibaba Cloud CAPTCHA token as `captchaVerifyParam`. A missing token is refused, but an invented token
+gets the same empty success as an unknown number, so an empty reply may hide a refused token. No public
+number is known to tell the two apart. A found reply lists each number's `trackingNumber`, `shipmentNo` and
+`trackings`, each with a `code`, an optional `statusText`, a `time` and a `message`.
 
 ## Links
 
