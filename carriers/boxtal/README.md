@@ -14,6 +14,7 @@ deliver them under their own numbers. Its booking reference is tracked through i
 - A reference the tracker does not know gets HTTP 404 with a message naming it, read as not
   found. Any other 404, a redirect or a 410 is a moved route, and a firewall page or a 403 is a
   challenge.
+- A found booking's `responseStatus` is null or successful; any other is a changed reply.
 - Each parcel of the booking echoes the reference; a reply for another one leaves the answer open.
 - Recognition makes the same request.
 
@@ -22,7 +23,9 @@ deliver them under their own numbers. Its booking reference is tracked through i
 - Boxtal relays the collecting carrier's scans: its text, detail and place, a wall clock with no
   offset, and a state letter of Boxtal's own. The letter decides the stage, by the label the page
   shows for it, and is kept as the provider code; letter Z, "Other", leaves the stage to the
-  shared wording rules on the carrier's text.
+  shared wording rules on the carrier's text. Letter C, in transit, also covers the delivery
+  round, so a carrier's text the shared rules read as out for delivery ("Mise en tournée") gives
+  that stage.
 - Scan clocks stay `local_time`, on French time for the French carriers Boxtal books.
 - For a booking of one parcel, the carrier its tracking link points to becomes the delivery
   carrier, with the number beside the link when the link names it. The link carries the shipper's

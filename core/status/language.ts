@@ -767,6 +767,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (customsReleased(text)) return 'in_transit';
   if (CUSTOMS.test(text)) return 'customs';
 
+  // The parcel put on the delivery round, in French, as Boxtal relays a carrier's round ("Mise en tournée (Distribution)").
+  if (/^mise en tournee(?: \(distribution\))?$/.test(text)) return 'out_for_delivery';
   if (/out for (?:physical )?delivery|\bout with (?:the |a |our |your )?(?:delivery )?(?:courier|driver)s?\b(?! for (?:pick ?up|collection|return))|being delivered|\bin delivery\b(?! (?:terminal|depot|cent(?:er|re)|office|facility|hub|station|base|area|point)s?\b)|(?:loading|loaded).*delivery vehicle|on (?:\w+ )?vehicle for delivery|\bon ?board for delivery\b|(?:courier|driver|delivery champion) has (?:the|your) (?:shipment|parcel|package|item)|\bcourier will deliver (?:the|your) (?:parcel|package|shipment|item) (?:soon|today)\b|^release (?:of (?:the )?(?:shipment|package|parcel) )?for delivery(?: abroad)?$|en cours de livraison|en livraison|de la livraison de (?:son|votre) colis ce jour|charg(?:e|ement).*vehicule de livraison|in zustellung|zustellfahrzeug.*(?:geladen|verladen)|(?:beladen|verladung).*zustellfahrzeug|in consegna|caric(?:at|amento).*veicolo.*consegna/.test(text)) return 'out_for_delivery';
   // J&T Mexico's courier on the way to the recipient's home, as ParcelsApp relays its round. Its other
   // relayed rows are on the way only to a facility.

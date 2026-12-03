@@ -56,6 +56,10 @@ describe('shared provider result', () => {
     expect(classifyEvent('China Posting of item')).toEqual({ stage: 'accepted', stage_source: 'wording:provider' });
     // Deutsche Post's posting in DHL's English, as Ship24 relays it without DHL's name.
     expect(classifyEvent('The item was posted on 17.11.2026.')).toEqual({ stage: 'accepted', stage_source: 'wording:language' });
+    // Boxtal's booking waiting for the carrier's collection, as ParcelsApp relays it.
+    for (const wording of ['Waiting for pickup - Pickup request', 'Waiting for pickup - Shipment prepared']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'registered', stage_source: 'wording:provider' });
+    }
     for (const wording of ['China Receive item at origin country gateway', 'China Dispatch item to destination country',
       'China Dispatch to country of destination', 'Philippines Receive at country of destination', 'Philippines Enroute to delivery office',
       'Hong Kong Dispatch item to destination country']) {

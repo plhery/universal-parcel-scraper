@@ -101,7 +101,11 @@ function collectingCarrier(parcel: Record<string, unknown>, reference: string): 
 export function parseBoxtal(payload: unknown, raw: string): CarrierResult {
   const reference = normalizeBoxtalReference(raw);
   if (isUnknownReference(payload, reference)) throw new NotFoundError(PROVIDER);
-  if (!isRecord(payload) || payload.responseStatus !== null) throw new SchemaError(PROVIDER, 'Boxtal returned an invalid tracking reply');
+  // A found booking's status is null, or a successful one, which Boxtal now sends.
+  const status = isRecord(payload) ? payload.responseStatus : undefined;
+  if (status !== null && !(isRecord(status) && status.successful === true && status.timeout !== true)) {
+    throw new SchemaError(PROVIDER, 'Boxtal returned an invalid tracking reply');
+  }
   const parcels = list(payload, 'packageTrackings', MAX_PACKAGES);
   if (!parcels.length) throw new IndeterminateError(PROVIDER, 'Boxtal returned no parcel for the booking');
   const lines: Record<string, unknown>[] = [];

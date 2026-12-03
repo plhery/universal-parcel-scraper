@@ -25,11 +25,15 @@ export function boxtalMappedStage(state: string | null): Stage | undefined {
   return state === null ? undefined : STATES.get(state);
 }
 
-/** A scan's stage: its state letter's, else the shared wording rules', else nothing. */
+/**
+ * A scan's stage: its state letter's, else the shared wording rules', else nothing. Letter C, in transit, also
+ * covers the delivery round, which the carrier's text names ("Mise en tournée"): that text gives it.
+ */
 export function boxtalStage(state: string | null, description: string): ClassifiedWording | null {
   const mapped = boxtalMappedStage(state);
-  if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(description, 'in_transit');
+  if (mapped === 'in_transit' && worded.source !== 'none' && worded.stage === 'out_for_delivery') return worded;
+  if (mapped) return { stage: mapped, source: 'carrier_map' };
   return worded.source === 'none' ? null : worded;
 }
 

@@ -737,6 +737,9 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^the shipment has been received at the seur facilities of origin[.!]?$|^parcel was dropped off at the (?:locker|parcel shop)[.!]?$|^the shipment item has been dropped off by sender[.!]?$/i.test(value)) return 'accepted';
   // Sending's collection and its departure on the national route, in ParcelsApp's English, as Sending's own map reads them.
   if (/^reception in the delegation[.!]?$/i.test(value)) return 'accepted';
+  // Boxtal's letter A, waiting for the carrier to collect the parcel, with the carrier's text, as ParcelsApp relays
+  // it in English: the booking before its collection, as Boxtal's own map reads the letter.
+  if (/^waiting for pickup - (?:pickup request|shipment prepared)[.!]?$/i.test(value)) return 'registered';
   if (/^out in national route[.!]?$/i.test(value)) return 'in_transit';
   // Cainiao's origin sorting centre marking a parcel that holds a battery, between its inbound and outbound
   // scans, as ParcelsApp relays it: the parcel goes on. So does a parcel the centre moves onto another of Cainiao's

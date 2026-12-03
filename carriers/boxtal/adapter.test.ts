@@ -51,6 +51,9 @@ describe('Boxtal HTTP adapter', () => {
 
   it('keeps the scans as wall clocks, newest first, and hands the parcel to its collecting carrier', () => {
     const result = parseBoxtal(delivered(), REFERENCE);
+    // Boxtal now marks a found booking successful rather than leaving its status null.
+    const successful = { successful: true, code: null, description: null, timeout: false };
+    expect(parseBoxtal({ ...delivered(), responseStatus: successful }, REFERENCE)).toEqual(result);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Colis livré au destinataire', last_update: null, last_update_local: '2026-03-19T15:56:30', expected_delivery: null,
       delivery_carrier: 'mondial-relay', delivery_tracking_number: RELAY });
@@ -79,6 +82,12 @@ describe('Boxtal HTTP adapter', () => {
     const quiet = parseBoxtal(line((row) => { row.boxtalState = 'Z'; row.message = 'Information transmise'; }), REFERENCE);
     expect(quiet).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Information transmise' });
     expect(quiet.events![0]).not.toHaveProperty('stage');
+    // Letter C, in transit, also covers the delivery round, which the carrier's text names; its other scans stay in transit.
+    const round = parseBoxtal(line((row) => { row.boxtalState = 'C'; row.message = 'Mise en tournée (Distribution)'; row.description = null; }), REFERENCE);
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Mise en tournée (Distribution)' });
+    expect(round.events![0]).toMatchObject({ provider_code: 'C', stage: 'out_for_delivery', stage_source: 'wording:language' });
+    const agency = parseBoxtal(line((row) => { row.boxtalState = 'C'; row.message = 'Prise en charge par agence'; row.description = null; }), REFERENCE);
+    expect(agency.events![0]).toMatchObject({ provider_code: 'C', stage: 'in_transit', stage_source: 'carrier_map' });
     // Of two scans on one clock, the one listed first is the newer; a repeated scan is kept once.
     const tied = parseBoxtal(edited((parcel) => {
       parcel.lines[1]!.trackingDate = parcel.lines[0]!.trackingDate;
@@ -143,6 +152,8 @@ describe('Boxtal HTTP adapter', () => {
       null,
       [],
       { ...delivered(), responseStatus: {} },
+      { ...delivered(), responseStatus: { successful: true, timeout: true } },
+      { ...delivered(), responseStatus: { successful: false, code: null, description: null, timeout: false } },
       edited((_, reply) => { reply.packageTrackings = {} as never; }),
       edited((_, reply) => { reply.packageTrackings = Array.from({ length: 51 }, () => reply.packageTrackings[0]!); }),
       edited((_, reply) => { reply.packageTrackings = ['sample'] as never; }),
