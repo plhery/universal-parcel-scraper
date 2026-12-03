@@ -1,0 +1,7 @@
+{"flag":true,"msg":"","obj":{"flag":"S","b2cflag":"0","gdstatus":"已签收","gdcode":"8000000001","ddlist":[
+  {"message":"您的订单已从【青岛黄岛仓】出库","datetime":"2026-03-02 09:15:00","name1":"EXAMPLE PERSON"},
+  {"message":"您的订单已到达【上海闵行网点】","datetime":"2026-03-03 18:40:12"},
+  {"message":"您的订单已到达【上海闵行网点】","datetime":"2026-03-03 18:40:12"},
+  {"message":"您的订单正在派送中","datetime":"2026-03-04 08:05:30"},
+  {"message":"您的订单已签收","datetime":"2026-03-04 15:22:00"}
+]}}

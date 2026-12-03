@@ -1508,15 +1508,16 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'trans-express-lk': ['987654321'],
   'jana-post': ['ZZ0000000000ZZ'],
   'ads-intl': ['ZZ0000000000'],
-  kart2door: ['ZZZ00000001'],
+  brics56: ['TEST0000000001'],
   'deliver-e': ['ZZZ00000002'],
   'emole-express': ['9990000017'],
-  brics56: ['TEST0000000001'],
-  vipex: ['TEST0000000001'],
-  parcelgrid: ['TEST#58273'],
-  'shaq-express': ['TEST0000000001'],
   'karibu-parcels': ['TEST0000000001'],
+  kart2door: ['ZZZ00000001'],
+  parcelgrid: ['TEST#58273'],
+  'rrs-logistics': ['ZZ0000000000'],
+  'shaq-express': ['TEST0000000001'],
   tumaboda: ['TEST0000000001'],
+  vipex: ['TEST0000000001'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

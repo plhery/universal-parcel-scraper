@@ -89176,7 +89176,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "rrs-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://www.rrswl.com/order/searchLishi",
     "trackingSearchUrl": "https://www.rrswl.com/order/searchLishi",

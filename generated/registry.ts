@@ -2002,6 +2002,7 @@ import { adapter as royaleInternational } from '../carriers/royale-international
 import { adapter as rozetkaDelivery } from '../carriers/rozetka-delivery/adapter.js';
 import { adapter as rpxIndonesia } from '../carriers/rpx-indonesia/adapter.js';
 import { adapter as rrExpressSg } from '../carriers/rr-express-sg/adapter.js';
+import { adapter as rrsLogistics } from '../carriers/rrs-logistics/adapter.js';
 import { adapter as rsExpress } from '../carriers/rs-express/adapter.js';
 import { adapter as rstDirect } from '../carriers/rst-direct/adapter.js';
 import { adapter as ruichiSupplyChain } from '../carriers/ruichi-supply-chain/adapter.js';
@@ -4870,6 +4871,7 @@ export const REGISTRY: RegistryDefinition = {
     "rozetka-delivery": rozetkaDelivery,
     "rpx-indonesia": rpxIndonesia,
     "rr-express-sg": rrExpressSg,
+    "rrs-logistics": rrsLogistics,
     "rs-express": rsExpress,
     "rst-direct": rstDirect,
     "ruichi-supply-chain": ruichiSupplyChain,
@@ -8335,7 +8337,7 @@ export const REGISTRY: RegistryDefinition = {
     "rpx-hk": "universal",
     "rpx-indonesia": "rpx-indonesia",
     "rr-express-sg": "rr-express-sg",
-    "rrs-logistics": "universal",
+    "rrs-logistics": "rrs-logistics",
     "rs-express": "rs-express",
     "rst-direct": "rst-direct",
     "rtt": "universal",
