@@ -19,19 +19,46 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "brics56",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://www.brics56.com/track.html?no={trackingNumber}",
     "searchUrl": "https://www.brics56.com/track.html",
     "helpUrl": "https://www.brics56.com/contact.html",
     "canaryUrl": "https://www.brics56.com/track.html",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "location"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "destination_country",
+      "eta",
+      "weight",
+      "delivered_at",
+      "offset_timestamps",
+      "service_name",
+      "pickup_point",
+      "proof_of_delivery",
+      "delivery_tracking_number"
+    ]
   },
   "links": [
     {

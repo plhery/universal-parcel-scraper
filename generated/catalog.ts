@@ -18856,7 +18856,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "brics56",
+      "localClocks": true
     },
     "canaryUrl": "https://www.brics56.com/track.html",
     "trackingUrlTemplate": "https://www.brics56.com/track.html?no={trackingNumber}",

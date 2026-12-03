@@ -284,6 +284,7 @@ import { adapter as boxtal } from '../carriers/boxtal/adapter.js';
 import { adapter as boyueInternational } from '../carriers/boyue-international/adapter.js';
 import { adapter as bpost } from '../carriers/bpost/adapter.js';
 import { adapter as bqcLogistics } from '../carriers/bqc-logistics/adapter.js';
+import { adapter as brics56 } from '../carriers/brics56/adapter.js';
 import { adapter as bridgeIntl } from '../carriers/bridge-intl/adapter.js';
 import { adapter as brightDeliveryService } from '../carriers/bright-delivery-service/adapter.js';
 import { adapter as bringPosten } from '../carriers/bring-posten/adapter.js';
@@ -3064,6 +3065,7 @@ export const REGISTRY: RegistryDefinition = {
     "boyue-international": boyueInternational,
     "bpost": bpost,
     "bqc-logistics": bqcLogistics,
+    "brics56": brics56,
     "bridge-intl": bridgeIntl,
     "bright-delivery-service": brightDeliveryService,
     "bring-posten": bringPosten,
@@ -5962,7 +5964,7 @@ export const REGISTRY: RegistryDefinition = {
     "brauns-express": "universal",
     "brazil-border": "universal",
     "breaze": "universal",
-    "brics56": "universal",
+    "brics56": "brics56",
     "bridge-intl": "bridge-intl",
     "bright-delivery-service": "bright-delivery-service",
     "bring-posten": "bring-posten",
