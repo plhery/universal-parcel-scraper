@@ -2494,6 +2494,38 @@ describe('declared status maps', () => {
     expect(universal.gaps.find((entry) => entry.wording === 'received by carrier')?.note).not.toMatch(/keeps? the stage/);
   });
 
+  it("answers the posts' and partners' rows CMT Express, Onlog, Shiprocket, JS Express, AliExpress, JETSPEED, SingPost, YunExpress, Take Send, YDH and ECMS relay, and PostNL's intake check", () => {
+    for (const [carrier, code, wording, stage] of [
+      ['cmt-express', null, '邮件到达【示例国际互换局】', 'in_transit'],
+      ['onlog-express', null, 'TRANSFERIDO PARA CENTRO DE DISTRIBUIÇÃO', 'accepted'],
+      ['shiprocket', null, 'Picked Up', 'accepted'],
+      ['shiprocket', null, 'Dispatched', 'in_transit'],
+      ['js-express', 'OCP', 'Cleanrance agency picked', 'in_transit'],
+      ['js-express', 'OIT', 'Arrived at destination', 'in_transit'],
+      ['js-express', 'OIT', 'Arrived at destination country', 'in_transit'],
+      ['js-express', 'OIT', 'Arrived at the sorting center', 'in_transit'],
+      ['js-express', 'DCF', 'Custom clearance completed', 'in_transit'],
+      ['js-express', 'DCF', 'Handover to local carrier', 'in_transit'],
+      // iMile's run that never reached the parcel: no door was tried.
+      ['js-express', 'DDE', 'Route not completed', 'in_transit'],
+      ['aliexpress', 'LM_DELIVERY_OUTBOUND', 'Last Mile Station Outbound', 'in_transit'],
+      ['jetspeed', null, 'Customs clearance pending: required paperwork not received.', 'customs'],
+      ['jetspeed', null, 'Example Town,00000 Out for Delivery', 'out_for_delivery'],
+      ['jetspeed', null, 'Example Town,EXA,00000,Delivered 1 Example Road', 'delivered'],
+      ['singapore-post', 'DI', 'Released from Custom', 'in_transit'],
+      ['yunexpress', null, 'Arrived at the sorting center', 'in_transit'],
+      ['takesend', null, 'The package has been transferred to the service provider', 'in_transit'],
+      ['takesend', null, 'Processing at Designated Facility', 'in_transit'],
+      ['ydh', null, '【Example Center】Arrived.', 'in_transit'],
+      ['ecms-express', 'S00A00004', 'Airport ground delay: airline congestion / pallet breakdown / split delivery', 'in_transit'],
+      ['ecms-express', 'S00A00025', 'Carrier pickup delay: carrier overflow / backlog', 'in_transit'],
+      ['spring-gds', null, 'Shipment checked. Additional payment completed', 'accepted'],
+      ['unknown', null, 'Shipment checked. Additional payment completed', 'accepted'],
+    ] as const) expect(answer(carrier, code, wording), `${carrier} ${wording}`).toEqual(mapped(stage));
+    // YDH reads iMile's sentences only after a centre's name in 【】.
+    expect(answer('ydh', null, 'Arrived.')).toEqual(unknown);
+  });
+
   it("answers Paxel by the wording its parser keeps, not by its help page's stages", () => {
     expect(answer('paxel', null, 'Paketmu telah berhasil diantar oleh Hero')).toEqual(mapped('delivered'));
     expect(answer('paxel', null, 'Hero akan mengantar paketmu!')).toEqual(mapped('pending'));

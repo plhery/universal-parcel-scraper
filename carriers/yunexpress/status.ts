@@ -60,6 +60,7 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Transport to delivery centre', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at delivery centre', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at sorting center', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at the sorting center', { status: 'in_transit', stage: 'in_transit' }],
   ['The package left sorting center', { status: 'in_transit', stage: 'in_transit' }],
   ['Package departed from sorting center', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at GOFO Regional Destination Facility', { status: 'in_transit', stage: 'in_transit' }],

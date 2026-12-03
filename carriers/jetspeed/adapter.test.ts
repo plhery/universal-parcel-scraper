@@ -150,6 +150,20 @@ describe('JETSPEED tracking adapter', () => {
     expect(jetspeedStage('example town,example area,france,00000,delivery attempted')).toBeUndefined();
   });
 
+  it('reads a round and a delivery that name the town and postcode without the area', () => {
+    // Synthetic rows in the shape of a last mile that leaves the area out, its country as a code before the postcode.
+    const result = parseJetspeedPage(rowsPage([
+      ['2026-05-10 16:46:00', 'Example Town,EXA,00000,Delivered 1 Example Road'],
+      ['2026-05-10 09:12:00', 'Example Town,00000 Out for Delivery'],
+      ['2026-05-08 10:00:00', 'Customs clearance pending: required paperwork not received.'],
+    ]), NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map' });
+    expect(result.events?.map((event) => [event.stage, event.stage_source, event.location])).toEqual([
+      ['delivered', 'carrier_map', 'Example Town'], ['out_for_delivery', 'carrier_map', 'Example Town'], ['customs', 'carrier_map', undefined],
+    ]);
+    expect(jetspeedStage('example town,00000,delivery attempted')).toBeUndefined();
+  });
+
   it('reads the brackets among the words too, and a country there gives the row its country', () => {
     // Synthetic rows of the other line, its countries in brackets after or among the words.
     const rows = ['About to be sent to the [France] warehouse', 'Arrived at [España] warehouse, Sorting in progress', 'Arrive at Airport [France]'];

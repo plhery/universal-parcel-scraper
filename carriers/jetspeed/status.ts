@@ -40,10 +40,10 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^move to the next [a-z][a-z .'-]{0,40} branch office\.?$/, 'in_transit'],
   // Its delivery station, named by its town, area and postcode, hours after the parcel moved on to the branch.
   [/^arrived at the delivery station [^,]{1,60}(?:,[^,]{1,60}){1,3}\.?$/, 'in_transit'],
-  // Its round and its delivery, after the town, area and postcode; the delivery's country comes before the postcode and
-  // the address after the word. The UK last mile's delivery has a British postcode there.
-  [/^[^,]{1,60},[^,\d]{1,60},\d{4,5} out for delivery\.?$/, 'out_for_delivery'],
-  [/^[^,]{1,60},[^,\d]{1,60},[a-z][a-z ]{1,40},(?:\d{4,5}|[a-z]{1,2}\d[a-z\d]? ?\d[a-z]{2}),delivered\b/, 'delivered'],
+  // Its round and its delivery, after the town, area and postcode, or the town and postcode alone; the delivery's country
+  // comes before the postcode and the address after the word. The UK last mile's delivery has a British postcode there.
+  [/^[^,]{1,60}(?:,[^,\d]{1,60})?,\d{4,5} out for delivery\.?$/, 'out_for_delivery'],
+  [/^[^,]{1,60}(?:,[^,\d]{1,60})?,[a-z][a-z ]{1,40},(?:\d{4,5}|[a-z]{1,2}\d[a-z\d]? ?\d[a-z]{2}),delivered\b/, 'delivered'],
   [/^package leaves processing center \[[^\]]{1,60}\]\.?$/, 'in_transit'],
   // The export's clearance at the origin, not the destination's customs.
   [/^export customs\/release \[[^\]]{1,60}\]\.?$/, 'in_transit'],
@@ -62,6 +62,8 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^clearance in the destination country has been completed\.?$/, 'in_transit'],
   // The import's clearance stopped for missing documents, after the inspection it waited for: held in customs.
   [/^import clearance failed: insufficient documentation submitted\.?$/, 'customs'],
+  // The import's clearance waiting for documents not yet received, after the inspection's: held in customs.
+  [/^customs clearance pending: required paperwork not received\.?$/, 'customs'],
   // The UK last mile's round, with its town, postcode and county, then the country, after the words.
   [/^out for delivery in [^,]{1,60}(?:,[^,]{1,60}){1,3}\.?$/, 'out_for_delivery'],
   // A line within the United States writes the same order data after the town, state, postcode and country.

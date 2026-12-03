@@ -232,6 +232,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
       "note": "The destination's customs released the parcel, which carries on to the partner that delivers."
+    },
+    {
+      "wording": "The package has been transferred to the service provider",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The hand-over to the partner that delivers, a day after the customs broker's collection at the arrival airport, before that partner's first scan."
+    },
+    {
+      "wording": "Processing at Designated Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The delivering partner's facility processing the parcel after the hand-over, in that partner's words, as SpeedX's own map reads them."
     }
   ]
 }

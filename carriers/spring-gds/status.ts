@@ -96,6 +96,8 @@ const DOMESTIC_STAGE = new Map<string, Stage>([
   ['shipment expected, but not yet arrived or processed at postnl', 'registered'],
   ['not yet processed by postnl', 'registered'],
   ['shipment received by postnl', 'accepted'],
+  // PostNL's check of the parcel it takes in, with the surcharge it asked for settled, at the minute of its receipt.
+  ['shipment checked. additional payment completed', 'accepted'],
   // The sender's drop-off at a PostNL parcel machine, observation code C02, after the pre-advice: PostNL's first scan.
   ['scanned at postnl self-service point', 'accepted'],
   ['driver is en route', 'out_for_delivery'],

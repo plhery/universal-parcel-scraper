@@ -22,7 +22,7 @@ Recognition asks the same lookup.
   the lookup waits until it is due.
 - Some rows name a place in the wording itself: the origin's town, the origin hub, the country of
   the airport or facility the parcel reached, the town the delivery station serves, or the station's
-  own town and area before its postcode, French or British. The adapter
+  own town, with or without its area, before its postcode, French or British. The adapter
   reads it as the row's place, and the destination facility's country as the destination.
 - Another line writes shorter rows, with the origin hub or town, or the destination's country, in
   brackets before, among or after the words; the adapter reads the brackets as the row's place. Its first

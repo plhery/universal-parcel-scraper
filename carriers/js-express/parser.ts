@@ -17,6 +17,7 @@ import { isJAndTGermanyCopy, jAndTGermanyCopyTime } from '../j-and-t-de/copies.j
 import { isMicroExpressCopy } from '../micro-express/copies.js';
 import { jsExpressChinaClock, jsExpressJapanClock } from './clock.js';
 import { imileReceiver } from '../imile/parser.js';
+import { readImileStationReturns } from '../imile/status.js';
 import { IMILE_RECEIVER, LIST_PLACE, RECEIVER } from './identity.js';
 import { isJsExpressDepotReceipt, jsExpressEnglish, jsExpressStage } from './status.js';
 import { uspsScanZone } from '../usps/clock.js';
@@ -387,6 +388,9 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
   readLateAcceptances({ status: 'unknown', events }).events?.forEach((event, index) => {
     if (event.stage !== events[index]!.stage) events[index]!.stage = event.stage;
   });
+  // iMile's parcel back at its station ("【…】 Back To DS.", under DDF) after a run that never reached it ("Route not
+  // completed", in transit) is no attempt either; after the driver's failed attempt it is that attempt told again.
+  readImileStationReturns(events);
 
   // Oldest first: the depot's receipt keeps the stage of the scan before it with no source of its own. Before a round
   // the parcel is in transit; after a missed delivery it is back from that round, waiting for the next one or for the

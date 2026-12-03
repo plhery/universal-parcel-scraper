@@ -126,6 +126,9 @@ export const CAINIAO_ACTION_STATUS = new Map<string, CarrierStatus>([
   ['SC_ARRIVE', 'in_transit'],
   ['SC_DEPART', 'in_transit'],
   ['OE_DEPART', 'in_transit'],
+  // "Last Mile Station Outbound": the parcel leaving the last-mile station, hours after the delivery carrier accepted
+  // it, as GTMS_STATION_OUT leaves a facility; the round has its own code, LM_DELIVERY_DEPART.
+  ['LM_DELIVERY_OUTBOUND', 'in_transit'],
   ['GTMS_DO_DEPART', 'out_for_delivery'],
   ['LM_DELIVERY_DEPART', 'out_for_delivery'],
   ['GSTA_INBOUND', 'out_for_delivery'],

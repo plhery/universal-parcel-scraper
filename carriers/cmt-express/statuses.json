@@ -6,6 +6,7 @@
     {"code": "ARRIVAL", "wording": "Arrive at SZ warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "CMT Express's warehouse in Shenzhen takes the parcel in, the first scan in its hands."},
     {"wording": "中国邮政已收取邮件", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "China Post's receipt of the item, days after CMT Express's warehouse took the parcel in: a hand-over on the line, not the acceptance."},
     {"wording": "邮件已在完成分拣，准备发出", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "China Post's sort, the item ready to be sent on, after its receipt."},
-    {"wording": "邮件离开，正在发往", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "China Post's departure towards its next office, written without either place."}
+    {"wording": "邮件离开，正在发往", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "China Post's departure towards its next office, written without either place."},
+    {"wording": "邮件到达【…】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "China Post's arrival at an office, which it names in 【】, such as its international office of exchange, after its sort and departure: read as China Post's map reads its relayed scans."}
   ]
 }

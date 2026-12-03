@@ -5,6 +5,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['HC', { status: 'in_transit', stage: 'customs' }],
   ['DGS', { status: 'in_transit', stage: 'customs' }],
   ['CS', { status: 'in_transit', stage: 'customs' }],
+  // "Released from Custom": the destination's customs let the item go on.
+  ['DI', { status: 'in_transit', stage: 'in_transit' }],
   ['HE', { status: 'in_transit', stage: 'in_transit' }],
   ['LL', { status: 'in_transit', stage: 'in_transit' }],
   ['AD', { status: 'in_transit', stage: 'in_transit' }],

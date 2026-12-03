@@ -118,7 +118,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   destination leg in Chinese take the stage its map gives them.
 - iMile's scans as the destination courier open with the centre's name in 【】, so each pair of
   centres makes a new wording. They take the stage iMile's own sentences give, as its adapter
-  reads them.
+  reads them. Its run that ended before it reached the parcel ("Route not completed", under `DDE`)
+  tried no door, so it is in transit, and so is the parcel back at the station after it.
 - J&T Express Germany's scans as the destination courier, in German, open with the district in
   【】 and name its sites in 【】. Emptied of those names, they take their entry in
   [statuses.json](statuses.json). Its first scan, when it takes the parcel from the line's hand-over,

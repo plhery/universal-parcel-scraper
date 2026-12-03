@@ -11,6 +11,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   // The same steps where the tracker names its scans: the collection from the sender, the
   // network's receipt and dispatch scans, the round's departure and the recipient's signature.
   ['COLETA DE ENCOMENDA', 'accepted'],
+  // The parcel taken to a distribution centre before the posting is recorded: the first scan with the parcel in hand.
+  ['TRANSFERIDO PARA CENTRO DE DISTRIBUIÇÃO', 'accepted'],
   ['ENTRADA NO CENTRO DE DISTRIBUIÇÃO', 'in_transit'],
   ['ENCAMINHADO PARA O OPERADOR LOGÍSTICO', 'in_transit'],
   ['BIPE DE EXPEDIÇÃO', 'in_transit'],

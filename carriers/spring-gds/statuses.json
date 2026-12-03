@@ -287,6 +287,14 @@
       "note": "A label of PostNL's domestic tracker; the shared wording rules read it as in transit. A receipt after an earlier acceptance reads in transit in the adapter: PostNL received the parcel again."
     },
     {
+      "wording": "Shipment checked. Additional payment completed",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-02",
+      "note": "PostNL's check of the parcel it takes in, with the surcharge it asked for settled, which Postal Ninja relays at the minute of PostNL's receipt after the pre-advice: part of the acceptance."
+    },
+    {
       "wording": "Scanned at PostNL self-service point",
       "language": "en",
       "stage": "accepted",

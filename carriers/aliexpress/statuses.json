@@ -688,6 +688,15 @@
       "note": ""
     },
     {
+      "code": "LM_DELIVERY_OUTBOUND",
+      "wording": "Last Mile Station Outbound",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-02",
+      "note": "The parcel leaving the last-mile station in the evening, hours after the delivery carrier accepted it: on its way, as GTMS_STATION_OUT. The round is LM_DELIVERY_DEPART."
+    },
+    {
       "code": "LM_DELIVERY_DEPART",
       "wording": "Out for Delivery",
       "language": "en",

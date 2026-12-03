@@ -234,6 +234,14 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "Poste Italiane's scan between its first one and its round, relayed without a code."
+    },
+    {
+      "wording": "【…】Arrived.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-02",
+      "note": "iMile's centre, named in 【】, receiving the parcel on the way, relayed without a code: read with iMile's other sentences as iMile's own map reads them."
     }
   ]
 }

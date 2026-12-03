@@ -8,6 +8,7 @@
     { "wording": "OBJETO SAIU PARA ENTREGA AO DESTINATÁRIO", "stage": "out_for_delivery", "language": "pt", "confirmedBy": "live" },
     { "wording": "OBJETO ENTREGUE AO DESTINATÁRIO", "stage": "delivered", "language": "pt", "confirmedBy": "live" },
     { "wording": "COLETA DE ENCOMENDA", "stage": "accepted", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "The collection from the sender, minutes before the distribution centre's entry." },
+    { "wording": "TRANSFERIDO PARA CENTRO DE DISTRIBUIÇÃO", "stage": "accepted", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-25", "note": "The parcel taken to a distribution centre hours after the label and before \"OBJETO POSTADO\": the first scan with the parcel in hand, as the collection is on the tracker that names its scans." },
     { "wording": "ENTRADA NO CENTRO DE DISTRIBUIÇÃO", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "Entry into a distribution centre." },
     { "wording": "ENCAMINHADO PARA O OPERADOR LOGÍSTICO", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "Sent on to the logistics operator that carries the next leg." },
     { "wording": "BIPE DE EXPEDIÇÃO", "stage": "in_transit", "language": "pt", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "A dispatch scan between the network's sites." },

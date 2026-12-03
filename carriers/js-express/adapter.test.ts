@@ -464,6 +464,19 @@ describe('JS Express tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DDE', description: 'Delay in transit' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
+  it("reads iMile's run that never reached the parcel, relayed under DDE, and the parcel back at its station after it as still on its way", () => {
+    const rows = [{ ...row('2026-05-03 18:05:00', 'Sample DS', '【Sample DS】 Back To DS.'), code: 'DDF' } as Row,
+      { ...row('2026-05-03 18:00:00', 'Sample DS', 'Route not completed'), code: 'DDE' } as Row,
+      { ...row('2026-05-03 09:36:00', 'Sample DS', 'Shipment out for delivery'), code: 'DIG' } as Row];
+    const back = parseJsExpress(withList(rows), DELIVERED);
+    expect(back).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(back.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'out_for_delivery']);
+    expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DDE', description: 'Route not completed' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // The station's return after a round that ended without that run is still the miss.
+    const missed = parseJsExpress(withList([rows[0]!, rows[2]!]), DELIVERED);
+    expect(missed.events?.map((event) => event.stage)).toEqual(['failed_attempt', 'out_for_delivery']);
+  });
+
   it("reads a courier's round ending on a wrong address as a miss, and its hub storing the parcel then moves nothing", () => {
     const missed = parseJsExpress(withList([{ ...row('2026-05-03 11:40:00', 'Sample Hub', 'HUB Storage'), code: 'OIT' } as Row,
       { ...row('2026-05-03 11:40:00', 'Sample Hub', 'Wrong address'), code: 'DDE' } as Row,

@@ -74,6 +74,15 @@
       "firstSeen": "2026-09-28"
     },
     {
+      "code": "DI",
+      "wording": "Released from Custom",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-01",
+      "note": "The destination's customs releasing the item, hours after its arrival at the destination post's processing centre: it moves on."
+    },
+    {
       "code": "DA",
       "wording": "Receive item at Destination Hub",
       "language": "en",

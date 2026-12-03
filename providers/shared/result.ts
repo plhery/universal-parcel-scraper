@@ -439,6 +439,9 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^hooray! your package is here[.!]?(?:\s|$)/i.test(value)) return 'delivered';
   // Spring GDS recording the parcel's data, as Postal Ninja relays it after the parcel was created there.
   if (/^information\. parcel recorded successfully[.!]?$/i.test(value)) return 'registered';
+  // PostNL's check of a parcel it takes in, with the surcharge it asked for settled, as Postal Ninja relays it at the
+  // minute of PostNL's receipt: its own map reads the wording so.
+  if (/^shipment checked\. additional payment completed[.!]?$/i.test(value)) return 'accepted';
   // Cainiao's warehouse packing the order, between the order it received and the parcel leaving it, in
   // ParcelsApp's, Postal Ninja's and Ship24's words, and the parcel leaving it, as Cainiao's own map reads
   // GWMS_PACKAGE and GWMS_OUTBOUND.

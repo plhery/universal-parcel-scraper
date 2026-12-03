@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { imileRelayedStage } from '../imile/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 interface Entry { readonly code?: string; readonly wording?: string; readonly stage?: string; readonly unmapped?: boolean; readonly note?: string }
@@ -25,12 +26,11 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !
 const PARTNER: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/\bdie sendung (?:von .{1,80} )?ist unterwegs zur zustellung\b/i, 'out_for_delivery'],
   [/\[recipient not found\]\.?$/i, 'failed_attempt'],
-  // iMile's centre sending the parcel on, its name in 【】, as iMile's own map reads it.
-  [/^【imile [^【】]{1,80}】shipment dispatched\.?$/i, 'in_transit'],
 ];
 
+/** The partner's rows, else iMile's sentences YDH relays with iMile's centre in 【】 ("【…】Arrived."), as iMile's own map reads them. */
 function partnerStage(wording: string): Stage | undefined {
-  return PARTNER.find(([pattern]) => pattern.test(wording.trim()))?.[1];
+  return PARTNER.find(([pattern]) => pattern.test(wording.trim()))?.[1] ?? imileRelayedStage(wording);
 }
 
 /** The codes that name no one milestone: the partner's wording does. */

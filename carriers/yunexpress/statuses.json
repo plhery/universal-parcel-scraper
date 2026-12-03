@@ -155,6 +155,14 @@
       "firstSeen": "2026-10-04"
     },
     {
+      "wording": "Arrived at the sorting center",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-02",
+      "note": "The last-mile carrier's sorting centre, hours after the hand-over to it, relayed beside that carrier's own arrival scan."
+    },
+    {
       "wording": "The package left sorting center",
       "stage": "in_transit",
       "language": "en",
