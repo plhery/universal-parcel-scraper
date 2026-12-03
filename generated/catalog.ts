@@ -98818,8 +98818,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": [
       {
-        "pattern": "^(?:AE|CV|EG|GH|IE|KE|KZ|MA|MU|MV|NG|PK|RE|RW|SA|TR|UG|ZA|ZM)\\d{12}T?$",
+        "pattern": "^(?:AE|CV|EG|GH|IE|KE|KZ|MA|MU|MV|NG|PK|RE|RW|SA|TR|UG|ZA|ZM)\\d{12}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^(?:AE|CV|EG|GH|IE|KE|KZ|MA|MU|MV|NG|PK|RE|RW|SA|TR|UG|ZA|ZM)\\d{12}T$",
+        "confidence": "high"
       },
       {
         "pattern": "^(?:AE|EG|GH|KE|KZ|MA|MU|MV|NG|PK|RE|RW|SA|TR|UG|ZA|ZM)\\d{9}[ER]$",
@@ -131571,7 +131575,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "spedirecomodo": [],
   "spedition-moeller": [],
   "speed-and-safe": [],
-  "speedaf": ["speedaf-12","speedaf-r"],
+  "speedaf": ["speedaf-12","speedaf-12t","speedaf-r"],
   "speedex": [],
   "speedpak": ["speedpak-1"],
   "speedy": ["speedy-1","speedy-2"],

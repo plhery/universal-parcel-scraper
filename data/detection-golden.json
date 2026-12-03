@@ -108989,12 +108989,9 @@
   },
   {
     "input": "MA020485212227T",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "speedaf",
+    "confidence": "high",
     "candidates": [
-      "speedaf"
-    ],
-    "asked": [
       "speedaf"
     ]
   },
@@ -127675,6 +127672,14 @@
       "speedaf"
     ],
     "asked": [
+      "speedaf"
+    ]
+  },
+  {
+    "input": "ZA129999999980T",
+    "carrier": "speedaf",
+    "confidence": "high",
+    "candidates": [
       "speedaf"
     ]
   },

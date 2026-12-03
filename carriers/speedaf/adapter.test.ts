@@ -300,11 +300,20 @@ describe('Speedaf HTTP adapter', () => {
 
 describe('Speedaf numbers', () => {
   it('only suggests Speedaf for IE and twelve digits, the layout it gives other countries’ parcels', () => {
-    for (const number of ['IE129999999980', 'ie 1200 0000 0017', 'IE120000000017T']) {
+    for (const number of ['IE129999999980', 'ie 1200 0000 0017']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['speedaf'] });
     }
     for (const other of ['IE12000000017', 'IE1200000000170', 'IL120000000017']) {
       expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('speedaf');
+    }
+  });
+
+  it('detects twelve digits followed by T after one of its country codes as Speedaf', () => {
+    for (const number of ['ZA129999999980T', 'IE120000000017T', 'ma 1200 0000 0017 t']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'speedaf', confidence: 'high' });
+    }
+    for (const other of ['BR129999999980T', 'XR129999999980T', 'ZA12999999998T', 'ZA1299999999801T', 'ZA129999999980R']) {
+      expect(detectCarrierMatch(other), other).not.toMatchObject({ carrier: 'speedaf', confidence: 'high' });
     }
   });
 });

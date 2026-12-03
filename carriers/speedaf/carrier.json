@@ -114,8 +114,13 @@
   "detection": [
     {
       "id": "speedaf-12",
-      "pattern": "^(?:AE|CV|EG|GH|IE|KE|KZ|MA|MU|MV|NG|PK|RE|RW|SA|TR|UG|ZA|ZM)\\d{12}T?$",
+      "pattern": "^(?:AE|CV|EG|GH|IE|KE|KZ|MA|MU|MV|NG|PK|RE|RW|SA|TR|UG|ZA|ZM)\\d{12}$",
       "confidence": "low"
+    },
+    {
+      "id": "speedaf-12t",
+      "pattern": "^(?:AE|CV|EG|GH|IE|KE|KZ|MA|MU|MV|NG|PK|RE|RW|SA|TR|UG|ZA|ZM)\\d{12}T$",
+      "confidence": "high"
     },
     {
       "id": "speedaf-r",

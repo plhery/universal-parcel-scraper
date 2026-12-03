@@ -257,11 +257,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "speedaf"
-        ]
+        "carrier": "speedaf",
+        "confidence": "high"
       },
       "note": "A review on Temu's Trustpilot page gives it as the Speedaf number of a parcel to Morocco. Speedaf's tracker returns its history."
     },
@@ -769,6 +766,18 @@
         ]
       },
       "note": "Made-up number in the shape of a Cape Verdean one: CV and twelve digits. Speedaf's tracker answers a number in this layout with Cabo Verde as its destination; no public page shows one."
+    },
+    {
+      "number": "ZA129999999980T",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-03",
+      "expect": {
+        "carrier": "speedaf",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a South African one: ZA, twelve digits and T, the layout Speedaf's tracker answers for parcels to South Africa; no public page shows one. Its serial sits far beyond the range in use."
     }
   ]
 }
