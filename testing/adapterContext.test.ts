@@ -1569,6 +1569,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'quicktrack-global': ['QT1234567890'],
   'atmad-global-cargo': ['AT1234567890'],
   'yayu-international': ['YY1234567890'],
+  transnatur: ['ZZZZ00000001'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {
