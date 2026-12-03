@@ -3894,6 +3894,24 @@ describe('ParcelsApp result parsing', () => {
       .toEqual([['International processing: Transferred to carrier', '2026-11-12T04:01:15.000Z', 'Europe/Moscow', 'carrier', 'in_transit']]);
   });
 
+  it("reads Russian Post's copies of a sending post's scans abroad on that country's clock", () => {
+    // Live shape: a PostNL parcel for Russia. Russian Post's copies name the Netherlands alone; read on Moscow's clock the
+    // acceptance came two hours before PostNL's own receipt, which Postal Ninja's copy of it follows by a minute.
+    const clocks = (states: Record<string, unknown>[]) => parseParcelsAppResponse(
+      { carriers: ['PostNL - Netherlands Post', 'Russian Post'], originCode: 'NL', destinationCode: 'RU', states }, number, identity()).events
+      ?.map(({ description, time, local_time, time_zone }) => [description, time ?? local_time, time_zone]);
+    expect(clocks([
+      { date: '2026-11-23T08:01:00Z', status: 'Shipped from the Netherlands', carrier: 1, location: 'Netherlands' },
+      { date: '2026-11-19T22:29:00Z', status: 'Arrived at the Post office', carrier: 1, location: 'Netherlands' },
+    ])).toEqual([
+      ['Shipped from the Netherlands', '2026-11-23T07:01:00.000Z', 'Europe/Amsterdam'],
+      ['Arrived at the Post office', '2026-11-19T21:29:00.000Z', 'Europe/Amsterdam'],
+    ]);
+    // Its own rows in Russia keep Moscow's clock.
+    expect(clocks([{ date: '2026-11-26T10:00:00Z', status: 'Arrived at the Post office', carrier: 1, location: 'Russia' }]))
+      .toEqual([['Arrived at the Post office', '2026-11-26T07:00:00.000Z', 'Europe/Moscow']]);
+  });
+
   it("reads Cainiao's Russian copies of Russian Post's scans at an office in Moscow's or Kaliningrad's zone on that clock", () => {
     // Live shape: on an item from China, ParcelsApp files Russian Post's scans in Russian under Cainiao, naming the office
     // by its postcode. Under the UTC label, the customs scan came three hours after Russian Post's own row of it.

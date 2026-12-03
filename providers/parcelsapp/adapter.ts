@@ -1649,6 +1649,12 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // hours ahead of the foreign post's own clock by an amount that differs between countries: they
   // keep their wall clock, as Posta Shqiptare's own tracker leaves them.
   if (carrier === 'posta-shqiptare' && (countryCode(lastPlace(scanLocation(name, state.location))) ?? 'AL') !== 'AL') return null;
+  // Russian Post's copy of a sending post's scan abroad, placed by that country's name ("Netherlands"), is on the
+  // facility's wall clock, as Russian Post's own feed states its offset: read on Moscow's clock, an acceptance at a
+  // Dutch post office came two hours before PostNL's own receipt, which Postal Ninja's copy of it follows by a minute.
+  const russianAbroad = carrier === 'russian-post' ? countryCode(lastPlace(scanLocation(name, state.location))) : undefined;
+  const abroadZone = russianAbroad && russianAbroad !== 'RU' && !hasSeveralClocks(russianAbroad) ? countryTimeZone(russianAbroad) : null;
+  if (abroadZone) return abroadZone;
   // Russian Post's export copy is UTC's wall clock, its instant, and the US post's copy of a scan in Russia is
   // on its office's clock (`siteZone`). Its own rows keep Moscow's, the catalog's.
   if (russianPostExportCopy(carrier, status, state.date)) return null;

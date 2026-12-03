@@ -708,6 +708,9 @@ alone is enough. The browser step exists for future protocol changes.
   Tusass (Greenland Post) names the country of a post abroad ("Poland") at that post's exchange
   office: read on Nuuk's clock, its copies of Poczta Polska's scans came three hours after Poczta
   Polska's own rows of them.
+- Russian Post's copies of a sending post's scans abroad, placed by a country of one clock alone
+  ("Netherlands"), take that country's clock: read on Moscow's, an acceptance at a Dutch post
+  office came two hours before PostNL's own receipt.
 - Russian Post's own scans have Moscow time's digits wherever they were, but the US post's copies
   that ParcelsApp files under Russian Post, the country after USPS's words ("Acceptance, RUSSIAN
   FEDERATION"), have the scanning office's. Those at a town in Moscow's or Kaliningrad's zone take
