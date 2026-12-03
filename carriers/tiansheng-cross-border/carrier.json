@@ -1,0 +1,62 @@
+{
+  "id": "tiansheng-cross-border",
+  "displayName": "Tiansheng Cross-border",
+  "aliases": [
+    "Tiansheng",
+    "Tiansheng Cross-border Supply Chain",
+    "天盛跨境",
+    "天盛跨境供应链",
+    "天盛跨境供应链（广东）有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#1e50ae"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "tiansheng-cross-border",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "destination_country"
+  ],
+  "portal": {
+    "searchUrl": "http://track.tiansheng.vip/",
+    "helpUrl": "https://www.tianshengsc.com/",
+    "shows": [
+      "status",
+      "history",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination_country"
+    ],
+    "discarded": [
+      "postcode",
+      "customer_reference",
+      "partner_tracking_number"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

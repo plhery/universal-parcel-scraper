@@ -2644,6 +2644,7 @@ import { adapter as tianYun } from '../carriers/tian-yun/adapter.js';
 import { adapter as tianhaoFreight } from '../carriers/tianhao-freight/adapter.js';
 import { adapter as tianjingSupplyChain } from '../carriers/tianjing-supply-chain/adapter.js';
 import { adapter as tianlidaInternational } from '../carriers/tianlida-international/adapter.js';
+import { adapter as tianshengCrossBorder } from '../carriers/tiansheng-cross-border/adapter.js';
 import { adapter as tianzheng } from '../carriers/tianzheng/adapter.js';
 import { adapter as tigFreight } from '../carriers/tig-freight/adapter.js';
 import { adapter as tiki } from '../carriers/tiki/adapter.js';
@@ -5880,6 +5881,7 @@ export const REGISTRY: RegistryDefinition = {
     "tianhao-freight": tianhaoFreight,
     "tianjing-supply-chain": tianjingSupplyChain,
     "tianlida-international": tianlidaInternational,
+    "tiansheng-cross-border": tianshengCrossBorder,
     "tianzheng": tianzheng,
     "tig-freight": tigFreight,
     "tiki": tiki,
@@ -9770,6 +9772,7 @@ export const REGISTRY: RegistryDefinition = {
     "tianjie-express": "universal",
     "tianjing-supply-chain": "tianjing-supply-chain",
     "tianlida-international": "tianlida-international",
+    "tiansheng-cross-border": "tiansheng-cross-border",
     "tianzheng": "tianzheng",
     "tig-freight": "tig-freight",
     "tiki": "tiki",
