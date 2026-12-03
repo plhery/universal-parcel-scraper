@@ -1585,6 +1585,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'macau-post': ['RR123456785MO'],
   swftbox: ['QX7K2M9P'],
   'tapuz-delivery': ['987654321098'],
+  'carry-flap': ['999900000017'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

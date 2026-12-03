@@ -1,4 +1,92 @@
 {
   "carrier": "carry-flap",
-  "entries": []
+  "entries": [
+    {
+      "code": "hold_out",
+      "wording": "配達中",
+      "stage": "out_for_delivery",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "持出: the driver has taken the parcel out for delivery."
+    },
+    {
+      "code": "delivery_is_over",
+      "wording": "配達完了",
+      "stage": "delivered",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The parcel was delivered."
+    },
+    {
+      "code": "picked_up",
+      "wording": "荷物受付",
+      "stage": "accepted",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "集荷: CARRY FLAP collected the parcel from the shipper."
+    },
+    {
+      "code": "absent_vote_letter",
+      "wording": "不在（不在票投函）",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Nobody was in; the driver left a missed-delivery notice. The status list files it under 持戻り, taken back to the office."
+    },
+    {
+      "code": "absent_vote_not_voted",
+      "wording": "不在（不在票未投函）",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Nobody was in and no missed-delivery notice was left; filed under 持戻り, taken back to the office."
+    },
+    {
+      "code": "day_off_before_acceptance",
+      "wording": "受取先休日",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The receiving business was closed that day; filed under 持戻り, taken back to the office."
+    },
+    {
+      "code": "unknown_address",
+      "wording": "住所不明",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The address could not be found; filed under 持戻り, taken back to the office."
+    },
+    {
+      "code": "shipment_stop",
+      "wording": "出荷止め",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "出荷止め（センター戻し）: the shipment was stopped and sent back to the centre."
+    },
+    {
+      "code": "send_on",
+      "wording": "転送",
+      "stage": "in_transit",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "転送: the parcel was forwarded to another address or office."
+    },
+    {
+      "code": "in_custody",
+      "wording": "保管中",
+      "stage": "in_transit",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The office is keeping the parcel, as after a failed delivery or on request; the list files it under centre work, not collection."
+    },
+    {
+      "code": "shipmentdata_del_omit",
+      "wording": "削除漏れデータ",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "削除漏れデータ: shipment data that should have been deleted; the row says nothing about the parcel, so it keeps the stage before it."
+    }
+  ]
 }

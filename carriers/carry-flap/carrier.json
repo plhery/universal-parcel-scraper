@@ -18,19 +18,41 @@
   "timezone": "Asia/Tokyo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "carry-flap",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://tracking.carry-flap.com/#/home?invoiceNo={trackingNumber}",
     "searchUrl": "https://tracking.carry-flap.com/#/home",
     "helpUrl": "https://www.carry-flap.com/contact",
     "canaryUrl": "https://www.carry-flap.com/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {
