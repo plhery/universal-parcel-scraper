@@ -517,6 +517,18 @@
         "confidence": "high"
       },
       "note": "Made-up article ID in the shape of one Australia Post's tracker returned: 99, twenty digits whose fifteenth and sixteenth are 0 but whose seventeenth is not, and a check digit. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "3699Z999999901004999992",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-03",
+      "expect": {
+        "carrier": "australia-post",
+        "confidence": "high"
+      },
+      "note": "Made-up article ID in the shape of one Australia Post's tracker returned: a two-digit prefix, a location ID with a letter, eighteen digits whose tenth and eleventh are 0 but whose twelfth is not, and a check digit. Its serial sits far beyond the range in use."
     }
   ]
 }

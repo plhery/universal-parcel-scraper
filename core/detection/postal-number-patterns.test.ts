@@ -341,6 +341,15 @@ describe('Australia Post barcodes', () => {
     expect(checksumRejections(number)).toEqual([{ carrier: 'australia-post', rule: 'australia-post-article', checksum: 'australia-post' }]);
   });
 
+  it('selects Australia Post for a prefixed article ID with a lettered location ID and a nonzero third digit after the article count', () => {
+    expect(detectCarrierMatch('3699Z999999901004999992')).toMatchObject({ carrier: 'australia-post', confidence: 'high' });
+    expect(detectCarrierMatch('36ZZZ999999901004999998')).toMatchObject({ carrier: 'australia-post', confidence: 'high' });
+    expect(checksumRejections('3699Z999999901004999993')).toEqual([{ carrier: 'australia-post', rule: 'australia-post-article-lettered', checksum: 'australia-post' }]);
+    for (const number of ['36999999999901004999993', '99Z999999901004999993', '3699Z999999901040999994']) {
+      expect(detectCarrierMatch(number).carrier, number).not.toBe('australia-post');
+    }
+  });
+
   it('selects Australia Post for an all-digit article ID that also passes the GS1 check', () => {
     expect(detectCarrierMatch('99722123456701000830900')).toMatchObject({ carrier: 'australia-post', confidence: 'high' });
     expect(detectCarrierMatch('90000000000000123000001')).toMatchObject({ carrier: 'unknown', candidates: ['correos-express'] });
