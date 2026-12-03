@@ -34,8 +34,10 @@ after nine digits is CDL's order number.
 - Packeta writes a registration in two lines at one instant, "We are aware of your parcel…" and
   "Awaiting consignment by the sender.". The adapter keeps the first, so the step gives one row.
 - Two independent maps: `packetStatusId` sets the parcel's stage, the canned sentences set
-  each event's stage. The overall stage never borrows from the sentences. The app's review
-  asks the sentence map (`statusMap`), since a scan keeps no code.
+  each event's stage. The overall stage never borrows from the sentences, with one exception:
+  `31`, ON_THE_WAY ("The package is on its way"), comes as soon as Packeta has received the
+  parcel, so while the newest scan is still that receipt, its stage and words stand. The app's
+  review asks the sentence map (`statusMap`), since a scan keeps no code.
 - The `packetStatusId` names come from the tracking page's own script. Only `1`, `3`
   (delivered) and the returns `5` and `21` are confirmed live; the other ids are reconstructed.
   `1`, WAITING_FOR_DELIVERY, is the first step of the page's progress rail, before ON_THE_WAY,

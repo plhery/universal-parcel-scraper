@@ -122,6 +122,20 @@ describe('Packeta response parsing', () => {
     expect(result.events?.[0]).toMatchObject({ description: 'Something completely new happened.' });
   });
 
+  it("keeps the receipt's stage and words while the summary already reads on the way", () => {
+    const receipt = { text: 'We have successfully received the parcel for transport.', time: '2026-07-06 17:49:00' };
+    const known = { text: 'We are aware of your parcel and are waiting for the sender to hand it over to us.', time: '2026-07-06 08:02:00' };
+    const received = parsePacketaTrackingResponse({ item: packet({
+      packetStatusId: '31', packetStatus: 'The package is on its way', trackingDetails: [known, receipt] }) }, TRACKING_NUMBER);
+    expect(received).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: receipt.text });
+    expect(received.events?.[0]).toMatchObject({ stage: 'accepted', description: receipt.text });
+    // The next scan moves the parcel on, and the summary reads again.
+    const moved = parsePacketaTrackingResponse({ item: packet({
+      packetStatusId: '31', packetStatus: 'The package is on its way',
+      trackingDetails: [known, receipt, { text: 'Your parcel has arrived at the depot.', time: '2026-07-07 02:29:00' }] }) }, TRACKING_NUMBER);
+    expect(moved).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'The package is on its way' });
+  });
+
   it('binds the returned barcode to the requested shipment', () => {
     expect(parsePacketaTrackingResponse({ item: packet({ barcode: '1234567890' }) }, TRACKING_NUMBER))
       .toMatchObject({ status: 'delivered', current_stage: 'delivered' });

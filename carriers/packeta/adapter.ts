@@ -5,6 +5,7 @@ import { detectCarrierMatch } from '../../core/detection/detect.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import type { ClassifiedStatus } from '../../core/status/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
@@ -33,6 +34,8 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 /** `fetchBounded` repeats a request that failed in transit once, after this pause. */
 const TRANSIENT_RETRY_DELAY_MS = 1_000;
 const MAX_RESPONSE_BYTES = 1_000_000;
+/** The summary's `packetStatusId` from Packeta's receipt of the parcel until it waits for its recipient. */
+const ON_THE_WAY = '31';
 const MAX_EVENTS_TO_RETURN = 20;
 
 function parsedTime(value: unknown): { iso: string; timestamp: number } | null {
@@ -137,6 +140,11 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
     moved ||= event.stage !== undefined && !['registered', 'pending'].includes(event.stage);
   }
   const events = parsed.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
+  // The summary turns to ON_THE_WAY as soon as Packeta has received the parcel, while the newest scan is still that
+  // receipt: its stage and words stand until the next scan moves the parcel on.
+  const ahead = code === ON_THE_WAY && events[0]?.stage === 'accepted';
+  const current: ClassifiedStatus | undefined = ahead ? { status: 'in_transit', stage: 'accepted' } : classified;
+  const statusText = (!ahead && clean(item.packetStatus, 500)) || events[0]?.description || 'Tracking information received';
   const partner = deliveryPartner(parsed.flatMap(({ links }) => links));
   // Sender (merchant) and branchAddress (Z-BOX/partner shop) carry no
   // recipient PII and are the only pickup signal — Packeta exposes no ETA.
@@ -146,14 +154,14 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
   // longer waits at, and a delivered one keeps its branch only when its last
   // movement made it ready for pickup there.
   const sender = clean(item.sender, 200) || null;
-  const atPoint = cleanScalar(item.courierId, 8) !== '1' && classified?.stage !== 'returned'
-    && (classified?.stage !== 'delivered' || lastMovement(events) === 'ready_for_pickup');
+  const atPoint = cleanScalar(item.courierId, 8) !== '1' && current?.stage !== 'returned'
+    && (current?.stage !== 'delivered' || lastMovement(events) === 'ready_for_pickup');
   const pickupPoint = atPoint ? clean(item.branchAddress, 300) || null : null;
-  const deliveredAt = classified?.status === 'delivered' ? events[0]?.time ?? null : null;
-  if (!classified) {
+  const deliveredAt = current?.status === 'delivered' ? events[0]?.time ?? null : null;
+  if (!current) {
     return {
       status: 'unknown',
-      last_status_text: clean(item.packetStatus, 500) || events[0]?.description || 'Tracking information received',
+      last_status_text: statusText,
       last_update: events[0]?.time ?? null,
       expected_delivery: null,
       timezone: 'Europe/Prague',
@@ -164,11 +172,11 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
     };
   }
   return {
-    status: classified.status,
-    current_stage: classified.stage,
+    status: current.status,
+    current_stage: current.stage,
     // packetStatus is the backend's fixed English wording for the requested
     // locale.
-    last_status_text: clean(item.packetStatus, 500) || events[0]?.description || 'Tracking information received',
+    last_status_text: statusText,
     last_update: events[0]?.time ?? null,
     expected_delivery: null,
     timezone: 'Europe/Prague',
