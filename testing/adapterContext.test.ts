@@ -1606,6 +1606,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'kym-express': ['TEST0000000001'],
   yuntor: ['YT000000000001'],
   aiwenqi: ['TEST0000000001'],
+  kdlepx: ['TEST0000000001'],
+  'qianxiang-box': ['TEST0000000001'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {
