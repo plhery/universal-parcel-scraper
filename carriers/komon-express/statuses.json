@@ -21,6 +21,7 @@
     {"wording": "快件正在清关", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "Import clearance under way (\"the parcel is clearing customs\") after the landing, a row without a code."},
     {"wording": "海关已经放行", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Released by customs (\"customs has released it\"), a row without a code."},
     {"wording": "已经在派送途中", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "The delivering network's round (\"already on its way for delivery\"), at the minute of the post's own out-for-delivery scan, a row without a code."},
-    {"wording": "Delivery, Your order has assigned delivery drvier.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "iMile's scan abroad after its step label; the map reads iMile's sentence after any of its labels as iMile's map reads it. The misspelling is iMile's."}
+    {"wording": "Delivery, Your order has assigned delivery drvier.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "iMile's scan abroad after its step label; the map reads iMile's sentence after any of its labels as iMile's map reads it. The misspelling is iMile's."},
+    {"wording": "Delivery, Route not completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "iMile's run that ended before it reached the parcel, after its label, hours after the round went out: no door was tried, so the parcel stays on its way, as JS Express reads the same row."}
   ]
 }

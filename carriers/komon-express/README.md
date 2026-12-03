@@ -39,7 +39,8 @@ digits and YQ.
   template is dropped and the rows are staged by their wording. Its flight's departure and
   landing also come without a code, in English, and are staged by their wording too. iMile's
   scans abroad come without a code as iMile's step label, a comma and iMile's sentence, which
-  iMile's map reads.
+  iMile's map reads. Its run that ended before it reached the parcel ("Delivery, Route not
+  completed") tried no door, so it is in transit, as on JS Express.
 - `channel_hawbcode`, the delivering network's number, becomes `delivery_tracking_number`.
   Nothing in the reply names that network.
 - The signatory is read once the parcel is delivered. The merchant's order reference and the

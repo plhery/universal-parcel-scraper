@@ -222,6 +222,24 @@ describe('NZ Post courier labels and international mail', () => {
     expect(classifyNzPostStatus('144')).toEqual({ status: 'in_transit', stage: 'in_transit' });
   });
 
+  it("keeps the stage of the scan before the receiver's authority to leave, a notice", () => {
+    const inbound = 'ZZ123456785CN';
+    const notice = { date_time: '2026-01-02T13:48:44Z', status: 'Authority to Leave Parcel', edifact_code: '203', depot_name: '' };
+    const result = parseNzPost({ success: true, status_code: 1, results: [{ tracking_reference: inbound, tracking_events: [
+      { date_time: '2026-01-01T12:10:10Z', status: 'Tracking number allocated to parcel', edifact_code: '997', depot_name: '' },
+      notice,
+      { date_time: '2026-01-06T20:26:00Z', status: 'Flight arrival', edifact_code: '6063', depot_name: 'Auckland, New Zealand' },
+    ] }] }, inbound);
+    expect(result.events?.map(event => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['6063', 'in_transit', undefined], ['203', 'registered', 'none'], ['997', 'registered', undefined]]);
+    // Newest, it keeps the parcel's status from the scan before it.
+    const newest = parseNzPost({ success: true, status_code: 1, results: [{ tracking_reference: inbound, tracking_events: [
+      { date_time: '2026-01-01T12:10:10Z', status: 'Tracking number allocated to parcel', edifact_code: '997', depot_name: '' }, notice,
+    ] }] }, inbound);
+    expect(newest).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Authority to Leave Parcel' });
+    expect(newest.events?.[0]).toMatchObject({ stage: 'registered', stage_source: 'none' });
+  });
+
   it('lets a stored scan take its code\'s stage and lose the placeholder depot in place', () => {
     expect(sameInstantIdentityPolicy('nz-post')).toBeUndefined();
     const policy = sameInstantIdentityPolicy('nz-post', { supportsScanMatching: true });

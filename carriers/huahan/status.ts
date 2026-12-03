@@ -166,6 +166,12 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   // The American courier's facility taking the parcel in, named by its code.
   [/^parcel received by [a-z]{2,6}\d{1,3}\.?$/, 'in_transit'],
   [/^in transit, arriving on time\b/, 'in_transit'],
+  // J&T Express Mexico's rows in its English, under ND and IA, with its towns and sites in 【】: a site's arrival, its
+  // departure for the next, and its courier's round, which names the courier and the network's phone. The delivery
+  // follows the round under CC.
+  [/^shipped, 【[^【】]{1,80}】arrival【[^【】]{1,80}】$/, 'in_transit'],
+  [/^shipped, 【[^【】]{1,80}】departed【[^【】]{1,80}】shipped for【[^【】]{1,80}】$/, 'in_transit'],
+  [/^delivery, (?:【[^【】]{1,80}】){1,2}j&t courier \S.{0,80}? delivering\s*[，,]/, 'out_for_delivery'],
 ];
 
 const GAPS = [{

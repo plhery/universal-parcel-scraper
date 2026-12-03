@@ -1477,6 +1477,7 @@
     {"wording": "Customs clearance is in progress | The import declaration has been submitted to customs.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The line's milestone before the pipe, with information about the same scan after it."},
     {"wording": "Customs clearance is in progress | Import customs clearance has started.", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-02"},
     {"wording": "Shipment is out for delivery | The shipment is on the delivery route.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-02"},
-    {"wording": "Shipment delivered to customer | The shipment has been successfully delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-02"}
+    {"wording": "Shipment delivered to customer | The shipment has been successfully delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-02"},
+    {"wording": "Arrival at Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The delivering partner's destination facility in the United States, after its transit there from its origin facility."}
   ]
 }

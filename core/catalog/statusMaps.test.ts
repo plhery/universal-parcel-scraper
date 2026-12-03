@@ -2559,6 +2559,23 @@ describe('declared status maps', () => {
     expect(answer('ydh', null, 'Arrived.')).toEqual(unknown);
   });
 
+  it("answers GOFO's station, round and delivery on SXW Express, J&T Mexico's English rows on HuaHan, iMile's unfinished run on Komon Express and Shouwu's destination facility", () => {
+    for (const [carrier, code, wording, stage] of [
+      ['sxw-express', null, 'Arrived at GOFO Delivery Station', 'in_transit'],
+      ['sxw-express', null, 'Out for Delivery', 'out_for_delivery'],
+      // GOFO's support contact after where it left the parcel, whole or cut short.
+      ['sxw-express', null, 'Delivered, Front Door. For Delivery Issues & Tracking Support, Contact GOFO at +1 000 000-0000 or support@example.com', 'delivered'],
+      ['sxw-express', null, 'Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at +1 000 000-', 'delivered'],
+      ['huahan', 'ND', 'Shipped, 【Example Town】Arrival【EXAMPLE.SC】', 'in_transit'],
+      ['huahan', 'ND', 'Shipped, 【Example Town】Departed【EXAMPLE.SC】Shipped for【Example Site.pdv】', 'in_transit'],
+      ['huahan', 'IA', 'Delivery, 【Example Town】【Example Site.pdv】J&T courier Example.Courier Delivering，If there is any excption or complaint, please contact the network: 0000000000', 'out_for_delivery'],
+      ['komon-express', null, 'Delivery, Route not completed', 'in_transit'],
+      ['shouwu', null, 'Arrival at Destination Facility', 'in_transit'],
+    ] as const) expect(answer(carrier, code, wording), `${carrier} ${wording}`).toEqual(mapped(stage));
+    // A delivery to the sender is no delivery: only GOFO's support line makes the place before it a delivery.
+    expect(answer('sxw-express', null, 'Delivered, to original sender.')).toEqual(unknown);
+  });
+
   it("answers Paxel by the wording its parser keeps, not by its help page's stages", () => {
     expect(answer('paxel', null, 'Paketmu telah berhasil diantar oleh Hero')).toEqual(mapped('delivered'));
     expect(answer('paxel', null, 'Hero akan mengantar paketmu!')).toEqual(mapped('pending'));
