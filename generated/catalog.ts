@@ -97713,6 +97713,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "shengsheng-logistics": {
+    "displayName": "Shengsheng Logistics",
+    "color": "#333333",
+    "aliases": [
+      "生生物流",
+      "上海生生物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shengsheng-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ashsh.cn/service/index.html",
+    "trackingSearchUrl": "https://ashsh.cn/service/index.html#query",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "shengtong-jieyun": {
     "displayName": "Shengtong Jieyun International Freight",
     "color": "#333333",
@@ -131822,6 +131844,7 @@ export const CARRIER_IDS = [
   "shengjie-tongda",
   "shenglitong",
   "shenglixin",
+  "shengsheng-logistics",
   "shengtong-jieyun",
   "shengtongscm",
   "shengtu",
@@ -135707,6 +135730,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shengjie-tongda": [],
   "shenglitong": [],
   "shenglixin": [],
+  "shengsheng-logistics": [],
   "shengtong-jieyun": [],
   "shengtongscm": [],
   "shengtu": ["shengtu-1"],

@@ -1,0 +1,50 @@
+{
+  "id": "shengsheng-logistics",
+  "displayName": "Shengsheng Logistics",
+  "aliases": [
+    "生生物流",
+    "上海生生物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "shengsheng-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://ashsh.cn/service/index.html#query",
+    "canaryUrl": "https://ashsh.cn/service/index.html",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "location",
+      "weight"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

@@ -2325,6 +2325,7 @@ import { adapter as shenghang } from '../carriers/shenghang/adapter.js';
 import { adapter as shengjieTongda } from '../carriers/shengjie-tongda/adapter.js';
 import { adapter as shenglitong } from '../carriers/shenglitong/adapter.js';
 import { adapter as shenglixin } from '../carriers/shenglixin/adapter.js';
+import { adapter as shengshengLogistics } from '../carriers/shengsheng-logistics/adapter.js';
 import { adapter as shengtongJieyun } from '../carriers/shengtong-jieyun/adapter.js';
 import { adapter as shengtongscm } from '../carriers/shengtongscm/adapter.js';
 import { adapter as shengtu } from '../carriers/shengtu/adapter.js';
@@ -5492,6 +5493,7 @@ export const REGISTRY: RegistryDefinition = {
     "shengjie-tongda": shengjieTongda,
     "shenglitong": shenglitong,
     "shenglixin": shenglixin,
+    "shengsheng-logistics": shengshengLogistics,
     "shengtong-jieyun": shengtongJieyun,
     "shengtongscm": shengtongscm,
     "shengtu": shengtu,
@@ -9217,6 +9219,7 @@ export const REGISTRY: RegistryDefinition = {
     "shengjie-tongda": "shengjie-tongda",
     "shenglitong": "shenglitong",
     "shenglixin": "shenglixin",
+    "shengsheng-logistics": "shengsheng-logistics",
     "shengtong-jieyun": "shengtong-jieyun",
     "shengtongscm": "shengtongscm",
     "shengtu": "shengtu",

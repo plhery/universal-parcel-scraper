@@ -1,0 +1,8 @@
+{"Code":200,"Body":[{"WaybillNumber":"SS1234567890","Msg":"","List":[
+  {"OperationType":"已签收","Date":"2026-03-12 15:20:00","Msg":"包裹已签收"},
+  {"OperationType":"派送中","Date":"2026-03-12 09:05:00","Msg":"包裹派送中"},
+  {"OperationType":"转运中","Date":"2026-03-09 18:40:00","Msg":"包裹已从上海发出"},
+  {"OperationType":"转运中","Date":"2026-03-09 18:40:00","Msg":"包裹已从上海发出"},
+  {"OperationType":"已入库","Date":"2026-03-07 11:00","Msg":""},
+  {"OperationType":"","Date":"2026-03-07 10:00:00","Msg":""}
+]}]}
