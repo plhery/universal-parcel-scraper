@@ -1171,7 +1171,7 @@
           "description": "Informações enviadas para análise da autoridade aduaneira/órgãos anuentes",
           "provider_code": "PAR/21",
           "time": "2026-01-01T21:09:45-03:00",
-          "stage": "customs"
+          "stage": "registered"
         }
       ]
     }
@@ -3190,7 +3190,7 @@
           "description": "Informações enviadas para análise da autoridade aduaneira/órgãos anuentes",
           "provider_code": "PAR/21",
           "time": "2026-01-01T21:09:45-03:00",
-          "stage": "customs"
+          "stage": "registered"
         }
       ]
     }

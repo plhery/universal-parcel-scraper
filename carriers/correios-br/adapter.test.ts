@@ -196,10 +196,32 @@ describe('Correios parser', () => {
     const declared = scan('PAR', '21', 'Informações enviadas para análise da autoridade aduaneira/órgãos anuentes', at('3 11:10:00'));
     const result = parseCorreios({ ...fixture, codObjeto: 'NN000000005BR', eventos: [scan('PO', '01', 'Objeto postado', at('4 16:03:00')), declared] }, 'NN000000005BR');
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
-    expect(result.events!.map(({ provider_code: code, stage }) => [code, stage])).toEqual([['PO/01', 'in_transit'], ['PAR/21', 'customs']]);
+    expect(result.events!.map(({ provider_code: code, stage }) => [code, stage])).toEqual([['PO/01', 'in_transit'], ['PAR/21', 'registered']]);
     // A label issued before the posting leaves it the acceptance.
     const labelled = parseCorreios({ ...fixture, eventos: [scan('PO', '01', 'Objeto postado', at('4 16:03:00')), scan('FC', '82', 'Etiqueta emitida', at('3 09:00:00'))] }, NUMBER);
     expect(labelled).toMatchObject({ current_stage: 'accepted', events: [{ stage: 'accepted' }, { stage: 'registered' }] });
+  });
+
+  it('reads the information sent to customs ahead of an import as its declaration, and as customs once it is in Brazil', () => {
+    const at = (time: string) => ({ date: `2026-01-${time}.000000`, timezone_type: 3, timezone: 'America/Sao_Paulo' });
+    const inBrazil = { unidade: { endereco: { cidade: 'Cidade Exemplo', uf: 'PR' } } };
+    const declared = (time: string) => ({
+      ...scan('PAR', '21', 'Informações enviadas para análise da autoridade aduaneira/órgãos anuentes', at(time)), ...inBrazil });
+    const authorized = { ...scan('PAR', '07', 'Análise concluída - importação autorizada', at('03 18:00:00')), ...inBrazil };
+    const posted = scan('PO', '01', 'Objeto postado', at('04 16:03:00'));
+    const arrived = { ...scan('PAR', '16', 'Objeto recebido pelos Correios do Brasil', at('08 09:30:00')), ...inBrazil };
+    const stages = (eventos: unknown[]) => {
+      const result = parseCorreios({ ...fixture, codObjeto: 'NN000000005BR', eventos }, 'NN000000005BR');
+      return [result.status, result.current_stage, result.events!.map(({ provider_code: code, stage }) => `${code} ${stage}`)];
+    };
+    // Its only row: the declaration, sent before Correios has the item.
+    expect(stages([declared('03 11:10:00')])).toEqual(['pending', 'registered', ['PAR/21 registered']]);
+    // Listed after the posting abroad, it is the item on its way.
+    expect(stages([declared('05 11:10:00'), posted])).toEqual(['in_transit', 'in_transit', ['PAR/21 in_transit', 'PO/01 accepted']]);
+    // The whole import: the declaration, its authorization, the posting at the airline abroad, the arrival in Brazil and a
+    // second analysis there, which is customs.
+    expect(stages([declared('09 10:00:00'), arrived, posted, authorized, declared('03 11:10:00')])).toEqual(['in_transit', 'customs', [
+      'PAR/21 customs', 'PAR/16 in_transit', 'PO/01 in_transit', 'PAR/07 in_transit', 'PAR/21 registered']]);
   });
 
   it("reads the sending post's rows on its country's clock, which Correios labels with Brasília's zone", () => {

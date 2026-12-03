@@ -68,7 +68,9 @@ Brazil as the destination of an S10 item. The arrival in Brazil reads as transit
 does a posting the sending post lists again when it dispatches the item. An import Correios
 numbers itself (`NN…BR`) lists the declaration sent to customs first and its posting when the
 shipper hands the item to the airline abroad: a posting listed after the item has moved on
-reads as transit too.
+reads as transit too. Before the item reaches Brazil, that declaration ("Informações enviadas
+para análise da autoridade aduaneira") is data sent ahead of it, not a customs hold: it reads
+as registered, or as transit after a posting. Once the item is in Brazil it reads as customs.
 
 ## Testing
 

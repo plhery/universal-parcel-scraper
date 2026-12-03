@@ -59,6 +59,9 @@ const TRANSFERS = new Set(['RO/01', 'DO/01']);
 // customs, the product's classification and the import authorized, with or without its taxes due. Correios does it in Brazil,
 // at the unit it names, while the item may still be with the sending post, so these rows do not show the item reached Brazil.
 const DECLARATION_REVIEW = new Set(['FC/16', 'PAR/12', 'PAR/21', 'FC/40', 'PAR/07', 'PAR/17']);
+// The information sent to customs ("Informações enviadas para análise da autoridade aduaneira"). Before the item reaches
+// Brazil it is the declaration sent ahead of an import, not a hold: registered, or transit once the item has moved.
+const DECLARATION_SENT = 'PAR/21';
 
 // Brazil's states and federal district. A unit's state reads as a country on its own: Paraná as Puerto Rico,
 // Espírito Santo as Spain, Pará as Panama.
@@ -92,15 +95,18 @@ const UNMOVED = new Set<string | undefined>([undefined, 'pending', 'registered',
  * second time when that post dispatched the item. An import Correios numbers
  * itself (`NN…BR`) lists the declaration sent to customs first, often after
  * the shipper's export clearance, and its posting when the shipper hands it
- * to the airline abroad. Events are newest first.
+ * to the airline abroad. That declaration, listed ahead of the item's arrival,
+ * is registered when it comes first and transit after a posting. Events are
+ * newest first.
  */
-function laterPostingsInTransit(events: CarrierEvent[]): void {
+function laterPostingsInTransit(events: CarrierEvent[], declaredAhead: ReadonlySet<CarrierEvent>): void {
   let moved = false;
   for (let index = events.length - 1; index >= 0; index--) {
     const event = events[index]!;
     const posting = POSTINGS.has(event.provider_code ?? '');
-    if (posting && moved) events[index] = { ...event, stage: 'in_transit' };
-    moved ||= posting || !UNMOVED.has(event.stage);
+    const declared = declaredAhead.has(event);
+    if ((posting || declared) && moved) events[index] = { ...event, stage: 'in_transit' };
+    moved ||= posting || declared || !UNMOVED.has(event.stage);
   }
 }
 
@@ -131,6 +137,7 @@ export function parseCorreios(payload: unknown, number: string, requestBound = f
   const originZone = origin === 'BR' ? undefined : mainZone(origin);
   const originBasis = hasSeveralClocks(origin) ? 'carrier' : 'place';
   const events: CarrierEvent[] = [];
+  const declaredAhead = new Set<CarrierEvent>();
   const seen = new Set<string>();
   // Rows are newest first: those after the oldest row naming a Brazilian unit come before the item reached Brazil. A
   // review of the declaration is no such row.
@@ -154,15 +161,20 @@ export function parseCorreios(payload: unknown, number: string, requestBound = f
     if (seen.has(key)) continue;
     seen.add(key);
     const mapped = classifyCorreiosScan(providerCode, description);
-    events.push({ description: shown, provider_code: providerCode, ...clock, ...(location ? { location } : {}), ...(mapped ? { stage: mapped.stage } : {}) });
+    const ahead = providerCode === DECLARATION_SENT && index > inBrazil;
+    const stage = ahead ? 'registered' : mapped?.stage;
+    const event: CarrierEvent = { description: shown, provider_code: providerCode, ...clock, ...(location ? { location } : {}), ...(stage ? { stage } : {}) };
+    if (ahead) declaredAhead.add(event);
+    events.push(event);
   }
   if (!events.length) throw new IndeterminateError('Correios', 'Correios returned no tracking scans');
-  laterPostingsInTransit(events);
+  laterPostingsInTransit(events, declaredAhead);
   // The single-object response is newest first. Keep unresolved clocks there.
   const latest = events[0]!;
   const mapped = classifyCorreiosScan(latest.provider_code ?? '', latest.description ?? '');
   const service = isRecord(payload.tipoPostal) ? clean(payload.tipoPostal.categoria, 80) : '';
-  return { status: mapped?.status ?? 'unknown', ...(latest.stage ? { current_stage: latest.stage } : {}),
+  const status = latest.stage === 'registered' ? 'pending' : mapped?.status ?? 'unknown';
+  return { status, ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: expectedDay(payload, latest.stage), ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(service ? { service_name: service } : {}), events: events.slice(0, 100) };
