@@ -84,6 +84,7 @@ import { adapter as algeriePoste } from '../carriers/algerie-poste/adapter.js';
 import { adapter as aliexpress } from '../carriers/aliexpress/adapter.js';
 import { adapter as allegroOne } from '../carriers/allegro-one/adapter.js';
 import { adapter as alliedCouriersAndLogistics } from '../carriers/allied-couriers-and-logistics/adapter.js';
+import { adapter as alohaAirCargo } from '../carriers/aloha-air-cargo/adapter.js';
 import { adapter as alohaFreight } from '../carriers/aloha-freight/adapter.js';
 import { adapter as alphastline } from '../carriers/alphastline/adapter.js';
 import { adapter as altcampExpress } from '../carriers/altcamp-express/adapter.js';
@@ -1666,6 +1667,7 @@ import { adapter as nmxTransportes } from '../carriers/nmx-transportes/adapter.j
 import { adapter as noLimit } from '../carriers/no-limit/adapter.js';
 import { adapter as noest } from '../carriers/noest/adapter.js';
 import { adapter as norskGlobal } from '../carriers/norsk-global/adapter.js';
+import { adapter as northernAirCargo } from '../carriers/northern-air-cargo/adapter.js';
 import { adapter as northline } from '../carriers/northline/adapter.js';
 import { adapter as novaGlobal } from '../carriers/nova-global/adapter.js';
 import { adapter as novaPoshta } from '../carriers/nova-poshta/adapter.js';
@@ -2419,6 +2421,7 @@ import { adapter as ukrposhta } from '../carriers/ukrposhta/adapter.js';
 import { adapter as umacCargo } from '../carriers/umac-cargo/adapter.js';
 import { adapter as uniconExpressUs } from '../carriers/unicon-express-us/adapter.js';
 import { adapter as unieuro } from '../carriers/unieuro/adapter.js';
+import { adapter as unionExpress } from '../carriers/union-express/adapter.js';
 import { adapter as unionFreightServices } from '../carriers/union-freight-services/adapter.js';
 import { adapter as unipostExpress } from '../carriers/unipost-express/adapter.js';
 import { adapter as unitedAfricaFeederLine } from '../carriers/united-africa-feeder-line/adapter.js';
@@ -2915,6 +2918,7 @@ export const REGISTRY: RegistryDefinition = {
     "aliexpress": aliexpress,
     "allegro-one": allegroOne,
     "allied-couriers-and-logistics": alliedCouriersAndLogistics,
+    "aloha-air-cargo": alohaAirCargo,
     "aloha-freight": alohaFreight,
     "alphastline": alphastline,
     "altcamp-express": altcampExpress,
@@ -4497,6 +4501,7 @@ export const REGISTRY: RegistryDefinition = {
     "no-limit": noLimit,
     "noest": noest,
     "norsk-global": norskGlobal,
+    "northern-air-cargo": northernAirCargo,
     "northline": northline,
     "nova-global": novaGlobal,
     "nova-poshta": novaPoshta,
@@ -5250,6 +5255,7 @@ export const REGISTRY: RegistryDefinition = {
     "umac-cargo": umacCargo,
     "unicon-express-us": uniconExpressUs,
     "unieuro": unieuro,
+    "union-express": unionExpress,
     "union-freight-services": unionFreightServices,
     "unipost-express": unipostExpress,
     "united-africa-feeder-line": unitedAfricaFeederLine,
@@ -5794,7 +5800,7 @@ export const REGISTRY: RegistryDefinition = {
     "allied-couriers-and-logistics": "allied-couriers-and-logistics",
     "allied-express": "universal",
     "alljoy": "universal",
-    "aloha-air-cargo": "universal",
+    "aloha-air-cargo": "aloha-air-cargo",
     "aloha-freight": "aloha-freight",
     "alpha-cargo-th": "universal",
     "alphastline": "alphastline",
@@ -7838,7 +7844,7 @@ export const REGISTRY: RegistryDefinition = {
     "nord-wheel": "universal",
     "nordbrief": "universal",
     "norsk-global": "norsk-global",
-    "northern-air-cargo": "universal",
+    "northern-air-cargo": "northern-air-cargo",
     "northline": "northline",
     "nova-global": "nova-global",
     "nova-kargo": "universal",
@@ -8843,7 +8849,7 @@ export const REGISTRY: RegistryDefinition = {
     "un-line": "universal",
     "unicon-express-us": "unicon-express-us",
     "unieuro": "unieuro",
-    "union-express": "universal",
+    "union-express": "union-express",
     "union-freight-services": "union-freight-services",
     "unipost-express": "unipost-express",
     "united-africa-feeder-line": "united-africa-feeder-line",

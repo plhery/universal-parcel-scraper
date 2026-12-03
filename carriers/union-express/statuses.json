@@ -1,4 +1,11 @@
 {
   "carrier": "union-express",
-  "entries": []
+  "entries": [
+    {"wording": "已发出", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "Sent out, at the forwarder's own warehouse, in the example history the inquiry page carries."},
+    {"wording": "航班已飞", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "The flight has left, in the example history the inquiry page carries."},
+    {"wording": "抵达设施", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "Arrived at a facility, the US delivery carrier's scan in the example history the inquiry page carries."},
+    {"wording": "离开设施", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "Left a facility, the US delivery carrier's scan in the example history the inquiry page carries."},
+    {"wording": "UPS 设施处理", "stage": "in_transit", "language": "zh", "confirmedBy": "portal", "note": "Processed at a UPS facility, in the example history the inquiry page carries."},
+    {"wording": "已递送", "stage": "delivered", "language": "zh", "confirmedBy": "portal", "note": "Delivered, the newest scan of the example history the inquiry page carries."}
+  ]
 }

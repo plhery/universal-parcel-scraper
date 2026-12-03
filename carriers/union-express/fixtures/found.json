@@ -1,0 +1,23 @@
+{
+  "code": 1,
+  "msg": "ok",
+  "data": {
+    "trackItems": [
+      {"time": "2026-03-14 15:53:32", "description": "已递送 ", "location": "EXAMPLE CITY"},
+      {"time": "2026-03-14 15:53:32", "description": "已递送 ", "location": "EXAMPLE CITY"},
+      {"time": "2026-03-14 11:18:00", "description": "抵达设施 ", "location": "EXAMPLE CITY"},
+      {"time": "2026-03-13 17:59:00", "description": "离开设施 ", "location": "Example Hub"},
+      {"time": "2026-03-13 13:16:43", "description": "UPS 设施处理 ", "location": "Example Hub"},
+      {"time": "2026-03-07 09:34:00", "description": "航班已飞 ", "location": "1"},
+      {"time": "2026-03-05 10:51:00", "description": "航班延误今天飞 ", "location": "1"},
+      {"time": "2026-03-02 10:00:00", "description": "已发出 ", "location": "福永仓库 "}
+    ],
+    "timeCost": {
+      "pickUpTimeCost": "1天",
+      "warehouseTimeCost": "1天",
+      "headTimeCost": "5天",
+      "clearanceTimeCost": "1天",
+      "deliverTimeCost": "2天"
+    }
+  }
+}

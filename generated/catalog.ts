@@ -10151,7 +10151,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Pacific/Honolulu",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "aloha-air-cargo",
+      "localClocks": true
     },
     "canaryUrl": "https://www.alohaaircargo.com/shipment-tracking/",
     "trackingSearchUrl": "https://www.alohaaircargo.com/shipment-tracking/",
@@ -75449,7 +75450,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Anchorage",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "northern-air-cargo",
+      "localClocks": true
     },
     "canaryUrl": "https://www.nac.aero/shipment-tracking/",
     "trackingSearchUrl": "https://www.nac.aero/shipment-tracking/",
@@ -107736,7 +107738,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "union-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.szlhyt.com/",
     "trackingSearchUrl": "https://www.szlhyt.com/package-inquiry",

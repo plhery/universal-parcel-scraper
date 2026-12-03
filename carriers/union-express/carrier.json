@@ -21,17 +21,35 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "union-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://www.szlhyt.com/package-inquiry",
     "helpUrl": "https://www.szlhyt.com/contact",
     "canaryUrl": "https://www.szlhyt.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "history",
+      "location",
+      "scan_times",
+      "transit_time"
+    ],
+    "scraped": [
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "transit_time"
+    ],
     "unavailable": []
   },
   "links": [],

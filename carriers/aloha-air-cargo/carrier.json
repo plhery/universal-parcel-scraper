@@ -16,17 +16,50 @@
   "timezone": "Pacific/Honolulu",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "aloha-air-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
   "portal": {
     "searchUrl": "https://www.alohaaircargo.com/shipment-tracking/",
     "canaryUrl": "https://www.alohaaircargo.com/shipment-tracking/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "parcel_count",
+      "weight",
+      "origin",
+      "destination",
+      "order_contents",
+      "awb_date"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "parcel_count",
+      "weight",
+      "origin",
+      "destination",
+      "order_contents",
+      "awb_date"
+    ],
+    "unavailable": [
+      "eta"
+    ]
   },
   "links": [],
   "detection": []

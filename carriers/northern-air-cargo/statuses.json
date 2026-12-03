@@ -1,4 +1,15 @@
 {
   "carrier": "northern-air-cargo",
-  "entries": []
+  "entries": [
+    {"code": "BKD", "wording": "{pieces} piece(s) [{weight} lb] booked at {station}", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "A booking on a flight, before the goods are handed over."},
+    {"code": "RCS", "wording": "{pieces} piece(s) [{weight} lb] accepted at {station}", "stage": "accepted", "language": "en", "confirmedBy": "portal"},
+    {"code": "MAN", "wording": "{pieces} piece(s) [{weight} lb] manifested in {station}", "stage": null, "language": "en", "confirmedBy": "portal", "note": "A flight manifest records an assignment before the departure, so it keeps the stage before it."},
+    {"code": "TRM", "wording": "{pieces} piece(s) [{weight} lb] transfer manifested in {station}", "stage": null, "language": "en", "confirmedBy": "portal", "note": "A transfer manifest names the airline that will take the goods before it does, so it keeps the stage before it."},
+    {"code": "DEP", "wording": "{pieces} piece(s) [{weight} lb] departed from {station} to {station}", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
+    {"code": "FAR", "wording": "{pieces} piece(s) [{weight} lb] flight arrived to {station}", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
+    {"code": "RCF", "wording": "{pieces} piece(s) [{weight} lb] checked in at {station}", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Received from the flight at the arrival station."},
+    {"code": "TFD", "wording": "{pieces} piece(s) [{weight} lb] transferred in {station}", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Handed to another airline at a transfer."},
+    {"code": "NFD", "wording": "{pieces} piece(s) [{weight} lb] customer notified", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "portal", "note": "The consignee is told the goods wait at the cargo terminal for collection."},
+    {"code": "DLV", "wording": "{pieces} piece(s) [{weight} lb] delivered to {station}", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Away from the waybill's destination the parser files it in transit. A delivery of part of the pieces delivers the waybill only once all its pieces are delivered."}
+  ]
 }
