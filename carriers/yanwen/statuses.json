@@ -642,6 +642,22 @@
       "note": "The partner's missed delivery, minutes after its delivery round; Yanwen's coded copy of the same scan is GTMS_DEL_FAILURE, and a new round followed."
     },
     {
+      "wording": "Your package has been processed by the courier. We will notify you when it is ready for pickup at the point.",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-27",
+      "note": "The partner's courier leaving the parcel at a pickup point, ending its round, a minute before the shop checks it in; Yanwen's coded copy of the same scan is GTMS_STA_SIGNED."
+    },
+    {
+      "wording": "Your shipment has arrived at parcelshop and you‘ll receive pickup instructions shortly",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-27",
+      "note": "The pickup point checking the parcel in for the recipient to collect; Yanwen's coded copy of the same scan is GTMS_PUDO_INBOUND."
+    },
+    {
       "wording": "UA.In the New Post Office",
       "language": "en",
       "stage": "ready_for_pickup",

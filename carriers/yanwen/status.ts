@@ -106,6 +106,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Parcel dispatched to be delivered', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Your shipment is out for delivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Your shipment delivery attempt failed [Recipient not at home]', { status: 'exception', stage: 'failed_attempt' }],
+  // The partner's courier leaving the parcel at a pickup point ends the round; the shop checks it in a minute later,
+  // and only then can it be collected. Yanwen's coded copies are GTMS_STA_SIGNED and GTMS_PUDO_INBOUND.
+  ['Your package has been processed by the courier. We will notify you when it is ready for pickup at the point.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Your shipment has arrived at parcelshop and you‘ll receive pickup instructions shortly', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // Nova Poshta's leg in Ukraine, from the flight out of Hong Kong through customs at the border
   // to its branch, relayed in Yanwen's English. Customs holds the parcel at its terminal until the
   // clearance.

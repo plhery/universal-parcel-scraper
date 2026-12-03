@@ -290,6 +290,15 @@ describe('Yanwen result projection', () => {
     }
   });
 
+  it("reads a partner's hand-over at a pickup point as the round's end and the shop's check-in as ready for pickup, as their coded copies", () => {
+    for (const [wording, stage] of [
+      ['Your package has been processed by the courier. We will notify you when it is ready for pickup at the point.', 'out_for_delivery'],
+      ['Your shipment has arrived at parcelshop and you‘ll receive pickup instructions shortly', 'ready_for_pickup']] as const) {
+      expect(yanwenStatus(wording)?.stage, wording).toBe(stage);
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+    }
+  });
+
   it("reads a postal leg's posting as a handover, its arrival awaiting customs, and its delivery office", () => {
     for (const [wording, stage] of [['Item posted over the counter', 'in_transit'], ['International arrival - awaiting clearance', 'customs'],
       ['Dispatch out to domestic location', 'in_transit'], ['Item arrived at delivery office', 'in_transit']] as const) {
