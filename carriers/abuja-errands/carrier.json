@@ -18,17 +18,53 @@
   "timezone": "Africa/Lagos",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "abuja-errands",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "delivered_at",
+    "eta"
+  ],
   "portal": {
     "searchUrl": "https://abujaerrands.com/",
     "canaryUrl": "https://abujaerrands.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "origin",
+      "destination",
+      "eta",
+      "delivered_at",
+      "remarks",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code",
+      "eta",
+      "delivered_at"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "remarks",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "service_name",
+      "recipient_name",
+      "signatory"
+    ]
   },
   "links": [],
   "detection": []

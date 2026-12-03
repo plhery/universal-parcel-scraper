@@ -37,6 +37,7 @@ import { adapter as aae } from '../carriers/aae/adapter.js';
 import { adapter as abCourier } from '../carriers/ab-courier/adapter.js';
 import { adapter as abacusExpressLogistics } from '../carriers/abacus-express-logistics/adapter.js';
 import { adapter as abfFreight } from '../carriers/abf-freight/adapter.js';
+import { adapter as abujaErrands } from '../carriers/abuja-errands/adapter.js';
 import { adapter as abxExpress } from '../carriers/abx-express/adapter.js';
 import { adapter as accufrate } from '../carriers/accufrate/adapter.js';
 import { adapter as aciExpressKr } from '../carriers/aci-express-kr/adapter.js';
@@ -2896,6 +2897,7 @@ export const REGISTRY: RegistryDefinition = {
     "ab-courier": abCourier,
     "abacus-express-logistics": abacusExpressLogistics,
     "abf-freight": abfFreight,
+    "abuja-errands": abujaErrands,
     "abx-express": abxExpress,
     "accufrate": accufrate,
     "aci-express-kr": aciExpressKr,
@@ -5764,7 +5766,7 @@ export const REGISTRY: RegistryDefinition = {
     "abc-cargo-express": "universal",
     "abest-express": "universal",
     "abf-freight": "abf-freight",
-    "abuja-errands": "universal",
+    "abuja-errands": "abuja-errands",
     "abx-express": "abx-express",
     "accufrate": "accufrate",
     "accurate-courier": "universal",

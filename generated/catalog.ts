@@ -7493,7 +7493,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Lagos",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "abuja-errands"
     },
     "canaryUrl": "https://abujaerrands.com/",
     "trackingSearchUrl": "https://abujaerrands.com/",

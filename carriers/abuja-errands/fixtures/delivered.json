@@ -1,0 +1,18 @@
+{
+  "data": {
+    "tracking_number": "AE-NG-TEST0001",
+    "delivery_status": "delivered",
+    "pickup_location": { "city": "Wuse", "state": "FCT" },
+    "delivery_destination": { "city": "Garki", "state": "FCT" },
+    "estimated_delivery_at": "2026-03-14T15:00:00.000000Z",
+    "actual_delivery_at": "2026-03-14T13:41:09.000000Z",
+    "proof_of_delivery_available": true,
+    "status_timeline": [
+      { "to_status": "delivered", "remarks": "Received by Test Recipient", "changed_at": "2026-03-14T13:41:09.000000Z" },
+      { "to_status": "out_for_delivery", "remarks": null, "changed_at": "2026-03-14T12:05:30.000000Z" },
+      { "to_status": "picked_up", "remarks": "Collected from Test Sender, 0800 000 0000", "changed_at": "2026-03-14T10:22:00.000000Z" },
+      { "to_status": "rider_accepted", "remarks": null, "changed_at": "2026-03-14T09:58:12.000000Z" },
+      { "to_status": "pending", "remarks": null, "changed_at": "2026-03-14T09:12:47.000000Z" }
+    ]
+  }
+}

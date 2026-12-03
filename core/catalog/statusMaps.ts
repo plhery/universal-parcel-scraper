@@ -142,6 +142,7 @@ import { statusMap as aDuiePyle } from '../../carriers/a-duie-pyle/status.js';
 import { statusMap as aTuHoraExpress } from '../../carriers/a-tu-hora-express/status.js';
 import { statusMap as abCourier } from '../../carriers/ab-courier/status.js';
 import { statusMap as abfFreight } from '../../carriers/abf-freight/status.js';
+import { statusMap as abujaErrands } from '../../carriers/abuja-errands/status.js';
 import { statusMap as accufrate } from '../../carriers/accufrate/status.js';
 import { statusMap as aciExpressKr } from '../../carriers/aci-express-kr/status.js';
 import { statusMap as acsCourier } from '../../carriers/acs-courier/status.js';
@@ -1569,7 +1570,7 @@ import { CARRIER_DEFINITIONS } from './definitions.js';
 /** By adapter: a carrier served by another's adapter, as Delivengo by La Poste's, reads that map. */
 export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'interparcel-uk': interparcelUk, 'interparcel-au': interparcelAu, aquantuo, 'hit-cargo-nicaragua': hitCargoNicaragua, 'dragonfly-au': dragonflyAu,
-  'ctl-group-pl': ctlGroupPl,
+  'ctl-group-pl': ctlGroupPl, 'abuja-errands': abujaErrands,
   szctc,
   'lulu-express': luluExpress,
   chengchain,

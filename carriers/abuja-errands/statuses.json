@@ -1,4 +1,15 @@
 {
   "carrier": "abuja-errands",
-  "entries": []
+  "entries": [
+    {"code": "pending", "wording": "Pending", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A booked dispatch; the tracking page also shows Pending for a reply without a status."},
+    {"code": "rider_accepted", "wording": "Rider Accepted", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A rider took the job; the item is still with the sender."},
+    {"code": "arrived_at_pickup", "wording": "Arrived At Pickup", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The rider is at the sender's, before the pickup."},
+    {"code": "picked_up", "wording": "Picked Up", "stage": "accepted", "language": "en", "confirmedBy": "bundle"},
+    {"code": "in_transit", "wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "out_for_delivery", "wording": "Out For Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle"},
+    {"code": "delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "delivery_failed", "wording": "Delivery Failed", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle"},
+    {"code": "cancelled", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The dispatch was called off."},
+    {"wording": "Tracking number not found.", "language": "en", "confirmedBy": "live", "note": "Not a status: the tracker's 404 answer for a number it does not hold, read as not found."}
+  ]
 }
