@@ -11,6 +11,7 @@ import {
   DPDTrackingError,
   adapter,
   dpdOriginalCodeParcel,
+  dpdShipmentParcel,
   parseDPDTrackingApi,
   parseDPDTrackingHtml,
 } from './adapter.js';
@@ -1009,7 +1010,7 @@ describe('DPDTracker steps', () => {
   it('names the parcel a sender\'s own code is filed under only when DPD found it by that code', async () => {
     const parcel = '08400000000001';
     const filed = { ...READY_FOR_COLLECTION, parcelNumber: parcel, shipmentId: parcel, parcelSearchType: 'BY_SHIPMENT_ID',
-      shipmentOriginalCode: TRACKING_NUMBER, status: { ...READY_FOR_COLLECTION.status, countryCode: 'IT' } };
+      shipmentOriginalCode: TRACKING_NUMBER, status: { ...(READY_FOR_COLLECTION.status as Record<string, unknown>), countryCode: 'IT' } };
     expect(dpdOriginalCodeParcel(filed, TRACKING_NUMBER, 'IT')).toBe(parcel);
     // Another original code, as another parcel of the shipment has, another search, another country or the code itself bind nothing.
     for (const reply of [{ ...filed, shipmentOriginalCode: '26300000000001' }, { ...filed, parcelSearchType: 'BY_PARCEL_NUMBER' },
@@ -1033,6 +1034,23 @@ describe('DPDTracker steps', () => {
     expect(result.tracking_url).toContain(TRACKING_NUMBER);
     expect(steps.map((step) => [step.step, step.outcome])).toEqual([['direct', 'ok']]);
     expect(String(fetcher.mock.calls[3]?.[0])).toContain('dataForVerification=8000');
+  });
+
+  it('takes a B2C shipment id by the parcel number it holds and refuses one without a shipping day', async () => {
+    const fetcher = mockGuestApi(Response.json(READY_FOR_COLLECTION));
+    const tracker = new DPDTracker({ timeoutMs: 1_000, trawl: null });
+
+    const result = await tracker.fetch(`B2C${TRACKING_NUMBER}20260716`, '8000');
+
+    expect(result.tracking_url).toContain(`parcelNumber=${TRACKING_NUMBER}`);
+    expect(String(fetcher.mock.calls[3]?.[0])).toContain(`/${TRACKING_NUMBER}?`);
+    expect(dpdShipmentParcel(`B2C${TRACKING_NUMBER}20260716`)).toBe(TRACKING_NUMBER);
+    const requests = fetcher.mock.calls.length;
+    for (const id of [`B2C${TRACKING_NUMBER}20261340`, `B2C${TRACKING_NUMBER}2026071`, `MPS${TRACKING_NUMBER}20260716`, `b2c${TRACKING_NUMBER}20260716`]) {
+      expect(dpdShipmentParcel(id)).toBeNull();
+      await expect(tracker.fetch(id)).rejects.toMatchObject({ kind: 'invalid_input' });
+    }
+    expect(fetcher).toHaveBeenCalledTimes(requests);
   });
 
   it('takes a label typed with its check character and refuses a mistyped one', async () => {

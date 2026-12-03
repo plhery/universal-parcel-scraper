@@ -438,6 +438,15 @@ function newestFirst(events: CarrierEvent[]): CarrierEvent[] {
 }
 
 /**
+ * The parcel number in a DPD shipment id of `B2C`, the parcel's fourteen digits and its shipping day as
+ * `yyyyMMdd`. DPD's guest service finds the parcel by the id and names that parcel number.
+ */
+export function dpdShipmentParcel(value: string): string | null {
+  const match = /^B2C(\d{14})(20\d{2})(\d{2})(\d{2})$/.exec(value);
+  return match && calendarDay(Number(match[2]), Number(match[3]), Number(match[4])) ? match[1]! : null;
+}
+
+/**
  * The parcel a guest reply files a sender's own code under: DPD found it by that code
  * (`BY_SHIPMENT_ID`), names the code as the parcel's original one and places the parcel in
  * `country`. A reply naming another original code, as one for another parcel of the shipment
@@ -863,8 +872,8 @@ export class DPDTracker {
   }
 
   async fetch(raw: string, postcode = '', context: TrackingContext = {}): Promise<CarrierResult> {
-    // Labels print a check character after the fourteen digits; the API takes the digits.
-    const trackingNumber = dpdParcelNumber(raw);
+    // Labels print a check character after the fourteen digits; the API takes the digits. A shipment id names its parcel.
+    const trackingNumber = dpdParcelNumber(raw) ?? dpdShipmentParcel(raw);
     if (!trackingNumber) {
       // Named after the unit, as Jadlog and BRT print their own names on the parcels the group carries.
       const { name } = UNITS[this.country];
