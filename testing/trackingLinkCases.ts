@@ -6613,6 +6613,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'big-smart': 'The tracking page fills its result in the browser from the order-logs reply the adapter reads, and no public number finds an order: the archived ones are no longer kept.',
   deliveright: 'The tracking page fills its result in the browser from the order reply the adapter reads, and no public order id finds an order.',
   jetpak: 'The tracking app fills its result in the browser from the booking reply the adapter reads, and no public waybill finds a shipment.',
+  'superb-express': 'The tracking page fills its list in the browser from the search reply the adapter reads, and no public number finds a parcel.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];
