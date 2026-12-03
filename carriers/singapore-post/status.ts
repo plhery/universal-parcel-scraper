@@ -10,6 +10,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['HE', { status: 'in_transit', stage: 'in_transit' }],
   ['LL', { status: 'in_transit', stage: 'in_transit' }],
   ['AD', { status: 'in_transit', stage: 'in_transit' }],
+  // "Receive item at delivery office": the destination post's delivery office, before its round.
+  ['RO', { status: 'in_transit', stage: 'in_transit' }],
   ['DA', { status: 'in_transit', stage: 'in_transit' }],
   ['DO', { status: 'in_transit', stage: 'in_transit' }],
   ['PO', { status: 'in_transit', stage: 'accepted' }],

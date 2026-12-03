@@ -275,6 +275,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
       "note": "The partner's first round, at the minute of its own out-for-delivery row; a failure is a later row. The shared rules would read \"Delivery Attempt\" as a failed attempt."
+    },
+    {
+      "wording": "Sorted with notification",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The delivering partner's hub sorting the parcel and notifying the recipient, in the same second as its sorting centre's scan and minutes before the delivery is planned."
     }
   ]
 }

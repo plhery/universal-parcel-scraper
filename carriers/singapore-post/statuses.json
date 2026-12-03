@@ -154,6 +154,15 @@
       "language": "en",
       "stage": "out_for_delivery",
       "confirmedBy": "live"
+    },
+    {
+      "code": "RO",
+      "wording": "Receive item at delivery office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The destination post's delivery office taking the item in, a day after the customs release and before its round; SingPost adds the destination country after the wording."
     }
   ]
 }

@@ -2587,6 +2587,10 @@ describe('declared status maps', () => {
       ['huahan', null, 'Carrier received the shipment', 'in_transit'],
       ['shouwu', null, 'The shipment arrived in the region of recipient and will be transported to the delivery base in the next step.', 'in_transit'],
       ['stone3pl', '1', 'Your order is being processed in the warehouse', 'registered'],
+      ['singapore-post', 'RO', 'Receive item at delivery office (Country: XX)', 'in_transit'],
+      ['landmark-global', null, 'Sorted with notification', 'in_transit'],
+      ['sptexp', null, 'Loaded on Vehicle', 'in_transit'],
+      ['sptexp', null, 'Departed GOFO Regional Hub', 'in_transit'],
     ] as const) expect(answer(carrier, code, wording), `${carrier} ${wording}`).toEqual(mapped(stage));
     // A delivery to the sender is no delivery: only GOFO's support line makes the place before it a delivery.
     expect(answer('sxw-express', null, 'Delivered, to original sender.')).toEqual(unknown);

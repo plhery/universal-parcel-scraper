@@ -36,6 +36,8 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     // A carrier's facility, seen after Landmark's processing, and a facility's arrival in bpost's words, between the
     // depot's departure and the outgoing scan.
     'Package scanned at carrier facility', 'Arrival at facilities',
+    // The delivering partner's hub sorting the parcel and notifying the recipient, beside its sorting centre's own scan.
+    'Sorted with notification',
     // The parcel put on a pallet for the crossing to the destination country, before the export.
     PALLET,
     // The export from the sending country's office of exchange, after the crossing.
