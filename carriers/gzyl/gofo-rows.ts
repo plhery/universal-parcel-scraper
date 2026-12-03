@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { gofoScanZone } from '../gofo/clock.js';
 
@@ -15,6 +16,13 @@ export function hualeiUsTown(place: string): string | null {
 const GOFO_LABEL = /^shipping label created$/i;
 /** Whether a row is one a US partner wrote that a tracker copies, on the partner's wall clock: under a US town and state, or GOFO's label. */
 export const isHualeiUsPartnerRow = (wording: string, place: string): boolean => GOFO_LABEL.test(wording.trim()) || hualeiUsTown(place) !== null;
+
+// UPS's rows, which a tracker copies in Chinese on UPS's wall clock on the lines UPS delivers: its label, its note
+// that the parcel goes to an access point, its scans and its delivery.
+const UPS_ROWS = new Set(['发件人已创建标签，但是 UPS 尚未收到包裹。', '等待递送至 UPS Access Point? 地点。', '抵达设施', '离开设施', '已提取',
+  'UPS 设施处理', '已装上递送车辆', '准备今天递送', '已递送'].map(normalizeStatusWording));
+/** Whether a row is one of UPS's that a tracker copies in Chinese, by its wording: it is on UPS's wall clock. */
+export const isHualeiUpsRow = (wording: string): boolean => UPS_ROWS.has(normalizeStatusWording(wording));
 
 /** The result with the wall clocks `zoneOf` places dated in that zone, and the newest scan's instant as the last update. */
 export function dateWallClocks(result: CarrierResult, zoneOf: (event: CarrierEvent) => { zone: string; basis: 'carrier' | 'place' } | null): CarrierResult {

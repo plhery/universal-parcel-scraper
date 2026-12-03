@@ -5,6 +5,7 @@ import { NoHistoryError } from '../../core/errors/index.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, LingdongTracker } from './adapter.js';
 import { LINGDONG_ORIGIN, parseLingdongPage, parseLingdongTrack, repeatsLingdongRow } from './parser.js';
 import { lingdongEnglish, statusMap } from './status.js';
@@ -152,6 +153,34 @@ describe('Lingdong International tracking adapter', () => {
     expect(event('Shipping Label Created')).toMatchObject({ time: '2026-03-05T02:10:00-08:00', time_zone: 'America/Los_Angeles', time_zone_basis: 'carrier' });
     expect(event('Shipment departed from facility')).toMatchObject({ time: '2026-03-04T21:58:03+08:00' });
     expect(result.last_update).toBe('2026-03-06T05:12:40-06:00');
+  });
+
+  it('keeps each UPS scan once, in UPS’s English, and a scan copied in Chinese alone on UPS’s wall clock at its town', () => {
+    const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
+    const details = payload[0]!.data[0]!.trackDetails;
+    const row = (content: string, location: string, date: string) => ({ ...details[0]!, track_content: content, track_kind: '',
+      track_location: location, track_date: date, track_createdate: date });
+    // The tracker copies UPS's scans in Chinese on UPS's wall clock, and in UPS's English on Beijing time, after UPS's category
+    // or not: read on Beijing time, the Chinese copies came 13 hours early.
+    details.unshift(
+      row('On the Way, Loaded on Delivery Vehicle', 'Harrisburg, PA, United States', '2026-03-06 20:28:25'),
+      row('UPS 设施处理', 'HARRISBURG,PA,US', '2026-03-06 07:04:09'),
+      row('已装上递送车辆', 'HARRISBURG,PA,US', '2026-03-06 07:28:25'),
+      row('Arrived at Facility', 'Harrisburg, PA, United States', '2026-03-06 15:01:00'),
+      row('On the Way, Arrived at Facility', 'Harrisburg, PA, United States', '2026-03-06 15:01:00'),
+      row('抵达设施', 'HARRISBURG,PA,US', '2026-03-06 02:01:00'),
+      row('Label Created, Shipper created a label, UPS has not received the package yet.', 'United States', '2026-03-05 03:25:40'),
+      row('发件人已创建标签，但是 UPS 尚未收到包裹。', 'US', '2026-03-04 14:25:40'));
+    const result = dateLocalClocks('lingdong', parseLingdongTrack(payload, NUMBER, Date.parse('2026-03-07T00:00:00Z'))!);
+    expect(result.events!.slice(0, 5).map(({ time, time_zone_basis, description, stage }) => [time, time_zone_basis, description, stage])).toEqual([
+      ['2026-03-06T20:28:25+08:00', undefined, 'On the Way, Loaded on Delivery Vehicle', 'out_for_delivery'],
+      ['2026-03-06T15:01:00+08:00', undefined, 'On the Way, Arrived at Facility', 'in_transit'],
+      // UPS's scan the tracker copies in Chinese alone shows UPS's English, dated at its town.
+      ['2026-03-06T07:04:09-05:00', 'place', 'Processing at UPS Facility', 'in_transit'],
+      ['2026-03-05T03:25:40+08:00', undefined, 'Label Created, Shipper created a label, UPS has not received the package yet.', 'registered'],
+      ['2026-03-04T21:58:03+08:00', undefined, 'Shipment departed from facility', 'in_transit'],
+    ]);
+    expect(result.events).toHaveLength(6);
   });
 
   it('reads USPS’s rows, with its sentence or not, and the way back to the sender after a return as the return', () => {

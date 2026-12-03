@@ -16,6 +16,13 @@ const WORDINGS = new Map<string, Stage>(statuses.entries.filter((entry) => entry
   const english = lingdongEnglish(entry.wording);
   return [entry.wording, ...(english ? [english] : [])].map((wording) => [normalizeStatusWording(wording), entry.stage as Stage] as const);
 }));
+// The English the map gives a row the tracker copies from UPS in Chinese alone: UPS's own.
+const ENGLISH = new Map(statuses.entries.flatMap((entry) => ('english' in entry && entry.english
+  ? [[normalizeStatusWording(entry.wording), entry.english] as const] : [])));
+
+/** The English a row shows: the English half of a row in both languages, or UPS's English for UPS's row in Chinese alone. */
+export const lingdongShown = (wording: string): string | undefined => lingdongEnglish(wording) ?? ENGLISH.get(normalizeStatusWording(wording));
+
 // The booked flight's day, as month.day and in English, "预计10.28航班/Flight scheduled for October 28th" or
 // "预计11.9航班/Scheduled flight on November 9st", or as the day of the month in both, "预计30号航班【Expect flight 30th.】".
 const FLIGHT_DAY = /^(预计)\d{1,2}\.\d{1,2}(航班\/(?:flight scheduled for|scheduled flight on) )[a-z]+ \d{1,2}(?:st|nd|rd|th)$/;
@@ -47,8 +54,9 @@ export function isLingdongArrivalForecast(wording: string): boolean {
   return [wording, ...(english === undefined ? [] : [english])].some((value) => ARRIVAL_FORECAST.test(normalizeStatusWording(value)));
 }
 
+// A wording the map lists whole, such as UPS's arrival at a facility, before the town an arrival names as an ellipsis.
 function mapped(wording: string): Stage | undefined {
-  return WORDINGS.get(wording.replace(FLIGHT_DAY, '$1…$2…').replace(FLIGHT_DATE, '$1…$2…$3')
+  return WORDINGS.get(wording) ?? WORDINGS.get(wording.replace(FLIGHT_DAY, '$1…$2…').replace(FLIGHT_DATE, '$1…$2…$3')
     .replace(ENGLISH_FLIGHT_DAY, '$1…').replace(ENGLISH_FLIGHT_DATE, '$1…$2').replace(AIRPORT_ARRIVAL, '$1…$2')
     .replace(TOWN_ARRIVAL, '$1…'));
 }
@@ -56,17 +64,22 @@ function mapped(wording: string): Stage | undefined {
 // USPS's status followed by its sentence, which names the facility, the day and the time: "Arrived at USPS Facility -> Your
 // item arrived at our USPS facility in … on … at …". The status before the arrow takes its own entry.
 const USPS_SENTENCE = /^([^>]{1,80}?) -> your item\b/;
+// UPS's category before its scan's description, as the tracker copies UPS's rows in English: "On the Way, Arrived at Facility".
+const UPS_CATEGORY = /^(?:label created|we have your package|on the way|out for delivery|delivered), (.+)$/;
 
 /**
  * The stage Lingdong International's map gives a row, by its `normalizeStatusWording` wording or
  * the English half shown for it, with a booked flight's day and an arrival's airport or town read as ellipses. A row in both
- * languages that the map lacks whole is read by its English half, and USPS's status with its sentence by the status.
+ * languages that the map lacks whole is read by its English half, USPS's status with its sentence by the status, and
+ * UPS's scan after its category by the scan.
  * A row's kind code, when it has one, groups many wordings and decides nothing.
  */
 export function lingdongStage(_code: string | null, wording: string): Stage | undefined {
   const english = lingdongEnglish(wording);
   const status = USPS_SENTENCE.exec(wording)?.[1];
-  return mapped(wording) ?? (english === undefined ? undefined : mapped(english)) ?? (status === undefined ? undefined : mapped(status));
+  const scan = UPS_CATEGORY.exec(wording)?.[1];
+  return mapped(wording) ?? (english === undefined ? undefined : mapped(english)) ?? (status === undefined ? undefined : mapped(status))
+    ?? (scan === undefined ? undefined : mapped(scan));
 }
 
 const FLIGHT_BOOKED_NOTE = 'The flight booked for the parcel, before it flies: a forecast, so the parcel keeps the stage of the scan before it.';

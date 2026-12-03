@@ -26,11 +26,10 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   `【】`, shows its English half; the map reads either. The flight booked before it flies ("Expected
   flight on …") and its expected landing once it flies ("It is expected to arrive at the local time on
   the …", after a delay to the schedule or not) are forecasts, notices on the stage of the scan before them. A partner's scan can be listed twice at one clock and place, its
-  headline alone ("In transito") and with the partner's sentence after it: when both give one
-  stage, only the fuller row is kept. A row of punctuation alone, as the full stop the tracker can
+  headline alone ("In transito") and with the partner's sentence after it, or after UPS's category
+  ("On the Way, Arrived at Facility"): when both give one stage, only the fuller row is kept. A row of punctuation alone, as the full stop the tracker can
   show after the warehouse's departure, names nothing and is left out.
-  On a line UPS delivers, the tracker copies UPS's label row in Chinese and in English, as
-  [JRT's](../jrt/README.md) does. USPS's rows come as its status alone or with its sentence
+  USPS's rows come as its status alone or with its sentence
   after an arrow ("Arrived at USPS Facility -> Your item arrived …"), read by the status. After a
   return to the sender, the parcel's way back and its delivery to the original sender read as
   the return, not as a delivery.
@@ -44,6 +43,13 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   zone and the label Pacific time ([GOFO](../gofo/README.md)). A row at another US town and state
   keeps its wall clock, which the state dates. Read on Beijing time, an Illinois hub scan came 14
   hours early.
+- On a line UPS delivers, the tracker copies each UPS scan twice: in Chinese, as
+  [JRT's](../jrt/README.md) does, on UPS's wall clock under the town, its state's code and `US`
+  ("EXAMPLE TOWN,PA,US"), and in UPS's English, after UPS's category or not, on Beijing time under
+  the town, state and `United States`. Read on Beijing time, the Chinese copies came 13 hours
+  early. The English row at that town whose instant shows the Chinese row's wall clock on a US clock
+  is that scan, kept once in English. A Chinese row without one shows UPS's English and keeps its
+  wall clock, which its town dates.
 
 ## Limitations
 

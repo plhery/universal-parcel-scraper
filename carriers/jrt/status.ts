@@ -2,6 +2,7 @@ import type { Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { countryCode } from '../../core/time/index.js';
+import { isHualeiUpsRow } from '../gzyl/gofo-rows.js';
 import { isJtMexicoRow, jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -145,14 +146,8 @@ const halfStage = (wording: string): Stage | undefined => {
 export const jrtEnglish = (_code: string | null, wording: string, shown: string = wording): string | undefined =>
   WORDINGS.english(jrtScanKey(wording)) ?? jrtEnglishHalf(shown);
 
-// UPS's rows, which the tracker copies in Chinese on UPS's wall clock on the lines UPS delivers: its label, its note
-// that the parcel goes to an access point, its scans and its delivery.
-const UPS_ROWS = new Set(['发件人已创建标签，但是 UPS 尚未收到包裹。', '等待递送至 UPS Access Point? 地点。', '抵达设施', '离开设施', '已提取',
-  'UPS 设施处理', '已装上递送车辆', '准备今天递送', '已递送'].map(normalizeStatusWording));
-
 /** Whether a row is one UPS wrote, by its wording or its place in the United States: it is on UPS's wall clock. */
-export const isJrtUpsRow = (wording: string, place: string): boolean =>
-  UPS_ROWS.has(normalizeStatusWording(wording)) || /(?:^|,)\s*US$/.test(place.trim());
+export const isJrtUpsRow = (wording: string, place: string): boolean => isHualeiUpsRow(wording) || /(?:^|,)\s*US$/.test(place.trim());
 
 // DHL's English sentences, as the tracker copies them on the line into Europe: "The shipment has arrived at the parcel center.",
 // the recipient's preferred location for its delivery, a round that found no one, or no such recipient, at the address,
