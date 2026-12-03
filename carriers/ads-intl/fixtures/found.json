@@ -1,0 +1,8 @@
+{"ok":true,"shipments":[{"waybillNumber":"ADS2603010001","currentStatus":"Delivered","bookingDate":"01/03/2026","bookingTime":"09:15","actualDeliveryDate":"06/03/2026","origin":"KUALA LUMPUR","destination":"PENANG","consignee":"EXAMPLE COMPANY SDN BHD","service":"Domestic Express","numberOfPackages":2,"packageType":"Parcel","history":[
+{"date":"06/03/2026","time":"15:42","activity":"Delivered","location":"PENANG"},
+{"date":"06/03/2026","time":"08:10","activity":"Out for delivery","location":"PENANG"},
+{"date":"06/03/2026","time":"08:10","activity":"Out for delivery","location":"PENANG"},
+{"date":"04/03/2026","time":"21:30","activity":"Departed from origin facility","location":"KUALA LUMPUR"},
+{"date":"02/03/2026","time":"","activity":"Shipment picked up","location":"KUALA LUMPUR"},
+{"date":"01/03/2026","time":"09:15","activity":"","location":"KUALA LUMPUR"}
+]}]}

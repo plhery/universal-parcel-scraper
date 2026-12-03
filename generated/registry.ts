@@ -48,6 +48,7 @@ import { adapter as activos24 } from '../carriers/activos24/adapter.js';
 import { adapter as adaInternational } from '../carriers/ada-international/adapter.js';
 import { adapter as adiexpress } from '../carriers/adiexpress/adapter.js';
 import { adapter as adlDelivery } from '../carriers/adl-delivery/adapter.js';
+import { adapter as adsIntl } from '../carriers/ads-intl/adapter.js';
 import { adapter as aerolineasArgentinasCargo } from '../carriers/aerolineas-argentinas-cargo/adapter.js';
 import { adapter as aeropost } from '../carriers/aeropost/adapter.js';
 import { adapter as aetosCourier } from '../carriers/aetos-courier/adapter.js';
@@ -2823,6 +2824,7 @@ export const REGISTRY: RegistryDefinition = {
     "ada-international": adaInternational,
     "adiexpress": adiexpress,
     "adl-delivery": adlDelivery,
+    "ads-intl": adsIntl,
     "aerolineas-argentinas-cargo": aerolineasArgentinasCargo,
     "aeropost": aeropost,
     "aetos-courier": aetosCourier,
@@ -5616,7 +5618,7 @@ export const REGISTRY: RegistryDefinition = {
     "adex-al": "universal",
     "adiexpress": "adiexpress",
     "adl-delivery": "adl-delivery",
-    "ads-intl": "universal",
+    "ads-intl": "ads-intl",
     "aerolineas-argentinas-cargo": "aerolineas-argentinas-cargo",
     "aeronet": "universal",
     "aeropaq": "universal",

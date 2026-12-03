@@ -1,7 +1,5 @@
 # ADS International
 
-ADS International parcels use enabled universal providers. There is no dedicated adapter.
-
 ADS International Express Sdn Bhd, of Subang Jaya, Selangor, is a Malaysian freight forwarder,
 customs broker and express courier. Its site is ads-intl.com.
 
@@ -10,15 +8,21 @@ customs broker and express courier. Its site is ads-intl.com.
 Its tracker takes an ADS waybill number, another carrier's waybill number or a customer reference,
 chosen from a list. No public page shows an ADS waybill number, so there is no rule.
 
-## Why there is no adapter
+## Retrieval
 
-No public number is known to check its tracker's replies against.
+The adapter asks `ads-intl.com/wp-json/ads/v1/tracking?type=waybill&number=<number>` as the
+tracking page does, without a session. A waybill it does not hold gets HTTP 404 with the error code
+`not_found`, which the adapter reads as not found.
 
-## Leads
+A reply can list several shipments; the adapter reads the one with the asked waybill, or the only
+one. It keeps the waybill, the service, the current status and the history's activities, dates,
+times and places, and drops the consignee and the package details. Dates are read day first, as
+Malaysia writes them, and kept as wall clocks.
 
-The tracker's script looks the number up with
-`GET https://ads-intl.com/wp-json/ads/v1/tracking?type=<type>&number=<number>`, where `type` is
-`waybill`, `carrier` or `reference`.
+## Limitations
+
+No public waybill has shown a found reply, so the found layout follows the page's script and the
+fixture is synthetic.
 
 ## Links
 
@@ -28,5 +32,6 @@ another carrier's number or a customer's reference.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+```sh
+ADS_INTL_TRACKING_NUMBER=<waybill> npx vitest run --config vitest.carriers-live.config.ts carriers/ads-intl/adapter.live.test.ts
+```

@@ -16,18 +16,46 @@
   "timezone": "Asia/Kuala_Lumpur",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ads-intl",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "service_name"
+  ],
   "portal": {
     "url": "https://ads-intl.com/track-shipment/?type=waybill&number={trackingNumber}",
     "searchUrl": "https://ads-intl.com/track-shipment/",
     "helpUrl": "https://ads-intl.com/contact/",
     "canaryUrl": "https://ads-intl.com/track-shipment/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "service_name",
+      "recipient",
+      "origin",
+      "destination",
+      "pieces"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "service_name"
+    ],
+    "discarded": [
+      "recipient",
+      "origin",
+      "destination",
+      "pieces"
+    ],
     "unavailable": []
   },
   "links": [
