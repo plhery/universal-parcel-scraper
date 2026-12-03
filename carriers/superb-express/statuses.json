@@ -1,4 +1,6 @@
 {
   "carrier": "superb-express",
-  "entries": []
+  "entries": [
+    {"wording": "未查询到信息", "language": "zh", "confirmedBy": "live", "note": "Not a scan: the tracker's answer for a number it holds nothing for, read as not found."}
+  ]
 }

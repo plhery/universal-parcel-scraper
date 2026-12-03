@@ -17,18 +17,44 @@
   "timezone": "Europe/Berlin",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "superb-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "destination_country"
+  ],
   "portal": {
     "url": "https://superb-express.com/site/searchview?tracking_code={trackingNumber}",
     "searchUrl": "https://superb-express.com/",
     "canaryUrl": "https://superb-express.com/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "history",
+      "scan_times",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "destination_country"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "delivered_at",
+      "offset_timestamps",
+      "service_name",
+      "pickup_point",
+      "proof_of_delivery",
+      "delivery_tracking_number"
+    ]
   },
   "links": [
     {

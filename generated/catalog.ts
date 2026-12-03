@@ -98613,7 +98613,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Berlin",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "superb-express",
+      "localClocks": true
     },
     "canaryUrl": "https://superb-express.com/",
     "trackingUrlTemplate": "https://superb-express.com/site/searchview?tracking_code={trackingNumber}",

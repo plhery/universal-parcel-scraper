@@ -1,10 +1,22 @@
 # Superb Express
 
-Superb Express parcels use enabled universal providers. There is no dedicated adapter.
-
 Superb Express (SuperB Express International GmbH) is a Frankfurt forwarder for people in Germany sending
 parcels home to China: customs-cleared lines for milk powder and groceries, and DHL's economy service to
 China. It also sells DHL labels within Germany and to the rest of the EU. Its site is superb-express.com.
+
+## How it works
+
+1. `direct`: `POST https://superb-express.com/site/search` with the form the tracking page posts: `tracking_code`,
+   the number alone. The lookup needs neither the page's session cookie nor a token.
+2. `retry`: one more read after a network failure or a timeout. The first gets half of the budget.
+
+- The reply is JSON served as `text/html`: `code` and `list`, keyed by the number asked. Code 200 gives the number
+  its origin, its destination and its scans, each a wall clock and a wording, newest first, as a list or an object
+  of them. The key must be the number asked.
+- A number the tracker holds nothing for gets HTTP 200 with code 100 and 未查询到信息 ("no information found") in
+  place of its scans. Only that answer is not found. Another message or code is inconclusive, a redirect or an
+  error status is a tracker out of service, HTTP 403 or a verification page is a challenge, and a reply that is
+  not the expected JSON is a schema failure.
 
 ## Numbers
 
@@ -12,12 +24,14 @@ Its own waybill numbers are S numbers (S单号) of no published length. Parcels 
 DHL, which carry them under their own numbers, and those numbers stay with those carriers' rules. No public
 page shows a Superb Express number, so there is no rule.
 
-## Why there is no adapter
+## Notes
 
-Its tracker reads an open endpoint without a CAPTCHA: `POST superb-express.com/site/search` with the numbers,
-separated by commas, in the form field `tracking_code`. The page sets a session cookie, but the lookup needs no
-token. The reply is JSON served as `text/html`; an unknown number gets HTTP 200 with code 100 and 未查询到信息
-("no information found") in place of its scans. No public number is known to see a found reply.
+- Scans carry only their wording, which the shared wording rules stage; the newest staged scan leads. A
+  courier's or recipient's name and telephone after a scan's wording are dropped.
+- Scan times carry no zone and are kept as wall clocks in `local_time`: the scans come from Germany and China.
+- The destination is read in English or Chinese; one the library cannot place stays as its name.
+- No public number is known, so the parcel reply is checked against a synthetic reply in the shape the page's
+  script reads.
 
 ## Links
 
@@ -26,5 +40,6 @@ by commas; the library reads the first.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `SUPERB_EXPRESS_TRACKING_NUMBER` outside the repository and run
+`npm run test:carriers:live -- carriers/superb-express`. The not-found check asks for a public China Post sample
+unless `SUPERB_EXPRESS_UNKNOWN_NUMBER` names another number.
