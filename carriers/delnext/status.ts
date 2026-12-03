@@ -15,6 +15,8 @@ const SCANS: Readonly<Record<string, Stage>> = {
   'Pedido enviado: por favor, consulte a estimativa de entrega acima. Será notificado no dia da entrega.': 'in_transit',
   'Encomenda lida em armazém': 'in_transit',
   'Em trânsito para o destino': 'in_transit',
+  // At the destination's platform, the depot that delivers: on its way, before the round.
+  'Na plataforma de destino': 'in_transit',
   // The pickup point the parcel was bound for cannot take it, so it is not waiting there: a problem for Delnext to solve
   // by another point or the address, as the shared rules read La Poste's unavailable point.
   'Ponto de recolha não disponível': 'exception',
