@@ -391,8 +391,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]

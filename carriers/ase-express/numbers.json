@@ -41,9 +41,9 @@
         "confidence": "low",
         "candidates": [
           "postlogistics",
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "blue-dart",
           "japan-post",
           "aramex",
@@ -73,9 +73,9 @@
         "confidence": "low",
         "candidates": [
           "postlogistics",
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "old-dominion",
           "blue-dart",
           "japan-post",

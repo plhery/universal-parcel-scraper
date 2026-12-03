@@ -19,11 +19,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",

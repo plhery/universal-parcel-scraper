@@ -317,14 +317,14 @@ describe('evidence-backed tracking formats', () => {
     for (const input of ['ABCDE', 'ABCDEFG', 'ABCDEFGHIJ', 'CONFIRMATION', 'AAL ZJR', 'AAL-ZJR', 'thank you', 'ÀBCDEF']) expect(validTrackingNumber(input)).toBe(false);
     expect(detectCarrierMatch('CONFIRMATION').confidence).toBe('none');
     expect(parseTrackingInput('bonjour').source).toBe('none');
-    expect(parseTrackingInput('aalzjr')).toMatchObject({ trackingNumber: 'aalzjr', carrier: 'unknown', confidence: 'low', candidates: ['gls-ch', 'gls-de'], source: 'number' });
+    expect(parseTrackingInput('aalzjr')).toMatchObject({ trackingNumber: 'aalzjr', carrier: 'unknown', confidence: 'low', candidates: ['gls-de', 'gls-ch'], source: 'number' });
     // A word after a tracking label, or anywhere in a message, is not a number.
     expect(parseTrackingInput('Tracking number: PENDING').source).toBe('none');
     expect(parseTrackingInput('Your parcel AALZJR is on its way').source).toBe('none');
     expect(parseTrackingInput('thank you').source).toBe('none');
     // An aggregator's link names no carrier: a number several carriers share stays theirs to recognize.
     for (const link of ['https://t.17track.net/en#nums=aalzjr', 'https://parcelsapp.com/en/tracking/aalzjr']) {
-      expect(parseTrackingInput(link)).toMatchObject({ trackingNumber: 'aalzjr', carrier: 'unknown', confidence: 'low', candidates: ['gls-ch', 'gls-de'], source: 'link' });
+      expect(parseTrackingInput(link)).toMatchObject({ trackingNumber: 'aalzjr', carrier: 'unknown', confidence: 'low', candidates: ['gls-de', 'gls-ch'], source: 'link' });
     }
     // A carrier's own link can carry one. GLS's group-wide links go to GLS Germany, its Swiss ones to GLS Switzerland.
     expect(parseTrackingInput('https://gls-group.eu/EU/en/parcel-tracking?match=AALZJR'))
@@ -337,6 +337,12 @@ describe('evidence-backed tracking formats', () => {
     // so the link lists GLS France first and recognition decides.
     expect(parseTrackingInput('https://gls-group.eu/GROUP/fr/parcel-tracking?match=00AB12CD'))
       .toMatchObject({ trackingNumber: '00AB12CD', carrier: 'unknown', confidence: 'low', preferred: ['gls-fr'], source: 'link' });
+    // GLS Belgium's emails link to its own tracker's parcel page; the BE group pages give that network as GLS Germany.
+    for (const link of ['https://go.mygls.be/nl/shipments/Qw7rTz2KpL9mXv4/parcels/53820491736?linkOrigin=mail', 'https://go.mygls.be/fr/shipments/Qw7rTz2KpL9mXv4/parcels/53820491736/']) {
+      expect(parseTrackingInput(link)).toMatchObject({ trackingNumber: '53820491736', carrier: 'gls-de', confidence: 'high', source: 'link' });
+    }
+    // The shipment page alone names no parcel.
+    expect(parseTrackingInput('https://go.mygls.be/nl/shipments/Qw7rTz2KpL9mXv4').source).toBe('none');
     // A GLS track ID that LSO's pattern also matches stays with GLS on a GLS Germany link.
     expect(parseTrackingInput('https://gls-group.eu/EU/en/parcel-tracking?match=ZY0AB12C'))
       .toMatchObject({ trackingNumber: 'ZY0AB12C', carrier: 'gls-de', source: 'link' });
@@ -373,13 +379,13 @@ describe('evidence-backed tracking formats', () => {
 
   it('does not infer a GLS country or Aramex service from a short reference', () => {
     // Six letters are a GLS Track ID: both networks are suggested and neither is selected.
-    expect(detectCarrierMatch('ABCDEF')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['gls-ch', 'gls-de'] });
+    expect(detectCarrierMatch('ABCDEF')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['gls-de', 'gls-ch'] });
     expect(detectCarrierMatch('ABCDE')).toMatchObject({ carrier: 'unknown', confidence: 'none' });
     expect(detectCarrierMatch('ABCDEFG')).toMatchObject({ carrier: 'unknown', confidence: 'none' });
     // GLS also prints eight-character Track IDs without a digit: every GLS network is suggested beside Loggi,
     // and a reader in Germany asks GLS Germany first.
     expect(detectCarrierMatch('ABCDEFGH')).toMatchObject({
-      carrier: 'unknown', confidence: 'low', candidates: ['gls-ch', 'gls-fr', 'gls-de', 'gls-nl', 'loggi'],
+      carrier: 'unknown', confidence: 'low', candidates: ['gls-de', 'gls-ch', 'gls-fr', 'gls-nl', 'loggi'],
     });
     expect(recognitionAskedCarriers('ABCDEFGH', { countryHint: 'DE' })[0]).toBe('gls-de');
     expect(detectCarrierMatch('9680123456').candidates).not.toContain('aramex');

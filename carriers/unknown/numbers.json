@@ -176,9 +176,9 @@
         "confidence": "low",
         "candidates": [
           "postlogistics",
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "old-dominion",
           "coordinadora",
           "gls-at",
@@ -247,9 +247,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -266,9 +266,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]

@@ -63,9 +63,9 @@
         "confidence": "low",
         "candidates": [
           "postlogistics",
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "coordinadora",
           "gls-at",
           "gls-pl",
@@ -92,9 +92,9 @@
         "confidence": "low",
         "candidates": [
           "postlogistics",
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "coordinadora",
           "dhl-ecommerce-pl",
           "gls-at",
@@ -122,9 +122,9 @@
         "confidence": "low",
         "candidates": [
           "postlogistics",
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "coordinadora",
           "gls-at",
           "gls-pl",
@@ -293,9 +293,9 @@
         "confidence": "low",
         "candidates": [
           "postlogistics",
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "coordinadora",
           "dhl-ecommerce-pl",
           "gls-at",

@@ -56,8 +56,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "gls-ch",
-          "gls-de"
+          "gls-de",
+          "gls-ch"
         ]
       },
       "note": "A Portal da Queixa complaint about a Delnext delivery gives it as the parcel's code, and Delnext's reply says the parcel was later delivered."
@@ -174,8 +174,8 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
-          "gls-ch",
-          "gls-de"
+          "gls-de",
+          "gls-ch"
         ]
       },
       "note": "Looked up on Delnext's own tracker, as an archived address shows; the capture was not opened."

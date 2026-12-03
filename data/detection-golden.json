@@ -235,9 +235,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -332,9 +332,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -385,9 +385,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -406,9 +406,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -490,9 +490,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -569,9 +569,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -633,9 +633,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -730,9 +730,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -775,9 +775,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -1031,9 +1031,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -1054,9 +1054,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -1077,9 +1077,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -1208,9 +1208,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -1229,9 +1229,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -1306,9 +1306,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -1326,12 +1326,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -1488,9 +1488,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -1714,9 +1714,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -1740,9 +1740,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -1761,9 +1761,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -1782,9 +1782,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -2870,12 +2870,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -3706,12 +3706,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -4940,8 +4940,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -4959,9 +4959,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -4977,8 +4977,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -4997,8 +4997,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -5017,8 +5017,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -5036,9 +5036,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -5054,8 +5054,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -5074,8 +5074,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -5094,8 +5094,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -5113,9 +5113,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -5131,8 +5131,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -5150,9 +5150,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -5168,8 +5168,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -5188,8 +5188,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -5208,8 +5208,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -5228,8 +5228,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -5248,8 +5248,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -5268,8 +5268,8 @@
     "confidence": "low",
     "candidates": [
       "gls-fr",
-      "gls-ch",
       "gls-de",
+      "gls-ch",
       "gls-nl",
       "loggi"
     ],
@@ -5481,9 +5481,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -5569,9 +5569,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -5817,9 +5817,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -5853,9 +5853,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -5877,9 +5877,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -5899,9 +5899,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -5921,9 +5921,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -5943,9 +5943,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -5967,9 +5967,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -5989,9 +5989,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -6011,9 +6011,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -6033,9 +6033,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -6055,9 +6055,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -6077,9 +6077,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -6431,12 +6431,12 @@
     "confidence": "low",
     "candidates": [
       "dhl",
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -6493,12 +6493,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -6769,12 +6769,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -7008,9 +7008,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -7031,9 +7031,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -7053,9 +7053,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -7444,9 +7444,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -7604,9 +7604,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -7625,9 +7625,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -7646,9 +7646,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -7667,9 +7667,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -7786,9 +7786,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -7818,9 +7818,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -8375,9 +8375,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -8396,9 +8396,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -8417,9 +8417,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -8439,9 +8439,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -8632,9 +8632,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -8683,9 +8683,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -8707,9 +8707,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -8862,12 +8862,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -8895,9 +8895,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -9253,9 +9253,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -9328,12 +9328,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -9416,9 +9416,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -9437,9 +9437,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -9793,9 +9793,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -9814,9 +9814,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -9976,9 +9976,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -10182,9 +10182,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -10203,9 +10203,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -10309,9 +10309,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -10613,9 +10613,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -10666,9 +10666,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -10917,9 +10917,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -11106,12 +11106,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -11310,12 +11310,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -11342,12 +11342,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -11682,9 +11682,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -11770,9 +11770,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -11791,9 +11791,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -11812,9 +11812,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -12100,9 +12100,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -12121,9 +12121,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -12142,9 +12142,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "dhl-ecommerce-pl",
@@ -12166,9 +12166,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -12187,9 +12187,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -12215,12 +12215,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -12251,9 +12251,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -12542,9 +12542,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -12597,9 +12597,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -13310,9 +13310,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "gls-at",
@@ -13333,12 +13333,12 @@
     "confidence": "low",
     "candidates": [
       "dhl",
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -13518,12 +13518,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -13668,12 +13668,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "purolator",
@@ -13954,9 +13954,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "gls-at",
@@ -14009,9 +14009,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -14108,12 +14108,12 @@
     "confidence": "low",
     "candidates": [
       "dhl",
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -14603,9 +14603,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "cdek",
       "coordinadora",
@@ -14887,9 +14887,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -15083,9 +15083,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "cdek",
       "coordinadora",
@@ -15138,9 +15138,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "cdek",
       "coordinadora",
@@ -15280,9 +15280,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -15306,9 +15306,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "gls-at",
@@ -15514,9 +15514,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "gls-at",
@@ -15651,9 +15651,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "gls-at",
@@ -15777,9 +15777,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "gls-at",
@@ -15909,9 +15909,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "gls-at",
@@ -15932,9 +15932,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "dhl-ecommerce-pl",
@@ -15995,9 +15995,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "gls-at",
@@ -16052,9 +16052,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "gls-at",
@@ -16580,12 +16580,12 @@
     "confidence": "low",
     "candidates": [
       "dhl",
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -16851,9 +16851,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -16979,9 +16979,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "gls-at",
@@ -17287,9 +17287,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "dhl-ecommerce-pl",
@@ -17359,9 +17359,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "gls-at",
@@ -17530,9 +17530,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "cdek",
       "coordinadora",
       "gls-at",
@@ -17606,9 +17606,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -17660,9 +17660,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -18117,9 +18117,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -18190,9 +18190,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -18211,9 +18211,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -18232,9 +18232,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -18346,9 +18346,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -18367,9 +18367,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -18390,9 +18390,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -18419,9 +18419,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -18526,9 +18526,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -18582,9 +18582,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -18659,9 +18659,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -18689,9 +18689,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -18739,9 +18739,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -18762,9 +18762,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -18786,9 +18786,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -18852,9 +18852,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -18883,9 +18883,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -19060,12 +19060,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -19211,9 +19211,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -19522,12 +19522,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -19851,9 +19851,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -19916,9 +19916,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -19981,9 +19981,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -20005,9 +20005,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -20173,12 +20173,12 @@
     "confidence": "low",
     "candidates": [
       "dhl",
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "purolator",
@@ -20336,12 +20336,12 @@
     "confidence": "low",
     "candidates": [
       "sf-express",
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sto",
@@ -20467,9 +20467,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -20488,9 +20488,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -20509,9 +20509,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -20532,9 +20532,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -20553,9 +20553,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -20577,9 +20577,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -20896,9 +20896,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -21125,9 +21125,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -21641,9 +21641,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -21700,9 +21700,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -21820,9 +21820,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -21846,9 +21846,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -22081,9 +22081,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -22105,9 +22105,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -22213,9 +22213,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -22430,9 +22430,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -22451,9 +22451,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -22472,9 +22472,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -22494,9 +22494,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -22515,9 +22515,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -22536,9 +22536,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -22558,9 +22558,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -22579,9 +22579,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -22600,9 +22600,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -23132,9 +23132,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -23237,9 +23237,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -23362,9 +23362,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -23414,9 +23414,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -23443,9 +23443,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -23724,9 +23724,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "dhl-ecommerce-pl",
@@ -24435,12 +24435,12 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -24540,9 +24540,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -24851,9 +24851,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -24958,9 +24958,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -25337,12 +25337,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -25389,12 +25389,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -25557,9 +25557,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -25701,9 +25701,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -26228,9 +26228,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -26305,12 +26305,12 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "dpd-fr",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "purolator",
@@ -26636,9 +26636,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -26659,9 +26659,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -26680,9 +26680,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -26701,9 +26701,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -26996,9 +26996,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -27019,9 +27019,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -27726,9 +27726,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -28139,9 +28139,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -28163,9 +28163,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -28187,9 +28187,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -28211,9 +28211,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -28235,9 +28235,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -28261,9 +28261,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -28285,9 +28285,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -28706,9 +28706,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -30236,9 +30236,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -30361,9 +30361,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -30534,9 +30534,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -30831,11 +30831,11 @@
     "confidence": "low",
     "candidates": [
       "dhl",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -30947,11 +30947,11 @@
     "confidence": "low",
     "candidates": [
       "sf-express",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -31069,9 +31069,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -31157,9 +31157,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -31342,9 +31342,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -31662,11 +31662,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -32110,9 +32110,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -32415,9 +32415,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -32912,9 +32912,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -33016,9 +33016,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -33146,9 +33146,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -33198,11 +33198,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -33235,9 +33235,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -33259,9 +33259,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -33398,9 +33398,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -33512,11 +33512,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -33604,9 +33604,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -33629,9 +33629,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -33746,9 +33746,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "dhl-ecommerce-pl",
@@ -33826,9 +33826,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -33851,9 +33851,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -34003,11 +34003,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -34455,9 +34455,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -34916,9 +34916,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -34943,9 +34943,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -35523,9 +35523,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -35545,9 +35545,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -35686,11 +35686,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -36093,9 +36093,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -36402,9 +36402,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -36424,9 +36424,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -36653,9 +36653,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -36804,9 +36804,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -37005,11 +37005,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -37040,11 +37040,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -37323,9 +37323,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -38021,9 +38021,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -38120,9 +38120,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -38257,9 +38257,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -38461,9 +38461,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -38484,9 +38484,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -38506,9 +38506,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -38528,9 +38528,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -38576,9 +38576,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -38644,11 +38644,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -38859,9 +38859,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -39037,9 +39037,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -39059,9 +39059,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -39108,9 +39108,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -39339,11 +39339,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -39439,9 +39439,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -39461,9 +39461,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -39484,9 +39484,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -39508,9 +39508,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -39530,9 +39530,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -39552,9 +39552,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -39574,9 +39574,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -39596,9 +39596,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -39618,9 +39618,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -39642,9 +39642,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "dhl-ecommerce-pl",
@@ -39769,9 +39769,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -40613,9 +40613,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -40873,9 +40873,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -41532,9 +41532,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -41566,9 +41566,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -41619,9 +41619,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -41859,9 +41859,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -42062,11 +42062,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -42176,9 +42176,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -42318,9 +42318,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -42340,9 +42340,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -42361,11 +42361,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -42434,9 +42434,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -42489,9 +42489,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -42511,9 +42511,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -42560,9 +42560,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -42598,9 +42598,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -42774,11 +42774,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -42842,9 +42842,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -42866,9 +42866,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -43084,9 +43084,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -43286,9 +43286,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -43377,9 +43377,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -43519,9 +43519,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -43541,9 +43541,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -43624,9 +43624,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -43648,11 +43648,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -43680,9 +43680,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -43703,9 +43703,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -43760,9 +43760,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -43784,9 +43784,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -45009,9 +45009,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -45052,9 +45052,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -45253,9 +45253,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -45467,9 +45467,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -45561,9 +45561,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -45584,9 +45584,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -45867,9 +45867,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -46228,9 +46228,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -46347,9 +46347,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -46372,9 +46372,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -46490,9 +46490,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -46535,9 +46535,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -46762,9 +46762,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -47149,11 +47149,11 @@
     "confidence": "low",
     "candidates": [
       "dhl",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -47254,9 +47254,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -47375,9 +47375,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -47418,9 +47418,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -47556,9 +47556,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -47638,9 +47638,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -48176,9 +48176,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -48201,9 +48201,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -48226,9 +48226,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -48251,9 +48251,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -48276,9 +48276,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -48346,9 +48346,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -48468,9 +48468,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -48531,9 +48531,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -48709,9 +48709,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -48731,9 +48731,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -48757,9 +48757,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -48894,9 +48894,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -48925,9 +48925,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -48947,9 +48947,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -49019,9 +49019,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -49154,11 +49154,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -49185,11 +49185,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -49217,9 +49217,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -50075,11 +50075,11 @@
     "candidates": [
       "fedex",
       "dhl",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -50169,9 +50169,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -50225,9 +50225,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -50249,9 +50249,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -50378,9 +50378,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -50450,9 +50450,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -50513,9 +50513,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -50534,11 +50534,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -50723,9 +50723,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -50881,9 +50881,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -50906,9 +50906,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -50965,9 +50965,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -51143,9 +51143,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -51545,9 +51545,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -51749,9 +51749,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -51882,9 +51882,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -51907,11 +51907,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -52138,11 +52138,11 @@
     "confidence": "low",
     "candidates": [
       "sf-express",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sto",
@@ -52191,9 +52191,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -52375,9 +52375,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -52541,9 +52541,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -52574,9 +52574,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "dhl-ecommerce-pl",
@@ -52765,9 +52765,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -53697,9 +53697,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -53828,9 +53828,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -53850,9 +53850,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -53874,11 +53874,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -54006,9 +54006,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -54266,9 +54266,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -54291,9 +54291,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -54326,9 +54326,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -54525,9 +54525,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -54558,9 +54558,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -54827,11 +54827,11 @@
     "confidence": "low",
     "candidates": [
       "sf-express",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -55387,9 +55387,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -55469,9 +55469,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -55592,11 +55592,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -55716,9 +55716,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -55738,9 +55738,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -55982,9 +55982,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -56062,9 +56062,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -56746,9 +56746,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -56768,11 +56768,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -56802,11 +56802,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -56888,11 +56888,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -56970,9 +56970,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -57108,11 +57108,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -57152,9 +57152,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -57537,9 +57537,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -57973,9 +57973,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -57997,9 +57997,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -58403,9 +58403,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -58429,9 +58429,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -58587,9 +58587,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -58703,9 +58703,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -58736,9 +58736,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -58763,9 +58763,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -58785,9 +58785,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -59101,11 +59101,11 @@
     "confidence": "low",
     "candidates": [
       "sf-express",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -59164,11 +59164,11 @@
     "confidence": "low",
     "candidates": [
       "sf-express",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -59341,11 +59341,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -59407,9 +59407,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -59432,9 +59432,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -59470,9 +59470,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -59624,9 +59624,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -59719,9 +59719,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -59741,9 +59741,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -59763,9 +59763,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -59785,11 +59785,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -59825,9 +59825,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -59846,11 +59846,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -60144,11 +60144,11 @@
     "confidence": "low",
     "candidates": [
       "sf-express",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -60234,9 +60234,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -60517,11 +60517,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -60597,9 +60597,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -60681,11 +60681,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "purolator",
@@ -60934,9 +60934,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -61976,9 +61976,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -62034,9 +62034,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -62061,9 +62061,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -62210,9 +62210,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -62232,9 +62232,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -62255,9 +62255,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -62279,9 +62279,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -62301,9 +62301,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -62323,9 +62323,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -62745,9 +62745,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -62826,9 +62826,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -62902,9 +62902,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -62971,11 +62971,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "purolator",
@@ -63351,9 +63351,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -63776,9 +63776,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -64242,11 +64242,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -64292,9 +64292,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -64322,11 +64322,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -64481,9 +64481,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -64778,11 +64778,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -65148,9 +65148,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -65191,9 +65191,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -65238,11 +65238,11 @@
     "confidence": "low",
     "candidates": [
       "sf-express",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -65414,11 +65414,11 @@
     "confidence": "low",
     "candidates": [
       "dhl",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -65524,9 +65524,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -65551,9 +65551,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -65579,9 +65579,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -65636,9 +65636,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -65857,9 +65857,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -65884,9 +65884,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -65914,9 +65914,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -65974,9 +65974,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -66001,9 +66001,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -66028,9 +66028,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -66056,9 +66056,9 @@
     "candidates": [
       "speedy",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -66197,9 +66197,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -66224,9 +66224,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -66250,9 +66250,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -66303,11 +66303,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -66379,9 +66379,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -66502,11 +66502,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -66937,11 +66937,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "purolator",
@@ -67047,11 +67047,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -67241,9 +67241,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -67277,9 +67277,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -67398,11 +67398,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -67803,11 +67803,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -67834,11 +67834,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -67865,11 +67865,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -67900,11 +67900,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -68124,9 +68124,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -68212,11 +68212,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "purolator",
@@ -68280,9 +68280,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -68303,9 +68303,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -69129,9 +69129,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -69182,9 +69182,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -69489,9 +69489,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -69861,9 +69861,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -69905,9 +69905,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -70113,9 +70113,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -70463,9 +70463,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -70546,9 +70546,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -70975,11 +70975,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -71339,9 +71339,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -71761,11 +71761,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -71823,11 +71823,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -71948,9 +71948,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -72202,9 +72202,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -72265,11 +72265,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -72413,9 +72413,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -72624,9 +72624,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -72672,9 +72672,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -72851,9 +72851,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -73180,9 +73180,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -73204,9 +73204,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -74273,9 +74273,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -74392,11 +74392,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -74606,9 +74606,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -74632,9 +74632,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -74807,9 +74807,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -74960,9 +74960,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -74993,9 +74993,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -75069,9 +75069,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "dpd-ro",
@@ -75119,9 +75119,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -75383,9 +75383,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -75466,9 +75466,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -75532,9 +75532,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -75555,9 +75555,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "dpd-ro",
@@ -75646,9 +75646,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -75669,9 +75669,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -75813,9 +75813,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -75847,9 +75847,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -75870,9 +75870,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -75965,9 +75965,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -76072,9 +76072,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -76114,9 +76114,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -76157,9 +76157,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -76180,9 +76180,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "dpd-ro",
@@ -76271,9 +76271,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -76299,9 +76299,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -76344,9 +76344,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -76427,9 +76427,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -76460,9 +76460,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -76483,11 +76483,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -76760,11 +76760,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -77124,9 +77124,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -77151,9 +77151,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -77174,9 +77174,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -77200,9 +77200,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -77565,9 +77565,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -77707,9 +77707,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -77730,9 +77730,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -77792,9 +77792,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -77833,11 +77833,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -78104,9 +78104,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -78126,11 +78126,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -78161,11 +78161,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -78214,11 +78214,11 @@
     "confidence": "low",
     "candidates": [
       "dhl",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -78245,11 +78245,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -78276,11 +78276,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -78779,9 +78779,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -78864,11 +78864,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -78949,11 +78949,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -78984,11 +78984,11 @@
     "confidence": "low",
     "candidates": [
       "dhl",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -79016,9 +79016,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -79272,9 +79272,9 @@
     "candidates": [
       "hainan-airlines-cargo",
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "dpd-ro",
@@ -79402,11 +79402,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -79605,9 +79605,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -80056,9 +80056,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -80122,9 +80122,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dpd-ro",
       "gls-at",
@@ -80227,11 +80227,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "japan-post",
@@ -80577,9 +80577,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -80599,9 +80599,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -80621,9 +80621,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -80643,9 +80643,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -80702,9 +80702,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -80882,11 +80882,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -80914,9 +80914,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -80938,11 +80938,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -80970,9 +80970,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -80991,11 +80991,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -81049,9 +81049,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -81070,11 +81070,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "poste-italiane",
       "brt",
@@ -81103,9 +81103,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -81125,11 +81125,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -81160,9 +81160,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -81182,9 +81182,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -81204,9 +81204,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -81264,11 +81264,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -81320,9 +81320,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -81846,11 +81846,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -82028,11 +82028,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -82171,11 +82171,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -82202,11 +82202,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -82586,9 +82586,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -82608,9 +82608,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -82633,9 +82633,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -82733,9 +82733,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -82806,9 +82806,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -83035,9 +83035,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -83088,9 +83088,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -83104,11 +83104,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -83136,9 +83136,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -83217,9 +83217,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -83540,9 +83540,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -83565,9 +83565,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -83610,9 +83610,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -83632,11 +83632,11 @@
     "confidence": "low",
     "candidates": [
       "dhl",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -83663,11 +83663,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -83694,11 +83694,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -83725,11 +83725,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -83757,11 +83757,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -83791,11 +83791,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -83823,11 +83823,11 @@
     "confidence": "low",
     "candidates": [
       "sf-express",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sto",
@@ -83856,11 +83856,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -83887,11 +83887,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -83921,11 +83921,11 @@
       "fedex",
       "sf-express",
       "dhl",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sto",
@@ -83956,9 +83956,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -83978,11 +83978,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -84009,11 +84009,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -84113,9 +84113,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -84668,11 +84668,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -84934,9 +84934,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "coordinadora",
       "gls-at",
@@ -85022,11 +85022,11 @@
     "confidence": "low",
     "candidates": [
       "sf-express",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sto",
@@ -85249,9 +85249,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -85274,9 +85274,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -85307,9 +85307,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "old-dominion",
       "blue-dart",
       "japan-post",
@@ -85359,11 +85359,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -85390,11 +85390,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -85590,9 +85590,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -85612,9 +85612,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -85916,9 +85916,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -85946,9 +85946,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -85971,9 +85971,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "blue-dart",
       "japan-post",
       "aramex",
@@ -86005,9 +86005,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -86454,9 +86454,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -86476,9 +86476,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "gls-at",
       "gls-pl",
@@ -86928,9 +86928,9 @@
     "confidence": "low",
     "candidates": [
       "postlogistics",
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "coordinadora",
       "dhl-ecommerce-pl",
       "gls-at",
@@ -86952,11 +86952,11 @@
     "confidence": "low",
     "candidates": [
       "fedex",
+      "gls-de",
       "gls-ch",
       "mondial-relay",
       "gls-fr",
       "colis-prive",
-      "gls-de",
       "mrw",
       "brt",
       "sf-express",
@@ -87646,9 +87646,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -87720,8 +87720,8 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "gls-ch",
-      "gls-de"
+      "gls-de",
+      "gls-ch"
     ],
     "asked": [
       "gls-de",
@@ -87779,9 +87779,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -88811,9 +88811,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -89539,9 +89539,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -89609,9 +89609,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -89674,9 +89674,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -89862,9 +89862,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -89878,9 +89878,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -89894,9 +89894,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -89910,9 +89910,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -89926,9 +89926,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -89942,9 +89942,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -89958,9 +89958,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -89974,9 +89974,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -89990,9 +89990,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90006,9 +90006,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90022,9 +90022,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90038,9 +90038,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90054,9 +90054,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90070,9 +90070,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90086,9 +90086,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90102,9 +90102,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90118,9 +90118,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90134,9 +90134,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90150,9 +90150,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90166,9 +90166,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90182,9 +90182,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90198,9 +90198,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90214,9 +90214,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -90566,9 +90566,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -91523,9 +91523,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "dx",
       "flecha-amarilla",
       "gls-nl"
@@ -91541,9 +91541,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "dx",
       "flecha-amarilla",
       "gls-nl"
@@ -91649,9 +91649,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "dx",
       "flecha-amarilla",
       "gls-nl"
@@ -91970,9 +91970,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "flecha-amarilla",
       "gls-nl"
     ],
@@ -95019,9 +95019,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -95782,8 +95782,8 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "gls-ch",
-      "gls-de"
+      "gls-de",
+      "gls-ch"
     ],
     "asked": [
       "gls-de",
@@ -95882,9 +95882,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -95906,9 +95906,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -96184,9 +96184,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "the-courier-guy",
       "gls-nl",
       "loggi"
@@ -96360,9 +96360,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -96875,9 +96875,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -97013,9 +97013,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -99967,9 +99967,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -100024,9 +100024,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -100191,9 +100191,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "forza-delivery",
       "gls-nl"
     ],
@@ -100996,9 +100996,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -101013,9 +101013,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -101030,9 +101030,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -101046,9 +101046,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -101063,9 +101063,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -101080,9 +101080,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -101097,9 +101097,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -101114,9 +101114,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -101131,9 +101131,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -101154,9 +101154,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -102368,9 +102368,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -102385,9 +102385,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -102402,9 +102402,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -102425,9 +102425,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -102712,9 +102712,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "copa-courier",
       "gls-nl"
     ],
@@ -102730,9 +102730,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "copa-courier",
       "gls-nl"
     ],
@@ -102748,9 +102748,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "copa-courier",
       "gls-nl"
     ],
@@ -102782,9 +102782,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "copa-courier",
       "gls-nl"
     ],
@@ -102816,9 +102816,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "copa-courier",
       "gls-nl"
     ],
@@ -102834,9 +102834,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "copa-courier",
       "gls-nl"
     ],
@@ -102852,9 +102852,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "copa-courier",
       "gls-nl"
     ],
@@ -102870,9 +102870,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "copa-courier",
       "gls-nl"
     ],
@@ -102888,9 +102888,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "copa-courier",
       "gls-nl"
     ],
@@ -102954,9 +102954,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "copa-courier",
       "gls-nl"
     ],
@@ -102972,9 +102972,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "copa-courier",
       "gls-nl"
     ],
@@ -103212,9 +103212,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "copa-courier",
       "gls-nl"
     ],
@@ -103749,9 +103749,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -104416,9 +104416,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -104624,9 +104624,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -104640,9 +104640,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -104656,9 +104656,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -106715,9 +106715,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -106731,9 +106731,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -106792,9 +106792,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -106809,8 +106809,8 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "gls-ch",
-      "gls-de"
+      "gls-de",
+      "gls-ch"
     ],
     "asked": [
       "gls-de",
@@ -107419,9 +107419,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "dx",
       "gls-nl"
     ],
@@ -107436,9 +107436,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "dx",
       "gls-nl"
     ],
@@ -107453,9 +107453,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "dx",
       "gls-nl"
     ],
@@ -107470,9 +107470,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "dx",
       "gls-nl"
     ],
@@ -107487,9 +107487,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "dx",
       "gls-nl"
     ],
@@ -107504,9 +107504,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "dx",
       "gls-nl"
     ],
@@ -107892,9 +107892,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "the-courier-guy",
       "gls-nl",
       "loggi"
@@ -108519,9 +108519,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "the-courier-guy",
       "gls-nl",
       "loggi"
@@ -110946,9 +110946,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "city-air-express",
       "gls-nl"
     ],
@@ -111050,9 +111050,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -111601,9 +111601,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -111618,9 +111618,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -112073,9 +112073,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -112569,9 +112569,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -113286,9 +113286,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "flecha-amarilla",
       "gls-nl",
       "polaris-transport"
@@ -113304,9 +113304,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "flecha-amarilla",
       "gls-nl",
       "polaris-transport"
@@ -113371,9 +113371,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "flecha-amarilla",
       "gls-nl",
       "polaris-transport"
@@ -114166,9 +114166,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -115977,9 +115977,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -124282,9 +124282,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -125492,9 +125492,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -125508,9 +125508,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -125869,9 +125869,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -126181,9 +126181,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "dx",
       "gls-nl"
     ],
@@ -128398,9 +128398,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -128415,9 +128415,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -128588,9 +128588,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -128605,9 +128605,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -128700,9 +128700,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -128716,9 +128716,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -128733,9 +128733,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -128758,9 +128758,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -128775,9 +128775,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -128832,9 +128832,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -128941,9 +128941,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129360,9 +129360,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129389,9 +129389,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129453,9 +129453,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129470,9 +129470,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129487,9 +129487,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129504,9 +129504,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129529,9 +129529,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129560,9 +129560,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [
@@ -129582,9 +129582,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129599,9 +129599,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129616,9 +129616,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129633,9 +129633,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129650,9 +129650,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129667,9 +129667,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129684,9 +129684,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129701,9 +129701,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129718,9 +129718,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129735,9 +129735,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -129752,9 +129752,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl",
       "loggi"
     ],
@@ -130295,9 +130295,9 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "gls-de",
       "gls-ch",
       "gls-fr",
-      "gls-de",
       "gls-nl"
     ],
     "asked": [

@@ -33,9 +33,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "the-courier-guy",
           "gls-nl",
           "loggi"
@@ -58,9 +58,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "the-courier-guy",
           "gls-nl",
           "loggi"
@@ -121,9 +121,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "the-courier-guy",
           "gls-nl",
           "loggi"

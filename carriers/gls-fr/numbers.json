@@ -12,8 +12,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]
@@ -32,8 +32,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]
@@ -52,8 +52,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]
@@ -72,12 +72,12 @@
         "confidence": "low",
         "candidates": [
           "dhl",
+          "gls-de",
           "gls-ch",
           "dpd-fr",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "purolator",
@@ -108,9 +108,9 @@
         "confidence": "low",
         "candidates": [
           "postlogistics",
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "blue-dart",
           "japan-post",
           "aramex",
@@ -135,9 +135,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -163,9 +163,9 @@
         "confidence": "low",
         "candidates": [
           "postlogistics",
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "blue-dart",
           "japan-post",
           "aramex",
@@ -196,9 +196,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -224,9 +224,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -253,8 +253,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]
@@ -281,8 +281,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]
@@ -309,8 +309,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]
@@ -336,9 +336,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -365,8 +365,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]

@@ -16,9 +16,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "dx",
           "gls-nl"
         ]
@@ -40,9 +40,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "dx",
           "gls-nl"
         ]
@@ -64,9 +64,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "dx",
           "flecha-amarilla",
           "gls-nl"
@@ -121,9 +121,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl"
         ]
       },
@@ -146,9 +146,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "dx",
           "gls-nl"
         ]
@@ -172,9 +172,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "dx",
           "gls-nl"
         ]
@@ -198,9 +198,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "dx",
           "gls-nl"
         ]
@@ -224,9 +224,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "dx",
           "gls-nl"
         ]
@@ -250,9 +250,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "dx",
           "gls-nl"
         ]

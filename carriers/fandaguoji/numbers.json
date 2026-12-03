@@ -183,9 +183,9 @@
         "confidence": "low",
         "candidates": [
           "postlogistics",
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "coordinadora",
           "dhl-ecommerce-pl",
           "gls-at",
@@ -214,9 +214,9 @@
         "confidence": "low",
         "candidates": [
           "postlogistics",
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "old-dominion",
           "coordinadora",
           "gls-at",

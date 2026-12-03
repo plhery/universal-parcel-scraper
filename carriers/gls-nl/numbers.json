@@ -224,9 +224,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -415,9 +415,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -568,9 +568,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -636,9 +636,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -703,11 +703,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -783,11 +783,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "japan-post",
@@ -907,11 +907,11 @@
         "confidence": "low",
         "candidates": [
           "dhl",
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -946,9 +946,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -1056,8 +1056,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]
@@ -1123,11 +1123,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -1245,9 +1245,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -1313,11 +1313,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -1393,11 +1393,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -1515,11 +1515,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -1594,11 +1594,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -1674,11 +1674,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -1713,9 +1713,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -1781,11 +1781,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -1860,11 +1860,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -1940,11 +1940,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "poste-italiane",
           "brt",
@@ -2062,11 +2062,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -2142,11 +2142,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -2181,9 +2181,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -2248,11 +2248,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -2369,9 +2369,9 @@
         "confidence": "low",
         "candidates": [
           "postlogistics",
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "coordinadora",
           "gls-at",
           "gls-pl",
@@ -2439,11 +2439,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -2478,9 +2478,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -2587,8 +2587,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]
@@ -2614,8 +2614,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]
@@ -2720,9 +2720,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -2788,11 +2788,11 @@
         "confidence": "low",
         "candidates": [
           "fedex",
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -2868,11 +2868,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -2907,9 +2907,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -2976,11 +2976,11 @@
         "confidence": "low",
         "candidates": [
           "sf-express",
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sto",
@@ -3054,11 +3054,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -3093,9 +3093,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -3162,8 +3162,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]
@@ -3229,11 +3229,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -3308,12 +3308,12 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "dpd-fr",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -3390,11 +3390,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -3430,8 +3430,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]
@@ -3456,9 +3456,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -3606,11 +3606,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "poste-italiane",
           "brt",
@@ -3692,11 +3692,11 @@
         "candidates": [
           "fedex",
           "dhl",
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -3731,9 +3731,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -3798,11 +3798,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -3837,9 +3837,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -3905,11 +3905,11 @@
         "confidence": "low",
         "candidates": [
           "dhl",
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -3944,9 +3944,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -4012,9 +4012,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -4079,11 +4079,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "poste-italiane",
           "brt",
@@ -4202,11 +4202,11 @@
         "confidence": "low",
         "candidates": [
           "dhl",
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -4371,9 +4371,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -4439,9 +4439,9 @@
         "confidence": "low",
         "candidates": [
           "postlogistics",
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "coordinadora",
           "gls-at",
           "gls-pl",
@@ -4469,11 +4469,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "poste-italiane",
           "brt",
@@ -4555,11 +4555,11 @@
           "fedex",
           "sf-express",
           "dhl",
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sto",
@@ -4593,9 +4593,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -4785,11 +4785,11 @@
         "confidence": "low",
         "candidates": [
           "fedex",
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -4824,11 +4824,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -4863,11 +4863,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -4902,9 +4902,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -4970,11 +4970,11 @@
         "confidence": "low",
         "candidates": [
           "fedex",
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -5091,9 +5091,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -5206,8 +5206,8 @@
         "confidence": "low",
         "candidates": [
           "gls-fr",
-          "gls-ch",
           "gls-de",
+          "gls-ch",
           "gls-nl",
           "loggi"
         ]
@@ -5273,9 +5273,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -5341,11 +5341,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -5421,11 +5421,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -5460,9 +5460,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "gls-nl",
           "loggi"
         ]
@@ -5528,11 +5528,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "poste-italiane",
           "brt",
@@ -5612,11 +5612,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -5773,11 +5773,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -5898,11 +5898,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -5937,11 +5937,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -6016,11 +6016,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",
@@ -6095,11 +6095,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "mondial-relay",
           "gls-fr",
           "colis-prive",
-          "gls-de",
           "mrw",
           "brt",
           "sf-express",

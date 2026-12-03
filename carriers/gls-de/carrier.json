@@ -126,6 +126,13 @@
     },
     {
       "domains": [
+        "go.mygls.be"
+      ],
+      "path": "^/[a-z]{2}/shipments/[^/]+/parcels/([A-Za-z0-9]+)/?$",
+      "detectFromNumber": true
+    },
+    {
+      "domains": [
         "gls-pakete.de"
       ],
       "params": [

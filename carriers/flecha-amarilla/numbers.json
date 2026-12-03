@@ -18,9 +18,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "dx",
           "flecha-amarilla",
           "gls-nl"
@@ -45,9 +45,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "dx",
           "flecha-amarilla",
           "gls-nl"
@@ -94,9 +94,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "flecha-amarilla",
           "gls-nl"
         ]
@@ -120,9 +120,9 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "gls-de",
           "gls-ch",
           "gls-fr",
-          "gls-de",
           "flecha-amarilla",
           "gls-nl",
           "polaris-transport"

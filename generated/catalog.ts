@@ -1135,6 +1135,113 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "gls-de": {
+    "displayName": "GLS",
+    "color": "#ffdd00",
+    "aliases": [
+      "GLS Germany",
+      "General Logistics Systems",
+      "GLS Group"
+    ],
+    "countries": [
+      "DE"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Berlin",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "gls-de",
+      "requirements": [
+        {
+          "field": "postcode",
+          "validator": "internationalPostcode",
+          "label": "Delivery postcode",
+          "type": "text",
+          "help": "GLS requires the delivery postcode to show the detailed event history.",
+          "pattern": "^(?=.{3,12}$)(?=.*[0-9])[A-Za-z0-9]+(?:[ \\-][A-Za-z0-9]+)*$",
+          "maxLength": 12,
+          "inputMode": "text",
+          "autoComplete": "postal-code"
+        }
+      ],
+      "recognitionRank": 940,
+      "refresh": {
+        "minMinutes": 60,
+        "afterFailureMinutes": 240
+      }
+    },
+    "canaryUrl": "https://gls-group.eu/EU/en/parcel-tracking",
+    "trackingUrlTemplate": "https://gls-group.eu/EU/en/parcel-tracking?match={trackingNumber}",
+    "trackingSearchUrl": "https://gls-group.eu/EU/en/parcel-tracking",
+    "helpUrl": "https://www.gls-pakete.de/glossar-privat/kontaktmoeglichkeiten",
+    "linkRules": [
+      {
+        "domains": [
+          "gls-group.eu",
+          "gls-group.com"
+        ],
+        "pathPattern": "^/(?:DE|EU)/",
+        "params": [
+          "match",
+          "parcelNumber",
+          "matchParcelNumber"
+        ]
+      },
+      {
+        "domains": [
+          "gls-group.eu",
+          "gls-group.com"
+        ],
+        "pathPattern": "^/(?:GROUP|BE|BG|DK|FI|HR|IE|LU|NL|RS)/",
+        "params": [
+          "match",
+          "parcelNumber",
+          "matchParcelNumber"
+        ],
+        "detectFromNumber": true
+      },
+      {
+        "domains": [
+          "gls-group.eu",
+          "gls-group.com"
+        ],
+        "pathPattern": "^/track/",
+        "path": "^/track/([A-Za-z0-9]+)/?$",
+        "detectFromNumber": true
+      },
+      {
+        "domains": [
+          "go.mygls.be"
+        ],
+        "path": "^/[a-z]{2}/shipments/[^/]+/parcels/([A-Za-z0-9]+)/?$",
+        "detectFromNumber": true
+      },
+      {
+        "domains": [
+          "gls-pakete.de"
+        ],
+        "params": [
+          "match",
+          "trackingNumber"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^(?:(?=[A-Z0-9]{8}$)(?=.*[A-Z])[A-Z0-9]{8}|\\d{11})$",
+        "confidence": "low"
+      },
+      {
+        "pattern": "^\\d{12}$",
+        "confidence": "low",
+        "checksum": "gls"
+      },
+      {
+        "pattern": "^[A-Z]{6}$",
+        "confidence": "low"
+      }
+    ]
+  },
   "gls-ch": {
     "displayName": "GLS Switzerland",
     "color": "#ffdd00",
@@ -2250,106 +2357,6 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       },
       {
         "pattern": "^H\\d{15}$",
-        "confidence": "low"
-      }
-    ]
-  },
-  "gls-de": {
-    "displayName": "GLS",
-    "color": "#ffdd00",
-    "aliases": [
-      "GLS Germany",
-      "General Logistics Systems",
-      "GLS Group"
-    ],
-    "countries": [
-      "DE"
-    ],
-    "selectable": true,
-    "timezone": "Europe/Berlin",
-    "tracking": {
-      "mode": "automatic",
-      "adapter": "gls-de",
-      "requirements": [
-        {
-          "field": "postcode",
-          "validator": "internationalPostcode",
-          "label": "Delivery postcode",
-          "type": "text",
-          "help": "GLS requires the delivery postcode to show the detailed event history.",
-          "pattern": "^(?=.{3,12}$)(?=.*[0-9])[A-Za-z0-9]+(?:[ \\-][A-Za-z0-9]+)*$",
-          "maxLength": 12,
-          "inputMode": "text",
-          "autoComplete": "postal-code"
-        }
-      ],
-      "recognitionRank": 940,
-      "refresh": {
-        "minMinutes": 60,
-        "afterFailureMinutes": 240
-      }
-    },
-    "canaryUrl": "https://gls-group.eu/EU/en/parcel-tracking",
-    "trackingUrlTemplate": "https://gls-group.eu/EU/en/parcel-tracking?match={trackingNumber}",
-    "trackingSearchUrl": "https://gls-group.eu/EU/en/parcel-tracking",
-    "helpUrl": "https://www.gls-pakete.de/glossar-privat/kontaktmoeglichkeiten",
-    "linkRules": [
-      {
-        "domains": [
-          "gls-group.eu",
-          "gls-group.com"
-        ],
-        "pathPattern": "^/(?:DE|EU)/",
-        "params": [
-          "match",
-          "parcelNumber",
-          "matchParcelNumber"
-        ]
-      },
-      {
-        "domains": [
-          "gls-group.eu",
-          "gls-group.com"
-        ],
-        "pathPattern": "^/(?:GROUP|BE|BG|DK|FI|HR|IE|LU|NL|RS)/",
-        "params": [
-          "match",
-          "parcelNumber",
-          "matchParcelNumber"
-        ],
-        "detectFromNumber": true
-      },
-      {
-        "domains": [
-          "gls-group.eu",
-          "gls-group.com"
-        ],
-        "pathPattern": "^/track/",
-        "path": "^/track/([A-Za-z0-9]+)/?$",
-        "detectFromNumber": true
-      },
-      {
-        "domains": [
-          "gls-pakete.de"
-        ],
-        "params": [
-          "match",
-          "trackingNumber"
-        ]
-      }
-    ],
-    "detectionRules": [
-      {
-        "pattern": "^(?:(?=[A-Z0-9]{8}$)(?=.*[A-Z])[A-Z0-9]{8}|\\d{11})$",
-        "confidence": "low"
-      },
-      {
-        "pattern": "^\\d{12}$",
-        "confidence": "low",
-        "checksum": "gls"
-      },
-      {
-        "pattern": "^[A-Z]{6}$",
         "confidence": "low"
       }
     ]
@@ -129260,6 +129267,7 @@ export const CARRIER_IDS = [
   "amazon-logistics",
   "amazon-shipping",
   "fedex",
+  "gls-de",
   "gls-ch",
   "dpd",
   "dpd-fr",
@@ -129279,7 +129287,6 @@ export const CARRIER_IDS = [
   "shipup",
   "india-post",
   "hermes-de",
-  "gls-de",
   "delivengo",
   "intl-post",
   "unknown",
@@ -133154,6 +133161,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "amazon-logistics": ["amazon-logistics-1"],
   "amazon-shipping": [],
   "fedex": ["fedex-1","fedex-2","fedex-3","fedex-label-barcode","fedex-4","fedex-ground-economy"],
+  "gls-de": ["gls-de-1","gls-de-2","gls-de-3"],
   "gls-ch": ["gls-ch-1","gls-ch-2","gls-ch-3","gls-ch-4"],
   "dpd": ["dpd-2","dpd-1","dpd-3"],
   "dpd-fr": ["dpd-fr-1","dpd-fr-4","dpd-fr-3","dpd-fr-2"],
@@ -133173,7 +133181,6 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shipup": [],
   "india-post": ["india-post-1"],
   "hermes-de": ["hermes-de-1","hermes-de-022","hermes-de-2","hermes-de-padded","hermes-de-3"],
-  "gls-de": ["gls-de-1","gls-de-2","gls-de-3"],
   "delivengo": [],
   "intl-post": ["intl-post-5"],
   "unknown": [],
