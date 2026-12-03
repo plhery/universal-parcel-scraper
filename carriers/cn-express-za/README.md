@@ -12,7 +12,10 @@ is no rule.
 
 ## Why there is no adapter
 
-No public number is known to check its tracker's replies against.
+No public number is known to check its tracker's replies against. The tracking page posts
+`order_no` as JSON to `portal.cnexpressintl.com/api/Official_Website/getShipTrail`, without a
+session. The reply repeats the number, gives a partner's `transfer_no` and lists the scans in
+`trailList`, each with its wall clock and UTC offset.
 
 ## Links
 

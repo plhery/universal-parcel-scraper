@@ -54,6 +54,10 @@ describe('carrier names reported by universal providers', () => {
     expect(universalCarrierHints(['DPD Group', 'DPD Group ', 7, null], '06080000000002').discovered_carrier).toBe('dpd');
     // 17TRACK's country for a DPD parcel can be another network's: recognition names it.
     expect(universalCarrierHints(['DPD (BE)'], '06080000000002').discovered_carrier).toBeUndefined();
+    // ParcelsApp's short name for CN Express.
+    expect(universalCarrierHints(['CN Express Intl'], 'CN991231999999')).toEqual({
+      reported_carriers: ['CN Express Intl'], discovered_carrier: 'cn-express-za',
+    });
   });
 
   it('keeps names with the punctuation and marks carriers write in them', () => {

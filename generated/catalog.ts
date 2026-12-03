@@ -5133,6 +5133,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "checksum": "australia-post"
       },
       {
+        "pattern": "^\\d{2}(?=[A-Z0-9]{0,2}[A-Z])[A-Z0-9]{3}\\d{9}00[1-9]\\d{6}$",
+        "confidence": "high",
+        "checksum": "australia-post"
+      },
+      {
         "pattern": "^\\d{2}(?!\\d{3})[A-Z0-9]{3}\\d{7}$",
         "confidence": "low",
         "preferred": true
@@ -24849,7 +24854,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "displayName": "CN Express",
     "color": "#00a98e",
     "aliases": [
-      "CN Express International"
+      "CN Express International",
+      "CN Express Intl"
     ],
     "countries": [
       "CN",
@@ -128750,7 +128756,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "korea-post": ["korea-post-1","korea-post-2","korea-post-3"],
   "thailand-post": ["thailand-post-1"],
   "dtdc": ["dtdc-1","dtdc-2","dtdc-3","dtdc-4","dtdc-5"],
-  "australia-post": ["australia-post-article","australia-post-article-99","australia-post-consignment","australia-post-consignment-10","australia-post-startrack","australia-post-prepaid","australia-post-r","australia-post-s10-tracked","australia-post-s10"],
+  "australia-post": ["australia-post-article","australia-post-article-99","australia-post-article-lettered","australia-post-consignment","australia-post-consignment-10","australia-post-startrack","australia-post-prepaid","australia-post-r","australia-post-s10-tracked","australia-post-s10"],
   "hongkong-post": ["hongkong-post-1"],
   "pos-malaysia": ["pos-malaysia-1","pos-malaysia-2","pos-malaysia-4"],
   "ninja-van": ["ninja-van-1","ninja-van-2","ninja-van-3"],
