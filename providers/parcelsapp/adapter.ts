@@ -1599,6 +1599,11 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // FAR's tracker states each scan's offset, the origin's in China and the last-mile carrier's
   // abroad; ParcelsApp keeps the digits alone, so its copies keep their wall clock.
   if (carrier === 'far-international') return null;
+  // YITU's tracker states an offset on each row, +08:00 on most, that is not always the row's: it gave YWE's order record
+  // YWE's UTC digits and DHL's scans in Germany Berlin's wall clock. ParcelsApp keeps the digits alone, so its copies keep
+  // their wall clock, as YITU's own adapter reads them: read on YITU's Beijing clock, the order record came eight hours before
+  // YWE's own instant of it.
+  if (carrier === 'yitu') return null;
   // Shouwu's dates are the epoch it stores (`traceTime`), in UTC and without a place: its own
   // tracker dates its rows in China and Hong Kong at the same instants to the second.
   if (carrier === 'shouwu') return null;
@@ -1942,7 +1947,8 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   // Bowes's relay of a destination post's scan on a parcel bound for no single clock (`pitneyBowesClock`).
   const ownCarrier = typeof name === 'string' ? carrierIdFromName(name) ?? '' : '';
   const unplacedWall = own === null && !offset && (pitneyBowes?.zone === null || (partner !== null && relay === partner)
-    || ['imile', 'china-post', 'hrvatska-posta', 'correos-spain', 'far-international', 'posta-shqiptare', 'juxi-express', 'sxw-express'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
+    || ['imile', 'china-post', 'hrvatska-posta', 'correos-spain', 'far-international', 'yitu', 'posta-shqiptare', 'juxi-express',
+      'sxw-express'].includes(ownCarrier) || Object.hasOwn(RELAYING_POSTS, ownCarrier)
     || PLACE_CLOCK_LINES.has(ownCarrier) || (nameKey(name) === 'easyship' && epostGlobalCopyZone(status, feedWordings(payload)) === null));
   const sited = own === undefined ? siteZone(payload, raw, number, inNorthAmerica, status, destination, distrusted) : undefined;
   const placed = own !== undefined ? own : sited;

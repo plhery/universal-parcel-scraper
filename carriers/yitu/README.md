@@ -36,9 +36,9 @@ parcels. Tracked through its tenant of the rtb56 tracking platform.
 
 - No delivery estimate or weight.
 - The delivering carrier is not named, so an onward number comes without a carrier.
-- ParcelsApp names the line by its slug, `ytgyl-cn`, which is not one of YITU's names in the
-  catalog: read on YITU's clock, ParcelsApp's copies of DHL's scans in Germany came seven hours
-  early. Its rows there keep their wall clocks.
+- ParcelsApp names the line by its slug, `ytgyl-cn`, and keeps the digits of its rows without their
+  offsets, so its copies keep their wall clocks, as the adapter's do: read on YITU's clock, they
+  put DHL's scans in Germany seven hours early and YWE's order record eight.
 
 ## Numbers
 

@@ -547,7 +547,9 @@ alone is enough. The browser step exists for future protocol changes.
   hours ahead of iMile's own in Italy. Under "4PX Express" the same copies, and 4PX's hand-over
   to iMile, take Beijing's clock too, as 4PX's own feed states them. "FAR" has the digits of FAR International's tracker,
   which states each scan's offset, China's or the last-mile carrier's abroad: its copies
-  keep their wall clock, as FAR's own scans without an offset do. "Shouwu Express" has the
+  keep their wall clock, as FAR's own scans without an offset do. So do YITU's, whose tracker
+  states offsets that are not always the rows': read on its Beijing clock, YWE's order record it
+  relays came eight hours before YWE's own instant of it. "Shouwu Express" has the
   epoch Shouwu stores, in UTC and without a place: Shouwu's own tracker dates its rows in China
   and Hong Kong at the same instants, eight hours after China's clock would. "MailAmericas" customs scans in the destination ("Customs at
   destination. …") are on that country's clock, as MailAmericas's own reply dates them: Argentina's,

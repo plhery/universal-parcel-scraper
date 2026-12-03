@@ -3170,6 +3170,11 @@ describe('ParcelsApp result parsing', () => {
     const far = parseParcelsAppResponse({ carriers: ['FAR'], states: [scan('2026-11-06T06:39:05Z'), scan('2026-11-04T13:19:00Z', 'Example City')] },
       number, identity(), 'Asia/Shanghai').events;
     expect(far?.map((event) => [event.time, event.local_time])).toEqual([[undefined, '2026-11-06T06:39:05.000'], [undefined, '2026-11-04T13:19:00.000']]);
+    // So do YITU's: its rows' offsets are not always theirs, and read on its Beijing clock, YWE's order record it relays came
+    // eight hours before YWE's own instant of it.
+    const yitu = parseParcelsAppResponse({ carriers: ['YTGYL'], states: [scan('2026-12-02T20:00:58Z', 'Example'), scan('2026-12-02T16:47:36Z')] },
+      number, identity(), 'Asia/Shanghai').events;
+    expect(yitu?.map((event) => [event.time, event.local_time])).toEqual([[undefined, '2026-12-02T20:00:58.000'], [undefined, '2026-12-02T16:47:36.000']]);
     // CTT Express's own tracker has its offices' scans an hour earlier in winter, at Madrid's
     // offset, and a row without an office at the instant ParcelsApp gives.
     expect(times(['CTT Express'], [scan('2026-11-05T14:38:00Z', 'C.O. EXAMPLE B10'), scan('2026-10-29T16:15:42Z'),
