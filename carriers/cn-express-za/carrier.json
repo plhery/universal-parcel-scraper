@@ -18,18 +18,35 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "cn-express-za",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
-    "url": "https://www.cnexpressintl.com/service_support/track?order_no={trackingNumber}",
-    "searchUrl": "https://www.cnexpressintl.com/service_support/track",
-    "canaryUrl": "https://www.cnexpressintl.com/service_support/track",
-    "shows": [],
-    "scraped": [],
+    "url": "https://www.cnexpressintl.com/service-support/track?order_no={trackingNumber}",
+    "searchUrl": "https://www.cnexpressintl.com/service-support/track",
+    "canaryUrl": "https://www.cnexpressintl.com/service-support/track",
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
   },
   "links": [
     {
@@ -37,7 +54,7 @@
         "www.cnexpressintl.com",
         "cnexpressintl.com"
       ],
-      "pathPattern": "^/service_support/track/?$",
+      "pathPattern": "^/service[-_]support/track/?$",
       "params": [
         "order_no"
       ]

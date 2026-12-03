@@ -4831,6 +4831,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'tian-yun', number: 'TEST0000000001',
     route: /^https:\/\/tianyun\.com\.my\/index\.php\?route=information\/order_tracking\/search&order_tracking_search=TEST0000000001$/,
     marker: /还没有该物流追踪信息/, renderTimeoutMs: 30_000 },
+  // CN Express's tracking page posts the number from its address and says when it has no scans for it.
+  { carrier: 'cn-express-za', number: 'CN0000000000001',
+    route: /^https:\/\/www\.cnexpressintl\.com\/service-support\/track\?order_no=CN0000000000001$/,
+    marker: /No tracking information available|运单不存在/, renderTimeoutMs: 30_000 },
   // Shenghang's consolidation query renders the number's tab and loads the store's answer for it.
   { carrier: 'shenghang', number: 'TEST0000000001',
     route: /^https:\/\/www\.shenghanggj\.com\/checkexpress\?act=cx&order_tracking_search=TEST0000000001$/,
