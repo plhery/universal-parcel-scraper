@@ -16,9 +16,11 @@ const EVENTS: Readonly<Record<string, Stage>> = {
   78: 'accepted',
   2: 'in_transit',
   3: 'in_transit',
-  // Presented to customs at the office of exchange; code 7 is its release.
+  // Presented to customs at the office of exchange; code 7 is its release, and code 38 a destination's customs
+  // handing a foreign post's item back to it, between the information sent to customs and the next facility.
   4: 'customs',
   7: 'in_transit',
+  38: 'in_transit',
   // An item from abroad: held in temporary storage under customs supervision, the recipient told
   // by SMS about its clearance, then cleared for delivery.
   1136: 'customs',

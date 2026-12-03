@@ -301,6 +301,9 @@ describe('Latvijas Pasts status vocabulary', () => {
     expect(statusMap.stage(null, 'item delivered')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'latvijas-pasts', providerCode: '7', description: 'Item returned from Customs' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // A destination's customs handing the item back is the release too, though the shared rules read its wording as customs.
+    expect(statusMapAnswer({ carrier: 'latvijas-pasts', providerCode: '38', description: 'Item received from customs' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'latvijas-pasts', providerCode: '1134', description: 'Notification - pick-up invitation printed' }))
       .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
     expect(statusMapAnswer({ carrier: 'latvijas-pasts', providerCode: '1121', description: 'Electronic notification (SMS) - pick-up invitation sent to recipient' }))
