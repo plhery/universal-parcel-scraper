@@ -1036,7 +1036,7 @@ describe('DPDTracker steps', () => {
     expect(String(fetcher.mock.calls[3]?.[0])).toContain('dataForVerification=8000');
   });
 
-  it('takes a B2C shipment id by the parcel number it holds and refuses one without a shipping day', async () => {
+  it('takes a shipment id by the parcel number it holds and refuses one without a shipping day', async () => {
     const fetcher = mockGuestApi(Response.json(READY_FOR_COLLECTION));
     const tracker = new DPDTracker({ timeoutMs: 1_000, trawl: null });
 
@@ -1045,8 +1045,12 @@ describe('DPDTracker steps', () => {
     expect(result.tracking_url).toContain(`parcelNumber=${TRACKING_NUMBER}`);
     expect(String(fetcher.mock.calls[3]?.[0])).toContain(`/${TRACKING_NUMBER}?`);
     expect(dpdShipmentParcel(`B2C${TRACKING_NUMBER}20260716`)).toBe(TRACKING_NUMBER);
+    // DPD's shipment service names a shipment MPS, EXP or B2C, its parcel number and its day: its documented sample.
+    expect(dpdShipmentParcel('MPS0530880141005820190701')).toBe('05308801410058');
+    expect(dpdShipmentParcel(`EXP${TRACKING_NUMBER}20260716`)).toBe(TRACKING_NUMBER);
     const requests = fetcher.mock.calls.length;
-    for (const id of [`B2C${TRACKING_NUMBER}20261340`, `B2C${TRACKING_NUMBER}2026071`, `MPS${TRACKING_NUMBER}20260716`, `b2c${TRACKING_NUMBER}20260716`]) {
+    for (const id of [`B2C${TRACKING_NUMBER}20261340`, `B2C${TRACKING_NUMBER}2026071`, `MPX${TRACKING_NUMBER}20260716`, `b2c${TRACKING_NUMBER}20260716`,
+      `MPS${TRACKING_NUMBER}19990716`]) {
       expect(dpdShipmentParcel(id)).toBeNull();
       await expect(tracker.fetch(id)).rejects.toMatchObject({ kind: 'invalid_input' });
     }

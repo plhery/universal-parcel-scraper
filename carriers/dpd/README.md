@@ -34,10 +34,12 @@ signal.
   a typo. The German, UK and Polish adapters do the same, and detection offers
   the DPD networks for that form only when the character matches. The fourteen
   digits carry no check of their own.
-- A shipment id of `B2C`, the parcel's fourteen digits and its shipping day as
-  `yyyyMMdd` is looked up by the parcel number it holds: DPD's guest service
-  finds the parcel by the id and names that number. Detection does not offer DPD
-  for it.
+- A shipment id of `MPS`, `EXP` or `B2C`, the parcel's fourteen digits and its
+  shipping day as `yyyyMMdd`, as DPD's
+  [shipment service](https://it-integration.dpd.be/knowledgebase/shipment-service-all-products/)
+  returns it, is looked up by the parcel number it holds. DPD's guest service
+  finds a parcel by a `B2C` id, but not by an `MPS` id. Detection does not offer
+  DPD for it.
 - Fourteen digits is also the shape of other DPD networks and carriers. A
   number starts with the depot that printed the label, and detection suggests
   DPD Switzerland first from 0600 to 0619: DPD Switzerland's claim forms ask

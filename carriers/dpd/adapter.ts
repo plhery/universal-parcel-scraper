@@ -438,11 +438,13 @@ function newestFirst(events: CarrierEvent[]): CarrierEvent[] {
 }
 
 /**
- * The parcel number in a DPD shipment id of `B2C`, the parcel's fourteen digits and its shipping day as
- * `yyyyMMdd`. DPD's guest service finds the parcel by the id and names that parcel number.
+ * The parcel number in a DPD shipment id: `MPS`, `EXP` or `B2C`, the parcel's fourteen digits and its shipping day
+ * as `yyyyMMdd`, as DPD's shipment service returns it
+ * (https://it-integration.dpd.be/knowledgebase/shipment-service-all-products/). DPD's guest service finds a parcel
+ * by a `B2C` id and names that parcel number, but not by an `MPS` id: the number the id holds is tracked.
  */
 export function dpdShipmentParcel(value: string): string | null {
-  const match = /^B2C(\d{14})(20\d{2})(\d{2})(\d{2})$/.exec(value);
+  const match = /^(?:MPS|EXP|B2C)(\d{14})(20\d{2})(\d{2})(\d{2})$/.exec(value);
   return match && calendarDay(Number(match[2]), Number(match[3]), Number(match[4])) ? match[1]! : null;
 }
 
