@@ -1,19 +1,35 @@
 # First Logistics
 
-First Logistics parcels use enabled universal providers. There is no dedicated adapter.
-
 First Logistics (PT. Synergy First Logistics) is an Indonesian domestic courier based in Tangerang,
 founded in 2007. It runs its own trace page at firstlogistics.co.id.
 
 ## Numbers
 
 No public page shows a First Logistics waybill, which its trace page calls a HAWB number, so
-there is no rule.
+there is no detection rule; the adapter takes 5 to 30 letters, digits and dashes with at least one
+digit.
 
-## Why there is no adapter
+## How it works
 
-The trace page sends the number to a JSON endpoint on the same site without a login. With no
-public number to check its replies against, there is no adapter.
+The trace page's script asks `/fprocess/trace.php?trc=<number>` without a session and draws the
+JSON reply: the shipment's details, the consignee with the latest status, and its rows newest
+first, each with a status, a date and time, a city and who received it. A number it does not hold
+gets an `Error` saying the shipment was not found; another `Error` is an unanswered lookup. The
+adapter asks the same address.
+
+The script picks each row's icon by the first of six Indonesian wordings its status contains, from
+delivered to data received; the adapter stages rows the same way. A row that negates its wording,
+such as a failed delivery, and other wordings go to the shared wording rules. Times are wall clocks
+at the scanning city: Indonesia spans three zones and the reply names none.
+
+The adapter keeps each row's status, time and city, and the service. It drops the shipper, the
+consignee, the receivers, the delivery photo and the messages.
+
+## Limitations
+
+No public number is known, so the found fixture is synthetic, built from the layout the page's
+script reads; its date format is a guess, and an unexpected one is reported as a changed reply. The
+not-found fixture is the endpoint's reply.
 
 ## Links
 
@@ -22,5 +38,8 @@ library reads no link.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+```sh
+FIRST_LOGISTICS_TRACKING_NUMBER=<number> npx vitest run --config vitest.carriers-live.config.ts carriers/first-logistics
+```
+
+`FIRST_LOGISTICS_UNKNOWN_NUMBER` replaces the unknown number the not-found test asks.

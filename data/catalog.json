@@ -40558,7 +40558,8 @@
     "timezone": "Asia/Jakarta",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "first-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://www.firstlogistics.co.id/trace/",
     "trackingSearchUrl": "https://www.firstlogistics.co.id/trace/",

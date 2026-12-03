@@ -1,0 +1,41 @@
+{
+  "mhawb": "FL2603010001",
+  "no_reff": "ORDER-0001",
+  "shipment_date": "2026-03-01",
+  "pickup_cutoff": "",
+  "shipment_type": "PACKAGE",
+  "pieces": "1",
+  "weight": "2",
+  "service": "REGULAR",
+  "shipper": "EXAMPLE STORE",
+  "sender_contact": "EXAMPLE SENDER",
+  "dlv_estimate": "2026-03-05",
+  "intmessage": "",
+  "img_pod": "<img src='https://example.invalid/pod.jpg'>",
+  "flash_news": "",
+  "consignee": {
+    "send_date": "2026-03-01",
+    "address": "EXAMPLE STREET 1",
+    "destination_district": "EXAMPLE DISTRICT",
+    "destination_city": "BANDUNG",
+    "consignee_name": "EXAMPLE RECIPIENT",
+    "origin_code": "JKT0000",
+    "destination_code": "BDO0000",
+    "last_status": {
+      "status": "BERHASIL TERKIRIM",
+      "date_time": "2026-03-04 15:20:00",
+      "receiver": "EXAMPLE RECIPIENT",
+      "receiver_title": "YBS",
+      "track_history": [
+        { "status": "BERHASIL TERKIRIM", "date_time": "2026-03-04 15:20:00", "city": "BANDUNG", "receiver": "EXAMPLE RECIPIENT" },
+        { "status": "DIBAWA KURIR", "date_time": "2026-03-04 08:10:00", "city": "BANDUNG", "receiver": null },
+        { "status": "GAGAL TERKIRIM - PENERIMA TIDAK DI TEMPAT", "date_time": "2026-03-03 16:00:00", "city": "BANDUNG", "receiver": null },
+        { "status": "TIBA DI BANDUNG", "date_time": "2026-03-03 06:45:00", "city": "BANDUNG", "receiver": null },
+        { "status": "BERANGKAT DARI JAKARTA", "date_time": "2026-03-02 21:30:00", "city": "JAKARTA", "receiver": null },
+        { "status": "BERANGKAT DARI JAKARTA", "date_time": "2026-03-02 21:30:00", "city": "JAKARTA", "receiver": null },
+        { "status": "PICKUP", "date_time": "2026-03-01 14:00:00", "city": "JAKARTA", "receiver": null },
+        { "status": "DATA KIRIMAN TELAH DITERIMA", "date_time": "2026-03-01 09:05:00", "city": "JAKARTA", "receiver": null }
+      ]
+    }
+  }
+}

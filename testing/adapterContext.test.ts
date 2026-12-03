@@ -1462,6 +1462,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   xportel: ['XP19700105895'],
   'shipways-in': ['SW1234567890'],
   'redbox-mv': ['RB1234567890'],
+  'first-logistics': ['1234567890'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

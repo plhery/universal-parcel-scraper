@@ -17,17 +17,51 @@
   "timezone": "Asia/Jakarta",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "first-logistics",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "service_name"
+  ],
   "portal": {
     "searchUrl": "https://www.firstlogistics.co.id/trace/",
     "helpUrl": "https://www.firstlogistics.co.id/contact.html",
     "canaryUrl": "https://www.firstlogistics.co.id/trace/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "service_name",
+      "sender",
+      "recipient",
+      "receiver_name",
+      "weight",
+      "pieces",
+      "estimated_delivery",
+      "delivery_photo"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "service_name"
+    ],
+    "discarded": [
+      "sender",
+      "recipient",
+      "receiver_name",
+      "weight",
+      "pieces",
+      "estimated_delivery",
+      "delivery_photo"
+    ],
     "unavailable": []
   },
   "links": [],

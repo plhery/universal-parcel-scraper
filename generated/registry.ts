@@ -787,6 +787,7 @@ import { adapter as firstDeliveryAndLogistics } from '../carriers/first-delivery
 import { adapter as firstFlightMe } from '../carriers/first-flight-me/adapter.js';
 import { adapter as firstLightCouriers } from '../carriers/first-light-couriers/adapter.js';
 import { adapter as firstLine } from '../carriers/first-line/adapter.js';
+import { adapter as firstLogistics } from '../carriers/first-logistics/adapter.js';
 import { adapter as fiscourier } from '../carriers/fiscourier/adapter.js';
 import { adapter as flashCourier } from '../carriers/flash-courier/adapter.js';
 import { adapter as flashExpress } from '../carriers/flash-express/adapter.js';
@@ -3559,6 +3560,7 @@ export const REGISTRY: RegistryDefinition = {
     "first-flight-me": firstFlightMe,
     "first-light-couriers": firstLightCouriers,
     "first-line": firstLine,
+    "first-logistics": firstLogistics,
     "fiscourier": fiscourier,
     "flash-courier": flashCourier,
     "flash-express": flashExpress,
@@ -6620,7 +6622,7 @@ export const REGISTRY: RegistryDefinition = {
     "first-fly-express": "universal",
     "first-light-couriers": "first-light-couriers",
     "first-line": "first-line",
-    "first-logistics": "universal",
+    "first-logistics": "first-logistics",
     "fiscourier": "fiscourier",
     "fits-cargo": "universal",
     "flash-courier": "flash-courier",

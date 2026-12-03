@@ -40563,7 +40563,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Jakarta",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "first-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://www.firstlogistics.co.id/trace/",
     "trackingSearchUrl": "https://www.firstlogistics.co.id/trace/",
