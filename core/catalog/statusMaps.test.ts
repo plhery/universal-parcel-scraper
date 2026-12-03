@@ -637,6 +637,9 @@ describe('status map answers', () => {
     expect(answer('spring-gds', 'P13', 'Shipment checked. Additional payment completed')).toEqual(mapped('accepted'));
     expect(answer('spring-gds', 'X17', 'Shipment weighed and weight determined at IMEC.')).toEqual(mapped('in_transit'));
     expect(answer('spring-gds', null, 'Pre-alerted and sorted on journey')).toEqual(mapped('in_transit'));
+    // The PIOS notice in the second of PostNL's receipt names no step, with its observation code or without.
+    for (const code of ['A04', null]) expect(answer('spring-gds', code, 'PIOS notice')).toEqual(gap);
+    expect(answer('spring-gds', '1/transit', 'PIOS notice')).toEqual(mapped('in_transit'));
     expect(relayedWordingStage('spring-gds', 'Shipment weighed and weight determined at IMEC.')).toBe('in_transit');
   });
 

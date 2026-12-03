@@ -271,6 +271,14 @@
       "note": "A label of PostNL's domestic tracker; the shared wording rules read it as in transit."
     },
     {
+      "wording": "PIOS notice",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "A label of PostNL's domestic tracker, with observation code A04, in the second of PostNL's receipt of the parcel, after the pre-advice and before the sorting: a notice that names no step, so it keeps the stage of the scan before it."
+    },
+    {
       "wording": "Not yet processed by PostNL",
       "language": "en",
       "stage": "registered",

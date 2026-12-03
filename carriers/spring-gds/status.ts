@@ -140,6 +140,12 @@ export function postNLDomesticNotice(description: string): boolean {
 }
 
 /**
+ * The domestic tracker's PIOS notice (observation code A04), in the second of PostNL's receipt of the parcel. It
+ * names no step; the adapter keeps it without a stage.
+ */
+const PIOS_NOTE = "PostNL's PIOS notice (observation code A04), in the second of its receipt of the parcel: it names no step, so it keeps the stage of the scan before it.";
+
+/**
  * International item scans a universal provider relays without their category, lowercase without
  * final punctuation: statuses 3070, 8, 101 and 3178, which the Transit category stages, and 134,
  * which the Arrived category stages.
@@ -186,5 +192,7 @@ export const statusMap: CarrierStatusMap = {
       : postNLStatus(category, wording, status)?.stage;
   },
   gaps: [],
+  // A domestic label, so by its wording whatever observation code it comes with, as the map reads those.
+  gapNote: (code, wording) => !code?.includes('/') && labelKey(wording) === 'pios notice' ? PIOS_NOTE : undefined,
   wholeWording: true,
 };
