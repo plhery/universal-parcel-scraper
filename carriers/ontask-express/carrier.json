@@ -19,17 +19,39 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "ontask-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://logistics.ontaskksad2d.com/",
     "canaryUrl": "https://www.ontaskd2d.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "proof_of_delivery",
+      "voyage_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "proof_of_delivery",
+      "voyage_number"
+    ],
+    "unavailable": [
+      "location",
+      "eta"
+    ]
   },
   "links": [],
   "detection": []
