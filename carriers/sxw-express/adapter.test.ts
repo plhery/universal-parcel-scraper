@@ -17,6 +17,7 @@ import statuses from './statuses.json' with { type: 'json' };
 const NUMBER = 'SXW999999999980';
 const UNKNOWN = 'SXW999999999981';
 const GOFO_NUMBER = 'GFUS99999999999980';
+const ARAMEX_NZ_NUMBER = 'MX9999999980';
 const READ_AT = Date.parse('2026-11-14T00:00:00Z');
 const own = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const shared = (name: string) => readFileSync(new URL(`../gzyl/fixtures/${name}`, import.meta.url), 'utf8');
@@ -164,6 +165,23 @@ describe('SXW Express tracking adapter', () => {
     }
     // A number of another shape is no GOFO hand-off under any channel.
     expect(record({ channel_name: 'GOFO', business_channeltransfercode: '9400000000000000000000' }).delivery_carrier).toBeUndefined();
+  });
+
+  it('passes Aramex New Zealand’s number on once a row places the parcel abroad, Aramex knowing it only from customs on', () => {
+    // A synthetic record shaped like a parcel to New Zealand: Aramex New Zealand's number as the tracking number.
+    const payload = JSON.parse(own('track.json'));
+    Object.assign(payload[0].data[0], { trackingNumber: ARAMEX_NZ_NUMBER, consigneeCountry: 'NZ' });
+    expect(detectCarrierMatch(ARAMEX_NZ_NUMBER)).toMatchObject({ carrier: 'aramex-nz', confidence: 'high' });
+    const onWay = parseHualeiTrack(payload, NUMBER, SXW, READ_AT)!;
+    expect(onWay.events?.length).toBeGreaterThan(0);
+    expect(onWay).not.toHaveProperty('delivery_tracking_number');
+    expect(onWay).not.toHaveProperty('delivery_carrier');
+    for (const location of ['Auckland', 'NZ', 'CHRISTCHURCH, CANTERBURY, NZ']) {
+      const landed = structuredClone(payload);
+      landed[0].data[0].trackDetails.unshift({ ...landed[0].data[0].trackDetails[0], track_date: '2026-11-13 09:00:00',
+        track_createdate: '2026-11-13 09:05:00', track_content: 'Cleared by customs', track_location: location });
+      expect(parseHualeiTrack(landed, NUMBER, SXW, READ_AT), location).toMatchObject({ delivery_tracking_number: ARAMEX_NZ_NUMBER });
+    }
   });
 
   it('keeps the wall clock of the rows from the destination, from the first one placed abroad', () => {

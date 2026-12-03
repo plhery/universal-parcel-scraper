@@ -21,6 +21,10 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   channel's transfer number, is GOFO's last leg in the United States, so the result names GOFO
   with it. A channel name does not change that unless it names another carrier. GOFO alone issues
   the shape, and its own tracker answers for the number, so the record's destination is not checked.
+- On the line to New Zealand the tracking number is Aramex New Zealand's (`MX` and ten digits).
+  Aramex knows the parcel only from its customs clearance on, whose rows SXW copies, so the number
+  is passed on as the delivery carrier's once a row places the parcel outside China. Before that,
+  asking Aramex about it finds nothing.
 - The tracker writes the line's English rows beside the platform's Chinese ones; the status map
   reads both. The platform's Chinese rows show the English the platform's other tenants give
   them, such as "Arrived at the receiving point".

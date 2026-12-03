@@ -114,12 +114,24 @@ function sxwClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wal
   return australiaPost(row.location.trim()) ? AUSTRALIA_POST_CLOCK : 'wall';
 }
 
+/** Whether a row places the parcel outside China: by its place's code, airport or suburb (`abroad`), or the gazetteer's. */
+function landed(row: HualeiRow): boolean {
+  const place = row.location.trim();
+  if (!place) return false;
+  if (abroad(place)) return true;
+  const country = locatePlace(place, { carriers: ['sxw-express'] })?.country;
+  return country !== undefined && !['CN', 'HK', 'MO'].includes(country);
+}
+
 /**
  * SXW Express's own tenant of the Hualei platform. Its waybills open with SXW; the
  * tracking number a record holds beside one is the delivery carrier's, GOFO's in
- * the United States, which the tracker names no channel for.
+ * the United States, which the tracker names no channel for. Aramex New Zealand
+ * knows a parcel from its customs clearance on, whose rows SXW copies: its number
+ * is passed on once a row places the parcel abroad.
  */
 export const SXW: HualeiTenant = {
   carrier: 'sxw-express', provider: PROVIDER, origin: SXW_ORIGIN, stage: sxwStage, english: sxwEnglish,
   ownNumber: /^SXW\d{12}$/, unlabelledPartners: ['gofo'], clock: sxwClock,
+  arrivalPartners: { carriers: ['aramex-nz'], arrived: landed },
 };

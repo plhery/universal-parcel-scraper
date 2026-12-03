@@ -170,6 +170,13 @@ export interface HualeiTenant {
    * none held back as written ahead, is in transit.
    */
   readonly moving?: string;
+  /**
+   * Delivery carriers that know a parcel only once it reaches them, as Aramex New Zealand from its
+   * customs clearance on: the number a record holds for one, which the carrier's own high-confidence
+   * rule claims, is passed on only once a row places the parcel there (`arrived`), so that the
+   * carrier is not asked about a parcel still on its way to it.
+   */
+  readonly arrivalPartners?: { readonly carriers: readonly CarrierId[]; readonly arrived: (row: HualeiRow) => boolean };
 }
 
 /**
@@ -548,8 +555,9 @@ interface Facts {
  */
 function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, readAt: number, page = false): CarrierResult {
   const { events, truncated, ahead, planned } = scans(rows, tenant, readAt, page);
-  const { partner } = facts;
-  const deliveryTrackingNumber = partner && partner.number !== identity(facts.number) ? partner.number
+  const handed = arrived(rows, facts, tenant);
+  const partner = handed ? facts.partner : undefined;
+  const deliveryTrackingNumber = !handed ? undefined : partner && partner.number !== identity(facts.number) ? partner.number
     : facts.downstream && facts.downstream !== identity(facts.number) ? facts.downstream : undefined;
   // The order exists, but nothing it holds is due yet. Rows written ahead are named, here and
   // beside the scans kept, so that a provider's copies of them are not taken for scans. A hand-over
@@ -572,7 +580,7 @@ function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, 
   const stage: Stage | undefined = rewritten ? 'in_transit' : read;
   // The tracking number is the order's own unless it is the delivery carrier's.
   const canonical = facts.tracking && identity(facts.tracking) !== identity(facts.number)
-    && identity(facts.tracking) !== partner?.number ? facts.tracking : '';
+    && identity(facts.tracking) !== facts.partner?.number ? facts.tracking : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: rewritten ? 'carrier_map' : current!.stage_source! } : {}),
@@ -590,6 +598,16 @@ function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, 
     ...(ahead.length ? { written_ahead: ahead } : {}),
     ...(planned.length ? { planned_events: planned } : {}),
   };
+}
+
+/** Whether the delivery carrier the record names, or its number's own rule claims, can know the parcel yet (`arrivalPartners`). */
+function arrived(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant): boolean {
+  const waits = tenant.arrivalPartners;
+  const number = facts.partner?.number ?? facts.downstream;
+  if (!waits || !number) return true;
+  const detected = detectCarrierMatch(number);
+  const carrier = facts.partner?.carrier ?? (detected.confidence === 'high' ? detected.carrier : undefined);
+  return !carrier || !waits.carriers.includes(carrier) || rows.some(waits.arrived);
 }
 
 function trackRow(raw: unknown, provider: string): HualeiRow {
