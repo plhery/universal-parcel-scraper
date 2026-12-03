@@ -285,6 +285,7 @@ import { statusMap as comoneExpress } from '../../carriers/comone-express/status
 import { statusMap as connectCouriers } from '../../carriers/connect-couriers/status.js';
 import { statusMap as consegnia } from '../../carriers/consegnia/status.js';
 import { statusMap as conwestLogistics } from '../../carriers/conwest-logistics/status.js';
+import { statusMap as emoleExpress } from '../../carriers/emole-express/status.js';
 import { statusMap as coordinadora } from '../../carriers/coordinadora/status.js';
 import { statusMap as copaCourier } from '../../carriers/copa-courier/status.js';
 import { statusMap as copeSensitiveFreight } from '../../carriers/cope-sensitive-freight/status.js';
@@ -1700,7 +1701,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'dpd-at': dpdAt, 'dpd-be': dpdBe, 'dpd-cn': dpdCn, 'dpd-de': dpdDe, 'dpd-fr': dpdFr, 'dpd-hu': dpdHu, 'dpd-ie': dpdIe,
   'dpd-nl': dpdNl, 'dpd-pl': dpdPl, 'dpd-pt': dpdPt, 'dpd-ro': dpdRo, 'dpd-ru': dpdRu, 'dpd-uk': dpdUk, 'dpd-za': dpdZa, dpex, 'dragon-star-curier': dragonStarCurier, drop2shop, dropp, dsv, dtdc, dx, dynalogic,
   'e-commerce-international': eCommerceInternational, 'early-bird': earlyBird, 'easy-mail': easyMail,
-  'ecms-express': ecmsExpress, 'ecom-logistics': ecomLogistics, econt, ecparcel, ecoscooting, ecourier, 'ed-post': edPost, 'edi-express': ediExpress,'egypt-post': egyptPost, egxpress, ekart, elta, emile, 'emirates-post': emiratesPost, ems, 'ems-vietnam': emsVietnam, 'energia-tk': energiaTk, 'envia-colombia': enviaColombia,
+  'ecms-express': ecmsExpress, 'ecom-logistics': ecomLogistics, econt, ecparcel, ecoscooting, ecourier, 'ed-post': edPost, 'edi-express': ediExpress,'egypt-post': egyptPost, egxpress, ekart, elta, emile, 'emirates-post': emiratesPost, 'emole-express': emoleExpress, ems, 'ems-vietnam': emsVietnam, 'energia-tk': energiaTk, 'envia-colombia': enviaColombia,
   envialia, 'eparcel-kr': eparcelKr, 'epost-global': epostGlobal, equick, estafeta, estes, 'estes-forwarding': estesForwarding, etomars, 'ets-express': etsExpress, eurodis, 'euroexpress-ba': euroexpressBa, europochta, eushipments,
   'evdemo-lojistik': evdemoLojistik, evri, 'evri-uk': evriUk, evropat, ewe, exelot,
   'exline-kz': exlineKz, exmate, 'express-one': expressOne, 'express-one-bg': expressOneBg, 'fan-courier': fanCourier, 'fan-courier-international': fanCourierInternational, 'far-international': farInternational, 'fargo-courier': fargoCourier, 'fargo-uz': fargoUz, fastbox, fastdrop,

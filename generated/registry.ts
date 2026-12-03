@@ -678,6 +678,7 @@ import { adapter as emiratesCourierExpress } from '../carriers/emirates-courier-
 import { adapter as emiratesPost } from '../carriers/emirates-post/adapter.js';
 import { adapter as emiratesSkycargo } from '../carriers/emirates-skycargo/adapter.js';
 import { adapter as emoTrans } from '../carriers/emo-trans/adapter.js';
+import { adapter as emoleExpress } from '../carriers/emole-express/adapter.js';
 import { adapter as ems } from '../carriers/ems/adapter.js';
 import { adapter as emsVietnam } from '../carriers/ems-vietnam/adapter.js';
 import { adapter as energiaTk } from '../carriers/energia-tk/adapter.js';
@@ -3457,6 +3458,7 @@ export const REGISTRY: RegistryDefinition = {
     "emirates-post": emiratesPost,
     "emirates-skycargo": emiratesSkycargo,
     "emo-trans": emoTrans,
+    "emole-express": emoleExpress,
     "ems": ems,
     "ems-vietnam": emsVietnam,
     "energia-tk": energiaTk,
@@ -6479,7 +6481,7 @@ export const REGISTRY: RegistryDefinition = {
     "emirates-skycargo": "emirates-skycargo",
     "emiro": "universal",
     "emo-trans": "emo-trans",
-    "emole-express": "universal",
+    "emole-express": "emole-express",
     "emons": "universal",
     "ems": "ems",
     "ems-vietnam": "ems-vietnam",

@@ -6667,6 +6667,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'redbox-mv': 'The tracking page draws its log in the browser from the API reply the adapter reads, and no public number finds a parcel.',
   'jana-post': 'The tracking page draws the order\'s history in the browser from the API reply the adapter reads, and no public code finds an order.',
   'ads-intl': 'The tracking page draws the shipment in the browser from the API reply the adapter reads, and no public waybill finds one.',
+  'emole-express': 'The tracking page fills its result in the browser from the tracking reply the adapter reads, and no public number finds a parcel.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];

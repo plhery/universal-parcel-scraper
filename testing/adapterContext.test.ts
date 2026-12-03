@@ -1468,6 +1468,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'ads-intl': ['ZZ0000000000'],
   kart2door: ['ZZZ00000001'],
   'deliver-e': ['ZZZ00000002'],
+  'emole-express': ['9990000017'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

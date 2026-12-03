@@ -35587,7 +35587,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Warsaw",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "emole-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.emole-express.com/pl/tracking",
     "trackingUrlTemplate": "https://www.emole-express.com/pl/tracking?number={trackingNumber}&autoSearch=true",
