@@ -68,7 +68,8 @@ postcode optional: without one, the overview's status is the whole answer, marke
   Austria, which are asked about eleven or twelve digits only then. Otherwise GLS Germany
   is chosen: it is the more common network, and its tracker takes any country's
   postcode, so it reaches the history of either network's parcel. Group-wide `/EU/` and
-  `/GROUP/` links come here too, as do links to the group tracker's pages for
+  `/GROUP/` links come here too, as does GLS's short link `gls-group.eu/track/<number>`, which
+  opens the `/GROUP/` page. So do links to the group tracker's pages for
   countries without a GLS network of their own in the catalog, such as Romania
   or Slovakia, except one whose number alone names a carrier, such as GLS
   France's. GLS Switzerland is also reached

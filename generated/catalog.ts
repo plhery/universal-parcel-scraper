@@ -2315,6 +2315,15 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       },
       {
         "domains": [
+          "gls-group.eu",
+          "gls-group.com"
+        ],
+        "pathPattern": "^/track/",
+        "path": "^/track/([A-Za-z0-9]+)/?$",
+        "detectFromNumber": true
+      },
+      {
+        "domains": [
           "gls-pakete.de"
         ],
         "params": [

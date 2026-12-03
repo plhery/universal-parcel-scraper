@@ -356,6 +356,13 @@ describe('evidence-backed tracking formats', () => {
       .toMatchObject({ trackingNumber: '12345678901', carrier: 'gls-de', confidence: 'high', source: 'link' });
     expect(parseTrackingInput('https://gls-group.com/HR/en/parcel-tracking?match=AALZJR'))
       .toMatchObject({ trackingNumber: 'AALZJR', carrier: 'gls-de', source: 'link' });
+    // GLS's short link opens the group page, so it reads as a group-wide link, in a sentence too.
+    for (const link of ['https://gls-group.eu/track/538204917365', 'Volg je pakket: https://gls-group.com/track/538204917365/.']) {
+      expect(parseTrackingInput(link))
+        .toMatchObject({ trackingNumber: '538204917365', carrier: 'gls-de', confidence: 'high', source: 'link' });
+    }
+    expect(parseTrackingInput('https://gls-group.eu/track/00AB12CD'))
+      .toMatchObject({ trackingNumber: '00AB12CD', carrier: 'unknown', confidence: 'low', preferred: ['gls-fr'], source: 'link' });
   });
 
   it('does not offer UPS for a letter and ten digits, which its adapter does not take', () => {
