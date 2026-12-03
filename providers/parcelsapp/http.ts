@@ -102,6 +102,16 @@ export function parcelsAppRequest(trackingNumber: string, postcode?: string | nu
 const ticketRefused = (payload: unknown): boolean => isRecord(payload) && (payload.error === 'TICKET'
   || payload.error === 'RELOAD' || (payload.error === 'NO_DATA' && Object.keys(payload).length === 1));
 
+/**
+ * The routes of one read, which a caller passes to `fetch` to learn them: the API is always asked on the lookup's own
+ * route. `page` is the route of the page whose ticket it was asked with, and `egressTicketRefused` says the API first
+ * refused a ticket an egress fetched.
+ */
+export interface ParcelsAppRoutes {
+  page?: 'datacenter' | 'default';
+  egressTicketRefused?: boolean;
+}
+
 export class ParcelsAppHttpClient {
   private turn = 0;
 
@@ -117,7 +127,7 @@ export class ParcelsAppHttpClient {
    * A page an egress fails to bring or brings without a ticket, and a ticket the API refuses from
    * it, leave the lookup to its own route for both, as without the egress.
    */
-  async fetch(trackingNumber: string, timeoutMs: number, postcode?: string | null, signal?: AbortSignal): Promise<unknown> {
+  async fetch(trackingNumber: string, timeoutMs: number, postcode?: string | null, signal?: AbortSignal, routes: ParcelsAppRoutes = {}): Promise<unknown> {
     const number = numberOf(trackingNumber);
     if (!Number.isFinite(timeoutMs) || timeoutMs < 1) throw new TypeError('ParcelsApp HTTP timeout must be positive');
     const deadline = performance.now() + timeoutMs;
@@ -128,10 +138,13 @@ export class ParcelsAppHttpClient {
       const ticket = await this.ticket(number, browser, egress.fetcher, Math.min(PAGE_TIMEOUT_MS, timeoutMs / 2), signal)
         .catch((error: unknown) => { if (signal?.aborted) throw error; return undefined; });
       if (ticket) {
+        routes.page = 'datacenter';
         const payload = await this.ask(number, postcode, ticket, browser, deadline, signal);
         if (!ticketRefused(payload)) return payload;
+        routes.egressTicketRefused = true;
       }
     }
+    routes.page = 'default';
     const ticket = await this.ticket(number, browser, this.fetcher, Math.min(PAGE_TIMEOUT_MS, deadline - performance.now()), signal);
     return this.ask(number, postcode, ticket, browser, deadline, signal);
   }

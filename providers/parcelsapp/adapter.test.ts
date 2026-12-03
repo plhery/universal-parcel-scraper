@@ -4581,14 +4581,16 @@ describe('ParcelsApp direct lookup', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply({ error: 'NO_DATA' }));
     const error = await new ParcelsAppTracker({ fetcher: withParcelsAppPage(fetcher), recorder, trawl: new TrawlClient('http://browser.test', fetcher) })
       .fetch(number).catch((error: unknown) => error);
-    expect(error).toMatchObject({ kind: 'indeterminate', reason: 'guest_refused' });
+    expect(error).toMatchObject({ kind: 'indeterminate', reason: 'guest_refused',
+      message: "ParcelsApp refused the lookup: its API answered NO_DATA alone on the lookup's own route, asked with a ticket from the page on the lookup's own route" });
     expect(error).not.toBeInstanceOf(NoHistoryError);
-    expect(steps).toMatchObject([{ step: 'direct', outcome: 'indeterminate' }]);
+    // The step's record names the route of the page whose ticket the API refused.
+    expect(steps).toMatchObject([{ step: 'direct', outcome: 'indeterminate', networkRoute: 'default' }]);
     expect(fetcher).toHaveBeenCalledOnce();
     // So is the website's block of the requesting network.
     fetcher.mockResolvedValueOnce(reply({ error: 'IP_BLOCKED' }));
     await expect(new ParcelsAppTracker({ fetcher: withParcelsAppPage(fetcher), trawl: new TrawlClient('http://browser.test', fetcher) }).fetch(number))
-      .rejects.toMatchObject({ kind: 'indeterminate', reason: 'guest_refused' });
+      .rejects.toMatchObject({ kind: 'indeterminate', reason: 'guest_refused', message: expect.stringContaining('answered IP_BLOCKED') });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 

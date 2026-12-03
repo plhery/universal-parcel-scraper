@@ -54,7 +54,10 @@ Other outcomes:
   `IP_BLOCKED`, the website's block of the requesting network, is read the same way.
   Requests from some data-centre networks get these refusals whatever they send, the
   ticket included, in a browser as well. A consumer whose address is refused can route
-  `parcelsapp.com` through another exit.
+  `parcelsapp.com` through another exit. A refusal over HTTP says which: its message names
+  the answer and the route of the page whose ticket the API refused, and the step's record
+  carries that route as `networkRoute` (`datacenter` for an egress's page, `default` for the
+  lookup's own route, on which the API is always asked).
 - `DOWN`, `BUSY`, `PARSER`, `CAPTCHA` and `MAINTENANCE` mean ParcelsApp's own lookup at
   the carrier failed: its page says the carrier's website is down, busy, unreadable,
   refusing automated tracking or under maintenance. They are inconclusive (reason

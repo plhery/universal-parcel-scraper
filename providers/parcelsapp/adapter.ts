@@ -63,7 +63,7 @@ import { CHINESE_CITIES, CHINESE_PROVINCES } from '../shared/china.js';
 import { brandCarrierForNumber, universalCarrierHints } from '../shared/hints.js';
 import { copyWording, event, eventStage, foreignEvent, isNotice, localEvent, numberOf, place as reportedPlace, result, type UniversalSource } from '../shared/result.js';
 import { carrierScan, dropStepNotices, markLaterReceipts, markReturnLeg, type CarrierScan } from '../shared/scans.js';
-import { PARCELSAPP_API, ParcelsAppHttpClient } from './http.js';
+import { PARCELSAPP_API, ParcelsAppHttpClient, type ParcelsAppRoutes } from './http.js';
 
 const SOURCE: UniversalSource = 'ParcelsApp';
 const MAX_EVENTS = 1000;
@@ -2731,6 +2731,18 @@ const refused = (payload: unknown): boolean => isRecord(payload)
 
 const refusal = () => new IndeterminateError(SOURCE, 'ParcelsApp refused the lookup', { reason: 'guest_refused' });
 
+/**
+ * The refusal of a read over HTTP, naming the routes it went through and how the API refused, so an outage
+ * shows which route ParcelsApp refuses.
+ */
+function routedRefusal(payload: unknown, routes: ParcelsAppRoutes): IndeterminateError {
+  const answer = isRecord(payload) && payload.error === 'IP_BLOCKED' ? 'IP_BLOCKED' : 'NO_DATA alone';
+  const page = routes.page === 'datacenter' ? "a ticket from a datacenter egress's page" : "a ticket from the page on the lookup's own route";
+  const before = routes.egressTicketRefused ? ", after refusing a datacenter egress's ticket" : '';
+  return new IndeterminateError(SOURCE, `ParcelsApp refused the lookup: its API answered ${answer} on the lookup's own route, asked with ${page}${before}`,
+    { reason: 'guest_refused' });
+}
+
 function parseHistory(payload: unknown, trackingNumber: string, timezone: string | null = null, readAt = Date.now(),
   filed: string | null = null): CarrierResult {
   // TICKET: the page's ticket was not accepted; the website asks for a new one, then reloads.
@@ -3112,11 +3124,18 @@ export class ParcelsAppTracker {
     const number = numberOf(trackingNumber);
     if (!Number.isFinite(budgetMs) || budgetMs < 1) throw new TypeError('ParcelsApp timeout must be positive');
     const deadline = performance.now() + budgetMs;
+    // The route of the page whose ticket the last read over HTTP used, which its step's record carries.
+    let pageRoute: ParcelsAppRoutes['page'];
     const request = async (remainingMs: number, signal: AbortSignal): Promise<CarrierResult> => {
       // The request may hold for the whole budget: a cold lookup of a number ParcelsApp has no data for
       // asks each candidate carrier and can answer after 30 s, and a held request is neither retried nor
       // read again in a browser, so a shorter wait only turns its answer into a transport failure.
-      const payload = await this.http!.fetch(number, Math.max(1, Math.floor(remainingMs)), postcode, signal);
+      const routes: ParcelsAppRoutes = {};
+      let payload: unknown;
+      try {
+        payload = await this.http!.fetch(number, Math.max(1, Math.floor(remainingMs)), postcode, signal, routes);
+      } finally { pageRoute = routes.page; }
+      if (refused(payload)) throw routedRefusal(payload, routes);
       // This endpoint returns one shipment per POST, synchronously, with no
       // shared session or polling handle. Each retry keeps its own request
       // binding. Numberless browser captures never get this exemption.
@@ -3125,7 +3144,12 @@ export class ParcelsAppTracker {
       }
       return { ...parseHistory(payload, number, timezone, Date.now(), carrier), tracking_source: 'structured-web-response' };
     };
-    return runSteps({ carrier: SOURCE, budgetMs, signal, recorder: this.options.recorder }, [{
+    const recorder = this.options.recorder;
+    const routed: StepRecorder | undefined = recorder && {
+      step: (record) => recorder.step(pageRoute && (record.step === 'direct' || record.step === 'retry') ? { ...record, networkRoute: pageRoute } : record),
+      lookup: (record) => recorder.lookup(record),
+    };
+    return runSteps({ carrier: SOURCE, budgetMs, signal, recorder: routed }, [{
       id: 'direct',
       enabled: this.http !== null,
       run: ({ remainingMs, signal }) => request(remainingMs, signal),

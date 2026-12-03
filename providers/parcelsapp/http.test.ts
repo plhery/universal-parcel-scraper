@@ -99,7 +99,9 @@ describe('ParcelsApp public request protocol', () => {
     const first = vi.fn<typeof fetch>().mockImplementation(async () => page());
     const second = vi.fn<typeof fetch>().mockImplementation(async () => page());
     const http = new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: first }, { id: 'dc-2', fetcher: second }]);
-    await http.fetch('ZZ1234567XX', 1000);
+    const routes = {};
+    await http.fetch('ZZ1234567XX', 1000, null, undefined, routes);
+    expect(routes).toEqual({ page: 'datacenter' });
     await http.fetch('ZZ1234567XX', 1000);
     expect([first.mock.calls.length, second.mock.calls.length]).toEqual([1, 1]);
     expect(own.mock.calls.map(([url]) => String(url))).toEqual([PARCELSAPP_API, PARCELSAPP_API]);
@@ -120,8 +122,12 @@ describe('ParcelsApp public request protocol', () => {
     const own = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ error: 'NO_DATA' })).mockResolvedValueOnce(page())
       .mockResolvedValueOnce(Response.json({ states: [] }));
     const egress = vi.fn<typeof fetch>().mockResolvedValueOnce(page('<script>window.parcelsTicket = "MS4xNzAwMDAwMDAwLmFiY2QuMTAuMC4wLjA.refused";</script>'));
-    await expect(new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: egress }]).fetch('ZZ1234567XX', 1000)).resolves.toEqual({ states: [] });
+    const routes = {};
+    await expect(new ParcelsAppHttpClient(own, [{ id: 'dc-1', fetcher: egress }]).fetch('ZZ1234567XX', 1000, null, undefined, routes))
+      .resolves.toEqual({ states: [] });
     expect(urls(own)).toEqual([PARCELSAPP_API, parcelsAppPage('ZZ1234567XX'), PARCELSAPP_API]);
+    // The read says which routes it went through.
+    expect(routes).toEqual({ page: 'default', egressTicketRefused: true });
     // A number ParcelsApp has no data for is an answer, whichever network fetched the ticket.
     const answered = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ error: 'NO_DATA', carriers: ['Example Post'] }));
     await expect(new ParcelsAppHttpClient(answered, [{ id: 'dc-1', fetcher: vi.fn<typeof fetch>().mockResolvedValueOnce(page()) }])
