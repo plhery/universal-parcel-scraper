@@ -31,7 +31,7 @@ DPD parcels tracked through the German business unit. DPD Switzerland remains
    Spain and Italy the unit is the group's network there, [SEUR](../seur/README.md)
    and [BRT](../brt/README.md), whose trackers find a parcel by its DPD number.
    BRT's tracker is asked alone: the partner its adapter adds is the group's
-   service. In France, [Chronopost](../chronopost/README.md), which delivers
+   service. Its scans keep BRT's labels, which DPD Germany's map reads as BRT's does. In France, [Chronopost](../chronopost/README.md), which delivers
    part of the group's parcels there and answers their DPD number, is asked
    beside DPD France's page, which a direct request rarely passes; the fuller
    of the two answers is the unit's. No unit opens a browser: DPD France's and

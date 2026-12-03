@@ -74,6 +74,9 @@ describe('status map answers', () => {
     expect(answer('dpd-de', null, 'delivered by driver to dpd pickup parcelshop/ station.')).toEqual(mapped('ready_for_pickup'));
     expect(answer('dpd-de', null, 'Pickup ordered for: 05.01.2026')).toEqual(mapped('registered'));
     expect(answer('dpd-de', null, 'Parcel handed to DPD')).toEqual(mapped('accepted'));
+    // BRT's leg of a parcel DPD brings from Italy, in BRT's labels without a code, as DPD Germany's adapter relays it.
+    expect(answer('dpd-de', null, 'SHIPPING INFO SENT TO BRT')).toEqual(mapped('registered'));
+    expect(answer('dpd-de', null, 'FORWARD TO OTHER DEPOT')).toEqual(mapped('in_transit'));
     expect(answer('dpd-de', 'DLO', 'Your parcel is out for delivery')).toEqual(mapped('out_for_delivery'));
     expect(answer('dpd-de', 'PARCEL_HANDED', 'Parcel handed to DPD')).toEqual(gap);
     expect(answer('dpd-de', 'DEX', "We couldn't deliver your parcel, it will soon be available at a retrieval point")).toEqual(mapped('failed_attempt'));

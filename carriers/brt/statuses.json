@@ -218,6 +218,14 @@
       "note": "Sent on by another route at the depot, between the shipping information and the departure from that depot."
     },
     {
+      "wording": "FORWARD TO OTHER DEPOT",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "A parcel bound abroad sent on from BRT's depot to the depot of the partner that delivers it, after its departure; DPD's tracker shows BRT's leg with the same words."
+    },
+    {
       "wording": "Meteorological event",
       "language": "en",
       "stage": "in_transit",

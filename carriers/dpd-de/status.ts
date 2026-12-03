@@ -1,5 +1,6 @@
 import type { Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { classifyBrtStatus } from '../brt/status.js';
 import { statusMap as dpd } from '../dpd/status.js';
 import { statusMap as dpdAt } from '../dpd-at/status.js';
 import { statusMap as dpdPl } from '../dpd-pl/status.js';
@@ -117,9 +118,10 @@ const NORMALIZED_SCANS = new Map(Object.entries({ ...DPD_DE_APP_SCANS, ...UNCODE
  * parcel it delivers keep their code and wording, and DPD Austria's their state's name.
  */
 export const statusMap: CarrierStatusMap = {
+  // BRT's leg of a parcel DPD brings from Italy comes in BRT's own labels, without a code, as the adapter reads them.
   stage: (code, wording) => code
     ? dpd.stage(code, wording) ?? portugueseScanStage(code, wording) ?? austrianScanStage(code, wording)
-    : NORMALIZED_SCANS.get(dpdDeScanKey(wording)),
+    : NORMALIZED_SCANS.get(dpdDeScanKey(wording)) ?? classifyBrtStatus(wording)?.stage,
   gaps: [
     ...dpd.gaps.filter(gap => gap.code !== undefined),
     ...AUSTRIAN_GAPS,
