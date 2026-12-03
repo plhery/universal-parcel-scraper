@@ -880,6 +880,46 @@
       "note": "Relayed from GLS: the parcel box it was due in was full, so the depot keeps it."
     },
     {
+      "wording": "The parcel was handed over to GLS.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "Relayed from GLS after \"Delivered to local carrier\": its intake of a parcel YunExpress already carried, a hand-over, not the parcel's acceptance."
+    },
+    {
+      "wording": "The parcel has reached the parcel center.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "Relayed from GLS: one of its depots."
+    },
+    {
+      "wording": "The parcel is expected to be delivered during the day.",
+      "stage": "out_for_delivery",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "Relayed from GLS: its delivery round, not a forecast."
+    },
+    {
+      "wording": "The parcel has been delivered at the ParcelShop (see ParcelShop information).",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "Relayed from GLS: the parcel left at a ParcelShop for its recipient to collect; the hand-over to the recipient there follows."
+    },
+    {
+      "wording": "The parcel could not be delivered as the consignee was absent.",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "Relayed from GLS: a missed delivery."
+    },
+    {
       "wording": "1 item has been In transit, Despatched to Carrier",
       "stage": "in_transit",
       "language": "en",

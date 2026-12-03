@@ -188,6 +188,14 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['The parcel is dispatched from the transit center to the next destination', { status: 'in_transit', stage: 'in_transit' }],
   // GLS keeps the parcel at its depot after the parcel box it was due in was full.
   ['The parcel is being stored in the GLS parcel center. It could not be delivered as the parcel box was occupied.', FAILED_ATTEMPT],
+  // GLS's rows after the hand-over, in its English: its intake of a parcel YunExpress already carried, a hand-over
+  // and not the parcel's acceptance, its depots, its delivery round, the parcel left at a ParcelShop for its
+  // recipient to collect, and a missed delivery.
+  ['The parcel was handed over to GLS.', { status: 'in_transit', stage: 'in_transit' }],
+  ['The parcel has reached the parcel center.', { status: 'in_transit', stage: 'in_transit' }],
+  ['The parcel is expected to be delivered during the day.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['The parcel has been delivered at the ParcelShop (see ParcelShop information).', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  ['The parcel could not be delivered as the consignee was absent.', FAILED_ATTEMPT],
   // GOFO's line haul between its facilities, relayed without the next one.
   ['In Transit', { status: 'in_transit', stage: 'in_transit' }],
   ["Arrived at Carrier's Delivery Station", { status: 'in_transit', stage: 'in_transit' }],
