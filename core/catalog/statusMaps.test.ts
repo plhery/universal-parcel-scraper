@@ -117,6 +117,9 @@ describe('status map answers', () => {
     expect(answer('postlogistics', null, 'Image')).toEqual(unknown);
     expect(answer('ups', 'OF', 'Out For Delivery Today')).toEqual(mapped('out_for_delivery'));
     expect(answer('ups', 'PC', 'RFID Confirmed Pickup')).toEqual(mapped('accepted'));
+    // Directions to the address needed after the round: the delivery waits on them, as on a wrong name (AD).
+    expect(answer('ups', 'A9', 'Directions to the address are required to complete delivery. We are attempting to update this information. / Your delivery will be rescheduled.'))
+      .toEqual(mapped('exception'));
     expect(answer('gofo', '414', 'In Transit to Next Facility')).toEqual(mapped('in_transit'));
     expect(answer('gofo', '810', 'In Transit to Next Facility')).toEqual(mapped('in_transit'));
     expect(answer('gofo', '802', 'Pickup Exception, GOFO has not Received the Package from the Warehouse yet.')).toEqual(mapped('registered'));
