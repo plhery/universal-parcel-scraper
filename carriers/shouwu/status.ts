@@ -63,6 +63,13 @@ const PATTERNS: readonly [RegExp, Stage][] = [
   // A last mile's delivery with where it left the parcel in brackets, and its receipt naming its depot's code.
   [/^parcel has been delivered\.\s*\([^)]{1,60}\)$/, 'delivered'],
   [/^parcel received by in [a-z0-9]{2,12}$/, 'in_transit'],
+  // A last mile in France naming its town, the milestone and a sentence for it ("Mions, Sorting Center Inbound, Your
+  // shipment has arrived at sorting center"); its delivery opens with Shouwu's 签收. The delivery carrier accepting
+  // the parcel from the sorting center moves it on: in transit.
+  [/^[^,]{1,60}, sorting center (?:inbound, your shipment has arrived at sorting center|outbound, your shipment has been processed at sorting center\b.*)$/, 'in_transit'],
+  [/^[^,]{1,60}, delivery carrier accepted, your shipment has been accepted by delivery carrier$/, 'in_transit'],
+  [/^[^,]{1,60}, out for delivery, your shipment is out for delivery$/, 'out_for_delivery'],
+  [/^(?:签收,)?[^,]{1,60}, delivery successful, your shipment has been delivered successfully$/, 'delivered'],
   // The Italian last mile's return of a parcel it could not deliver, whatever the reason it names:
   // on its way back, not yet with the sender.
   [/^back to sender for reason: \S/, 'exception'],

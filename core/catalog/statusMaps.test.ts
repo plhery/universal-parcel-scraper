@@ -811,6 +811,12 @@ describe('status map answers', () => {
       ['Parcel on its way', 'in_transit'],
       // FedEx's scans in the United States after it collected the parcel, as Shouwu copies them.
       ['Arrived at FedEx location', 'in_transit'], ['Departed FedEx location', 'in_transit'],
+      // A last mile in France naming its town before the milestone; the delivery carrier's acceptance moves the parcel on.
+      ['Example, Sorting Center Inbound, Your shipment has arrived at sorting center', 'in_transit'],
+      ['Example, Sorting Center Outbound, Your shipment has been processed at sorting center and ready for shipping', 'in_transit'],
+      ['Example, Delivery Carrier Accepted, Your shipment has been accepted by delivery carrier', 'in_transit'],
+      ['Example, Out for Delivery, Your shipment is out for delivery', 'out_for_delivery'],
+      ['签收,example, Delivery Successful, Your shipment has been delivered successfully', 'delivered'],
     ] as const) expect(answer('shouwu', '', wording), wording).toEqual(mapped(stage));
   });
 
