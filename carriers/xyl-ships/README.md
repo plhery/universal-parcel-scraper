@@ -34,7 +34,9 @@ synthetic ones.
 ## Limitations
 
 The tracker shows no expected delivery. The last mile's own scans arrive as XYL-Ships's English
-wordings, without the delivering carrier's name or number.
+wordings, without the delivering carrier's name or number, and at the times XYL-Ships records them,
+in China's office hours: deliveries in France are dated between 2 and 11 in the morning there, so
+a delivery shows the morning after and the round before it can still be the latest scan.
 
 ## Testing
 
