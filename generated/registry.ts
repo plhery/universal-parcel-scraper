@@ -2738,6 +2738,7 @@ import { adapter as yingtu } from '../carriers/yingtu/adapter.js';
 import { adapter as yinruiFreight } from '../carriers/yinrui-freight/adapter.js';
 import { adapter as yinuoda } from '../carriers/yinuoda/adapter.js';
 import { adapter as yipaida } from '../carriers/yipaida/adapter.js';
+import { adapter as yishunSupplyChain } from '../carriers/yishun-supply-chain/adapter.js';
 import { adapter as yisuSupplyChain } from '../carriers/yisu-supply-chain/adapter.js';
 import { adapter as yitaiSupplyChain } from '../carriers/yitai-supply-chain/adapter.js';
 import { adapter as yitongAnda } from '../carriers/yitong-anda/adapter.js';
@@ -5639,6 +5640,7 @@ export const REGISTRY: RegistryDefinition = {
     "yinrui-freight": yinruiFreight,
     "yinuoda": yinuoda,
     "yipaida": yipaida,
+    "yishun-supply-chain": yishunSupplyChain,
     "yisu-supply-chain": yisuSupplyChain,
     "yitai-supply-chain": yitaiSupplyChain,
     "yitong-anda": yitongAnda,
@@ -9320,6 +9322,7 @@ export const REGISTRY: RegistryDefinition = {
     "yinrui-freight": "yinrui-freight",
     "yinuoda": "yinuoda",
     "yipaida": "yipaida",
+    "yishun-supply-chain": "yishun-supply-chain",
     "yisu-supply-chain": "yisu-supply-chain",
     "yitai-supply-chain": "yitai-supply-chain",
     "yitong-anda": "yitong-anda",

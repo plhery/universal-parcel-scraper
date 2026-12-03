@@ -1,0 +1,72 @@
+{
+  "id": "yishun-supply-chain",
+  "displayName": "Yishun Supply Chain",
+  "aliases": [
+    "ESL",
+    "奕顺供应链",
+    "深圳奕顺供应链有限公司",
+    "Shenzhen Yishun Supply Chain"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#333333"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "yishun-supply-chain",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://www.flashexp.com.cn/track.html?q={trackingNumber}",
+    "searchUrl": "https://www.flashexp.com.cn/track.html",
+    "canaryUrl": "https://www.flashexp.com.cn/track.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivery_tracking_number",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "destination"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "flashexp.com.cn",
+        "www.flashexp.com.cn"
+      ],
+      "pathPattern": "^/track\\.html$",
+      "params": [
+        "q"
+      ]
+    }
+  ],
+  "detection": []
+}

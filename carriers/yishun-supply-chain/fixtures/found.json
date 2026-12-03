@@ -1,0 +1,12 @@
+{"results":[{"billid":"ES1000000001","transbillid":"PK0000000001","date":"2026-03-02","destination":"PAKISTAN","description":"Delivered",
+  "items":[
+    {"date":"2026-03-04 09:20:00","location":"Shenzhen","detail":"Departed from facility"},
+    {"date":"2026-03-02 18:30","location":"Shenzhen","detail":"Shipment picked up"},
+    {"date":"2026-03-02 18:30","location":"Shenzhen","detail":"Shipment picked up"},
+    {"date":"2026-03-03 10:00:00","location":"-","detail":""}
+  ],
+  "follow":{"billid":"PK0000000001","date":"2026-03-07","destination":"Lahore","description":"Delivered","items":[
+    {"date":"2026-03-07 16:45:00","location":"Lahore","detail":"Delivered"},
+    {"date":"2026-03-07 08:05:00","location":"Lahore","detail":"Out for delivery"}
+  ]}
+}]}

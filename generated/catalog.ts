@@ -118279,6 +118279,42 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "yishun-supply-chain": {
+    "displayName": "Yishun Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "ESL",
+      "奕顺供应链",
+      "深圳奕顺供应链有限公司",
+      "Shenzhen Yishun Supply Chain"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yishun-supply-chain",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.flashexp.com.cn/track.html",
+    "trackingUrlTemplate": "https://www.flashexp.com.cn/track.html?q={trackingNumber}",
+    "trackingSearchUrl": "https://www.flashexp.com.cn/track.html",
+    "linkRules": [
+      {
+        "domains": [
+          "flashexp.com.cn",
+          "www.flashexp.com.cn"
+        ],
+        "pathPattern": "^/track\\.html$",
+        "params": [
+          "q"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yisu-supply-chain": {
     "displayName": "Yisu Supply Chain",
     "color": "#7a3e9d",
@@ -127215,6 +127251,7 @@ export const CARRIER_IDS = [
   "yinrui-freight",
   "yinuoda",
   "yipaida",
+  "yishun-supply-chain",
   "yisu-supply-chain",
   "yitai-supply-chain",
   "yitong-anda",
@@ -130915,6 +130952,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yinrui-freight": [],
   "yinuoda": [],
   "yipaida": [],
+  "yishun-supply-chain": [],
   "yisu-supply-chain": [],
   "yitai-supply-chain": [],
   "yitong-anda": [],

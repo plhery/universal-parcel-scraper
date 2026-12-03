@@ -1551,6 +1551,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   twb: ['TEST0000000001'],
   'hengxun-logistics': ['HX1234567890'],
   vipex: ['TEST0000000001'],
+  'yishun-supply-chain': ['ES1234567890'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

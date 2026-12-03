@@ -6347,6 +6347,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'khubani-air-pack', number: 'KA99999917',
     route: /^https:\/\/www\.khubaniairpack\.com\/tracking\.html\?awbno=KA99999917$/,
     marker: /No Record Found For AWBNo/ },
+  // The page reads the number from its q parameter, looks it up on load and answers an unknown one in place.
+  { carrier: 'yishun-supply-chain', number: 'ES1234567890',
+    route: /^https:\/\/www\.flashexp\.com\.cn\/track\.html\?q=ES1234567890$/,
+    marker: /暂未查询到运单轨迹/ },
 ];
 
 /**
