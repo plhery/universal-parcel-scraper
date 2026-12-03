@@ -47,6 +47,8 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   // A line's flight leaving, and its first leg landing before the connection, in Chinese and English.
   ['航班起飞 flight departed', 'in_transit'],
   ['一程航班降落 confirm the arrival information of the connecting flight.', 'in_transit'],
+  // The connecting flight taking off (二程航班起飞), after that landing.
+  ['二程航班起飞 confirm the departure information of the connecting flight.', 'in_transit'],
   // That line handing the parcel back an hour after taking it in, while TSJY's order still reads in transit
   // (运输途中): TSJY has it back and may book it on another line, so the journey is held up, not over.
   ['包裹已退件', 'exception'],
