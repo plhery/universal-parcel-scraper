@@ -12,8 +12,13 @@ No public page shows one of its numbers or states their layout, so there is no r
 ## Why there is no adapter
 
 The tracking page reads the number from its address and draws its answer on the server from an open
-JSON service, which answers an unknown number with an empty list. No public number has shown a known
-parcel's reply yet. An adapter can follow.
+Oracle REST service, `app.pentaexpress.com/ords/penta_oms/penta_oms/penta?P_TRACK_NO=<number>`,
+which answers an unknown number with an empty `items` list. A sibling handler on the same module,
+`tracking`, answers an unknown number with `Invalid Tracking Number`.
+
+No public source shows a found reply's fields: the page's server code is not public, the service's
+generated API description names its parameters but no reply fields, and no public number shows a
+known parcel. An adapter can follow once one does.
 
 ## Links
 
