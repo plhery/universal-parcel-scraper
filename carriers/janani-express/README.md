@@ -11,7 +11,11 @@ number, so there is no rule.
 
 ## Why there is no adapter
 
-No public number is known to check its tracker's replies against.
+No public number is known to check its tracker's replies against. The tracking page asks
+`jananiexpress.com/api/parcel_booking/search_by_cn_public?cnNumber=<number>&bookingYear=<year>`
+without a key, and an unknown number gets a 404 naming it not found. The page draws the history's
+rows in a fixed Booking, Shipped, Reached and Delivered order, so a parcel's reply is needed to learn
+how its rows and times read.
 
 ## Links
 
