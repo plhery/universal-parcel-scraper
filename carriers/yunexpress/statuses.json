@@ -1270,6 +1270,11 @@
     {"wording": "Out For Delivery Today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Relayed from the same carrier: its delivery round.", "template": "out_for_delivery_today"},
     {"wording": "Scheduled delivery date", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Relayed from the same carrier without a place, beside its delivery: a note of the delivery day, not a movement, so it has no stage and the parcel keeps the one it had."},
     {"wording": "輸送中", "language": "ja", "english": "In transit", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The Japanese last mile moving the parcel between its centers, after its collection (集荷)."},
-    {"wording": "Departed from the sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "PostNL's departure from its sorting center, in English, beside its Dutch row."}
+    {"wording": "Departed from the sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "PostNL's departure from its sorting center, in English, beside its Dutch row."},
+    {"wording": "配達中", "language": "ja", "english": "Out for delivery", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The Japanese last mile's round from its branch, after its move between centers (輸送中)."},
+    {"wording": "Arrived at the regional hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "GOFO's regional hub in the Netherlands, in English beside its Dutch row (Aangekomen in de regionale hub)."},
+    {"wording": "Departed from the regional hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "GOFO leaving its regional hub in the Netherlands, beside its Dutch row (Vertrokken uit de regionale hub)."},
+    {"wording": "Arrived in your region", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "GOFO's arrival in the delivery region in the Netherlands, before its preparation for delivery, beside its Dutch row (Aangekomen in uw regio)."},
+    {"wording": "Out for delivery with the courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "GOFO's courier round in the Netherlands, beside its Dutch row (Bezorger is onderweg)."}
   ]
 }

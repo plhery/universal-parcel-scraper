@@ -220,6 +220,14 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['集荷', { status: 'in_transit', stage: 'in_transit' }],
   // Its move between centers after that collection.
   ['輸送中', { status: 'in_transit', stage: 'in_transit' }],
+  // Its round to the recipient.
+  ['配達中', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // GOFO's steps in the Netherlands, in English beside its Dutch rows: its regional hub, the delivery region and the
+  // courier's round.
+  ['Arrived at the regional hub', { status: 'in_transit', stage: 'in_transit' }],
+  ['Departed from the regional hub', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived in your region', { status: 'in_transit', stage: 'in_transit' }],
+  ['Out for delivery with the courier', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
 ];
 
 /**
