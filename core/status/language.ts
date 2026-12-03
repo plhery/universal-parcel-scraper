@@ -644,11 +644,12 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // A hand-over still to come to the delivery driver is not one to the carrier.
   if (/will (?:shortly |soon )?be handed(?! over to (?:your |the |a )?(?:delivery )?(?:driver|courier)\b)|bientot.*(?:confie|remis)|prochainement.*remis|wird.*(?:kurze|bald).*ubergeben|sara.*(?:breve|presto).*affidat/.test(text)) return 'registered';
   // A parcel on its way to the carrier from abroad is in transit, as CTT Express words its 3900:
-  // "En tránsito internacional. Pendiente de recepción en CTT Express".
-  if (/\ben transito internacional\b[^;]*\bpendiente de (?:recepcion|admision|entrada)\b/.test(text)) return 'in_transit';
+  // "En tránsito internacional. Pendiente de recepción en CTT Express", in English as providers translate it.
+  if (/\b(?:en transito internacional|in international transit)\b[^;]*\b(?:pendiente de (?:recepcion|admision|entrada)|awaiting (?:receipt|entry))\b/.test(text)) return 'in_transit';
   // The sender still has to hand the parcel over: "Pendiente de entregar a TIPSA", "Pendiente de entrada en red",
-  // and CTT's "Aguarda entrada nos CTT" as providers translate it, "Waiting for entry at CTT".
-  if (/\bpendiente de (?:entregar|entrega|recepcion|admision|recibir) (?:a|al|en|por) (?:la |el )?(?:agencia|transportista|operador|correos|seur|mrw|nacex|tipsa|ctt|gls|dhl|dpd|ups|fedex|envialia|zeleris|paack|inpost|celeritas)\b|\bpendiente de (?:recepcion|admision)\b|\bpendiente de entrada en (?:la )?red\b|\baguarda entrada\b|\bpendente de (?:rececao|recepcao|entrada)\b|\b(?:waiting|awaiting) (?:for )?entry at (?:the )?ctt\b/.test(text)) return 'registered';
+  // and CTT's "Aguarda entrada nos CTT" and CTT Express's "Pendiente de recepción en CTT Express" as providers
+  // translate them, "Waiting for entry at CTT" and "Awaiting receipt at CTT Express".
+  if (/\bpendiente de (?:entregar|entrega|recepcion|admision|recibir) (?:a|al|en|por) (?:la |el )?(?:agencia|transportista|operador|correos|seur|mrw|nacex|tipsa|ctt|gls|dhl|dpd|ups|fedex|envialia|zeleris|paack|inpost|celeritas)\b|\bpendiente de (?:recepcion|admision)\b|\bpendiente de entrada en (?:la )?red\b|\baguarda entrada\b|\bpendente de (?:rececao|recepcao|entrada)\b|\b(?:waiting|awaiting) (?:for )?(?:entry|receipt) at (?:the )?ctt\b/.test(text)) return 'registered';
   if (/or awaiting processing|ou en attente de traitement|oder wartet auf.*bearbeitung|o in attesa di elaborazione/.test(text)) return 'registered';
   // USPS's "Shipment Received, Package Acceptance Pending": the item reached USPS before its acceptance scan, as USPS's map reads it.
   if (/^shipment received,? package acceptance pending\b/.test(text)) return 'registered';

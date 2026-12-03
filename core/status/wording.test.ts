@@ -726,6 +726,9 @@ describe('classifyWording', () => {
       // CTT's pre-advice as ParcelsApp translates it.
       ['Waiting for entry at CTT. The information about the shipment has been received.', 'registered'],
       ['Waiting for entry at CTT', 'registered'],
+      // CTT Express's pre-advice, and its 3900 from abroad, as ParcelsApp translates them.
+      ['Awaiting receipt at CTT Express', 'registered'],
+      ['In international transit. Awaiting receipt at CTT Express', 'in_transit'],
       ['The information about the shipment has been received.', 'registered'],
     ] as const) expect(classifyWording(wording)).toEqual({ stage, source: 'wording:language' });
     // Carriers disagree on a new round, and a failed pickup or a cancelled round is
