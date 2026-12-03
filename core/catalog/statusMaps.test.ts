@@ -2561,6 +2561,10 @@ describe('declared status maps', () => {
       ['js-express', 'OIT', 'Arrived at destination', 'in_transit'],
       ['js-express', 'OIT', 'Arrived at destination country', 'in_transit'],
       ['js-express', 'OIT', 'Arrived at the sorting center', 'in_transit'],
+      ['js-express', 'OIT', 'Departed from the sorting center', 'in_transit'],
+      ['js-express', 'OIT', 'Arrived at the local depot', 'in_transit'],
+      // The courier's arrival in the recipient's region and its preparation for delivery follow the depot's departure.
+      ['js-express', 'OIT', 'Departed from the local depot', 'in_transit'],
       ['js-express', 'DCF', 'Custom clearance completed', 'in_transit'],
       ['js-express', 'DCF', 'Handover to local carrier', 'in_transit'],
       // iMile's run that never reached the parcel: no door was tried.
