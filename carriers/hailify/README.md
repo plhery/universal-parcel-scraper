@@ -10,7 +10,11 @@ Its numbers are digits. Its tracker has found no public one, so there is no rule
 
 ## Why there is no adapter
 
-The tracking page asks Hailify's API for the order. With no public number the tracker finds to check its replies against, there is no adapter.
+The tracking page asks `https://api.hailify.liota.ai/tracking/getorder?scanValue={number}` for the order, with the
+shared key its script ships. The gateway refuses a request without the key with HTTP 403 and passes one with it to a
+service that answers HTTP 503 to every request, the page's own organization lookup included, so the page finds no
+order either. Its script reads the order's `DeliveryStatus` and its `TrackingHistoryLogs` rows (`status`,
+`statusDescription`, `localStatusTime`): an adapter can read those once the service answers.
 
 ## Links
 
