@@ -1,0 +1,15 @@
+{
+  "prefix": "501",
+  "serial": "99999990",
+  "actualWeight": 1200,
+  "volume": 7.2,
+  "pieces": 10,
+  "routes": [
+    { "origin": 1, "destination": 2, "carrier": 1, "flightNr": "7L0000", "flightDate": "2025-01-10T00:00:00", "actualWeight": 1200, "volume": 7.2, "pieces": 10, "flightStatus": "Departed" }
+  ],
+  "airports": [
+    { "id": 1, "iataCode": "GYD", "name": "Baku", "latitude": 40.47, "longitude": 50.05 },
+    { "id": 2, "iataCode": "LGG", "name": "Liege", "latitude": 50.64, "longitude": 5.44 }
+  ],
+  "carriers": [{ "id": 1, "airlineCode": "7L" }]
+}

@@ -1,0 +1,5 @@
+[
+  { "Origin_IATA": "GYD", "Destination_IATA": "LGG", "Flight_Date": "2025-01-09T16:00:00", "FSU_Code": "RCS", "FSU_Description": "Received from shipper" },
+  { "Origin_IATA": "GYD", "Destination_IATA": "LGG", "Flight_Date": "2025-01-10T02:15:00", "FSU_Code": "DEP", "FSU_Description": "Departed on flight <b>7L0000</b>" },
+  { "Origin_IATA": "LGG", "Destination_IATA": "LGG", "Flight_Date": "2025-01-10T06:40:00", "FSU_Code": "ARR", "FSU_Description": "Arrived" }
+]
