@@ -14,8 +14,12 @@ another carrier's number, which the tracker shows.
 
 ## Why there is no adapter
 
-The tracker on its home page posts the number to a JSON service without a session or CAPTCHA. No
-public number has shown a known parcel's reply yet. An adapter can follow.
+The tracker on its home page posts the number as `shipping_no` to `track_ajax.php`, without a session or
+CAPTCHA, and gets JSON. An unknown number gets `{"result": false}`. The page's script draws a found reply from
+`result.list`, keyed by house air waybill, whose rows carry a code (`rCode`: 31 and 48 start the delivery, 33
+ends it), Korean wording (`rTrackingNmKr`), a country, and a date and a time as separate strings. For some
+Taiwan, United States and Malaysia services it also opens the next carrier's tracker. No public number has
+shown a found reply, so the date and time formats are not known. An adapter can follow.
 
 ## Links
 
