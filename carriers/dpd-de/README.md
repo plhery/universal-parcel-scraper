@@ -172,7 +172,9 @@ with [DPD Switzerland](../dpd/README.md), whose Pickup shops
   `ON_THE_ROAD`. Before any scan moved the parcel, that scan is DPD taking
   the parcel over, the guest API's hand-over: it reads as accepted, with the
   guest API's "Parcel handed to DPD" as the status line, so both services
-  give the parcel the same stage. An unmapped wording that names who took the parcel is
+  give the parcel the same stage. The app's own "Parcel handed to DPD" after a
+  scan that moved the parcel, such as the driver's pickup from the shop the
+  sender dropped it at, stays in transit rather than stepping back. An unmapped wording that names who took the parcel is
   described as a delivery update, keeping its wording as the original, so the
   shared classifier does not stage it. A collection the sender booked is still
   registration; the recipient's collection from a Pickup station or shop is the delivery, though

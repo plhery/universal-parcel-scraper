@@ -50,10 +50,14 @@ export const dpdDeScanKey = (wording: string) => wording.replace(/^(Pickup order
  * a verified reply) and reads as accepted.
  */
 export const DPD_DE_APP_DEPOT_SCAN = 'In transit.';
+const HANDED_TO_DPD = 'Parcel handed to DPD';
 
 /** An app scan's stage by its wording's key, oldest first: `previous` is the stage before it, `waited` whether the parcel waited at a shop. */
 export function dpdDeAppScanStage(key: string, waited: boolean, previous: Stage | undefined): Stage | undefined {
   if (key === DPD_DE_APP_DEPOT_SCAN && (!previous || previous === 'registered')) return 'accepted';
+  // DPD's hand-over after a scan that moved the parcel on, minutes after the driver's pickup from the shop the sender
+  // dropped it at: DPD had the parcel already, so it stays on the way.
+  if (key === HANDED_TO_DPD && previous && previous !== 'registered' && previous !== 'accepted') return 'in_transit';
   return Object.hasOwn(DPD_DE_APP_SCANS, key) ? DPD_DE_APP_SCANS[key] : dpdDeShopCollectionStage(key, waited, previous);
 }
 

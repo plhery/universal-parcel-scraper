@@ -446,6 +446,18 @@ describe('DPD Germany app projection', () => {
     expect(stages(result)?.slice(0, 2)).toEqual([['In transit.', 'in_transit'], [rows.at(-2)![2], before]]);
   });
 
+  it("reads DPD's hand-over after the driver's pickup from the sender's shop as on the way, not a step back", async () => {
+    const dropped: Row[] = [['05.01.2026', '12:31', 'Parcel handed to Pickup parcelshop by consignor.', 'Absenderstadt (DE)'],
+      ['06.01.2026', '11:08', 'Pick-up from the Pickup parcelshop by DPD driver', 'Absenderstadt (DE)'],
+      ['06.01.2026', '11:12', 'Parcel handed to DPD', 'Absenderstadt (DE)']];
+    const result = await track('ON_THE_ROAD', dropped);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(stages(result)?.slice(0, 2)).toEqual([['Parcel handed to DPD', 'in_transit'], ['Pick-up from the Pickup parcelshop by DPD driver', 'in_transit']]);
+    // At the shop, before the driver moved it, or as DPD's first scan, it is the hand-over.
+    expect(stages(await track('ON_THE_ROAD', [dropped[0]!, dropped[2]!]))?.[0]).toEqual(['Parcel handed to DPD', 'accepted']);
+    expect(stages(await track('ON_THE_ROAD', [dropped[2]!]))?.[0]).toEqual(['Parcel handed to DPD', 'accepted']);
+  });
+
   it.each([
     ['ACCEPTED', [['05.01.2026', '20:10', 'Order information has been transmitted to DPD.', 'DPD data centre']], 'pending', 'registered'],
     // A rail ahead of the scans leaves the stage to them.

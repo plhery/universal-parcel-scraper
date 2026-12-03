@@ -264,7 +264,7 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Seen in the German app's scan list, which carries wording only. The driver collected the parcel from the sender."
+      "note": "Seen in the German app's scan list, which carries wording only. The driver collected the parcel from the sender. After a scan that moved the parcel on, such as the driver's pickup from the shop the sender dropped it at minutes before, it stays in transit."
     },
     {
       "wording": "Back at parcel delivery centre after an unsuccessful delivery attempt.",
