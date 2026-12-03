@@ -102,7 +102,8 @@ export function parseBoxtal(payload: unknown, raw: string): CarrierResult {
   const reference = normalizeBoxtalReference(raw);
   if (isUnknownReference(payload, reference)) throw new NotFoundError(PROVIDER);
   // A found booking's status is null, or a successful one, which Boxtal now sends.
-  const status = isRecord(payload) ? payload.responseStatus : undefined;
+  if (!isRecord(payload)) throw new SchemaError(PROVIDER, 'Boxtal returned an invalid tracking reply');
+  const status = payload.responseStatus;
   if (status !== null && !(isRecord(status) && status.successful === true && status.timeout !== true)) {
     throw new SchemaError(PROVIDER, 'Boxtal returned an invalid tracking reply');
   }
