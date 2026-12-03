@@ -404,7 +404,9 @@ alone is enough. The browser step exists for future protocol changes.
   in a transit country, which it also states on UTC, is not listed. A parcel
   bound for Portugal clears customs in Spain, on
   Madrid's clock: AliExpress's own "Departed from customs" and the Madrid customs broker's
-  scans have the digits of Cainiao's import customs. EcoScooting's sorting-center sentences
+  scans have the digits of Cainiao's import customs. A parcel bound for Latvia clears customs at the
+  European hub, on Central European time: AliExpress's feed states those scans +01:00 in
+  winter, and its departure from the transit country minutes after leaving customs. EcoScooting's sorting-center sentences
   that Cainiao relays ("Your shipment has arrived at sorting center") are on Madrid's clock
   too, also for a parcel bound for Portugal. 4PX's page (two parcels to the US) dates its scans up to
   the departing flight on China time and the rest in the US. Its destination partner's

@@ -405,6 +405,9 @@ const CAINIAO_LAST_MILE = [
   'parcel is handled', 'your shipment has been delivered to the postal operator of the country.*',
   'first parcel scan along .+ logistic network', 'package arrived at facility of the local delivery company',
 ];
+// Cainiao's import customs, in ParcelsApp's words.
+const CAINIAO_IMPORT_CUSTOMS = wordings(['import clearance start', 'import customs clearance complete', 'arrived at customs', 'leaving customs',
+  'we\'re inspecting your order']);
 /**
  * The clocks of some wall-clock scans whatever their neighbours', from each
  * carrier's own offsets. GOFO's feed dates its labels on Pacific time
@@ -439,7 +442,11 @@ const CAINIAO_LAST_MILE = [
  * district"), which it also states on UTC, is not listed. A
  * parcel bound for Portugal clears customs in Spain, on Madrid's clock:
  * AliExpress's own "Departed from customs" and the Madrid broker's scans have
- * the digits of Cainiao's import customs. The sorting-center sentences of
+ * the digits of Cainiao's import customs. A parcel bound for Latvia clears customs at
+ * the European hub, on Central European time: AliExpress's feed states its
+ * customs scans +01:00 in winter, and its departure from the transit country
+ * minutes after its departure from customs; read on Riga's clock, they came
+ * an hour early. The sorting-center sentences of
  * EcoScooting that Cainiao relays ("Your shipment has arrived at sorting
  * center") are on Madrid's clock as well, as EcoScooting's own are, also for a
  * parcel bound for Portugal.
@@ -506,8 +513,8 @@ const KNOWN_CLOCKS: ReadonlyMap<string, readonly {
     { wording: wordings(CAINIAO_CHINA_LEG), zone: CAINIAO_CHINA_ZONE },
     // The consolidation warehouse's arrival and receipt in ParcelsApp's words, which Cainiao states +08:00.
     { wording: wordings(['arrived at warehouse', 'received by warehouse']), zone: CAINIAO_CHINA_ZONE },
-    { wording: wordings(['import clearance start', 'import customs clearance complete', 'arrived at customs', 'leaving customs',
-      'we\'re inspecting your order']), zone: DESTINATION, via: { PT: 'ES' }, main: true },
+    { wording: CAINIAO_IMPORT_CUSTOMS, zone: 'Europe/Paris', to: 'LV' },
+    { wording: CAINIAO_IMPORT_CUSTOMS, zone: DESTINATION, via: { PT: 'ES' }, main: true },
     { wording: wordings(['arrived at linehaul office']), zone: 'Europe/Paris', among: EUROPE },
     { wording: wordings(['arrived at linehaul office']), zone: DESTINATION, main: true },
     { wording: wordings(['your shipment has arrived at sorting center', 'your shipment has been processed at sorting center and ready for shipping']),

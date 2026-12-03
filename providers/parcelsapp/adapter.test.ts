@@ -2337,6 +2337,13 @@ describe('ParcelsApp result parsing', () => {
       '2026-07-10T15:23:11.000Z', '2026-07-10T05:09:16.000Z', '2026-07-09T10:03:35.000Z', '2026-07-08T17:29:00.000Z',
       '2026-07-08T16:36:00.000Z',
     ]);
+    // A parcel bound for Latvia clears customs at the European hub, on Central European time, after the hub's arrival.
+    expect(times('LV', [
+      scan('2026-11-27T19:05:27Z', 'Import customs clearance complete'),
+      scan('2026-11-27T18:51:35Z', 'Arrived at customs'),
+      scan('2026-11-27T01:06:00Z', 'Arrived at linehaul office'),
+    ])).toEqual(['2026-11-27T18:05:27.000Z', '2026-11-27T17:51:35.000Z', '2026-11-27T00:06:00.000Z']);
+    expect(times('LV', [scan('2026-07-10T14:00:00Z', 'Delivered')])).toEqual(['2026-07-10T11:00:00.000Z']);
     // The local carrier's first scans, in Cainiao's words.
     expect(times('IT', [
       scan('2026-07-10T17:00:00Z', 'Package arrived at facility of the local delivery company'),
