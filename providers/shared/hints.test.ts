@@ -58,6 +58,10 @@ describe('carrier names reported by universal providers', () => {
     expect(universalCarrierHints(['CN Express Intl'], 'CN991231999999')).toEqual({
       reported_carriers: ['CN Express Intl'], discovered_carrier: 'cn-express-za',
     });
+    // ParcelsApp's slug for YITU, named beside YWE, the carrier YITU hands the parcel to.
+    expect(universalCarrierHints(['ytgyl-cn', 'YWE'], 'Y000000000017T')).toEqual({
+      reported_carriers: ['ytgyl-cn', 'YWE'], discovered_carrier: 'yitu',
+    });
   });
 
   it('keeps names with the punctuation and marks carriers write in them', () => {

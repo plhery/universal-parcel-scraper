@@ -6900,11 +6900,6 @@
     "reason": "Two public waybills, XY, ten digits and PQ: too few to tell the series from other carriers' numbers."
   },
   {
-    "carrier": "yitu",
-    "kind": "open",
-    "reason": "One public waybill, Y, twelve digits and T: too few to tell the series from other carriers' numbers."
-  },
-  {
     "carrier": "bir-gunde-kargo",
     "pattern": "^[0-9]{12}$",
     "kind": "by_design",

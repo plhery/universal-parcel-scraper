@@ -12,6 +12,8 @@ parcels. Tracked through its tenant of the rtb56 tracking platform.
 2. `retry`: one more request when the first fails to reach the site or hangs. The first gets
    half of the budget, so the retry fits in the rest.
 
+Recognition asks the same lookup.
+
 - The company's site, ytgyl.com, links the tenant's tracking page. Both answer only plain HTTP. The
   tenant's page opens its empty search form whatever number the address names, so portal links open
   that form.
@@ -42,9 +44,11 @@ parcels. Tracked through its tenant of the rtb56 tracking platform.
 
 ## Numbers
 
-The only public waybill is Y, twelve digits and T. One sample is too few to tell its series from
-other carriers' numbers, so no rule claims it and the adapter answers explicit selection. The
-sample and its source are in [`numbers.json`](numbers.json).
+YITU's waybills are Y, twelve digits and T: the public sample, whose source is in
+[`numbers.json`](numbers.json), and a parcel the app tracked, which YITU's tracker holds and
+ParcelsApp names `ytgyl-cn`. No other carrier writes that shape, but two numbers do not tell its
+series, so `yitu-1` only offers the number: recognition asks YITU's tracker, which files the
+parcel when it knows it.
 
 ## Testing
 

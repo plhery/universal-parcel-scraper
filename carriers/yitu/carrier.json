@@ -7,7 +7,8 @@
     "义途供应链",
     "义乌市义途供应链管理有限公司",
     "Yiwu Yitu Supply Chain",
-    "YTGYL"
+    "YTGYL",
+    "ytgyl-cn"
   ],
   "region": {
     "countries": [
@@ -26,7 +27,10 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 54
+    }
   },
   "capabilities": [
     "history",
@@ -74,5 +78,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "yitu-1",
+      "pattern": "^Y\\d{12}T$",
+      "confidence": "low"
+    }
+  ]
 }

@@ -16,7 +16,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "yitu"
+        ]
       },
       "note": "The example tracking number a tracking directory's YITU page shows. YITU's tracker answers it with a parcel for Germany, with DHL."
     }

@@ -119971,7 +119971,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "义途供应链",
       "义乌市义途供应链管理有限公司",
       "Yiwu Yitu Supply Chain",
-      "YTGYL"
+      "YTGYL",
+      "ytgyl-cn"
     ],
     "countries": [
       "CN"
@@ -119981,6 +119982,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "tracking": {
       "mode": "automatic",
       "adapter": "yitu",
+      "recognitionRank": 54,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://ytgyl.rtb56.com/track_query.aspx",
@@ -119996,7 +119998,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^Y\\d{12}T$",
+        "confidence": "low"
+      }
+    ]
   },
   "yiwu-hongyu": {
     "displayName": "Yiwu Hongyu International Logistics",
@@ -132605,7 +132612,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yitong-anda": [],
   "yitong-logistics": [],
   "yitongda": [],
-  "yitu": [],
+  "yitu": ["yitu-1"],
   "yiwu-hongyu": [],
   "yiwu-jieda": [],
   "yiwu-pengyuan": [],
