@@ -2449,6 +2449,7 @@ import { adapter as translamelas } from '../carriers/translamelas/adapter.js';
 import { adapter as translinkShipping } from '../carriers/translink-shipping/adapter.js';
 import { adapter as transmission } from '../carriers/transmission/adapter.js';
 import { adapter as transnate } from '../carriers/transnate/adapter.js';
+import { adapter as transnatur } from '../carriers/transnatur/adapter.js';
 import { adapter as transnetCouriers } from '../carriers/transnet-couriers/adapter.js';
 import { adapter as transnil } from '../carriers/transnil/adapter.js';
 import { adapter as transnos } from '../carriers/transnos/adapter.js';
@@ -5369,6 +5370,7 @@ export const REGISTRY: RegistryDefinition = {
     "translink-shipping": translinkShipping,
     "transmission": transmission,
     "transnate": transnate,
+    "transnatur": transnatur,
     "transnet-couriers": transnetCouriers,
     "transnil": transnil,
     "transnos": transnos,
@@ -9014,7 +9016,7 @@ export const REGISTRY: RegistryDefinition = {
     "translink-shipping": "translink-shipping",
     "transmission": "transmission",
     "transnate": "transnate",
-    "transnatur": "universal",
+    "transnatur": "transnatur",
     "transnet-couriers": "transnet-couriers",
     "transnil": "transnil",
     "transnos": "transnos",

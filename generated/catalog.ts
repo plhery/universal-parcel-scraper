@@ -107288,7 +107288,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Madrid",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "transnatur",
+      "localClocks": true
     },
     "canaryUrl": "https://www.transnatur.com/",
     "trackingUrlTemplate": "https://portal.transnatur.com/crm/track/{trackingNumber}/",

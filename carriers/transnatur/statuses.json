@@ -1,4 +1,13 @@
 {
   "carrier": "transnatur",
-  "entries": []
+  "entries": [
+    {"wording": "PICKED UP", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A step in the tracker's history: the parcel collected from the sender."},
+    {"wording": "FILE OPENED", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A step in the tracker's history: the office opened the shipment's file. The history can file it after the pickup."},
+    {"wording": "SCHEDULED FOR PICK UP", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A step in the tracker's history: a pickup booked. The history can file it after the pickup."},
+    {"wording": "TRANSNATUR TERMINAL ARRIVAL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A step in the tracker's history: arrival at one of TransNatur's terminals, named with its town."},
+    {"wording": "TRANSNATUR TERMINAL DEPARTURE", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A step in the tracker's history: departure from one of TransNatur's terminals."},
+    {"wording": "AGENT'S TERMINAL ARRIVAL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A step in the tracker's history: arrival at the delivering agent's terminal, abroad."},
+    {"wording": "AGENT'S TERMINAL DEPARTURE", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A step in the tracker's history: departure from the delivering agent's terminal."},
+    {"wording": "SCHEDULED FOR DELIVERY", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "A step in the tracker's history: a delivery booked, without a van on its round."}
+  ]
 }
