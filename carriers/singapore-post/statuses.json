@@ -163,6 +163,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
       "note": "The destination post's delivery office taking the item in, a day after the customs release and before its round; SingPost adds the destination country after the wording."
+    },
+    {
+      "code": "DF",
+      "wording": "Attempted/Failed Delivery",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The destination post's delivery that did not succeed; SingPost adds the destination country after the wording."
     }
   ]
 }

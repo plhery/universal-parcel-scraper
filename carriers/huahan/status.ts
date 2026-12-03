@@ -145,6 +145,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // The export carrier's receipt in Shenzhen, relayed without a code a day after HuaHan's departure from its origin
   // facility: a hand-over on the way, as the Canadian line's pickup is.
   ['carrier received the shipment', 'in_transit'],
+  // Its departure from the operations centre in capitals, after that receipt.
+  ['goods leave the operations center', 'in_transit'],
 ]);
 // Milestones in Chinese with the English after them, and lines with a day, a flight, a time or a place.
 const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [

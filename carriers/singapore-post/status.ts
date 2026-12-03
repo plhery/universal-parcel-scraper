@@ -21,6 +21,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['IR', { status: 'pending', stage: 'registered' }],
   ['AL', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['UA', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // "Attempted/Failed Delivery": the destination post's round did not deliver.
+  ['DF', { status: 'exception', stage: 'failed_attempt' }],
   ['FD', { status: 'delivered', stage: 'delivered' }],
 ]);
 
