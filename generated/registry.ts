@@ -142,6 +142,7 @@ import { adapter as anuExpress } from '../carriers/anu-express/adapter.js';
 import { adapter as anyangda } from '../carriers/anyangda/adapter.js';
 import { adapter as anyida } from '../carriers/anyida/adapter.js';
 import { adapter as anyidaInternational } from '../carriers/anyida-international/adapter.js';
+import { adapter as anyuYuntong } from '../carriers/anyu-yuntong/adapter.js';
 import { adapter as anyunInternational } from '../carriers/anyun-international/adapter.js';
 import { adapter as anzhijie } from '../carriers/anzhijie/adapter.js';
 import { adapter as aochenInternational } from '../carriers/aochen-international/adapter.js';
@@ -3312,6 +3313,7 @@ export const REGISTRY: RegistryDefinition = {
     "anyangda": anyangda,
     "anyida": anyida,
     "anyida-international": anyidaInternational,
+    "anyu-yuntong": anyuYuntong,
     "anyun-international": anyunInternational,
     "anzhijie": anzhijie,
     "aochen-international": aochenInternational,
@@ -6535,6 +6537,7 @@ export const REGISTRY: RegistryDefinition = {
     "anyangda": "anyangda",
     "anyida": "anyida",
     "anyida-international": "anyida-international",
+    "anyu-yuntong": "anyu-yuntong",
     "anyun-international": "anyun-international",
     "anzhijie": "anzhijie",
     "aochen-international": "aochen-international",

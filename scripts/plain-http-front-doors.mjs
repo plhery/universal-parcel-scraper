@@ -20,6 +20,7 @@ export const plainHttpFrontDoors = {
   'anhua-international': 'its tracker is a Hualei tenant on www.ahgjgyl.com:8082, served over plain HTTP only',
   'anshuo-supply-chain': 'its tracker is a Hualei tenant on 129.204.135.18:8082, served over plain HTTP only',
   'anyida-international': 'its tracker is a Hualei tenant on www.ayd66.com:8082, served over plain HTTP only',
+  'anyu-yuntong': 'its site on www.ayyt56.com and the lookup its tracking page asks are served over plain HTTP only',
   'anyun-international': 'its tracker is a Hualei tenant on www.ptaygj.com:8082, served over plain HTTP only',
   aoguang: 'its tracker is a Hualei tenant on 42.194.244.117:8082, served over plain HTTP only',
   'aolin-international': 'its tracker is a Hualei tenant on www.allinlogistics.com.cn:8082, served over plain HTTP only',

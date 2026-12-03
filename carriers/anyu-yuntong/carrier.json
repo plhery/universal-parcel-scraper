@@ -1,0 +1,67 @@
+{
+  "id": "anyu-yuntong",
+  "displayName": "Anyu Yuntong International Logistics",
+  "aliases": [
+    "安宇运通",
+    "深圳市安宇运通国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#e61f19"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "anyu-yuntong",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "http://www.ayyt56.com/trank.html?track_number={trackingNumber}",
+    "searchUrl": "http://www.ayyt56.com/trank.html",
+    "shows": [
+      "status",
+      "history",
+      "related_tracking_numbers",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "related_tracking_numbers",
+      "destination_country"
+    ],
+    "unavailable": [
+      "eta",
+      "location",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "ayyt56.com",
+        "www.ayyt56.com"
+      ],
+      "pathPattern": "^/trank\\.html$",
+      "params": [
+        "track_number"
+      ]
+    }
+  ],
+  "detection": []
+}

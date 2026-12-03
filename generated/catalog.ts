@@ -12181,6 +12181,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "anyu-yuntong": {
+    "displayName": "Anyu Yuntong International Logistics",
+    "color": "#e61f19",
+    "aliases": [
+      "安宇运通",
+      "深圳市安宇运通国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "anyu-yuntong",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.ayyt56.com/trank.html?track_number={trackingNumber}",
+    "trackingSearchUrl": "http://www.ayyt56.com/trank.html",
+    "linkRules": [
+      {
+        "domains": [
+          "ayyt56.com",
+          "www.ayyt56.com"
+        ],
+        "pathPattern": "^/trank\\.html$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "anyun-international": {
     "displayName": "Anyun International",
     "color": "#4e342e",
@@ -129299,6 +129332,7 @@ export const CARRIER_IDS = [
   "anyangda",
   "anyida",
   "anyida-international",
+  "anyu-yuntong",
   "anyun-international",
   "anzhijie",
   "aochen-international",
@@ -133187,6 +133221,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "anyangda": [],
   "anyida": [],
   "anyida-international": [],
+  "anyu-yuntong": [],
   "anyun-international": [],
   "anzhijie": [],
   "aochen-international": [],
