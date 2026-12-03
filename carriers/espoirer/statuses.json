@@ -1,4 +1,413 @@
 {
   "carrier": "espoirer",
-  "entries": []
+  "entries": [
+    {
+      "code": "901",
+      "wording": "税関申告",
+      "stage": "customs",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "税関申告: the import declaration of a parcel ESPOIRER clears; the record's decl time."
+    },
+    {
+      "code": "902",
+      "wording": "税関許可",
+      "stage": "in_transit",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "税関許可: the import permit; the record's iid time. The parcel goes on to its delivery company."
+    },
+    {
+      "code": "921",
+      "wording": "荷物情報登録済",
+      "stage": "registered",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Export line: shipment information registered (shipmentRegistered)."
+    },
+    {
+      "code": "922",
+      "wording": "荷物引受済",
+      "stage": "accepted",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Export line: shipment received (shipmentReceived)."
+    },
+    {
+      "code": "923",
+      "wording": "輸出通関手続き中",
+      "stage": "in_transit",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Export line: export customs clearance in progress."
+    },
+    {
+      "code": "924",
+      "wording": "輸出許可済",
+      "stage": "in_transit",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Export line: export clearance completed."
+    },
+    {
+      "code": "925",
+      "wording": "航空便/船便出発済",
+      "stage": "in_transit",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Export line: flight or ship departed."
+    },
+    {
+      "code": "926",
+      "wording": "目的地国到着",
+      "stage": "in_transit",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Export line: arrived in the destination country."
+    },
+    {
+      "code": "927",
+      "wording": "輸入通関手続き中",
+      "stage": "customs",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Export line: import customs clearance in progress."
+    },
+    {
+      "code": "928",
+      "wording": "輸入許可済",
+      "stage": "in_transit",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Export line: import clearance completed."
+    },
+    {
+      "code": "929",
+      "wording": "税関検査中",
+      "stage": "customs",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Export line: under customs inspection."
+    },
+    {
+      "code": "998",
+      "wording": "確認予定",
+      "stage": "in_transit",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The record names a delivery company (belongTo) and its tracking site: that company delivers the parcel."
+    },
+    {
+      "code": "0",
+      "wording": "集荷",
+      "stage": "in_transit",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The tracker's tip: the parcel is stored in the delivery office's warehouse."
+    },
+    {
+      "code": "5001",
+      "wording": "集荷",
+      "stage": "in_transit",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The tracker's tip: the parcel is stored in the delivery office's warehouse."
+    },
+    {
+      "code": "5032",
+      "wording": "荷物受付",
+      "stage": "accepted",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The delivery company accepted the parcel."
+    },
+    {
+      "code": "30",
+      "wording": "積込",
+      "stage": "in_transit",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Loaded for the delivery run."
+    },
+    {
+      "code": "5023",
+      "wording": "輸送中",
+      "stage": "in_transit",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "In transit."
+    },
+    {
+      "code": "1",
+      "wording": "配達中",
+      "stage": "out_for_delivery",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The tracker's tip: the courier has taken the parcel out."
+    },
+    {
+      "code": "5002",
+      "wording": "配達中",
+      "stage": "out_for_delivery",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The tracker's tip: the courier has taken the parcel out."
+    },
+    {
+      "code": "5003",
+      "wording": "持ち出し",
+      "stage": "out_for_delivery",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Taken out for delivery."
+    },
+    {
+      "code": "3",
+      "wording": "配達完了",
+      "stage": "delivered",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Delivered."
+    },
+    {
+      "code": "5007",
+      "wording": "配達完了",
+      "stage": "delivered",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Delivered; the row's detail names who signed, which the adapter leaves out."
+    },
+    {
+      "code": "4",
+      "wording": "配達失敗",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The delivery failed; the row's detail gives a reason, which the adapter leaves out."
+    },
+    {
+      "code": "5008",
+      "wording": "配達失敗",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The delivery failed."
+    },
+    {
+      "code": "5013",
+      "wording": "配達失敗",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The delivery failed."
+    },
+    {
+      "code": "5014",
+      "wording": "配達失敗",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The delivery failed."
+    },
+    {
+      "code": "5015",
+      "wording": "配達失敗",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The delivery failed."
+    },
+    {
+      "code": "5016",
+      "wording": "配達失敗",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The delivery failed."
+    },
+    {
+      "code": "5018",
+      "wording": "配達失敗",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The delivery failed."
+    },
+    {
+      "code": "5019",
+      "wording": "配達失敗",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The delivery failed."
+    },
+    {
+      "code": "5020",
+      "wording": "配達失敗",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The delivery failed."
+    },
+    {
+      "code": "5025",
+      "wording": "配達失敗",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The delivery failed."
+    },
+    {
+      "code": "5017",
+      "wording": "持ち戻り",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The courier brought the parcel back."
+    },
+    {
+      "code": "2",
+      "wording": "ESPに返品",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The tracker's tip: the parcel went back to the delivery company's office, on its way back to ESPOIRER."
+    },
+    {
+      "code": "5006",
+      "wording": "ESPに返品",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Going back to ESPOIRER."
+    },
+    {
+      "code": "5012",
+      "wording": "ESPに返品",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Going back to ESPOIRER."
+    },
+    {
+      "code": "5024",
+      "wording": "営業所に返品",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Sent back to the delivery office."
+    },
+    {
+      "code": "6",
+      "wording": "返品完了",
+      "stage": "returned",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The tracker's tip: the parcel is back in ESPOIRER's warehouse."
+    },
+    {
+      "code": "5010",
+      "wording": "返品完了",
+      "stage": "returned",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Back in ESPOIRER's warehouse."
+    },
+    {
+      "code": "7",
+      "wording": "廃棄",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The tracker's tip: destroyed on the shipper's instruction after 30 days in storage."
+    },
+    {
+      "code": "5011",
+      "wording": "廃棄",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Destroyed after the storage period."
+    },
+    {
+      "code": "8",
+      "wording": "ESP倉庫に保管中",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The tracker's tip: held in ESPOIRER's warehouse; the recipient should contact customer service."
+    },
+    {
+      "code": "10",
+      "wording": "回収依頼",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Recovery of the parcel requested."
+    },
+    {
+      "code": "11",
+      "wording": "回収完了",
+      "stage": "returned",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The parcel was recovered."
+    },
+    {
+      "code": "5021",
+      "wording": "発送元へ返送済み",
+      "stage": "returned",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Returned to the sender."
+    },
+    {
+      "code": "5022",
+      "wording": "発送元へ返送開始",
+      "stage": "returned",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "The return to the sender began."
+    },
+    {
+      "code": "5027",
+      "wording": "積込失敗-サイズオーバー",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Not loaded: oversize."
+    },
+    {
+      "code": "5028",
+      "wording": "積込失敗-危険品",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Not loaded: dangerous goods."
+    },
+    {
+      "code": "5029",
+      "wording": "積込失敗-不在",
+      "stage": "failed_attempt",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Not loaded: the recipient was away."
+    },
+    {
+      "code": "5030",
+      "wording": "積込失敗-当日キャンセル",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Not loaded: cancelled that day."
+    },
+    {
+      "code": "5031",
+      "wording": "積込失敗-その他",
+      "stage": "exception",
+      "language": "ja",
+      "confirmedBy": "portal",
+      "note": "Not loaded: another reason."
+    }
+  ]
 }

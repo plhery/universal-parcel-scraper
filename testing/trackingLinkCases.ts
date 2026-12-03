@@ -6933,6 +6933,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   annto: 'The order page takes the number from its orderNoFormMain parameter and draws the rows in the browser from the reply the adapter reads, and no public number finds an order.',
   'carry-flap': 'The tracker takes the number from its invoiceNo parameter and draws the statuses in the browser from the reply the adapter reads, and no public number finds a parcel.',
   'czl-express': 'The tracker takes the number from its query parameter and draws the record in the browser from the relay reply the adapter reads, and no public number finds a parcel.',
+  espoirer: 'The tracking page takes numbers typed into its form, so no address names one parcel, and no public number finds a parcel.',
   ckeex: 'The tracking page takes the number from its nos parameter and draws the waybill in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   solitair: 'The flight tracker takes the air waybill from its address fragment and draws the rows in the browser from the reply the adapter reads, and no public waybill is known to check the page against.',
   topnic: 'The order tracking page takes the number from its path and draws the rows in the browser from the reply the adapter reads, and no public number is known to check the page against.',

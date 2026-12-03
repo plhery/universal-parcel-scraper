@@ -18,19 +18,49 @@
   "timezone": "Asia/Tokyo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "espoirer",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://www.console.espoirer.com/express-tracking",
     "searchUrl": "https://www.console.espoirer.com/express-tracking",
     "helpUrl": "https://espoirer.com/contact/index.html",
     "canaryUrl": "https://www.console.espoirer.com/express-tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "recipient_address",
+      "phone",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "delivery_partner",
+      "delivery_tracking_number",
+      "recipient_address",
+      "phone",
+      "signatory"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "offset_timestamps"
+    ]
   },
   "links": [],
   "detection": []
