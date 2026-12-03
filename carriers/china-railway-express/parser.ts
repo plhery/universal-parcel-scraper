@@ -54,7 +54,7 @@ function readClock(raw: unknown): { local: string; order: number } | null {
   const check = new Date(Date.UTC(year!, month! - 1, day, hour, minute, second));
   if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month! - 1 || check.getUTCDate() !== day
     || check.getUTCHours() !== hour || check.getUTCMinutes() !== minute || check.getUTCSeconds() !== second) return null;
-  return { local: `${year}-${pad(month!)}-${pad(day!)}T${pad(hour!)}:${pad(minute!)}:${pad(second)}`, order: check.getTime() };
+  return { local: `${year}-${pad(month!)}-${pad(day)}T${pad(hour)}:${pad(minute)}:${pad(second)}`, order: check.getTime() };
 }
 
 /** The waybill's rows, newest first, staged by their wording. */
