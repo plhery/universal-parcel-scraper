@@ -119,6 +119,22 @@
       "note": "Sengi's arrival at the destination airport, as CNE relays it beside Sengi's own row."
     },
     {
+      "wording": "Customs clearance completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Poste Italiane's import clearance done at the destination airport, as CNE relays it beside Poste Italiane's own row."
+    },
+    {
+      "wording": "In transit to last mile operator",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Poste Italiane's parcel on its way to the last-mile operator, as CNE relays it beside Poste Italiane's own row."
+    },
+    {
       "wording": "Arrived at destination",
       "language": "en",
       "stage": "in_transit",
