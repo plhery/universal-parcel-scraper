@@ -1,0 +1,57 @@
+{
+  "id": "envios-hacia-panama",
+  "displayName": "Envíos hacia Panamá",
+  "aliases": [
+    "Envios hacia Panama"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "PA"
+    ]
+  },
+  "brand": {
+    "color": "#d71920"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "envios-hacia-panama",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://ehp.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://ehp.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://ehp.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Envíos hacia Panamá TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

@@ -1688,6 +1688,22 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'cargo-lake-logistic': ['QZXTPK9W7V4'],
   'envios-para-nicaragua': ['QZXTPK9W7V4'],
   'tsb-cargo': ['QZXTPK9W7V4'],
+  'ops-cargo': ['QZXTPK9W7V4'],
+  'wayne-cargo-spain': ['QZXTPK9W7V4'],
+  'wayne-cargo-usa': ['QZXTPK9W7V4'],
+  'quizhpi-express': ['QZXTPK9W7V4'],
+  'serven-logistica': ['QZXTPK9W7V4'],
+  'envios-gg': ['QZXTPK9W7V4'],
+  vikargo: ['QZXTPK9W7V4'],
+  'cargo-king': ['QZXTPK9W7V4'],
+  'mondo-logistics': ['QZXTPK9W7V4'],
+  unitedbox: ['QZXTPK9W7V4'],
+  'colbag-express': ['QZXTPK9W7V4'],
+  'envios-hacia-guatemala': ['QZXTPK9W7V4'],
+  'envios-hacia-panama': ['QZXTPK9W7V4'],
+  'encar-trading': ['QZXTPK9W7V4'],
+  'inbox-logistic': ['QZXTPK9W7V4'],
+  'halcon-global-cargo': ['QZXTPK9W7V4'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

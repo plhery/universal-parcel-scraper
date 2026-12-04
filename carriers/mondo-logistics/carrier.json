@@ -1,0 +1,55 @@
+{
+  "id": "mondo-logistics",
+  "displayName": "Mondo Logistics",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US",
+      "VE"
+    ]
+  },
+  "brand": {
+    "color": "#fbb042"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "mondo-logistics",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://mondologistics.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://mondologistics.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://mondologistics.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Mondo Logistics TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

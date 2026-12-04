@@ -1,0 +1,57 @@
+{
+  "id": "encar-trading",
+  "displayName": "Encar Trading",
+  "aliases": [
+    "Encar Trading Corp"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "HN"
+    ]
+  },
+  "brand": {
+    "color": "#ec3915"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "encar-trading",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://encar.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://encar.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://encar.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Encar Trading TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

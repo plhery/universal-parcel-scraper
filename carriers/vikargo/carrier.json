@@ -1,0 +1,58 @@
+{
+  "id": "vikargo",
+  "displayName": "Vikargo",
+  "aliases": [
+    "Vikargo Sales and Logistics"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "VE",
+      "CO"
+    ]
+  },
+  "brand": {
+    "color": "#ff304d"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "vikargo",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://vikargo.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://vikargo.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://vikargo.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Vikargo TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

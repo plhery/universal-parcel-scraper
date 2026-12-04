@@ -1,0 +1,58 @@
+{
+  "id": "serven-logistica",
+  "displayName": "Serven Logística",
+  "aliases": [
+    "Servenlogistica"
+  ],
+  "region": {
+    "countries": [
+      "VE",
+      "CN",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0493de"
+  },
+  "selectable": true,
+  "timezone": "America/Caracas",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "serven-logistica",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://servenlogistica.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://servenlogistica.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://servenlogistica.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Serven Logística TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

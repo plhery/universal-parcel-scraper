@@ -1,0 +1,57 @@
+{
+  "id": "ops-cargo",
+  "displayName": "OPS Cargo",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "DO",
+      "US",
+      "CN",
+      "HT"
+    ]
+  },
+  "brand": {
+    "color": "#4b0082"
+  },
+  "selectable": true,
+  "timezone": "America/Santo_Domingo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ops-cargo",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://opscargo.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://opscargo.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://opscargo.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "OPS Cargo TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

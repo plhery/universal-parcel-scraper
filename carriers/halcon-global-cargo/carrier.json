@@ -1,0 +1,57 @@
+{
+  "id": "halcon-global-cargo",
+  "displayName": "Halcón Global Cargo",
+  "aliases": [
+    "Halcon Global Cargo"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "VE"
+    ]
+  },
+  "brand": {
+    "color": "#1976d2"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "halcon-global-cargo",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://halconglobalc.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://halconglobalc.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://halconglobalc.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Halcón Global Cargo TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

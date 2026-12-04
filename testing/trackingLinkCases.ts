@@ -7201,6 +7201,22 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'cargo-lake-logistic': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
   'envios-para-nicaragua': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
   'tsb-cargo': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'ops-cargo': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'wayne-cargo-spain': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'wayne-cargo-usa': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'quizhpi-express': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'serven-logistica': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'envios-gg': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  vikargo: 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'cargo-king': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'mondo-logistics': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  unitedbox: 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'colbag-express': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'envios-hacia-guatemala': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'envios-hacia-panama': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'encar-trading': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'inbox-logistic': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'halcon-global-cargo': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];

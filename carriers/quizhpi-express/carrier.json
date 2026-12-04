@@ -1,0 +1,57 @@
+{
+  "id": "quizhpi-express",
+  "displayName": "Quizhpi Express",
+  "aliases": [
+    "JoquiExpress"
+  ],
+  "region": {
+    "countries": [
+      "EC",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#222454"
+  },
+  "selectable": true,
+  "timezone": "America/Guayaquil",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "quizhpi-express",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://quizhpiexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://quizhpiexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://quizhpiexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Quizhpi Express TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

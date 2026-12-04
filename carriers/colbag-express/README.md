@@ -1,0 +1,45 @@
+# Colbag Express
+
+Colbag Express is a mailbox firm with its own logistics center in Miami that brings purchases from the United States to Colombia and carries parcels from Colombia to the United States. Its site, colbagexpress.com, links its TrackingPremium host as "Rastreo", "Mi cuenta" and "Registrarse".
+
+## How it works
+
+Its tracker is its host on TrackingPremium's multitrack, software that gives each forwarding firm
+its own host. The shared reader in [Calidex's multitrack.ts](../calidex-courier/multitrack.ts)
+reads `colombiabagexpress.multitrack.trackingpremium.us`:
+
+1. `direct`: `GET https://colombiabagexpress.multitrack.trackingpremium.us/tracking/search?type=1&number=<guide>&user=0&recibo=0&guia=0&consol=0`,
+   the Guía search the tracking page's script makes, without a session or token.
+
+The request carries a browser's User-Agent: the host's firewall refuses a client that names itself.
+The reply repeats the guide number and is kept only for that guide. The platform's empty reference
+with no movements is the only not-found; HTTP 403 or 406 or a block page is a refusal.
+
+## Notes
+
+- Movements keep the month-first clock of the office that wrote them, without an offset. Its logistics center is in Miami, so the catalog gives it Miami's zone.
+- Colbag Express names its own movements, and none is public yet, so none has a stage and the status
+  stays unknown with the firm's wording.
+- The comments, package units and images beside the movements are not read.
+
+## Limitations
+
+- No guide from Colbag Express is public. The found layout is read from Calidex's, and the live check
+  covers the request and the not-found answer.
+
+## Numbers
+
+No public page shows a guide from Colbag Express, so there is no rule. The adapter takes 4 to 40
+letters, digits and dashes. Detection never offers the carrier: parcels reach it by an explicit
+carrier.
+
+## Links
+
+The tracking page opens on an empty form and reads no guide from its address, so the catalog links
+the page.
+
+## Testing
+
+`npm run test:carriers:live -- carriers/colbag-express` asks for an invented guide and expects not found.
+`COLBAG_EXPRESS_TRACKING_NUMBER` set outside the repository also reads a guide's movements, and
+`COLBAG_EXPRESS_UNKNOWN_NUMBER` replaces the invented guide.

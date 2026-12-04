@@ -1,0 +1,58 @@
+{
+  "id": "envios-gg",
+  "displayName": "Envíos G&G",
+  "aliases": [
+    "Envios GG"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "VE",
+      "CO"
+    ]
+  },
+  "brand": {
+    "color": "#f6ab36"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "envios-gg",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://enviosgg.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://enviosgg.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://enviosgg.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Envíos G&G TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

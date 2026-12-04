@@ -1,0 +1,57 @@
+{
+  "id": "colbag-express",
+  "displayName": "Colbag Express",
+  "aliases": [
+    "Colombia Bag Express"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "CO"
+    ]
+  },
+  "brand": {
+    "color": "#de3232"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "colbag-express",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://colombiabagexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://colombiabagexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://colombiabagexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Colbag Express TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

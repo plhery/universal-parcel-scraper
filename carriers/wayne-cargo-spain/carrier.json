@@ -1,0 +1,58 @@
+{
+  "id": "wayne-cargo-spain",
+  "displayName": "Wayne Cargo España",
+  "aliases": [
+    "Wayne Cargo Spain",
+    "Wayne Cargo Group"
+  ],
+  "region": {
+    "countries": [
+      "ES",
+      "VE"
+    ]
+  },
+  "brand": {
+    "color": "#1277be"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "wayne-cargo-spain",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://waynecargo.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://waynecargo.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://waynecargo.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Wayne Cargo España TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

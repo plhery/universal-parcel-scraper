@@ -1,0 +1,57 @@
+{
+  "id": "envios-hacia-guatemala",
+  "displayName": "Envíos hacia Guatemala",
+  "aliases": [
+    "Envios hacia Guatemala"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "GT"
+    ]
+  },
+  "brand": {
+    "color": "#d62252"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "envios-hacia-guatemala",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://ehg.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://ehg.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://ehg.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Envíos hacia Guatemala TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

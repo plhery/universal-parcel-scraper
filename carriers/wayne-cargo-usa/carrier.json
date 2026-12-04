@@ -1,0 +1,57 @@
+{
+  "id": "wayne-cargo-usa",
+  "displayName": "Wayne Cargo USA",
+  "aliases": [
+    "Wayne Cargo LLC"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "VE"
+    ]
+  },
+  "brand": {
+    "color": "#1277be"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "wayne-cargo-usa",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://waynecargollc.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://waynecargollc.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://waynecargollc.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Wayne Cargo USA TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}
