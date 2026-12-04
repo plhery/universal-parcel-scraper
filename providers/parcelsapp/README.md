@@ -726,15 +726,20 @@ Node alone is enough. The browser step exists for future protocol changes.
   Polska's own rows of them.
 - Russian Post's copies of a sending post's scans abroad, placed by a country of one clock alone
   ("Netherlands"), take that country's clock: read on Moscow's, an acceptance at a Dutch post
-  office came two hours before PostNL's own receipt.
+  office came two hours before PostNL's own receipt. Its rows at an exchange office abroad,
+  named by country and UPU office code ("Netherlands NLHAGA (NLHAGA)"), are instants under the
+  UTC label, the minutes Russian Post's own feed states with the Dutch offset.
 - Russian Post's own scans have Moscow time's digits wherever they were, but the US post's copies
   that ParcelsApp files under Russian Post, the country after USPS's words ("Acceptance, RUSSIAN
   FEDERATION"), have the scanning office's. Those at a town in Moscow's or Kaliningrad's zone take
   its clock. The others take that of a scan in Russia at their minute, else keep their wall clock:
   the gazetteer gives a Russian town the zone of the nearest zone city, which puts Kazan on
   Ulyanovsk's clock. Russian Post's export
-  ("International processing: Transferred to carrier") at a whole minute is its copy on UTC's wall
-  clock ([Russian Post](../../carriers/russian-post/README.md)) and is read as UTC.
+  ("International processing: Transferred to carrier") at a whole minute beside its own row, which
+  Moscow's clock puts at that minute read as UTC, is its copy on UTC's wall clock
+  ([Russian Post](../../carriers/russian-post/README.md)) and is read as UTC. Without such a row it
+  is the export's own, on Moscow's clock: read as UTC, it came three hours after Russian Post's
+  "Released from Russia".
 - Nova Post's scans abroad are the instants Nova's tracker makes of each site's wall clock by
   reading it on Kyiv's clock ([Nova Global](../../carriers/nova-global/README.md)). Their digits
   go back to that wall clock and are read on the clock of the place the scan names. A scan in

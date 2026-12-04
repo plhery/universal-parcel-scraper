@@ -127,7 +127,11 @@ capture failure.
   former copies beside the new ones: a sorting scan at 14:18 Dutch time came at 14:18 and at
   15:18. A scan to the minute whose service gives its wording an hour earlier in winter, or two
   in summer, is such a copy and is dropped. On a lookup for PostNL itself, its scans keep their
-  digits.
+  digits. On a lookup for another carrier, PostNL's scans are the feed's too: those in the
+  Netherlands are on Amsterdam's clock, and its export record ("Shipment is ready for
+  transport to the country of destination") to the second is a UTC stamp. On a Dutch item to
+  Russia, read on the Moscow clock routing passes, the receipt came two hours before Russian
+  Post's acceptance and the export record three hours before its despatch.
   Cainiao's scans keep its feed's wall clock, each at its site's, as Cainiao's own offsets
   showed on two parcels. Its steps in China, from the seller's to the departing flight, are
   read on China's clock by their wording ([shared with ParcelsApp](../../carriers/aliexpress/clock.ts)),
@@ -175,7 +179,10 @@ capture failure.
   twelve hours early. Russian Post's scans come with a UTC
   suffix on the office's wall clock: an acceptance and a delivery ParcelsApp dates at
   +03:00 and +07:00 came at the same digits. The suffix is dropped, and the scans are read
-  as those of an unknown clock, so an office east of Moscow is read on Moscow's.
+  as those of an unknown clock, so an office east of Moscow is read on Moscow's. On an item
+  from abroad, its copies of the sending post's acceptance ("Done. Accepted at the post office")
+  and despatch ("On the way. Shipped from the Netherlands") are on the clock of the country the
+  S10 code ends with, if it keeps one, as Russian Post's own feed states them.
 - A scan without an established clock borrows a zone, so that a reply whose newest scan
   names no place still has a dated newest scan: that of the nearest earlier scan of the
   same service with an established clock, else of the nearest later one, else the zone

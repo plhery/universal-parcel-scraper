@@ -3911,12 +3911,14 @@ describe('ParcelsApp result parsing', () => {
       ?.map(({ description, time, local_time, time_zone, time_zone_basis, stage }) => [description, time ?? local_time, time_zone, time_zone_basis, stage]);
     const acceptance = (location: string) => ({ date: '2026-11-10T20:47:00Z', status: 'Acceptance, RUSSIAN FEDERATION', carrier: 0, location });
     expect(clocks([
+      { date: '2026-11-12T07:01:15Z', status: 'International processing: Transferred to carrier', carrier: 0 },
       { date: '2026-11-12T04:01:00Z', status: 'International processing: Transferred to carrier', carrier: 0 },
       { date: '2026-11-11T22:30:00Z', status: 'Processed Through Facility, MOSKVA EXAMPLE, RUSSIAN FEDERATION', carrier: 0, location: 'MOSKVA EXAMPLE' },
       { date: '2026-11-11T05:10:20Z', status: 'Processing: Left sorting center', carrier: 0, location: 'Moscow Example Sorting Center' },
       { date: '2026-11-11T01:10:20Z', status: 'Processing: Arrived at sorting center', carrier: 0, location: 'Moscow Example Sorting Center' },
       acceptance('YEKATERINBURG'),
     ])).toEqual([
+      ['International processing: Transferred to carrier', '2026-11-12T04:01:15.000Z', 'Europe/Moscow', 'carrier', 'in_transit'],
       ['International processing: Transferred to carrier', '2026-11-12T04:01:00.000Z', undefined, undefined, 'in_transit'],
       ['Processed Through Facility, MOSKVA EXAMPLE, RUSSIAN FEDERATION', '2026-11-11T19:30:00.000Z', 'Europe/Moscow', 'place', 'in_transit'],
       ['Processing: Left sorting center', '2026-11-11T02:10:20.000Z', 'Europe/Moscow', 'carrier', 'in_transit'],
@@ -3934,6 +3936,12 @@ describe('ParcelsApp result parsing', () => {
     // Russian Post's own row of the export, to the second, stays on Moscow's clock.
     expect(clocks([{ date: '2026-11-12T07:01:15Z', status: 'International processing: Transferred to carrier', carrier: 0 }]))
       .toEqual([['International processing: Transferred to carrier', '2026-11-12T04:01:15.000Z', 'Europe/Moscow', 'carrier', 'in_transit']]);
+    // Live shape: an export row rounded to the minute with no row of the export beside it is the export's own, as Russian
+    // Post's "Released from Russia" stated it at that minute with its offset. Read as UTC, it came three hours late.
+    expect(clocks([
+      { date: '2026-11-05T18:47:00Z', status: 'International processing: Transferred to carrier', carrier: 0 },
+      { date: '2026-11-04T23:12:55Z', status: 'Prepared for shipment from Russia', carrier: 0, location: 'Example Town, 100000' },
+    ])?.[0]).toEqual(['International processing: Transferred to carrier', '2026-11-05T15:47:00.000Z', 'Europe/Moscow', 'carrier', 'in_transit']);
   });
 
   it("reads Russian Post's copies of a sending post's scans abroad on that country's clock", () => {
@@ -3952,6 +3960,17 @@ describe('ParcelsApp result parsing', () => {
     // Its own rows in Russia keep Moscow's clock.
     expect(clocks([{ date: '2026-11-26T10:00:00Z', status: 'Arrived at the Post office', carrier: 1, location: 'Russia' }]))
       .toEqual([['Arrived at the Post office', '2026-11-26T07:00:00.000Z', 'Europe/Moscow']]);
+    // Live shape: its rows at the Dutch exchange office, named by country and office code, are instants under the UTC
+    // label, the minutes Russian Post's own feed states for the acceptance and export at +01:00.
+    expect(clocks([
+      { date: '2026-11-26T10:00:00Z', status: 'Arrived at the Post office', carrier: 1, location: 'Russia RUMOWA (RUMOWA)' },
+      { date: '2026-11-21T14:02:00Z', status: 'Export of international mail', carrier: 1, location: 'Netherlands NLHAGA (NLHAGA)' },
+      { date: '2026-11-19T21:29:00Z', status: 'Acceptance', carrier: 1, location: 'Netherlands NLHAGA (NLHAGA)' },
+    ])).toEqual([
+      ['Arrived at the Post office', '2026-11-26T07:00:00.000Z', 'Europe/Moscow'],
+      ['Export of international mail', '2026-11-21T14:02:00.000Z', undefined],
+      ['Acceptance', '2026-11-19T21:29:00.000Z', undefined],
+    ]);
   });
 
   it("reads Cainiao's Russian copies of Russian Post's scans at an office in Moscow's or Kaliningrad's zone on that clock", () => {

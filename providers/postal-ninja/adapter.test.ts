@@ -171,6 +171,29 @@ describe('Postal Ninja result parsing', () => {
       .toEqual(['local 2026-10-17T15:02:10', 'local 2026-10-16T11:30:40', '2026-10-15T10:00:00.000Z']);
   });
 
+  it('reads the Dutch leg of a PostNL item to Russia on the clocks the two posts state', () => {
+    // Live shape: Russian Post's copies of the acceptance and despatch carry the Dutch wall clock its own feed states at
+    // +01:00; PostNL's receipt is a local scan, and its export record a UTC stamp at the despatch's minute. Read on the
+    // Moscow clock routing passes, they came two and three hours early.
+    const item = 'RR123456785NL';
+    const scans = [
+      { ds: 'PostNL', dt: '2026-11-19T22:28:42', dsc: 'Shipment received by PostNL' },
+      { ds: 'Russian Post', dt: '2026-11-19T22:29:00Z', dsc: 'Done. Accepted at the post office' },
+      { ds: 'PostNL', dt: '2026-11-21T14:02:11', dsc: 'Shipment is ready for transport to the country of destination' },
+      { ds: 'Russian Post', dt: '2026-11-21T15:02:00Z', dsc: 'On the way. Shipped from the Netherlands' },
+      { ds: 'Russian Post', dt: '2026-11-26T10:00:00Z', dsc: 'Arrived at the sorting center' },
+    ];
+    expect(times(parsePostalNinjaResponse(postal(item, 'RU', scans), item, 'Europe/Moscow', 'russian-post'))).toEqual([
+      '2026-11-26T07:00:00.000Z', '2026-11-21T14:02:11.000Z', '2026-11-21T14:02:00.000Z', '2026-11-19T21:29:00.000Z',
+      '2026-11-19T21:28:42.000Z']);
+    // A domestic item's acceptance, and a despatch from another country than the code's, stay on Moscow's clock.
+    const domestic = 'RR123456785RU';
+    expect(times(parsePostalNinjaResponse(postal(domestic, 'RU', scans.slice(1, 2)), domestic, 'Europe/Moscow', 'russian-post')))
+      .toEqual(['2026-11-19T19:29:00.000Z']);
+    expect(times(parsePostalNinjaResponse(postal(item, 'RU', [{ ds: 'Russian Post', dt: '2026-11-21T15:02:00Z',
+      dsc: 'On the way. Shipped from Germany' }]), item, 'Europe/Moscow', 'russian-post'))).toEqual(['2026-11-21T12:02:00.000Z']);
+  });
+
   it('places a fixed clock\'s scans beside other services\', which borrow the carrier\'s zone or keep their wall times', () => {
     // Swiss Post keeps Zurich time for its own scans, and the destination post's
     // clock for those it relays from it; the other services relay the same scans

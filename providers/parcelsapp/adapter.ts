@@ -24,7 +24,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import {
-  canadaProvinceTimeZone, countryCode, countryTimeZone, mislabeledLocalTime, mislabeledWallTime, regionHasTown, sharedClockZone,
+  canadaProvinceTimeZone, countryCode, countryTimeZone, firstOccurrence, mislabeledLocalTime, mislabeledWallTime, regionHasTown, sharedClockZone,
   timeZoneCountry, usStateTimeZone, usZipState,
 } from '../../core/time/index.js';
 import type { Egress, TrawlClient } from '../../core/transport/index.js';
@@ -1538,10 +1538,21 @@ function russianPostCopyZone(location: string, status: string): string | null {
 /**
  * Russian Post's export (operation 33, "International processing" in ParcelsApp's English), which
  * Russian Post lists a second time rounded to the minute on UTC's wall clock (carriers/russian-post).
- * ParcelsApp's "International processing: Transferred to carrier" has that copy's digits: read on
- * Moscow's clock it came three hours before Russian Post's own row of the export.
+ * ParcelsApp's "International processing: Transferred to carrier" has that copy's digits beside the
+ * export's own row: read on Moscow's clock it came three hours before that row. A row rounded to the
+ * minute is the copy only beside an own row that Moscow's clock puts within two minutes of its UTC
+ * reading, as Russian Post's adapter drops the copy. Alone it is the export's own row on Moscow's
+ * clock: read as UTC, it came three hours after Russian Post's "Released from Russia", which states
+ * its offset, at the same minute.
  */
 const RUSSIAN_POST_EXPORT = /^(?:international processing:\s*\S.*|released from russia)$/i;
+
+/** An exchange office outside Russia named by its country and UPU office code, as Russian Post names one ("Netherlands NLHAGA (NLHAGA)"). */
+function russianExchangeOfficeAbroad(location: unknown): boolean {
+  const match = typeof location === 'string' ? /^(\p{L}[\p{L} .'-]*?)\s+([A-Z]{6})\s+\(\2\)$/u.exec(location.trim()) : null;
+  const country = match ? countryCode(match[1]) : null;
+  return Boolean(country && country !== 'RU' && match![2]!.startsWith(country));
+}
 
 /**
  * The clock of a Russian office Cainiao names by its postcode alone ("Ru, 101000"), where its region keeps
@@ -1554,9 +1565,18 @@ function cainiaoRussianOfficeZone(location: string): string | undefined {
   if (/^23[678]/.test(postcode)) return 'Europe/Kaliningrad';
   return /^[123]/.test(postcode) ? 'Europe/Moscow' : undefined;
 }
-function russianPostExportCopy(carrier: string | undefined, status: string, date: unknown): boolean {
-  return carrier === 'russian-post' && RUSSIAN_POST_EXPORT.test(status.trim())
-    && /T\d{2}:\d{2}(?::00(?:\.0+)?)?$/.test(mislabeledWallTime(date) ?? '');
+function russianPostExportCopy(payload: Record<string, unknown>, carrier: string | undefined, status: string, date: unknown): boolean {
+  const wall = mislabeledWallTime(date);
+  if (carrier !== 'russian-post' || !RUSSIAN_POST_EXPORT.test(status.trim()) || !wall
+    || !/T\d{2}:\d{2}(?::00(?:\.0+)?)?$/.test(wall)) return false;
+  const copy = DateTime.fromISO(wall, { zone: 'utc' }).toMillis();
+  return (Array.isArray(payload.states) ? payload.states : []).some((raw: unknown) => {
+    if (!isRecord(raw) || typeof raw.status !== 'string' || !RUSSIAN_POST_EXPORT.test(raw.status.trim())) return false;
+    const name = stateCarrierName(payload, raw);
+    const own = mislabeledWallTime(raw.date);
+    if (typeof name !== 'string' || carrierIdFromName(name) !== 'russian-post' || !own || own === wall) return false;
+    return Math.abs(firstOccurrence(DateTime.fromISO(own, { zone: 'Europe/Moscow' })).toMillis() - copy) <= 2 * 60_000;
+  });
 }
 
 
@@ -1692,6 +1712,10 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // hours ahead of the foreign post's own clock by an amount that differs between countries: they
   // keep their wall clock, as Posta Shqiptare's own tracker leaves them.
   if (carrier === 'posta-shqiptare' && (countryCode(lastPlace(scanLocation(name, state.location))) ?? 'AL') !== 'AL') return null;
+  // Russian Post's rows at an exchange office abroad, named by its country and UPU office code ("Netherlands NLHAGA
+  // (NLHAGA)"), are instants under the UTC label: a Dutch acceptance and export came at the minutes Russian Post's own
+  // feed states at +01:00, an hour before the Dutch wall clock, and read on Moscow's clock three hours early.
+  if (carrier === 'russian-post' && russianExchangeOfficeAbroad(state.location)) return null;
   // Russian Post's copy of a sending post's scan abroad, placed by that country's name ("Netherlands"), is on the
   // facility's wall clock, as Russian Post's own feed states its offset: read on Moscow's clock, an acceptance at a
   // Dutch post office came two hours before PostNL's own receipt, which Postal Ninja's copy of it follows by a minute.
@@ -1700,7 +1724,7 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   if (abroadZone) return abroadZone;
   // Russian Post's export copy is UTC's wall clock, its instant, and the US post's copy of a scan in Russia is
   // on its office's clock (`siteZone`). Its own rows keep Moscow's, the catalog's.
-  if (russianPostExportCopy(carrier, status, state.date)) return null;
+  if (russianPostExportCopy(payload, carrier, status, state.date)) return null;
   if (russianPostCopy(carrier, status)) return undefined;
   // Cainiao relays Russian Post's scans in Russian under the office's postcode, at the digits of Russian Post's own
   // rows: read under the UTC label, an arrival in Moscow's zone came after its own departure and a customs scan three

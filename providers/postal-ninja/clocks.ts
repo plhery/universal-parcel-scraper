@@ -101,6 +101,12 @@ const SPRING_GDS = 'Spring GDS';
  */
 const POSTNL = 'PostNL';
 const AMSTERDAM = 'Europe/Amsterdam';
+/**
+ * PostNL's export record (X01), which its tracker dates to the fraction of a second as it does its UTC stamps. Postal
+ * Ninja gives its UTC digits: on a Dutch item to Russia it came at the minute Russian Post states for the export from the
+ * Netherlands at +01:00, an hour before the Dutch wall clock.
+ */
+const POSTNL_EXPORT_STAMP = /^shipment is ready for transport to the country of destination[.!]?$/i;
 const TO_THE_MINUTE = /T\d{2}:\d{2}(?::00(?:\.0+)?)?$/;
 
 /**
@@ -138,11 +144,15 @@ function berlinCopyZone(service: string, location: string): string | null {
 function feedUtcStamp(service: string, dt: string, location: string, description: string): boolean {
   const wording = description.trim();
   if (!location.trim() && POSTNL_UTC_RECORD.test(wording)) return true;
-  return service === POSTNL && (POSTNL_CUSTOMS_STAMP.test(wording) || (POSTNL_ACCEPTANCE_STAMP.test(wording) && !TO_THE_MINUTE.test(dt)));
+  return service === POSTNL && (POSTNL_CUSTOMS_STAMP.test(wording)
+    || ((POSTNL_ACCEPTANCE_STAMP.test(wording) || POSTNL_EXPORT_STAMP.test(wording)) && !TO_THE_MINUTE.test(dt)));
 }
 
-/** Whether a service's scans are Spring GDS's feed at its digits on a lookup for `carrier`. */
-const feedCopy = (service: string, carrier: string | null) => service === SPRING_GDS || (service === POSTNL && carrier === 'spring-gds');
+/**
+ * Whether a service's scans are Spring GDS's feed at its digits on a lookup for `carrier`: PostNL's are on any lookup but
+ * PostNL's own, such as a Dutch item's to Russia under Russian Post.
+ */
+const feedCopy = (service: string, carrier: string | null) => service === SPRING_GDS || (service === POSTNL && carrier !== null && carrier !== 'postnl');
 
 /**
  * A scan's `dt` as its service's wall clock: without the UTC suffix Postal
@@ -268,6 +278,19 @@ export function borrowsRoutingZone(service: string, zone: string): boolean {
   return !isUsps(service) || keepsZone('US', zone) || US_TERRITORY_ZONES.has(zone);
 }
 
+/**
+ * Russian Post's copies of the sending post's acceptance and despatch on an item from abroad, which Russian Post's own feed
+ * states at that post's offset: on a Dutch item, the acceptance at 22:29 and the despatch at 15:02 came at the digits it
+ * states at +01:00, two hours early on Moscow's clock. The clock of the country the S10 code ends with, if it keeps one.
+ */
+const RUSSIAN_POST_ORIGIN = /^(?:done\. accepted at the post office|on the way\. shipped from (?:the )?(.+?))[.!]?$/i;
+function russianPostOriginZone(service: string, description: string, number: string): string | null {
+  const match = RUSSIAN_POST_ORIGIN.exec(description.trim());
+  if (!match || carrierIdFromName(service) !== 'russian-post' || !isValidS10TrackingNumber(number)) return null;
+  const issuer = number.slice(-2).toUpperCase();
+  return issuer !== 'RU' && (match[1] === undefined || countryCode(match[1]) === issuer) ? countryTimeZone(issuer) : null;
+}
+
 /** A scan dated without a time is written as midnight (FedEx's pickup, Geodis's departure). */
 const MIDNIGHT = /T00:00(?::00)?$/;
 const POSTAL_CODE = /^(?:\d{5}(?:-\d{4})?|[A-Z]\d[A-Z] ?\d[A-Z]\d)$/i;
@@ -349,6 +372,7 @@ export interface Zoned { zone: string; basis: ZoneBasis }
  * none to the rest.
  */
 export function originLeg({ service, description }: Pick<Scan, 'service' | 'description'>): boolean {
+  if (carrierIdFromName(service) === 'russian-post') return RUSSIAN_POST_ORIGIN.test(description.trim());
   return UTC_POSTS.has(service) ? OUTBOUND.test(description) : service === CAINIAO && cainiaoInChina(description);
 }
 
@@ -404,8 +428,11 @@ export function serviceZone(scan: Scan, journey: Journey): Zoned | null | false 
   const { service, description, wall, location, delivered } = scan;
   const at = (zone: string | null | undefined, basis: ZoneBasis): Zoned | null => zone ? { zone, basis } : null;
   const relayed = service === 'Swiss Post' ? at(swissPostDestinationZone(description, location, journey.destination), 'destination')
-    : at(berlinCopyZone(service, location), 'carrier');
+    : at(berlinCopyZone(service, location), 'carrier') ?? at(russianPostOriginZone(service, description, journey.number), 'carrier');
   if (relayed) return relayed;
+  // PostNL's scans in the Netherlands, on its feed's local clock (`feedCopy`) whatever carrier the lookup is for: on a Dutch
+  // item to Russia, its receipt came at the minute of Russian Post's acceptance, read on the Moscow clock routing passes.
+  if (service === POSTNL && (locationCountry(locationParts(location)) ?? 'NL') === 'NL') return at(AMSTERDAM, 'carrier');
   if (UTC_POSTS.has(service)) {
     if (!originLeg(scan)) return at('UTC', 'carrier');
     return isValidS10TrackingNumber(journey.number) ? at(countryTimeZone(journey.number.slice(-2)), 'carrier') : null;
