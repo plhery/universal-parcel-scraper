@@ -97,16 +97,23 @@ Built from the site's tracking bundle (`packs/js/application-….js`; the
   was issued, so it is fetched for each lookup and never stored. Without it the API answers
   a bare `NO_DATA` (a browser session gets `RELOAD`). The page's session cookie is not needed.
 - A stored postcode uses `extra[zipcode]`.
+- `s2`: the bundle's sensor, dot-separated browser readings (`v2`, webdriver checks, the
+  Chrome brand and platform, focus, input counts, images and fonts, connection timings,
+  cores and memory, pixel ratio and window position, then the renderer class and window
+  sizes it reads back from `se`), then `.~` and the base-36 FNV-1a of the ticket's nonce
+  (the third field of its signed part) followed by the readings. The adapter sends fixed
+  readings for the telemetry profile and the Chrome version it names, with nothing typed or
+  scrolled, and signs them with each ticket's nonce.
 
-ParcelsApp refuses, with a bare `NO_DATA`, a window larger inside than outside, a request
-without `Accept-Language`, that `Accept` or the client hints, and a `User-Agent` that names
-no browser or an outdated Chrome. A fixed version would age into a refusal, so the adapter
-names the version Chrome has reached.
-The sensor (`s2`), detected-carrier (`extra[detectedSlugs]`) and CSRF fields the page also
-sends are not required.
+ParcelsApp refuses, with a bare `NO_DATA`, a request without the sensor, a window larger
+inside than outside, a request without `Accept-Language`, that `Accept` or the client
+hints, and a `User-Agent` that names no browser or an outdated Chrome. A fixed version
+would age into a refusal, so the adapter names the version Chrome has reached.
+The detected-carrier (`extra[detectedSlugs]`) and CSRF fields the page also sends are not
+required.
 
-`se` is a public checksum and the ticket is issued to every visitor of the page, so Node
-alone is enough. The browser step exists for future protocol changes.
+`se` and `s2` are public checksums and the ticket is issued to every visitor of the page, so
+Node alone is enough. The browser step exists for future protocol changes.
 
 ## Parsing
 

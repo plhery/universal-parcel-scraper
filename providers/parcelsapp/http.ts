@@ -27,7 +27,8 @@ export function parcelsAppTicket(html: string): string | undefined {
 // without Accept-Language, jQuery's JSON Accept or Chrome's client hints, and a
 // User-Agent that names no browser or an outdated Chrome, with a bare NO_DATA. The
 // checksum below binds the profile to each number. The ticket (pt) comes from the
-// tracking page; the sensor (s2) and detected-carrier fields the page adds are not required.
+// tracking page; the detected-carrier field the page adds is not required. The API
+// refuses a request without the page's sensor (s2) with a bare NO_DATA as well.
 const CHROME_142_RELEASE = Date.UTC(2025, 9, 28);
 const CHROME_RELEASE_CYCLE_MS = 28 * 86_400_000;
 
@@ -82,6 +83,32 @@ export function parcelsAppChecksum(text: string): number {
   return (hash ^ hash >>> 15) >>> 0;
 }
 
+/** FNV-1a over a string's UTF-16 code units, as the website's sensor hashes its readings. */
+function fnv1a(text: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index += 1) hash = Math.imul(hash ^ text.charCodeAt(index), 16777619) >>> 0;
+  return hash;
+}
+
+/** The nonce a ticket carries, the third field of its signed part, which the sensor's checksum covers. */
+export function parcelsAppNonce(ticket: string | null | undefined): string | null {
+  if (!ticket) return null;
+  const field = Buffer.from(ticket.split('.')[0]!.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('latin1').split('.')[2] ?? '';
+  return /^[0-9a-f]{16}$/.test(field) ? field : null;
+}
+
+/**
+ * The sensor (s2) the tracking bundle adds to each request: the browser's readings for the telemetry
+ * profile above, an M1 Mac's window with nothing typed or scrolled, its page loaded over HTTP/1.1 as
+ * parcelsapp.com serves it, then a checksum over the ticket's nonce and the readings. The readings
+ * that depend on a worker and idle time are left out, as a request made right after the page loads
+ * leaves them.
+ */
+export function parcelsAppSensor(ticket?: string | null, now = Date.now()): string {
+  const readings = `v2.n0.cC${chromeMajor(now)}~M.f1v.i0-0-0.r1-1-l.l40-25-http.h8-32.x20-0-38.Pp.b1470x832~0x123~M`;
+  return `${readings}.~${fnv1a((parcelsAppNonce(ticket) ?? '') + readings).toString(36)}`;
+}
+
 export function parcelsAppRequest(trackingNumber: string, postcode?: string | null, ticket?: string | null): URLSearchParams {
   const number = numberOf(trackingNumber);
   // The bundle shifts ASCII by 2 * sum([1,2,8,4,5,6,7,5]) modulo 126,
@@ -95,6 +122,7 @@ export function parcelsAppRequest(trackingNumber: string, postcode?: string | nu
   if (ticket) { params.set('pt', ticket); params.set('ptv', '1'); }
   const zipcode = postcode?.trim();
   if (zipcode) params.set('extra[zipcode]', zipcode);
+  params.set('s2', parcelsAppSensor(ticket));
   return params;
 }
 

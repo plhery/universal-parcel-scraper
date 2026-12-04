@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import {
-  parcelsAppChecksum, parcelsAppClientHints, parcelsAppPage, parcelsAppRequest, parcelsAppTicket, parcelsAppUserAgent, ParcelsAppHttpClient, PARCELSAPP_API,
+  parcelsAppChecksum, parcelsAppClientHints, parcelsAppNonce, parcelsAppPage, parcelsAppRequest, parcelsAppSensor, parcelsAppTicket, parcelsAppUserAgent,
+  ParcelsAppHttpClient, PARCELSAPP_API,
 } from './http.js';
 
 describe('ParcelsApp public request protocol', () => {
@@ -21,11 +22,28 @@ describe('ParcelsApp public request protocol', () => {
     expect(inner![0]).toBeLessThanOrEqual(outer![0]!);
     expect(inner![1]).toBeLessThanOrEqual(outer![1]!);
     expect(form.get('se')).not.toBe(parcelsAppRequest('ZZ12345678901').get('se'));
-    expect([...form.keys()]).toEqual(['trackingId', 'carrier', 'language', 'country', 'platform', 'wd', 'c', 'p', 'l', 'se']);
+    expect([...form.keys()]).toEqual(['trackingId', 'carrier', 'language', 'country', 'platform', 'wd', 'c', 'p', 'l', 'se', 's2']);
     // The page's ticket travels as pt, with its version.
     const ticketed = parcelsAppRequest('ZZ12345678900', null, 'MS4xLjIuMw.abcdef0123456789');
     expect([ticketed.get('pt'), ticketed.get('ptv')]).toEqual(['MS4xLjIuMw.abcdef0123456789', '1']);
     expect(ticketed.get('se')).toBe(parcelsAppRequest('ZZ12345678900').get('se'));
+  });
+
+  it("adds the page's sensor, its checksum over the ticket's nonce, since ParcelsApp refuses a request without it", () => {
+    const ticket = `MS4xNzAwMDAwMDAwLjAxMjM0NTY3ODlhYmNkZWYuMTAuMC4wLjA.${'0'.repeat(64)}`;
+    expect(parcelsAppNonce(ticket)).toBe('0123456789abcdef');
+    for (const other of [undefined, null, '', 'MS4xLjIuMw.abcdef0123456789', '%%%.0']) expect(parcelsAppNonce(other)).toBeNull();
+    const readings = 'v2.n0.cC158~M.f1v.i0-0-0.r1-1-l.l40-25-http.h8-32.x20-0-38.Pp.b1470x832~0x123~M';
+    // The bundle's hash, FNV-1a in base 36, over the ticket's nonce and the readings, or the readings alone without a ticket.
+    expect(parcelsAppSensor(ticket, Date.UTC(2027, 0, 20))).toBe(`${readings}.~xcu9eu`);
+    expect(parcelsAppSensor(null, Date.UTC(2027, 0, 20))).toBe(`${readings}.~4rc32m`);
+    // The readings name the Chrome version the User-Agent names, and the window the telemetry describes.
+    const form = parcelsAppRequest('ZZ12345678900', null, ticket);
+    expect(form.get('s2')).toBe(parcelsAppSensor(ticket));
+    expect(form.get('s2')).toContain(`.cC${/Chrome\/(\d+)/.exec(parcelsAppUserAgent())![1]}~M.`);
+    const [outer, , inner] = form.get('se')!.split(',');
+    const [width, height] = outer!.split('x').map(Number), [, innerHeight] = inner!.split('x').map(Number);
+    expect(form.get('s2')).toContain(`.b${outer}~${width! - width!}x${height! - innerHeight!}~M.~`);
   });
 
   it('reads the ticket the tracking page issues, and nothing else as one', () => {
