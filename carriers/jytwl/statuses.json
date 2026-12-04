@@ -34,6 +34,7 @@
     {"wording": "已提回等待清关(Returned waiting for customs clearance)", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Collected from the airport and waiting for import clearance."},
     {"wording": "目的地清关中(Customs clearance in progress at destination)", "language": "zh", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Import clearance under way in Spain."},
     {"wording": "国外清关完成(Customs import clearance completed)", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Import clearance done: the parcel goes on to CTT Express."},
-    {"wording": "已交服务商(Handed over to local agent)", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Handed to the local carrier, CTT Express, after import clearance: the last leg starts, not the acceptance."}
+    {"wording": "已交服务商(Handed over to local agent)", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Handed to the local carrier, CTT Express, after import clearance: the last leg starts, not the acceptance."},
+    {"wording": "Enviado,Te entregaremos tu envío lo antes posible.", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "CTT Express's status Enviado (its code 1000), copied after JYTWL handed the parcel to CTT: on its way with CTT, not yet out for delivery."}
   ]
 }
