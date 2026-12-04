@@ -6596,6 +6596,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'bafang-dingsheng': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   'equator-intl': 'The guest tracker is a single-page app that reads the number from its address fragment and fills the rows in the browser from the lookup the adapter reads, and no public waybill is known to check the page against.',
   newpackets: 'The tracking page reads the number from its nums parameter and fills its rows in the browser from the lookup the adapter reads, and no public parcel is known to check the page against.',
+  'e-suda': 'The V6 tracking page is a single-page app that reads the company and the number from its address fragment and fills the rows in the browser from the lookup the adapter reads, and no public waybill is known to check the page against.',
   'beitai-international': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   easyship: 'Cloudflare holds a plain browser on its verification page, and the page sends an unknown id back to its search form, so only a real shipment would show the tracker.',
   cargobus: 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',

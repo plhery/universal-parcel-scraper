@@ -1561,6 +1561,7 @@ import { statusMap as miton } from '../../carriers/miton/status.js';
 import { statusMap as dpsLogistics } from '../../carriers/dps-logistics/status.js';
 import { statusMap as equatorIntl } from '../../carriers/equator-intl/status.js';
 import { statusMap as newpackets } from '../../carriers/newpackets/status.js';
+import { statusMap as eSuda } from '../../carriers/e-suda/status.js';
 import { statusMap as ctcExpress } from '../../carriers/ctc-express/status.js';
 import { statusMap as kerryExpressTw } from '../../carriers/kerry-express-tw/status.js';
 import { statusMap as xportel } from '../../carriers/xportel/status.js';
@@ -2334,6 +2335,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'dps-logistics': dpsLogistics,
   'equator-intl': equatorIntl,
   newpackets,
+  'e-suda': eSuda,
   'ctc-express': ctcExpress,
   'kerry-express-tw': kerryExpressTw,
   xportel,

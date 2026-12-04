@@ -1,0 +1,78 @@
+{
+  "id": "e-suda",
+  "displayName": "E-Suda International Logistics",
+  "aliases": [
+    "E-Suda",
+    "ESD",
+    "俄速达",
+    "深圳市俄速达国际物流有限公司",
+    "E-Suda (ShenZhen) International Logistics Co., Ltd."
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "RU"
+    ]
+  },
+  "brand": {
+    "color": "#c62828"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "e-suda",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://v6.hstsz.com/oms/#/logisticsTracking?companyId=80100&nos={trackingNumber}",
+    "searchUrl": "https://v6.hstsz.com/oms/#/logisticsTracking?companyId=80100",
+    "canaryUrl": "https://v6.hstsz.com/oms/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "service_name",
+      "proof_of_delivery",
+      "offset_timestamps"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "service_name",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "v6.hstsz.com"
+      ],
+      "pathPattern": "^/oms/?$",
+      "fragment": "^/logisticsTracking\\?(?=(?:.*&)?companyId=80100(?:&|$))(?:.*&)?nos=([^&,]+)(?=&|$)"
+    }
+  ],
+  "detection": []
+}

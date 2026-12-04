@@ -1,0 +1,64 @@
+{
+ "code": "0",
+ "data": [
+  {
+   "trackNo": "ES990101017",
+   "jobno": "ES990101017",
+   "referenceno": "",
+   "refno": "",
+   "destName": "美国",
+   "destCode": "US",
+   "withStatName": "美国专线",
+   "lastPodStatusCode": "OL",
+   "lastPodDatetime": 4071540600000,
+   "daDatetime": 4071305400000,
+   "orderState": "",
+   "podList": [
+    {
+     "podDatetime": 4071636000000,
+     "podStatusCode": "YJLD(WWE)",
+     "podStatusRemark": "预计落地",
+     "podStatName": ""
+    },
+    {
+     "podDatetime": 4071540600000,
+     "podStatusCode": "OL",
+     "podStatusRemark": "目的地海关清关中",
+     "podStatName": "LOS ANGELES"
+    },
+    {
+     "podDatetime": 4071305400000,
+     "podStatusCode": "DA",
+     "podStatusRemark": "出货",
+     "podStatName": "深圳"
+    },
+    {
+     "podDatetime": 4071305400000,
+     "podStatusCode": "DA",
+     "podStatusRemark": "出货",
+     "podStatName": "深圳"
+    },
+    {
+     "podDatetime": 4071110700000,
+     "podStatusCode": "PU",
+     "podStatusRemark": "收货",
+     "podStatName": "深圳"
+    },
+    {
+     "podDatetime": 4071006000000,
+     "podStatusCode": "NEW1",
+     "podStatusRemark": "Shipment information received",
+     "podStatName": ""
+    },
+    {
+     "podDatetime": 4070913160000,
+     "podStatusCode": "XD",
+     "podStatusRemark": "下单",
+     "podStatName": "",
+     "fileList": []
+    }
+   ]
+  }
+ ],
+ "msg": "请求成功"
+}
