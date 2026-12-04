@@ -89,23 +89,30 @@ function relayedClock(code: string, country: string, region: string): { zone: st
   return { zone: abroad ? countryTimeZone(country) : null };
 }
 
-// Provinces and territories wholly on one clock: Alberta, Manitoba, the Maritimes and Yukon.
-// Elsewhere a place can keep another offset than the province's main clock.
-const ONE_CLOCK_PROVINCES: ReadonlySet<string> = new Set(['AB', 'MB', 'NB', 'NS', 'PE', 'YT']);
+// The clocks a province or territory keeps, its main one first: Alberta, Manitoba, the Maritimes and
+// Yukon are each on one. British Columbia's East Kootenays keep Alberta's clock, and Creston, Dawson
+// Creek and Fort Nelson Mountain Standard Time. Elsewhere scans keep their labels.
+const PROVINCE_CLOCKS: Readonly<Record<string, readonly string[]>> = {
+  AB: ['America/Edmonton'], MB: ['America/Winnipeg'], NB: ['America/Moncton'], NS: ['America/Halifax'],
+  PE: ['America/Halifax'], YT: ['America/Whitehorse'],
+  BC: ['America/Vancouver', 'America/Edmonton', 'America/Creston', 'America/Dawson_Creek', 'America/Fort_Nelson'],
+};
 
 /**
- * The instant of a scan in a province on one clock whose offset label does not hold on that
- * clock. Canada Post labelled Winnipeg's scans -06:00 on 2026-10-30, while Manitoba was on
- * -05:00, before it stayed on -05:00 for good: the label put them after the moment they were
- * first read, while Alberta's, Ontario's and Québec's scans carried their own offsets. The wall
- * clock is read on the province's clock. A label that holds on it, as in an hour a clock change
- * repeats, stands.
+ * The instant of a scan in a province whose offset label holds on none of its clocks. Canada Post
+ * labelled Winnipeg's scans -06:00 on 2026-10-30, while Manitoba was on -05:00, before it stayed on
+ * -05:00 for good: the label put them after the moment they were first read, while Alberta's,
+ * Ontario's and Québec's scans carried their own offsets. It labels some of British Columbia's
+ * sorting scans -05:00, which it shows hours after the instant that label gives, and others with
+ * the -08:00 the province no longer keeps. The wall clock is read on the province's main clock. A
+ * label that holds on one of its clocks, as in an hour a clock change repeats, stands.
  */
 function provinceClock(local: string, offset: string, region: string): string | null {
-  const zone = ONE_CLOCK_PROVINCES.has(region) ? canadaProvinceTimeZone(region) : null;
+  const zones = Object.hasOwn(PROVINCE_CLOCKS, region) ? PROVINCE_CLOCKS[region]! : [];
   const labelled = DateTime.fromISO(`${local}${offset}`, { setZone: true });
-  if (!zone || !labelled.isValid || labelled.setZone(zone).toFormat("yyyy-MM-dd'T'HH:mm:ss") === local) return null;
-  return isoTime(local, zone)?.iso ?? null;
+  if (!zones.length || !labelled.isValid) return null;
+  if (zones.some(zone => labelled.setZone(zone).toFormat("yyyy-MM-dd'T'HH:mm:ss") === local)) return null;
+  return isoTime(local, zones[0]!)?.iso ?? null;
 }
 
 function eventClock(value: unknown, relayed: { zone: string | null } | null = null, province = ''): Record<string, string> {

@@ -208,7 +208,7 @@ describe('Canada Post clock and estimate boundaries', () => {
     expect(parse(out, MOVING_NUMBER).events?.[0]?.provider_code).toBe('0174');
   });
 
-  it('reads a scan in a province on one clock on that clock when its offset label does not hold there', () => {
+  it('reads a scan on its province\'s main clock when its offset label holds on none of the province\'s clocks', () => {
     // Live shape: Winnipeg's scans of 2026-10-30 came labelled -06:00 while Manitoba was on -05:00,
     // and were first read before the instant that label gives. Synthetic towns.
     const scan = (city: string, regionCd: string, date: string, time: string, zoneOffset: string) =>
@@ -224,12 +224,22 @@ describe('Canada Post clock and estimate boundaries', () => {
       scan('NS REPEATED', 'NS', '2026-11-01', '01:30:00', '-04:00'),
       // A province where some places keep another clock keeps the label.
       scan('ON CENTRAL', 'ON', '2026-07-30', '01:00:00', '-05:00'),
+      // Live shape: British Columbia's sorting scans came labelled -05:00 and -08:00, and the -05:00 ones were
+      // first read hours after the instant that label gives. Its clocks are Vancouver's, Alberta's in the East
+      // Kootenays, and Mountain Standard Time in Creston, Dawson Creek and Fort Nelson.
+      scan('BC EASTERN', 'BC', '2026-11-30', '19:00:00', '-05:00'),
+      scan('BC STANDARD', 'BC', '2026-11-27', '17:00:00', '-08:00'),
+      scan('BC MOUNTAIN', 'BC', '2026-12-01', '07:00:00', '-07:00'),
+      scan('BC KOOTENAY', 'BC', '2026-07-30', '10:00:00', '-06:00'),
     );
     const times = Object.fromEntries(parse(p, MOVING_NUMBER).events!.filter(event => event.provider_code === '0405').map(event => [event.location, event.time]));
     expect(times).toEqual({
       // On the runtime's clock for Manitoba, which time zone data before 2026e still turns back to -06:00.
       'MB SUMMER, MB': '2026-10-30T01:16:17-05:00', 'MB RIGHT, MB': '2026-10-30T02:16:17-05:00', 'MB AFTER, MB': isoTime('2026-11-02T01:00:00', 'America/Winnipeg')!.iso,
       'AB RIGHT, AB': '2026-10-29T02:52:39-06:00', 'NS REPEATED, NS': '2026-11-01T01:30:00-04:00', 'ON CENTRAL, ON': '2026-07-30T01:00:00-05:00',
+      // On Vancouver's clock, which time zone data from 2026e keeps on -07:00 and earlier data turns back to -08:00.
+      'BC EASTERN, BC': isoTime('2026-11-30T19:00:00', 'America/Vancouver')!.iso, 'BC STANDARD, BC': isoTime('2026-11-27T17:00:00', 'America/Vancouver')!.iso,
+      'BC MOUNTAIN, BC': '2026-12-01T07:00:00-07:00', 'BC KOOTENAY, BC': '2026-07-30T10:00:00-06:00',
     });
   });
 
