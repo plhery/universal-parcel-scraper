@@ -2,7 +2,9 @@
 
 E-Suda (深圳市俄速达国际物流有限公司, E-Suda (ShenZhen) International Logistics) is a Shenzhen forwarder of
 Russia lines by air, sea and road; 17TRACK lists it as ESD. The tracking box on its site, szesd56.com, opens the
-company's page on the 跨境V6 system at v6.hstsz.com (`companyId=80100`), which the adapter reads.
+tracking page of the 跨境V6 system at v6.hstsz.com for `companyId=80100`, which the adapter reads. The platform names
+that company 环世通国际物流, not E-Suda: E-Suda's site sends its customers to that company's tracker, which answers for
+all of the company's waybills, so other forwarders' sites can link the same page.
 
 ## How it works
 
