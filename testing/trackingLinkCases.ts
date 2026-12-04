@@ -6503,6 +6503,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'yunant', number: 'YNT000000000001',
     route: /^https:\/\/www\.yunant56\.com\/track\?nos=YNT000000000001$/,
     marker: /YNT000000000001\s+未查询到/ },
+  // Djoulde Group's app reads the number from its address and asks its database on load.
+  { carrier: 'djoulde-group', number: 'DJG-2020-00000001',
+    route: /^https:\/\/www\.trackingdjouldegroup\.com\/track\?q=DJG-2020-00000001$/,
+    marker: /Aucun colis trouvé avec ce numéro/ },
 ];
 
 /**

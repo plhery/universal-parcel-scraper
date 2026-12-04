@@ -1584,6 +1584,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'atmad-global-cargo': ['AT1234567890'],
   'yayu-international': ['YY1234567890'],
   transnatur: ['ZZZZ00000001'],
+  'djoulde-group': ['DJG-2020-00000001'],
   pago: ['PG1234567890'],
   'ljx-express': ['LJX1234567890'],
   'line-1-logistics': ['L1T1234567890'],

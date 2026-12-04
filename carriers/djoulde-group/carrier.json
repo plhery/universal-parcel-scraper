@@ -1,0 +1,88 @@
+{
+  "id": "djoulde-group",
+  "displayName": "Djoulde Group",
+  "aliases": [
+    "DjouldeGroup",
+    "Djoulde Group Tracking",
+    "DjouldeTrack",
+    "trackingdjouldegroup.com"
+  ],
+  "region": {
+    "countries": [
+      "CA",
+      "GN"
+    ]
+  },
+  "brand": {
+    "color": "#16a34a"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "djoulde-group",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "provider_code",
+    "eta"
+  ],
+  "portal": {
+    "url": "https://www.trackingdjouldegroup.com/track?q={trackingNumber}",
+    "searchUrl": "https://www.trackingdjouldegroup.com/track",
+    "canaryUrl": "https://www.trackingdjouldegroup.com/track",
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "eta",
+      "origin",
+      "destination",
+      "departure_date",
+      "weight",
+      "pieces",
+      "contents",
+      "delivered_at"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code",
+      "eta",
+      "destination_country"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "departure_date",
+      "weight",
+      "pieces",
+      "contents",
+      "delivered_at"
+    ],
+    "unavailable": [
+      "location",
+      "recipient_name",
+      "signatory",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.trackingdjouldegroup.com",
+        "trackingdjouldegroup.com"
+      ],
+      "pathPattern": "^/track$",
+      "params": [
+        "q"
+      ]
+    }
+  ],
+  "detection": []
+}

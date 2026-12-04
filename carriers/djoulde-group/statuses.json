@@ -1,0 +1,23 @@
+{
+  "carrier": "djoulde-group",
+  "entries": [
+    {"code": "Brouillon", "wording": "Brouillon", "language": "fr", "english": "Draft", "stage": "registered", "confirmedBy": "bundle", "note": "The page explains it as a parcel still being registered."},
+    {"code": "En attente de validation", "wording": "En attente de validation", "language": "fr", "english": "Awaiting validation", "stage": "registered", "confirmedBy": "bundle", "note": "Registered and waiting for the office's check, as the page explains it."},
+    {"code": "Créé", "wording": "Créé", "language": "fr", "english": "Created", "stage": "accepted", "confirmedBy": "bundle", "note": "The page explains it as the parcel received, weighed and registered, with its receipt handed over."},
+    {"code": "Retour vers la Guinée pour régularisation", "wording": "Retour vers la Guinée pour régularisation", "language": "fr", "english": "Returning to Guinea to be regularised", "stage": "exception", "confirmedBy": "bundle", "note": "Sent back to Guinea to put it in order, which holds the parcel before it can leave."},
+    {"code": "Réemballage en cours", "wording": "Réemballage en cours", "language": "fr", "english": "Being repacked", "stage": "accepted", "confirmedBy": "bundle", "note": "Still at the office, in the page's preparation step."},
+    {"code": "Emballage terminé", "wording": "Emballage terminé", "language": "fr", "english": "Packing completed", "stage": "accepted", "confirmedBy": "bundle", "note": "Packed and ready to leave, in the page's preparation step."},
+    {"code": "Réexpédition vers le Canada", "wording": "Réexpédition vers le Canada", "language": "fr", "english": "Being sent on to Canada", "stage": "in_transit", "confirmedBy": "bundle", "note": "In the page's shipped step."},
+    {"code": "Embarqué", "wording": "Embarqué", "language": "fr", "english": "Shipped", "stage": "in_transit", "confirmedBy": "bundle", "note": "The page explains it as the parcel gone with its planned departure."},
+    {"code": "En transit", "wording": "En transit", "language": "fr", "english": "In transit", "stage": "in_transit", "confirmedBy": "bundle"},
+    {"code": "En douane", "wording": "En douane", "language": "fr", "english": "In customs", "stage": "customs", "confirmedBy": "bundle"},
+    {"code": "Dédouané", "wording": "Dédouané", "language": "fr", "english": "Cleared", "stage": "in_transit", "confirmedBy": "bundle", "note": "The page explains it as customs done and the parcel arrived."},
+    {"code": "En livraison", "wording": "En livraison", "language": "fr", "english": "Out for delivery", "stage": "out_for_delivery", "confirmedBy": "bundle"},
+    {"code": "Disponible pour retrait", "wording": "Disponible pour retrait", "language": "fr", "english": "Ready for pickup", "stage": "ready_for_pickup", "confirmedBy": "bundle", "note": "Waiting for the recipient at the firm's office."},
+    {"code": "Livré", "wording": "Livré", "language": "fr", "english": "Delivered", "stage": "delivered", "confirmedBy": "bundle"},
+    {"code": "Validé", "wording": "Validé", "language": "fr", "english": "Validated", "stage": "delivered", "confirmedBy": "bundle", "note": "The page explains it as the handover confirmed."},
+    {"code": "Retard", "wording": "Retard", "language": "fr", "english": "Delayed", "stage": "exception", "confirmedBy": "bundle", "note": "The page lists it among its problem statuses."},
+    {"code": "Incident", "wording": "Incident", "language": "fr", "english": "Incident", "stage": "exception", "confirmedBy": "bundle"},
+    {"code": "Annulé", "wording": "Annulé", "language": "fr", "english": "Cancelled", "stage": "exception", "confirmedBy": "bundle", "note": "The page explains it as the shipment cancelled."}
+  ]
+}

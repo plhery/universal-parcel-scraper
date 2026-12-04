@@ -10,6 +10,7 @@
 import { borderExpressBarcodeConsignment } from '../../carriers/border-express/number.js';
 import { cdlRequestNumber } from '../../carriers/cdl/number.js';
 import { normalizeDexPkNumber } from '../../carriers/dex-pk/number.js';
+import { DJOULDE_LAYOUT, djouldeNumber } from '../../carriers/djoulde-group/number.js';
 import { ecoscootingReference } from '../../carriers/ecoscooting/number.js';
 import { FLIPPOST_ONE_LAYOUT, flippostWaybills } from '../../carriers/flippost/number.js';
 import { normalizeGogoXpressNumber } from '../../carriers/gogo-xpress/number.js';
@@ -118,6 +119,8 @@ export function trackingNumberForLink(carrierId: CarrierId, raw: string): string
   if (carrierId === 'sway' && SWAY_RESTORED_LAYOUT.test(normalized)) return swayNumber(normalized);
   // X Express Serbia's tracker finds a shipment number only with the hyphen after its first two digits.
   if (carrierId === 'x-express-rs' && X_EXPRESS_RS_LAYOUT.test(normalized)) return xExpressRsRequestNumber(normalized);
+  // Djoulde Group's page finds a number only with the hyphens after DJG and the year.
+  if (carrierId === 'djoulde-group' && DJOULDE_LAYOUT.test(normalized)) return djouldeNumber(normalized);
   return raw;
 }
 
