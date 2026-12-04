@@ -1,0 +1,63 @@
+{
+  "id": "shuncang-express",
+  "displayName": "Shuncang Express",
+  "aliases": [
+    "顺仓",
+    "顺仓科技",
+    "顺仓科技（深圳）有限公司",
+    "Shuncang Technology"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "GB",
+      "DE",
+      "FR",
+      "IT",
+      "ES",
+      "NL",
+      "US",
+      "CA",
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#1b5fad"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "shuncang-express",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://www.sc-express.cn/",
+    "searchUrl": "http://120.79.98.64:8888/#/track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "weight",
+      "eta"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
