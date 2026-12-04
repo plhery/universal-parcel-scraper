@@ -728,6 +728,41 @@
         ]
       },
       "note": "Made-up pickup reference in the shape of a parcel the app tracked, which SEUR's own lookup confirmed. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "28280169698366",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/plhery/universal-parcel-scraper/issues/25",
+        "date": "2026-12-04"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-be",
+          "dpd-de",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "A reporter's own parcel in an issue about its status; SEUR's tracker returns its history, collected from a Citibox locker."
     }
   ]
 }

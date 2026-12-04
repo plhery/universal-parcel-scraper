@@ -22,7 +22,8 @@ there marks a notice whatever its code. SEUR delays a shipment on its way, so a 
 times all SEUR lists, reads as in transit. Only observed code, group and wording combinations are mapped,
 so planned delivery or unfamiliar codes do not inherit an older terminal state.
 At a SEUR Pickup shop, LI569 says the parcel can soon be collected, with the details still to
-come, so it reads as transit; LI574 or LI530 then makes it ready for pickup.
+come, so it reads as transit; LI574 or LI530 then makes it ready for pickup. A Citibox locker
+works the same way with LI589 and LI590, and the recipient's collection, LL040, is the delivery.
 A collection from the sender has codes of its own. Booked, changed or taken on the courier's
 round, it registers the shipment, and so does a collection that failed: the parcel is still
 with the sender, so it is no delivery attempt. The collection made, or the sender's drop at a

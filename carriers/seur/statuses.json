@@ -416,6 +416,33 @@
       "language": "es",
       "stage": "delivered",
       "confirmedBy": "live"
+    },
+    {
+      "code": "LL040",
+      "wording": "EL DESTINATARIO HA RETIRADO EL ENVÍO DEL CITIBOX",
+      "language": "es",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "Group ENTREGADO: the recipient collected the parcel from the Citibox locker it waited in (LI590)."
+    },
+    {
+      "code": "LI589",
+      "wording": "EN BREVE PODRÁS RECOGER TU ENVÍO. RECIBIRÁS UNA NOTIFICACIÓN DE CITIBOX CON LOS DETALLES",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "Group ENTREGA EN TIENDA: after the round, Citibox's notice with the details to come, as LI569 for a SEUR Pickup point."
+    },
+    {
+      "code": "LI590",
+      "wording": "DISPONIBLE PARA RECOGER EN EL CITIBOX",
+      "language": "es",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "Group ENTREGA EN TIENDA: the parcel in the Citibox locker for its recipient, minutes after LI589."
     }
   ]
 }

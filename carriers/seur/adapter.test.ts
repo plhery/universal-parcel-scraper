@@ -85,6 +85,20 @@ describe('SEUR simplified anonymous tracking', () => {
     expect(result.events?.map(e => e.stage)).toEqual(['ready_for_pickup', 'in_transit', 'in_transit']);
   });
 
+  it('reads a parcel left in a Citibox locker as ready for pickup, and its recipient collecting it as the delivery', () => {
+    const scan = (code: string, fecha: string) => ({ fecha, cod_situacion: code, grupo_situacion: seurStatusGroup(code)!,
+      descripcion_situacion: statuses.entries.find(entry => entry.code === code)!.wording });
+    const body = copy();
+    body.situaciones = [scan('LI590', '2026-01-24T14:03:00Z'), scan('LI589', '2026-01-24T13:59:00Z'),
+      scan('LC003', '2026-01-24T11:05:00Z')] as typeof body.situaciones;
+    expect(parseSeur(body, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup' });
+    body.situaciones.unshift(scan('LL040', '2026-01-24T19:25:00Z') as never);
+    const result = normalizeCarrierResult(parseSeur(body, NUMBER));
+    // The top-level status follows the collection, not the round before the locker (#25).
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-01-24T19:25:00' });
+    expect(result.events?.map(e => e.stage)).toEqual(['delivered', 'ready_for_pickup', 'in_transit', 'out_for_delivery']);
+  });
+
   it('reads the pickup SEUR makes on a pickup reference as the parcel accepted', () => {
     const scan = (code: string, fecha: string) => ({ fecha, cod_situacion: code, grupo_situacion: seurStatusGroup(code)!,
       descripcion_situacion: statuses.entries.find(entry => entry.code === code)!.wording });
