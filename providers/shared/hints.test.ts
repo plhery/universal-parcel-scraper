@@ -156,6 +156,9 @@ describe('carrier names reported by universal providers', () => {
     expect(universalCarrierHints(['GoFo Express', 'Yun Express', '4PX Express', 'Cirro'], 'GFUS01000000000001').discovered_carrier).toBe('gofo');
     expect(universalCarrierHints(['Cirro', 'Royal Mail'], 'GFUS01000000000001').discovered_carrier).toBeUndefined();
     expect(universalCarrierHints(['Cirro'], 'GFUS01000000000001').discovered_carrier).toBeUndefined();
+    // CIRRO E-Commerce, both Cirro's cross-border line and the US company GOFO bought, is such a group too.
+    expect(universalCarrierHints(['GoFo Express', 'CIRRO E-Commerce'], 'CR000000000009').discovered_carrier).toBe('gofo');
+    expect(universalCarrierHints(['CIRRO E-Commerce'], 'CR000000000009').discovered_carrier).toBeUndefined();
     expect(universalCarrierHints(['CTT'], 'RR000000000PT').discovered_carrier).toBeUndefined();
   });
 

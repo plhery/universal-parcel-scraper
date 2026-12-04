@@ -15,8 +15,9 @@ const key = (name: string) => name.normalize('NFKD').replace(/\p{M}/gu, '').toLo
 // These brands have several regional/service adapters. Providers write plain
 // "CTT" for both Portugal's post and CTT Express. Plain "Cirro" covers GOFO's
 // French, Italian and Dutch networks and Cirro's own cross-border line, which
-// hands parcels to national posts under their numbers.
-const AMBIGUOUS_BRANDS = ['dhl', 'dpd', 'gls', 'hermes', 'gofo', 'post', 'ctt', 'cirro'];
+// hands parcels to national posts under their numbers. "CIRRO E-Commerce" names
+// both that line and the US company GOFO bought, whose CR series GOFO tracks.
+const AMBIGUOUS_BRANDS = ['dhl', 'dpd', 'gls', 'hermes', 'gofo', 'post', 'ctt', 'cirro', 'cirroecommerce'];
 // An alias also gives the name its carrier's clock, which moves the stored
 // instants, and so the event ids, of past scans under that name. Providers
 // name Evri International in full or by its GlobalEco tracker; plain "Evri"

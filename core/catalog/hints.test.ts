@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   brandCarrierIds, brandTimeZones, carrierBrand, carrierIdFromName, carrierIdFromPartner, carrierIdFromPartnerLinks, carrierNameCountryZone, isCarrierFeedName,
-  isKnownCarrierName, nationalPostCandidate,
+  isAmbiguousBrandName, isKnownCarrierName, nationalPostCandidate,
 } from './hints.js';
 
 describe('brand networks', () => {
@@ -341,6 +341,8 @@ describe('carrier names reported by universal providers', () => {
     expect(carrierIdFromName('CIRRO Parcel France')).toBe('gofo-fr');
     // CIRRO E-Commerce names both the US company GOFO bought and Cirro's cross-border line.
     expect(carrierIdFromName('CIRRO E-Commerce')).toBeUndefined();
+    expect(isKnownCarrierName('CIRRO E-Commerce')).toBe(true);
+    expect(isAmbiguousBrandName('CIRRO E-Commerce')).toBe(true);
   });
 
   it('reads a name typed without its accents as the accented catalog name', () => {
