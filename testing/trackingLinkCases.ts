@@ -6846,6 +6846,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'domain-wide': 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public Domain-wide waybill is known to check the page against.',
   fengcai: 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public Fengcai waybill is known to check the page against.',
   xwwt: 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public XWWT waybill is known to check the page against.',
+  lezhong: 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public Lezhong waybill is known to check the page against.',
   xiangcheng: 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public Xiangcheng waybill is known to check the page against.',
   'topex-logistics': 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public Topex Logistics waybill is known to check the page against.',
   'go-world-express': 'The rtb56 page fills its rows in the browser from the lookup the adapter reads, and no public Go World Express waybill is known to check the page against.',
