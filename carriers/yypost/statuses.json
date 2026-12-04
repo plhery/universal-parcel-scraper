@@ -23,6 +23,7 @@
     {"wording": "Out of delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "GOFO's own tracker words it \"Out for Delivery\": it follows the arrival at the delivery station by minutes and comes before the delivery or its exception."},
     {"wording": "Delivery, Your order has arrived at 【Sample DS】", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "iMile's last mile, its sentence after the event name: read as iMile's map reads it. Its delivery day booked (\"Delivery, Shipment is scheduled to [<day>] .\") moves nothing."},
     {"wording": "Delivery, Your order has been shipped from 【Sample DS】.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "iMile's last mile, its sentence after the event name: read as iMile's map reads it."},
-    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The delivery after iMile's last-mile scans."}
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The delivery after iMile's last-mile scans."},
+    {"wording": "Arrived at GOFO Regional Destination Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "GOFO, the last-mile partner, receiving the parcel at its regional facility: before its round, not the delivery."}
   ]
 }

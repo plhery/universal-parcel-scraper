@@ -21,8 +21,12 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // and the hand-over to the carrier abroad and the destination's post. Import without an attribute (9.0) is
   // the destination's office of exchange receiving an item Russian Post sent abroad.
   ['8.5', 'customs'], ['8.6', 'in_transit'], ['8.7', 'in_transit'], ['8.8', 'in_transit'], ['8.13', 'in_transit'],
-  ['9.0', 'in_transit'], ['9.1', 'in_transit'], ['9.2', 'in_transit'], ['10.0', 'in_transit'], ['11.0', 'customs'], ['14.1', 'in_transit'],
+  ['9.0', 'in_transit'], ['9.1', 'in_transit'], ['9.2', 'in_transit'], ['10.0', 'in_transit'], ['11.0', 'customs'], ['14.0', 'customs'],
+  ['14.1', 'in_transit'],
   ['33.1', 'in_transit'], ['33.2', 'in_transit'], ['33.3', 'in_transit'],
+  // An attempt the addressee wasn't there for ("Нет адресата"); other attributes of type 12 range from a delay the
+  // addressee asked for to a loss, so only this one is listed.
+  ['12.10', 'failed_attempt'],
 ]);
 const DELIVERY = new Set(['2.6', '2.25', '2.32']);
 

@@ -258,6 +258,24 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "The item handed over at the post office the day after it arrived there for collection (8.2). Completes a return when the preceding operation or shipment flag identifies the return leg."
+    },
+    {
+      "code": "12.10",
+      "wording": "Attempted Delivery",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Operation type 12, \"Неудачная попытка вручения\" (unsuccessful delivery), attribute 10, \"Нет адресата\" (addressee absent), in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php). The page sends a notice beside it."
+    },
+    {
+      "code": "14.0",
+      "wording": "Customs clearance",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Operation type 14, \"Таможенное оформление\" (customs clearance), without an attribute, between the item sent to customs and its return from customs. Its attributes in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php) are the clearance's outcomes; 14.1, released, reads as transit."
     }
   ]
 }

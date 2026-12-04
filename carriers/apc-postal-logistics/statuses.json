@@ -33,6 +33,8 @@
     {"code": "11", "wording": "Delivered.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "201", "wording": "Delivered.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
     {"code": "214", "wording": "Delivered.", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Seen in a live reply of the tracker page's lookup."},
-    {"code": "24", "wording": "Delayed.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Days after APC's departure: the parcel is held up on its way, nothing asked of the recipient."}
+    {"code": "24", "wording": "Delayed.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-24", "note": "Days after APC's departure: the parcel is held up on its way, nothing asked of the recipient."},
+    {"code": "51", "wording": "Arrived at facility, on the way.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "A facility on the way after APC's departure, before the last mile's round: transit, the facility's arrival twin of code 52."},
+    {"code": "28", "wording": "Delivery attempted. Local carrier will try again.", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The last mile's missed round after its out-for-delivery scan; the local carrier comes back."}
   ]
 }

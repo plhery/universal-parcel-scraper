@@ -23,12 +23,14 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['52', 'in_transit'], // On its way to the destination country.
   ['57', 'in_transit'], // Arrived at a local courier.
   ['64', 'in_transit'], // Arrived at a facility.
+  ['51', 'in_transit'], // Arrived at a facility on the way, the arrival beside 52's departure.
   ['317', 'in_transit'],
   ['24', 'in_transit'], // Delayed: days after APC's departure, the parcel still on its way.
   ['02', 'customs'], // Customs inspection in progress.
   ['227', 'customs'],
   ['03', 'in_transit'], // Cleared customs: the parcel moves on.
   ['08', 'out_for_delivery'],
+  ['28', 'failed_attempt'], // The local carrier missed the recipient and comes back.
   ['17', 'ready_for_pickup'], // Ready for pickup at a collection point.
   ['11', 'delivered'],
   ['201', 'delivered'],
