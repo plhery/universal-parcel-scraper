@@ -4383,6 +4383,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       },
       {
+        "pattern": "^YT\\d{16}U\\d{3}$",
+        "confidence": "high"
+      },
+      {
         "pattern": "^ET\\d{16}$",
         "confidence": "high"
       }
@@ -132790,7 +132794,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "estafeta": ["estafeta-1","estafeta-full-guide","estafeta-lettered-guide"],
   "correios-br": ["correios-br-1"],
   "correos-chile": ["correos-chile-1","correos-chile-2"],
-  "yunexpress": ["yunexpress-1","yunexpress-etdropship"],
+  "yunexpress": ["yunexpress-1","yunexpress-2","yunexpress-etdropship"],
   "four-px": ["four-px-1","four-px-swapped","four-px-cainiao-reference","four-px-emile-reference","four-px-dated","four-px-waybill"],
   "blue-dart": ["blue-dart-1"],
   "delhivery": ["delhivery-1"],

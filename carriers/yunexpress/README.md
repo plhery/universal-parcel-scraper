@@ -5,6 +5,10 @@ both alike. Detection names YunExpress for YT numbers only, since no public JM s
 to test a rule against; the adapter takes a JM number a consumer routes to it, such as one a
 universal provider names YunExpress for.
 
+A YT waybill may go on with U and three digits. The tracker answers such a number as a waybill
+of its own, by the whole number, so detection names YunExpress for it and the adapter asks for
+it whole.
+
 Its tracker also answers by the Aramex New Zealand `MX` label of a parcel YunExpress hands to
 Aramex there: the reply names YunExpress's own waybill and gives the label as the last mile's
 number. The adapter takes such a label a consumer routes to it, and binds it only to a reply

@@ -25,7 +25,8 @@ const API = 'https://services.yuntrack.com/Track/Query';
 const MAX_BYTES = 1_000_000;
 
 // YunExpress's waybills: YT and sixteen digits, or JM and sixteen digits for some routes, which its tracker binds alike.
-export const YUNEXPRESS_NUMBER = /^(?:YT|JM)\d{16}$/;
+// A YT waybill may go on with U and three digits, a waybill of its own that the tracker binds by the whole number.
+export const YUNEXPRESS_NUMBER = /^(?:YT\d{16}(?:U\d{3})?|JM\d{16})$/;
 // Aramex New Zealand's MX labels, by which the tracker also answers for the parcels YunExpress hands to Aramex there.
 const ARAMEX_NZ_LABEL = /^MX\d{10}$/;
 // ETdropship's labels: ET and the sixteen digits of the YT waybill it relabels, which its own tracker asks for as YT.

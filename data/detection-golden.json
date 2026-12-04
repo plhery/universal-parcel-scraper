@@ -128500,6 +128500,14 @@
     ]
   },
   {
+    "input": "YT2699900799999998U001",
+    "carrier": "yunexpress",
+    "confidence": "high",
+    "candidates": [
+      "yunexpress"
+    ]
+  },
+  {
     "input": "YT660296803GB",
     "carrier": "royal-mail",
     "confidence": "high",

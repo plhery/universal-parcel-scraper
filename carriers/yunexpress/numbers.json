@@ -350,6 +350,18 @@
         "confidence": "high"
       },
       "note": "ETdropship's tracking page gives this label as its example and says its labels keep the carrier number's digits behind ET. Its YT waybill had no history when checked."
+    },
+    {
+      "number": "YT2699900799999998U001",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-04",
+      "expect": {
+        "carrier": "yunexpress",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the layout of a waybill YunExpress's tracker binds by the whole number: YT, sixteen digits, U and three digits. No public page shows one. Its date part names no day of the year."
     }
   ]
 }

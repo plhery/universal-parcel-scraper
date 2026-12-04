@@ -82,6 +82,10 @@ test('YunExpress capture is restricted to the exact public page and one valid pa
   }
   assert.equal(await attachTrackingCapture({}, yunUrl, { captureResponses: [yunApi + '?other=1'] }), undefined);
   assert.equal(await attachTrackingCapture({}, yunUrl.replace(yunNumber, 'JA0000000000000001'), { captureResponses: [yunApi] }), undefined);
+  for (const suffix of ['U01', 'U0001', 'A001']) {
+    assert.equal(await attachTrackingCapture({}, yunUrl.replace(yunNumber, yunNumber + suffix), { captureResponses: [yunApi] }), undefined);
+  }
+  assert.equal(await attachTrackingCapture({}, yunUrl.replace(yunNumber, 'JM0000000000000001U001'), { captureResponses: [yunApi] }), undefined);
 });
 
 test('YunExpress captures only the browser POST for exactly the requested NumberList', async () => {
@@ -110,6 +114,16 @@ test('YunExpress captures a JM waybill as it captures a YT one', async () => {
   await respond(yunReply(jm), { method: 'POST', requestBody: yunRequest([jm]) });
   await capture.settle(100);
   assert.equal((await capture.drain()).capturedResponses[0]?.body, yunReply(jm));
+});
+
+test('YunExpress captures a YT waybill that U and three digits continue by the whole number', async () => {
+  const waybill = `${yunNumber}U001`;
+  const { capture, respond } = await fixture(yunUrl.replace(yunNumber, waybill), yunApi);
+  await respond(yunReply(waybill), { method: 'POST', requestBody: yunRequest([yunNumber]) });
+  assert.equal(capture.hasResponse(), false);
+  await respond(yunReply(waybill), { method: 'POST', requestBody: yunRequest([waybill]) });
+  await capture.settle(100);
+  assert.equal((await capture.drain()).capturedResponses[0]?.body, yunReply(waybill));
 });
 
 test('YunExpress captures an Aramex New Zealand label as it captures a waybill', async () => {

@@ -49,6 +49,21 @@ describe('YunExpress captured response projection', () => {
     expect(parse(payload, jm).events).toHaveLength(14);
     expect(() => parse(payload, NUMBER)).toThrow('different or ambiguous');
   });
+  it('binds a YT waybill that U and three digits continue by the whole number', () => {
+    const waybill = `${NUMBER}U001`;
+    expect(normalizeYunExpressNumber(waybill.toLowerCase())).toBe(waybill);
+    expect(yunExpressTrackingUrl(waybill)).toBe(`https://www.yuntrack.com/parcelTracking?id=${waybill}`);
+    for (const bad of [`${NUMBER}U01`, `${NUMBER}U0001`, `${NUMBER}A001`, 'JM0000000000000001U001']) {
+      expect(() => normalizeYunExpressNumber(bad)).toThrow(InvalidInputError);
+    }
+    const payload = fixture();
+    payload.ResultList[0].Id = waybill;
+    payload.ResultList[0].TrackInfo.WaybillNumber = waybill;
+    expect(parse(payload, waybill).events).toHaveLength(14);
+    expect(() => parse(payload, NUMBER)).toThrow('different or ambiguous');
+    payload.ResultList[0].TrackInfo.WaybillNumber = NUMBER;
+    expect(() => parse(payload, waybill)).toThrow('inconsistent parcel identity');
+  });
   it('binds an Aramex New Zealand label to the waybill YunExpress handed over with it', () => {
     const label = 'MX0000000017';
     const payload = fixture();

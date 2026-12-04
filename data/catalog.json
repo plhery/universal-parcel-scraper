@@ -4378,6 +4378,10 @@
         "confidence": "high"
       },
       {
+        "pattern": "^YT\\d{16}U\\d{3}$",
+        "confidence": "high"
+      },
+      {
         "pattern": "^ET\\d{16}$",
         "confidence": "high"
       }
