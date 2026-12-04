@@ -105,12 +105,14 @@ const PROVINCE_CLOCKS: Readonly<Record<string, readonly string[]>> = {
  * Ontario's and Québec's scans carried their own offsets. It labels some of British Columbia's
  * sorting scans -05:00, which it shows hours after the instant that label gives, and others with
  * the -08:00 the province no longer keeps. The wall clock is read on the province's main clock. A
- * label that holds on one of its clocks, as in an hour a clock change repeats, stands.
+ * label that holds on one of its clocks, as in an hour a clock change repeats, stands. So does a UTC
+ * label: British Columbia's pickup scans carry one, and on Vancouver's clock they would fall after
+ * the moment they were first read and after the sorting scans that follow them.
  */
 function provinceClock(local: string, offset: string, region: string): string | null {
   const zones = Object.hasOwn(PROVINCE_CLOCKS, region) ? PROVINCE_CLOCKS[region]! : [];
   const labelled = DateTime.fromISO(`${local}${offset}`, { setZone: true });
-  if (!zones.length || !labelled.isValid) return null;
+  if (!zones.length || !labelled.isValid || labelled.offset === 0) return null;
   if (zones.some(zone => labelled.setZone(zone).toFormat("yyyy-MM-dd'T'HH:mm:ss") === local)) return null;
   return isoTime(local, zones[0]!)?.iso ?? null;
 }

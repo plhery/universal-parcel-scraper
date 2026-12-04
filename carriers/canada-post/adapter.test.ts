@@ -231,6 +231,10 @@ describe('Canada Post clock and estimate boundaries', () => {
       scan('BC STANDARD', 'BC', '2026-11-27', '17:00:00', '-08:00'),
       scan('BC MOUNTAIN', 'BC', '2026-12-01', '07:00:00', '-07:00'),
       scan('BC KOOTENAY', 'BC', '2026-07-30', '10:00:00', '-06:00'),
+      // Live shape: British Columbia's pickup scans came labelled UTC, and on Vancouver's clock fell after the
+      // moment they were first read and after the sorting scans that followed them.
+      scan('BC PICKUP', 'BC', '2026-11-27', '21:00:00', 'Z'),
+      scan('BC PICKUP ZERO', 'BC', '2026-11-27', '20:00:00', '+00:00'),
     );
     const times = Object.fromEntries(parse(p, MOVING_NUMBER).events!.filter(event => event.provider_code === '0405').map(event => [event.location, event.time]));
     expect(times).toEqual({
@@ -240,6 +244,7 @@ describe('Canada Post clock and estimate boundaries', () => {
       // On Vancouver's clock, which time zone data from 2026e keeps on -07:00 and earlier data turns back to -08:00.
       'BC EASTERN, BC': isoTime('2026-11-30T19:00:00', 'America/Vancouver')!.iso, 'BC STANDARD, BC': isoTime('2026-11-27T17:00:00', 'America/Vancouver')!.iso,
       'BC MOUNTAIN, BC': '2026-12-01T07:00:00-07:00', 'BC KOOTENAY, BC': '2026-07-30T10:00:00-06:00',
+      'BC PICKUP, BC': '2026-11-27T21:00:00Z', 'BC PICKUP ZERO, BC': '2026-11-27T20:00:00Z',
     });
   });
 
