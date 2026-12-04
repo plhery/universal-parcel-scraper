@@ -306,6 +306,7 @@ export const plainHttpFrontDoors = {
   'lightcone-scm': 'its tracker is a Hualei tenant on 101.33.239.205:8082, served over plain HTTP only',
   lingdong: 'its tracker is a Hualei tenant on tms.lingdong56.com:8082, served over plain HTTP only',
   'lingyun-supply-chain': 'its tracker is a Hualei tenant on 139.224.228.168:8082, served over plain HTTP only',
+  'linlong-logistics': 'its tracker is a Kingtrans K5 install on k5.cnllexp.com:9696, served over plain HTTP only',
   lishunda: 'its tracker is an rtb56 tenant on xmlsd.rtb56.com, served over plain HTTP only',
   logtt: 'its tracker is an rtb56 tenant on order.logtt.com, served over plain HTTP only',
   'lulu-express': 'its tracker is an rtb56 tenant on szcxsd.rtb56.com, served over plain HTTP only',
