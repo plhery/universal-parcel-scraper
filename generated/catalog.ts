@@ -7350,6 +7350,78 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "aaf": {
+    "displayName": "AAF",
+    "color": "#c8102e",
+    "aliases": [
+      "深圳市美通供应链有限公司",
+      "美通供应链"
+    ],
+    "countries": [
+      "CN",
+      "DE",
+      "GB",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aaf",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.szaaf.com/",
+    "trackingUrlTemplate": "https://www.szaaf.com/",
+    "trackingSearchUrl": "https://www.szaaf.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "aaiex": {
+    "displayName": "AAIEX",
+    "color": "#1a5fb4",
+    "aliases": [
+      "AAIEX国际物流",
+      "湖州美航国际货运代理有限公司"
+    ],
+    "countries": [
+      "AU",
+      "CN",
+      "GB",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aaiex",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.aaiex.com/tracking",
+    "trackingUrlTemplate": "https://www.aaiex.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "https://www.aaiex.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "www.aaiex.com",
+          "aaiex.com"
+        ],
+        "pathPattern": "^/tracking$",
+        "params": [
+          "tracknum"
+        ]
+      },
+      {
+        "domains": [
+          "www.aaiex.com"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "ab-courier": {
     "displayName": "A&B Courier",
     "color": "#004890",
@@ -9692,6 +9764,42 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track-your-packages/?$",
         "params": [
           "tracking_num"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "aknien": {
+    "displayName": "Aknien",
+    "color": "#a1864e",
+    "aliases": [
+      "尼恩国际物流",
+      "尼恩供应链",
+      "尼恩供应链管理（上海）有限公司"
+    ],
+    "countries": [
+      "CN",
+      "MX",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aknien",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.aknien.cn/logisticTracking?code={trackingNumber}",
+    "trackingSearchUrl": "http://www.aknien.cn/logisticTracking",
+    "linkRules": [
+      {
+        "domains": [
+          "www.aknien.cn",
+          "aknien.cn"
+        ],
+        "pathPattern": "^/(?:en/)?logisticTracking$",
+        "params": [
+          "code"
         ]
       }
     ],
@@ -13444,7 +13552,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Athens",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "asap-couriers",
+      "localClocks": true
     },
     "canaryUrl": "https://asapcouriers.gr/tracking",
     "trackingUrlTemplate": "https://asapcouriers.gr/tracking?number={trackingNumber}",
@@ -14629,6 +14738,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "az-traders": {
+    "displayName": "AZ Traders",
+    "color": "#0d47a1",
+    "aliases": [
+      "AZ TRADERS",
+      "AZ Business Solution",
+      "AZ Traders China"
+    ],
+    "countries": [
+      "CN",
+      "PK"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "az-traders",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.azbusinesssolution.com/track-your-shipment/",
+    "trackingUrlTemplate": "https://www.azbusinesssolution.com/track-your-shipment/",
+    "trackingSearchUrl": "https://www.azbusinesssolution.com/track-your-shipment/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "azems": {
     "displayName": "Azer Express Post",
@@ -15890,6 +16024,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "beitai-international": {
+    "displayName": "Beitai International",
+    "color": "#1f5fa8",
+    "aliases": [
+      "北泰国际",
+      "北泰国际货运",
+      "深圳市北泰国际货运代理有限公司",
+      "BTGJ56"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "beitai-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://btwl.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://btwl.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://btwl.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "btwl.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "beiyi": {
     "displayName": "Beiyi Logistics",
     "color": "#0850a0",
@@ -17008,6 +17177,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "bic-logi-service": {
+    "displayName": "BicLogi Service",
+    "color": "#e60012",
+    "aliases": [
+      "ビックロジサービス",
+      "株式会社ビックロジサービス",
+      "Bic Logi Service"
+    ],
+    "countries": [
+      "JP"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Tokyo",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bic-logi-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://trace.delivery-tms.jp/",
+    "trackingUrlTemplate": "https://trace.delivery-tms.jp/status?voucher={trackingNumber}",
+    "trackingSearchUrl": "https://trace.delivery-tms.jp/",
+    "linkRules": [
+      {
+        "domains": [
+          "trace.delivery-tms.jp"
+        ],
+        "pathPattern": "^/status$",
+        "params": [
+          "voucher"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "big-smart": {
     "displayName": "Big Smart",
     "color": "#2f2f5e",
@@ -17607,6 +17810,42 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "blue-leopard": {
+    "displayName": "Blue Leopard",
+    "color": "#1c5fc4",
+    "aliases": [
+      "蓝豹云仓",
+      "蓝豹云仓供应链",
+      "深圳市蓝豹云仓供应链有限公司",
+      "LAMBAOYUNCANG",
+      "Blue Leopard Supply Chain",
+      "lb-56"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "blue-leopard"
+    },
+    "canaryUrl": "https://lby.linkl.com.cn/tracking/result.html",
+    "trackingUrlTemplate": "https://lby.linkl.com.cn/tracking/result.html?nos={trackingNumber}",
+    "trackingSearchUrl": "https://lby.linkl.com.cn/tracking/",
+    "linkRules": [
+      {
+        "domains": [
+          "lby.linkl.com.cn"
+        ],
+        "pathPattern": "^/tracking/result\\.html$",
+        "params": [
+          "nos"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "blue-marble-global-services": {
     "displayName": "Blue Marble Global Services",
     "color": "#2d2b7c",
@@ -17631,6 +17870,48 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/bluemarble/home/[Ww]izard_[Tt]racking\\.asp$",
         "params": [
           "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "blue-sky-courier": {
+    "displayName": "Blue Sky Courier",
+    "color": "#3b3891",
+    "aliases": [
+      "Bue Sky Courier",
+      "BluSky Courier and Cargo"
+    ],
+    "countries": [
+      "IN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Kolkata",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "blue-sky-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://authorcodesoftware.in/bluesky/mastertracking.aspx",
+    "trackingUrlTemplate": "https://authorcodesoftware.in/bluesky/mastertracking.aspx?AWB={trackingNumber}",
+    "trackingSearchUrl": "https://authorcodesoftware.in/blueskyweb/INDEX.html",
+    "linkRules": [
+      {
+        "domains": [
+          "authorcodesoftware.in"
+        ],
+        "pathPattern": "^/blueskyweb/Tracking\\.html$",
+        "params": [
+          "awb"
+        ]
+      },
+      {
+        "domains": [
+          "authorcodesoftware.in"
+        ],
+        "pathPattern": "^/bluesky/mastertracking\\.aspx$",
+        "params": [
+          "AWB"
         ]
       }
     ],
@@ -20045,6 +20326,51 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "byond-global-ship": {
+    "displayName": "BYond Global Ship",
+    "color": "#1565c0",
+    "aliases": [
+      "比洋云仓",
+      "深圳市比洋云仓物流科技有限公司",
+      "BYond",
+      "Byond Express",
+      "byondglobalship"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "byond-global-ship",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://45.117.195.246:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://www.byondglobalship.com/html/query.html",
+    "linkRules": [
+      {
+        "domains": [
+          "45.117.195.246"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      },
+      {
+        "domains": [
+          "www.byondglobalship.com",
+          "byondglobalship.com"
+        ],
+        "pathPattern": "^/html/query\\.html$",
+        "params": [
+          "no"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "bypost": {
     "displayName": "Bypost",
@@ -22943,6 +23269,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "chenhang-international": {
+    "displayName": "Chenhang International",
+    "color": "#00838f",
+    "aliases": [
+      "Chenhang",
+      "ChenHang Logistics",
+      "Huizhou Chenhang International Freight Forwarding Co., LTD",
+      "Chenhang International Freight Forwarding",
+      "chenhangyt"
+    ],
+    "countries": [
+      "CN",
+      "US",
+      "CA",
+      "GB",
+      "DE",
+      "FR",
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chenhang-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.i-oms.cn/",
+    "trackingUrlTemplate": "https://www.i-oms.cn/#/ImplantOrdertracking?to=one&serialNumber={trackingNumber}&options=0&companyNo=CHYT",
+    "trackingSearchUrl": "https://www.chenhangyt.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "chenxi-international": {
     "displayName": "Chenxi International",
     "color": "#2a7f62",
@@ -23008,6 +23366,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "chessyoung": {
+    "displayName": "ChessYoung International",
+    "color": "#008ae2",
+    "aliases": [
+      "ChessYoung",
+      "棋洋国际",
+      "棋洋物流",
+      "深圳棋洋国际物流有限公司"
+    ],
+    "countries": [
+      "CN",
+      "HK"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chessyoung",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://chessyoung.com/",
+    "trackingSearchUrl": "http://chessyoung.com/wuliu2.html",
+    "linkRules": [],
     "detectionRules": []
   },
   "chf-global-logistics": {
@@ -23103,6 +23486,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/chicago/home/[Ww]izard_[Tt]racking\\.asp$",
         "params": [
           "Tracking"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "chijie-cross-border": {
+    "displayName": "Chijie Cross-border",
+    "color": "#c62828",
+    "aliases": [
+      "驰捷跨境",
+      "驰捷跨境电商物流（江西）有限公司",
+      "驰捷",
+      "cjk56"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chijie-cross-border"
+    },
+    "canaryUrl": "https://cjkj.linkl.com.cn/tracking/result.html",
+    "trackingUrlTemplate": "https://cjkj.linkl.com.cn/tracking/result.html?nos={trackingNumber}",
+    "trackingSearchUrl": "https://www.cjk56.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "cjkj.linkl.com.cn"
+        ],
+        "pathPattern": "^/tracking/result\\.html$",
+        "params": [
+          "nos"
         ]
       }
     ],
@@ -25018,6 +25435,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "cnyt": {
+    "displayName": "CNYT",
+    "color": "#e65100",
+    "aliases": [
+      "菜鸟运通",
+      "深圳市菜鸟运通国际货运代理有限公司",
+      "Cainiao Yuntong",
+      "cainiaoyuntong"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cnyt"
+    },
+    "canaryUrl": "https://cnyt.linkl.com.cn/tracking/result.html",
+    "trackingUrlTemplate": "https://cnyt.linkl.com.cn/tracking/result.html?nos={trackingNumber}",
+    "trackingSearchUrl": "https://cnyt.linkl.com.cn/tracking/",
+    "linkRules": [
+      {
+        "domains": [
+          "cnyt.linkl.com.cn"
+        ],
+        "pathPattern": "^/tracking/result\\.html$",
+        "params": [
+          "nos"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "code-transport": {
     "displayName": "Code Transport",
     "color": "#080838",
@@ -26397,6 +26848,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "cosmart-cargo": {
+    "displayName": "Cosmart Cargo",
+    "color": "#6a1b9a",
+    "aliases": [
+      "HUIZT",
+      "汇智通",
+      "汇智通国际",
+      "汇智通国际货运代理有限公司",
+      "COSMART CARGO SERVICES CO.,LIMITED",
+      "Shenzhen COSMART International Freight Forwarding Co., Ltd."
+    ],
+    "countries": [
+      "CN",
+      "KR"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cosmart-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://fms.yunwuyun.com/routes-ywy.html",
+    "trackingSearchUrl": "https://fms.yunwuyun.com/routes-ywy.html?tenantCode=HZT",
+    "linkRules": [],
     "detectionRules": []
   },
   "costco-logistics": {
@@ -27833,6 +28311,43 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/?$",
         "params": [
           "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "cxc-express": {
+    "displayName": "CXC Express",
+    "color": "#2d8048",
+    "aliases": [
+      "CXC快遞",
+      "CXC快遞中心",
+      "CXC快遞中心有限公司",
+      "CXC Express Limited"
+    ],
+    "countries": [
+      "HK"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Hong_Kong",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cxc-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cxc.hk/track",
+    "trackingUrlTemplate": "https://cxc.hk/track?code={trackingNumber}",
+    "trackingSearchUrl": "https://cxc.hk/track",
+    "helpUrl": "https://cxc.hk/",
+    "linkRules": [
+      {
+        "domains": [
+          "cxc.hk",
+          "cxc.com.hk"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "code"
         ]
       }
     ],
@@ -30164,6 +30679,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "dezhengtong": {
+    "displayName": "Dezhengtong Supply Chain",
+    "color": "#c8161d",
+    "aliases": [
+      "德正通",
+      "德正通供应链",
+      "深圳市德正通供应链管理有限公司",
+      "DZT Logistics"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dezhengtong",
+      "localClocks": true
+    },
+    "canaryUrl": "https://dztlogistics.kingtrans.net/WebTrack",
+    "trackingUrlTemplate": "https://dztlogistics.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://dztlogistics.kingtrans.net/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "dztlogistics.kingtrans.net"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "dg-transporte": {
     "displayName": "DG Transporte",
     "color": "#7bc144",
@@ -31427,6 +31977,42 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track/?$",
         "params": [
           "waybillnumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "djoulde-group": {
+    "displayName": "Djoulde Group",
+    "color": "#16a34a",
+    "aliases": [
+      "DjouldeGroup",
+      "Djoulde Group Tracking",
+      "DjouldeTrack",
+      "trackingdjouldegroup.com"
+    ],
+    "countries": [
+      "CA",
+      "GN"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "djoulde-group"
+    },
+    "canaryUrl": "https://www.trackingdjouldegroup.com/track",
+    "trackingUrlTemplate": "https://www.trackingdjouldegroup.com/track?q={trackingNumber}",
+    "trackingSearchUrl": "https://www.trackingdjouldegroup.com/track",
+    "linkRules": [
+      {
+        "domains": [
+          "www.trackingdjouldegroup.com",
+          "trackingdjouldegroup.com"
+        ],
+        "pathPattern": "^/track$",
+        "params": [
+          "q"
         ]
       }
     ],
@@ -33411,6 +33997,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "dps-logistics": {
+    "displayName": "DPS Logistics",
+    "color": "#1d5fd1",
+    "aliases": [
+      "达派思",
+      "达派思供应链",
+      "深圳市达派思供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dps-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.worlddps.com/order-serch",
+    "trackingSearchUrl": "https://www.worlddps.com/order-serch",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "dpx-express": {
     "displayName": "DPX Express",
     "color": "#b9203e",
@@ -34356,6 +34965,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "e-suda": {
+    "displayName": "E-Suda International Logistics",
+    "color": "#c62828",
+    "aliases": [
+      "E-Suda",
+      "ESD",
+      "俄速达",
+      "深圳市俄速达国际物流有限公司",
+      "E-Suda (ShenZhen) International Logistics Co., Ltd."
+    ],
+    "countries": [
+      "CN",
+      "RU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "e-suda"
+    },
+    "canaryUrl": "https://v6.hstsz.com/oms/",
+    "trackingUrlTemplate": "https://v6.hstsz.com/oms/#/logisticsTracking?companyId=80100&nos={trackingNumber}",
+    "trackingSearchUrl": "https://v6.hstsz.com/oms/#/logisticsTracking?companyId=80100",
+    "linkRules": [
+      {
+        "domains": [
+          "v6.hstsz.com"
+        ],
+        "pathPattern": "^/oms/?$",
+        "fragment": "^/logisticsTracking\\?(?=(?:.*&)?companyId=80100(?:&|$))(?:.*&)?nos=([^&,]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "e24metro-ca": {
     "displayName": "E24",
     "color": "#545859",
@@ -34975,6 +35618,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "ecom-care": {
+    "displayName": "ECOMCARE",
+    "color": "#f47e1f",
+    "aliases": [
+      "ECOM CARE",
+      "Ecom.care"
+    ],
+    "countries": [
+      "CN",
+      "HK"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ecom-care",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ecom.care/track",
+    "trackingUrlTemplate": "https://ecom.care/track/{trackingNumber}",
+    "trackingSearchUrl": "https://ecom.care/track",
+    "helpUrl": "https://ecom.care/",
+    "linkRules": [
+      {
+        "domains": [
+          "ecom.care"
+        ],
+        "path": "^/track/(EC-[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5})/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "ecom-logistics": {
     "displayName": "Ecom Logistics",
     "color": "#3598dd",
@@ -35565,6 +36240,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "eking-express": {
+    "displayName": "EKING Express",
+    "color": "#1c64c8",
+    "aliases": [
+      "EKING EXPRESS",
+      "ekingex.com"
+    ],
+    "countries": [
+      "CN",
+      "KR"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Seoul",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "eking-express"
+    },
+    "canaryUrl": "https://track.ekingex.com/",
+    "trackingSearchUrl": "https://track.ekingex.com/",
+    "linkRules": [],
+    "detectionRules": []
   },
   "ekuaiyun-supply-chain": {
     "displayName": "Ekuaiyun Supply Chain",
@@ -36924,6 +37621,85 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/?$",
         "params": [
           "w"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "equator-intl": {
+    "displayName": "Equator International",
+    "color": "#0a6ebd",
+    "aliases": [
+      "Equator Intl",
+      "浙江赤道",
+      "浙江赤道供应链",
+      "浙江赤道供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "equator-intl",
+      "localClocks": true
+    },
+    "canaryUrl": "https://track.ywcd56.com/",
+    "trackingUrlTemplate": "https://track.ywcd56.com/#/MultiWaybillTrackSimple?num={trackingNumber}",
+    "trackingSearchUrl": "https://track.ywcd56.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "track.ywcd56.com"
+        ],
+        "pathPattern": "^/?$",
+        "fragment": "^/MultiWaybillTrackSimple\\?(?:.*&)?(?:num|waybills)=([^&,]+)(?=&|$)"
+      },
+      {
+        "domains": [
+          "ywcd56.com",
+          "www.ywcd56.com"
+        ],
+        "pathPattern": "^/?$",
+        "fragment": "^/Waybill\\?(?:.*&)?num=([^&]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
+  "equatorial-supply-chain": {
+    "displayName": "Equatorial Supply Chain",
+    "color": "#16317e",
+    "aliases": [
+      "Chidao Supply Chain",
+      "Chidao Group",
+      "赤道供应链",
+      "深圳赤道供应链",
+      "深圳赤道供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "equatorial-supply-chain",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.chidaogroup.com/query",
+    "trackingUrlTemplate": "https://www.chidaogroup.com/query?id={trackingNumber}",
+    "trackingSearchUrl": "https://www.chidaogroup.com/query",
+    "helpUrl": "https://www.chidaogroup.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "chidaogroup.com",
+          "www.chidaogroup.com"
+        ],
+        "pathPattern": "^/query/?$",
+        "params": [
+          "id"
         ]
       }
     ],
@@ -40639,6 +41415,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "femtoo": {
+    "displayName": "Femtoo",
+    "color": "#00897b",
+    "aliases": [
+      "飞秒跨境物流",
+      "飞秒供应链",
+      "飞秒跨境供应链"
+    ],
+    "countries": [
+      "CN",
+      "AE",
+      "SA",
+      "KW",
+      "QA",
+      "BH",
+      "OM"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "femtoo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://look.femtoo.cn/",
+    "trackingUrlTemplate": "https://look.femtoo.cn/?code={trackingNumber}",
+    "trackingSearchUrl": "https://www.femtoo.cn/index.php/index/lists.html?catname=track",
+    "linkRules": [
+      {
+        "domains": [
+          "look.femtoo.cn"
+        ],
+        "pathPattern": "^/?$",
+        "query": "^(?:.*&)?code=([^&,]+)(?=&|$)"
+      }
+    ],
+    "detectionRules": []
+  },
   "fengcai": {
     "displayName": "Fengcai Supply Chain",
     "color": "#d9480f",
@@ -41424,7 +42238,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Colombo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "fits-cargo",
+      "localClocks": true
     },
     "canaryUrl": "https://eightd.net/track-shipments",
     "trackingSearchUrl": "https://eightd.net/track-shipments",
@@ -42609,6 +43424,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "fps-australia": {
+    "displayName": "Famous Pacific Shipping Australia",
+    "color": "#092f57",
+    "aliases": [
+      "FPS Australia",
+      "Famous Pacific Shipping (Vic)",
+      "Famous Pacific Shipping (QLD)",
+      "Famous Pacific Shipping (WA)"
+    ],
+    "countries": [
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Australia/Melbourne",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "fps-australia",
+      "localClocks": true
+    },
+    "canaryUrl": "https://track.fpsaus.com.au/",
+    "trackingSearchUrl": "https://track.fpsaus.com.au/",
+    "helpUrl": "https://www.fpsaus.com.au/contact-us/",
+    "linkRules": [],
     "detectionRules": []
   },
   "fracht": {
@@ -48440,6 +49280,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "haba-trans": {
+    "displayName": "Haba Trans Logistique",
+    "color": "#1E3A8A",
+    "aliases": [
+      "Haba Trans",
+      "HabaTrans",
+      "haba-trans.ca"
+    ],
+    "countries": [
+      "CA",
+      "CI"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "haba-trans"
+    },
+    "canaryUrl": "https://haba-trans.ca/",
+    "trackingUrlTemplate": "https://haba-trans.ca/suivi/{trackingNumber}",
+    "trackingSearchUrl": "https://haba-trans.ca/",
+    "linkRules": [
+      {
+        "domains": [
+          "haba-trans.ca",
+          "www.haba-trans.ca"
+        ],
+        "path": "^/suivi/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
+  },
   "hadeland-bud": {
     "displayName": "Hadeland Bud",
     "color": "#f3bb45",
@@ -50985,6 +51857,49 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "hka-express": {
+    "displayName": "HKA Express",
+    "color": "#0d47a1",
+    "aliases": [
+      "海卡空通",
+      "上海海卡空通供应链管理有限公司",
+      "HKA",
+      "hkaexpress"
+    ],
+    "countries": [
+      "CN",
+      "US",
+      "CA",
+      "GB",
+      "DE",
+      "FR",
+      "JP",
+      "KR",
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hka-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hkaexpress.com/trajectoryQuery.html",
+    "trackingUrlTemplate": "https://hkaexpress.com/trajectoryQuery.html?logisticsNo={trackingNumber}",
+    "trackingSearchUrl": "https://hkaexpress.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "hkaexpress.com"
+        ],
+        "pathPattern": "^/trajectoryQuery\\.html$",
+        "params": [
+          "logisticsNo"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "hkd-express": {
     "displayName": "HKD Express",
     "color": "#140b68",
@@ -52742,6 +53657,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "huaan-logistics": {
+    "displayName": "Huaan Logistics",
+    "color": "#0b5aa6",
+    "aliases": [
+      "华岸物流",
+      "深圳市华岸物流有限公司",
+      "HAWL Express"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "huaan-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://81.71.23.146:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://81.71.23.146:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "81.71.23.146"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "huafeng-xintai": {
     "displayName": "Huafeng Xintai Freight",
     "color": "#333333",
@@ -53086,6 +54034,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "huanqiutong": {
+    "displayName": "Huanqiutong",
+    "color": "#004797",
+    "aliases": [
+      "HUANQIUTONG",
+      "环球通物流",
+      "深圳市环球通物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "huanqiutong",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://47.112.98.253:5007/#/tracking?order={trackingNumber}",
+    "trackingSearchUrl": "http://47.112.98.253:5007/#/tracking",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "huanshi": {
     "displayName": "Huanshi Freight",
     "color": "#ff9900",
@@ -53236,6 +54207,49 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/trackIndex\\.htm$",
         "params": [
           "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "huanyue-international": {
+    "displayName": "Huanyue International",
+    "color": "#1f6fb2",
+    "aliases": [
+      "环越国际",
+      "义乌环越",
+      "义乌市环越国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "huanyue-international",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ywhygj.rtb56.com/track_query.aspx",
+    "trackingUrlTemplate": "https://ywhygj.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "https://ywhygj.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "ywhygj.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      },
+      {
+        "domains": [
+          "hyfba.cn"
+        ],
+        "pathPattern": "^/search_order\\.aspx$",
+        "params": [
+          "trackNumber"
         ]
       }
     ],
@@ -54793,7 +55807,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Athens",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "icc-courier-gr",
+      "localClocks": true
     },
     "canaryUrl": "https://icccourier.gr/voucher/search",
     "trackingUrlTemplate": "https://icccourier.gr/voucher/search?voucher={trackingNumber}",
@@ -60635,6 +61650,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "jinyue-freight": {
+    "displayName": "Jinyue Freight",
+    "color": "#409eff",
+    "aliases": [
+      "Jinyue International",
+      "Jinyue International Logistics",
+      "今越国际",
+      "今越国际物流",
+      "上海今越国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jinyue-freight",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.jinyuefreight.com/track",
+    "trackingUrlTemplate": "https://www.jinyuefreight.com/track?no={trackingNumber}",
+    "trackingSearchUrl": "https://www.jinyuefreight.com/track",
+    "helpUrl": "https://www.jinyuefreight.com/contact",
+    "linkRules": [
+      {
+        "domains": [
+          "jinyuefreight.com",
+          "www.jinyuefreight.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "no"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "jisuhang-supply-chain": {
     "displayName": "Jisuhang Supply Chain",
     "color": "#333333",
@@ -66277,6 +67330,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "lensen-international": {
+    "displayName": "Lensen International",
+    "color": "#1f3f8f",
+    "aliases": [
+      "联昇国际",
+      "LENSEN",
+      "Shenzhen Lensen International Freight Forwarding",
+      "Shenzhen Lensen International Freight Forwarder",
+      "lensenair"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "lensen-international"
+    },
+    "canaryUrl": "https://ls.linkl.com.cn/tracking/result.html",
+    "trackingUrlTemplate": "https://ls.linkl.com.cn/tracking/result.html?nos={trackingNumber}",
+    "trackingSearchUrl": "https://ls.linkl.com.cn/tracking/",
+    "linkRules": [
+      {
+        "domains": [
+          "ls.linkl.com.cn"
+        ],
+        "pathPattern": "^/tracking/result\\.html$",
+        "params": [
+          "nos"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "leopards-courier": {
     "displayName": "Leopards Courier",
     "color": "#ffcb05",
@@ -66663,7 +67751,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "lezhong",
+      "localClocks": true
     },
     "canaryUrl": "https://www.lzfba.cn/",
     "trackingUrlTemplate": "https://www.lzfba.cn/track.html?c={trackingNumber}",
@@ -67610,6 +68699,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "line-drive-trucking": {
+    "displayName": "Line Drive Trucking",
+    "color": "#fbda1d",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "line-drive-trucking",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.carrierlogistics.com/scripts/ldtn.pol/facts.htm",
+    "trackingUrlTemplate": "https://tracking.carrierlogistics.com/scripts/ldtn.pol/boldetail.htm?wbtn=PRO&wpro1={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.carrierlogistics.com/scripts/ldtn.pol/facts.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/ldtn\\.pol/boldetail\\.htm$",
+        "params": [
+          "wpro1"
+        ]
+      },
+      {
+        "domains": [
+          "tracking.carrierlogistics.com"
+        ],
+        "pathPattern": "^/scripts/ldtn\\.pol/facts\\.htm$",
+        "params": [
+          "pronum"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "linear-logistics": {
     "displayName": "Linear Logistics",
     "color": "#003d6a",
@@ -67898,6 +69025,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "linlong-logistics": {
+    "displayName": "Linlong Logistics",
+    "color": "#1d5aa6",
+    "aliases": [
+      "琳龙物流",
+      "琳龙国际物流",
+      "厦门琳龙物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "linlong-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://k5.cnllexp.com:9696/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "http://k5.cnllexp.com:9696/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "k5.cnllexp.com"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "lion-parcel": {
     "displayName": "Lion Parcel",
@@ -70582,6 +71742,42 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://mahex.com/tracking",
     "helpUrl": "https://mahex.com/customer-support",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "maidatong": {
+    "displayName": "Maidatong International",
+    "color": "#1a4fa0",
+    "aliases": [
+      "迈达通国际",
+      "迈达通国际物流",
+      "深圳市迈达通国际物流有限公司",
+      "Shenzhen Maidatong International Logistics",
+      "MDTGJ"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "maidatong"
+    },
+    "canaryUrl": "https://mdt.linkl.com.cn/tracking/result.html",
+    "trackingUrlTemplate": "https://mdt.linkl.com.cn/tracking/result.html?nos={trackingNumber}",
+    "trackingSearchUrl": "https://mdt.linkl.com.cn/tracking/",
+    "helpUrl": "https://www.maidatong.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "mdt.linkl.com.cn"
+        ],
+        "pathPattern": "^/tracking/result\\.html$",
+        "params": [
+          "nos"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "maifeng-international": {
@@ -74013,6 +75209,42 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "mingyu-logistics": {
+    "displayName": "Mingyu Logistics",
+    "color": "#0b4f9c",
+    "aliases": [
+      "铭宇国际物流",
+      "深圳铭宇国际物流有限公司",
+      "MIYU EXPRESS",
+      "Mingyu International Logistics",
+      "miyu56"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mingyu-logistics"
+    },
+    "canaryUrl": "https://my.linkl.com.cn/tracking/result.html",
+    "trackingUrlTemplate": "https://my.linkl.com.cn/tracking/result.html?nos={trackingNumber}",
+    "trackingSearchUrl": "https://my.linkl.com.cn/tracking/",
+    "helpUrl": "https://www.miyu56.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "my.linkl.com.cn"
+        ],
+        "pathPattern": "^/tracking/result\\.html$",
+        "params": [
+          "nos"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "minimax-express": {
     "displayName": "Minimax Express",
     "color": "#c8102e",
@@ -74080,6 +75312,43 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/tracking/?$",
         "params": [
           "consign_note"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "minxiang-international": {
+    "displayName": "Minxiang International",
+    "color": "#0b5cad",
+    "aliases": [
+      "民祥国际",
+      "民祥国际物流",
+      "深圳市民祥国际物流有限公司",
+      "MXL",
+      "MAXON Logistics",
+      "mxlexp"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "minxiang-international"
+    },
+    "canaryUrl": "https://mx.linkl.com.cn/tracking/result.html",
+    "trackingUrlTemplate": "https://mx.linkl.com.cn/tracking/result.html?nos={trackingNumber}",
+    "trackingSearchUrl": "https://mx.linkl.com.cn/tracking/",
+    "helpUrl": "https://www.mxlexp.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "mx.linkl.com.cn"
+        ],
+        "pathPattern": "^/tracking/result\\.html$",
+        "params": [
+          "nos"
         ]
       }
     ],
@@ -74201,6 +75470,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "miton": {
+    "displayName": "Miton",
+    "color": "#ff5000",
+    "aliases": [
+      "飞越集运",
+      "gxmiton"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "miton",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.gxmiton.com/postdh.php",
+    "trackingSearchUrl": "https://www.gxmiton.com/postdh.php",
+    "linkRules": [],
     "detectionRules": []
   },
   "mixpakk": {
@@ -76313,6 +77604,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingSearchUrl": "https://newaytransport.com.au/track/",
     "helpUrl": "https://newaytransport.com.au/contact/",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "newpackets": {
+    "displayName": "NewPackets",
+    "color": "#1565c0",
+    "aliases": [
+      "New Packets"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "newpackets",
+      "localClocks": true
+    },
+    "canaryUrl": "https://newpackets.com/",
+    "trackingUrlTemplate": "https://newpackets.com/?nums={trackingNumber}",
+    "trackingSearchUrl": "https://newpackets.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "newpackets.com",
+          "www.newpackets.com"
+        ],
+        "pathPattern": "^/?$",
+        "query": "^(?:.*&)?nums=([^&,]+)(?=&|$)"
+      }
+    ],
     "detectionRules": []
   },
   "news-pack-india": {
@@ -79338,6 +80660,32 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "ouxiang-oversize": {
+    "displayName": "Ouxiang Oversize",
+    "color": "#c8161d",
+    "aliases": [
+      "Ouxiang",
+      "欧象超大件",
+      "欧象",
+      "Chaodajian",
+      "深圳市欧罗巴大件物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ouxiang-oversize",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.chaodajian.com/",
+    "trackingSearchUrl": "https://sys.chaodajian.com/index.html#/cloud/app/tms/client/track?type=1",
+    "helpUrl": "https://www.chaodajian.com/",
+    "linkRules": [],
     "detectionRules": []
   },
   "ouyaxing": {
@@ -83993,7 +85341,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Moscow",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "pony-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.ponyexpress.ru/support/servisy-samoobsluzhivaniya/track/",
     "trackingUrlTemplate": "https://www.ponyexpress.ru/support/servisy-samoobsluzhivaniya/track/?_&trace_ids={trackingNumber}",
@@ -93070,6 +94419,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "scs-express": {
+    "displayName": "SCS Express",
+    "color": "#32742c",
+    "aliases": [
+      "SCSExpress"
+    ],
+    "countries": [
+      "HK",
+      "CN",
+      "TW"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Hong_Kong",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "scs-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.scsexpress.com/",
+    "trackingUrlTemplate": "https://www.scsexpress.com/",
+    "trackingSearchUrl": "https://www.scsexpress.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "sdh-express": {
     "displayName": "Lightning Monkey",
     "color": "#e50015",
@@ -94449,6 +95822,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/WebTrack$",
         "params": [
           "bills"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "shanghai-wanxiang": {
+    "displayName": "Shanghai Wanxiang International",
+    "color": "#1c499e",
+    "aliases": [
+      "万翔国际",
+      "上海万翔国际",
+      "上海万翔国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shanghai-wanxiang",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://122.51.127.203:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://122.51.127.203:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "122.51.127.203"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
         ]
       }
     ],
@@ -96164,6 +97570,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "shouzheng-supply-chain": {
+    "displayName": "Shouzheng Supply Chain",
+    "color": "#1d4f91",
+    "aliases": [
+      "SZWL",
+      "守正物流",
+      "守正供应链",
+      "深圳守正供应链"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shouzheng-supply-chain",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://szsz.rtb56.com/track_query.aspx",
+    "trackingSearchUrl": "http://szsz.rtb56.com/track_query.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "szsz.rtb56.com"
+        ],
+        "pathPattern": "^/track_query\\.aspx$",
+        "params": [
+          "track_number"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "showl": {
     "displayName": "Showl",
     "color": "#26b7bc",
@@ -96474,6 +97914,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://www.shunbang.vip/",
     "trackingSearchUrl": "https://www.shunbang.vip/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "shuncang-express": {
+    "displayName": "Shuncang Express",
+    "color": "#1b5fad",
+    "aliases": [
+      "顺仓",
+      "顺仓科技",
+      "顺仓科技（深圳）有限公司",
+      "Shuncang Technology"
+    ],
+    "countries": [
+      "CN",
+      "GB",
+      "DE",
+      "FR",
+      "IT",
+      "ES",
+      "NL",
+      "US",
+      "CA",
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "shuncang-express"
+    },
+    "trackingUrlTemplate": "https://www.sc-express.cn/",
+    "trackingSearchUrl": "http://120.79.98.64:8888/#/track",
     "linkRules": [],
     "detectionRules": []
   },
@@ -99002,6 +100474,39 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "spectran": {
+    "displayName": "Spectran",
+    "color": "#c8102e",
+    "aliases": [
+      "Spectran Inc"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "spectran",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tracking.shipspectran.com/",
+    "trackingUrlTemplate": "https://tracking.shipspectran.com/?track={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.shipspectran.com/",
+    "helpUrl": "https://shipspectran.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "tracking.shipspectran.com"
+        ],
+        "pathPattern": "^/$",
+        "params": [
+          "track"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "sped-trans": {
     "displayName": "Sped Trans",
     "color": "#f47216",
@@ -99965,6 +101470,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "srh-express": {
+    "displayName": "SRH Express",
+    "color": "#e60012",
+    "aliases": [
+      "赛瑞达",
+      "赛瑞达物流",
+      "深圳市赛瑞达国际物流有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "srh-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.srh-express.com/index/index/search",
+    "trackingUrlTemplate": "https://www.srh-express.com/index/index/search?express_no={trackingNumber}",
+    "trackingSearchUrl": "https://www.srh-express.com/index/index/search",
+    "linkRules": [
+      {
+        "domains": [
+          "srh-express.com",
+          "www.srh-express.com"
+        ],
+        "pathPattern": "^/index/index/search$",
+        "params": [
+          "express_no"
+        ]
+      }
+    ],
+    "detectionRules": []
   },
   "sri-lanka-post": {
     "displayName": "Sri Lanka Post",
@@ -102553,6 +104093,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "taiyu-logistics": {
+    "displayName": "Taiyu Logistics",
+    "color": "#d87d05",
+    "aliases": [
+      "TYL",
+      "泰裕物流",
+      "广州泰裕物流有限公司",
+      "Guangzhou Maxwell Logistics"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "taiyu-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.ty-logis.com/en/wl-search?keys={trackingNumber}",
+    "trackingSearchUrl": "http://www.ty-logis.com/en/wl-search",
+    "linkRules": [
+      {
+        "domains": [
+          "www.ty-logis.com"
+        ],
+        "pathPattern": "^/(?:en/wl-search|%E7%89%A9%E6%B5%81%E6%9F%A5%E8%AF%A2)$",
+        "params": [
+          "keys"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "takesend": {
     "displayName": "Take Send",
     "color": "#6638b6",
@@ -104032,6 +105606,32 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "tengxin": {
+    "displayName": "TENGXIN",
+    "color": "#1d4f91",
+    "aliases": [
+      "腾信物流",
+      "浙江腾信国际物流",
+      "Zhejiang Tengxin International Logistics",
+      "TX FBA"
+    ],
+    "countries": [
+      "CN",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tengxin",
+      "localClocks": true
+    },
+    "canaryUrl": "https://txfba.com/track/",
+    "trackingUrlTemplate": "https://txfba.com/",
+    "trackingSearchUrl": "https://txfba.com/track/",
+    "linkRules": [],
     "detectionRules": []
   },
   "tengyou-international": {
@@ -115182,6 +116782,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "wrea": {
+    "displayName": "WREA",
+    "color": "#1e6fd9",
+    "aliases": [
+      "WREA LLC"
+    ],
+    "countries": [
+      "US",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "America/Los_Angeles",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wrea",
+      "localClocks": true
+    },
+    "canaryUrl": "https://marveadise.com/",
+    "trackingUrlTemplate": "https://marveadise.com/",
+    "trackingSearchUrl": "https://marveadise.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "wse-logistics": {
     "displayName": "WSE Logistics",
     "color": "#0f9f57",
@@ -117426,7 +119049,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Athens",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "xp-courier",
+      "localClocks": true
     },
     "canaryUrl": "https://www.xpcourier.gr/track",
     "trackingUrlTemplate": "https://www.xpcourier.gr/track?identifier={trackingNumber}",
@@ -118779,6 +120403,34 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "ydkj": {
+    "displayName": "YDKJ",
+    "color": "#1a5fb4",
+    "aliases": [
+      "易达跨境",
+      "易达跨境供应链",
+      "易达（深圳）跨境供应链管理有限公司",
+      "Yida Cross-Border Supply Chain"
+    ],
+    "countries": [
+      "CN",
+      "NL",
+      "BE",
+      "DE",
+      "GB"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ydkj",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.fba11.com/",
+    "trackingSearchUrl": "http://www.fba11.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yemen-post": {
     "displayName": "Yemen Post",
     "color": "#015ba7",
@@ -119171,6 +120823,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "yifeng-jiyun": {
+    "displayName": "Yifeng Jiyun",
+    "color": "#2f318b",
+    "aliases": [
+      "一丰集运",
+      "一豐集運",
+      "yfji"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yifeng-jiyun",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.yfji.net/postdh.php",
+    "trackingSearchUrl": "https://www.yfji.net/postdh.php",
+    "linkRules": [],
     "detectionRules": []
   },
   "yiheng-international": {
@@ -122209,6 +123884,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "yunwujie": {
+    "displayName": "YUNWUJIE",
+    "color": "#0b6bcb",
+    "aliases": [
+      "运无界",
+      "深圳市运无忧"
+    ],
+    "countries": [
+      "CN",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yunwujie",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.yunwuj.com/",
+    "trackingUrlTemplate": "https://www.yunwuj.com/",
+    "trackingSearchUrl": "https://www.yunwuj.com/index/track",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "yunyi-express": {
     "displayName": "Yunyi International Express",
     "color": "#333333",
@@ -123035,6 +124734,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "zengyuan-logistics": {
+    "displayName": "Zengyuan International Logistics",
+    "color": "#0b4ea2",
+    "aliases": [
+      "Zengyuan Logistics",
+      "增沅物流",
+      "增沅国际物流"
+    ],
+    "countries": [
+      "CN",
+      "MM",
+      "PK",
+      "MA",
+      "AF"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zengyuan-logistics"
+    },
+    "canaryUrl": "https://www.zywlchina.cn/",
+    "trackingUrlTemplate": "https://www.zywlchina.cn/",
+    "trackingSearchUrl": "https://www.zywlchina.cn/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "zerodistanze": {
     "displayName": "Zerodistanze",
     "color": "#002466",
@@ -123329,6 +125055,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track/?$",
         "params": [
           "ttn"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "zhengbao-international": {
+    "displayName": "Zhengbao International",
+    "color": "#0f4c81",
+    "aliases": [
+      "正报国际",
+      "正报国际物流",
+      "深圳正报国际物流有限公司",
+      "Zhengbao"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zhengbao-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://139.186.78.151:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://139.186.78.151:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "139.186.78.151"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
         ]
       }
     ],
@@ -125516,6 +127276,8 @@ export const CARRIER_IDS = [
   "a3-transport",
   "aaa-cooper",
   "aae",
+  "aaf",
+  "aaiex",
   "ab-courier",
   "abacus-express-logistics",
   "abc-cargo-express",
@@ -125591,6 +127353,7 @@ export const CARRIER_IDS = [
   "akash-ganga",
   "akaz",
   "akis-express",
+  "aknien",
   "akropost",
   "aks-express",
   "aland-post",
@@ -125740,6 +127503,7 @@ export const CARRIER_IDS = [
   "avis-logistics",
   "axis-global-freight",
   "aymakan",
+  "az-traders",
   "azems",
   "azerpost",
   "azucourier",
@@ -125781,6 +127545,7 @@ export const CARRIER_IDS = [
   "beijie-international",
   "beiran-supply-chain",
   "beirui-logistics",
+  "beitai-international",
   "beiyi",
   "bejot",
   "bel",
@@ -125814,6 +127579,7 @@ export const CARRIER_IDS = [
   "bhoomi-enterprises",
   "bhs-logistics",
   "bhutan-post",
+  "bic-logi-service",
   "big-smart",
   "big-tex-delivery-service",
   "bigexpress-au",
@@ -125831,7 +127597,9 @@ export const CARRIER_IDS = [
   "blex56",
   "blitznow",
   "blue-express",
+  "blue-leopard",
   "blue-marble-global-services",
+  "blue-sky-courier",
   "blueair-logistics",
   "bluebull",
   "bluecare-express",
@@ -125904,6 +127672,7 @@ export const CARRIER_IDS = [
   "bvb-expresso",
   "bvc-logistics",
   "byhd",
+  "byond-global-ship",
   "bypost",
   "byt",
   "c3x",
@@ -125996,11 +127765,14 @@ export const CARRIER_IDS = [
   "chengxiao-international",
   "chengyangex",
   "chengzhi-supply-chain",
+  "chenhang-international",
   "chenxi-international",
   "chenyu-freight",
+  "chessyoung",
   "chf-global-logistics",
   "chic-express",
   "chicago-messenger-service",
+  "chijie-cross-border",
   "chilexpress",
   "china-airlines-cargo",
   "china-railway-express",
@@ -126057,6 +127829,7 @@ export const CARRIER_IDS = [
   "cn-express-za",
   "cne",
   "cnk-express",
+  "cnyt",
   "code-transport",
   "codexpress",
   "colis-gros-volume",
@@ -126099,6 +127872,7 @@ export const CARRIER_IDS = [
   "corrida-do-tempo",
   "cosco-shipping-lines",
   "coship",
+  "cosmart-cargo",
   "costco-logistics",
   "cot-uy",
   "cotaxi",
@@ -126145,6 +127919,7 @@ export const CARRIER_IDS = [
   "custom-companies",
   "cvc",
   "cwiq-cargo",
+  "cxc-express",
   "cxi-trucking",
   "cycloon",
   "cyprus-post",
@@ -126216,6 +127991,7 @@ export const CARRIER_IDS = [
   "devtrans",
   "dex-i",
   "dex-pk",
+  "dezhengtong",
   "dg-transporte",
   "dgr-transportes",
   "dhl-ecommerce-es",
@@ -126251,6 +128027,7 @@ export const CARRIER_IDS = [
   "diwuzhou-international",
   "dixin-international",
   "diyi-supply-chain",
+  "djoulde-group",
   "dk-express-gr",
   "dk-logistics-ee",
   "dm-express-me",
@@ -126301,6 +128078,7 @@ export const CARRIER_IDS = [
   "dpdex",
   "dpe-express",
   "dpex",
+  "dps-logistics",
   "dpx-express",
   "dpx-logistics",
   "dragon-star-curier",
@@ -126329,6 +128107,7 @@ export const CARRIER_IDS = [
   "e-commerce-international",
   "e-fun-logistics",
   "e-pick",
+  "e-suda",
   "e24metro-ca",
   "eac-cn",
   "eagle-air-freight",
@@ -126346,6 +128125,7 @@ export const CARRIER_IDS = [
   "eco-courier",
   "eco-express-ae",
   "ecohai",
+  "ecom-care",
   "ecom-logistics",
   "econt",
   "ecourier",
@@ -126362,6 +128142,7 @@ export const CARRIER_IDS = [
   "egypt-post",
   "eimskip",
   "ekart",
+  "eking-express",
   "ekuaiyun-supply-chain",
   "el-express",
   "elevate-pack",
@@ -126401,6 +128182,8 @@ export const CARRIER_IDS = [
   "epost-global",
   "eps-cross-border",
   "epx-courier",
+  "equator-intl",
+  "equatorial-supply-chain",
   "equick",
   "erc-delivery-service",
   "eritrea-post",
@@ -126514,6 +128297,7 @@ export const CARRIER_IDS = [
   "feitu",
   "feixiang-henan",
   "feiyue-global",
+  "femtoo",
   "fengcai",
   "fengchi-jiyun",
   "fengda-international",
@@ -126576,6 +128360,7 @@ export const CARRIER_IDS = [
   "fowode-international",
   "foxpost",
   "foz-post",
+  "fps-australia",
   "fracht",
   "fragilepak",
   "franch-express",
@@ -126748,6 +128533,7 @@ export const CARRIER_IDS = [
   "gzfst",
   "gzyl",
   "h-and-f-logistics",
+  "haba-trans",
   "hadeland-bud",
   "haibeitong",
   "haichengda",
@@ -126831,6 +128617,7 @@ export const CARRIER_IDS = [
   "hj-transportes",
   "hjwl",
   "hjyt",
+  "hka-express",
   "hkd-express",
   "hlog-transportes",
   "hltop",
@@ -126889,6 +128676,7 @@ export const CARRIER_IDS = [
   "hst-express",
   "htt-logistics",
   "hua-express",
+  "huaan-logistics",
   "huafeng-xintai",
   "huaguo-cross-border",
   "huahai-express",
@@ -126900,11 +128688,13 @@ export const CARRIER_IDS = [
   "hualinsheng",
   "huanfang-xingtong",
   "huanqiudi",
+  "huanqiutong",
   "huanshi",
   "huanxing-suda",
   "huanya-baishi",
   "huanyi-international",
   "huanyu-jiamei",
+  "huanyue-international",
   "huaqi-express",
   "huarui-freight",
   "huasheng-int",
@@ -127128,6 +128918,7 @@ export const CARRIER_IDS = [
   "jinxinda-international",
   "jinyangcheng",
   "jinyangsheng",
+  "jinyue-freight",
   "jisuhang-supply-chain",
   "jisuyunda",
   "jitong-express",
@@ -127302,6 +129093,7 @@ export const CARRIER_IDS = [
   "leiyu-international",
   "lekuai-logistics",
   "leman",
+  "lensen-international",
   "leopards-courier",
   "lerdex",
   "leschaco",
@@ -127344,6 +129136,7 @@ export const CARRIER_IDS = [
   "lindao-express",
   "line-1-logistics",
   "line-clear",
+  "line-drive-trucking",
   "linear-logistics",
   "lingdong",
   "lingfan-international",
@@ -127352,6 +129145,7 @@ export const CARRIER_IDS = [
   "lingxun-logistics",
   "lingyun-supply-chain",
   "linhan",
+  "linlong-logistics",
   "lion-parcel",
   "lion-queen",
   "lionwheel",
@@ -127435,6 +129229,7 @@ export const CARRIER_IDS = [
   "magnum-transportation",
   "magyar-posta",
   "mahex",
+  "maidatong",
   "maifeng-international",
   "mail-alliance",
   "mail-express-it",
@@ -127543,12 +129338,15 @@ export const CARRIER_IDS = [
   "minghong-logistics",
   "mingyang",
   "mingyang-xingju",
+  "mingyu-logistics",
   "minimax-express",
   "minster-worldwide",
+  "minxiang-international",
   "minya-express",
   "mira-transportes",
   "miracle-international",
   "mission-express",
+  "miton",
   "mixpakk",
   "mm-cargo-services",
   "mms-courier",
@@ -127619,6 +129417,7 @@ export const CARRIER_IDS = [
   "new-creation-international",
   "new-post-vn",
   "neway-transport",
+  "newpackets",
   "news-pack-india",
   "next-day-express",
   "next-level-delivery",
@@ -127708,6 +129507,7 @@ export const CARRIER_IDS = [
   "ouke-cross-border",
   "oumeijia",
   "ousu-international",
+  "ouxiang-oversize",
   "ouyaxing",
   "overnite",
   "overseaex",
@@ -128122,6 +129922,7 @@ export const CARRIER_IDS = [
   "schoeni",
   "scic",
   "score-japan",
+  "scs-express",
   "sdh-express",
   "sdk-express",
   "se-national-transport",
@@ -128165,6 +129966,7 @@ export const CARRIER_IDS = [
   "shanggeng",
   "shanghai-quanna",
   "shanghai-wanqing",
+  "shanghai-wanxiang",
   "shangliu-supply-chain",
   "shangpin-sutong",
   "shangruiyuan",
@@ -128218,6 +130020,7 @@ export const CARRIER_IDS = [
   "shopini-world",
   "shoplazza-logistics",
   "shouwu",
+  "shouzheng-supply-chain",
   "showl",
   "shree-anjani",
   "shree-mahabali-express",
@@ -128226,6 +130029,7 @@ export const CARRIER_IDS = [
   "shree-nandan",
   "shuangzimen",
   "shunbang-express",
+  "shuncang-express",
   "shunfeida-international",
   "shunheng-supply-chain",
   "shunjie",
@@ -128303,6 +130107,7 @@ export const CARRIER_IDS = [
   "spark-kz",
   "spc-worldwide-express",
   "specialized-freight-carriers",
+  "spectran",
   "sped-trans",
   "spediamo",
   "spedire",
@@ -128327,6 +130132,7 @@ export const CARRIER_IDS = [
   "spx-th",
   "spx-tw",
   "spx-vn",
+  "srh-express",
   "sri-lanka-post",
   "srilankan-cargo",
   "srj",
@@ -128408,6 +130214,7 @@ export const CARRIER_IDS = [
   "t-group",
   "ta-transportes",
   "tailwind-shipping-lines",
+  "taiyu-logistics",
   "takesend",
   "tamarindo-express",
   "tamdis",
@@ -128453,6 +130260,7 @@ export const CARRIER_IDS = [
   "teng-hong",
   "tenghui",
   "tengshun-supply-chain",
+  "tengxin",
   "tengyou-international",
   "tengyuan-international",
   "tengyun",
@@ -128799,6 +130607,7 @@ export const CARRIER_IDS = [
   "wp-ground",
   "wpe-freight-services",
   "wpx",
+  "wrea",
   "wse-logistics",
   "wuluba-international",
   "wusuda-international",
@@ -128914,6 +130723,7 @@ export const CARRIER_IDS = [
   "ycex",
   "ycs-logistics",
   "ydh",
+  "ydkj",
   "yemen-post",
   "yfhex",
   "yha",
@@ -128926,6 +130736,7 @@ export const CARRIER_IDS = [
   "yifanus",
   "yifei",
   "yifei-yida",
+  "yifeng-jiyun",
   "yiheng-international",
   "yihua-logistics",
   "yijiangky",
@@ -129025,6 +130836,7 @@ export const CARRIER_IDS = [
   "yunsu-supply-chain",
   "yuntor",
   "yuntuo",
+  "yunwujie",
   "yunyi-express",
   "yunyi-scm",
   "yurtici-kargo",
@@ -129051,6 +130863,7 @@ export const CARRIER_IDS = [
   "zecheng",
   "zedcarz",
   "zeleris",
+  "zengyuan-logistics",
   "zerodistanze",
   "zes-express",
   "zetian-international",
@@ -129060,6 +130873,7 @@ export const CARRIER_IDS = [
   "zhejiang-yiming",
   "zhejiang-yitong",
   "zheldor",
+  "zhengbao-international",
   "zhenghao",
   "zhengqing-logistics",
   "zhenhang",
@@ -129275,6 +131089,8 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "a3-transport": [],
   "aaa-cooper": [],
   "aae": [],
+  "aaf": [],
+  "aaiex": [],
   "ab-courier": [],
   "abacus-express-logistics": [],
   "abc-cargo-express": [],
@@ -129350,6 +131166,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "akash-ganga": [],
   "akaz": [],
   "akis-express": [],
+  "aknien": [],
   "akropost": [],
   "aks-express": [],
   "aland-post": [],
@@ -129499,6 +131316,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "avis-logistics": [],
   "axis-global-freight": [],
   "aymakan": ["aymakan-1"],
+  "az-traders": [],
   "azems": [],
   "azerpost": [],
   "azucourier": [],
@@ -129540,6 +131358,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "beijie-international": [],
   "beiran-supply-chain": [],
   "beirui-logistics": [],
+  "beitai-international": [],
   "beiyi": [],
   "bejot": [],
   "bel": [],
@@ -129573,6 +131392,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "bhoomi-enterprises": [],
   "bhs-logistics": [],
   "bhutan-post": [],
+  "bic-logi-service": [],
   "big-smart": [],
   "big-tex-delivery-service": [],
   "bigexpress-au": [],
@@ -129590,7 +131410,9 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "blex56": [],
   "blitznow": [],
   "blue-express": [],
+  "blue-leopard": [],
   "blue-marble-global-services": [],
+  "blue-sky-courier": [],
   "blueair-logistics": [],
   "bluebull": [],
   "bluecare-express": ["bluecare-express-1"],
@@ -129663,6 +131485,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "bvb-expresso": [],
   "bvc-logistics": [],
   "byhd": ["byhd-1"],
+  "byond-global-ship": [],
   "bypost": [],
   "byt": ["byt-1"],
   "c3x": [],
@@ -129755,11 +131578,14 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "chengxiao-international": [],
   "chengyangex": [],
   "chengzhi-supply-chain": [],
+  "chenhang-international": [],
   "chenxi-international": [],
   "chenyu-freight": [],
+  "chessyoung": [],
   "chf-global-logistics": [],
   "chic-express": [],
   "chicago-messenger-service": [],
+  "chijie-cross-border": [],
   "chilexpress": [],
   "china-airlines-cargo": [],
   "china-railway-express": [],
@@ -129816,6 +131642,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "cn-express-za": [],
   "cne": ["cne-1"],
   "cnk-express": [],
+  "cnyt": [],
   "code-transport": [],
   "codexpress": [],
   "colis-gros-volume": [],
@@ -129858,6 +131685,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "corrida-do-tempo": [],
   "cosco-shipping-lines": [],
   "coship": [],
+  "cosmart-cargo": [],
   "costco-logistics": ["costco-logistics-1"],
   "cot-uy": [],
   "cotaxi": [],
@@ -129904,6 +131732,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "custom-companies": [],
   "cvc": [],
   "cwiq-cargo": [],
+  "cxc-express": [],
   "cxi-trucking": [],
   "cycloon": ["cycloon-1"],
   "cyprus-post": ["cyprus-post-s10"],
@@ -129975,6 +131804,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "devtrans": [],
   "dex-i": [],
   "dex-pk": ["dex-pk-1"],
+  "dezhengtong": [],
   "dg-transporte": [],
   "dgr-transportes": [],
   "dhl-ecommerce-es": ["dhl-ecommerce-es-1","dhl-ecommerce-es-2","dhl-ecommerce-es-3"],
@@ -130010,6 +131840,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "diwuzhou-international": [],
   "dixin-international": [],
   "diyi-supply-chain": [],
+  "djoulde-group": [],
   "dk-express-gr": [],
   "dk-logistics-ee": [],
   "dm-express-me": [],
@@ -130060,6 +131891,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dpdex": ["dpdex-1"],
   "dpe-express": [],
   "dpex": [],
+  "dps-logistics": [],
   "dpx-express": [],
   "dpx-logistics": [],
   "dragon-star-curier": [],
@@ -130088,6 +131920,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "e-commerce-international": ["e-commerce-international-1"],
   "e-fun-logistics": [],
   "e-pick": [],
+  "e-suda": [],
   "e24metro-ca": [],
   "eac-cn": [],
   "eagle-air-freight": [],
@@ -130105,6 +131938,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "eco-courier": [],
   "eco-express-ae": [],
   "ecohai": [],
+  "ecom-care": [],
   "ecom-logistics": ["ecom-logistics-1"],
   "econt": ["econt-1"],
   "ecourier": ["ecourier-1"],
@@ -130121,6 +131955,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "egypt-post": ["egypt-post-1","egypt-post-s10"],
   "eimskip": [],
   "ekart": ["ekart-ecommerce","ekart-merchant"],
+  "eking-express": [],
   "ekuaiyun-supply-chain": [],
   "el-express": [],
   "elevate-pack": [],
@@ -130160,6 +131995,8 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "epost-global": ["epost-global-1"],
   "eps-cross-border": [],
   "epx-courier": [],
+  "equator-intl": [],
+  "equatorial-supply-chain": [],
   "equick": ["equick-eqk"],
   "erc-delivery-service": [],
   "eritrea-post": [],
@@ -130273,6 +132110,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "feitu": [],
   "feixiang-henan": [],
   "feiyue-global": [],
+  "femtoo": [],
   "fengcai": [],
   "fengchi-jiyun": [],
   "fengda-international": [],
@@ -130335,6 +132173,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "fowode-international": [],
   "foxpost": ["foxpost-1","foxpost-home-delivery"],
   "foz-post": [],
+  "fps-australia": [],
   "fracht": [],
   "fragilepak": ["fragilepak-1"],
   "franch-express": [],
@@ -130507,6 +132346,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "gzfst": [],
   "gzyl": ["gzyl-1","gzyl-2"],
   "h-and-f-logistics": [],
+  "haba-trans": [],
   "hadeland-bud": [],
   "haibeitong": [],
   "haichengda": [],
@@ -130590,6 +132430,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hj-transportes": [],
   "hjwl": ["hjwl-1"],
   "hjyt": [],
+  "hka-express": [],
   "hkd-express": [],
   "hlog-transportes": ["hlog-transportes-1"],
   "hltop": [],
@@ -130648,6 +132489,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hst-express": [],
   "htt-logistics": [],
   "hua-express": [],
+  "huaan-logistics": [],
   "huafeng-xintai": [],
   "huaguo-cross-border": [],
   "huahai-express": [],
@@ -130659,11 +132501,13 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hualinsheng": [],
   "huanfang-xingtong": [],
   "huanqiudi": [],
+  "huanqiutong": [],
   "huanshi": [],
   "huanxing-suda": [],
   "huanya-baishi": [],
   "huanyi-international": [],
   "huanyu-jiamei": [],
+  "huanyue-international": [],
   "huaqi-express": [],
   "huarui-freight": [],
   "huasheng-int": [],
@@ -130887,6 +132731,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jinxinda-international": [],
   "jinyangcheng": [],
   "jinyangsheng": [],
+  "jinyue-freight": [],
   "jisuhang-supply-chain": [],
   "jisuyunda": [],
   "jitong-express": [],
@@ -131061,6 +132906,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "leiyu-international": [],
   "lekuai-logistics": [],
   "leman": [],
+  "lensen-international": [],
   "leopards-courier": [],
   "lerdex": [],
   "leschaco": [],
@@ -131103,6 +132949,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lindao-express": [],
   "line-1-logistics": [],
   "line-clear": [],
+  "line-drive-trucking": [],
   "linear-logistics": [],
   "lingdong": ["lingdong-1"],
   "lingfan-international": [],
@@ -131111,6 +132958,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "lingxun-logistics": ["lingxun-logistics-1"],
   "lingyun-supply-chain": [],
   "linhan": ["linhan-1"],
+  "linlong-logistics": [],
   "lion-parcel": ["lion-parcel-1"],
   "lion-queen": [],
   "lionwheel": [],
@@ -131194,6 +133042,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "magnum-transportation": [],
   "magyar-posta": ["magyar-posta-s10","magyar-posta-domestic","magyar-posta-package","magyar-posta-letter","magyar-posta-europe-standard"],
   "mahex": [],
+  "maidatong": [],
   "maifeng-international": [],
   "mail-alliance": [],
   "mail-express-it": [],
@@ -131302,12 +133151,15 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "minghong-logistics": [],
   "mingyang": [],
   "mingyang-xingju": [],
+  "mingyu-logistics": [],
   "minimax-express": [],
   "minster-worldwide": [],
+  "minxiang-international": [],
   "minya-express": [],
   "mira-transportes": [],
   "miracle-international": [],
   "mission-express": [],
+  "miton": [],
   "mixpakk": [],
   "mm-cargo-services": [],
   "mms-courier": [],
@@ -131378,6 +133230,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "new-creation-international": [],
   "new-post-vn": [],
   "neway-transport": [],
+  "newpackets": [],
   "news-pack-india": [],
   "next-day-express": [],
   "next-level-delivery": [],
@@ -131467,6 +133320,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ouke-cross-border": [],
   "oumeijia": [],
   "ousu-international": [],
+  "ouxiang-oversize": [],
   "ouyaxing": [],
   "overnite": [],
   "overseaex": [],
@@ -131881,6 +133735,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "schoeni": [],
   "scic": [],
   "score-japan": [],
+  "scs-express": [],
   "sdh-express": [],
   "sdk-express": [],
   "se-national-transport": [],
@@ -131924,6 +133779,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shanggeng": [],
   "shanghai-quanna": [],
   "shanghai-wanqing": [],
+  "shanghai-wanxiang": [],
   "shangliu-supply-chain": [],
   "shangpin-sutong": [],
   "shangruiyuan": [],
@@ -131977,6 +133833,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shopini-world": [],
   "shoplazza-logistics": [],
   "shouwu": ["shouwu-1"],
+  "shouzheng-supply-chain": [],
   "showl": [],
   "shree-anjani": [],
   "shree-mahabali-express": [],
@@ -131985,6 +133842,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shree-nandan": [],
   "shuangzimen": [],
   "shunbang-express": [],
+  "shuncang-express": [],
   "shunfeida-international": [],
   "shunheng-supply-chain": [],
   "shunjie": [],
@@ -132062,6 +133920,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "spark-kz": [],
   "spc-worldwide-express": [],
   "specialized-freight-carriers": [],
+  "spectran": [],
   "sped-trans": [],
   "spediamo": [],
   "spedire": [],
@@ -132086,6 +133945,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "spx-th": ["spx-th-1","spx-th-2"],
   "spx-tw": ["spx-tw-1"],
   "spx-vn": ["spx-vn-1","spx-vn-2"],
+  "srh-express": [],
   "sri-lanka-post": [],
   "srilankan-cargo": [],
   "srj": [],
@@ -132167,6 +134027,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "t-group": ["t-group-1"],
   "ta-transportes": [],
   "tailwind-shipping-lines": [],
+  "taiyu-logistics": [],
   "takesend": ["takesend-1"],
   "tamarindo-express": [],
   "tamdis": [],
@@ -132212,6 +134073,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "teng-hong": [],
   "tenghui": [],
   "tengshun-supply-chain": [],
+  "tengxin": [],
   "tengyou-international": [],
   "tengyuan-international": [],
   "tengyun": ["tengyun-1"],
@@ -132558,6 +134420,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "wp-ground": [],
   "wpe-freight-services": [],
   "wpx": [],
+  "wrea": [],
   "wse-logistics": [],
   "wuluba-international": [],
   "wusuda-international": [],
@@ -132673,6 +134536,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ycex": [],
   "ycs-logistics": [],
   "ydh": ["ydh-1"],
+  "ydkj": [],
   "yemen-post": [],
   "yfhex": [],
   "yha": [],
@@ -132685,6 +134549,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yifanus": [],
   "yifei": [],
   "yifei-yida": [],
+  "yifeng-jiyun": [],
   "yiheng-international": [],
   "yihua-logistics": [],
   "yijiangky": [],
@@ -132784,6 +134649,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yunsu-supply-chain": [],
   "yuntor": [],
   "yuntuo": [],
+  "yunwujie": [],
   "yunyi-express": [],
   "yunyi-scm": [],
   "yurtici-kargo": [],
@@ -132810,6 +134676,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zecheng": ["zecheng-1"],
   "zedcarz": [],
   "zeleris": ["zeleris-1"],
+  "zengyuan-logistics": [],
   "zerodistanze": [],
   "zes-express": ["zes-express-1"],
   "zetian-international": [],
@@ -132819,6 +134686,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zhejiang-yiming": [],
   "zhejiang-yitong": [],
   "zheldor": [],
+  "zhengbao-international": [],
   "zhenghao": [],
   "zhengqing-logistics": [],
   "zhenhang": [],
