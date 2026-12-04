@@ -51,6 +51,7 @@
     {"wording": "Packaged goods for operation", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Without a code: the Shenzhen warehouse packing the parcel for its line, after the order data."},
     {"wording": "Arriving at the departure airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Without a code: the parcel reaching the airport it flies from."},
     {"wording": "Destination Transfer", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Without a code, between the landing and the clearance: a transfer in the destination country; coded rows of the same wording are InTransit_Other."},
+    {"wording": "Cargo received,under urgent processing", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Without a code, in the destination country after the clearance and a facility's arrival: a facility taking the parcel in and sorting it."},
     {"wording": "Your parcel has been left at a safe place (ATL)", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "Relayed without a code from the delivering partner: left at a safe place under an authority to leave (ATL), the delivery."}
   ]
 }

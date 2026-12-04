@@ -2241,6 +2241,7 @@ describe('declared status maps', () => {
       ['dhlink', 'Parcel received by Transit Facility.', 'in_transit'],
       ['wanbexpress', 'Parcel received by Transit Facility.', 'in_transit'],
       ['wanbexpress', 'Processed at hub', 'in_transit'], ['wanbexpress', 'Shipment received', 'in_transit'],
+      ['jcex', 'Cargo received,under urgent processing', 'in_transit'],
       ['speedpak', 'ITEM ARRIVED AT THE COLLECTION POINT WAITING FOR YOUR COLLECT', 'ready_for_pickup'],
       ['speedpak', 'NOT DELIVERED - TO KEEP DURING THE PRESCRIBED TERM BECAUSE THE ADDRESSEE IS NOT AT HOME LEFT MESSAGE IN THE LETTERBOX', 'failed_attempt'],
       ['shouwu', 'Arrived at the Port', 'in_transit'],
