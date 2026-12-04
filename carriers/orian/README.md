@@ -26,7 +26,8 @@ CAPTCHA is a challenge; the adapter does not solve it. A block page is a challen
 another shape a schema failure, and a 404 or a redirect a transport failure; other HTTP errors
 keep the shared transport's kinds. A shipment without a milestone done or an event is no history,
 with the reason `listed`. A request that fails to reach Orian is tried once more within the
-budget. Recognition makes the same lookup.
+budget. Recognition makes the same lookup. The reader ([`logitude.ts`](logitude.ts)) serves
+e-Cargo's tenant of the same tracker too.
 
 ## Scans and clocks
 

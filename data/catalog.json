@@ -34192,7 +34192,9 @@
     "timezone": "Asia/Jerusalem",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "e-cargo",
+      "recognitionRank": 672,
+      "localClocks": true
     },
     "canaryUrl": "https://e-cargo.co.il/",
     "trackingUrlTemplate": "https://tracking.e-cargo.co.il/CargoTracking/public-tracking/search?searchKey={trackingNumber}",
@@ -34209,7 +34211,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^EC[A-Z]{2}\\d{7}$",
+        "confidence": "low"
+      }
+    ]
   },
   "e-commerce-international": {
     "displayName": "E-Commerce International",

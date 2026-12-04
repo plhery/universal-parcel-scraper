@@ -685,6 +685,7 @@ import { adapter as dyjExpress } from '../carriers/dyj-express/adapter.js';
 import { adapter as dyloExpress } from '../carriers/dylo-express/adapter.js';
 import { adapter as dynalogic } from '../carriers/dynalogic/adapter.js';
 import { adapter as dypaq } from '../carriers/dypaq/adapter.js';
+import { adapter as eCargo } from '../carriers/e-cargo/adapter.js';
 import { adapter as eCommerceInternational } from '../carriers/e-commerce-international/adapter.js';
 import { adapter as eFunLogistics } from '../carriers/e-fun-logistics/adapter.js';
 import { adapter as ePick } from '../carriers/e-pick/adapter.js';
@@ -3658,6 +3659,7 @@ export const REGISTRY: RegistryDefinition = {
     "dylo-express": dyloExpress,
     "dynalogic": dynalogic,
     "dypaq": dypaq,
+    "e-cargo": eCargo,
     "e-commerce-international": eCommerceInternational,
     "e-fun-logistics": eFunLogistics,
     "e-pick": ePick,
@@ -6830,7 +6832,7 @@ export const REGISTRY: RegistryDefinition = {
     "dylo-express": "dylo-express",
     "dynalogic": "dynalogic",
     "dypaq": "dypaq",
-    "e-cargo": "universal",
+    "e-cargo": "e-cargo",
     "e-commerce-international": "e-commerce-international",
     "e-fun-logistics": "e-fun-logistics",
     "e-pick": "e-pick",

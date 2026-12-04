@@ -18,19 +18,67 @@
   "timezone": "Asia/Jerusalem",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "e-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 672
+    },
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "eta",
+    "weight",
+    "destination_country"
+  ],
   "portal": {
     "url": "https://tracking.e-cargo.co.il/CargoTracking/public-tracking/search?searchKey={trackingNumber}",
     "searchUrl": "https://tracking.e-cargo.co.il/CargoTracking/public-tracking/search",
     "helpUrl": "https://e-cargo.co.il/contact/",
     "canaryUrl": "https://e-cargo.co.il/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "provider_code",
+      "eta",
+      "weight",
+      "destination_country",
+      "origin",
+      "destination",
+      "parcel_count",
+      "customer_reference",
+      "sender_name",
+      "pickup_point"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "eta",
+      "weight",
+      "destination_country"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "customer_reference",
+      "sender_name",
+      "pickup_point"
+    ],
+    "unavailable": [
+      "location",
+      "delivered_at",
+      "offset_timestamps",
+      "recipient_name",
+      "recipient_address",
+      "signatory",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {
@@ -43,5 +91,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "e-cargo-1",
+      "pattern": "^EC[A-Z]{2}\\d{7}$",
+      "confidence": "low"
+    }
+  ]
 }

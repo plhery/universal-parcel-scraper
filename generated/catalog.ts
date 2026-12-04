@@ -34197,7 +34197,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Jerusalem",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "e-cargo",
+      "recognitionRank": 672,
+      "localClocks": true
     },
     "canaryUrl": "https://e-cargo.co.il/",
     "trackingUrlTemplate": "https://tracking.e-cargo.co.il/CargoTracking/public-tracking/search?searchKey={trackingNumber}",
@@ -34214,7 +34216,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^EC[A-Z]{2}\\d{7}$",
+        "confidence": "low"
+      }
+    ]
   },
   "e-commerce-international": {
     "displayName": "E-Commerce International",
@@ -129982,7 +129989,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dylo-express": [],
   "dynalogic": [],
   "dypaq": [],
-  "e-cargo": [],
+  "e-cargo": ["e-cargo-1"],
   "e-commerce-international": ["e-commerce-international-1"],
   "e-fun-logistics": [],
   "e-pick": [],

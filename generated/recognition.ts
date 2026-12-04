@@ -161,6 +161,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "dropp": 807,
   "dsv": 436,
   "dynalogic": 120,
+  "e-cargo": 672,
   "early-bird": 350,
   "ecom-logistics": 576,
   "econt": 290,

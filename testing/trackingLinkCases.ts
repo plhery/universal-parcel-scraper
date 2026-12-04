@@ -1938,6 +1938,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'orian', number: '507318264-1',
     route: /^https:\/\/tracking-ecom\.orian\.com\/CargoTracking\/public-tracking\/search\?searchKey=507318264-1$/,
     marker: /We couldn't find the shipment you were looking for/ },
+  // e-Cargo's tenant of the same tracker does the same with its references.
+  { carrier: 'e-cargo', number: 'ECSA9999990',
+    route: /^https:\/\/tracking\.e-cargo\.co\.il\/CargoTracking\/public-tracking\/search\?searchKey=ECSA9999990$/,
+    marker: /We couldn't find the shipment you were looking for/ },
   // The tracking component fills its field in from the address; the reader starts the search.
   { carrier: 'osm-worldwide', number: 'OSM000000ZZ9999ZZ',
     route: /^https:\/\/www\.osmworldwide\.com\/tracking\/\?trackingIds=OSM000000ZZ9999ZZ$/,

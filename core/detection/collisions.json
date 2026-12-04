@@ -9070,6 +9070,15 @@
     "reason": "Post Haste's New Zealand parcels with PHC and nine digits fit the three letters and nine digits Purolator's and TNT Australia's low rules suggest. All three rules are low confidence; direct tracking must confirm the carrier."
   },
   {
+    "shape": "EC, two letters and seven digits",
+    "carriers": [
+      "e-cargo",
+      "post-haste",
+      "team-global-express"
+    ],
+    "reason": "e-Cargo's references with EC, two letters and seven digits fit the four letters and seven digits of a New Zealand sender's consignment number. All three rules are low confidence; direct tracking must confirm the carrier."
+  },
+  {
     "shape": "WEBN and seven digits",
     "carriers": [
       "express-ru",
