@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { russianPostCity, russianPostEnglish, russianPostStage } from './status.js';
+import { russianPostCity, russianPostEnglish, russianPostKeepsStage, russianPostStage } from './status.js';
 
 export const PROVIDER = 'Russian Post';
 
@@ -56,6 +56,8 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   let returnLeg = false;
+  // The stage of the scan before, which an operation that is no movement keeps (`russianPostKeepsStage`).
+  let previous: CarrierEvent['stage'];
   const history: unknown[] = rows;
   for (const row of [...history].reverse()) {
     if (!isRecord(row) || typeof row.operationType !== 'number' || typeof row.operationAttr !== 'number'
@@ -75,17 +77,21 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
     const country = row.countryName == null || row.countryName === '' ? '' : text(row.countryName, 80);
     const location = [city, country].filter(Boolean).join(', ');
     const staged = russianPostStage(code, wording, returnLeg || (row === history[0] && item.isReturned === true));
+    const held = !staged && russianPostKeepsStage(code) ? previous : undefined;
     const event: CarrierEvent = { time, description, provider_code: code, ...(location ? { location } : {}),
-      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+      ...(staged ? { stage: staged.stage, stage_source: staged.source } : held ? { stage: held, stage_source: 'none' as const } : {}) };
+    if (event.stage) previous = event.stage;
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
   // The carrier supplies newest first, including its sequence for equal times.
   const kept = events.filter((event) => !utcCopy(event, events)).reverse();
   const newest = kept[0]!;
+  // The stage comes from the newest scan that is a movement: one that keeps the stage before it decides nothing.
+  const decider = kept.find((event) => event.stage && event.stage_source !== 'none') ?? newest;
   const destination = typeof item.destinationCountryName === 'string' ? countryCode(item.destinationCountryName) : null;
-  return { status: newest.stage ? languageStageStatus(newest.stage as Stage) : 'unknown',
-    ...(newest.stage ? { current_stage: newest.stage, current_stage_source: newest.stage_source } : {}),
+  return { status: decider.stage ? languageStageStatus(decider.stage as Stage) : 'unknown',
+    ...(decider.stage ? { current_stage: decider.stage, current_stage_source: decider.stage_source } : {}),
     last_status_text: newest.description!, last_update: newest.time, expected_delivery: null, events: kept.slice(0, 100),
     ...(kept.length > 100 || (Array.isArray(item.hiddenHistoryList) && item.hiddenHistoryList.length > 0) ? { history_truncated: true } : {}),
     ...(destination ? { destination_country: destination } : {}),

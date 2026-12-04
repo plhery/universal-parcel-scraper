@@ -113,6 +113,28 @@ describe('Russian Post anonymous tracking', () => {
     expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '8.0', description: 'Sorting' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
+  it('reads hybrid mail and the hand-over to the sender, and lets the permitted hand-over (8.52) move nothing', () => {
+    for (const code of ['8.17', '8.30', '8.31']) {
+      expect(statusMapAnswer({ carrier: 'russian-post', providerCode: code, description: 'Hybrid Mail Center' }), code).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '2.7', description: 'Delivered to the sender' })).toEqual({ kind: 'mapped', stage: 'returned' });
+    expect(statusMapAnswer({ carrier: 'russian-post', providerCode: '8.52', description: 'Вручение разрешено' })).toMatchObject({ kind: 'intentional_gap' });
+    const body = fixture(); Object.assign(body[0]!.trackingItem, { globalStatus: 'RETURNED', isReturned: true,
+      trackingHistoryItemList: [row(2, 7, 'Delivered to the sender', '2026-03-14T10:00:00.000+03:00'), row(3, 1, 'Returned to the sender', '2026-03-12T12:00:00.000+03:00'),
+        row(8, 2, 'Available for pickup at the Post Office', '2026-03-10T09:41:00.000+03:00'), row(8, 52, 'Вручение разрешено', '2026-03-10T09:40:00.000+03:00'),
+        row(8, 3, 'Arrived at the local distribution center', '2026-03-10T06:00:00.000+03:00')] });
+    const read = parseRussianPost(body, NUMBER);
+    expect(read).toMatchObject({ current_stage: 'returned', current_stage_source: 'carrier_map' });
+    expect(read.delivered_at).toBeUndefined();
+    expect(read.events!.at(-2)).toMatchObject({ provider_code: '8.52', description: 'Handover permitted', stage: 'in_transit', stage_source: 'none' });
+    // After the item waits at the office, the permitted hand-over leaves it waiting there.
+    body[0]!.trackingItem.trackingHistoryItemList = [row(8, 52, 'Вручение разрешено', '2026-03-10T09:42:00.000+03:00'),
+      row(8, 2, 'Available for pickup at the Post Office', '2026-03-10T09:41:00.000+03:00')];
+    Object.assign(body[0]!.trackingItem, { globalStatus: 'IN_PROGRESS', isReturned: false });
+    expect(parseRussianPost(body, NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
+      last_status_text: 'Handover permitted' });
+  });
+
   it('shows English for the acceptance labels the English feed gives in Russian', () => {
     for (const [code, russian, english] of [[7, 'Упрощенный предзаполненный', 'Simplified acceptance, pre-filled'], [8, 'Упрощенный предоплаченный', 'Simplified acceptance, prepaid']] as const) {
       const body = fixture(); Object.assign(body[0]!.trackingItem, { globalStatus: 'IN_PROGRESS',

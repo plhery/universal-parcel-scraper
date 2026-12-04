@@ -269,6 +269,52 @@
       "note": "Operation type 12, \"Неудачная попытка вручения\" (unsuccessful delivery), attribute 10, \"Нет адресата\" (addressee absent), in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php). The page sends a notice beside it."
     },
     {
+      "code": "8.17",
+      "wording": "Forwarded to Hybrid Mail Center",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Processing (operation type 8), attribute 17, \"Прибыло в ЦГП\", in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): a letter received in digital form sent on to the hybrid mail centre that prints it."
+    },
+    {
+      "code": "8.30",
+      "wording": "Arrived at Hybrid Mail Center",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Attribute 30 of type 8, \"Поступило в ЦГП\", in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): the hybrid mail centre taking the letter in."
+    },
+    {
+      "code": "8.31",
+      "wording": "Left Hybrid Mail Center",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Attribute 31 of type 8, \"Покинуло ЦГП\", in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): the printed letter leaving the hybrid mail centre."
+    },
+    {
+      "code": "8.52",
+      "wording": "Вручение разрешено",
+      "english": "Handover permitted",
+      "stage": null,
+      "language": "ru",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Attribute 52 of type 8, handover permitted, in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php); the English feed leaves it in Russian, and the adapter shows it in English. Seen at the delivering office before the item is available there (8.2): it moves nothing."
+    },
+    {
+      "code": "2.7",
+      "wording": "Delivered to the sender",
+      "stage": "returned",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Delivery (operation type 2), attribute 7, \"Отправителю почтальоном\" (to the sender by the postman), in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): the end of a return."
+    },
+    {
       "code": "14.0",
       "wording": "Customs clearance",
       "stage": "customs",

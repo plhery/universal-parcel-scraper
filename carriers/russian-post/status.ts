@@ -27,8 +27,19 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // An attempt the addressee wasn't there for ("Нет адресата"); other attributes of type 12 range from a delay the
   // addressee asked for to a loss, so only this one is listed.
   ['12.10', 'failed_attempt'],
+  // Hybrid mail, a letter sent in digital form and printed at a hybrid mail centre (ЦГП): forwarded to the centre
+  // (8.17), received there (8.30) and leaving it (8.31).
+  ['8.17', 'in_transit'], ['8.30', 'in_transit'], ['8.31', 'in_transit'],
+  // A hand-over to the sender, at the counter, through a parcel locker, by the postman or by courier, ends a return.
+  ['2.2', 'returned'], ['2.4', 'returned'], ['2.7', 'returned'], ['2.9', 'returned'],
 ]);
 const DELIVERY = new Set(['2.6', '2.25', '2.32']);
+// The office allowing the hand-over ("Вручение разрешено"), which the English feed leaves in Russian: not a movement,
+// so it keeps the stage of the scan before it, and the item's arrival for collection or its round follows.
+const NEUTRAL = new Set(['8.52']);
+
+/** Whether an operation is no movement and keeps the stage of the scan before it. */
+export const russianPostKeepsStage = (code: string): boolean => NEUTRAL.has(code);
 
 /**
  * An operation of type 1 is the acceptance ("Прием"), whatever its attribute: single, batch, simplified
@@ -42,6 +53,7 @@ const codeStage = (code: string): Stage | undefined =>
 /** A return operation starts the return leg; a later delivery completes that leg. */
 export function russianPostStage(code: string, wording: string, returnLeg = false): ClassifiedWording | null {
   if (DELIVERY.has(code)) return { stage: returnLeg ? 'returned' : 'delivered', source: 'carrier_map' };
+  if (NEUTRAL.has(code)) return null;
   const stage = codeStage(code);
   if (stage) return { stage, source: 'carrier_map' };
   const staged = classifyWording(wording, 'in_transit');
@@ -50,7 +62,8 @@ export function russianPostStage(code: string, wording: string, returnLeg = fals
 
 export const statusMap: CarrierStatusMap = {
   stage: code => codeStage(code ?? ''),
-  gaps: [...DELIVERY].map(code => ({ code, note: 'Delivery completes the forward or return leg; the adapter reads it with the preceding return operation.' })),
+  gaps: [...[...DELIVERY].map(code => ({ code, note: 'Delivery completes the forward or return leg; the adapter reads it with the preceding return operation.' })),
+    ...[...NEUTRAL].map(code => ({ code, note: 'The office allowing the hand-over, not a movement: it keeps the stage of the scan before it.' }))],
 };
 
 // The English feed gives some acceptance attributes' labels in Russian. Their entries give the English shown instead.
