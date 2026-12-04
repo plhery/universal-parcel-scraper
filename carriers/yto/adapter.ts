@@ -10,10 +10,11 @@ import { normalizeYtoNumber, parseYto } from './parser.js';
 
 // Current domestic website request builder, queryWaybillTrackList:
 // https://www.yto.net.cn/ (Nuxt client). This endpoint accepts anonymous reads.
-const ENDPOINT = 'https://www.yto.net.cn/ec/order/gwWaybillInfoList';
+const CDN = 'https://www.yto.net.cn/ec/order/gwWaybillInfoList';
 // The same site on YTO's other domain, served from YTO's own addresses rather than the CDN
-// edges www.yto.net.cn rotates through every minute, some of which take no connection.
-const MIRROR = 'https://www.ytoexpress.com/ec/order/gwWaybillInfoList';
+// edges www.yto.net.cn rotates through every minute, some of which take no connection from
+// abroad: read first, since a dead edge costs half of the budget.
+const OWN = 'https://www.ytoexpress.com/ec/order/gwWaybillInfoList';
 
 export class YtoTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
@@ -33,13 +34,12 @@ export class YtoTracker {
         throw error;
       }
     };
-    // A read that fails to reach the site, or hangs, gets one more try on the other domain,
-    // as the first one's edge stays in the resolver's cache: the first gets half of the
-    // budget, so the retry fits in the rest.
+    // A read that fails to reach the site, or hangs, gets one more try on the other domain:
+    // the first gets half of the budget, so the retry fits in the rest.
     return runSteps({ carrier: 'yto', signal: context.signal, budgetMs: context.budgetMs ?? 15_000,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(ENDPOINT, signal, firstAttemptMs(remainingMs)) },
-      networkRetryStep(({ signal, remainingMs }) => read(MIRROR, signal, remainingMs)),
+      { id: 'direct', run: ({ signal, remainingMs }) => read(OWN, signal, firstAttemptMs(remainingMs)) },
+      networkRetryStep(({ signal, remainingMs }) => read(CDN, signal, remainingMs)),
     ]);
   }
 }

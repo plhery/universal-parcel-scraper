@@ -248,7 +248,7 @@ describe('YTO domestic retrieval', () => {
     await instance.track({ number: NUMBER }); await instance.track({ number: NUMBER });
     expect(fetcher).toHaveBeenCalledTimes(2);
     for (const [url, init] of fetcher.mock.calls) {
-      expect(url).toBe('https://www.yto.net.cn/ec/order/gwWaybillInfoList');
+      expect(url).toBe('https://www.ytoexpress.com/ec/order/gwWaybillInfoList');
       expect(init).toMatchObject({ method: 'POST', cache: 'no-store', redirect: 'error', body: JSON.stringify([NUMBER]) });
       const headers = new Headers(init?.headers);
       expect(headers.get('Content-Type')).toBe('application/json'); expect(headers.get('source')).toBe('PC');
@@ -275,9 +275,9 @@ describe('YTO domestic retrieval', () => {
       .mockResolvedValueOnce(new Response(JSON.stringify(fixture())));
     const recorder = { ...NOOP_RECORDER, step: vi.fn() };
     await expect(new YtoTracker({ fetcher, recorder }).fetch(NUMBER, { budgetMs: 2000 })).resolves.toMatchObject({ current_stage: 'delivered' });
-    // On the other domain, which no CDN edge serves.
-    expect(fetcher.mock.calls.map(([url]) => url)).toEqual(['https://www.yto.net.cn/ec/order/gwWaybillInfoList',
-      'https://www.ytoexpress.com/ec/order/gwWaybillInfoList']);
+    // YTO's own addresses first, then the website's CDN name.
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual(['https://www.ytoexpress.com/ec/order/gwWaybillInfoList',
+      'https://www.yto.net.cn/ec/order/gwWaybillInfoList']);
     expect(fetcher.mock.calls[1]![1]).toMatchObject({ method: 'POST', body: JSON.stringify([NUMBER]) });
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'retry', outcome: 'ok' }));
   });
