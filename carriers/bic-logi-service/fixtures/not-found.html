@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+	<head>
+			<meta charset="UTF-8">
+		<title>配送状況確認</title>		<link href="/favicon.ico" type="image/x-icon" rel="icon"/><link href="/favicon.ico" type="image/x-icon" rel="shortcut icon"/><meta content="noindex,nofollow"/><meta content="width=device-width, initial-scale=1.0"/><link rel="stylesheet" type="text/css" href="/css/font-awesome.min.css"/><link rel="stylesheet" type="text/css" href="/css/flatpickr.min.css"/><link rel="stylesheet" type="text/css" href="/css/material_green.css"/><link rel="stylesheet" type="text/css" href="/css/style.css"/><script type="text/javascript" src="/js/moment.min.js"></script><script type="text/javascript" src="/js/jquery-1.11.1.min.js"></script><script type="text/javascript" src="/js/jquery-ui.min.js"></script><script type="text/javascript" src="/js/lib/sweetalert2.js"></script><script type="text/javascript" src="/js/lib/flatpickr.min.js"></script><script type="text/javascript" src="/js/lib/ja.js"></script><link rel="stylesheet" type="text/css" href="/css/font-awesome.min.css"/><script type="text/javascript">
+	/**
+	 * @brief	ダイアログの表示
+	 **/
+	function dialogShow(){
+		var message			= "該当する配送状況が見つからない、または、配送会社が受け取り前の情報です。";
+		var dialog_tilte	= "通知";
+		var message_type	= "2";
+		var dialog_type		= "1";
+		var confirm_text	= "OK";
+		var cancel_text		= "";
+		var icon			= "";
+
+		//メッセージが設定されている場合は、処理する
+		if( message != '' ){
+			//アイコンの表示
+			icon	= getIcon( +message_type );
+
+			//ダイアログの表示
+			switch( +dialog_type ){
+				case 2:							//OK、キャンセルボタン
+					swal( {
+						type:				icon,
+						title:				dialog_tilte,
+						text:				message,
+						showCancelButton:	true,
+						confirmButtonColor:	'#3085d6',
+						confirmButtonText:	confirm_text,
+						confirmButtonClass:	'btn btn-success',
+						cancelButtonColor:	'#d33',
+						cancelButtonText:	cancel_text,
+						cancelButtonClass:	'btn btn-danger',
+						buttonsStyling: false,
+						reverseButtons: true
+					} ).then( function( result ){
+						if( result.value ){			//正常終了
+							onSuccess();
+						}else if( result.dismiss === swal.DismissReason.cancel ){	//キャンセル
+							onCancel();
+						}
+					} );
+					break;
+				case 1:							//OKのみ
+				default:
+					swal( {
+						type:				icon,
+						title:				dialog_tilte,
+						text:				message
+					} );
+					break;
+			}
+		}
+	}
+
+	/**
+	 * @brief	メッセージアイコンの取得
+	 * @param	message_type(in)	メッセージ種別
+	 * @return	アイコン
+	 **/
+	function getIcon( message_type ){
+		var icon	= '';
+		switch( +message_type ){
+			case 1:				//情報
+				icon	= 'info';
+				break;
+			case 2:				//警告
+				icon	= 'warning';
+				break;
+			case 3:				//エラー
+				icon	= 'error';
+				break;
+			case 4:				//確認
+				icon	= 'question';
+				break;
+			case 5:				//成功
+				icon	= 'success';
+				break;
+			default:			//なし
+				icon	= '';
+				break;
+		}
+		return icon;
+	}
+</script>
+</head>
+<body>
+	<header>
+		<h1>
+			<img src="/images/product_image1x.png" srcset="/images/logo-ninow_trace1x.png 1x,/images/logo-ninow_trace2x.png 2x" alt="配送状況「見える化」イメージ図"/>		</h1>
+	</header>
+	<article class="container">	
+				</div>
+	</article>
+	<footer>
+		Copyright&copy;2018&nbsp;KITOHA&nbsp;All&nbsp;Rights&nbsp;Reserved.
+	</footer>
+	<script src="/js/common/common.js"></script>
+	<script src="/js/common/dialog.js"></script>
+	</body>
+</html>

@@ -1,0 +1,71 @@
+{
+  "id": "bic-logi-service",
+  "displayName": "BicLogi Service",
+  "aliases": [
+    "ビックロジサービス",
+    "株式会社ビックロジサービス",
+    "Bic Logi Service"
+  ],
+  "region": {
+    "countries": [
+      "JP"
+    ]
+  },
+  "brand": {
+    "color": "#e60012"
+  },
+  "selectable": true,
+  "timezone": "Asia/Tokyo",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "bic-logi-service",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "eta"
+  ],
+  "portal": {
+    "url": "https://trace.delivery-tms.jp/status?voucher={trackingNumber}",
+    "searchUrl": "https://trace.delivery-tms.jp/",
+    "canaryUrl": "https://trace.delivery-tms.jp/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "delivery_window"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta"
+    ],
+    "discarded": [
+      "delivery_window"
+    ],
+    "unavailable": [
+      "offset_timestamps",
+      "proof_of_delivery",
+      "weight"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "trace.delivery-tms.jp"
+      ],
+      "pathPattern": "^/status$",
+      "params": [
+        "voucher"
+      ]
+    }
+  ],
+  "detection": []
+}

@@ -1,0 +1,10 @@
+{
+  "carrier": "bic-logi-service",
+  "entries": [
+    {"wording": "配達営業所へ輸送中", "english": "On its way to the delivering depot", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "The first row: the parcel left the warehouse for the depot that delivers it."},
+    {"wording": "配達営業所到着", "english": "Arrived at the delivering depot", "stage": "in_transit", "language": "ja", "confirmedBy": "live", "note": "The row adds the depot in brackets, 配達営業所到着(板橋DS), which the map drops."},
+    {"wording": "営業所出発", "english": "Left the depot", "stage": "out_for_delivery", "language": "ja", "confirmedBy": "live", "note": "The delivering depot's departure, on the day of delivery and before the booked slot: the parcel is on the truck to the customer."},
+    {"wording": "配送完了", "english": "Delivered", "stage": "delivered", "language": "ja", "confirmedBy": "live"},
+    {"wording": "該当する配送状況が見つからない、または、配送会社が受け取り前の情報です。", "english": "No delivery status found, or the delivery company has not received the parcel yet", "language": "ja", "confirmedBy": "live", "note": "The dialog for a number the tracker holds nothing under, read as not found; the tracker gives it until the warehouse hands the parcel over."}
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "carrier": "bic-logi-service",
+  "records": [
+    {
+      "number": "2712911229767",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261109000000*/https://trace.delivery-tms.jp/status?voucher=2712911229767",
+        "date": "2026-11-09",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "yunda",
+          "korea-post",
+          "econt",
+          "fan-courier",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "The Wayback Machine archived this number's page on BicLogi Service's tracker before the warehouse handed the parcel over; the tracker now answers it with a delivery by 株式会社ビックロジサービス from its Itabashi depot."
+    },
+    {
+      "number": "2712133941355",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20251026000000*/https://trace.delivery-tms.jp/status?voucher=2712133941355",
+        "date": "2025-10-26",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "econt",
+          "fan-courier",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "An archived page of BicLogi Service's tracker shows this delivery leaving its Katsushika depot; the tracker no longer holds it."
+    }
+  ]
+}

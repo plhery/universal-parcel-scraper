@@ -3484,6 +3484,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'ats-healthcare', number: '000000017',
     route: /^https:\/\/www\.atshealthcare\.ca\/quickTrackResult\?ship=000000017$/,
     marker: /No detail for shipment 000000017|lstProgressDescr/ },
+  // The server renders the delivery for the number, or the bare page with a dialog that it holds none.
+  { carrier: 'bic-logi-service', number: '2712000000000',
+    route: /^https:\/\/trace\.delivery-tms\.jp\/status\?voucher=2712000000000$/,
+    marker: /該当する配送状況が見つからない|配達状況/, forwarding: { notFound: /該当する配送状況が見つからない/ } },
   // The server renders the list row for the number: the shipment's state, or that it holds none.
   { carrier: 'tonami', number: '0000000011',
     route: /^https:\/\/trc1\.tonami\.co\.jp\/trc\/search3\/excSearch3\?id%5B0%5D=0000000011$/,

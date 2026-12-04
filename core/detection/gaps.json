@@ -529,6 +529,12 @@
     "reason": "Nine digits are shared by several carriers and nothing in the number points to BEX Express."
   },
   {
+    "carrier": "bic-logi-service",
+    "pattern": "^\\d{13}$",
+    "kind": "collision",
+    "reason": "BicLogi Service's thirteen-digit numbers carry no prefix or check digit of their own, a shape many carriers' numeric waybills share, so the shape cannot name BicLogi Service."
+  },
+  {
     "carrier": "big-smart",
     "pattern": "^\\d{16}$",
     "kind": "collision",
