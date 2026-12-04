@@ -1,0 +1,69 @@
+{
+  "id": "chenhang-international",
+  "displayName": "Chenhang International",
+  "aliases": [
+    "Chenhang",
+    "ChenHang Logistics",
+    "Huizhou Chenhang International Freight Forwarding Co., LTD",
+    "Chenhang International Freight Forwarding",
+    "chenhangyt"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US",
+      "CA",
+      "GB",
+      "DE",
+      "FR",
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#00838f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "chenhang-international",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country"
+  ],
+  "portal": {
+    "url": "https://www.i-oms.cn/#/ImplantOrdertracking?to=one&serialNumber={trackingNumber}&options=0&companyNo=CHYT",
+    "searchUrl": "https://www.chenhangyt.com/",
+    "canaryUrl": "https://www.i-oms.cn/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [
+      "delivery_tracking_number"
+    ],
+    "unavailable": [
+      "weight",
+      "eta",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

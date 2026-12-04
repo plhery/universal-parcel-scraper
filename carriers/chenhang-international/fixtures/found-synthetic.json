@@ -1,0 +1,25 @@
+{
+  "message": "请求成功",
+  "result_code": 0,
+  "body": [
+    {
+      "orderNo": "TEST0000000001",
+      "refNo": "TEST0000000003",
+      "waybillNo": "TEST0000000001",
+      "transNo": "TEST0000000004",
+      "transType": "US Sea DDP",
+      "status": "已签收",
+      "receiverCountry": "US",
+      "packageType": "包裹",
+      "pcs": 2,
+      "datas": [
+        { "scanTime": "2026-11-02 10:15:00", "uploadDate": "2026-11-02 10:20:31", "location": "惠州", "status": "货物已入仓", "trackRecord": "" },
+        { "scanTime": "2026-11-05 18:40:00", "uploadDate": null, "location": "深圳", "status": "Departed from origin port", "trackRecord": "" },
+        { "scanTime": "2026-11-24 07:05:00", "uploadDate": null, "location": "Los Angeles", "status": "Arrived at destination port", "trackRecord": "" },
+        { "scanTime": "2026-11-30 13:22:00", "uploadDate": null, "location": "Ontario, CA", "status": "Delivered", "trackRecord": "" }
+      ],
+      "sobNoDatas": [],
+      "imageUriList": []
+    }
+  ]
+}

@@ -1207,6 +1207,7 @@ import { statusMap as srilankanCargo } from '../../carriers/srilankan-cargo/stat
 import { statusMap as qianxiangBox } from '../../carriers/qianxiang-box/status.js';
 import { statusMap as hkaExpress } from '../../carriers/hka-express/status.js';
 import { statusMap as chijieCrossBorder } from '../../carriers/chijie-cross-border/status.js';
+import { statusMap as chenhangInternational } from '../../carriers/chenhang-international/status.js';
 import { statusMap as tsLines } from '../../carriers/ts-lines/status.js';
 import { statusMap as marfret } from '../../carriers/marfret/status.js';
 import { statusMap as arkas } from '../../carriers/arkas/status.js';
@@ -2191,6 +2192,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'qianxiang-box': qianxiangBox,
   'hka-express': hkaExpress,
   'chijie-cross-border': chijieCrossBorder,
+  'chenhang-international': chenhangInternational,
   'direct-rush': promedDelivery,
   'distribution-solution': promedDelivery,
   'dedicated-logistic-solutions': promedDelivery,

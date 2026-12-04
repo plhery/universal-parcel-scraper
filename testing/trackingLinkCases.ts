@@ -4224,6 +4224,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'hka-express', number: 'TEST0000000199',
     route: /^https:\/\/hkaexpress\.com\/trajectoryQuery\.html\?logisticsNo=TEST0000000199$/,
     marker: /海卡空通/ },
+  // The shared i-oms page takes the number and the firm's code from its address and looks the number up.
+  { carrier: 'chenhang-international', number: 'TEST0000000199',
+    route: /^https:\/\/www\.i-oms\.cn\/#\/ImplantOrdertracking\?to=one&serialNumber=TEST0000000199&options=0&companyNo=CHYT$/,
+    marker: /Order Tracking/ },
   { carrier: 'byond-global-ship', number: 'TEST0000000199',
     route: /^http:\/\/45\.117\.195\.246:8082\/trackIndex\.htm\?documentCode=TEST0000000199$/,
     marker: /运单信息/ },
