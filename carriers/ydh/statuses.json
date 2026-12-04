@@ -117,6 +117,24 @@
       "note": "A delivery the partner could not make or put off, filed as a delivery exception; the partner's wording tells which."
     },
     {
+      "code": "DDRH",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "note": "A delivery attempt the partner could not complete: \"Delivery attempted: 1st delivery attempt\", or the German partner's \"[Recipient not found]\"."
+    },
+    {
+      "code": "ST",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "\"Departed from depot\": the partner's depot sending the parcel on, before its round."
+    },
+    {
+      "code": "NN",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "\"Received at local depot\": the parcel back at the partner's depot, as after a missed delivery."
+    },
+    {
       "wording": "快件电子信息已经收到",
       "stage": "registered",
       "language": "zh",

@@ -217,6 +217,14 @@ describe('YDH status vocabulary', () => {
     expect(ydhStage('【Sample Town】Die Sendung ist bei【Sample Hub】 angekommen.')).toBeNull();
   });
 
+  it("reads a partner's depot leg by its codes: the departure, the missed delivery and the return to the depot", () => {
+    for (const [wording, code, stage] of [['Departed from depot', 'ST', 'in_transit'],
+      ['Delivery attempted: 1st delivery attempt', 'DDRH', 'failed_attempt'], ['Received at local depot', 'NN', 'in_transit']] as const) {
+      expect(ydhStage(wording, code), wording).toEqual({ stage, source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'ydh', providerCode: code, description: wording }), wording).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
   it('maps every code and wording it recorded to the stage recorded for it, and leaves the code without a milestone to the wording', () => {
     for (const entry of statuses.entries as { code?: string; wording?: string; stage?: string; unmapped?: boolean }[]) {
       if (entry.code) {
