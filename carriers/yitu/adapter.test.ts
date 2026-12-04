@@ -56,6 +56,16 @@ describe('YITU tracking lookup', () => {
     expect(JSON.stringify(result)).not.toMatch(/892631807970631/);
   });
 
+  it('reads a row stating another offset than China\'s on UTC\'s clock, as YWE\'s order record is', () => {
+    const reply = changed((r) => { Object.assign(r.data[0]!.details[0]!, { gmt_offset: '-05:00' }); Object.assign(r.data[0]!.details[1]!, { gmt_offset: '+00:00' }); });
+    const events = parseYitu(reply, NUMBER).events!;
+    expect(events[0]).toMatchObject({ description: '快件操作完成' });
+    expect(Date.parse(events[0]!.time!)).toBe(Date.parse('2026-11-19T14:16:44Z'));
+    expect(events[0]).not.toHaveProperty('local_time');
+    expect(events[1]!.time).toBeDefined();
+    expect(events.slice(2).every((event) => event.local_time && !event.time)).toBe(true);
+  });
+
   it('keeps the onward number only when it differs from the waybill', () => {
     expect(parseYitu(changed((r) => { r.data[0]!.channel_hawbcode = 'LV123456789DE'; }), NUMBER).delivery_tracking_number)
       .toBe('LV123456789DE');

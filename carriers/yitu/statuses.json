@@ -38,6 +38,30 @@
       "language": "zh",
       "confirmedBy": "live",
       "note": "\"Handling of the parcel is complete\", without a code: it leaves a later centre."
+    },
+    {
+      "wording": "Parcel Data Received",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The order data of the line through Shanghai to YWE in the United States, stated +00:00."
+    },
+    {
+      "wording": "Parcel received at Shanghai Sorting Centre.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The line's sorting centre in Shanghai, after YITU's site in Yiwu, on the way to YWE in the United States."
+    },
+    {
+      "wording": "Parcel processed at Shanghai Sorting Centre.",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The same sorting centre's processing, seconds after its receipt."
     }
   ]
 }

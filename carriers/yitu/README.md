@@ -26,8 +26,10 @@ Recognition asks the same lookup.
 ## Notes
 
 - Each row states an offset, `+08:00` on most, the delivering carrier's rows at the destination
-  included, so the offset is not always the row's: YWE's order record came with `-05:00` on the digits
-  of YWE's own UTC instant. So rows keep their wall clocks and the result keeps the tracker's order.
+  included, so the offset is not always the row's, and rows stating it keep their wall clocks. A row
+  stating another offset is on UTC's clock: YWE's order record came with `-05:00` on the digits of
+  the instant YWE's own tracker gives it, and the order data with `+00:00`. The result keeps the
+  tracker's order.
 - YITU's first scans carry a code (`IR`, `AF`, `DF`); its later ones come in Chinese without one.
   Both are mapped in [`statuses.json`](statuses.json); the delivering carrier's English scans go
   through the shared wording rules.

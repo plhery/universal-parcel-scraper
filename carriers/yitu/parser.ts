@@ -4,6 +4,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
+import { isRecord } from '../../core/types.js';
 import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
 import { statusMap, yituStage } from './status.js';
 
@@ -13,6 +14,15 @@ export const YITU_MAX_BYTES = RTB56_MAX_BYTES;
 // Y, digits and T; the public waybill has twelve digits.
 const NUMBER = /^Y\d{10,14}T$/;
 const ONWARD = /^[A-Z0-9]{6,40}$/;
+
+/**
+ * Whether a row states an offset other than China's, on digits that are then UTC's: YWE's order record came
+ * with -05:00 on the digits of the instant YWE's own tracker gives it, and the order data with +00:00.
+ */
+function utcDigits(row: Record<string, unknown>): boolean {
+  const offset = rtb56Text(row, 'gmt_offset', PROVIDER, 16);
+  return /^[+-]\d{2}:\d{2}$/.test(offset) && offset !== '+08:00';
+}
 
 /** A YITU waybill, without spaces or hyphens. Anything else is not a number it issues. */
 export function normalizeYituNumber(raw: string): string {
@@ -31,8 +41,9 @@ export function normalizeYituNumber(raw: string): string {
 export function parseYitu(payload: unknown, raw: string): CarrierResult {
   const number = normalizeYituNumber(raw);
   const { item, rows } = rtb56Entry(payload, number, PROVIDER);
-  // Every row states +08:00, the delivering carrier's at the destination too, so rows keep their wall clocks.
-  const events = rtb56Scans(rows, PROVIDER, yituStage, { offsets: false, codes: true });
+  // Rows stating China's offset keep their wall clocks: the delivering carrier's at the destination state it too.
+  const read = rows.map((row) => (isRecord(row) && utcDigits(row) ? { ...row, gmt_offset: '+00:00' } : row));
+  const events = rtb56Scans(read, PROVIDER, yituStage, { offsets: utcDigits, codes: true });
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
