@@ -22,7 +22,10 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 579
+    }
   },
   "capabilities": [
     "history",
@@ -73,5 +76,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "joom-logistics-1",
+      "pattern": "^[A-Z]{6}\\d[A-Z]{2}\\d{3}[A-Z]{5}$",
+      "confidence": "low"
+    }
+  ]
 }

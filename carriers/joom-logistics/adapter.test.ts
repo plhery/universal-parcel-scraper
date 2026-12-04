@@ -6,6 +6,8 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { parseTrackingInput } from '../../core/detection/index.js';
 import { adapter, JOOM_LOGISTICS_API, JoomLogisticsTracker, joomLogisticsLookupUrl } from './adapter.js';
 import { isJoomLogisticsNotFound, joomLogisticsRequestNumbers, normalizeJoomLogisticsNumber, parseJoomLogistics } from './parser.js';
 import { joomLogisticsMappedStage, joomLogisticsStage, statusMap } from './status.js';
@@ -30,6 +32,8 @@ const DE = fixture('delivered-de').data.trackingNumber;
 const UNKNOWN = 'ZZ729461835XX';
 const GOFO = 'GFCA01071289947136';
 const FIVE_POST = '99970849367338';
+// Synthetic: Joom Logistics' own layout, six letters, a digit, two letters, three digits and five letters.
+const OWN = 'QWRTZP9LK999XVBNM';
 
 const json = (body: unknown, init: ResponseInit = {}) => new Response(typeof body === 'string' ? body : JSON.stringify(body),
   { ...init, headers: { 'Content-Type': 'application/json; charset=utf-8', ...init.headers } });
@@ -354,6 +358,30 @@ describe('Joom Logistics HTTP adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
     // Half of the budget, then the retry until it ends.
     expect(ended).toEqual([60, 120]);
+  });
+
+  it('offers its own layout to recognition at low confidence, and no other number', () => {
+    expect(parseTrackingInput(OWN)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['joom-logistics'] });
+    expect(recognitionAskedCarriers(OWN, { countryHint: 'DE' })).toContain('joom-logistics');
+    for (const number of [OWN.slice(1), `${OWN}X`, `${OWN.slice(0, 6)}X${OWN.slice(7)}`, `${OWN.slice(0, 12)}9${OWN.slice(13)}`, US, RU, GOFO, FIVE_POST]) {
+      expect(parseTrackingInput(number).candidates ?? [], number).not.toContain('joom-logistics');
+      expect(parseTrackingInput(number).carrier, number).not.toBe('joom-logistics');
+    }
+  });
+
+  it('recognizes a parcel filed under the number, and neither an unknown one nor a refusal', async () => {
+    const recognize = (response: () => Response, number = OWN) =>
+      carrier(vi.fn<typeof fetch>().mockImplementation(async () => response())).recognize!(number);
+    const own = changed((parcel) => { parcel.trackingNumber = OWN; parcel.trackingNumbers = [OWN]; parcel.actualTrackingNumber = OWN; }, 'delivered-de');
+    await expect(recognize(() => json(own))).resolves.toMatchObject({ known: true });
+    const missing = JSON.parse(JSON.stringify(fixture('not-found')).replaceAll(UNKNOWN, OWN)) as unknown;
+    await expect(recognize(() => json(missing, { status: 404 }))).resolves.toEqual({ known: false });
+    await expect(recognize(() => json({ type: 'api.forbidden' }, { status: 403 }))).rejects.toMatchObject({ kind: 'challenge' });
+    // Another parcel's reply settles nothing.
+    await expect(recognize(() => json(fixture('delivered-de')))).rejects.toThrow();
+    const fetcher = vi.fn<typeof fetch>();
+    await expect(carrier(fetcher).recognize!('ABC')).resolves.toEqual({ known: false });
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it('routes a number filed under Joom Logistics to the adapter', async () => {

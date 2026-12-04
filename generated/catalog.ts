@@ -63099,6 +63099,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "tracking": {
       "mode": "automatic",
       "adapter": "joom-logistics",
+      "recognitionRank": 579,
       "localClocks": true
     },
     "canaryUrl": "https://joomlogistics.com/en/track",
@@ -63116,7 +63117,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^[A-Z]{6}\\d[A-Z]{2}\\d{3}[A-Z]{5}$",
+        "confidence": "low"
+      }
+    ]
   },
   "jordan-post": {
     "displayName": "Jordan Post",
@@ -134531,7 +134537,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jne": ["jne-1"],
   "johnny-air-cargo": [],
   "jomkirim": [],
-  "joom-logistics": [],
+  "joom-logistics": ["joom-logistics-1"],
   "jordan-post": ["jordan-post-s10"],
   "jp-home": [],
   "jp-logistics": [],

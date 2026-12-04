@@ -53,10 +53,11 @@ from flights, lines, posts and couriers carry their local wall clock under the Z
 The tracker finds a number only as it was filed: in upper case and, for numbers filed with hyphens,
 with them. The adapter takes four to forty letters and digits, at least one a digit. Lookups drop
 hyphens, so a reference in the hyphenated layout (two letters and three digits, a date, four digits)
-is asked with them restored, then as given. No rule offers Joom Logistics: its numbers are other
-carriers' ([`gaps.json`](../../core/detection/gaps.json)). Parcels a universal provider names Joom
-Logistics may be unknown to its tracker. The samples and their sources are in
-[`numbers.json`](numbers.json).
+is asked with them restored, then as given. Most numbers it tracks are other carriers', so its
+only rule is a low one for its own layout, six letters, a digit, two letters, three digits and five
+letters, which universal providers may not know; recognition asks its tracker about it. Parcels a
+universal provider names Joom Logistics may be unknown to its tracker. The samples and their sources
+are in [`numbers.json`](numbers.json).
 
 ## Links
 

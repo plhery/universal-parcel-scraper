@@ -63094,6 +63094,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "joom-logistics",
+      "recognitionRank": 579,
       "localClocks": true
     },
     "canaryUrl": "https://joomlogistics.com/en/track",
@@ -63111,7 +63112,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^[A-Z]{6}\\d[A-Z]{2}\\d{3}[A-Z]{5}$",
+        "confidence": "low"
+      }
+    ]
   },
   "jordan-post": {
     "displayName": "Jordan Post",
