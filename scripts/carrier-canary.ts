@@ -34,6 +34,7 @@ export const unreachableFrontDoors: Partial<Record<CarrierId, string>> = {
   'kyrgyz-post': 'post.kg answers only Kyrgyz networks',
   'la-poste-tunisienne': 'www.poste.tn answers only Tunisian networks',
   ltexp: 'www.ltexp.com.cn still sends a certificate that has expired, which its adapter trusts by its fingerprint and the probe does not',
+  newpackets: 'newpackets.com still sends a certificate that has expired, which its adapter trusts by its fingerprint and the probe does not',
   'makati-express': 'makati-express.com answers no network, and Philippine Customs has revoked the company\'s registration',
   pakettipiste: 'pakettipisteseuranta.r2web.fi does not answer connections from the United States; European networks get its tracking page',
   'pavan-courier': 'pavancourierservice.com refuses connections from the United States and France; Indian and German networks get its tracking page',

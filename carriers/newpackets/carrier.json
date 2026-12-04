@@ -1,0 +1,68 @@
+{
+  "id": "newpackets",
+  "displayName": "NewPackets",
+  "aliases": [
+    "New Packets"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1565c0"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "newpackets",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
+  "portal": {
+    "url": "https://newpackets.com/?nums={trackingNumber}",
+    "searchUrl": "https://newpackets.com/",
+    "canaryUrl": "https://newpackets.com/",
+    "shows": [
+      "status",
+      "history",
+      "provider_code"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "proof_of_delivery",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "newpackets.com",
+        "www.newpackets.com"
+      ],
+      "pathPattern": "^/?$",
+      "query": "^(?:.*&)?nums=([^&,]+)(?=&|$)"
+    }
+  ],
+  "detection": []
+}

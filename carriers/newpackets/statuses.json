@@ -1,0 +1,14 @@
+{
+  "carrier": "newpackets",
+  "entries": [
+    {"code": "InfoReceived", "wording": "Info Received", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "A summary status the tracking page's script names: the order is known before the parcel moves."},
+    {"code": "InTransit", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "AvailableForPickup", "wording": "Available for pickup", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle"},
+    {"code": "OutForDelivery", "wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle"},
+    {"code": "DeliveryFailure", "wording": "Delivery failure", "stage": "failed_attempt", "language": "en", "confirmedBy": "bundle"},
+    {"code": "Exception", "wording": "Exception", "stage": "exception", "language": "en", "confirmedBy": "bundle"},
+    {"code": "Delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle"},
+    {"code": "Return", "wording": "Return", "stage": "returned", "language": "en", "confirmedBy": "bundle"},
+    {"code": "Expired", "wording": "Expired", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The page draws it in red beside pickup and delivery: tracking that stopped without a delivery."}
+  ]
+}

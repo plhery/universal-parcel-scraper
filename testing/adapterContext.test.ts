@@ -1566,6 +1566,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   miton: ['MT00000001'],
   'dps-logistics': ['DPSZZ9900000001'],
   'equator-intl': ['CD2099000000017'],
+  newpackets: ['NP2099000000017'],
   'bqc-logistics': ['TEST0000000001'],
   'sjl-express': ['SJL123456789'],
   xportel: ['XP19700105895'],

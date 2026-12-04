@@ -1,0 +1,8 @@
+{"code":"0","msg":"success","data":[{"tracking_number":"NP990101017","bean":{"tracking_status":"InTransit","tracking_status_text":"In transit","tracking_remark":"Arrived at the destination airport"},"detail":[
+{"tracking_time":"2099-01-08 07:30:00","tracking_remark":"Arrived at the destination airport"},
+{"tracking_time":"2099-01-05 22:10","tracking_remark":"Departed from the origin airport"},
+{"tracking_time":"2099-01-05 22:10","tracking_remark":"Departed from the origin airport"},
+{"tracking_time":"2099-01-03 16:05:00","tracking_remark":"Shipment received at the Shenzhen warehouse"},
+{"tracking_time":"2099-01-01 09:12:40","tracking_remark":"Shipment information received"},
+{"tracking_time":"","tracking_remark":"Estimated delivery in 7 days"}
+]}]}
