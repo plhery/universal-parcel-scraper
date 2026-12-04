@@ -4,7 +4,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { allegroOnePickUpExpired, allegroOneStage } from './status.js';
+import { allegroOneNotDelivered, allegroOnePickUpExpired, allegroOneStage } from './status.js';
 
 export const ALLEGRO_TRACKING_MAX_ROWS = 300;
 const MAX_ROWS = ALLEGRO_TRACKING_MAX_ROWS;
@@ -71,8 +71,9 @@ export function parseAllegroTrackingHistory(payload: unknown, provider: string, 
   // and equal ones keep the order in which the reply logged them.
   const oldestFirst = scans.length > 1 && scans[0]!.at < scans.at(-1)!.at;
   scans.sort((left, right) => right.at - left.at || (oldestFirst ? right.index - left.index : left.index - right.index));
-  // Once the parcel has waited at a point, a courier collecting it is the
-  // uncollected parcel taken back, not the sender's drop-off accepted: a
+  // Once the parcel has waited at a point, a courier collecting it, or its
+  // return to the delivery center undelivered, is the uncollected parcel taken
+  // back, not the sender's drop-off accepted nor a failed delivery: a
   // return under way when it goes back to the sender, in transit when it goes
   // to a point or the door again. "Returned to the sender" sends it back: a
   // return under way while later scans still move it. Every movement after
@@ -82,7 +83,7 @@ export function parseAllegroTrackingHistory(payload: unknown, provider: string, 
   let expired = false;
   let returning = false;
   chronological.forEach((event, index) => {
-    if (waited && event.stage === 'accepted') {
+    if (waited && (event.stage === 'accepted' || allegroOneNotDelivered(event.description))) {
       const back = takenBackToSender(chronological.slice(index + 1), expired);
       event.stage = back ? 'exception' : 'in_transit';
       returning ||= back;

@@ -27,6 +27,9 @@ export const ALLEGRO_ONE_SCANS: Readonly<Record<string, Stage>> = {
   'Dispatched from sorting center': 'in_transit',
   'Parcel has been accepted at the branch': 'in_transit',
   'Parcel has been redirected to a different point': 'in_transit',
+  // The parcel sent to a locker instead, and the other point the recipient picked: on its way there.
+  'Parcel has been redirected to a parcel locker': 'in_transit',
+  'Alternative point has been indicated': 'in_transit',
   // Notices while the parcel is on its way; neither stops it.
   'Parcel may be delivered with delay': 'in_transit',
   'Parcel delivery time has been arranged with the recipient': 'in_transit',
@@ -42,6 +45,9 @@ export const ALLEGRO_ONE_SCANS: Readonly<Record<string, Stage>> = {
   'Recipient has refused to accept': 'failed_attempt',
   // "Awizo": nobody took the parcel at the door and a notice was left.
   Notice: 'failed_attempt',
+  // Back at the delivery center undelivered. After a spell waiting at a point, the parser reads it as the uncollected
+  // parcel taken back, as a courier's collection there.
+  'Parcel has not been delivered and has returned to the delivery center': 'failed_attempt',
   // The recipient is asked to choose another point.
   'Parcel is waiting for an alternative point indication': 'exception',
   'Parcel is awaiting pick-up': 'ready_for_pickup',
@@ -50,6 +56,8 @@ export const ALLEGRO_ONE_SCANS: Readonly<Record<string, Stage>> = {
   'Multibox: Adding a new parcel to the locker': 'ready_for_pickup',
   'Parcel is awaiting pick-up — pick-up deadline is about to expire': 'ready_for_pickup',
   'Time for pick-up has been extended': 'ready_for_pickup',
+  // A new code to open the locker, while the parcel waits there.
+  'New pick-up code generated': 'ready_for_pickup',
   'Time for parcel pick-up has expired': 'exception',
   // The parcel was not where a scan expected it; a later scan can find it again.
   'No parcel': 'exception',
@@ -81,6 +89,8 @@ export const ALLEGRO_ONE_POLISH: Readonly<Record<string, string>> = {
   'Wysłana z sortowni': 'Dispatched from sorting center',
   'Przesyłka została przyjęta w oddziale': 'Parcel has been accepted at the branch',
   'Przesyłka została przekierowana do innego punktu': 'Parcel has been redirected to a different point',
+  'Przesyłka została przekierowana do maszyny': 'Parcel has been redirected to a parcel locker',
+  'Wyznaczono punkt alternatywny': 'Alternative point has been indicated',
   'Przesyłka może zostać doręczona z opóźnieniem': 'Parcel may be delivered with delay',
   'Termin doręczenia przesyłki został ustalony z odbiorcą': 'Parcel delivery time has been arranged with the recipient',
   'Przesyłka została wydana do doręczenia': 'Parcel has been released for delivery',
@@ -88,11 +98,13 @@ export const ALLEGRO_ONE_POLISH: Readonly<Record<string, string>> = {
   'Brak miejsca w maszynie': 'No space in the parcel locker',
   'Wybrany punkt docelowy jest niedostępny': 'Destination pick-up point is not available',
   Awizo: 'Notice',
+  'Przesyłka nie została doręczona i wróciła do oddziału': 'Parcel has not been delivered and has returned to the delivery center',
   'Przesyłka oczekuje na wyznaczenie punktu alternatywnego': 'Parcel is waiting for an alternative point indication',
   'Przesyłka oczekuje na odbiór': 'Parcel is awaiting pick-up',
   'Multibox: dołączenie nowej przesyłki do skrytki': 'Multibox: Adding a new parcel to the locker',
   'Przesyłka oczekuje na odbiór - zbliża się termin odbioru paczki': 'Parcel is awaiting pick-up — pick-up deadline is about to expire',
   'Czas na odbiór został przedłużony': 'Time for pick-up has been extended',
+  'Wygenerowano nowy kod odbioru': 'New pick-up code generated',
   'Skończył się czas na odbiór przesyłki': 'Time for parcel pick-up has expired',
   'Brak przesyłki': 'No parcel',
   'Przesyłka została zagubiona': 'Parcel has been lost',
@@ -104,6 +116,7 @@ export const ALLEGRO_ONE_POLISH: Readonly<Record<string, string>> = {
 const ENGLISH = new Map(Object.entries(ALLEGRO_ONE_POLISH).map(([polish, english]) => [normalizeStatusWording(polish), normalizeStatusWording(english)]));
 const SCANS = new Map(Object.entries(ALLEGRO_ONE_SCANS).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 const PICK_UP_EXPIRED = normalizeStatusWording('Time for parcel pick-up has expired');
+const NOT_DELIVERED = normalizeStatusWording('Parcel has not been delivered and has returned to the delivery center');
 
 /** The English the tracker gives a scan it words in Polish, both in `normalizeStatusWording` form. */
 export function allegroOneEnglish(wording: string): string | undefined {
@@ -124,6 +137,11 @@ export function allegroOneStage(wording: string): Stage | undefined {
 /** Whether a scan says the recipient's time to collect the parcel at its point ran out. */
 export function allegroOnePickUpExpired(wording: string): boolean {
   return english(wording) === PICK_UP_EXPIRED;
+}
+
+/** Whether a scan says the parcel went back to its delivery center undelivered. */
+export function allegroOneNotDelivered(wording: string): boolean {
+  return english(wording) === NOT_DELIVERED;
 }
 
 /** The tracker's scans carry a wording and no status code. */

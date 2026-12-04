@@ -241,6 +241,24 @@ describe('Allegro One HTTP adapter', () => {
     ]);
   });
 
+  it('reads a parcel back at its delivery center undelivered as an attempt, and after a spell at a locker as the parcel taken back', () => {
+    const notDelivered = 'Parcel has not been delivered and has returned to the delivery center';
+    expect(allegroOneStage(notDelivered)).toBe('failed_attempt');
+    expect(allegroOneStage('Przesyłka nie została doręczona i wróciła do oddziału')).toBe('failed_attempt');
+    const payload = fixture('ready');
+    payload.status.unshift(
+      { eventTimestamp: '2026-10-08T10:04:51Z', description: 'Przesyłka nie została doręczona i wróciła do oddziału' },
+      { eventTimestamp: '2026-10-07T18:00:12Z', description: 'New pick-up code generated' },
+    );
+    // Before any later scan says where it goes, the parcel taken back without its pick-up time expired goes on.
+    expect(parseAllegroOne(payload, READY).events!.slice(0, 2).map((event) => event.stage)).toEqual(['in_transit', 'ready_for_pickup']);
+    payload.status.unshift(
+      { eventTimestamp: '2026-10-08T12:15:05Z', description: 'Parcel has been returned to the sender' },
+      { eventTimestamp: '2026-10-08T12:04:00Z', description: 'Courier has transferred the parcel to the warehouse' },
+    );
+    expect(parseAllegroOne(payload, READY).events!.slice(0, 3).map((event) => event.stage)).toEqual(['returned', 'exception', 'exception']);
+  });
+
   it('reads a return to the sender followed by its way back as a return under way until the sender has it', () => {
     const result = parseAllegroOne(fixture('sent-back'), SENT_BACK);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map',
