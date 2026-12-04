@@ -1,0 +1,60 @@
+{
+  "id": "yunwujie",
+  "displayName": "YUNWUJIE",
+  "aliases": [
+    "运无界",
+    "深圳市运无忧"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#0b6bcb"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "yunwujie",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
+  "portal": {
+    "url": "https://www.yunwuj.com/",
+    "searchUrl": "https://www.yunwuj.com/index/track",
+    "canaryUrl": "https://www.yunwuj.com/",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "location",
+      "weight",
+      "service_name",
+      "destination_country",
+      "delivery_tracking_number",
+      "delivery_partner",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

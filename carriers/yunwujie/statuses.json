@@ -1,0 +1,8 @@
+{
+  "carrier": "yunwujie",
+  "entries": [
+    {"code": "已签收", "wording": "[已签收]", "language": "zh", "english": "Signed for", "stage": "delivered", "confirmedBy": "portal", "note": "A label the tracking page's script reads at the start of a row to show the proof of delivery."},
+    {"code": "部分签收", "wording": "[部分签收]", "language": "zh", "english": "Partly signed for", "stage": "delivered", "confirmedBy": "portal", "note": "Part of a multi-carton shipment is signed for; the page shows the proof of delivery as for a full delivery."},
+    {"code": "赔付结案", "wording": "[赔付结案]", "language": "zh", "english": "Claim settled", "stage": "exception", "confirmedBy": "portal", "note": "The shipment's loss or damage claim is closed with compensation; the page shows the proof beside it."}
+  ]
+}
