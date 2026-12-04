@@ -45,6 +45,9 @@ there has been compared with La Poste's own scans. Asendia Hong Kong's label and
 manifest carry Asendia's UTC digits, as Yanwen relays them, under the
 destination's offset: a label made as 4PX's facility measures the parcel reads
 two hours before the measurement, at the same seconds. They are read as UTC.
+Swiss Post's notice that a letter will shortly be handed over comes with the sending
+system's Beijing wall clock under Swiss Post's offset, and 4PX relays it with the same digits
+and offset; it is read on Beijing's clock, as the [Swiss Post adapter](../swiss-post/README.md) reads it.
 4PX can list a partner's scan twice, on the partner's clock and with UTC digits under
 the same offset, the offset earlier at the same seconds: a partner's order made as the
 facility measures the parcel reads one second after the measurement in the first, and

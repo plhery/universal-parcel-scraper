@@ -9,6 +9,7 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { PRE_ADVICE_WORDING, PRE_ADVICE_ZONE } from '../swiss-post/clock.js';
 import { fourPxStatus } from './status.js';
 
 const ENDPOINT = 'https://track.4px.com/track/v2/front/listTrackV3';
@@ -57,6 +58,9 @@ const TRANSMITTED = /^order information has been transmitted to /i;
 // So is its wait at the origin facility for the line haul ("Waiting for pick up"): labelled with the
 // destination's zone, it came seconds after the facility's measurement on the facility's clock.
 const WAITING_AT_ORIGIN = 'FPX_O_NM';
+// Swiss Post's notice that a letter will shortly be handed over, which 4PX relays under Swiss Post's zone,
+// carries the sending system's Beijing wall clock, as Swiss Post's own reply does (see its clock.ts): on a
+// letter to Switzerland both listed it at 02:19:25, Swiss Post's under +01:00, 4PX's relay too.
 
 // On some lines 4PX writes its own milestones, to the minute, on the facility's clock but labels
 // them with the destination's zone, even its departure from the origin airport and its pickups in
@@ -203,7 +207,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
       && clean(raw.tkDateStr, 64).endsWith(':00');
     const facilityClock = TRANSMITTED.test(description) || code === WAITING_AT_ORIGIN || (code === BACK_FROM_ABROAD && !clean(raw.tkTimezone, 64))
       || stampedMilestone;
-    const time = eventTime(facility && facilityClock ? { ...raw, tkTimezone: facility }
+    const time = eventTime(PRE_ADVICE_WORDING.test(description) ? { ...raw, tkTimezone: `UTC${PRE_ADVICE_ZONE}` }
+      : facility && facilityClock ? { ...raw, tkTimezone: facility }
       : laPosteTransitCopy(raw, description, country) || ASENDIA.test(location) ? { ...raw, tkTimezone: 'UTC' } : raw);
     const key = JSON.stringify([time, description, location, code]);
     if (seen.has(key)) continue;

@@ -88,6 +88,20 @@ describe('4PX result projection', () => {
     expect(result.delivered_at).toBeUndefined();
   });
 
+  it('reads Swiss Post\'s relayed notice of a letter soon handed over on the sender\'s Beijing clock, as Swiss Post does', () => {
+    const payload = fixture();
+    const tracks = payload.data[0].tracks;
+    const notice = { ...tracks.at(-5), tkCode: 'FPX_O_IR', tkDesc: 'Your shipment will shortly be handed over to the swiss post',
+      tkLocation: '', tkDateStr: '2026-12-02 02:19:25', tkTimezone: 'UTC+01:00' };
+    payload.data[0].tracks = [notice, ...tracks];
+    const events = parse(payload, NUMBER).events!;
+    expect(events.find((event) => event.description?.startsWith('Your shipment will shortly'))?.time).toBe('2026-12-02T02:19:25+08:00');
+    // Another partner's relayed step keeps the zone it is labelled with.
+    payload.data[0].tracks = [{ ...notice, tkDesc: 'Your shipment will shortly be handed over to the postman' }, ...tracks];
+    expect(parse(payload, NUMBER).events!.find((event) => event.description?.startsWith('Your shipment will shortly'))?.time)
+      .toBe('2026-12-02T02:19:25+01:00');
+  });
+
   it('reads the order data sent to a partner on the facility\'s clock, not the partner\'s zone it is labelled with', () => {
     const payload = fixture();
     const tracks = payload.data[0].tracks;

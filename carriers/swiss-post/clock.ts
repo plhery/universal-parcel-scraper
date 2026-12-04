@@ -41,6 +41,8 @@ const ORIGIN_OFFICES: ReadonlyArray<readonly [RegExp, string]> = [[/^LON [A-Z]\b
  */
 export const PRE_ADVICE = '859';
 export const PRE_ADVICE_ZONE = 'Asia/Shanghai';
+/** Its English wording, for relays that give no code: 4PX passes it on under Swiss Post's offset. */
+export const PRE_ADVICE_WORDING = /^your shipment will shortly be handed over to the swiss post$/i;
 
 /** The clock of an origin office of exchange Swiss Post names, or null when none is listed for it. */
 export function swissPostOriginZone(location: string): string | null {
