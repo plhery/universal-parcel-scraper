@@ -554,13 +554,14 @@ describe('Australia Post recognition', () => {
     // The stub's capture is another number's, so only the request matters here.
     await instance.recognizeWithBrowser!('0123456789012345678900').catch(() => null);
     expect(browser).toHaveBeenCalled();
-    // Consignments with a lettered location ID, StarTrack consignments and prepaid barcodes; not the ten-character
-    // consignment, whose shape other carriers' numbers share, nor R with 24 digits, which detection names outright.
+    // Consignments with a lettered location ID, with or without the two-digit prefix, StarTrack consignments and prepaid
+    // barcodes; not ten characters that start with two letters and a digit, as other carriers' do, nor R with 24 digits,
+    // which detection names outright.
     const asked = (number: string) => recognitionCandidates(number, { phase: 'browser' }).some(({ carrier }) => carrier === 'australia-post');
-    for (const number of ['33ZZZ0000001', '331ZZ0000001', 'ZZZZ00000001', '0123456789012345678900']) {
+    for (const number of ['33ZZZ0000001', '331ZZ0000001', 'ZZZ0000001', 'ZZZZ00000001', '0123456789012345678900']) {
       expect(asked(number), number).toBe(true);
     }
-    for (const number of ['ZZZ0000001', '0412345678901234567890', '331230000001', 'R987654321098765432109876']) expect(asked(number), number).toBe(false);
+    for (const number of ['AB12345678', '1231234567', '0412345678901234567890', '331230000001', 'R987654321098765432109876']) expect(asked(number), number).toBe(false);
     // An Australian prepaid barcode comes before the other carriers' 22 digits.
     expect(recognitionCandidates('0123456789012345678900', { phase: 'browser', countryHint: 'AU' })[0]).toMatchObject({ carrier: 'australia-post' });
   });

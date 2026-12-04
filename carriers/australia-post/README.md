@@ -5,8 +5,8 @@ anonymous shipments API behind the official [tracking app](https://auspost.com.a
 Plain HTTP answers when the request looks like the official Android app's; the TRAWL browser
 service takes over when it is refused. The gateway refuses plain HTTP from server networks, so
 recognition has no HTTP phase: the opt-in browser recognition reads the parcel as a lookup does,
-for the consignment shapes its rules suggest Australia Post for first (a location ID with a letter
-after two digits, StarTrack's), prepaid barcodes whose GS1 check digit
+for the consignment shapes its rules suggest Australia Post for (a location ID with a letter and
+seven digits, with or without two digits before it, and StarTrack's), prepaid barcodes whose GS1 check digit
 passes, and international numbers ending in `AU`. Only a dated record confirms the number.
 
 ## How it works
@@ -108,7 +108,8 @@ key alone does not clear a DataDome challenge; browser verification stays in its
   tracked was Australia Post's. It only suggests Australia Post for:
   - A consignment number: an optional two-digit prefix, a location ID with a letter, seven
     digits. Without the prefix, a location ID of two letters and a digit is left out, since other
-    carriers' ten-character numbers start that way.
+    carriers' ten-character numbers start that way. Browser recognition asks about both lengths:
+    ten characters are the most common form in archived tracking links.
   - A StarTrack consignment number: three characters with a letter, then `Z` and eight digits.
   - A 22-digit barcode of a prepaid satchel, envelope or label: `00` to `03`, then digits ending
     in a GS1 check digit. Other carriers' rules take any 22 digits; the passing check digit moves

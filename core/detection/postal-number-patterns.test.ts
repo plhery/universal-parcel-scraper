@@ -385,14 +385,17 @@ describe('Australia Post barcodes', () => {
   );
 
   it.each(['2AB1234567', 'A2B1234567', 'ABC1234567', '12A1234567', 'A121234567'])(
-    'suggests Australia Post alone for the ten-character consignment number %s',
+    'suggests Australia Post alone for the ten-character consignment number %s, and asks it in the browser phase',
     (number) => {
       expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['australia-post'] });
+      expect(recognitionAskedCarriers(number)).toEqual([]);
+      expect(recognitionAskedCarriers(number, { phase: 'browser' })).toEqual(['australia-post']);
     },
   );
 
   it.each(['AB12345678', '1231234567'])('leaves the ten-character number %s to the carriers that share its shape', (number) => {
     expect(detectCarrierMatch(number).candidates).not.toContain('australia-post');
+    expect(recognitionAskedCarriers(number, { phase: 'browser' })).not.toContain('australia-post');
   });
 
   it('selects Australia Post for R and twenty-four digits, which no other carrier takes', () => {
