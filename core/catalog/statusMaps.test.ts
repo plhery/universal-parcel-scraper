@@ -1978,6 +1978,7 @@ describe("universal providers' answers", () => {
       ['已交承运商运输【示例】', 'in_transit'], ['邮件已完成分拣，准备发出【示例】', 'in_transit'], ['出口海关/放行【示例】', 'in_transit'],
       ['启运【示例】', 'in_transit'], ['干线中转', 'in_transit'],
       ['邮件已乘机由Example City, Example Province飞往Sample City', 'in_transit'], ['您的邮件正途经Example City, Example Province', 'in_transit'],
+      ['您的快件正途经【示例市】', 'in_transit'],
       ['邮件到达Sample City，准备发往【示例航空中心】', 'in_transit'],
       ['预计【01月02日】到达Example City，两地距离1000km，将在【01月02日上午】更新邮件状态，请您放心。', 'in_transit'],
       ['已出库,货物离开操作中心', 'in_transit'], ['已出库', 'in_transit'], ['货物离开操作中心', 'in_transit'],
