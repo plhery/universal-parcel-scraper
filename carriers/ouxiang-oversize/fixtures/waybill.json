@@ -1,0 +1,33 @@
+{
+  "code": 200,
+  "remark": "操作成功",
+  "messages": [],
+  "tracks": [
+    {
+      "key_name": "OX00000001",
+      "ref_no": "RK00000001",
+      "customer_order": "PO-TEST-0001",
+      "channel_entity": "铁路卡航超大件",
+      "country": "Germany",
+      "review_state": "运输中",
+      "track": [
+        {
+          "track_time": "2026-11-18 10:20:00",
+          "site": { "code": "SZ" },
+          "review_state": { "key_name": "已入库" },
+          "remark": "深圳仓已收货",
+          "attachment": []
+        },
+        {
+          "track_time": "2026-11-20 08:15:00",
+          "site": null,
+          "review_state": { "key_name": "运输中" },
+          "remark": "Departed from origin terminal",
+          "attachment": [{ "file_name": "test.pdf", "url": "/app?op=Download&key_name=test" }]
+        }
+      ]
+    }
+  ],
+  "data": {},
+  "rows": []
+}

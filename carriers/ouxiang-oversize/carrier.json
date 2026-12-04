@@ -1,0 +1,67 @@
+{
+  "id": "ouxiang-oversize",
+  "displayName": "Ouxiang Oversize",
+  "aliases": [
+    "Ouxiang",
+    "欧象超大件",
+    "欧象",
+    "Chaodajian",
+    "深圳市欧罗巴大件物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#c8161d"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ouxiang-oversize",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country"
+  ],
+  "portal": {
+    "searchUrl": "https://sys.chaodajian.com/index.html#/cloud/app/tms/client/track?type=1",
+    "helpUrl": "https://www.chaodajian.com/",
+    "canaryUrl": "https://www.chaodajian.com/",
+    "shows": [
+      "status",
+      "history",
+      "destination_country",
+      "location",
+      "service",
+      "related_tracking_numbers",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination_country",
+      "location"
+    ],
+    "discarded": [
+      "service",
+      "related_tracking_numbers",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
