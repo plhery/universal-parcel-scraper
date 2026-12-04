@@ -19,7 +19,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "The communications regulator's reply about a SHEIN parcel gives this guía number; X-Cargo's tracker finds it, delivered."

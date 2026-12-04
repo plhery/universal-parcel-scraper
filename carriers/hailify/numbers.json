@@ -22,7 +22,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "TrackShip's Hailify page gives it as a tracking number example. Hailify's tracking API answers it with a server error.",

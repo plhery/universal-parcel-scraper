@@ -1461,9 +1461,10 @@
       "correos-express",
       "dhl-ecommerce",
       "evri-uk",
-      "tnt"
+      "tnt",
+      "xcargo"
     ],
-    "reason": "Sixteen digits is a low rule for Canada Post, Correos Express, DHL eCommerce, Evri UK and TNT. None claims the length with high confidence, so the number stays a low-confidence suggestion and recognition asks each carrier."
+    "reason": "Sixteen digits is a low rule for Canada Post, Correos Express, DHL eCommerce, Evri UK and TNT. None claims the length with high confidence, so the number stays a low-confidence suggestion and recognition asks each carrier. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
     "shape": "Sixteen digits starting 250 whose last digit is the GS1 check",
@@ -1473,9 +1474,10 @@
       "dhl-ecommerce",
       "dpd-fr",
       "evri-uk",
-      "tnt"
+      "tnt",
+      "xcargo"
     ],
-    "reason": "A DPD France label barcode is its fifteen-digit 250 parcel number plus a GS1 check digit, which these carriers' sixteen-digit shapes also accept. The check puts DPD France first without selecting it."
+    "reason": "A DPD France label barcode is its fifteen-digit 250 parcel number plus a GS1 check digit, which these carriers' sixteen-digit shapes also accept. The check puts DPD France first without selecting it. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
     "shape": "eight letters, or letters and digits",
@@ -4177,27 +4179,30 @@
     "shape": "9{16} that fails the GS1 check",
     "carriers": [
       "dhl-ecommerce",
-      "tnt"
+      "tnt",
+      "xcargo"
     ],
-    "reason": "Without a GS1 check digit Canada Post, Correos Express and Evri UK drop out; the remaining 16-digit candidates stay a low-confidence suggestion."
+    "reason": "Without a GS1 check digit Canada Post, Correos Express and Evri UK drop out; the remaining 16-digit candidates stay a low-confidence suggestion. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
     "shape": "9{16} starting with 9451162004 that fails the GS1 check",
     "carriers": [
       "dhl-ecommerce",
       "tnt",
-      "paack"
+      "paack",
+      "xcargo"
     ],
-    "reason": "Nike's Spanish numbers that Paack delivers start with 9451162004, so Paack joins the 16-digit candidates left once Canada Post, Correos Express and Evri UK drop out without a GS1 check digit; all stay a low-confidence suggestion."
+    "reason": "Nike's Spanish numbers that Paack delivers start with 9451162004, so Paack joins the 16-digit candidates left once Canada Post, Correos Express and Evri UK drop out without a GS1 check digit; all stay a low-confidence suggestion. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
     "shape": "9{16} starting with 694788 that fails the GS1 check",
     "carriers": [
       "dhl-ecommerce",
       "tnt",
-      "aliexpress"
+      "aliexpress",
+      "xcargo"
     ],
-    "reason": "Cainiao's tracker follows warehouse parcels numbered 694788 and ten digits, so AliExpress joins the 16-digit candidates left once Canada Post, Correos Express and Evri UK drop out without a GS1 check digit; all stay a low-confidence suggestion."
+    "reason": "Cainiao's tracker follows warehouse parcels numbered 694788 and ten digits, so AliExpress joins the 16-digit candidates left once Canada Post, Correos Express and Evri UK drop out without a GS1 check digit; all stay a low-confidence suggestion. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
     "shape": "9{13} starting with 1 or 250 that fails the Ukrposhta check",
@@ -6237,9 +6242,10 @@
     "carriers": [
       "dhl-ecommerce",
       "tnt",
-      "vinted-go"
+      "vinted-go",
+      "xcargo"
     ],
-    "reason": "DHL eCommerce and TNT accept sixteen digits, so they also take Vinted Go's parcel numbers; all are low-confidence, so the number stays a suggestion. TNT France's numbers from 17 or 18 sit among Vinted Go's, so recognition asks TNT about them last."
+    "reason": "DHL eCommerce and TNT accept sixteen digits, so they also take Vinted Go's parcel numbers; all are low-confidence, so the number stays a suggestion. TNT France's numbers from 17 or 18 sit among Vinted Go's, so recognition asks TNT about them last. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
     "shape": "Twenty-two digits starting with a 20YYMMDD date",
@@ -7232,9 +7238,10 @@
       "correos-express",
       "dhl-ecommerce",
       "evri-uk",
-      "tnt"
+      "tnt",
+      "xcargo"
     ],
-    "reason": "City Express parcel numbers start with one of its centre codes; the same sixteen digits fit other carriers' low-confidence rules, so recognition asks each of them."
+    "reason": "City Express parcel numbers start with one of its centre codes; the same sixteen digits fit other carriers' low-confidence rules, so recognition asks each of them. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
     "shape": "CP followed by seven digits and a final 0",
@@ -8013,9 +8020,10 @@
     "carriers": [
       "a-tu-hora-express",
       "dhl-ecommerce",
-      "tnt"
+      "tnt",
+      "xcargo"
     ],
-    "reason": "A Tu Hora Express pads its shipment codes with six leading zeros to sixteen digits, a length these carriers' low rules also accept; none of them is known to print six leading zeros, so the padding names A Tu Hora Express."
+    "reason": "A Tu Hora Express pads its shipment codes with six leading zeros to sixteen digits, a length these carriers' low rules also accept; none of them is known to print six leading zeros, so the padding names A Tu Hora Express. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
     "shape": "^\\d{16}$",
@@ -8025,9 +8033,10 @@
       "correos-express",
       "dhl-ecommerce",
       "evri-uk",
-      "tnt"
+      "tnt",
+      "xcargo"
     ],
-    "reason": "A Tu Hora Express pads its shipment codes with six leading zeros to sixteen digits, a length these carriers' low rules also accept; none of them is known to print six leading zeros, so the padding names A Tu Hora Express."
+    "reason": "A Tu Hora Express pads its shipment codes with six leading zeros to sixteen digits, a length these carriers' low rules also accept; none of them is known to print six leading zeros, so the padding names A Tu Hora Express. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
     "shape": "^\\d{24}$",
@@ -8724,9 +8733,10 @@
     "carriers": [
       "dhl-ecommerce",
       "pin-ag",
-      "tnt"
+      "tnt",
+      "xcargo"
     ],
-    "reason": "PIN AG's numbers are sixteen digits opening 0100, a length DHL eCommerce's and TNT's low rules accept too. None is high, so the number stays a suggestion with PIN AG first."
+    "reason": "PIN AG's numbers are sixteen digits opening 0100, a length DHL eCommerce's and TNT's low rules accept too. None is high, so the number stays a suggestion with PIN AG first. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
     "shape": "Sixteen digits opening 0100 whose last digit is the GS1 check",
@@ -8736,9 +8746,10 @@
       "dhl-ecommerce",
       "evri-uk",
       "pin-ag",
-      "tnt"
+      "tnt",
+      "xcargo"
     ],
-    "reason": "A PIN AG number carries no check digit, so about one in ten also passes the GS1 check the other sixteen-digit rules ask; the number stays a suggestion with PIN AG first."
+    "reason": "A PIN AG number carries no check digit, so about one in ten also passes the GS1 check the other sixteen-digit rules ask; the number stays a suggestion with PIN AG first. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
     "shape": "Three letters, four digits, a country code and eleven digits",

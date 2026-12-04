@@ -21,7 +21,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "The carrier's archived result binds this URN to the postcode published beside it and marks the consignment as arrived at the delivery depot."

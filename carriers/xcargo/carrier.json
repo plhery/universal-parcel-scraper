@@ -22,7 +22,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "recognition": {
+      "rank": 603
+    }
   },
   "capabilities": [
     "history"
@@ -50,5 +53,12 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "xcargo-1",
+      "pattern": "^\\d{16}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    }
+  ]
 }

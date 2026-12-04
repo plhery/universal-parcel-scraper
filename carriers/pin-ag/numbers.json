@@ -20,7 +20,8 @@
         "candidates": [
           "pin-ag",
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "Typed into PIN AG's own tracking page, as the Wayback Machine archived it."
@@ -44,7 +45,8 @@
         "candidates": [
           "pin-ag",
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       }
     },
@@ -67,7 +69,8 @@
         "candidates": [
           "pin-ag",
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       }
     },
@@ -90,7 +93,8 @@
         "candidates": [
           "pin-ag",
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       }
     },
@@ -116,7 +120,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       }
     }

@@ -45,11 +45,30 @@ describe('X-Cargo guest adapter', () => {
     }
   });
 
-  it('keeps shared numeric inputs out of recognition and rejects unsupported named handoffs before HTTP', async () => {
-    expect(recognitionAskedCarriers(NUMBER)).not.toContain('xcargo');
+  it('asks recognition first for sixteen digits from Colombia and last elsewhere', () => {
+    expect(recognitionAskedCarriers(NUMBER, { countryHint: 'CO' })[0]).toBe('xcargo');
+    expect(recognitionAskedCarriers(NUMBER, { countryHint: 'FR' })).not.toContain('xcargo');
+  });
+
+  it('recognizes a Fontylink record, and neither a missing one nor another client\'s', async () => {
+    const known = vi.fn<typeof fetch>().mockResolvedValueOnce(widget()).mockResolvedValueOnce(json());
+    await expect(new XcargoTracker({ fetcher: known }).recognize(NUMBER)).resolves.toMatchObject({ known: true });
+    const missing = vi.fn<typeof fetch>().mockResolvedValueOnce(widget()).mockResolvedValueOnce(json(absent(), 404));
+    await expect(new XcargoTracker({ fetcher: missing }).recognize(NUMBER)).resolves.toEqual({ known: false });
+    const other = JSON.parse(body()); other.primary_client_name = 'OTHER_PLATFORM_CLIENT';
+    const foreign = vi.fn<typeof fetch>().mockResolvedValueOnce(widget()).mockResolvedValueOnce(json(JSON.stringify(other)));
+    await expect(new XcargoTracker({ fetcher: foreign }).recognize(NUMBER)).resolves.toEqual({ known: false });
+    const blocked = vi.fn<typeof fetch>().mockResolvedValueOnce(widget()).mockResolvedValueOnce(json('', 403));
+    await expect(new XcargoTracker({ fetcher: blocked }).recognize(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    const shape = vi.fn<typeof fetch>();
+    await expect(new XcargoTracker({ fetcher: shape }).recognize('CO123456789CO')).resolves.toEqual({ known: false });
+    expect(shape).not.toHaveBeenCalled();
+  });
+
+  it('rejects unsupported named handoffs before HTTP', async () => {
     const read = vi.fn<typeof fetch>();
     const a = adapter({ fetcher: read, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
-    expect(a.steps).toEqual(['direct', 'retry']); expect(a.recordsSteps).toBe(true); expect(a.recognize).toBeUndefined();
+    expect(a.steps).toEqual(['direct', 'retry']); expect(a.recordsSteps).toBe(true); expect(a.recognize).toBeTypeOf('function');
     expect(hasDirectHandoffAdapter('xcargo', NUMBER)).toBe(true);
     for (const number of ['123456789012345', '12345678901234567', 'CO123456789CO']) {
       expect(hasDirectHandoffAdapter('xcargo', number)).toBe(false);

@@ -342,7 +342,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Customer complaint on Şikayetvar's Kolay Gelsin page quotes it as the tracking number of a Trendyol order; only one sixteen-digit number was seen, so its role is unclear."

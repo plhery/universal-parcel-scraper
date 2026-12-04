@@ -17,7 +17,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Publicly reported shipment number; the attribution was not independently verified. The source attributes it to Correos Express, which stays one candidate among several."
@@ -41,7 +42,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Publicly reported shipment number. Correos Express' own tracker returns its history."
@@ -62,7 +64,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Publicly reported shipment number; the attribution was not independently verified. The source attributes it to Correos Express, which stays one candidate among several."
@@ -141,7 +144,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Customer explicitly names carrier and tracking number."
@@ -168,7 +172,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Customer explicitly labels tracking reference."
@@ -196,7 +201,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Carrier response explicitly identifies this return number and pairs it with the linked outward shipment. Carrier later names the outward service Islas Maritimo.",
@@ -236,7 +242,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Customer explicitly identifies shipment; mainland Spain to Canary Islands with documentation issue."
@@ -264,7 +271,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Explicit tracking number for an Amazon return. The linked pickup booking has a separate identifier role."
@@ -292,7 +300,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Customer reports one shipment consisting of two large heavy boxes. No invoice numbers are included."
@@ -318,7 +327,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Archived lookup on the carrier's tracking page; the official tracker returned its pickup-point delivery history."
@@ -344,7 +354,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Archived lookup on the carrier's tracking page; the official tracker returned its history."
@@ -370,7 +381,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Shipment of the 9930 family looked up on the carrier's tracking page; the official tracker returned its history."
@@ -396,7 +408,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Shipment of the 93 sender family looked up on the carrier's tracking page; the official tracker returned its history."
@@ -424,7 +437,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "One of two shipments a complaint names; the official tracker returned its history."
@@ -452,7 +466,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "One of two shipments a complaint names; the official tracker returned its history."
@@ -480,7 +495,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Shipment of the 6383 family whose latest scan is an incident handled by customer service; the official tracker returned its history."
@@ -508,7 +524,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Shipment of the 7720 family with repeated failed rounds before delivery; the official tracker returned its history."
@@ -536,7 +553,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "One of two shipments a complaint names; the official tracker returned its history."
@@ -564,7 +582,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "One of two shipments a complaint names; the official tracker returned its history."
@@ -592,7 +611,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Parcel left uncollected at a pickup point and returned to the sender; the official tracker returned its history."
@@ -618,7 +638,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Shipment of the 9306 sender family looked up on the carrier's tracking page; the record has since expired from the tracker."
@@ -644,7 +665,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Shipment of the 3283 family looked up on the carrier's tracking page; the record has since expired from the tracker."
@@ -670,7 +692,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Shipment of the 9380 sender family looked up on the carrier's tracking page; the record has since expired from the tracker."

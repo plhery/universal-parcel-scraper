@@ -14,9 +14,15 @@ avoids copying an expiring credential into the adapter.
 Both canonical tracking identities and every scan's order binding must agree.
 The record must belong to Fontylink, which X-Cargo names as part of its
 [holding group](https://x-cargo.co/about-us/). Other clients on the shared platform
-do not establish X-Cargo ownership. The adapter supports complete sixteen-digit
-references without adding a shared numeric detection rule or HTTP recognition.
+do not establish X-Cargo ownership, so recognition knows only a Fontylink record.
 An operating-carrier label is not converted into a guessed catalog handoff.
+
+## Numbers
+
+References are sixteen digits without a check digit, a length other carriers'
+low rules take too. X-Cargo's low rule therefore serves Colombia only: with a
+Colombian country hint recognition asks X-Cargo first, and with another country's
+hint only once every other candidate has missed the number.
 
 Only the exact HTTP404 missing-record envelope establishes absence. An empty
 history, unsupported group, refusal or malformed reply remains a separate failure.

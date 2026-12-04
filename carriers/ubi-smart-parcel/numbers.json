@@ -37,7 +37,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "TrackingMore lists it as an example on its UBI page; it is not described as a live shipment."

@@ -22,7 +22,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "An archived reply of Big Smart's tracking API, looked up by the alternative tracking number the reply lists, gives this as Big Smart's tracking number and shows 15 events ending Delivered."
@@ -45,7 +46,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "An archived reply of Big Smart's tracking API, looked up by the alternative tracking number the reply lists, gives this as Big Smart's tracking number and shows 13 events ending On Road."
@@ -68,7 +70,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "An archived reply of Big Smart's tracking API, looked up by the alternative tracking number the reply lists, gives this as Big Smart's tracking number and shows 5 events ending At Station."

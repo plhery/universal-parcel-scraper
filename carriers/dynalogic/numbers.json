@@ -170,7 +170,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Looked up on Dynalogic's own tracker as a tracking code, as an archived address shows; the capture was not opened."

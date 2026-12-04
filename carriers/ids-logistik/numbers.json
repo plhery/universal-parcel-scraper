@@ -22,7 +22,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "A Trustpilot review of IDS Logistik gives it as the Sendungsnummer of a bicycle IDS delivered."
@@ -48,7 +49,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Looked up on IDS's own tracking service, as an archived request shows; the capture echoes the number with an empty history."

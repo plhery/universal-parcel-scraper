@@ -60,7 +60,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "An archived result of City Express's own tracker; it prints this shipment and parcel number above a history from pickup in Belgrade to delivery in Niš."

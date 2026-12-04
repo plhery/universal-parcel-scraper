@@ -22,7 +22,8 @@
         "candidates": [
           "pin-ag",
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "The posted envelope shows a biber post registered standard letter and this intact shipment number between the Code 39 delimiters. The shared sent24 portal echoed the submission without showing a shipment history."

@@ -28,7 +28,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "Official documentation example, not a real shipment. The source attributes it to DHL eCommerce, which stays one candidate among several."
@@ -393,7 +394,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Archived from a DHL eCommerce Asia tracking link. Webtrack returned a domestic parcel in Thailand delivered by DHL itself."
@@ -416,7 +418,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "Archived from a DHL eCommerce tracking link. Webtrack no longer lists it."

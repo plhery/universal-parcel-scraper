@@ -23,7 +23,8 @@
         "candidates": [
           "pin-ag",
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "A postal collector reproduces the LVZ postal code on a letter cover with a separate Freesort postage mark. Its role in the current registered-mail and parcel tracker remains unresolved."

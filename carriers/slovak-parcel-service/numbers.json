@@ -23,7 +23,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "Looked up on SPS's own tracker, as an archived address shows; the capture was not opened. It carries two digits more than SPS's parcel numbers, and the next address shows the tracker answering with the parcel of those first fourteen digits. SPS's tracker accepts that longer form, which its tracking service also uses to name parcels, but no longer knows this one, so no reply ties it to SPS."

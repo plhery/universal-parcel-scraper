@@ -125,7 +125,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "A DPD France trace link archived by the Wayback Machine. The page takes this label barcode, the fifteen-digit parcel number plus its GS1 check digit, and shows that parcel's history. Sixteen digits are shared with other carriers, so DPD France is only the first suggestion."

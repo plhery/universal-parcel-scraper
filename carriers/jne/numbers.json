@@ -97,7 +97,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "A Media Konsumen letter about JNE in Gresik lists it among the writer's JNE parcels."
@@ -149,7 +150,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "A Media Konsumen letter about JNE JTR (JNE Trucking) consignments gives it as one resi."

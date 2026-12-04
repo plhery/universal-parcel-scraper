@@ -14,7 +14,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "Publicly reported shipment number; the attribution was not independently verified. The source attributes it to TNT France, which stays one candidate among several."
@@ -32,7 +33,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "Publicly reported shipment number; the attribution was not independently verified. The source attributes it to TNT France, which stays one candidate among several."
@@ -327,7 +329,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "An archived capture of TNT France's national tracking page shows this consignment picked up in Wissous and out for delivery in Sarreguemines, Moselle (57); tnt.fr still knows it."
@@ -350,7 +353,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "An archived capture of TNT France's national tracking page shows the label printed in Oyonnax for Allonne, Deux-Sèvres (79), before the parcel was handed over; tnt.fr still knows it."
@@ -373,7 +377,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "An archived capture of TNT France's national tracking page shows this consignment going out for delivery in Rouen, Seine-Maritime (76)."
@@ -396,7 +401,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "An archived capture of TNT France's national tracking page shows this consignment from Saint-Avold left at a partner shop in Bobigny, Seine-Saint-Denis (93)."
@@ -419,7 +425,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "An archived capture of TNT France's national tracking page shows this consignment from Bordeaux going out for delivery in Paris (75)."
@@ -442,7 +449,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "An archived capture of TNT France's national tracking page shows this consignment from Gérardmer left at a partner shop in Marseille, Bouches-du-Rhône (13)."

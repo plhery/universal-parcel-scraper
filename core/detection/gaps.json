@@ -5643,11 +5643,6 @@
     "reason": "TCC's guías are nine digits, a run other carriers print, so no rule claims them."
   },
   {
-    "carrier": "xcargo",
-    "kind": "by_design",
-    "reason": "X-Cargo's numbers are sixteen digits, a run other carriers' rules take, so no rule claims them."
-  },
-  {
     "carrier": "zimpost",
     "kind": "by_design",
     "reason": "Zimpost's tracker also reads other posts' items, which their own rules name, and its own ZP reference has one example; no public item ends in ZW yet."

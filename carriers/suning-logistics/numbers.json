@@ -21,7 +21,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "The published consumer case identifies Suning Express as the carrier and prints the complete waybill with its leading zeroes. Lookup blocked by verification. The official form requires a slider CAPTCHA."

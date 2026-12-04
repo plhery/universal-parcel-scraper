@@ -299,7 +299,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "The carrier response calls this a waybill, while the original complaint calls it a Lazada order number. Identifier role remains disputed. The original complaint is https://mediakonsumen.com/2023/09/02/surat-pembaca/selisih-ongkir-yang-gak-ngotak."

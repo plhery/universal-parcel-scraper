@@ -64,7 +64,8 @@
         "confidence": "low",
         "candidates": [
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "The customer distinguishes this tracking number from the retailer's order reference and names the carrier's Başiskele branch. The carrier's tracking form rejects it."

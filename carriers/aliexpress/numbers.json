@@ -924,7 +924,8 @@
         "candidates": [
           "aliexpress",
           "dhl-ecommerce",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "Made-up number in the shape of parcels Cainiao's tracker followed from its warehouse in China to Pakistan and the United States, while detection offered only other carriers. Its serial sits far beyond the range in use."

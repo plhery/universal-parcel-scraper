@@ -133,7 +133,8 @@
         "candidates": [
           "dhl-ecommerce",
           "paack",
-          "tnt"
+          "tnt",
+          "xcargo"
         ]
       },
       "note": "Tracking number of a Nike order in a public complaint against Paack, which Paack answered as delivered. Nike issues the shape, so `paack-nike` only suggests Paack."

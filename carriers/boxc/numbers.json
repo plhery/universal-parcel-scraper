@@ -22,7 +22,8 @@
           "correos-express",
           "canada-post",
           "tnt",
-          "evri-uk"
+          "evri-uk",
+          "xcargo"
         ]
       },
       "note": "An earlier capture of ParcelPanel's BoxC page published it as the courier's sample number to try. BoxC's tracker answers it as a delivered BoxC Parcel shipment to Canada with SkyPostal as its final-mile carrier, without events."

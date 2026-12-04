@@ -115443,13 +115443,20 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Bogota",
     "tracking": {
       "mode": "automatic",
-      "adapter": "xcargo"
+      "adapter": "xcargo",
+      "recognitionRank": 603
     },
     "canaryUrl": "https://x-cargo.co/",
     "trackingSearchUrl": "https://x-cargo.co/",
     "helpUrl": "https://x-cargo.co/contact/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^\\d{16}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      }
+    ]
   },
   "xd-courier": {
     "displayName": "XD Courier",
@@ -132518,7 +132525,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "x-parcel": [],
   "x-trac": ["x-trac-1"],
   "xalq-global": [],
-  "xcargo": [],
+  "xcargo": ["xcargo-1"],
   "xd-courier": [],
   "xd-express": [],
   "xde-logistics": [],

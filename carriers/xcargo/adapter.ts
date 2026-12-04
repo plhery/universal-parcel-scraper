@@ -1,5 +1,6 @@
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
-import { BudgetExceededError, CarrierError, ChallengeError, SchemaError, TransportError, UpstreamNetworkError } from '../../core/errors/index.js';
+import { recognizeFromLookup, type AdapterFactory, type Recognition, type TrackingContext } from '../../core/adapter/index.js';
+import { isXcargoReference } from '../../core/detection/xcargo.js';
+import { BudgetExceededError, CarrierError, ChallengeError, NoHistoryError, SchemaError, TransportError, UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -63,9 +64,20 @@ export class XcargoTracker {
       networkRetryStep(({ signal, remainingMs }) => attempt(signal, remainingMs)),
     ]);
   }
+
+  /** Known only for a Fontylink record; another client's record on the shared platform is not X-Cargo's parcel. */
+  async recognize(number: string, context: TrackingContext = {}): Promise<Recognition> {
+    try {
+      return await recognizeFromLookup(() => this.fetch(number, context), () => isXcargoReference(number));
+    } catch (error) {
+      if (error instanceof NoHistoryError && error.reason === 'unsupported_network') return { known: false };
+      throw error;
+    }
+  }
 }
 
 export const adapter: AdapterFactory = environment => {
   const tracker = new XcargoTracker({ fetcher: environment.fetcher, userAgent: environment.userAgent, recorder: environment.recorder });
-  return { id: 'xcargo', steps: ['direct', 'retry'], recordsSteps: true, track: (input, context) => tracker.fetch(input.number, context) };
+  return { id: 'xcargo', steps: ['direct', 'retry'], recordsSteps: true, track: (input, context) => tracker.fetch(input.number, context),
+    recognize: (number, context) => tracker.recognize(number, context) };
 };
