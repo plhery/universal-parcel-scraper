@@ -32,10 +32,10 @@ failure, never not found.
 
 ## Numbers
 
-Two guides on tracker pages a search engine indexes start with EE and seven digits. The firm
-publishes no format, so there is no rule. The adapter takes the whole guide, prefix included: up to
-32 letters and digits with at least one digit. Detection never offers the carrier: parcels reach it
-by an explicit carrier.
+Guides on tracker pages a search engine indexes start with EE and seven digits or REM and six. The
+firm publishes no format, so there is no rule. The adapter takes the whole guide, prefix included:
+up to 32 letters and digits with at least one digit. Detection never offers the carrier: parcels
+reach it by an explicit carrier.
 
 ## Testing
 

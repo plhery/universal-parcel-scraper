@@ -11,6 +11,7 @@ import statuses from './statuses.json' with { type: 'json' };
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const first = read('./fixtures/EE2469625.html');
 const second = read('./fixtures/EE2486734.html');
+const third = read('./fixtures/REM709375.html');
 const missing = read('./fixtures/missing.html');
 const unknown = 'ZZZZZZZZ000000000000000';
 
@@ -43,6 +44,18 @@ describe('Estelar Express guest guide tracking', () => {
       ['2025-08-26T12:57:11', 'Mercancía despachada desde oficina', undefined],
       ['2025-08-26T12:57:11', 'Mercancía aforada', 'Oficina MED - SUR 1'],
     ]);
+  });
+
+  it('stages a dock with no centre named, between a departure and the next centre’s dock', () => {
+    const answer = parseGelotra(third, 'REM709375', TENANT);
+    expect(answer).toMatchObject({ status: 'delivered', last_status_text: 'Encomienda cumplida', last_update_local: '2025-08-23T10:48:35' });
+    expect(answer.events?.slice(4, 8).map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
+      ['2025-08-20T13:21:54', 'Mercancía en muellex', 'C.L. CALI', 'in_transit'],
+      ['2025-08-19T22:13:07', 'Mercancía en muelle', undefined, 'in_transit'],
+      ['2025-08-19T22:12:37', 'Mercancía en tránsito nacional', undefined, 'in_transit'],
+      ['2025-08-19T21:39:42', 'Mercancía en tránsito nacional', undefined, 'in_transit'],
+    ]);
+    expect(answer.events?.at(-1)).toMatchObject({ location: 'Oficina MED - SUR 2', stage: 'accepted' });
   });
 
   it('requires the asked guide in the form and every document link', () => {

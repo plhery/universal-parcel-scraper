@@ -6,6 +6,8 @@
     { "code": null, "wording": "Mercancía despachada desde oficina", "stage": "in_transit", "language": "es", "confirmedBy": "live" },
     { "code": null, "wording": "Mercancía en muellex", "stage": "in_transit", "language": "es", "confirmedBy": "live",
       "note": "At a logistics centre's dock, with the centre after the wording." },
+    { "code": null, "wording": "Mercancía en muelle", "stage": "in_transit", "language": "es", "confirmedBy": "live",
+      "note": "At a dock with no centre named, a minute after a departure." },
     { "code": null, "wording": "Mercancía en tránsito nacional", "stage": "in_transit", "language": "es", "confirmedBy": "live",
       "note": "A departure, with the leg's destination after the wording." },
     { "code": null, "wording": "Mercancia en reparto urbano", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live" },

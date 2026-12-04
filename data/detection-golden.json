@@ -116775,6 +116775,12 @@
     ]
   },
   {
+    "input": "REM709375",
+    "carrier": "unknown",
+    "confidence": "none",
+    "candidates": []
+  },
+  {
     "input": "RETS000000498421UES",
     "carrier": "unknown",
     "confidence": "low",

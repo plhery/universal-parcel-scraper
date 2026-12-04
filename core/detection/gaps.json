@@ -8147,8 +8147,8 @@
   },
   {
     "carrier": "estelar-express",
-    "pattern": "^EE\\d{7}$",
+    "pattern": "^(?:EE\\d{7}|REM\\d{6})$",
     "kind": "open",
-    "reason": "Estelar Express's guides on public pages are EE and seven digits, but the firm publishes no format. A rule waits for one; the adapter answers explicit selection."
+    "reason": "Estelar Express's guides on public pages are EE and seven digits or REM and six, but the firm publishes no format. A rule waits for one; the adapter answers explicit selection."
   }
 ]

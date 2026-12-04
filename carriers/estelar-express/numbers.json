@@ -24,6 +24,18 @@
       "context": { "assessment": "confirmed" },
       "expect": { "carrier": "unknown", "confidence": "low", "candidates": ["rl-carriers"] },
       "note": "A search engine indexes the tracker page for it in lower case. The tracker answers it with a guide checked in at a Medellín office, sorted in Bogotá and Ibagué and delivered."
+    },
+    {
+      "number": "REM709375",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://estelarexpress.gelotra.com/rastreo?guia=REM709375",
+        "access": "full_page"
+      },
+      "context": { "assessment": "confirmed" },
+      "expect": { "carrier": "unknown", "confidence": "none" },
+      "note": "A search engine indexes the tracker's rastreo page for it. The tracker answers it with a guide checked in at a Medellín office, sent to Cali, held at a dock there and delivered."
     }
   ]
 }
