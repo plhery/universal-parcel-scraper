@@ -4255,6 +4255,9 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'cnyt', number: 'TEST0000000199',
     route: /^https:\/\/cnyt\.linkl\.com\.cn\/tracking\/result\.html\?nos=TEST0000000199$/,
     marker: /全球轨迹查询平台/ },
+  { carrier: 'mingyu-logistics', number: 'TEST0000000199',
+    route: /^https:\/\/my\.linkl\.com\.cn\/tracking\/result\.html\?nos=TEST0000000199$/,
+    marker: /全球轨迹查询平台/ },
   // The tracking page carries the order form; its link holds no number.
   { carrier: 'az-traders', number: '1800000000',
     route: /^https:\/\/www\.azbusinesssolution\.com\/track-your-shipment\/$/,

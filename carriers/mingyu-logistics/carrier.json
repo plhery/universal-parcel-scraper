@@ -1,0 +1,87 @@
+{
+  "id": "mingyu-logistics",
+  "displayName": "Mingyu Logistics",
+  "aliases": [
+    "铭宇国际物流",
+    "深圳铭宇国际物流有限公司",
+    "MIYU EXPRESS",
+    "Mingyu International Logistics",
+    "miyu56"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0b4f9c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "mingyu-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta",
+    "destination_country",
+    "delivered_at",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://my.linkl.com.cn/tracking/result.html?nos={trackingNumber}",
+    "searchUrl": "https://my.linkl.com.cn/tracking/",
+    "helpUrl": "https://www.miyu56.com/",
+    "canaryUrl": "https://my.linkl.com.cn/tracking/result.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "eta",
+      "destination_country",
+      "delivered_at",
+      "offset_timestamps",
+      "parcel_count",
+      "delivery_tracking_number",
+      "signature"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "eta",
+      "destination_country",
+      "delivered_at",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "parcel_count",
+      "delivery_tracking_number",
+      "signature"
+    ],
+    "unavailable": [
+      "weight"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "my.linkl.com.cn"
+      ],
+      "pathPattern": "^/tracking/result\\.html$",
+      "params": [
+        "nos"
+      ]
+    }
+  ],
+  "detection": []
+}
