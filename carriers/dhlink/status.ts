@@ -112,6 +112,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // DHLink's own nodes QG001 and JH001: export clearance, then the hand-over to the airline.
   ['customs export clearance completed', 'in_transit'],
   ['package handed over to airline', 'in_transit'],
+  // Its line's own hand-over to the airline, in Chinese then English, days after JH001 and before the line haul.
+  ['货物移交航司shipment handover to airline', 'in_transit'],
   // The airline's booking after that hand-over, before the flight; the hand-over to the destination's local
   // provider after its pickup, before the round.
   ['to be shipped by airline', 'in_transit'],
