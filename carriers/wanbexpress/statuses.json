@@ -517,6 +517,14 @@
       "note": "Hermes's note that the parcel is on its way to it, relayed without a code between the sorting centre's processing and departure, as hermes-de reads it."
     },
     {
+      "wording": "Die Sendung wurde Hermes elektronisch angekündigt. Weitere Informationen folgen, sobald Hermes die Sendung erhalten hat.",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Hermes's pre-advice, relayed without a code at the second of the sorting centre's processing, as hermes-de reads it."
+    },
+    {
       "wording": "arrive at processing center",
       "language": "en",
       "stage": "in_transit",
