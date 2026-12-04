@@ -1568,6 +1568,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'equator-intl': ['CD2099000000017'],
   newpackets: ['NP2099000000017'],
   'e-suda': ['ES2099000000017'],
+  femtoo: ['FT2099000000017'],
   'bqc-logistics': ['TEST0000000001'],
   'sjl-express': ['SJL123456789'],
   xportel: ['XP19700105895'],

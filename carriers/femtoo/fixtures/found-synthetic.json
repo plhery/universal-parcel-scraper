@@ -1,0 +1,8 @@
+{"code":200,"msg":"成功","data":[{"preBillCode":"FT990101017","statusMsg":"运输中","traces":[
+{"time":"2099-01-08 07:30:00","location":"DUBAI","description":"Arrived at the destination airport"},
+{"time":"2099-01-05 22:10","location":"SHENZHEN","description":"Departed from the origin airport"},
+{"time":"2099-01-05 22:10","location":"SHENZHEN","description":"Departed from the origin airport"},
+{"time":"2099-01-03 16:05:00","location":"SHENZHEN","description":"Shipment received at the warehouse"},
+{"time":"2099-01-01 09:12:40","location":"","description":"Shipment information received"},
+{"time":"","location":"","description":"Estimated delivery in 7 days"}
+]}]}

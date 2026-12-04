@@ -1,0 +1,75 @@
+{
+  "id": "femtoo",
+  "displayName": "Femtoo",
+  "aliases": [
+    "飞秒跨境物流",
+    "飞秒供应链",
+    "飞秒跨境供应链"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "AE",
+      "SA",
+      "KW",
+      "QA",
+      "BH",
+      "OM"
+    ]
+  },
+  "brand": {
+    "color": "#00897b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "femtoo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://look.femtoo.cn/?code={trackingNumber}",
+    "searchUrl": "https://www.femtoo.cn/index.php/index/lists.html?catname=track",
+    "canaryUrl": "https://look.femtoo.cn/",
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "provider_code",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "proof_of_delivery",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "look.femtoo.cn"
+      ],
+      "pathPattern": "^/?$",
+      "query": "^(?:.*&)?code=([^&,]+)(?=&|$)"
+    }
+  ],
+  "detection": []
+}
