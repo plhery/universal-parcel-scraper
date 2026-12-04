@@ -21,6 +21,7 @@
           "dpd-pt",
           "dpd",
           "chronopost",
+          "dpd-at",
           "dpd-de",
           "dpd-uk"
         ]
@@ -53,6 +54,7 @@
           "brt",
           "delhivery",
           "dhl-ecommerce-uk",
+          "dpd-at",
           "dpd-be",
           "dpd-de",
           "dpd-hu",
@@ -92,6 +94,7 @@
           "seur",
           "brt",
           "dhl-ecommerce-uk",
+          "dpd-at",
           "dpd-be",
           "dpd-hu",
           "dpd-nl",
@@ -124,6 +127,7 @@
           "dpd-pt",
           "dpd",
           "chronopost",
+          "dpd-at",
           "dpd-de",
           "dpd-uk"
         ]
@@ -156,6 +160,7 @@
           "seur",
           "brt",
           "dhl-ecommerce-uk",
+          "dpd-at",
           "dpd-be",
           "dpd-de",
           "dpd-hu",
@@ -193,6 +198,7 @@
           "seur",
           "brt",
           "dhl-ecommerce-uk",
+          "dpd-at",
           "dpd-be",
           "dpd-de",
           "dpd-hu",
@@ -234,6 +240,7 @@
           "brt",
           "delhivery",
           "dhl-ecommerce-uk",
+          "dpd-at",
           "dpd-be",
           "dpd-de",
           "dpd-hu",
@@ -267,6 +274,7 @@
           "dpd-pt",
           "dpd",
           "chronopost",
+          "dpd-at",
           "dpd-de",
           "dpd-uk"
         ]
@@ -298,6 +306,7 @@
           "brt",
           "delhivery",
           "dhl-ecommerce-uk",
+          "dpd-at",
           "dpd-be",
           "dpd-de",
           "dpd-hu",
@@ -336,6 +345,7 @@
           "brt",
           "delhivery",
           "dhl-ecommerce-uk",
+          "dpd-at",
           "dpd-be",
           "dpd-de",
           "dpd-hu",
@@ -369,6 +379,7 @@
           "dpd-pt",
           "dpd",
           "chronopost",
+          "dpd-at",
           "dpd-de",
           "dpd-uk"
         ]
@@ -395,6 +406,7 @@
           "dpd-pt",
           "dpd",
           "chronopost",
+          "dpd-at",
           "dpd-de",
           "dpd-uk"
         ]
@@ -426,6 +438,7 @@
           "brt",
           "delhivery",
           "dhl-ecommerce-uk",
+          "dpd-at",
           "dpd-be",
           "dpd-de",
           "dpd-hu",
@@ -459,6 +472,7 @@
           "dpd-pt",
           "dpd",
           "chronopost",
+          "dpd-at",
           "dpd-de",
           "dpd-uk"
         ]

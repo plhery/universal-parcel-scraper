@@ -1376,12 +1376,6 @@
     "reason": "Doora's public waybill has this layout, DR and ten digits, from one archived lookup; one waybill does not establish the family. The adapter tracks explicitly selected numbers."
   },
   {
-    "carrier": "dpd-at",
-    "pattern": "^\\d{14}$",
-    "kind": "collision",
-    "reason": "DPD Austria also delivers parcels numbered at other DPD networks' depots; other DPD entries suggest those, and DPD Austria's rule takes only its own depots' codes."
-  },
-  {
     "carrier": "dpd-ru",
     "pattern": "^(?:RU|KZ)\\d{9}$",
     "kind": "by_design",
@@ -8144,8 +8138,8 @@
     "pattern": "^\\d{11}$",
     "kind": "collision",
     "reason": "Online Worldwide's waybills are eleven bare digits, a shape other carriers' numeric numbers share, so the shape cannot name Online Worldwide."
-    },
-    {
+  },
+  {
     "carrier": "shunbang-express",
     "pattern": "^SBE[A-Z]{2}\\d{10}YQ$",
     "kind": "open",

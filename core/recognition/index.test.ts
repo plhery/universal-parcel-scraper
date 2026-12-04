@@ -29,11 +29,12 @@ describe('recognition candidates', () => {
     expect(recognitionAskedCarriers(number, { countryHint: 'GB' })).toContain('dhl-ecommerce-uk');
     expect(recognitionCandidates(number, { countryHint: 'United Kingdom' })).toEqual(baseline);
     // A code that names no served country orders nothing, but DPD UK's numbers outside its ranges stay in its country,
-    // as DPD Poland's do: they are asked after the others.
+    // as DPD Poland's and DPD Austria's do: they are asked after the others.
     const elsewhere = recognitionCandidates(number, { countryHint: 'XX' });
-    const others = (candidates: typeof baseline) => candidates.filter(({ carrier }) => carrier !== 'dpd-uk' && carrier !== 'dpd-pl');
+    const gated = ['dpd-uk', 'dpd-pl', 'dpd-at'];
+    const others = (candidates: typeof baseline) => candidates.filter(({ carrier }) => !gated.includes(carrier));
     expect(others(elsewhere)).toEqual(others(baseline));
-    for (const carrier of ['dpd-uk', 'dpd-pl']) {
+    for (const carrier of gated) {
       expect(elsewhere.find((candidate) => candidate.carrier === carrier)).toMatchObject({ outsideCountry: true, lastResort: true });
     }
     expect(recognitionCandidates('1Z999AA10123456784', { countryHint: 'GB', priorities: { dpd: 1e6 } })).toEqual([]);
@@ -174,14 +175,14 @@ describe('recognition candidates', () => {
     // digits are other carriers' outside Brazil and India: they come last, flagged. Ciblex's fourteen digits are DPD's
     // too, so Ciblex is a last resort everywhere.
     const candidates = recognitionCandidates('12345678901231');
-    expect(candidates.map((candidate) => candidate.carrier)).toEqual(['hermes-de', 'dpd-be', 'dpd', 'dpd-nl', 'dpd-de', 'chronopost', 'seur', 'brt', 'dpd-uk', 'dpd-pt', 'dpd-hu', 'dpd-fr', 'dpd-pl', 'jadlog', 'ciblex', 'delhivery']);
+    expect(candidates.map((candidate) => candidate.carrier)).toEqual(['hermes-de', 'dpd-be', 'dpd', 'dpd-nl', 'dpd-de', 'chronopost', 'dpd-at', 'seur', 'brt', 'dpd-uk', 'dpd-pt', 'dpd-hu', 'dpd-fr', 'dpd-pl', 'jadlog', 'ciblex', 'delhivery']);
     expect(candidates.filter((candidate) => candidate.outsideCountry).map((candidate) => candidate.carrier)).toEqual(['jadlog', 'delhivery']);
     // In Brazil, Jadlog is asked with the others; Delhivery stays among the last resorts, even named by the hint, and
-    // DPD UK and DPD Poland join it and Ciblex for fourteen digits outside their ranges.
+    // DPD Austria, DPD UK and DPD Poland join it and Ciblex for fourteen digits outside their ranges.
     const brazil = recognitionCandidates('12345678901231', { countryHint: 'BR', hint: 'delhivery' });
     expect(brazil.find((candidate) => candidate.carrier === 'jadlog')).toMatchObject({ countryMatch: 'home' });
     expect(brazil.find((candidate) => candidate.carrier === 'jadlog')?.outsideCountry).toBeUndefined();
-    expect(brazil.filter(({ lastResort }) => lastResort).map(({ carrier }) => carrier)).toEqual(['delhivery', 'dpd-uk', 'ciblex', 'dpd-pl']);
+    expect(brazil.filter(({ lastResort }) => lastResort).map(({ carrier }) => carrier)).toEqual(['delhivery', 'dpd-at', 'dpd-uk', 'ciblex', 'dpd-pl']);
     expect(brazil.find(({ carrier }) => carrier === 'delhivery'))
       .toEqual({ carrier: 'delhivery', needsInput: null, preferred: false, outsideCountry: true, lastResort: true });
     expect(recognitionCandidates('06080000000002')).toEqual([
@@ -190,6 +191,7 @@ describe('recognition candidates', () => {
       { carrier: 'dpd-nl', needsInput: null, preferred: false },
       { carrier: 'dpd-de', needsInput: null, preferred: false },
       { carrier: 'chronopost', needsInput: null, preferred: false },
+      { carrier: 'dpd-at', needsInput: null, preferred: false },
       { carrier: 'seur', needsInput: null, preferred: false },
       { carrier: 'brt', needsInput: null, preferred: false },
       { carrier: 'dpd-uk', needsInput: null, preferred: false },
@@ -208,7 +210,7 @@ describe('recognition candidates', () => {
       { carrier: 'postlogistics', needsInput: null, preferred: false },
     ]);
     expect(inside('06080000000002', { skip: (carrier: string) => carrier === 'dpd' }).map((candidate) => candidate.carrier))
-      .toEqual(['dpd-be', 'dpd-nl', 'dpd-de', 'chronopost', 'seur', 'brt', 'dpd-uk', 'dpd-pt', 'dpd-hu', 'dpd-fr', 'dpd-pl']);
+      .toEqual(['dpd-be', 'dpd-nl', 'dpd-de', 'chronopost', 'dpd-at', 'seur', 'brt', 'dpd-uk', 'dpd-pt', 'dpd-hu', 'dpd-fr', 'dpd-pl']);
     // A selected carrier needs no recognition.
     expect(recognitionCandidates('1Z999AA10123456784')).toEqual([]);
     // A DPD France depot: DPD France cannot be asked, and DPD Switzerland's or
@@ -339,9 +341,9 @@ describe('asking carriers', () => {
       if (carrier === 'seur' || carrier === 'brt') return { known: false };
       return new Promise(() => undefined);
     }, 20);
-    expect(started).toEqual(['hermes-de', 'dpd-be', 'dpd', 'dpd-nl', 'dpd-de', 'chronopost', 'seur', 'brt', 'dpd-uk', 'dpd-pt', 'dpd-hu', 'dpd-fr', 'dpd-pl']);
+    expect(started).toEqual(['hermes-de', 'dpd-be', 'dpd', 'dpd-nl', 'dpd-de', 'chronopost', 'dpd-at', 'seur', 'brt', 'dpd-uk', 'dpd-pt', 'dpd-hu', 'dpd-fr', 'dpd-pl']);
     expect(outcomes.map(({ carrier, status }) => [carrier, status])).toEqual([
-      ['hermes-de', 'failed'], ['dpd-be', 'failed'], ['dpd', 'known'], ['dpd-nl', 'failed'], ['dpd-de', 'failed'], ['chronopost', 'failed'], ['seur', 'unknown'], ['brt', 'unknown'], ['dpd-uk', 'failed'], ['dpd-pt', 'failed'], ['dpd-hu', 'failed'], ['dpd-fr', 'failed'], ['dpd-pl', 'failed'],
+      ['hermes-de', 'failed'], ['dpd-be', 'failed'], ['dpd', 'known'], ['dpd-nl', 'failed'], ['dpd-de', 'failed'], ['chronopost', 'failed'], ['dpd-at', 'failed'], ['seur', 'unknown'], ['brt', 'unknown'], ['dpd-uk', 'failed'], ['dpd-pt', 'failed'], ['dpd-hu', 'failed'], ['dpd-fr', 'failed'], ['dpd-pl', 'failed'],
     ]);
     expect(outcomes[2]!.lastActivityAt).toBe('2026-09-09T08:00:00Z');
   });

@@ -110,6 +110,19 @@
       "pattern": "^06(?:2\\d|3[02-5]|4[3-59])\\d{10}$",
       "confidence": "low",
       "preferred": true
+    },
+    {
+      "id": "dpd-at-2",
+      "pattern": "^\\d{14}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    },
+    {
+      "id": "dpd-at-3",
+      "pattern": "^\\d{14}[0-9A-Z]$",
+      "confidence": "low",
+      "checksum": "dpd",
+      "servedCountriesOnly": true
     }
   ]
 }

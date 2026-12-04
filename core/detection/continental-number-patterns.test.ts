@@ -666,9 +666,28 @@ describe('wave seven courier rules', () => {
       // The DPD networks asked after it leave a parcel in Austria alone.
       expect(recognitionAskedCarriers(number)[0], number).toBe('dpd-at');
     }
-    for (const number of ['06310000000001', '06460000000001', '06100000000001', '0620000000001', '062000000000001']) {
+    for (const number of ['06310000000001', '06460000000001', '06100000000001']) {
+      expect(detectCarrierMatch(number).candidates?.[0], number).not.toBe('dpd-at');
+      expect(detectCarrierMatch(number).preferred, number).not.toContain('dpd-at');
+      expect(recognitionAskedCarriers(number), number).not.toContain('dpd-at');
+    }
+    for (const number of ['0620000000001', '062000000000001']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dpd-at');
     }
+  });
+
+  it('asks DPD Austria first about other depots\' DPD numbers looked up in Austria, and elsewhere only after the others', () => {
+    // 0502 is another network's depot; N is the number's DPD check character.
+    for (const number of ['05020000000001', '05020000000001N']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).toContain('dpd-at');
+      expect(detectCarrierMatch(number).preferred, number).not.toContain('dpd-at');
+      expect(recognitionAskedCarriers(number, { countryHint: 'AT' })[0], number).toBe('dpd-at');
+      for (const countryHint of ['DE', 'PL', 'FR', 'NL']) {
+        expect(recognitionAskedCarriers(number, { countryHint }), `${number} ${countryHint}`).not.toContain('dpd-at');
+      }
+    }
+    // A check character that does not match is a typo.
+    expect(detectCarrierMatch('05020000000001M').candidates ?? []).not.toContain('dpd-at');
   });
 
   it('suggests DPD Germany first for its depot codes and asks it first wherever the parcel is looked up', () => {

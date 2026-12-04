@@ -27,6 +27,7 @@
         "candidates": [
           "dpd",
           "chronopost",
+          "dpd-at",
           "dpd-de",
           "dpd-pt",
           "dpd-uk"
@@ -488,6 +489,7 @@
           "chronopost",
           "brt",
           "yunda",
+          "dpd-at",
           "dpd-pt",
           "dpd-uk",
           "ozon-logistics"
@@ -514,6 +516,7 @@
         "candidates": [
           "dpd",
           "chronopost",
+          "dpd-at",
           "dpd-de",
           "dpd-pt",
           "dpd-uk"
@@ -538,6 +541,7 @@
           "seur",
           "brt",
           "dhl-ecommerce-uk",
+          "dpd-at",
           "dpd-be",
           "dpd-de",
           "dpd-hu",

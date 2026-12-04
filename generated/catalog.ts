@@ -33284,6 +33284,17 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pattern": "^06(?:2\\d|3[02-5]|4[3-59])\\d{10}$",
         "confidence": "low",
         "preferred": true
+      },
+      {
+        "pattern": "^\\d{14}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      },
+      {
+        "pattern": "^\\d{14}[0-9A-Z]$",
+        "confidence": "low",
+        "checksum": "dpd",
+        "servedCountriesOnly": true
       }
     ]
   },
@@ -133354,7 +133365,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dora-gate": [],
   "double-d-express": [],
   "douglas-express": [],
-  "dpd-at": ["dpd-at-1"],
+  "dpd-at": ["dpd-at-1","dpd-at-2","dpd-at-3"],
   "dpd-be": ["dpd-be-1"],
   "dpd-by": [],
   "dpd-cn": ["dpd-cn-1"],
