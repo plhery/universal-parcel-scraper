@@ -1,0 +1,25 @@
+{
+  "data": {
+    "trackingCode": "EC-7KQ4M-X9T2P",
+    "generatedAt": "2026-03-12T08:00:00Z",
+    "status": { "code": "transit", "headline": "On the water", "description": "Your cargo has left the origin port.", "tone": "progress" },
+    "route": { "origin": "Shenzhen, China", "destination": "Los Angeles, United States", "fbaCode": "ONT8", "mode": "sea", "originPort": "Yantian", "destinationPort": "Los Angeles" },
+    "eta": { "from": "2026-04-02", "to": "2026-04-06", "basis": "estimated", "transitDaysMin": 22, "transitDaysMax": 26 },
+    "cargo": { "pieces": 12, "weightKg": 240.5, "volumeCbm": 1.8, "packaging": "Carton", "packages": 12, "packageSizeCm": { "length": 60, "width": 40, "height": 40 } },
+    "stages": [
+      { "code": "confirmed", "label": "Confirmed", "phase": "completed", "at": "2026-03-01T03:15:00Z" },
+      { "code": "pickup", "label": "Pickup", "phase": "completed", "at": "2026-03-04T06:30:00Z" },
+      { "code": "warehouse", "label": "Warehouse", "phase": "completed", "at": "2026-03-05T09:00:00Z" },
+      { "code": "transit", "label": "In transit", "phase": "current", "at": "2026-03-10T12:00:00Z" },
+      { "code": "last_mile", "label": "Last mile", "phase": "pending", "at": null },
+      { "code": "delivered", "label": "Delivered", "phase": "pending", "at": null }
+    ],
+    "events": [
+      { "id": "e3", "at": "2026-03-11T02:40:00Z", "title": "Vessel departed Yantian", "source": "carrier" },
+      { "id": "e2", "at": "2026-03-07T10:05:00Z", "title": "Cargo measured and labelled at the warehouse", "source": "ecomcare" },
+      { "id": "e1", "at": "2026-03-04T06:30:00Z", "title": "Picked up from the supplier", "source": "ecomcare" }
+    ],
+    "carrierReferences": ["1Z999AA10123456784"],
+    "websiteCartons": []
+  }
+}

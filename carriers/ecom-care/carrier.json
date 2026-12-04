@@ -1,0 +1,70 @@
+{
+  "id": "ecom-care",
+  "displayName": "ECOMCARE",
+  "aliases": [
+    "ECOM CARE",
+    "Ecom.care"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#f47e1f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ecom-care",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "expected_delivery"
+  ],
+  "portal": {
+    "url": "https://ecom.care/track/{trackingNumber}",
+    "searchUrl": "https://ecom.care/track",
+    "helpUrl": "https://ecom.care/",
+    "canaryUrl": "https://ecom.care/track",
+    "shows": [
+      "status",
+      "history",
+      "expected_delivery",
+      "origin",
+      "destination",
+      "map",
+      "cargo_details",
+      "related_tracking_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "expected_delivery"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "map",
+      "cargo_details",
+      "related_tracking_numbers"
+    ],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "ecom.care"
+      ],
+      "path": "^/track/(EC-[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5})/?$"
+    }
+  ],
+  "detection": []
+}

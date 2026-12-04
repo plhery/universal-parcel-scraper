@@ -1,0 +1,67 @@
+{
+  "carrier": "ecom-care",
+  "entries": [
+    {
+      "code": "confirmed",
+      "wording": "Confirmed",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "The journey's first stage: the quote confirmed and the tracking code issued, before any pickup."
+    },
+    {
+      "code": "pickup",
+      "wording": "Pickup",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "The journey's pickup stage, drawn with a truck: the goods collected from the supplier."
+    },
+    {
+      "code": "warehouse",
+      "wording": "Warehouse",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "The journey's warehouse stage: the cargo at ECOMCARE's warehouse in China before departure."
+    },
+    {
+      "code": "transit",
+      "wording": "Transit",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "The journey's main leg, drawn by its mode (sea, air, rail, road or express)."
+    },
+    {
+      "code": "last_mile",
+      "wording": "Last mile",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "The journey's last-mile stage: the cargo with the delivery carrier in the destination country, whose numbers the page lists; not yet out for delivery."
+    },
+    {
+      "code": "delivered",
+      "wording": "Delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "The journey's last stage and the status code after which the page stops refreshing."
+    },
+    {
+      "code": "cancelled",
+      "wording": "Cancelled",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "The status code of a cancelled order; left without a stage."
+    }
+  ]
+}
