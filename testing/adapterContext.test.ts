@@ -1720,6 +1720,11 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   cargo2lagos: ['QZXTPK9W7V4'],
   zexpress: ['900000000001'],
   'tax-belalcazar': ['900000000003'],
+  'jireh-ze-al': ['ZZNOTAGUIDE0000'],
+  'costa-courier': ['ZZNOTAGUIDE0000'],
+  'abecargo-express': ['ZZNOTAGUIDE0000'],
+  extraequipaje: ['ZZNOTAGUIDE0000'],
+  globalexs: ['ZZNOTAGUIDE0000'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

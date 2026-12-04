@@ -1,0 +1,77 @@
+{
+  "carrier": "los-dorados-cargo",
+  "entries": [
+    {
+      "wording": "ENTREGADA",
+      "stage": "delivered",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Delivered; the last row of a delivered guide."
+    },
+    {
+      "wording": "EN REPARTO",
+      "stage": "out_for_delivery",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Out with a courier in Colombia, written with a date and no time."
+    },
+    {
+      "wording": "EN CONSOLIDADO",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Put in a consolidation bag, in New York or Colombia; the comment numbers the consolidation and the bag."
+    },
+    {
+      "wording": "BODEGA",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "At a warehouse in Colombia, which the comment names."
+    },
+    {
+      "wording": "BODEGA BOGOTA",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Received at the Bogotá warehouse."
+    },
+    {
+      "wording": "ENTR ADUANA",
+      "stage": "customs",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Handed to Colombian customs; the comment says it waits for inspection."
+    },
+    {
+      "wording": "EN COLOMBIA",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Arrived in Colombia."
+    },
+    {
+      "wording": "AEROLINEA",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Handed to the airline."
+    },
+    {
+      "wording": "VIA MIAMI",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Left the New York warehouse by way of Miami."
+    }
+  ]
+}

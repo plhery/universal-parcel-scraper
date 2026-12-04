@@ -1,0 +1,62 @@
+{
+  "id": "abecargo-express",
+  "displayName": "Abecargo Express",
+  "aliases": [
+    "Abecargo",
+    "Abecargo Express Colombia"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "CO"
+    ]
+  },
+  "brand": {
+    "color": "#e1382e"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "abecargo-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://cbone.controlbox.net/AbeCargo/cbone/app/rastreo/",
+    "canaryUrl": "https://cbone.controlbox.net/AbeCargo/cbone/app/rastreo/",
+    "shows": [
+      "status",
+      "history",
+      "weight",
+      "parcel_count",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "weight",
+      "parcel_count",
+      "remarks"
+    ],
+    "unavailable": [
+      "eta",
+      "location",
+      "service_name",
+      "provider_code",
+      "delivered_at",
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

@@ -40,8 +40,8 @@ const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{8,30}$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 const REDIRECTS = [301, 302, 303, 307, 308];
 const GONE = [404, 410];
-// Bot checks a CDN or firewall could put in place of the reply.
-const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|requested URL was rejected|g-recaptcha|h-captcha|_Incapsula_Resource|AwsWafIntegration/i;
+// Bot checks a CDN or firewall could put in place of a reply; the tracking form reads them too.
+export const CONTROLBOX_CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|requested URL was rejected|g-recaptcha|h-captcha|_Incapsula_Resource|AwsWafIntegration/i;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -157,7 +157,7 @@ function json(body: string, provider: string): unknown {
   try {
     return JSON.parse(body.replace(/^\uFEFF/, ''));
   } catch (cause) {
-    if (CHALLENGE.test(body.slice(0, 64_000))) throw new ChallengeError(provider, `${provider} answered with a browser check`, { cause });
+    if (CONTROLBOX_CHALLENGE.test(body.slice(0, 64_000))) throw new ChallengeError(provider, `${provider} answered with a browser check`, { cause });
     throw new SchemaError(provider, `${provider} returned a reply that is not JSON`, { cause });
   }
 }

@@ -1,0 +1,67 @@
+{
+  "id": "jireh-ze-al",
+  "displayName": "Jireh Ze-Al",
+  "aliases": [
+    "Jireh Ze-Al Inc",
+    "Jireh Zeal"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "HN",
+      "GT",
+      "MX",
+      "NI",
+      "SV",
+      "DO"
+    ]
+  },
+  "brand": {
+    "color": "#0070b0"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "jireh-ze-al",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://cbone.controlbox.net/JIREHZEAL/cbone/app/rastreo/",
+    "canaryUrl": "https://cbone.controlbox.net/JIREHZEAL/cbone/app/rastreo/",
+    "shows": [
+      "status",
+      "history",
+      "weight",
+      "parcel_count",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "weight",
+      "parcel_count",
+      "remarks"
+    ],
+    "unavailable": [
+      "eta",
+      "location",
+      "service_name",
+      "provider_code",
+      "delivered_at",
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

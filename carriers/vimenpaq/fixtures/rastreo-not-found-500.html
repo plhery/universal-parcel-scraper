@@ -1,0 +1,109 @@
+
+
+<script language="javascript">
+function LoadDict_JS(){
+	var MatrixIdiomas = [["Guia","Guia"],["Guianoencontrada","Guia no encontrada"],["guide.notfound","Guia no encontrada"],["NotGuideforTracking","no hay guÃ­as relacionadas a este nÃºmero de tracking"]];
+	return MatrixIdiomas;
+}
+</script>
+
+<!--MODAL MENSAJE Pagina Ratreo guia ingreso por caja 02_03_2023-->
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+    <!--'Ticket FNX-908-19160 Correccin errores de lenguaje
+	    'Traduccin ttulo de la pgina (9.png)
+	    'Agregado por: 		Fecha: 17-08-2015!-->
+    <title>Rastreo</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+	    <![endif]-->
+
+    <!--Old
+-->
+
+    <style type="text/css">
+        @import url(../rastreocss/includes/jscalendar/calendar-win2k-1.css);
+    </style>
+
+</head>
+<body >
+    <script type="text/javascript">
+	
+        //Cambios consulta status externos WCY-250-48050
+        var obj = new Array(4);
+        var pintar;
+        //Status Coordinadora
+        function statusCoordinadora(codigo_rem,nrogui,ffw_id){
+	
+            $.ajax({
+                headers: { "Accept": "application/json"},
+                type: 'GET',
+                url: "https://pobox.controlbox.net:8443/apihubcbone/api/HUB/ConsultarStatusCoordinadora?codigo_remision="+codigo_rem+"&nrogui="+nrogui+"&ffw_id="+ffw_id,
+                crossDomain: true,
+                beforeSend: function(xhr){
+                    xhr.withCredentials = true;
+                },				
+                success: function(data, textStatus, request){
+                    console.log(data);
+                    debugger;
+                    var jsonData = $.parseJSON(data);
+                    var pintar = "";
+                    var first=1;
+                    $.each(jsonData.estados, function(llave, valor) {
+                        //if (first == 1)
+                        pintar = pintar + '<div class="widget-activity-item"><div class="user-card-row"><div class="tbl-row"><div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">&nbsp;&nbsp;&nbsp;<i class="fa fa-cube"></i></div><div class="tbl-cell"><p>';
+                        pintar = pintar + '<span class="semibold" style="color:Black">' +valor.fecha + " " + valor.hora +'</span><span style="color:Black"></p><p><span class="semibold">' + valor.descripcion +   '</span></p></div></div></div></div>';
+                        //first=0;
+                    });
+                    /*if (first==0){
+                        pintar= pintar+"</table>";
+                    }*/
+                    document.getElementById('StatusExt').innerHTML = pintar;
+                }
+            });
+        }
+       
+    </script>
+    
+    <div>
+        &nbsp;
+    </div>
+    <div class="page-center">
+        
+            <div class="page-error-box">
+                <div class="error-code">
+                    <h2>Guia no encontrada<br />
+                        no hay guÃ­as relacionadas a este nÃºmero de tracking</h2>
+                </div>
+                <div class="error-title">ZZNOTAGUIDE0000</div>
+                <a href="index.asp?I=" class="btn btn-rounded">Volver al inicio</a>
+            </div>
+            <!--MODAL MENSAJE Pagina Ratreo guia ingreso por caja 02_03_2023-->
+            
+        </div>
+    <!--<table width="400"  border="0" cellspacing="0" cellpadding="2">
+
+    </table>  -->
+
+    <!--<table border="0" cellpadding="2" cellspacing="2">
+        <tr bgcolor="#EBEBEB" class="style5">
+          <td nowrap>&nbsp;</td>
+          <td nowrap>Fecha</td>
+          <td nowrap><!--Ciudad- -></td>
+          <td nowrap>Estado</td>
+          <td nowrap>Comentarios</td>
+		 
+        </tr>
+         <font face="Arial" size=2>
+<p>Microsoft VBScript runtime </font> <font face="Arial" size=2>error '800a01a8'</font>
+<p>
+<font face="Arial" size=2>Object required: ''</font>
+<p>
+<font face="Arial" size=2>/costacourier/cbone/app/rastreo/rastreo.asp</font><font face="Arial" size=2>, line 1418</font> 

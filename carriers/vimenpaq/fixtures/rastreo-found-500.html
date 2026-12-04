@@ -1,0 +1,330 @@
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+    <head>
+        <title>DPS | Rastreo</title>
+           <!--'Ticket FNX-908-19160 Corrección errores de lenguaje
+            'Traducción título de la página (9.png)
+            'Agregado por:                 Fecha: 17-08-2015!-->
+        <title>DPS | Rastreo</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+     <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+	    <![endif]-->
+
+    <!--Old
+-->
+
+    <style type="text/css">
+        @import url(../rastreocss/includes/jscalendar/calendar-win2k-1.css);
+    </style>
+
+</head>
+<body class="bodyrst" >
+    <script type="text/javascript">
+	
+        //Cambios consulta status externos WCY-250-48050
+        var obj = new Array(4);
+        var pintar;
+        //Status Coordinadora
+        function statusCoordinadora(codigo_rem,nrogui,ffw_id){
+	
+            $.ajax({
+                headers: { "Accept": "application/json"},
+                type: 'GET',
+                url: "https://pobox.controlbox.net:8443/apihubcbone/api/HUB/ConsultarStatusCoordinadora?codigo_remision="+codigo_rem+"&nrogui="+nrogui+"&ffw_id="+ffw_id,
+                crossDomain: true,
+                beforeSend: function(xhr){
+                    xhr.withCredentials = true;
+                },				
+                success: function(data, textStatus, request){
+                    console.log(data);
+                    debugger;
+                    var jsonData = $.parseJSON(data);
+                    var pintar = "";
+                    var first=1;
+                    $.each(jsonData.estados, function(llave, valor) {
+                        //if (first == 1)
+                        pintar = pintar + '<div class="widget-activity-item"><div class="user-card-row"><div class="tbl-row"><div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">&nbsp;&nbsp;&nbsp;<i class="fa fa-cube"></i></div><div class="tbl-cell"><p>';
+                        pintar = pintar + '<span class="semibold" style="color:Black">' +valor.fecha + " " + valor.hora +'</span><span style="color:Black"></p><p><span class="semibold">' + valor.descripcion +   '</span></p></div></div></div></div>';
+                        //first=0;
+                    });
+                    /*if (first==0){
+                        pintar= pintar+"</table>";
+                    }*/
+                    document.getElementById('StatusExt').innerHTML = pintar;
+                }
+            });
+        }
+       
+    </script>
+
+            <div class="page-center"  style="margin:auto;">
+                <div class="page-center-in cont1">
+            
+            <div>
+                <div class="container-fluid">
+                    <section class="card mb-3 secrst">
+                        <header class="card-header hearst">
+			                Rastreo
+		                </header>
+                        <div class="card-block">     
+                            <div class="row">
+                                <div class="col-xxl-3 col-lg-3 col-md-3 col-sm-3">                                    
+                                        <div class="cards-grid">
+		                                    <div class="card-grid-col">
+			                                    <article class="card-typical">
+				                                    <div class="card-typical-section">
+					                                    <div class="user-card-row">
+						                                    <div class="tbl-row">
+							                                    <div class="tbl-cell tbl-cell-photo">
+                                                                    <a href="#" class="fa fa-cube"></a>
+							                                    </div>
+							                                    <div class="tbl-cell">
+								                                    <p class="user-card-row-name"><a href="#">Guia / WHR </a></p>
+								                                    <p class="color-blue-grey">LCB0011156065</p>
+							                                    </div>
+							                                    <div class="tbl-cell tbl-cell-status">
+								                                    <!--<a href="#" class="font-icon font-icon-star active"></a>-->
+							                                    </div>
+						                                    </div>
+					                                    </div>
+				                                    </div>
+				                                    <div class="card-typical-section card-typical-content">
+					                                    <div >
+	                                                            <img class="img"  src="../images/cientes/dipshipping.png" border="0" class="rounded img-fluid mx-auto d-block mt-3 mb-3"/>                                                        
+					                                    </div>
+					                                    <header class="title"><a href="#">Detalle</a></header>
+					                                    <p>Recibido: 11/28/2022 4:33:15 PM</p>
+                                                        <p>Peso: 100 LB</p>
+                                                        <p>Piezas: 1</p>
+                                                                
+				                                    </div>
+				                                    <div class="card-typical-section">
+					                                    <div class="card-typical-linked">
+                                                            <div class="icon">										                        
+                                                                <p><a class="glyphicon glyphicon-chevron-left" href="index.asp?I="></a>
+                                                                 Volver al inicio</p>
+									                        </div>
+                                                        </div>					                                    
+				                                    </div>
+			                                    </article><!--.card-typical-->
+		                                    </div><!--.card-grid-col-->     
+                                        </div>                                    
+                                </div>
+                                <div class="col-xxl-9 col-lg-9 col-md-9 col-sm-9">                                    
+                                    <section class="widget widget-activity blue ">
+						                <header class="widget-header">
+							                Status
+							                <span id="spnCantStatus" class="label label-pill label-warning">6</span>
+						                </header>
+
+											    <div style="overflow-y:scroll; height:400px">
+										
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">12/22/2022</span>
+												                <span style="color:Black">EN DISTRIBUCION ZONA 1 - LA CEIBA Y ALREDEDORES                                                                                                                                                                                                                </span>												        
+											                </p>
+											                <p><span class="semibold">                                                                                                                                                                                                                                                               </span></p>
+                                                            
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">12/20/2022</span>
+												                <span style="color:Black">EN BODEGA DE SAN PEDRO SULA / IN SAN PEDRO S WHAREHOUSE                                                                                                                                                                                                        </span>												        
+											                </p>
+											                <p><span class="semibold">                                                                                                                                                                                                                                                               </span></p>
+                                                            
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">12/14/2022</span>
+												                <span style="color:Black">DENTRO DE CONTENEDOR EN TRANSITO / IN TRANSIT                                                                                                                                                                                                                  </span>												        
+											                </p>
+											                <p><span class="semibold">M120522A: Fecha estimada de descarga: Viernes 16 de Diciembre del 2022                                                                                                                                                                                         </span></p>
+                                                            
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">12/6/2022</span>
+												                <span style="color:Black">DENTRO DE CONTENEDOR EN TRANSITO / IN TRANSIT                                                                                                                                                                                                                  </span>												        
+											                </p>
+											                <p><span class="semibold">M120522A: Fecha estimada de descarga: Jueves 15 de Diciembre del 2022                                                                                                                                                                                          </span></p>
+                                                            
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">12/5/2022</span>
+												                <span style="color:Black">DENTRO DE CONTENEDOR EN TRANSITO / IN TRANSIT                                                                                                                                                                                                                  </span>												        
+											                </p>
+											                <p><span class="semibold">EL CONTENEDOR M120522A ESTA LISTO Y EN TRANSITO                                                                                                                                                                                                                </span></p>
+                                                            
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">12/3/2022 9:30:55 AM</span>
+												                <span style="color:Black">CARGADA LISTA PARA SALIDA / LOADED READY FOR DEPARTURE                                                                                                                                                                                                         </span>												        
+											                </p>
+											                <p><span class="semibold">cons#2633                           Bolsa M120522A                                                                                                                                                                                                             </span></p>
+                                                            
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            		                                           		        
+						                </div>
+					                </section>
+                                </div>
+                            </div>
+                    
+                            <!--.widget-tasks-->                                     
+					        <!--<section class="steps-icon-block">                        
+                                <span class="form-label semibold"></span>
+						        <div class="row">
+                                        <div class="steps-icon-progress col-xxl-12 col-lg-12 col-md-12 col-sm-12">
+							                <ul>
+                                                < %   
+                                                Count = 0
+                                                if NOT rsStatus.EOF then
+                                                    arr =  rsStatus.GetRows()
+                                                    Count = UBound(arr, 2) 
+                                                end if
+
+                                                rsStatus.Requery()
+                                                While ((Repeat1__numRows <> 0) AND (NOT rsStatus.EOF)) %>
+								                <li < % if Repeat1__index  = Count then response.write("class='active'") end if %>>                                            
+									                <div class="icon">
+										                <i class="font-icon font-icon-pin-2"></i>
+									                </div>
+									                <div class="caption">                                        
+                                                        <small class="text-muted smaller">< %=(rsStatus.Fields.Item("fecha").Value)%>
+                                                        <br />
+                                                        < %=(rsStatus.Fields.Item("dessta").Value)%></small>                                                
+		                                        
+                                                    </div>
+								                </li>
+                                                < % 
+                                                Repeat1__index=Repeat1__index+1
+                                                Repeat1__numRows=Repeat1__numRows-1
+                                                rsStatus.MoveNext()
+                                                Wend
+                                                %>
+								                <!--<li class="active">
+									                <div class="icon">
+										                <i class="font-icon font-icon-pin-2"></i>
+									                </div>
+									                <div class="caption">Delivery</div>
+								                </li>
+								                <li>
+									                <div class="icon">
+										                <i class="font-icon font-icon-card"></i>
+									                </div>
+									                <div class="caption">Payment</div>
+								                </li>
+								                <li>
+									                <div class="icon">
+										                <i class="font-icon font-icon-check-bird"></i>
+									                </div>
+									                <div class="caption">Confirmation</div>
+								                </li>- ->
+							                </ul>
+						                </div>
+                                        <header class="steps-numeric-title">Customer information</header>
+						                <div class="form-group">
+							                <input type="text" class="form-control" placeholder="E-Mail"/>
+						                </div>
+						                <div class="form-group">
+							                <input type="password" class="form-control" placeholder="Password"/>
+						                </div>
+						                <div class="form-group">
+							                <input type="password" class="form-control" placeholder="Repeat password"/>
+						                </div>
+					            </div>
+                            </section>--><!--.steps-icon-block-->			     
+                        </div>
+                    </section>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    <!--<table width="400"  border="0" cellspacing="0" cellpadding="2">
+
+    </table>  -->
+
+    <!--<table border="0" cellpadding="2" cellspacing="2">
+        <tr bgcolor="#EBEBEB" class="style5">
+          <td nowrap>&nbsp;</td>
+          <td nowrap> <font face="Arial" size=2>
+<p>Microsoft VBScript runtime </font> <font face="Arial" size=2>error '800a000d'</font>
+<p>
+<font face="Arial" size=2>Type mismatch: 'TraducirTexto'</font>
+<p>
+<font face="Arial" size=2>/dps/app/rastreo/rastreo.asp</font><font face="Arial" size=2>, line 962</font> 

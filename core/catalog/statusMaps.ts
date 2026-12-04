@@ -1659,6 +1659,12 @@ import { statusMap as ouxiangOversize } from '../../carriers/ouxiang-oversize/st
 import { statusMap as spectran } from '../../carriers/spectran/status.js';
 import { statusMap as blueSkyCourier } from '../../carriers/blue-sky-courier/status.js';
 import { statusMap as ecomCare } from '../../carriers/ecom-care/status.js';
+import { statusMap as losDoradosCargo } from '../../carriers/los-dorados-cargo/status.js';
+import { statusMap as jirehZeAl } from '../../carriers/jireh-ze-al/status.js';
+import { statusMap as costaCourier } from '../../carriers/costa-courier/status.js';
+import { statusMap as abecargoExpress } from '../../carriers/abecargo-express/status.js';
+import { statusMap as extraequipaje } from '../../carriers/extraequipaje/status.js';
+import { statusMap as globalexs } from '../../carriers/globalexs/status.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
@@ -2500,6 +2506,12 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   encoenvios: gelotra,
   encolombia: gelotra,
   sumicolcarga: gelotra,
+  'los-dorados-cargo': losDoradosCargo,
+  'jireh-ze-al': jirehZeAl,
+  'costa-courier': costaCourier,
+  'abecargo-express': abecargoExpress,
+  extraequipaje,
+  globalexs,
 };
 
 /** The carrier the app files the universal providers' scans under. */

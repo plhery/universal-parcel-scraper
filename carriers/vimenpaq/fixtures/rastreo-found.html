@@ -1,0 +1,376 @@
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+    <!--'Ticket FNX-908-19160 Corrección errores de lenguaje
+	    'Traducción título de la página (9.png)
+	    'Agregado por: 		Fecha: 17-08-2015!-->
+    <title>Rastreo</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+	    <![endif]-->
+
+    <!--Old
+-->
+
+    <style type="text/css">
+        @import url(../rastreocss/includes/jscalendar/calendar-win2k-1.css);
+    </style>
+
+</head>
+<body >
+    <script type="text/javascript">
+	
+        //Cambios consulta status externos WCY-250-48050
+        var obj = new Array(4);
+        var pintar;
+        //Status Coordinadora
+        function statusCoordinadora(codigo_rem,nrogui,ffw_id){
+            debugger;
+            $.ajax({
+                headers: { "Accept": "application/json"},
+                type: 'GET',
+                url: "https://pobox.controlbox.net:8443/apihubcbone/api/HUB/ConsultarStatusCoordinadora?codigo_remision="+codigo_rem+"&nrogui="+nrogui+"&ffw_id="+ffw_id,
+                crossDomain: true,
+                beforeSend: function(xhr){
+                    xhr.withCredentials = true;
+                },				
+                success: function(data, textStatus, request){
+                    console.log(data);
+                    debugger;
+                    var jsonData = $.parseJSON(data);
+                    var pintar = "";
+                    var first=1;
+                    $.each(jsonData.estados, function(llave, valor) {
+                        //if (first == 1)
+                        pintar = pintar + '<div class="widget-activity-item"><div class="user-card-row"><div class="tbl-row"><div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">&nbsp;&nbsp;&nbsp;<i class="fa fa-cube"></i></div><div class="tbl-cell"><p>';
+                        pintar = pintar + '<span class="semibold" style="color:Black">' +valor.fecha + " " + valor.hora +'</span><span style="color:Black"></p><p><span class="semibold">' + valor.descripcion +   '</span></p></div></div></div></div>';
+                        //first=0;
+                    });
+                    /*if (first==0){
+                        pintar= pintar+"</table>";
+                    }*/
+                    document.getElementById('StatusExt').innerHTML = pintar;
+                    var totalStatus = parseInt(document.getElementById("spnCantStatus").innerHTML);
+                    document.getElementById("spnCantStatus").innerHTML = totalStatus + $.length;
+                }
+            });
+        }
+
+    </script>
+    <div>
+        &nbsp;
+    </div>
+    <div class="page-center col-sm-12 col-xs-12">
+
+       <!-- sequita algunos div y se le agrega marin-bottom darwin acosta 02/22/2023 PDI-182-15606-->
+            <div >
+                <div class="container-fluid">
+                    <section class="card card-blue mb-3" style="margin-bottom: -17rem!important;">
+                        <header class="card-header">
+			                Rastreo
+		                </header>
+                        <div class="card-block">     
+                            <div class="row">
+                                <div class="col-xxl-3 col-lg-3 col-md-3 col-sm-3">                                    
+                                        <div class="cards-grid">
+		                                    <div class="card-grid-col">
+			                                    <article class="card-typical">
+				                                    <div class="card-typical-section">
+					                                    <div class="user-card-row">
+						                                    <div class="tbl-row">
+							                                    <div class="tbl-cell tbl-cell-photo">
+                                                                    <a href="#" class="fa fa-cube"></a>
+							                                    </div>
+							                                    <div class="tbl-cell">
+								                                    <p class="user-card-row-name"><a href="#">Guía / WHR </a></p>
+								                                    <p class="color-blue-grey">ARM0493138536</p>
+							                                    </div>
+							                                    <div class="tbl-cell tbl-cell-status">
+								                                    <!--<a href="#" class="font-icon font-icon-star active"></a>-->
+							                                    </div>
+						                                    </div>
+					                                    </div>
+				                                    </div>
+				                                    <div class="card-typical-section card-typical-content">
+					                                    <div class="photo d-none d-sm-block" >
+	                                                          <img src="../images/Cientes/BW_logolosdoradoscargo_new.jpg" />
+					                                    </div>
+					                                    <header class="title"><a href="#">Detalle</a></header>
+					                                    <p>Recibido: 5/31/2024 1:33:31 PM</p>
+                                                        <p>Peso: 19 Lb</p>
+                                                        <p>Piezas: 1</p>
+                                                        <p>Tipo de pago: </p>
+				                                    </div>
+				                                    <div class="card-typical-section">
+					                                    <div class="card-typical-linked">
+                                                            <div class="icon">										                        
+                                                                <p><a class="glyphicon glyphicon-chevron-left" href="index.asp"></a>
+                                                                Regresar a inicio</p>
+									                        </div>
+                                                        </div>					                                    
+				                                    </div>
+			                                    </article><!--.card-typical-->
+		                                    </div><!--.card-grid-col-->     
+                                        </div>                                    
+                                </div>
+                                <div class="col-xxl-9 col-lg-9 col-md-9 col-sm-9">                                    
+                                    <section class="widget widget-activity blue">
+						                <header class="widget-header">
+							                Status
+							                <span id="spnCantStatus" class="label label-pill label-primary">12</span>
+						                </header>
+                                          
+                                  <!--darwin acosta 02_22_2023 STU-663-11918 tamano en el scro-->
+                                        <div style="overflow-y:scroll; height:400px">
+                                                    <div id="StatusExt">
+                                                </div>
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">6/12/2024 12:58:48 PM</span>
+												                <span style="color:Black">ENTREGADA                                                                                                                                                                                                                                                      </span>												        
+											                </p>
+											                <p><span class="semibold">sin novedad                                                                                                                                                                                                                                                    </span></p>
+
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">6/12/2024</span>
+												                <span style="color:Black">EN REPARTO                                                                                                                                                                                                                                                     </span>												        
+											                </p>
+											                <p><span class="semibold">PROCESO DE ENTREGA                                                                                                                                                                                                                                             </span></p>
+
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">6/12/2024 8:20:23 AM</span>
+												                <span style="color:Black">EN CONSOLIDADO                                                                                                                                                                                                                                                 </span>												        
+											                </p>
+											                <p><span class="semibold">cons#26789                          Bolsa 1                                                                                                                                                                                                                    </span></p>
+
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">6/11/2024</span>
+												                <span style="color:Black"> BODEGA                                                                                                                                                                                                                                                        </span>												        
+											                </p>
+											                <p><span class="semibold">ENTRA A BODEGA LDC PEREIRA                                                                                                                                                                                                                                     </span></p>
+
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">6/11/2024 8:29:56 AM</span>
+												                <span style="color:Black">EN CONSOLIDADO                                                                                                                                                                                                                                                 </span>												        
+											                </p>
+											                <p><span class="semibold">cons#26765                          Bolsa 1                                                                                                                                                                                                                    </span></p>
+
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">6/11/2024 4:40:00 AM</span>
+												                <span style="color:Black">BODEGA BOGOTA                                                                                                                                                                                                                                                  </span>												        
+											                </p>
+											                <p><span class="semibold">ingreso a bodega bogota                                                                                                                                                                                                                                        </span></p>
+
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">6/8/2024</span>
+												                <span style="color:Black">ENTR ADUANA                                                                                                                                                                                                                                                    </span>												        
+											                </p>
+											                <p><span class="semibold">EN ESPERA DE TURNO PARA REVISION POR LA ADUANA NACIONAL DESDE EL DIA 09/09/2023                                                                                                                                                                                </span></p>
+
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">6/7/2024</span>
+												                <span style="color:Black">EN COLOMBIA                                                                                                                                                                                                                                                    </span>												        
+											                </p>
+											                <p><span class="semibold">LLEGO A COLOMBIA                                                                                                                                                                                                                                               </span></p>
+
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">6/6/2024</span>
+												                <span style="color:Black">AEROLINEA                                                                                                                                                                                                                                                      </span>												        
+											                </p>
+											                <p><span class="semibold">ENTRO A AEROLINEA                                                                                                                                                                                                                                              </span></p>
+
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">6/4/2024</span>
+												                <span style="color:Black">VIA MIAMI                                                                                                                                                                                                                                                      </span>												        
+											                </p>
+											                <p><span class="semibold">SALIDA DE BODEGA NY 06/04/2024                                                                                                                                                                                                                                 </span></p>
+
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">6/3/2024 4:00:30 PM</span>
+												                <span style="color:Black">EN CONSOLIDADO                                                                                                                                                                                                                                                 </span>												        
+											                </p>
+											                <p><span class="semibold">cons#26642                          Bolsa 4                                                                                                                                                                                                                    </span></p>
+
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            
+							                <div class="widget-activity-item">
+								                <div class="user-card-row">
+									                <div class="tbl-row">
+										                <div class="tbl-cell tbl-cell-photo" style="display:table-cell; vertical-align:middle;">
+                                                            &nbsp;&nbsp;
+                                                            <i class="fa fa-cube""></i>
+                                                         </div>
+                                                            <div class="tbl-cell">
+											                <p>
+												                <span class="semibold" style="color:Black">6/1/2024 10:21:20 AM</span>
+												                <span style="color:Black">AEROLINEA                                                                                                                                                                                                                                                      </span>												        
+											                </p>
+											                <p><span class="semibold">                                                                                                                                                                                                                                                               </span></p>
+
+										                </div>
+									                </div>
+								                </div>
+							                </div>	
+                                            		                                           		        
+						                </div>
+                                         
+					                </section>
+                                </div>
+                            </div>
+			     
+                        </div>
+                    </section>
+                </div>
+            </div>
+            
+        </div>
+
+</body>
+</html>

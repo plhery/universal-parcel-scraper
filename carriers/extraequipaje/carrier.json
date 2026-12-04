@@ -1,0 +1,64 @@
+{
+  "id": "extraequipaje",
+  "displayName": "ExtraEquipaje",
+  "aliases": [
+    "Extra Equipaje"
+  ],
+  "region": {
+    "countries": [
+      "CA",
+      "CO",
+      "EC",
+      "BR",
+      "VE"
+    ]
+  },
+  "brand": {
+    "color": "#043179"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "extraequipaje",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://cbone.controlbox.net/Extraequipaje/cbone/app/rastreo/",
+    "canaryUrl": "https://cbone.controlbox.net/Extraequipaje/cbone/app/rastreo/",
+    "shows": [
+      "status",
+      "history",
+      "weight",
+      "parcel_count",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "weight",
+      "parcel_count",
+      "remarks"
+    ],
+    "unavailable": [
+      "eta",
+      "location",
+      "service_name",
+      "provider_code",
+      "delivered_at",
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

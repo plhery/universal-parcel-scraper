@@ -1,0 +1,24 @@
+{
+  "carrier": "los-dorados-cargo",
+  "records": [
+    {
+      "number": "ARM0493138536",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://apps.apple.com/us/app/id6504303112",
+        "date": "2026-12-04",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A screenshot of the Los Dorados Cargo app on its App Store listing shows this guide on the firm’s ControlBox tracking page; the firm’s tracking form knew it, delivered in Colombia."
+    }
+  ]
+}

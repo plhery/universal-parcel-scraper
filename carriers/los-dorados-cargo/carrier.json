@@ -1,0 +1,61 @@
+{
+  "id": "los-dorados-cargo",
+  "displayName": "Los Dorados Cargo",
+  "aliases": [
+    "Los Dorados"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "CO"
+    ]
+  },
+  "brand": {
+    "color": "#3d8a42"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "los-dorados-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://losdorados.controlbox.net/app/rastreo/",
+    "canaryUrl": "https://losdorados.controlbox.net/app/rastreo/",
+    "shows": [
+      "status",
+      "history",
+      "weight",
+      "parcel_count",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "weight",
+      "parcel_count",
+      "remarks"
+    ],
+    "unavailable": [
+      "eta",
+      "location",
+      "service_name",
+      "provider_code",
+      "delivered_at",
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

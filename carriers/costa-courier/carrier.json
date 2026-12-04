@@ -1,0 +1,59 @@
+{
+  "id": "costa-courier",
+  "displayName": "Costa Courier",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US",
+      "CO"
+    ]
+  },
+  "brand": {
+    "color": "#e8181f"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "costa-courier",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://cbone.controlbox.net/costacourier/cbone/app/rastreo/",
+    "canaryUrl": "https://cbone.controlbox.net/costacourier/cbone/app/rastreo/",
+    "shows": [
+      "status",
+      "history",
+      "weight",
+      "parcel_count",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "weight",
+      "parcel_count",
+      "remarks"
+    ],
+    "unavailable": [
+      "eta",
+      "location",
+      "service_name",
+      "provider_code",
+      "delivered_at",
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

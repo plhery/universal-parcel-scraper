@@ -1,0 +1,69 @@
+{
+  "id": "globalexs",
+  "displayName": "Globalexs",
+  "aliases": [
+    "Globalexs Paquetería"
+  ],
+  "region": {
+    "countries": [
+      "ES",
+      "EC",
+      "CO",
+      "BO",
+      "HN",
+      "PY",
+      "NI",
+      "VE",
+      "PE",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#124486"
+  },
+  "selectable": true,
+  "timezone": "Europe/Madrid",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "globalexs",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://cbone.controlbox.net/GLOBALEXSPAQUETERIA/cbone/app/rastreo/",
+    "canaryUrl": "https://cbone.controlbox.net/GLOBALEXSPAQUETERIA/cbone/app/rastreo/",
+    "shows": [
+      "status",
+      "history",
+      "weight",
+      "parcel_count",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "weight",
+      "parcel_count",
+      "remarks"
+    ],
+    "unavailable": [
+      "eta",
+      "location",
+      "service_name",
+      "provider_code",
+      "delivered_at",
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
