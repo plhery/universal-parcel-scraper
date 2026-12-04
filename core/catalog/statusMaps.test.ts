@@ -2308,7 +2308,7 @@ describe('declared status maps', () => {
     'go-rush',
     'annto',
     'max-express-ae', 'ddu-express',
-    'aics', 'khubani-air-pack', 'horche-global',
+    'aics', 'khubani-air-pack', 'horche-global', 'jingshengxin',
     'collicare', 'samus', 'pigeon-express', 'transpress', 'credifin', 'gle-colombia', 'dimex', 'nord-wheel', 'cargo-partner',
   ])('answers %s by the code and wording its statuses.json records', (carrier) => {
     // A key the adapter stages by more than the scan keeps: GOLLOG's OND by the waybill's delivery type, Sentral Cargo's badges.

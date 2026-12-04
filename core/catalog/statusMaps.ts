@@ -1298,6 +1298,7 @@ import { statusMap as xunTianInternational } from '../../carriers/xun-tian-inter
 import { statusMap as qinhangTransportation } from '../../carriers/qinhang-transportation/status.js';
 import { statusMap as hdExpress } from '../../carriers/hd-express/status.js';
 import { statusMap as eudore } from '../../carriers/eudore/status.js';
+import { statusMap as jingshengxin } from '../../carriers/jingshengxin/status.js';
 import { statusMap as hotwms } from '../../carriers/hotwms/status.js';
 import { statusMap as hjwl } from '../../carriers/hjwl/status.js';
 import { statusMap as bjytsywl } from '../../carriers/bjytsywl/status.js';
@@ -1964,6 +1965,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'qinhang-transportation': qinhangTransportation,
   'hd-express': hdExpress,
   eudore,
+  jingshengxin,
   hotwms,
   hjwl,
   bjytsywl,

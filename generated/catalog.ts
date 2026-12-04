@@ -62324,6 +62324,44 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "jingshengxin": {
+    "displayName": "Jingshengxin International Supply Chain",
+    "color": "#333333",
+    "aliases": [
+      "景盛鑫国际供应链",
+      "景盛鑫"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jingshengxin",
+      "recognitionRank": 658,
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://120.76.43.89:8480/track?waybillnumber={trackingNumber}",
+    "trackingSearchUrl": "http://120.76.43.89:8480/track",
+    "linkRules": [
+      {
+        "domains": [
+          "120.76.43.89"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybillnumber"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^J20\\d{2}(?:0[1-9]|1[0-2])\\d{7}$",
+        "confidence": "low"
+      }
+    ]
+  },
   "jingxiangda": {
     "displayName": "Jingxiangda International Freight",
     "color": "#333333",
@@ -131066,6 +131104,7 @@ export const CARRIER_IDS = [
   "jingchuan-international",
   "jingguang-logistics",
   "jinghang-supply-chain",
+  "jingshengxin",
   "jingxiangda",
   "jingyao-logistics",
   "jingzhou-huiyuan",
@@ -134960,6 +134999,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jingchuan-international": [],
   "jingguang-logistics": [],
   "jinghang-supply-chain": [],
+  "jingshengxin": ["jingshengxin-1"],
   "jingxiangda": [],
   "jingyao-logistics": [],
   "jingzhou-huiyuan": [],

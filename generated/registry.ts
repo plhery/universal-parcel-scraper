@@ -1447,6 +1447,7 @@ import { adapter as jingchenen } from '../carriers/jingchenen/adapter.js';
 import { adapter as jingchuanInternational } from '../carriers/jingchuan-international/adapter.js';
 import { adapter as jingguangLogistics } from '../carriers/jingguang-logistics/adapter.js';
 import { adapter as jinghangSupplyChain } from '../carriers/jinghang-supply-chain/adapter.js';
+import { adapter as jingshengxin } from '../carriers/jingshengxin/adapter.js';
 import { adapter as jingxiangda } from '../carriers/jingxiangda/adapter.js';
 import { adapter as jingyaoLogistics } from '../carriers/jingyao-logistics/adapter.js';
 import { adapter as jingzhouHuiyuan } from '../carriers/jingzhou-huiyuan/adapter.js';
@@ -4624,6 +4625,7 @@ export const REGISTRY: RegistryDefinition = {
     "jingchuan-international": jingchuanInternational,
     "jingguang-logistics": jingguangLogistics,
     "jinghang-supply-chain": jinghangSupplyChain,
+    "jingshengxin": jingshengxin,
     "jingxiangda": jingxiangda,
     "jingyao-logistics": jingyaoLogistics,
     "jingzhou-huiyuan": jingzhouHuiyuan,
@@ -8119,6 +8121,7 @@ export const REGISTRY: RegistryDefinition = {
     "jingchuan-international": "jingchuan-international",
     "jingguang-logistics": "jingguang-logistics",
     "jinghang-supply-chain": "jinghang-supply-chain",
+    "jingshengxin": "jingshengxin",
     "jingxiangda": "jingxiangda",
     "jingyao-logistics": "jingyao-logistics",
     "jingzhou-huiyuan": "jingzhou-huiyuan",

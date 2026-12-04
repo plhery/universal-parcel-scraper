@@ -1,0 +1,16 @@
+{
+  "carrier": "jingshengxin",
+  "entries": [
+    {"wording": "已预报货件.", "stage": "registered", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The shipper announced the shipment to the line: its first row, before the pickup."},
+    {"wording": "货件已揽收.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The line picked the shipment up."},
+    {"wording": "订单创建Order Created", "stage": "accepted", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The line's order for the shipment, created two days after the pickup row: the shipment is already in its hands, not merely announced."},
+    {"wording": "【仓库出库】已装柜完成，正在安排出口报关中", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The shipment left the warehouse loaded in its container, with export clearance being arranged."},
+    {"wording": "【ATD】大船启航，船名航次：…", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The ship left the port of loading; the vessel and voyage follow the colon, where the ellipsis stands."},
+    {"wording": "清关中 Customs held(HV)", "stage": "customs", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Import clearance in Australia under way, the shipment held as a high-value import."},
+    {"wording": "澳洲海关查验 Customs held(HV)", "stage": "customs", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Australian customs inspecting the shipment, held as a high-value import."},
+    {"wording": "【澳洲海关已放行】Shipment cleared", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Australian customs released the shipment."},
+    {"wording": "【口岸拆包】Deconsolidation has been done, waiting for despatch", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The consolidated shipment was broken down at the port of entry, its parcels waiting to be sent on."},
+    {"wording": "【已推送澳洲服务商】Shipping Information Received", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The line pushed the parcel's details to its Australian delivery service, which received them, after customs released it: not a new booking, as the English half alone would read."},
+    {"wording": "【已推送澳洲服务商】Shipping Information Approved", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The Australian delivery service approved the parcel's details; its own scans come next."}
+  ]
+}

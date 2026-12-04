@@ -139,6 +139,7 @@ export const plainHttpFrontDoors = {
   'jieyou-international': 'its tracker is a Hualei tenant on www.post56.cn:8082, served over plain HTTP only',
   'jinchi-supply-chain': 'its tracker is a Kingtrans tenant on 121.199.73.43:8888, served over plain HTTP only',
   jindouyun: 'its tracker is an rtb56 tenant on ywjdy.rtb56.com, served over plain HTTP only',
+  jingshengxin: 'its tracker is a T6 server on 120.76.43.89:8480, served over plain HTTP only',
   jiudingtong: 'its tracker is a Hualei tenant on 203.195.133.44:8082, served over plain HTTP only',
   'juding-international': 'its tracker is a GInfo server on www.jd-168.com, served over plain HTTP only',
   kaishengda: 'its tracker is a Hualei tenant on 106.55.103.89:8082, served over plain HTTP only',
