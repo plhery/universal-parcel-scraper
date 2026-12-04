@@ -109,9 +109,16 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "still to reach the line's warehouse. The shared rules read the arrival in it as a movement.",
   },
   {
-    carrier: 'alibaba-com-logistics', wording: 'carrier has returned the waybill', stage: 'registered',
-    note: "Alibaba.com's notice that the line's carrier issued the order's waybill and sent it back to the platform, a day "
-      + "after the order and before the warehouse has the packages: the label, not a parcel sent back.",
+    carrier: 'alibaba-com-logistics', wording: 'carrier has returned the waybill', stage: 'in_transit',
+    note: "Alibaba.com's notice that the line's carrier confirmed the order and sent its waybill back to the platform, as "
+      + "universal providers relay it: it came after the warehouse took the package in, weighed it and was paid, in the "
+      + "minute of the line's order confirmation, and before the warehouse sent the package on. The label for a parcel "
+      + "the warehouse holds, not a parcel sent back.",
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'the package has been shipped out', stage: 'in_transit',
+    note: "Alibaba.com's warehouse sending the package on to the line, as universal providers relay it: it came hours after "
+      + "the warehouse's outbound and dispatch scans and before the line's receipt the next day.",
   },
   {
     carrier: 'topyou', wording: 'customs clearance warehouse outbound', stage: 'in_transit',

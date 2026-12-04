@@ -38,11 +38,14 @@ describe('carrier-scoped wording', () => {
     // The courier collecting the parcel from BUFFALO's depot, not the sender handing it over.
     expect(scopedWordingStage('COLLECTED', { carrier: 'buffalo-ex', provider: 'ParcelsApp' })).toBe('in_transit');
     expect(classifyEvent('COLLECTED')).toMatchObject({ stage: 'accepted' });
-    // Alibaba.com's notices before the line's warehouse has the packages, from any provider.
+    // Alibaba.com's order before its warehouse has the packages, then the line's waybill for a package the warehouse
+    // holds and the warehouse sending it on, from any provider.
     expect(scopedWordingStage('Order successful, waiting for all packages to arrive at the warehouse', { carrier: 'alibaba-com-logistics', provider: 'ParcelsApp' }))
       .toBe('registered');
-    expect(scopedWordingStage('Carrier has returned the waybill', { carrier: 'alibaba-com-logistics', provider: '17TRACK' })).toBe('registered');
+    expect(scopedWordingStage('Carrier has returned the waybill', { carrier: 'alibaba-com-logistics', provider: '17TRACK' })).toBe('in_transit');
+    expect(scopedWordingStage('The package has been shipped out', { carrier: 'alibaba-com-logistics', provider: 'ParcelsApp' })).toBe('in_transit');
     expect(scopedWordingStage('Carrier has returned the waybill', { carrier: 'aliexpress', provider: 'ParcelsApp' })).toBeUndefined();
+    expect(scopedWordingStage('The package has been shipped out', { carrier: 'aliexpress', provider: 'ParcelsApp' })).toBeUndefined();
     // BUFFALO's own statuses, from any provider: the parcel gone from China, and its depot before the driver takes it.
     for (const provider of ['ParcelsApp', '17TRACK']) {
       expect(scopedWordingStage('International Shipping', { carrier: 'buffalo-ex', provider })).toBe('in_transit');
