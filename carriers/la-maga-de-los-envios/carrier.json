@@ -1,0 +1,55 @@
+{
+  "id": "la-maga-de-los-envios",
+  "displayName": "La Maga de los Envíos",
+  "aliases": [
+    "MV Solutions USA"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "VE"
+    ]
+  },
+  "brand": {
+    "color": "#673de6"
+  },
+  "selectable": true,
+  "timezone": "America/Bogota",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "la-maga-de-los-envios",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://lamagadelosenvios.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "searchUrl": "https://lamagadelosenvios.helgasys.com/consulta-estado/consulta-estado",
+    "canaryUrl": "https://lamagadelosenvios.helgasys.com/consulta-estado/consulta-estado",
+    "shows": [
+      "status",
+      "history",
+      "remarks",
+      "destination",
+      "weight",
+      "photos"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "remarks",
+      "destination",
+      "weight",
+      "photos"
+    ],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

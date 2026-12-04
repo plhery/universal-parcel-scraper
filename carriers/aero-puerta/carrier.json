@@ -1,0 +1,53 @@
+{
+  "id": "aero-puerta",
+  "displayName": "Aero Puerta",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "GT",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#dd9933"
+  },
+  "selectable": true,
+  "timezone": "America/Bogota",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "aero-puerta",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://aeropuerta.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "searchUrl": "https://aeropuerta.helgasys.com/consulta-estado/consulta-estado",
+    "canaryUrl": "https://aeropuerta.helgasys.com/consulta-estado/consulta-estado",
+    "shows": [
+      "status",
+      "history",
+      "remarks",
+      "destination",
+      "weight",
+      "photos"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "remarks",
+      "destination",
+      "weight",
+      "photos"
+    ],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

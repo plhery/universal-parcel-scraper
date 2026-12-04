@@ -1,0 +1,55 @@
+{
+  "id": "smart-cargo-express",
+  "displayName": "Smart Cargo Express",
+  "aliases": [
+    "ProCarga Colombia"
+  ],
+  "region": {
+    "countries": [
+      "CO",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#ff9239"
+  },
+  "selectable": true,
+  "timezone": "America/Bogota",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "smart-cargo-express",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://smartcargo.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "searchUrl": "https://smartcargo.helgasys.com/consulta-estado/consulta-estado",
+    "canaryUrl": "https://smartcargo.helgasys.com/consulta-estado/consulta-estado",
+    "shows": [
+      "status",
+      "history",
+      "remarks",
+      "destination",
+      "weight",
+      "photos"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "remarks",
+      "destination",
+      "weight",
+      "photos"
+    ],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

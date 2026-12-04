@@ -1,0 +1,53 @@
+{
+  "id": "rapimex",
+  "displayName": "Rapimex",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US",
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#3fcc46"
+  },
+  "selectable": true,
+  "timezone": "America/Bogota",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "rapimex",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://rapimex.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "searchUrl": "https://rapimex.helgasys.com/consulta-estado/consulta-estado",
+    "canaryUrl": "https://rapimex.helgasys.com/consulta-estado/consulta-estado",
+    "shows": [
+      "status",
+      "history",
+      "remarks",
+      "destination",
+      "weight",
+      "photos"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "remarks",
+      "destination",
+      "weight",
+      "photos"
+    ],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

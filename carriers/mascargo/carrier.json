@@ -1,0 +1,52 @@
+{
+  "id": "mascargo",
+  "displayName": "MasCargo",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#fed300"
+  },
+  "selectable": true,
+  "timezone": "America/Bogota",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "mascargo",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://mascargo.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "searchUrl": "https://mascargo.helgasys.com/consulta-estado/consulta-estado",
+    "canaryUrl": "https://mascargo.helgasys.com/consulta-estado/consulta-estado",
+    "shows": [
+      "status",
+      "history",
+      "remarks",
+      "destination",
+      "weight",
+      "photos"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "remarks",
+      "destination",
+      "weight",
+      "photos"
+    ],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

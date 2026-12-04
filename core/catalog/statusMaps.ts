@@ -323,6 +323,7 @@ import { statusMap as cruzDelSur } from '../../carriers/cruz-del-sur/status.js';
 import { statusMap as cseRussia } from '../../carriers/cse-russia/status.js';
 import { statusMap as ctmMessagerie } from '../../carriers/ctm-messagerie/status.js';
 import { statusMap as cttExpress } from '../../carriers/ctt-express/status.js';
+import { statusMap as helgasys } from '../../carriers/smart-cargo-express/status.js';
 import { statusMap as ctt } from '../../carriers/ctt/status.js';
 import { statusMap as cttyex } from '../../carriers/cttyex/status.js';
 import { statusMap as cyprusPost } from '../../carriers/cyprus-post/status.js';
@@ -2055,6 +2056,21 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'intime-hr': intimeHr,
   yadex,
   'omg-express': omgExpress,
+  'smart-cargo-express': helgasys,
+  'aero-puerta': helgasys,
+  'cam-logistics': helgasys,
+  'envios-sin-fronteras': helgasys,
+  'xoom-cargo': helgasys,
+  'go-up-express': helgasys,
+  'janak-logistics': helgasys,
+  'la-maga-de-los-envios': helgasys,
+  'latino-pack': helgasys,
+  mascargo: helgasys,
+  pidobox: helgasys,
+  rapimex: helgasys,
+  'servicargo-express': helgasys,
+  'the-courier-expert': helgasys,
+  yegati: helgasys,
   tobkk,
   tocinda,
   dragonfe,

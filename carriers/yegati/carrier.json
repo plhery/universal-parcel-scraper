@@ -1,0 +1,53 @@
+{
+  "id": "yegati",
+  "displayName": "Yegati",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "EC",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#e82430"
+  },
+  "selectable": true,
+  "timezone": "America/Bogota",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "yegati",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://yegati.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "searchUrl": "https://yegati.helgasys.com/consulta-estado/consulta-estado",
+    "canaryUrl": "https://yegati.helgasys.com/consulta-estado/consulta-estado",
+    "shows": [
+      "status",
+      "history",
+      "remarks",
+      "destination",
+      "weight",
+      "photos"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "remarks",
+      "destination",
+      "weight",
+      "photos"
+    ],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

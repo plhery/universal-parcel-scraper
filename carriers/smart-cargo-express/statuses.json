@@ -1,0 +1,77 @@
+{
+  "carrier": "smart-cargo-express",
+  "entries": [
+    {
+      "code": "DIGITADO",
+      "wording": "DIGITADO",
+      "stage": "accepted",
+      "language": "es",
+      "confirmedBy": "live",
+      "note": "A Helgasys state: the parcel keyed in and photographed where the warehouse received it, in a public reply of another firm on the platform. The page's script puts every state naming DIGITADO at its origin step."
+    },
+    {
+      "code": "CONSOLIDADA",
+      "wording": "CONSOLIDADO",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "note": "A Helgasys state: the parcel added to a consolidation, in a public reply of another firm on the platform."
+    },
+    {
+      "code": "ENTREGADA A DESTINATARIO",
+      "stage": "delivered",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "A Helgasys state the tracking page's script marks as delivered."
+    },
+    {
+      "code": "ENTREGADA",
+      "stage": "delivered",
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "A Helgasys state the tracking page's script marks as delivered."
+    },
+    {
+      "code": "BLOQUEADO",
+      "stage": null,
+      "language": "es",
+      "confirmedBy": "bundle",
+      "note": "A Helgasys state the tracking page's script shows at no step: a hold whose reason the state does not give."
+    },
+    {
+      "code": "DIGITADA EN AGENCIA",
+      "stage": "accepted",
+      "language": "es",
+      "confirmedBy": "source",
+      "note": "A Helgasys state ServiCargo Express's site (servicargoexpress.com) lists at its pickup step: the guide keyed in at the origin office."
+    },
+    {
+      "code": "RECIBIDO",
+      "stage": "accepted",
+      "language": "es",
+      "confirmedBy": "source",
+      "note": "A Helgasys state ServiCargo Express's site (servicargoexpress.com) lists at its warehouse step."
+    },
+    {
+      "code": "AGRUPADA",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "source",
+      "note": "A Helgasys state ServiCargo Express's site (servicargoexpress.com) lists at its container step."
+    },
+    {
+      "code": "ENTREGADA A NAVIERA",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "source",
+      "note": "A Helgasys state ServiCargo Express's site (servicargoexpress.com) lists as the sea crossing: the container handed to the shipping line."
+    },
+    {
+      "code": "EN RUTA DE ENTREGA",
+      "stage": "out_for_delivery",
+      "language": "es",
+      "confirmedBy": "source",
+      "note": "A Helgasys state ServiCargo Express's site (servicargoexpress.com) lists at its delivery step, before the delivery."
+    }
+  ]
+}
