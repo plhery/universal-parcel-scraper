@@ -732,6 +732,10 @@ function providerWordingStage(description: string): Stage | undefined {
   // from one city to another, the mail or parcel passing through one, landed in one and bound for an office, and its
   // forecast to reach one.
   if (/^邮件已乘机由.{1,60}飞往|^您的(?:邮件|快件)正途经|^邮件到达[^，,]{1,60}[，,]\s*准备发往|^预计【[^】]{1,20}】到达.{1,60}两地距离/u.test(value)) return 'in_transit';
+  // Sagawa's pickup and transfer between its branches, the bare words aggregators relay without the carrier: after the
+  // landing for the last leg, as YunExpress's, LJS's and Lindao's maps read the pickup, or after 4PX's operation point
+  // in Japan packed the order.
+  if (/^(?:集荷|輸送中)$/u.test(value)) return 'in_transit';
   // ECMS's pre-alert, in English then Chinese: the parcel has yet to reach its origin warehouse.
   if (/^virtual manifest has been received[.!]?(?:\s*发货预报已收到[，,]?\s*正在等待货物到达我们的始发站仓库[。.]?)?$/iu.test(value)) return 'registered';
   // DHL's arrival in the destination country, relayed in German, as DHL's own map reads it.

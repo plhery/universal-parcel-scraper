@@ -17,6 +17,9 @@ const CODES = new Map<string, ClassifiedStatus>([
   // 4PX handing the parcel back to its client, the sender, at the origin after the pickup: it does not go abroad.
   ['FPX_C_BTC', { status: 'exception', stage: 'returned' }],
   ['FPX_L_RPIF', { status: 'pending', stage: 'registered' }],
+  // 4PX's operation point packing an order from its warehouse for the carrier that collects it next, minutes before
+  // that carrier's pickup: the parcel is not on its way yet, as the shared rule reads ParcelsApp's copy.
+  ['FPX_C_RDFF', { status: 'pending', stage: 'registered' }],
   ['FPX_L_SC', { status: 'in_transit', stage: 'accepted' }],
   ['FPX_C_SPLS', { status: 'in_transit', stage: 'accepted' }],
   ['FPX_C_SPQS', { status: 'in_transit', stage: 'accepted' }],
