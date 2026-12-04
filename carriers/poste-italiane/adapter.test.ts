@@ -931,7 +931,8 @@ describe('Poste Italiane before Poste has a 5P code', () => {
     expect(await carrier.recognize!(CODE)).toEqual({ known: false });
     expect(fetcher.mock.calls.filter(([url]) => String(url) === SENGI_API)).toHaveLength(1);
     // Its coded rows take SENGI's map, its customs release and its way to the last mile among them.
-    for (const [code, wording] of [['60', 'customs clearance completed'], ['70', 'in transit to last mile operator']] as const) {
+    for (const [code, wording] of [['60', 'customs clearance completed'], ['70', 'in transit to last mile operator'],
+      ['80', 'delivery to last mile operator']] as const) {
       expect(statusMap.stage(code, wording)).toBe('in_transit');
     }
     expect(statusMap.stage(null, 'in transit to last mile operator')).toBeUndefined();

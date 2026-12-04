@@ -53,6 +53,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
       "note": "On its way to the destination's delivering carrier, before that carrier's own acceptance."
+    },
+    {
+      "wording": "Delivery to last mile operator",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Code 80: handed to the destination's delivering carrier, Poste Italiane, hours after it was on its way there. Not a delivery to the recipient."
     }
   ]
 }
