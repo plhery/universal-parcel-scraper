@@ -1,0 +1,59 @@
+{
+  "id": "yifeng-jiyun",
+  "displayName": "Yifeng Jiyun",
+  "aliases": [
+    "一丰集运",
+    "一豐集運",
+    "yfji"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#2f318b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "yifeng-jiyun",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "offset_timestamps",
+    "destination_country"
+  ],
+  "portal": {
+    "searchUrl": "https://www.yfji.net/postdh.php",
+    "shows": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ],
+    "canaryUrl": "https://www.yfji.net/postdh.php"
+  },
+  "links": [],
+  "detection": []
+}

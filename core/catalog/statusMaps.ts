@@ -1556,6 +1556,7 @@ import { statusMap as haixinExpress } from '../../carriers/haixin-express/status
 import { statusMap as skyjetLogistics } from '../../carriers/skyjet-logistics/status.js';
 import { statusMap as yunyiExpress } from '../../carriers/yunyi-express/status.js';
 import { statusMap as quanminJiyun } from '../../carriers/quanmin-jiyun/status.js';
+import { statusMap as yifengJiyun } from '../../carriers/yifeng-jiyun/status.js';
 import { statusMap as ctcExpress } from '../../carriers/ctc-express/status.js';
 import { statusMap as kerryExpressTw } from '../../carriers/kerry-express-tw/status.js';
 import { statusMap as xportel } from '../../carriers/xportel/status.js';
@@ -2324,6 +2325,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'skyjet-logistics': skyjetLogistics,
   'yunyi-express': yunyiExpress,
   'quanmin-jiyun': quanminJiyun,
+  'yifeng-jiyun': yifengJiyun,
   'ctc-express': ctcExpress,
   'kerry-express-tw': kerryExpressTw,
   xportel,
