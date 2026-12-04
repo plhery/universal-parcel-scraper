@@ -1,0 +1,73 @@
+<main id="main-content">
+    
+
+<div class="container" style="padding-top:20px;">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+                                <a href="/">Αρχική</a>
+                        <span class="sep" aria-hidden="true">/</span>                <span aria-current="page">Tracking</span>
+                    </nav>
+</div>
+
+<section class="svc-hero">
+    <div class="container">
+        <div class="svc-hero-inner">
+                        <div class="svc-hero-icon">
+                <span class="material-symbols-outlined" aria-hidden="true">location_searching</span>
+            </div>
+                        <div class="svc-hero-text">
+                <h1>Παρακολούθηση Αποστολής</h1>
+                                <h2 class="svc-tagline">Εισάγετε τον αριθμό voucher για να δείτε την κατάσταση της αποστολής σας.</h2>
+                            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-sm">
+    <div class="container">
+            <!-- Search form -->
+            <form id="tracking-search-form" style="margin-bottom: 32px;" method="get" action="/tracking">
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <input type="text"
+                           name="number"
+                           id="tracking-input"
+                           value="AS00000001"
+                           placeholder="π.χ. ASAP-20260410-001 (ή πολλά χωρισμένα με κόμμα)"
+                           autocomplete="off"
+                           style="flex:1; min-width:0; padding:14px 16px; border:1.5px solid var(--border); border-radius:var(--radius); font-size:1rem; min-height:52px;"
+                           aria-label="Αριθμός voucher (ή πολλοί, χωρισμένοι με κόμμα)">
+                    <button type="submit" class="btn btn-primary btn-lg" style="white-space:nowrap;">
+                        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                        Αναζήτηση
+                    </button>
+                </div>
+                <div style="font-size:.82rem; color:var(--text-muted); margin-top:8px;">
+                    Μπορείτε να αναζητήσετε έως 10 αποστολές ταυτόχρονα — χωρίστε τους κωδικούς με κόμμα.
+                </div>
+            </form>
+
+            <!-- Info box -->
+            <div style="background:var(--bg-subtle,#f8fafc); border:1px solid var(--border); border-radius:var(--radius); padding:20px 24px; margin-bottom:32px;">
+                <div style="font-weight:700; margin-bottom:6px; display:flex; align-items:center; gap:8px;">
+                    <span class="material-symbols-outlined" style="font-size:18px; color:var(--brand);" aria-hidden="true">help</span>
+                    Πού μπορώ να βρω τον αριθμό παρακολούθησής μου;
+                </div>
+                <p style="margin:0 0 16px; color:var(--text-muted); font-size:.9rem;">
+                    Παρακαλώ δείτε το σχετικό email και SMS / VIBER μήνυμα που λάβατε κατά την διαδικασία της επιλογής παράδοσης. Ο κωδικός αποστολής αποτελείται από 2 γράμματα με λατινικούς χαρακτήρες και 8 αριθμούς.
+                </p>
+                <div style="font-weight:700; margin-bottom:6px; display:flex; align-items:center; gap:8px;">
+                    <span class="material-symbols-outlined" style="font-size:18px; color:var(--brand);" aria-hidden="true">info</span>
+                    Όροι και προϋποθέσεις
+                </div>
+                <p style="margin:0; color:var(--text-muted); font-size:.9rem;">
+                    Το σύστημα αναζήτησης έχει σχεδιαστεί για να υποστηρίζει και να δίνει μια γρήγορη ενημέρωση για την πορεία των αποστολών σας. Μπορείτε να χρησιμοποιείτε το σύστημα αναζήτησης αποστολών μόνο για να παρακολουθείτε την πορεία των αποστολών που μεταφέρονται από το δίκτυο της ASAP Courier από, ή προς εσάς. Ουδεμία άλλη χρήση του συστήματος αναζήτησης και των πληροφοριών δεν είναι δυνατόν να γίνει χωρίς την πρότερη συναίνεση από μέρους της ASAP Courier.
+                </p>
+            </div>
+
+                        <!-- Error -->
+            <div class="alert alert-error" role="alert">
+                <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                Δεν βρέθηκε αποστολή με αυτόν τον αριθμό.            </div>
+
+                </div>
+</section>
+</main>

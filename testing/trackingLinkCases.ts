@@ -3035,6 +3035,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'icc-courier-gr', number: 'ICC0000000001',
     route: /^https:\/\/icccourier\.gr\/voucher\/search\?voucher=ICC0000000001$/,
     marker: /Ο αριθμός αποστολής δεν βρέθηκε|Tracking number not found/, renderTimeoutMs: 30_000 },
+  // ASAP Couriers' tracking page fills its form with the number from its address and says when it has no such shipment.
+  { carrier: 'asap-couriers', number: 'AS00000001',
+    route: /^https:\/\/asapcouriers\.gr\/tracking\?number=AS00000001$/,
+    marker: /Δεν βρέθηκε αποστολή με αυτόν τον αριθμό/ },
   // The tracker looks up the order number in its address on load and answers an unknown one with a notice without the number.
   { carrier: 'quiqup', number: '0000000',
     route: /^https:\/\/track-parcel\.quiqup\.com\/0000000$/,

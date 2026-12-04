@@ -806,6 +806,7 @@ import { statusMap as kdlepx } from '../../carriers/kdlepx/status.js';
 import { statusMap as ekingExpress } from '../../carriers/eking-express/status.js';
 import { statusMap as xpCourier } from '../../carriers/xp-courier/status.js';
 import { statusMap as iccCourierGr } from '../../carriers/icc-courier-gr/status.js';
+import { statusMap as asapCouriers } from '../../carriers/asap-couriers/status.js';
 import { statusMap as purolator } from '../../carriers/purolator/status.js';
 import { statusMap as purolatorFreight } from '../../carriers/purolator-freight/status.js';
 import { statusMap as pwb } from '../../carriers/pwb/status.js';
@@ -2096,6 +2097,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'eking-express': ekingExpress,
   'xp-courier': xpCourier,
   'icc-courier-gr': iccCourierGr,
+  'asap-couriers': asapCouriers,
   'ward-trucking': wardTrucking,
   'hercules-freight': herculesFreight,
   orian,

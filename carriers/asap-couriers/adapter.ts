@@ -1,0 +1,175 @@
+/**
+ * ASAP Couriers' tracking page, `asapcouriers.gr/tracking?number=<number>`, renders on the server: a number it does
+ * not know gets an error notice, one it knows a `#tracking-card` whose `data-serial` names the shipment. The page's
+ * script (`assets/cache/tracking.*.js`) then asks `GET /api/public/tracking-events.php?serial=<serial>`, which answers
+ * `{ok, events}`: each event's `reason_code`, `description` and `event_datetime`, newest first, with the recipient
+ * who signed, the address, the cash on delivery and the driver's name.
+ */
+import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { leadingScan } from '../../core/result/unstaged.js';
+import { runSteps } from '../../core/runner/index.js';
+import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { clean } from '../../core/transport/text.js';
+import { isRecord } from '../../core/types.js';
+import { asapReasonText, statusMap } from './status.js';
+
+const CARRIER = 'asap-couriers';
+const PROVIDER = 'ASAP Couriers';
+const ORIGIN = 'https://asapcouriers.gr';
+const MAX_PAGE_BYTES = 512 * 1024;
+const MAX_BYTES = 256 * 1024;
+const MAX_EVENTS = 300;
+// The page takes up to 10 numbers separated by commas; one number here, of 4 to 40 letters, digits and hyphens with a digit.
+const NUMBER = /^(?=[A-Z-]*\d)[A-Z0-9-]{4,40}$/;
+const NOT_FOUND = /Δεν βρέθηκε αποστολή με αυτόν τον αριθμό/;
+const CARD = /<[a-z]+\b[^>]*\bid=["']tracking-card["'][^>]*>/i;
+const SERIAL = /\bdata-serial=["']([^"'<>]{1,80})["']/i;
+const SEARCH_FORM = /id=["']tracking-search-form["']/;
+// The script reads `event_datetime` with its space replaced by a T: a wall clock without an offset.
+const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
+const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|Attention Required|captcha/i;
+const pad = (value: number) => String(value).padStart(2, '0');
+const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
+
+/** An ASAP Couriers voucher number, upper case and without spaces. */
+export function normalizeAsapNumber(raw: string): string {
+  const number = typeof raw === 'string' && raw.length <= 64 ? raw.toUpperCase().replace(/\s+/gu, '') : '';
+  if (!NUMBER.test(number)) throw new InvalidInputError(CARRIER, `${PROVIDER} numbers are 4 to 40 letters, digits and hyphens`);
+  return number;
+}
+
+/**
+ * The tracking page for one number: the serial its card names, or not found on the page's own notice. A page with
+ * neither, or no search form, is not the tracker's answer.
+ */
+export function readAsapPage(html: string): string {
+  const page = html.slice(0, MAX_PAGE_BYTES);
+  const card = CARD.exec(page);
+  if (card) {
+    const serial = SERIAL.exec(card[0])?.[1]?.trim();
+    if (!serial) throw new SchemaError(CARRIER, `${PROVIDER} showed a shipment without its serial`);
+    return serial;
+  }
+  if (SEARCH_FORM.test(page) && NOT_FOUND.test(page)) throw new NotFoundError(CARRIER, `${PROVIDER} has no shipment under this number`);
+  if (CHALLENGE.test(page)) throw new ChallengeError(CARRIER, `${PROVIDER} answered with a browser check`);
+  throw new SchemaError(CARRIER, `${PROVIDER} returned a page without a shipment or its not-found notice`);
+}
+
+function clockOf(value: unknown): string | undefined {
+  const parts = CLOCK.exec(text(value, 40));
+  if (!parts) return undefined;
+  const part = (index: number) => Number(parts[index] ?? 0);
+  const [year, month, day, hour, minute, second] = [part(1), part(2), part(3), part(4), part(5), part(6)] as const;
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (year < 2000 || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day || hour > 23 || minute > 59 || second > 59) return undefined;
+  return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:${pad(second)}`;
+}
+
+/**
+ * The events reply for a shipment's serial. `ok: false` is the page's "history could not be loaded", never not found.
+ * Each event keeps the page's label (its `description`, else the script's wording for its reason code), staged by the
+ * code, on Athens' wall clock, newest first. The signer, the address, the cash on delivery and the driver stay behind.
+ */
+export function parseAsapEvents(body: string): CarrierResult {
+  const reply = body.replace(/^\uFEFF/, '').trim();
+  let payload: unknown;
+  try {
+    payload = JSON.parse(reply);
+  } catch {
+    if (CHALLENGE.test(reply.slice(0, 64_000))) throw new ChallengeError(CARRIER, `${PROVIDER} answered with a browser check`);
+    throw new SchemaError(CARRIER, `${PROVIDER} returned events that are not JSON`);
+  }
+  if (!isRecord(payload) || typeof payload.ok !== 'boolean') throw new SchemaError(CARRIER, `${PROVIDER} returned invalid events`);
+  if (!payload.ok || !Array.isArray(payload.events)) {
+    throw new TransportError(CARRIER, `${PROVIDER} could not load the shipment's history${typeof payload.error === 'string' ? `: ${clean(payload.error, 80)}` : ''}`);
+  }
+  if (payload.events.length > MAX_EVENTS) throw new SchemaError(CARRIER, `${PROVIDER} returned too many events`);
+  const seen = new Set<string>();
+  const events = payload.events.map((row, index) => {
+    if (!isRecord(row)) throw new SchemaError(CARRIER, `${PROVIDER} returned an invalid event`);
+    const raw = typeof row.reason_code === 'number' || typeof row.reason_code === 'string' ? String(row.reason_code) : '';
+    // The script reads the code with parseInt, 0 when it has none.
+    const code = String(Number.parseInt(raw, 10) || 0);
+    const localTime = clockOf(row.event_datetime);
+    const description = text(row.description, 300) || asapReasonText(code) || `Status ${code}`;
+    if (!localTime) throw new SchemaError(CARRIER, `${PROVIDER} returned an event without its time`);
+    const stage = statusMap.stage(code, description);
+    const event: CarrierEvent & { local_time: string } = { local_time: localTime, description, provider_code: code,
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+    return { index, event };
+  }).filter(({ event }) => {
+    const key = `${event.local_time}|${event.provider_code}|${event.description}`;
+    return !seen.has(key) && Boolean(seen.add(key));
+  }).sort((a, b) => b.event.local_time.localeCompare(a.event.local_time) || a.index - b.index).map(({ event }) => event);
+  if (!events.length) throw new NoHistoryError(CARRIER, `${PROVIDER} lists the shipment without updates yet`, { reason: 'listed' });
+  const latest = events[0]!;
+  const lead = leadingScan(events, statusMap);
+  const stage = lead?.stage as Stage | undefined;
+  return {
+    status: stage ? languageStageStatus(stage) : 'unknown',
+    ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
+    provider_code: latest.provider_code!,
+    last_status_text: latest.description!,
+    last_update: null,
+    last_update_local: latest.local_time,
+    expected_delivery: null,
+    events,
+  };
+}
+
+type Options = { fetcher?: typeof fetch; userAgent?: string };
+
+async function get(url: string, referer: string, accept: string, maxBytes: number, options: Options, signal: AbortSignal, timeoutMs: number) {
+  const { response, bytes } = await fetchBounded(url, { method: 'GET', signal,
+    headers: { Accept: accept, Referer: referer, 'User-Agent': userAgentOf(options.userAgent) } },
+  { provider: CARRIER, fetcher: options.fetcher, maxBytes, timeoutMs: Math.max(1, Math.floor(timeoutMs)),
+    redirect: 'manual', allowHttpStatuses: [301, 302, 303, 307, 308, 400, 403, 404, 429, 500, 502, 503] });
+  const body = decodeText(bytes, 'utf-8');
+  if (response.status === 429) throw new RateLimitedError(CARRIER);
+  if (response.status !== 200) {
+    if (response.status === 403 && CHALLENGE.test(body.slice(0, 64_000))) throw new ChallengeError(CARRIER, `${PROVIDER} answered with a browser check`);
+    throw new TransportError(CARRIER, `${PROVIDER} tracking is unavailable`, { status: response.status });
+  }
+  return body;
+}
+
+/** One lookup: the tracking page for the number, then the events of the shipment its card names. */
+async function readAsap(number: string, options: Options, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
+  const started = Date.now();
+  const page = `${ORIGIN}/tracking?number=${encodeURIComponent(number)}`;
+  const serial = readAsapPage(await get(page, `${ORIGIN}/tracking`, 'text/html,application/xhtml+xml', MAX_PAGE_BYTES, options, signal, timeoutMs / 2));
+  const remaining = Math.max(1, timeoutMs - (Date.now() - started));
+  return parseAsapEvents(await get(`${ORIGIN}/api/public/tracking-events.php?serial=${encodeURIComponent(serial)}`, page,
+    'application/json', MAX_BYTES, options, signal, remaining));
+}
+
+/** The tracker: one lookup, and one more when the first fails to reach the server or hangs. */
+export class AsapTracker {
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+
+  async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
+    context.signal?.throwIfAborted();
+    const number = normalizeAsapNumber(raw);
+    const read = (signal: AbortSignal, timeoutMs: number) => readAsap(number,
+      { fetcher: this.options.fetcher, userAgent: this.options.userAgent }, signal, timeoutMs);
+    // The first gets half of the budget, so the retry fits in the rest.
+    return runSteps({ carrier: CARRIER, budgetMs: context.budgetMs ?? 20_000, signal: context.signal,
+      recorder: this.options.recorder ?? NOOP_RECORDER }, [
+      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
+      networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
+    ]);
+  }
+}
+
+export const adapter: AdapterFactory = (environment) => {
+  const tracker = new AsapTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
+  return {
+    id: CARRIER, recordsSteps: true, steps: ['direct', 'retry'],
+    track: (input, context) => tracker.fetch(input.number, context),
+  };
+};

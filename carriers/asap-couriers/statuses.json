@@ -1,4 +1,15 @@
 {
   "carrier": "asap-couriers",
-  "entries": []
+  "entries": [
+    {"code": "100", "wording": "Δημιουργήθηκε", "language": "el", "english": "Created", "stage": "registered", "confirmedBy": "bundle", "note": "The tracking script's label for reason code 100: the shipment is recorded."},
+    {"code": "200", "wording": "Ανατέθηκε σε οδηγό", "language": "el", "english": "Assigned to a driver", "stage": "registered", "confirmedBy": "bundle", "note": "A driver is assigned to collect it; the script's picked-up code 500 comes after."},
+    {"code": "500", "wording": "Παρελήφθη από οδηγό", "language": "el", "english": "Collected by the driver", "stage": "accepted", "confirmedBy": "bundle", "note": "The driver has the parcel."},
+    {"code": "600", "wording": "Σε μεταφορά", "language": "el", "english": "In transit", "stage": "in_transit", "confirmedBy": "bundle", "note": "On its way."},
+    {"code": "1700", "wording": "Παραδόθηκε στο Hub", "language": "el", "english": "Handed in at the hub", "stage": "in_transit", "confirmedBy": "bundle", "note": "At ASAP's hub."},
+    {"code": "302", "wording": "Αποτυχία παράδοσης", "language": "el", "english": "Delivery failed", "stage": "failed_attempt", "confirmedBy": "bundle", "note": "A delivery attempt failed."},
+    {"code": "700", "wording": "Παραδόθηκε", "language": "el", "english": "Delivered", "stage": "delivered", "confirmedBy": "bundle", "note": "Delivered; the event may name who signed, which the adapter leaves out."},
+    {"code": "800", "wording": "Επιστροφή στον αποστολέα", "language": "el", "english": "Return to sender", "stage": "returned", "confirmedBy": "bundle", "note": "The script's status for it is returning: on its way back to the sender."},
+    {"code": "801", "wording": "Ακυρώθηκε (δεν ήταν εκεί)", "language": "el", "english": "Cancelled (not there)", "stage": "exception", "confirmedBy": "bundle", "note": "Cancelled because nobody was there."},
+    {"code": "805", "wording": "Ακυρώθηκε", "language": "el", "english": "Cancelled", "stage": "exception", "confirmedBy": "bundle", "note": "Cancelled."}
+  ]
 }

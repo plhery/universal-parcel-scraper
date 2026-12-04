@@ -1,0 +1,7 @@
+{"ok":true,"events":[
+  {"reason_code":"700","description":"Παραδόθηκε","event_datetime":"2026-11-19 13:22:05","delivered_to":"Π. ΠΑΡΑΛΗΠΤΗΣ","delivery_address":"ΟΔΟΣ 1, ΑΘΗΝΑ","pay_on_delivery":"0.00","driver_name":"ΟΔΗΓΟΣ"},
+  {"reason_code":"600","description":"","event_datetime":"2026-11-19 08:10:00","delivered_to":null,"delivery_address":null,"pay_on_delivery":"25.50","driver_name":"ΟΔΗΓΟΣ"},
+  {"reason_code":"1700","description":"Παραδόθηκε στο Hub","event_datetime":"2026-11-18 19:45:31","delivered_to":null,"delivery_address":null,"pay_on_delivery":null,"driver_name":null},
+  {"reason_code":"500","description":"Παρελήφθη από οδηγό","event_datetime":"2026-11-18 15:02:12","delivered_to":null,"delivery_address":null,"pay_on_delivery":null,"driver_name":null},
+  {"reason_code":"100","description":"Δημιουργήθηκε","event_datetime":"2026-11-18 09:00:00","delivered_to":null,"delivery_address":null,"pay_on_delivery":null,"driver_name":null}
+]}

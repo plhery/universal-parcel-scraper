@@ -1631,6 +1631,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   potatoship: ['B00000'],
   'xp-courier': ['XP0000000001'],
   'icc-courier-gr': ['ICC0000000001'],
+  'asap-couriers': ['AS00000001'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {
