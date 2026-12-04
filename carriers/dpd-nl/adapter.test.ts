@@ -31,7 +31,7 @@ describe('DPD Netherlands guest tracking', () => {
     const reply = fixture('delivered.json');
     reply.receiver = { name: 'Private Recipient', address: { streetName: 'Private Street', zipCode: '0000' } };
     const fetcher = guest(Response.json(reply));
-    const result = await dpdNl(fetcher).track({ number: NUMBER, postcode: '0000' });
+    const result = await dpdNl(fetcher).track({ number: NUMBER });
 
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', expected_delivery: null,
@@ -54,6 +54,19 @@ describe('DPD Netherlands guest tracking', () => {
     expect(url.searchParams.get('continueWithoutVerification')).toBe('true');
     expect(url.searchParams.has('dataForVerification')).toBe(false);
     expect(fetcher).toHaveBeenCalledTimes(4);
+  });
+
+  it("sends the reader's postcode for verification, and retries without it when DPD rejects it", async () => {
+    const verified = guest(Response.json(fixture('delivered.json')));
+    expect(await dpdNl(verified).track({ number: NUMBER, postcode: ' 1234  ab ' })).toMatchObject({ dpd_postcode_verified: true });
+    expect(new URL(String(verified.mock.calls[3]![0])).searchParams.get('dataForVerification')).toBe('1234 AB');
+
+    const rejected = guest(Response.json({ error: 'ParcelException', exceptionType: 'PROVIDE_ZIP_CODE' }, { status: 400 }),
+      Response.json(fixture('delivered.json')));
+    expect(await dpdNl(rejected).track({ number: NUMBER, postcode: '9999' })).toMatchObject({ dpd_postcode_verified: false });
+    const retry = new URL(String(rejected.mock.calls[4]![0]));
+    expect(retry.searchParams.get('continueWithoutVerification')).toBe('true');
+    expect(retry.searchParams.has('dataForVerification')).toBe(false);
   });
 
   it('reads a parcel out for delivery with its delivery day', async () => {

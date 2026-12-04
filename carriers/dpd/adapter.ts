@@ -884,7 +884,7 @@ export class DPDTracker {
     // DPD checks the postcode against the recipient's, and the service this
     // adapter asks also answers for parcels delivered in other countries: any
     // country's postcode goes through. The German unit reads German deliveries.
-    // DPD Belgium's, DPD Netherlands', DPD Hungary's and Jadlog's catalog entries ask for none.
+    // DPD Hungary's and Jadlog's catalog entries ask for none.
     const resolvedPostcode = deliveryPostcodeText(postcode);
     if (resolvedPostcode && !(this.country === 'DE' ? /^\d{5}$/ : DELIVERY_POSTCODE).test(resolvedPostcode)) {
       throw new InvalidInputError('DPD', this.country === 'DE'

@@ -20,7 +20,22 @@
     ],
     "recognition": {
       "rank": 983
-    }
+    },
+    "requirements": [
+      {
+        "field": "postcode",
+        "validator": "internationalPostcode",
+        "optional": true,
+        "showsMore": true,
+        "label": "Delivery postcode",
+        "type": "text",
+        "help": "Optional. DPD uses it to unlock verified scans.",
+        "pattern": "^(?=.{3,12}$)(?=.*[0-9])[A-Za-z0-9]+(?:[ \\-][A-Za-z0-9]+)*$",
+        "maxLength": 12,
+        "inputMode": "text",
+        "autoComplete": "postal-code"
+      }
+    ]
   },
   "capabilities": [
     "history",

@@ -6,8 +6,8 @@ through the myDPD guest service with Belgium's business unit.
 
 ## How it works
 
-1. `direct`: the guest API of the myDPD Android app, with `businessUnit=DPD-BE` and no
-   postcode. The Firebase installation, Remote Config and OAuth token come first, as for
+1. `direct`: the guest API of the myDPD Android app, with `businessUnit=DPD-BE` and the
+   reader's postcode when given. The Firebase installation, Remote Config and OAuth token come first, as for
    [DPD Switzerland](../dpd/README.md#how-it-works), and are cached per instance.
 
 - The reply must name the requested parcel and list dated milestones. A details 404, or a 400
@@ -38,7 +38,10 @@ through the myDPD guest service with Belgium's business unit.
   no place. Earlier rounds of a milestone and the scans between are missing, so the answer is
   marked `history_truncated` for enabled providers to complete. The milestones can come out of
   order and are sorted newest first.
-- The catalog asks for no postcode: the guest lookup answers without one.
+- The catalog asks for the delivery postcode as an optional field, as DPD Switzerland's does.
+  DPD checks it against the recipient's and then gives its verified scans. A postcode DPD
+  rejects is retried once without one, and the answer says it was not verified
+  (`dpd_postcode_verified`).
 - A clock DPD names no zone for is read in Belgian time.
 - [DPD's map](../dpd/status.ts) stages the codes, and the codes it leaves unmapped stay so
   ([status.ts](status.ts)).

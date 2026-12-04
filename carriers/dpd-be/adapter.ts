@@ -13,8 +13,8 @@ export const adapter: AdapterFactory = (environment) => {
   });
   return {
     id: 'dpd-be', recordsSteps: true, steps: ['direct'],
-    // The catalog asks for no postcode, so DPD answers without verifying the recipient.
-    track: (input, context) => tracker.fetch(input.number, '', context),
+    // The reader's optional postcode unlocks verified scans with their places; without one DPD answers unverified.
+    track: (input, context) => tracker.fetch(input.number, input.postcode ?? '', context),
     // The guest API's current country, as for Switzerland and Germany.
     recognize: async (number, context) => ({ known: await tracker.recognizes(number, context) }),
   };
