@@ -30,8 +30,9 @@ Hungary, through the group's tracking service under Hungary's own path.
 
 ## Detection and recognition
 
-GLS Hungary numbers its national parcels in one sequence, which has run through ten digits
-from 33 and 34, as the archived parcels in [numbers.json](numbers.json) show. Other carriers'
+GLS Hungary numbers its national parcels in ten digits from 33 and 34, as the archived
+parcels in [numbers.json](numbers.json) show, and from 30, as a parcel GLS Hungary's tracker
+answered for a reader shows. Other carriers'
 numbers fill that range too, DHL Express's and Relais Colis's among them, and GLS Hungary
 knows another parcel under some of them. So its rule for those ten digits is a `lastResort`:
 recognition asks GLS Hungary about such a number only once every other candidate has missed it.
@@ -44,7 +45,7 @@ under it. A pre-advised parcel, not yet handed to GLS, is not known.
 
 - No scans, location, pickup point or delivery estimate: the detail request needs the
   recipient's postcode, which this carrier does not ask for.
-- Ten digits outside 33 and 34, and eleven digits, offer no rule: they overlap other
+- Ten digits outside 30, 33 and 34, and eleven digits, offer no rule: they overlap other
   carriers' numeric formats and nothing in them points to GLS Hungary, so such a parcel is
   reached by link, name or the carrier picker.
 

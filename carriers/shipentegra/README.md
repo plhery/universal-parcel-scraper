@@ -61,8 +61,13 @@ carrier for delivery abroad. Tracked through the lookup its tracking page makes.
 
 ShipEntegra numbers are 1SE followed by the nine-digit label number, and customers also quote
 the nine digits alone, which is how the tracker looks parcels up. Rule shipentegra-1 claims 1SE
-and nine digits with high confidence. The bare nine digits stay unclaimed because many
-carriers use short digit runs; the adapter takes them when ShipEntegra is chosen.
+and nine digits with high confidence. The label numbers run in one sequence, which has
+reached 58 and 59 in the public complaints and in parcels the app's readers filed under
+ShipEntegra. Many carriers use nine digits, so shipentegra-2 offers ShipEntegra for those
+nine digits with low confidence and serves Turkey only: its sellers ship abroad, so outside
+Turkey recognition asks ShipEntegra once every other candidate has missed the number. The
+range moves on as ShipEntegra issues labels; other nine digits reach the adapter when
+ShipEntegra is chosen.
 
 ## Links
 

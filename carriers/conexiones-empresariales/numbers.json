@@ -25,7 +25,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "gls-hu"
         ]
       },
       "note": "The carrier returned the exact guide and a dated delivery outcome."
@@ -54,7 +55,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "gls-hu"
         ]
       },
       "note": "The carrier returned the exact guide and a dated delivery outcome."

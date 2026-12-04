@@ -111,7 +111,8 @@
         "confidence": "low",
         "candidates": [
           "dpd-ie",
-          "jadlog"
+          "jadlog",
+          "shipentegra"
         ]
       },
       "note": "An archived lookup on Roadrunner's own tracking portal shows the shipment and its history."

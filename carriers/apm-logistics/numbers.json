@@ -27,7 +27,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "gls-hu"
         ]
       },
       "note": "The example APM Logistics's tracking form prints in its search box, also the deep link its site script gives as an example. The tracker answers it with a parcel received at its Medan branch and handed on to a partner for Jakarta."

@@ -46025,7 +46025,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": [
       {
-        "pattern": "^3[34]\\d{8}$",
+        "pattern": "^3[034]\\d{8}$",
         "confidence": "low",
         "lastResort": true
       }
@@ -95615,6 +95615,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^1SE\\d{9}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^5[89]\\d{7}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
       }
     ]
   },
@@ -131918,7 +131923,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "shipa": ["shipa-1"],
   "shipagent-in": [],
   "shipblu": [],
-  "shipentegra": ["shipentegra-1"],
+  "shipentegra": ["shipentegra-1","shipentegra-2"],
   "shipgce": ["shipgce-1"],
   "shipglobal-in": ["shipglobal-in-1"],
   "shipglobal-us": ["shipglobal-us-1"],

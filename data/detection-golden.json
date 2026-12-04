@@ -41522,7 +41522,28 @@
       "box-now",
       "dhl-ecommerce-es",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "gls-hu"
+    ]
+  },
+  {
+    "input": "3000000017",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl",
+      "mondial-relay",
+      "relais-colis",
+      "estafeta",
+      "packeta",
+      "box-now",
+      "dhl-ecommerce-es",
+      "dhl-freight",
+      "dpd-ie",
+      "gls-hu"
+    ],
+    "asked": [
+      "packeta"
     ]
   },
   {
@@ -41696,7 +41717,8 @@
       "box-now",
       "dhl-ecommerce-es",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "gls-hu"
     ],
     "asked": [
       "packeta"
@@ -41734,7 +41756,8 @@
       "box-now",
       "dhl-ecommerce-es",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "gls-hu"
     ],
     "asked": [
       "packeta"
@@ -41798,7 +41821,8 @@
       "dhl-ecommerce-es",
       "dhl-freight",
       "dpd-ie",
-      "geniki-taxydromiki"
+      "geniki-taxydromiki",
+      "gls-hu"
     ],
     "preferred": [
       "dhl-express"
@@ -42207,7 +42231,8 @@
       "box-now",
       "dhl-ecommerce-es",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "gls-hu"
     ],
     "asked": [
       "packeta"
@@ -42226,7 +42251,8 @@
       "box-now",
       "dhl-ecommerce-es",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "gls-hu"
     ],
     "asked": [
       "packeta"
@@ -42322,7 +42348,8 @@
       "dhl-ecommerce-es",
       "dhl-freight",
       "dpd-ie",
-      "geniki-taxydromiki"
+      "geniki-taxydromiki",
+      "gls-hu"
     ],
     "preferred": [
       "dhl-express"
@@ -42493,7 +42520,8 @@
       "dhl-ecommerce-es",
       "dhl-freight",
       "dpd-ie",
-      "geniki-taxydromiki"
+      "geniki-taxydromiki",
+      "gls-hu"
     ],
     "preferred": [
       "dhl-express"
@@ -42637,7 +42665,8 @@
       "dhl-ecommerce-es",
       "dhl-freight",
       "dpd-ie",
-      "geniki-taxydromiki"
+      "geniki-taxydromiki",
+      "gls-hu"
     ],
     "preferred": [
       "dhl-express"
@@ -42701,7 +42730,8 @@
       "dhl-ecommerce-es",
       "dhl-freight",
       "dpd-ie",
-      "geniki-taxydromiki"
+      "geniki-taxydromiki",
+      "gls-hu"
     ],
     "preferred": [
       "dhl-express"
@@ -42726,7 +42756,8 @@
       "box-now",
       "dhl-ecommerce-es",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "gls-hu"
     ],
     "asked": [
       "packeta"
@@ -42821,7 +42852,8 @@
       "box-now",
       "dhl-ecommerce-es",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "gls-hu"
     ],
     "asked": [
       "packeta"
@@ -42888,7 +42920,8 @@
       "box-now",
       "dhl-ecommerce-es",
       "dhl-freight",
-      "dpd-ie"
+      "dpd-ie",
+      "gls-hu"
     ],
     "asked": [
       "packeta"
@@ -60543,7 +60576,11 @@
     "confidence": "low",
     "candidates": [
       "dpd-ie",
-      "jadlog"
+      "jadlog",
+      "shipentegra"
+    ],
+    "asked": [
+      "shipentegra"
     ]
   },
   {
@@ -60751,7 +60788,11 @@
     "confidence": "low",
     "candidates": [
       "dpd-ie",
-      "jadlog"
+      "jadlog",
+      "shipentegra"
+    ],
+    "asked": [
+      "shipentegra"
     ]
   },
   {
@@ -60760,7 +60801,11 @@
     "confidence": "low",
     "candidates": [
       "dpd-ie",
-      "jadlog"
+      "jadlog",
+      "shipentegra"
+    ],
+    "asked": [
+      "shipentegra"
     ]
   },
   {
@@ -60769,7 +60814,11 @@
     "confidence": "low",
     "candidates": [
       "dpd-ie",
-      "jadlog"
+      "jadlog",
+      "shipentegra"
+    ],
+    "asked": [
+      "shipentegra"
     ]
   },
   {
@@ -60778,7 +60827,11 @@
     "confidence": "low",
     "candidates": [
       "dpd-ie",
-      "jadlog"
+      "jadlog",
+      "shipentegra"
+    ],
+    "asked": [
+      "shipentegra"
     ]
   },
   {
@@ -60788,13 +60841,15 @@
     "candidates": [
       "tnt",
       "dpd-ie",
-      "jadlog"
+      "jadlog",
+      "shipentegra"
     ],
     "preferred": [
       "tnt"
     ],
     "asked": [
-      "tnt"
+      "tnt",
+      "shipentegra"
     ]
   },
   {
@@ -61029,7 +61084,11 @@
     "confidence": "low",
     "candidates": [
       "dpd-ie",
-      "jadlog"
+      "jadlog",
+      "shipentegra"
+    ],
+    "asked": [
+      "shipentegra"
     ]
   },
   {

@@ -26,7 +26,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "gls-hu"
         ]
       },
       "note": "Kuaidi100's page for 鸢速货运 gives it as an order number. Yuansu's tracker answers it with an order picked up, sent from its Shanghai transfer centre to Fuzhou and Fuqing, and signed for."

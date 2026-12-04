@@ -15,7 +15,7 @@
     "reason": "These carriers accept the same numeric length without a DHL Express checksum, and Packeta's packet ID is ten digits without its Z. Direct tracking must confirm the carrier."
   },
   {
-    "shape": "Ten digits from 33 or 34 that fail the DHL Express waybill check",
+    "shape": "Ten digits from 30, 33 or 34 that fail the DHL Express waybill check",
     "carriers": [
       "dhl",
       "estafeta",
@@ -28,7 +28,7 @@
       "dpd-ie",
       "gls-hu"
     ],
-    "reason": "These carriers accept the same numeric length without a DHL Express checksum, and Packeta's packet ID is ten digits without its Z. GLS Hungary numbers its national parcels through this range, and is asked only once the others have missed the number. Direct tracking must confirm the carrier."
+    "reason": "These carriers accept the same numeric length without a DHL Express checksum, and Packeta's packet ID is ten digits without its Z. GLS Hungary numbers its national parcels from 30, 33 and 34, and is asked only once the others have missed the number. Direct tracking must confirm the carrier."
   },
   {
     "shape": "Ten digits starting 902 that fail the DHL Express waybill check",
@@ -59,6 +59,21 @@
       "dpd-ie"
     ],
     "reason": "These carriers accept the same numeric length without a DHL Express checksum. Packeta's packet ID never starts with 0. Direct tracking must confirm the carrier."
+  },
+  {
+    "shape": "Ten digits from 30, 33 or 34 written with separators Packeta does not print, that fail the DHL Express waybill check",
+    "carriers": [
+      "dhl",
+      "estafeta",
+      "mondial-relay",
+      "relais-colis",
+      "dhl-ecommerce-es",
+      "box-now",
+      "dhl-freight",
+      "dpd-ie",
+      "gls-hu"
+    ],
+    "reason": "These carriers accept the same numeric length without a DHL Express checksum, and Packeta does not print separators. GLS Hungary numbers its national parcels from 30, 33 and 34, and is asked only once the others have missed the number. Direct tracking must confirm the carrier."
   },
   {
     "shape": "Twenty digits from 91",
@@ -1677,7 +1692,7 @@
     "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills."
   },
   {
-    "shape": "Ten digits from 33 or 34 that pass the modulo-7 check",
+    "shape": "Ten digits from 30, 33 or 34 that pass the modulo-7 check",
     "carriers": [
       "dhl",
       "estafeta",
@@ -1693,7 +1708,7 @@
       "dpd-ie",
       "gls-hu"
     ],
-    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. GLS Hungary numbers its national parcels through this range, and is asked only once the others have missed the number."
+    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. GLS Hungary numbers its national parcels from 30, 33 and 34, and is asked only once the others have missed the number."
   },
   {
     "shape": "Ten plain digits starting 0 that pass the modulo-7 check",
@@ -7818,6 +7833,15 @@
     "reason": "DPD Ireland's consignments and Jadlog's collection codes are both nine digits without a check. Both rules are low-confidence, and recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil."
   },
   {
+    "shape": "Nine digits from 58 or 59 that fail TNT's and the mod 7 checks",
+    "carriers": [
+      "dpd-ie",
+      "jadlog",
+      "shipentegra"
+    ],
+    "reason": "DPD Ireland's consignments and Jadlog's collection codes are both nine digits without a check. Both rules are low-confidence, and recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. ShipEntegra's label numbers have reached 58 and 59; its low rule serves Turkey, so elsewhere recognition asks ShipEntegra once the others have missed the number."
+  },
+  {
     "shape": "Nine digits that pass TNT's check",
     "carriers": [
       "tnt",
@@ -7825,6 +7849,16 @@
       "jadlog"
     ],
     "reason": "TNT's consignment numbers are nine digits with a modulus 11 check, and DPD Ireland's consignments are nine digits without one. Jadlog's collection codes are nine digits too. All three rules are low-confidence, so the number stays a suggestion, TNT first; recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil."
+  },
+  {
+    "shape": "Nine digits from 58 or 59 that pass TNT's check",
+    "carriers": [
+      "tnt",
+      "dpd-ie",
+      "jadlog",
+      "shipentegra"
+    ],
+    "reason": "TNT's consignment numbers are nine digits with a modulus 11 check, and DPD Ireland's consignments are nine digits without one. Jadlog's collection codes are nine digits too. All three rules are low-confidence, so the number stays a suggestion, TNT first; recognition asks DPD Ireland only for a lookup in Ireland and Jadlog only for one in Brazil. ShipEntegra's label numbers have reached 58 and 59; its low rule serves Turkey, so elsewhere recognition asks ShipEntegra once the others have missed the number."
   },
   {
     "shape": "Eight digits, a hyphen and one digit",

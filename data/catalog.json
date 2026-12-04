@@ -46020,7 +46020,7 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^3[34]\\d{8}$",
+        "pattern": "^3[034]\\d{8}$",
         "confidence": "low",
         "lastResort": true
       }
@@ -95610,6 +95610,11 @@
       {
         "pattern": "^1SE\\d{9}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^5[89]\\d{7}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
       }
     ]
   },

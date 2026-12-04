@@ -83,6 +83,12 @@
       "id": "shipentegra-1",
       "pattern": "^1SE\\d{9}$",
       "confidence": "high"
+    },
+    {
+      "id": "shipentegra-2",
+      "pattern": "^5[89]\\d{7}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
     }
   ]
 }

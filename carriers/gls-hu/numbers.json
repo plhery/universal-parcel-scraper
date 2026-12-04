@@ -186,6 +186,30 @@
         ]
       },
       "note": "Archived overview of GLS Hungary's tracking service (national owner HU01): a 10-digit national parcel, pre-advised."
+    },
+    {
+      "number": "3000000017",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-04",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "gls-hu"
+        ]
+      },
+      "note": "Made-up number in the shape of the ten digits from 30 that GLS Hungary's tracker answered for a reader's parcel, beside its 33 and 34 sequence. Its serial sits far below the range in use."
     }
   ]
 }

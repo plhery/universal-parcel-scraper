@@ -4372,12 +4372,6 @@
     "reason": "ShipBlu's all-digit numbers share their shape with many carriers' numeric numbers."
   },
   {
-    "carrier": "shipentegra",
-    "pattern": "^\\d{9}$",
-    "kind": "by_design",
-    "reason": "ShipEntegra's bare nine-digit label numbers are a short digit run that many carriers share."
-  },
-  {
     "carrier": "shipup",
     "kind": "by_design",
     "reason": "An invented shape check; ShipUp has no number shape of its own."

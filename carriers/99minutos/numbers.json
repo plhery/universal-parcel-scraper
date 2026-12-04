@@ -215,7 +215,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "gls-hu"
         ]
       },
       "note": "Looked up on 99minutos's own tracker, as an archived address shows; the capture was not opened."

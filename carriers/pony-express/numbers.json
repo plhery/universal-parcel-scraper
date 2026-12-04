@@ -83,7 +83,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "gls-hu"
         ]
       },
       "note": "Archived lookup on Pony Express's own tracker; the capture holds the site's anti-bot challenge, so the history was not visible."

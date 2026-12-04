@@ -210,7 +210,8 @@
           "dhl-ecommerce-es",
           "dhl-freight",
           "dpd-ie",
-          "geniki-taxydromiki"
+          "geniki-taxydromiki",
+          "gls-hu"
         ]
       },
       "note": "A public docket document identifies the shipment; the own guest tracker returns a matching whole docket and delivered movement history."

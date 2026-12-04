@@ -65,7 +65,7 @@
   "detection": [
     {
       "id": "gls-hu-1",
-      "pattern": "^3[34]\\d{8}$",
+      "pattern": "^3[034]\\d{8}$",
       "confidence": "low",
       "lastResort": true
     }

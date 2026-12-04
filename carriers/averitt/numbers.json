@@ -177,7 +177,8 @@
           "box-now",
           "dhl-ecommerce-es",
           "dhl-freight",
-          "dpd-ie"
+          "dpd-ie",
+          "gls-hu"
         ]
       },
       "note": "Ship24's Averitt tracking-number page gives it as an example of an Averitt Express number."
