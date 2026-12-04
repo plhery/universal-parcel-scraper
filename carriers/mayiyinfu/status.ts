@@ -14,6 +14,9 @@ export const FLIGHT_BOOKED = /^已排航班$/u;
 // The day a flight row expects the next flight or landing: "，预计6号的航班", "，二程预计8号的航班", "，预计8号落地".
 const EXPECTED_DAY = /^(\p{Script=Han}+)[，,]\p{Script=Han}*预计\d{1,2}号/u;
 
+// The English flight rows that name the day the booked flight is expected to leave or land: "Estimated departure is December 3th".
+const ESTIMATED_DAY = /^(estimated (?:departure|arrival date) is) [a-z]+ \d{1,2}(?:st|nd|rd|th)[.!]?$/i;
+
 // Rows that end with their English after a semicolon, read by that English where the Chinese varies:
 // the release once customs cleared the parcel and the parcel's entry into the warehouse before its
 // flight, both in transit, and the flight the forwarder expects to load it on, still to come. The
@@ -26,12 +29,14 @@ const FORECASTS: readonly (readonly [RegExp, string])[] = [
 /**
  * The stage Mayi Yinfu's map gives a row, by its `normalizeStatusWording`
  * wording, else by that wording without the partner's link, else by the step
- * it leads with, else by the English it ends with, else as China Post's map reads
- * the China Post scans it relays in Chinese when the parcel goes by post ("邮件离开【…】",
+ * it leads with, else without the day an English flight estimate names, else
+ * by the English it ends with, else as China Post's map reads the China Post
+ * scans it relays in Chinese when the parcel goes by post ("邮件离开【…】",
  * "【…】已出口直封"). A row's kind code groups many wordings and decides nothing.
  */
 export function mayiyinfuStage(_code: string | null, wording: string): Stage | undefined {
   return WORDINGS.stage(wording) ?? WORDINGS.stage(wording.replace(LINK, '')) ?? WORDINGS.stage(STEP.exec(wording)?.[1] ?? '')
+    ?? WORDINGS.stage(wording.replace(ESTIMATED_DAY, '$1 …'))
     ?? (IN_TRANSIT.test(wording) ? 'in_transit' : undefined) ?? chinaPostRelayedStage(wording);
 }
 

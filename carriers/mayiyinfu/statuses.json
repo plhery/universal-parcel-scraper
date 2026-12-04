@@ -36,6 +36,12 @@
     {"wording": "The shipment has been loaded onto the delivery vehicle", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-20", "note": "The last-mile carrier's delivery run, in Mayi Yinfu's English."},
     {"wording": "The shipment has been successfully delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-20"},
     {"wording": "国内清关完成", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-03", "note": "Export customs clearance in China is complete, after the parcel left the operations centre; it carries on."},
+    {"wording": "Exit customs clearance complete", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The English rows of the flight leg: export customs released the parcel after it left the operations centre."},
+    {"wording": "Domestic customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Export customs clearance in China is complete, as \"国内清关完成\"; it carries on."},
+    {"wording": "Cargo handed over to the airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04"},
+    {"wording": "Estimated departure is …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "A flight booked for the day it names, as \"已排航班\"; the departure itself is still to come."},
+    {"wording": "Estimated arrival date is …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The day the booked flight is expected to land, after the hand-over to the airline; the landing is still to come."},
+    {"wording": "The flight has taken off", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04"},
     {"wording": "进仓时间：2026-11-14（计划：11-18）；Warehouse entry time:2026-11-14（Plan: 11-18）", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "The intake into the warehouse before export, on a day already past when the row came, with the planned flight day; any dates. Read by its English."}
   ]
 }
