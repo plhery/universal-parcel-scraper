@@ -18,6 +18,7 @@
     {"wording": "An attempt was made to deliver your package-consignee closed (please e-mail SS@straightship.com to make arrangement)", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal"},
     {"wording": "An attempt was made to deliver your package-unable to leave package at safe location (please e-mail SS@straightship.com to make arrangement)", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal"},
     {"wording": "Attempted Delivery", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal"},
+    {"wording": "Delivery Not Completed", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The round ended without a delivery, minutes before the return to the shipper."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "The history row adds the town and province in brackets; also a Package Status summary value."},
     {"wording": "Package is being returned to shipper", "stage": "returned", "language": "en", "confirmedBy": "portal", "note": "With or without the town and province in brackets. A station can still scan the parcel afterwards and send it out again."},
     {"wording": "Ready For Shipping", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Package Status summary value on older pages; it can stay after scans."},

@@ -36,6 +36,7 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   // Followed by the reason and how to arrange another delivery.
   [/^an attempt was made to deliver your package\b/, 'failed_attempt'],
   [/^attempted delivery$/, 'failed_attempt'],
+  [/^delivery not completed$/, 'failed_attempt'],
   [/^delivered$/, 'delivered'],
   // A station can still scan the parcel afterwards and send it out again.
   [/^package is being returned to shipper$/, 'returned'],

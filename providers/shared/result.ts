@@ -530,8 +530,8 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^collected from a shipper[.!]?$/i.test(value)) return 'accepted';
   if (/^entrance to the terminal from the driver[.!]?$|^outboun?d from pickup terminal to the line[- ]?h(?:au|ou)l[.!]?$|^inbound from l?ine[- ]?h(?:au|ou)l to terminal[.!]?$/i.test(value)) return 'in_transit';
   if (/^issued for delivery[.!]?$/i.test(value)) return 'out_for_delivery';
-  // SF Express's pickup notice, which goes on to name the courier.
-  if (/^sf express has received your package\b/i.test(value)) return 'accepted';
+  // SF Express's pickup notice, which goes on to name the courier or its promise to the sender.
+  if (/^sf express has received (?:your|the) package\b/i.test(value)) return 'accepted';
   // iMile's scans as aggregators relay them, its 【】 place names cut or dropped.
   // "Your order has been received" after a centre's name, or after the relay's
   // "Received.", is the receipt at a centre in the destination country, as

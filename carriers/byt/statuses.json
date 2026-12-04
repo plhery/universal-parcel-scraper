@@ -5,6 +5,8 @@
     {"wording": "Parcel Data Received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The order's data, written after the warehouse receipt; its clock is the order's."},
     {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live"},
     {"code": "SHIPMENT", "wording": "Package departed from the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Has been put into storage", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Stored at a warehouse days after the first warehouse's departure, before the export customs release."},
+    {"wording": "Has left the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Leaving that warehouse hours later, on the way to export."},
     {"wording": "The shipment is in transit to the next hub", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "Arrived at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04"},
     {"wording": "The package left sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04"},

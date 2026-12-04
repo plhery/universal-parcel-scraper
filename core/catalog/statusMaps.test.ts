@@ -2100,6 +2100,7 @@ describe("universal providers' answers", () => {
       ['The parcel has been delivered to the pick-up point', 'ready_for_pickup'],
       ['Delivered at DHL ServicePoint', 'ready_for_pickup'], ['Delivered to DHL ServicePoint', 'ready_for_pickup'],
       ['SF Express has received your package, we sincerely protect your expectations, and will not let you down. If you have any questions, please contact courier Example at 10000000000.', 'accepted'],
+      ['SF Express has received the package. We will do our best to protect your expectations and live up to the trust placed in us.', 'accepted'],
       ['The shipment has been received at the SEUR facilities of origin', 'accepted'],
       ['Parcel was dropped off at the locker', 'accepted'], ['Parcel was dropped off at the parcel shop', 'accepted'],
       ['The shipment item has been dropped off by sender.', 'accepted'], ['The shipment item has been dropped off by sender', 'accepted'],

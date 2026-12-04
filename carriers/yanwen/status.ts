@@ -65,6 +65,13 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Arrived at USPS Regional Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed USPS Regional Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at USPS Regional Destination Facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['Processed Through USPS Regional Facility', { status: 'in_transit', stage: 'in_transit' }],
+  // USPS's international leg to an overseas military post office, relayed without its subject.
+  ['Arrived', { status: 'in_transit', stage: 'in_transit' }],
+  ['Departed', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at USPS Destination Facility', { status: 'in_transit', stage: 'in_transit' }],
+  // The addressee is not known at the address: the round ends without a delivery, as USPS's own map reads it.
+  ['Addressee Unknown', { status: 'exception', stage: 'failed_attempt' }],
   ['In Transit to Next Facility, Arriving On Time', { status: 'in_transit', stage: 'in_transit' }],
   ['Your shipment has been accepted by delivery carrier', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel Picked Up', { status: 'in_transit', stage: 'in_transit' }],

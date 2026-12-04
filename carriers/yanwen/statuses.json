@@ -380,6 +380,46 @@
       "note": "USPS's arrival at the regional sorting centre that serves the delivering office, beside its Arrived at USPS Facility."
     },
     {
+      "wording": "Processed Through USPS Regional Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "USPS's sorting at a regional centre, here its international one before an item leaves for an overseas military post office."
+    },
+    {
+      "wording": "Arrived",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "USPS's international leg relayed without its subject: the item reaching a place on the way to an overseas military post office, named in capitals."
+    },
+    {
+      "wording": "Departed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "USPS's international leg relayed without its subject: the item leaving a place on the way, named in capitals."
+    },
+    {
+      "wording": "Arrived at USPS Destination Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "USPS's arrival at the post office that serves the address, here an overseas military one, before the delivery."
+    },
+    {
+      "wording": "Addressee Unknown",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Relayed from USPS: the addressee is not known at the address, so the round ends without a delivery, as USPS's own map reads it."
+    },
+    {
       "wording": "Arrived at UPS Facility",
       "language": "en",
       "stage": "in_transit",
