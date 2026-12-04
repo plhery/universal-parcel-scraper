@@ -2038,6 +2038,7 @@ describe("universal providers' answers", () => {
       ['Item handed over to subcontractor', 'in_transit'], ['Item announced', 'registered'], ['Item sent', 'in_transit'],
       ['Origin Post is Preparing Shipment', 'registered'], ['Item posted abroad', 'accepted'],
       ['Item forwarded to destination country', 'in_transit'], ['Has been given to local carrier', 'in_transit'],
+      ['Internet Access', 'in_transit'], ['Item redirected', 'in_transit'],
       ['En preparación', 'registered'],
       ['Recogido por el mensajero', 'accepted'], ['Paquete en el destino', 'in_transit'],
       ['Item received in destination country', 'in_transit'],

@@ -55,6 +55,8 @@ const SCANS: ReadonlyMap<string, LionStatus> = new Map<string, LionStatus>([
   ['WSD06', { en: 'out for delivery', stage: 'out_for_delivery' }],
   // The courier's round that did not deliver, its reason in brackets, as the recipient not answering.
   ['WSD22', { en: 'Incidencia de entrega', stage: 'failed_attempt' }],
+  // The same incident under another code, hours after the courier took the parcel out: "Dirección incorrecta".
+  ['WSD25', { en: 'Incidencia de entrega', stage: 'failed_attempt' }],
 ]);
 
 /** A group the page files a number under, by its code. */

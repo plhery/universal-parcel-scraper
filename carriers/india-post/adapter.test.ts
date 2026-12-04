@@ -165,6 +165,7 @@ it('reads the movement codes seen since as transit, no longer unknown', () => {
     ['BagUnloaded', 'Bag unloaded at destination Airport'], ['SendItemToDomestic', 'Send item to domestic location (Inb)'],
     ['ItemTransfered', 'Transfer to OOE (Otb)'], ['AssignedToLoadPlan', 'Assigned to load plan'],
     ['TransportLegCompleted', 'Transport Leg Completed'],
+    ['BAG_OPEN', 'Bag Open'], ['ITEM_REDIRECT', 'Item Redirect'], ['ItemRedirect', 'Item Redirected'],
   ]) expect(classifyIndiaPostEvent(code, wording)).toEqual({ status: 'in_transit', stage: 'in_transit' });
 });
 

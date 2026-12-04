@@ -176,7 +176,7 @@ describe('WhatsShip public order-reference parser', () => {
       raw('2026-01-11 09:15:00', 'Waiting for flight loading information'), raw('2026-01-12 06:30:00', 'Arrived at departure transport hub')]), NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: null, last_update_local: '2026-01-12T06:30:00' });
     expect(result.events!.map(event => [event.local_time, event.stage, event.stage_source])).toEqual([
-      ['2026-01-12T06:30:00', 'in_transit', 'wording:language'], ['2026-01-11T09:15:00', 'in_transit', 'carrier_map'],
+      ['2026-01-12T06:30:00', 'in_transit', 'carrier_map'], ['2026-01-11T09:15:00', 'in_transit', 'carrier_map'],
       ['2026-01-11T03:40:00', 'in_transit', 'carrier_map'], ['2026-01-10T18:02:00', 'accepted', 'carrier_map'],
       ['2026-01-10T01:27:00', 'registered', 'carrier_map']]);
     expect(parseWhatsShip(reply([scan({ ProcessDate: '2026-01-10 09:00:00' })]), NUMBER).last_update).toBe('2026-01-10T09:00:00+08:00');

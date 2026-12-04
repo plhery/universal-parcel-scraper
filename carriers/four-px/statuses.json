@@ -232,6 +232,15 @@
     },
     {
       "code": "FPX_O_IR",
+      "wording": "Shipping order created.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "A partner's order, as the first row of a parcel's history."
+    },
+    {
+      "code": "FPX_O_IR",
       "wording": "Shipping information received",
       "language": "en",
       "stage": "registered",

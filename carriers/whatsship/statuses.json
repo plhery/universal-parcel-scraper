@@ -203,6 +203,38 @@
       "note": "A facility receipt in the code-less partner feed, the day after the order data; its status number is 20, the feed's movement."
     },
     {
+      "wording": "Arrived at departure transport hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The code-less partner feed's hub before the flight out."
+    },
+    {
+      "wording": "The cargo has been loaded",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The code-less partner feed's loading for the flight."
+    },
+    {
+      "wording": "Leaving the originating airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The code-less partner feed's flight out."
+    },
+    {
+      "wording": "Arrived at airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The code-less partner feed's landing."
+    },
+    {
       "wording": "Sent to next destination",
       "language": "en",
       "stage": "in_transit",

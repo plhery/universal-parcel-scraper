@@ -26,6 +26,14 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "Item in delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The delivery partner's round, after the outgoing scan at Landmark's facility."
+    },
+    {
       "wording": "Shipment Data Uploaded",
       "language": "en",
       "stage": "registered",

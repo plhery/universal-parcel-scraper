@@ -69,6 +69,8 @@ const codes: Record<string, ClassifiedStatus> = {
   'FC/40': { status: 'in_transit', stage: 'customs' },
   // The recipient answered customs (its tax number), and the answer is under review.
   'PAR/12': { status: 'in_transit', stage: 'customs' },
+  // Customs asks the recipient for documents or more information after its inspection: the import is held until they answer.
+  'PAR/25': { status: 'in_transit', stage: 'customs' },
   // Customs authorized the import, and taxes or the despacho postal fee are due: it is not released until they are paid.
   'PAR/17': { status: 'in_transit', stage: 'customs' },
   // The recipient paid those taxes or that fee: customs releases the item for delivery.

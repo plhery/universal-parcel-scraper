@@ -637,6 +637,11 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^item forwarded to destination country[.!]?$/i.test(value)) return 'in_transit';
   // Huahan's hand-over to the delivering carrier, as its own map reads it.
   if (/^has been given to local carrier[.!]?$/i.test(value)) return 'in_transit';
+  // Its 上网 after that hand-over, "Internet Access" in a provider's machine translation: the delivering post taking the
+  // parcel into its network, as Huahan's own map reads that post's "Posting/collection".
+  if (/^internet access[.!]?$/i.test(value)) return 'in_transit';
+  // An item sent on to another office or address, as Latvijas Pasts's and India Post's maps read it.
+  if (/^item redirected[.!]?$/i.test(value)) return 'in_transit';
   // InPost Spain's labels, as Mondial Relay's map reads them by their codes: the label registered, collected, and at
   // the last depot before the Punto Pack or locker shows it ready.
   if (/^en preparacion[.!]?$/iu.test(value)) return 'registered';

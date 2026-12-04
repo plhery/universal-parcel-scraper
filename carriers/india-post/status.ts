@@ -136,6 +136,9 @@ export function classifyIndiaPostEvent(...values: unknown[]): ClassifiedStatus {
     'transfertoooe',
     'assignedtoloadplan',
     'transportlegcompleted',
+    // A transit mail office opening a bag, and an item it sends on to another office, between its bags.
+    'bagopen',
+    'itemredirect',
   ])) return { status: 'in_transit', stage: 'in_transit' };
   return { status: 'unknown', stage: 'in_transit' };
 }

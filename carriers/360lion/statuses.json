@@ -130,6 +130,15 @@
       "note": "A delivery incident the day after the courier took the parcel out, the reason in brackets after the wording: the round did not deliver."
     },
     {
+      "code": "WSD25",
+      "wording": "Incidencia de entrega",
+      "stage": "failed_attempt",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "The same delivery incident under another code, hours after the courier took the parcel out, the reason in brackets, such as a wrong address: the round did not deliver."
+    },
+    {
       "code": "PRECESSING",
       "wording": "Processing",
       "stage": "registered",

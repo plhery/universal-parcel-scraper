@@ -69,10 +69,12 @@ const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI']);
 // "Shipment info received" and a US partner's "Label created" can follow the measuring;
 // the shared result reads such a late registration as transit. iMile's order data in
 // Italy is "Order submited.", as iMile's own map reads it, and a partner's number given to the
-// order "Tracking number allocated & order ready", in the minute of 4PX's pickup.
+// order "Tracking number allocated & order ready", in the minute of 4PX's pickup. A partner's order, as its first row,
+// can read "Shipping order created.".
 const WORDING: ReadonlyMap<string, Stage> = new Map([['waybill generated', 'registered'], ['order data transmitted', 'registered'],
   ['label creation', 'registered'], ['label created', 'registered'], ['shipping label created', 'registered'], ['manifest created', 'in_transit'], ['parcel arrival notified', 'registered'],
-  ['shipment info received', 'registered'], ['order submited.', 'registered'], ['tracking number allocated & order ready', 'registered']]);
+  ['shipment info received', 'registered'], ['order submited.', 'registered'], ['tracking number allocated & order ready', 'registered'],
+  ['shipping order created.', 'registered']]);
 // A partner's notices relayed under those codes that move nothing: the scan before keeps its stage.
 const RELAYED_NOTICES: ReadonlyMap<string, string> = new Map([
   ['expected delivery date updated', "A partner's revised delivery date, in Canada Post's words: the parcel does not move."],
