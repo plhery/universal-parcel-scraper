@@ -555,6 +555,7 @@ export const plainHttpFrontDoors = {
   zhongsen: 'its tracker is an rtb56 tenant on dgzs.rtb56.com, served over plain HTTP only',
   'zhongsheng-international': 'its tracker is a Hualei tenant on 159.75.228.42:8082, served over plain HTTP only',
   'zhongyi-supply-chain': 'its tracker is a jiyunamei tenant on szzy56.jiyunamei.com:5802, served over plain HTTP only',
+  ydkj: 'its site and tracking lookup on www.fba11.com are served over plain HTTP only',
   'zhongyun-tongda': 'its tracker is a Hualei tenant on www.gdasgyl.com:8082, served over plain HTTP only',
   'zhongzhou-logistics': 'its tracker is a Hualei tenant on zhongzhouwuliu.com:8082, served over plain HTTP only',
   'zhuojie-international': 'its tracker is a jiyunamei tenant on szzjgj.jiyunamei.com:5902, served over plain HTTP only',

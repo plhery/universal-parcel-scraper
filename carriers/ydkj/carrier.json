@@ -1,0 +1,63 @@
+{
+  "id": "ydkj",
+  "displayName": "YDKJ",
+  "aliases": [
+    "易达跨境",
+    "易达跨境供应链",
+    "易达（深圳）跨境供应链管理有限公司",
+    "Yida Cross-Border Supply Chain"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "NL",
+      "BE",
+      "DE",
+      "GB"
+    ]
+  },
+  "brand": {
+    "color": "#1a5fb4"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "ydkj",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "http://www.fba11.com/",
+    "searchUrl": "http://www.fba11.com/",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "location",
+      "weight",
+      "service_name",
+      "destination_country",
+      "delivery_tracking_number",
+      "delivery_partner",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
