@@ -464,6 +464,12 @@
     "reason": "AyMakan's older six-digit shipment numbers are a bare digit run many carriers share."
   },
   {
+    "carrier": "az-traders",
+    "pattern": "^1800\\d{6}$",
+    "kind": "collision",
+    "reason": "AZ Traders' slips carry ten digits from 1800, a shape many carriers' numeric numbers share, so the shape cannot name AZ Traders."
+  },
+  {
     "carrier": "azul-cargo",
     "pattern": "^\\d{11}$",
     "kind": "by_design",

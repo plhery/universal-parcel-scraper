@@ -1,0 +1,45 @@
+{
+  "carrier": "az-traders",
+  "entries": [
+    {
+      "wording": "Shipment out from China warehouse",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The shipment has left AZ Traders' Guangzhou warehouse for the airport or port."
+    },
+    {
+      "wording": "At China customs clearance",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Export clearance in China, a routine step before the flight; the import clearance has its own row."
+    },
+    {
+      "wording": "In Transit",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "On its way to Pakistan."
+    },
+    {
+      "wording": "In Pakistan Customs",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Import clearance in Pakistan."
+    },
+    {
+      "wording": "Arrived in ISB warehouse",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "At the firm's Islamabad warehouse, from which it is delivered or handed to a local courier; not yet with the customer."
+    }
+  ]
+}

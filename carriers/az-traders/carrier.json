@@ -1,0 +1,63 @@
+{
+  "id": "az-traders",
+  "displayName": "AZ Traders",
+  "aliases": [
+    "AZ TRADERS",
+    "AZ Business Solution",
+    "AZ Traders China"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "PK"
+    ]
+  },
+  "brand": {
+    "color": "#0d47a1"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "az-traders",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://www.azbusinesssolution.com/track-your-shipment/",
+    "searchUrl": "https://www.azbusinesssolution.com/track-your-shipment/",
+    "canaryUrl": "https://www.azbusinesssolution.com/track-your-shipment/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "recipient_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "recipient_name"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "delivered_at",
+      "offset_timestamps",
+      "destination_country",
+      "delivery_tracking_number",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

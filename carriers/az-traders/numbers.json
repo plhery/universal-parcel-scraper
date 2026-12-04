@@ -1,0 +1,37 @@
+{
+  "carrier": "az-traders",
+  "records": [
+    {
+      "number": "1800168010",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://www.azbusinesssolution.com/wp-content/uploads/2026/10/Find-Your-Tracking-Number-on-the-Slip.png",
+        "date": "2026-12-04",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "cargus",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "gls-es"
+        ]
+      },
+      "note": "The sample receiving slip on AZ Traders' tracking page (https://www.azbusinesssolution.com/track-your-shipment/) marks this as the tracking number to enter; the tracker answers it with an air shipment from Guangzhou to its Islamabad warehouse."
+    }
+  ]
+}

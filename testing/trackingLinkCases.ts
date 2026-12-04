@@ -4255,6 +4255,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'cnyt', number: 'TEST0000000199',
     route: /^https:\/\/cnyt\.linkl\.com\.cn\/tracking\/result\.html\?nos=TEST0000000199$/,
     marker: /全球轨迹查询平台/ },
+  // The tracking page carries the order form; its link holds no number.
+  { carrier: 'az-traders', number: '1800000000',
+    route: /^https:\/\/www\.azbusinesssolution\.com\/track-your-shipment\/$/,
+    marker: /Track Your Shipment/, forwarding: 'none' },
   { carrier: 'hka-express', number: 'TEST0000000199',
     route: /^https:\/\/hkaexpress\.com\/trajectoryQuery\.html\?logisticsNo=TEST0000000199$/,
     marker: /海卡空通/ },
