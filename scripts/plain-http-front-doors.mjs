@@ -116,6 +116,7 @@ export const plainHttpFrontDoors = {
   'hongyang-international': 'its tracker is a GInfo server on www.hy-exp.com, served over plain HTTP only',
   'hongyu-international': 'its site on www.hypro920.com and its tracking API on a bare IP address are served over plain HTTP only',
   hsdex: 'its tracker is a Hualei tenant on tms.hsdex.com:8082, served over plain HTTP only',
+  'huaan-logistics': 'its tracker is a Hualei tenant on 81.71.23.146:8082, served over plain HTTP only',
   'huanyi-international': 'its tracker is a re-toms tenant on 39.108.229.155, served over plain HTTP only',
   'huashuo-international': 'its tracker is a Hualei tenant on kuaidi586.com:8082, served over plain HTTP only',
   'huaxi-express': 'its tracker is a Hualei tenant on hx.hailei2018.com:8082, served over plain HTTP only',
