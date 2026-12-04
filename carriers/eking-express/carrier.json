@@ -1,0 +1,53 @@
+{
+  "id": "eking-express",
+  "displayName": "EKING Express",
+  "aliases": [
+    "EKING EXPRESS",
+    "ekingex.com"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#1c64c8"
+  },
+  "selectable": true,
+  "timezone": "Asia/Seoul",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "eking-express",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "https://track.ekingex.com/",
+    "canaryUrl": "https://track.ekingex.com/",
+    "shows": [
+      "status",
+      "history",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "weight",
+      "eta",
+      "location"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

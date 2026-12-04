@@ -1,0 +1,25 @@
+{
+  "carrier": "eking-express",
+  "entries": [
+    {"code": "registered", "wording": "Registered / Accepted", "language": "en", "stage": "registered", "confirmedBy": "portal", "note": "The tracking page's label for the key: the office registered the waybill number."},
+    {"code": "loaded", "wording": "Loaded on aircraft", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "departed", "wording": "Flight departed", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "arrived", "wording": "Arrived in destination country", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "customsReceived", "wording": "Customs data received", "language": "en", "stage": "customs", "confirmedBy": "portal"},
+    {"code": "customsProcessing", "wording": "Customs processing", "language": "en", "stage": "customs", "confirmedBy": "portal"},
+    {"code": "customsUpdate", "wording": "Customs update", "language": "en", "stage": "customs", "confirmedBy": "portal", "note": "The page's label for a customs key it has no wording for."},
+    {"code": "customsDone", "wording": "Customs cleared", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "Korean customs released the parcel, so it moves on to sorting."},
+    {"code": "sortingProgress", "wording": "Sorting in progress", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "sorted", "wording": "Sorting completed", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "loadingProgress", "wording": "Driver collecting shipment", "language": "en", "stage": "in_transit", "confirmedBy": "portal"},
+    {"code": "driverReceived", "wording": "Handed to driver", "language": "en", "stage": "out_for_delivery", "confirmedBy": "portal", "note": "The page says the shipment was handed to the delivery driver."},
+    {"code": "driverTransfer", "wording": "Handed to another driver", "language": "en", "stage": "out_for_delivery", "confirmedBy": "portal"},
+    {"code": "delivering", "wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "portal"},
+    {"code": "redelivery", "wording": "Delivery resumed", "language": "en", "stage": "out_for_delivery", "confirmedBy": "portal"},
+    {"code": "delivered", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "portal"},
+    {"code": "selfPickup", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "portal", "note": "The page labels a self pickup as delivered."},
+    {"code": "forwarded", "wording": "Forwarded to courier", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "The last step the page shows: a Korean courier takes the parcel and delivers it. The reply does not name that courier."},
+    {"code": "exception", "wording": "Delivery exception", "language": "en", "stage": "exception", "confirmedBy": "portal"},
+    {"code": "warehouseReturn", "wording": "Returned to warehouse", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "Back at the delivery warehouse after an attempt, not returned to the sender."}
+  ]
+}

@@ -801,6 +801,7 @@ import { statusMap as ptsWorldwideExpress } from '../../carriers/pts-worldwide-e
 import { statusMap as ptt } from '../../carriers/ptt/status.js';
 import { statusMap as pullmanCargo } from '../../carriers/pullman-cargo/status.js';
 import { statusMap as kdlepx } from '../../carriers/kdlepx/status.js';
+import { statusMap as ekingExpress } from '../../carriers/eking-express/status.js';
 import { statusMap as purolator } from '../../carriers/purolator/status.js';
 import { statusMap as purolatorFreight } from '../../carriers/purolator-freight/status.js';
 import { statusMap as pwb } from '../../carriers/pwb/status.js';
@@ -2083,6 +2084,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   cupost,
   'polaris-transport': polarisTransport,
   kdlepx,
+  'eking-express': ekingExpress,
   'ward-trucking': wardTrucking,
   'hercules-freight': herculesFreight,
   orian,

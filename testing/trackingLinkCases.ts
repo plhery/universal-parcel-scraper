@@ -6520,6 +6520,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'kanga-services': 'The Pegasus Hermes search takes the voucher from its r18p01 parameter and loads the list the adapter reads, and no public voucher finds a shipment.',
   'yongma-logis': "The tracking window writes the number from its ordno parameter into the page and draws the rows in the browser from the task service's reply the adapter reads, and no public number is known to check the page against.",
   'fps-australia': 'The tracking page reads no reference from its address: it posts the one typed in its form, so the catalog has no tracking link.',
+  'eking-express': 'The tracking page reads no number from its address: it looks up what is typed in its box, so the link opens the empty search page.',
   'esbjerg-gods': "The AliceTMS page posts the number from its address to the tracker and, for an unknown one, shows only its header and the company's logo, with no notice and no number on the page, and no public shipment is known to check the page against.",
   'tjw-fragt': "The AliceTMS page posts the number from its address to the tracker and, for an unknown one, shows only its header and the company's logo, with no notice and no number on the page, and no public shipment is known to check the page against.",
   'posta-panduri': "LivrariOnline's page drops the number from its address once loaded and keeps its notice for an unknown AWB hidden, so the page shows no wording to check, and the only public number is one the tracker no longer keeps.",
