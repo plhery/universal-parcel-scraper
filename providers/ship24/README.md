@@ -108,6 +108,9 @@ No account, cookie, fingerprint or issued token is used.
 - `inpost-uk-tracking` gives UTC instants with no offset: InPost's hub dates the same
   scans with one, and Collect+'s copies say `+01:00` on London's summer clock. They are
   read as UTC, not as wall clocks.
+- `lm-parcel-tracking` gives UTC instants with no offset: the epochs LM Parcel makes by
+  reading each scan's wall clock on China's, abroad too ([LM Parcel](../../carriers/lm-parcel/README.md)).
+  Read back on China's clock, they give the wall clock, which is then placed.
 - `ems-tracking` and `upu-tracking` give a US delivery office's scans of an item bound for the
   US ("Out for delivery") at a ZIP Code alone. They are read in the ZIP's state, as ParcelsApp's
   copy is; five digits on another feed or another country's item are no ZIP Code.

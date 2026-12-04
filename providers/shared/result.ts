@@ -1219,6 +1219,9 @@ function newestFirst(events: CarrierEvent[]): CarrierEvent[] {
 // Cainiao's order data sent ahead to the last-mile carrier, in ParcelsApp's and Postal Ninja's words, is
 // neither a scan nor a forecast of one: it keeps the stage of the scan before it, as Cainiao's own map reads it.
 const LAST_MILE_NOTICE = /^(?:last-mile delivery forecast|forecast of last-mile delivery by carrier)[.!]?$/i;
+// LM Parcel's record of the last-mile carrier's number, in Ship24's words, which keeps the stage before it as LM
+// Parcel's own map reads it (carriers/lm-parcel).
+const LAST_MILE_NUMBER = /^last mile,\s*tracking number\s+[A-Z0-9]{5,40}$/i;
 // USPS's closing of a customer's missing-mail search, which ParcelsApp follows with the place of the scan.
 const RESEARCH_CASE_CLOSED = /^package research case closed(?:, [^,]{1,60}){0,2}$/i;
 // DHL Freight's word to the consignee, which DHL's feed relays: of the coming delivery or of a Service Point parcel to
@@ -1226,10 +1229,11 @@ const RESEARCH_CASE_CLOSED = /^package research case closed(?:, [^,]{1,60}){0,2}
 const RECEIVER_NOTIFIED = /^receiver notified[.!]?$/i;
 
 /**
- * A notice that keeps the stage of the scan before it: Cainiao's last-mile data, USPS's redelivery reminder and closed
- * search, DPD UK's delay notice and DHL Freight's word to the consignee.
+ * A notice that keeps the stage of the scan before it: Cainiao's last-mile data, LM Parcel's last-mile number, USPS's
+ * redelivery reminder and closed search, DPD UK's delay notice and DHL Freight's word to the consignee.
  */
-const keepsStage = (wording: string): boolean => LAST_MILE_NOTICE.test(wording) || isUspsRedeliveryReminder(wording)
+const keepsStage = (wording: string): boolean => LAST_MILE_NOTICE.test(wording) || LAST_MILE_NUMBER.test(wording.trim())
+  || isUspsRedeliveryReminder(wording)
   || RESEARCH_CASE_CLOSED.test(wording.replace(/\s+/g, ' ').trim()) || DPD_DELAY_NOTICE.test(wording.trim())
   || RECEIVER_NOTIFIED.test(wording.trim());
 

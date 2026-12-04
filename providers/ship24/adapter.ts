@@ -233,6 +233,9 @@ const RELABELLED_FEEDS: Readonly<Record<string, Omit<Feed, 'code'>>> = {
   // DHL's feed relays the rows of DHL's German parcel network with no offset and no place for the
   // delivery base's and the delivery vehicle's steps ("loaded onto the delivery vehicle").
   'dhl-express-tracking': { keepsOffsets: true },
+  // Its UTC instants (below) are the epochs LM Parcel makes by reading each scan's wall clock on China's, abroad too
+  // (carriers/lm-parcel): read back on China's clock, they give the wall clock.
+  'lm-parcel-tracking': { shift: 'Asia/Shanghai' },
 };
 
 function feedOf(scan: Record<string, unknown>): Feed | null {
@@ -244,8 +247,9 @@ function feedOf(scan: Record<string, unknown>): Feed | null {
  * Feeds whose offset-less timestamps are UTC instants, not wall clocks. InPost
  * UK's give the instants InPost's hub dates with an offset, which Collect+'s
  * copies of the same scans date "+01:00" on London's summer clock (2026-10-16).
+ * LM Parcel's give the instant of its epoch, whose `datetime` says Z.
  */
-const UTC_FEEDS = new Set(['inpost-uk-tracking']);
+const UTC_FEEDS = new Set(['inpost-uk-tracking', 'lm-parcel-tracking']);
 
 function utcClock(scan: Record<string, unknown>): unknown {
   const code = isRecord(scan.courier) ? scan.courier.crawler_code : null;

@@ -514,6 +514,24 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
       '2026-05-21T21:08:01.000Z', '2026-05-21T12:35:30.000Z', '2026-05-21T09:04:13.000Z']);
   });
 
+  it('reads LM Parcel\'s UTC instants back on China\'s clock, then places the wall clock, abroad too', () => {
+    const scans: [string, string | undefined, string?][] = [['2026-12-02T12:48:00', 'XMP, US', 'Custom clearance completed'],
+      ['2026-12-02T03:32:00', 'EXAMPLE TOWN, CN', 'Flight Depart'], ['2026-11-29T04:09:16', undefined, 'Last mile, tracking number XMP0000000000'],
+      ['2026-11-29T02:41:43', 'EXAMPLE TOWN, CN', 'Departed from Facility'], ['2026-11-26T02:54:45', 'CN', 'Item information received.']];
+    // An airport abroad names no clock, so its scan keeps the wall clock LM Parcel shows; the unplaced number takes China's.
+    expect(feed('lm-parcel-tracking', 'Liumai Express', scans, { origin_country_code: 'CN', destination_country_code: 'US' })).toEqual([
+      'local 2026-12-02T20:48:00', '2026-12-02T03:32:00.000Z', '2026-11-29T04:09:16.000Z', '2026-11-29T02:41:43.000Z', '2026-11-26T02:54:45.000Z']);
+  });
+
+  it('keeps the stage before LM Parcel\'s record of the last-mile number, as its own map does', () => {
+    const courier = { crawler_code: 'lm-parcel-tracking', translation: { name: 'Liumai Express' } };
+    const result = parseShip24Response({ data: { tracking_number: number, couriers: [{ translation: { name: 'Liumai Express' } }],
+      origin_country_code: 'CN', destination_country_code: 'US', events: [
+        { timestamp: '2026-11-29T04:09:16', status: 'Last mile, tracking number XMP0000000000', courier },
+        { timestamp: '2026-11-29T02:41:43', location: 'EXAMPLE TOWN, CN', status: 'Departed from Facility', courier }] } }, number);
+    expect(result.events!.map((event) => [event.stage, event.stage_source])).toEqual([['in_transit', 'none'], ['in_transit', expect.any(String)]]);
+  });
+
   it('reads 17FEIA\'s rows as its adapter does: the warehouse on Beijing, a relayed scan on its country\'s clock, the flight on its wall clock', () => {
     expect(feed('feia-tracking', 'FEIA', [['2026-10-23T11:43:00', 'Example Town (NL)', 'Delivered., 成功签收'],
       ['2026-10-22T01:30:00', 'Example Town (DE)', 'In transit., 运输途中'],
