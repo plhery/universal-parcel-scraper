@@ -202,6 +202,11 @@ describe('Mayi Yinfu tracking adapter', () => {
     const forecast = '预计合成航班时间：12-04；estimated loading flight time:12-04';
     expect(statusMap.stage(null, normalizeStatusWording(forecast))).toBeUndefined();
     expect(answer(forecast)).toMatchObject({ kind: 'intentional_gap' });
+    // China Post's scans, relayed in Chinese when the parcel goes by post, read as China Post's map reads them.
+    expect(answer('中国邮政已收取邮件')).toEqual({ kind: 'mapped', stage: 'accepted' });
+    expect(answer('邮件已在【示例集散点】完成分拣，准备发出')).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(answer('【示例国际互换局】已出口直封')).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(answer('航空公司接收')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(carrier.portal.url).toBe('http://www.mayiyinfu.com.cn:8082/trackIndex.htm?documentCode={trackingNumber}');
     expect(carrier.portal).not.toHaveProperty('canaryUrl');
     expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'mayiyinfu', confidence: 'high' });

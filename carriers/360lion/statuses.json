@@ -139,6 +139,15 @@
       "note": "The same delivery incident under another code, hours after the courier took the parcel out, the reason in brackets, such as a wrong address: the round did not deliver."
     },
     {
+      "code": "WSD40",
+      "wording": "Inicio de devolución",
+      "stage": "returned",
+      "language": "es",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The return's start after the last mile's incidents, its explanation in brackets: 360Lion files the parcel under its \"Returned\" group from this scan on."
+    },
+    {
       "code": "PRECESSING",
       "wording": "Processing",
       "stage": "registered",

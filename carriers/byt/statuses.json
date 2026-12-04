@@ -6,6 +6,8 @@
     {"wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live"},
     {"code": "SHIPMENT", "wording": "Package departed from the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "The shipment is in transit to the next hub", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Arrived at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04"},
+    {"wording": "The package left sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04"},
     {"wording": "Arrived at export center", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "The warehouse changed the last-mile vendor due to the weight difference, the new tracking number is", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Followed by the new last-mile number. The map reads the opening words."},
     {"wording": "Packaged Leaving Scan", "language": "en", "stage": "in_transit", "confirmedBy": "live"},

@@ -9,6 +9,7 @@
     {"wording": "Flight departure", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Flight arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Import clearance start", "stage": "customs", "language": "en", "confirmedBy": "live"},
+    {"wording": "Waiting for import clearance", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The parcel waiting at the destination for its import clearance."},
     {"wording": "Import customs clearance completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The destination's import clearance is complete."},
     {"wording": "Shipment been picked up by the destination partner", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "GOFO takes the parcel over after import clearance: a handover on the way, not the sender's acceptance."},
     {"wording": "Loaded on Vehicle", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "GOFO's last mile in the United States, relayed with GOFO's own wording."},

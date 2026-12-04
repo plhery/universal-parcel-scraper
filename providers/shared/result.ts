@@ -642,6 +642,12 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^internet access[.!]?$/i.test(value)) return 'in_transit';
   // An item sent on to another office or address, as Latvijas Pasts's and India Post's maps read it.
   if (/^item redirected[.!]?$/i.test(value)) return 'in_transit';
+  // A sea-freight consolidator's feed to Australia, as 17TRACK relays it: the shipment announced, collected and
+  // ordered in China, the vessel's departure, the deconsolidation at the port after clearance and the Australian
+  // carrier approving the details it was sent.
+  if (/^已预报货件[.。]?$|^订单创建\s*order created[.!]?$/iu.test(value)) return 'registered';
+  if (/^货件已揽收[.。]?$/u.test(value)) return 'accepted';
+  if (/^【atd】\s*大船启航|^【口岸拆包】\s*deconsolidation has been done\b|^【已推送澳洲服务商】\s*shipping information approved[.!]?$/iu.test(value)) return 'in_transit';
   // InPost Spain's labels, as Mondial Relay's map reads them by their codes: the label registered, collected, and at
   // the last depot before the Punto Pack or locker shows it ready.
   if (/^en preparacion[.!]?$/iu.test(value)) return 'registered';

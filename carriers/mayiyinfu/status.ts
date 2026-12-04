@@ -1,6 +1,7 @@
 import type { Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { chinaPostRelayedStage } from '../china-post/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
@@ -25,12 +26,13 @@ const FORECASTS: readonly (readonly [RegExp, string])[] = [
 /**
  * The stage Mayi Yinfu's map gives a row, by its `normalizeStatusWording`
  * wording, else by that wording without the partner's link, else by the step
- * it leads with, else by the English it ends with. A row's kind code groups
- * many wordings and decides nothing.
+ * it leads with, else by the English it ends with, else as China Post's map reads
+ * the China Post scans it relays in Chinese when the parcel goes by post ("邮件离开【…】",
+ * "【…】已出口直封"). A row's kind code groups many wordings and decides nothing.
  */
 export function mayiyinfuStage(_code: string | null, wording: string): Stage | undefined {
   return WORDINGS.stage(wording) ?? WORDINGS.stage(wording.replace(LINK, '')) ?? WORDINGS.stage(STEP.exec(wording)?.[1] ?? '')
-    ?? (IN_TRANSIT.test(wording) ? 'in_transit' : undefined);
+    ?? (IN_TRANSIT.test(wording) ? 'in_transit' : undefined) ?? chinaPostRelayedStage(wording);
 }
 
 /**

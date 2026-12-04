@@ -57,6 +57,8 @@ const SCANS: ReadonlyMap<string, LionStatus> = new Map<string, LionStatus>([
   ['WSD22', { en: 'Incidencia de entrega', stage: 'failed_attempt' }],
   // The same incident under another code, hours after the courier took the parcel out: "Dirección incorrecta".
   ['WSD25', { en: 'Incidencia de entrega', stage: 'failed_attempt' }],
+  // The return's start once the last mile gave up, from which 360Lion files the parcel under "Returned".
+  ['WSD40', { en: 'Inicio de devolución', stage: 'returned' }],
 ]);
 
 /** A group the page files a number under, by its code. */

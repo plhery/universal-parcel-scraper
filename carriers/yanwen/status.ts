@@ -204,6 +204,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['COLLECTED FROM AIRPORT TERMINAL', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel received by UniUni', { status: 'in_transit', stage: 'in_transit' }],
   ['Parcel sent to local UniUni warehouse for delivery', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at UPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed UPS Facility', { status: 'in_transit', stage: 'in_transit' }],
 ]);
 

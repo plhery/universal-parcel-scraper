@@ -48,6 +48,9 @@
     {"wording": "Goods leaving the operation center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Without a code, before the hub and the origin airport."},
     {"wording": "已下单", "stage": "registered", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "Order placed, without a code: the sender's order, before JCEX has the parcel."},
     {"wording": "(中文:)", "stage": null, "language": "zh", "confirmedBy": "live", "firstSeen": "2026-11-15", "note": "A row with nothing but the label JCEX puts before a row's Chinese, logged with the order data and the warehouse's first scans: it names nothing, so the parcel keeps the stage of the scan before it."},
+    {"wording": "Packaged goods for operation", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Without a code: the Shenzhen warehouse packing the parcel for its line, after the order data."},
+    {"wording": "Arriving at the departure airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Without a code: the parcel reaching the airport it flies from."},
+    {"wording": "Destination Transfer", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Without a code, between the landing and the clearance: a transfer in the destination country; coded rows of the same wording are InTransit_Other."},
     {"wording": "Your parcel has been left at a safe place (ATL)", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "Relayed without a code from the delivering partner: left at a safe place under an authority to leave (ATL), the delivery."}
   ]
 }
