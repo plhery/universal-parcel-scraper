@@ -103,6 +103,17 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "reads it and universal providers relay it. Elsewhere a parcel entering a clearance warehouse can be held for customs.",
   },
   {
+    carrier: 'alibaba-com-logistics', wording: 'order successful, waiting for all packages to arrive at the warehouse',
+    stage: 'registered',
+    note: "Alibaba.com's notice that the buyer booked the shipping order, as universal providers relay it: the packages have "
+      + "still to reach the line's warehouse. The shared rules read the arrival in it as a movement.",
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: 'carrier has returned the waybill', stage: 'registered',
+    note: "Alibaba.com's notice that the line's carrier issued the order's waybill and sent it back to the platform, a day "
+      + "after the order and before the warehouse has the packages: the label, not a parcel sent back.",
+  },
+  {
     carrier: 'topyou', wording: 'customs clearance warehouse outbound', stage: 'in_transit',
     note: "The parcel leaving TopYou's clearance warehouse, cleared and released, for the delivering carrier, as TopYou's own map "
       + "reads it and universal providers relay it.",
