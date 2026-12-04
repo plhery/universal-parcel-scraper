@@ -281,12 +281,13 @@ describe('JRT tracking adapter', () => {
 
   it('reads a record JRT marks as moving as in transit once a rewrite has left only the registration and a flight booked', () => {
     // Live shape: after the parcel left, the tracker dropped JRT's receipt and departure, keeping the platform's row
-    // written again and the flight booked, while the record still read 转运中 (TS).
-    const rewritten = (code: string, flightWritten = '2026-02-07 16:06:04') => {
+    // written again and the flight booked, while the record still read 转运中 (TS), or the row and its note that the
+    // data went to FedEx, under 出货 (CO).
+    const rewritten = (code: string, flightWritten = '2026-02-07 16:06:04', content = '预计2.6航班/Scheduled flight on February 6st') => {
       const payload = fixture('track-gofo') as { data: Record<string, unknown>[] }[];
       const record = payload[0]!.data[0]!;
       const registration = (record.trackDetails as Record<string, unknown>[]).at(-2)!;
-      record.trackDetails = [{ ...registration, track_content: '预计2.6航班/Scheduled flight on February 6st', track_date: '2026-02-05 12:03:00',
+      record.trackDetails = [{ ...registration, track_content: content, track_date: '2026-02-05 12:03:00',
         track_createdate: flightWritten, track_location: '' }, registration];
       Object.assign(record, { trackContent: '预计2.6航班/Scheduled flight on February 6st', trackDate: '2026-02-05 12:03:00', trackLocation: '',
         businessStatusCode: code });
@@ -299,8 +300,11 @@ describe('JRT tracking adapter', () => {
       ['Scheduled flight on February 6st', 'registered', 'none'],
       ['The electronic cargo information has been received', 'registered', 'carrier_map'],
     ]);
+    expect(rewritten('CO', undefined, 'Shipment information sent to FedEx')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit',
+      current_stage_source: 'carrier_map' });
     // Another status, or a row held back as written ahead of its clock, leaves the rows to decide.
     expect(rewritten('')).toMatchObject({ status: 'pending', current_stage: 'registered' });
+    expect(rewritten('SF', undefined, 'Shipment information sent to FedEx')).toMatchObject({ status: 'pending', current_stage: 'registered' });
     expect(rewritten('SF')).toMatchObject({ status: 'pending', current_stage: 'registered' });
     expect(rewritten('TS', '2026-02-03 16:06:04')).toMatchObject({ status: 'pending', current_stage: 'registered' });
   });

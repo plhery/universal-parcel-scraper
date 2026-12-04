@@ -29,8 +29,9 @@ is needed.
   the departure from JRT's centre, often days later in a batch, so a parcel can list it several
   times at different clocks. Each is its own row. A later rewrite of the history can drop older
   rows: once the parcel has left, JRT's receipt and departure can go, leaving that row and the
-  flight booked. The record's status still reads 转运中 (`TS`), so a record with it whose rows
-  show nothing past the registration is in transit, unless a row is held back as written ahead.
+  flight booked, or that row and its note that the data went to FedEx. The record's status then
+  reads 转运中 (`TS`) or 出货 (`CO`, shipped out), so a record with either whose rows show nothing
+  past the registration is in transit, unless a row is held back as written ahead.
 - JRT writes many of its own rows in Chinese then English, or English then Chinese, after a
   space, a slash, a comma or in brackets. The row shows its English half and keeps the stage of
   the whole row, which the map reads whole or, when it lists only the half, by the half. The

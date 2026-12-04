@@ -175,12 +175,12 @@ export interface HualeiTenant {
    */
   readonly lostLetters?: true;
   /**
-   * The record's status code (`businessStatusCode`) that says the order is moving, as JRT's `TS` (转运中).
-   * Such a tenant can rewrite an order's history once the parcel has left, keeping only its own registration
-   * row and a flight it booked: a record with this status whose rows show no step past registration, and
-   * none held back as written ahead, is in transit.
+   * The record's status codes (`businessStatusCode`) that say the order is moving, as JRT's `TS` (转运中) and
+   * `CO` (出货). Such a tenant can rewrite an order's history once the parcel has left, keeping only its own
+   * registration row and a flight it booked or its note to the delivery carrier: a record with one of these
+   * statuses whose rows show no step past registration, and none held back as written ahead, is in transit.
    */
-  readonly moving?: string;
+  readonly moving?: readonly string[];
   /**
    * Delivery carriers that know a parcel only once it reaches them, as Aramex New Zealand from its
    * customs clearance on: the number a record holds for one, which the carrier's own high-confidence
@@ -586,7 +586,7 @@ function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, 
   const current = decides.find((event) => event.stage !== 'pending') ?? decides[0];
   const read = current?.stage as Stage | undefined;
   // A record the tenant marks as moving whose rows a rewrite left at the registration.
-  const rewritten = tenant.moving !== undefined && facts.status === tenant.moving && !ahead.length
+  const rewritten = facts.status !== undefined && tenant.moving?.includes(facts.status) === true && !ahead.length
     && (read === undefined || read === 'pending' || read === 'registered');
   const stage: Stage | undefined = rewritten ? 'in_transit' : read;
   // The tracking number is the order's own unless it is the delivery carrier's.
