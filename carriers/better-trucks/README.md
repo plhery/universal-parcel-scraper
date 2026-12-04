@@ -52,8 +52,9 @@ through the lookup its tracking page makes.
 
 A complaint about a Better Trucks delivery gives a fifteen-character number starting `BTPA`,
 which the tracker knows, and another complaint prints the same prefix with masked characters.
-`better-trucks-1` suggests Better Trucks for `BTPA` and eleven letters or digits, at low
-confidence because only one complete number has been seen. Shippo's integration guide shows a
+Better Trucks' tracker also knows a number written `BTP_` and eleven letters or digits.
+`better-trucks-1` suggests Better Trucks for `BTPA` or `BTP_` and eleven letters or digits, at
+low confidence because only one complete number of each has been seen. Shippo's integration guide shows a
 `BTS_` number with eleven characters after the underscore, and a complaint one with ten. The
 tracker knows neither, so no rule claims the form and Shippo's example stays in quarantine. The
 samples and their sources are in [`numbers.json`](numbers.json).

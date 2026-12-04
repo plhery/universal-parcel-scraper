@@ -268,9 +268,14 @@ describe('Better Trucks HTTP adapter', () => {
 });
 
 describe('Better Trucks numbers', () => {
-  it('offers BTPA numbers to recognition, and reads tracker links', () => {
+  it('offers BTPA and BTP_ numbers to recognition, and reads tracker links', () => {
     expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['better-trucks'] });
     expect(recognitionAskedCarriers(DELIVERED)).toEqual(['better-trucks']);
+    expect(detectCarrierMatch('BTP_99998SNR9A9')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['better-trucks'] });
+    expect(recognitionAskedCarriers('BTP_99998SNR9A9')).toEqual(['better-trucks']);
+    for (const number of ['BTP_99998SNR9A', 'BTP_99998SNR9A99', 'BTPB99998SNR9A9', 'BTS_99998SNR9A9']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('better-trucks');
+    }
     for (const link of [`https://tracking.bettertrucks.com/tracking?trackingNumber=${DELIVERED}`,
       `https://tracking.bettertrucks.com/Tracking?ShipmentId=${DELIVERED}`]) {
       expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: DELIVERED, carrier: 'better-trucks', source: 'link' });

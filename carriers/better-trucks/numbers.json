@@ -59,6 +59,21 @@
         "confidence": "none"
       },
       "note": "Example tracking number in Shippo's Better Trucks integration guide; Shippo is not the carrier, and no public shipment shows this form."
+    },
+    {
+      "number": "BTP_99998SNR9A9",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-04",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "better-trucks"
+        ]
+      },
+      "note": "Made-up number in the layout of a parcel Better Trucks' tracker knows: BTP, an underscore and eleven letters or digits. No public page shows one. Its serial sits far beyond the range in use."
     }
   ]
 }

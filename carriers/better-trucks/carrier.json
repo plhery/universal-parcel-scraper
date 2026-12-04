@@ -91,7 +91,7 @@
   "detection": [
     {
       "id": "better-trucks-1",
-      "pattern": "^BTPA[0-9A-Z]{11}$",
+      "pattern": "^BTP[A_][0-9A-Z]{11}$",
       "confidence": "low"
     }
   ]

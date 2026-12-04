@@ -17074,7 +17074,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": [
       {
-        "pattern": "^BTPA[0-9A-Z]{11}$",
+        "pattern": "^BTP[A_][0-9A-Z]{11}$",
         "confidence": "low"
       }
     ]
