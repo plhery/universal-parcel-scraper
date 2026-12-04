@@ -736,6 +736,10 @@ function providerWordingStage(description: string): Stage | undefined {
   // landing for the last leg, as YunExpress's, LJS's and Lindao's maps read the pickup, or after 4PX's operation point
   // in Japan packed the order.
   if (/^(?:集荷|輸送中)$/u.test(value)) return 'in_transit';
+  // PTT's acceptance at an office and its transfer between offices, the bare Turkish words aggregators relay without
+  // the carrier, as PTT's own map reads them.
+  if (/^kabul edildi[.!]?$/i.test(value)) return 'accepted';
+  if (/^transfer surecinde[.!]?$/i.test(value)) return 'in_transit';
   // ECMS's pre-alert, in English then Chinese: the parcel has yet to reach its origin warehouse.
   if (/^virtual manifest has been received[.!]?(?:\s*发货预报已收到[，,]?\s*正在等待货物到达我们的始发站仓库[。.]?)?$/iu.test(value)) return 'registered';
   // DHL's arrival in the destination country, relayed in German, as DHL's own map reads it.
