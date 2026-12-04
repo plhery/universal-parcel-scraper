@@ -380,6 +380,30 @@
       "note": "USPS's arrival at the regional sorting centre that serves the delivering office, beside its Arrived at USPS Facility."
     },
     {
+      "wording": "Arrived at UPS Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "UPS's arrival at one of its facilities, after Yanwen's batch handover at the destination port."
+    },
+    {
+      "wording": "Departed UPS Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-02",
+      "note": "UPS's departure from one of its facilities on the way to the delivery."
+    },
+    {
+      "wording": "In Transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "UPS's own line between its facility scans, relayed without a place."
+    },
+    {
       "wording": "In Transit to Next Facility, Arriving On Time",
       "language": "en",
       "stage": "in_transit",

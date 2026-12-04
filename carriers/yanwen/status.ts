@@ -196,7 +196,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Dispatch out to domestic location', { status: 'in_transit', stage: 'in_transit' }],
   ['Item arrived at delivery office', { status: 'in_transit', stage: 'in_transit' }],
   // The partners' scans on their way to the last mile and in it: the transshipment hub's flight, DHL eCommerce's facility,
-  // the airport terminal's pickup, UniUni's and UPS's receipts and departures.
+  // the airport terminal's pickup, UniUni's and UPS's receipts and departures, and UPS's in transit between them.
   ['UPLIFTED FROM TRANSSHIPMENT HUB', { status: 'in_transit', stage: 'in_transit' }],
   ['ARRIVAL DESTINATION DHL ECOMMERCE FACILITY', { status: 'in_transit', stage: 'in_transit' }],
   ['PROCESSED', { status: 'in_transit', stage: 'in_transit' }],
@@ -206,6 +206,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Parcel sent to local UniUni warehouse for delivery', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at UPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed UPS Facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['In Transit', { status: 'in_transit', stage: 'in_transit' }],
 ]);
 
 // Yanwen files each parcel under a category its status filter names:
