@@ -32,6 +32,8 @@ const SCANS: Readonly<Record<string, Stage>> = {
   'Incidência resolvida pelo sistema automaticamente. Foi agendada uma nova entrega': 'in_transit',
   'A data de entrega foi atualizada. Vamos tentar entregar a encomenda na data selecionada': 'in_transit',
   'Encomenda em distribuição. Esperamos fazer a entrega durante o dia de hoje': 'out_for_delivery',
+  // Left at a Parcel Shop for the recipient to collect, as the sentence beside it says.
+  'Posicionado numa Parcel Shop': 'ready_for_pickup',
   "Destinatário ausente. Por favor ajude-nos a proceder à entrega clicando no botão 'Resolver'": 'failed_attempt',
   "Não foi possível entregar a sua encomenda hoje, ao contrário do previsto. Por favor ajude-nos a proceder à entrega clicando no botão 'Resolver'": 'failed_attempt',
   'Não foi possível proceder à entrega durante o dia de hoje': 'failed_attempt',
@@ -48,13 +50,16 @@ const SCANS: Readonly<Record<string, Stage>> = {
 };
 
 /**
- * Wording followed by a date or a reason: a new delivery day after a failed
- * attempt ("Nova data de entrega: 2026-01-02"), and a return announced with
+ * Wording followed by a date, a link or a reason: a new delivery day after a
+ * failed attempt ("Nova data de entrega: 2026-01-02"), the parcel waiting at a
+ * collection point before the link to its address, and a return announced with
  * the reason in brackets, as in "(Absent)". The return stops delivery, though
  * the recipient can still ask for the parcel.
  */
 const PREFIXES: Readonly<Record<string, Stage>> = {
   'Nova data de entrega:': 'in_transit',
+  // Left at a collection point for the recipient, followed by the link to the point's address.
+  'A encomenda foi entregue num Ponto de Recolha e aguarda que o destinatário proceda ao seu levantamento': 'ready_for_pickup',
   'Encomenda não pôde ser entregue e será devolvida em breve. Se ainda a quiser receber entre em contacto com o nosso Apoio ao Cliente: info@delnext.com': 'exception',
 };
 

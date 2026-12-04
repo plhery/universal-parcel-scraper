@@ -254,6 +254,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   if (/colis en preparation chez l'expediteur/.test(french)) return 'registered';
   // Mondial Relay's hub scan, after the parcel was handed in at a relay or locker.
   if (/prise en charge de votre colis sur notre site logistique/.test(french)) return 'in_transit';
+  // Chronopost's entry into a depot (its code T), as Chronopost's own map reads it, relayed with the carrier's other
+  // French scans: in transit.
+  if (/^entree dans l'agence[.!]?$/.test(french)) return 'in_transit';
   // An Post's scans keep its own whole sentences, staged as its trace codes stage them.
   const anPost = anPostWordingStage(description);
   if (anPost) return anPost;

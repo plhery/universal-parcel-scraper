@@ -119,6 +119,14 @@
       "note": "Sengi's arrival at the destination airport, as CNE relays it beside Sengi's own row."
     },
     {
+      "wording": "Terminal Notification of Arrival",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-03",
+      "note": "Poste Italiane's airport row relayed under CNE's shipping code: the terminal's notice that the cargo arrived, the day after the landing and before the customs warehouse."
+    },
+    {
       "wording": "Customs clearance completed",
       "language": "en",
       "stage": "in_transit",

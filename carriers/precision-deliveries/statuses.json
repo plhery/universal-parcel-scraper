@@ -8,6 +8,7 @@
     {"code": "AMNS1", "wording": "Out for Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal"},
     {"code": "D1NS2", "wording": "Delivered - Mailroom/Mailbox", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Delivered to the building's mailroom or mailbox."},
     {"code": "INBOUND_RCVD", "wording": "First Mile Inbound", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The parcel received from a shipping platform's pickup, before its terminal scan."},
+    {"code": "LINEHAUL_OUT", "wording": "Your Shipment is on its way !", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The line haul after the first-mile inbound, before the terminal's receipt."},
     {"code": "INBOUND_RCVD", "wording": "Premier kilomètre entrant", "stage": "accepted", "language": "fr", "confirmedBy": "live", "note": "French wording of First Mile Inbound."},
     {"code": "AMZ_INBOUND_X4_NS", "wording": "Received at Terminal", "stage": "accepted", "language": "en", "confirmedBy": "live"},
     {"code": "AMNS1", "wording": "Départ pour Livraison", "stage": "out_for_delivery", "language": "fr", "confirmedBy": "live", "note": "French wording of Out for Delivery."},

@@ -282,6 +282,25 @@ describe('status map answers', () => {
     expect(answer('jrt', null, '白俄罗斯维捷布斯克州')).toEqual(mapped('in_transit'));
   });
 
+  it("answers Allegro One's locker redirection, Delnext's collection points and the Latvian border queue on JRT's road line", () => {
+    for (const wording of ['Przesyłka została przekierowana do maszyny', 'Wyznaczono punkt alternatywny', 'Alternative point has been indicated']) {
+      expect(answer('allegro-one', null, wording.toLowerCase())).toEqual(mapped('in_transit'));
+    }
+    expect(answer('allegro-one', null, 'wygenerowano nowy kod odbioru')).toEqual(mapped('ready_for_pickup'));
+    expect(answer('allegro-one', null, 'przesyłka nie została doręczona i wróciła do oddziału')).toEqual(mapped('failed_attempt'));
+    expect(answer('delnext', null, 'Posicionado numa Parcel Shop')).toEqual(mapped('ready_for_pickup'));
+    expect(answer('delnext', null, 'A encomenda foi entregue num Ponto de Recolha e aguarda que o destinatário proceda ao seu levantamento '
+      + 'Consultar local do Ponto de Recolha')).toEqual(mapped('ready_for_pickup'));
+    expect(answer('jrt', null, '拉脱维亚边境排队中，车辆较多拥堵')).toEqual(mapped('in_transit'));
+    expect(answer('cne', '2', 'Terminal Notification of Arrival')).toEqual(mapped('in_transit'));
+    expect(answer('precision-deliveries', 'LINEHAUL_OUT', 'Your Shipment is on its way !')).toEqual(mapped('in_transit'));
+    expect(answer('sxw-express', null, 'Registered parcel data, parcel not dispatched yet')).toEqual(mapped('registered'));
+    expect(answer('ups', 'ZT', 'Package processed')).toEqual(mapped('in_transit'));
+    expect(answer('ups', 'ZU', 'Departed UPS Facility')).toEqual(mapped('in_transit'));
+    expect(answer('whatsship', '31', '[ Synthetic Operation Center, , ] Express Delivery Arrived at the Site and Is on Truck Unloading.'))
+      .toEqual(mapped('in_transit'));
+  });
+
   it("reads Ukrposhta's Ukrainian wording as providers relay it without a code", () => {
     for (const carrier of ['ukrposhta', 'unknown']) {
       expect(answer(carrier, null, 'Прийнято')).toEqual(mapped('accepted'));
@@ -1983,6 +2002,7 @@ describe("universal providers' answers", () => {
       ['集荷', 'in_transit'], ['輸送中', 'in_transit'],
       ['KABUL EDİLDİ', 'accepted'], ['kabul edi̇ldi̇', 'accepted'], ['TRANSFER SÜRECİNDE', 'in_transit'], ['transfer süreci̇nde', 'in_transit'],
       ['Shipment being prepared by the postman', 'out_for_delivery'], ['Item in distribution phase', 'out_for_delivery'],
+      ["Entrée dans l'agence", 'in_transit'],
       ['Acceptance at destination, SAMPLEBURG DISTRIBUTION CENTER', 'in_transit'], ['ACCEPTANCE AT DESTINATION', 'in_transit'],
       ['邮件到达Sample City，准备发往【示例航空中心】', 'in_transit'],
       ['预计【01月02日】到达Example City，两地距离1000km，将在【01月02日上午】更新邮件状态，请您放心。', 'in_transit'],

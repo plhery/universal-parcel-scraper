@@ -2,6 +2,7 @@
   "carrier": "sxw-express",
   "entries": [
     {"wording": "Parcel Data Received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "The line’s order row."},
+    {"wording": "Registered parcel data, parcel not dispatched yet", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-02", "note": "The line’s order row, the same minute as Parcel Data Received."},
     {"wording": "货物电子信息已经收到", "language": "zh", "english": "The electronic cargo information has been received", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "The platform’s order row: the shipment’s data received."},
     {"wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "Arrived at the receiving point: the first scan at the forwarder."},
     {"wording": "Parcel picked up", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "The line’s first scan."},

@@ -261,6 +261,15 @@
       "note": "The same feed: the parcel loaded for the next station after its operation center check-in, at the place the row names in brackets, read as an ellipsis."
     },
     {
+      "code": "31",
+      "wording": "[…] Express Delivery Arrived at the Site and Is on Truck Unloading.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The same feed: the parcel unloaded from the truck at the next site, after its loading (30), at the place the row names in brackets."
+    },
+    {
       "wording": "scanned in Warehouse",
       "language": "en",
       "stage": "accepted",

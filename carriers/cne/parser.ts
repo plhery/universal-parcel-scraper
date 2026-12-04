@@ -40,9 +40,10 @@ const WORDING: Readonly<Record<string, Stage>> = {
   // YWE's depot sending the parcel on after receiving it, as CNE relays it under its shipping code and YWE's own map
   // reads it.
   'Parcel departed from Facility.': 'in_transit',
-  // Poste Italiane's English rows at the destination airport, as CNE relays them under its shipping code: the import
-  // clearance done and the parcel on its way to the last-mile operator.
-  'Customs clearance completed': 'in_transit', 'In transit to last mile operator': 'in_transit',
+  // Poste Italiane's English rows at the destination airport, as CNE relays them under its shipping code: the airport
+  // terminal's notice that the cargo arrived, the import clearance done and the parcel on its way to the last-mile
+  // operator.
+  'Terminal Notification of Arrival': 'in_transit', 'Customs clearance completed': 'in_transit', 'In transit to last mile operator': 'in_transit',
   // CTT Express's statuses in Spain as CNE relays them, "label,explanation": its pre-advice, registered as
   // CTT Express and the other forwarders read it, the despatch, the delivery round and the delivery.
   'Pendiente de recepción en CTT Express': 'registered', Enviado: 'in_transit', 'En reparto': 'out_for_delivery',

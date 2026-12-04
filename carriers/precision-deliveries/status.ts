@@ -12,6 +12,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['1', 'registered'], // Manifest Scan: the shipper's manifest, before any physical scan.
   ['INBOUND_RCVD', 'accepted'], // First Mile Inbound: received from the shipping platform.
   ['X4NS1', 'accepted'], // Received at Terminal.
+  ['LINEHAUL_OUT', 'in_transit'], // "Your Shipment is on its way !": the line haul from the first-mile inbound.
   ['AMZ_INBOUND_X4_NS', 'accepted'], // Received at Terminal, for an Amazon parcel.
   ['AMNS1', 'out_for_delivery'],
   ['AMZ_OUTBOUND_OD_NS', 'out_for_delivery'],
