@@ -9437,6 +9437,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "aiwenqi": {
+    "displayName": "Aiwenqi Logistics",
+    "color": "#ae4745",
+    "aliases": [
+      "爱文琪",
+      "爱文琪物流",
+      "上海爱文琪货运代理有限公司",
+      "Shanghai Aiwenqi Freight Agency"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aiwenqi",
+      "localClocks": true
+    },
+    "canaryUrl": "https://track.51kdlm.com/",
+    "trackingUrlTemplate": "https://track.51kdlm.com/",
+    "trackingSearchUrl": "https://track.51kdlm.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "aiya": {
     "displayName": "AIYA International",
     "color": "#1b6ddb",
@@ -19020,7 +19045,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Australia/Sydney",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "branding-worldwide",
+      "localClocks": true
     },
     "canaryUrl": "https://brandingworldwide.com.au/",
     "trackingUrlTemplate": "https://brandingworldwide.com.au/track.html?key={trackingNumber}",
@@ -21009,7 +21035,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Tokyo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "carry-flap",
+      "localClocks": true
     },
     "canaryUrl": "https://www.carry-flap.com/",
     "trackingUrlTemplate": "https://tracking.carry-flap.com/#/home?invoiceNo={trackingNumber}",
@@ -24879,18 +24906,18 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cn-express-za"
     },
-    "canaryUrl": "https://www.cnexpressintl.com/service_support/track",
-    "trackingUrlTemplate": "https://www.cnexpressintl.com/service_support/track?order_no={trackingNumber}",
-    "trackingSearchUrl": "https://www.cnexpressintl.com/service_support/track",
+    "canaryUrl": "https://www.cnexpressintl.com/service-support/track",
+    "trackingUrlTemplate": "https://www.cnexpressintl.com/service-support/track?order_no={trackingNumber}",
+    "trackingSearchUrl": "https://www.cnexpressintl.com/service-support/track",
     "linkRules": [
       {
         "domains": [
           "www.cnexpressintl.com",
           "cnexpressintl.com"
         ],
-        "pathPattern": "^/service_support/track/?$",
+        "pathPattern": "^/service[-_]support/track/?$",
         "params": [
           "order_no"
         ]
@@ -27941,7 +27968,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "czl-express",
+      "localClocks": true
     },
     "canaryUrl": "https://exp.czl.net/",
     "trackingUrlTemplate": "https://exp.czl.net/track?query={trackingNumber}",
@@ -37119,7 +37147,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Tokyo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "espoirer",
+      "localClocks": true
     },
     "canaryUrl": "https://www.console.espoirer.com/express-tracking",
     "trackingUrlTemplate": "https://www.console.espoirer.com/express-tracking",
@@ -44913,7 +44942,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Africa/Accra",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ghapex"
     },
     "canaryUrl": "https://ghapex.com/public-tracking",
     "trackingSearchUrl": "https://ghapex.com/public-tracking",
@@ -54516,7 +54545,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hzt",
+      "localClocks": true
     },
     "canaryUrl": "https://hztgjwl.com/query/",
     "trackingSearchUrl": "https://hztgjwl.com/query/",
@@ -58490,7 +58520,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Macau",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jet-global",
+      "localClocks": true
     },
     "canaryUrl": "https://www.jetft.com/tracking.html",
     "trackingUrlTemplate": "https://www.jetft.com/tracking.html?order={trackingNumber}",
@@ -59911,7 +59942,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jikuaida",
+      "localClocks": true
     },
     "canaryUrl": "https://www.jikuaida.com/track.html",
     "trackingUrlTemplate": "https://www.jikuaida.com/track.html?nums={trackingNumber}",
@@ -62686,6 +62718,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "kdlepx": {
+    "displayName": "KDLEPX",
+    "color": "#1a73e8",
+    "aliases": [
+      "KDLEPX Japan Line",
+      "kdlepx.com"
+    ],
+    "countries": [
+      "CN",
+      "JP"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kdlepx",
+      "localClocks": true
+    },
+    "canaryUrl": "https://track.kdlepx.com/",
+    "trackingUrlTemplate": "https://track.kdlepx.com/?no={trackingNumber}",
+    "trackingSearchUrl": "https://track.kdlepx.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "track.kdlepx.com"
+        ],
+        "pathPattern": "^/$",
+        "params": [
+          "no"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "kdz-express": {
     "displayName": "KDZ Express",
     "color": "#e41f39",
@@ -64804,6 +64870,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track/?$",
         "params": [
           "keyword"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "kym-express": {
+    "displayName": "KYM Express",
+    "color": "#0084f4",
+    "aliases": [
+      "跨运马",
+      "KYM"
+    ],
+    "countries": [
+      "CN",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kym-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://track.kymexpress.com/",
+    "trackingUrlTemplate": "https://track.kymexpress.com/?track={trackingNumber}",
+    "trackingSearchUrl": "https://track.kymexpress.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "track.kymexpress.com"
+        ],
+        "pathPattern": "^/(?:index\\.html)?$",
+        "params": [
+          "track"
         ]
       }
     ],
@@ -78467,7 +78567,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "online-worldwide-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://www.online56.com.cn/",
     "trackingUrlTemplate": "https://www.online56.com.cn/cargo-tracking/?sn={trackingNumber}",
@@ -78548,7 +78649,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ontask-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.ontaskd2d.com/",
     "trackingSearchUrl": "https://logistics.ontaskksad2d.com/",
@@ -80962,7 +81064,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "parceljet",
+      "localClocks": true
     },
     "canaryUrl": "https://www.parceljet.com/",
     "trackingSearchUrl": "https://www.parceljet.com/track",
@@ -85061,6 +85164,49 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "potatoship": {
+    "displayName": "PotatoShip",
+    "color": "#f2a33a",
+    "aliases": [
+      "小薯物流",
+      "PotatoShip 小薯物流",
+      "Potato Group Company Limited",
+      "小薯集團有限公司",
+      "Potatoship"
+    ],
+    "countries": [
+      "HK",
+      "CN",
+      "JP",
+      "GB",
+      "AU",
+      "CA",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Hong_Kong",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "potatoship",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "canaryUrl": "https://trackorder.potatoship.com/",
+    "trackingUrlTemplate": "https://trackorder.potatoship.com/?order={trackingNumber}",
+    "trackingSearchUrl": "https://trackorder.potatoship.com/",
+    "linkRules": [
+      {
+        "domains": [
+          "trackorder.potatoship.com"
+        ],
+        "pathPattern": "^/$",
+        "params": [
+          "order"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "power-house-courier": {
     "displayName": "Power House Courier",
     "color": "#291d00",
@@ -86509,7 +86655,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Hong_Kong",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "qiantong-hk",
+      "localClocks": true
     },
     "canaryUrl": "https://chintongex.com/",
     "trackingUrlTemplate": "https://chintongex.com/#/track?number={trackingNumber}",
@@ -86524,6 +86671,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "fragment": "^/track\\?(?:[^#]*&)?number=([^&]+)"
       }
     ],
+    "detectionRules": []
+  },
+  "qianxiang-box": {
+    "displayName": "Qianxiang Box",
+    "color": "#1677ff",
+    "aliases": [
+      "QIANXIANG Warehousing",
+      "千象盒子",
+      "千象海外仓",
+      "千象盒子科技仓储（深圳）有限公司"
+    ],
+    "countries": [
+      "CN",
+      "ES",
+      "FR",
+      "PL",
+      "US",
+      "MX",
+      "BR",
+      "CL",
+      "AU"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "qianxiang-box",
+      "localClocks": true,
+      "dateOnlyScans": true
+    },
+    "canaryUrl": "https://track.qxbox.com/",
+    "trackingUrlTemplate": "https://track.qxbox.com/",
+    "trackingSearchUrl": "https://track.qxbox.com/",
+    "helpUrl": "https://www.qxbox.com/contact.html",
+    "linkRules": [],
     "detectionRules": []
   },
   "qianyi-logistics": {
@@ -88498,7 +88680,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Bishkek",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "red-express"
     },
     "canaryUrl": "https://redexpress.kg/",
     "trackingSearchUrl": "https://redexpress.kg/",
@@ -88897,6 +89079,40 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "trackingUrlTemplate": "https://www.1008656.com/index.aspx?id=90875&keyword={trackingNumber}",
     "trackingSearchUrl": "https://www.1008656.com/index.aspx?id=90875",
     "linkRules": [],
+    "detectionRules": []
+  },
+  "renxin-logistics": {
+    "displayName": "Renxin Logistics",
+    "color": "#1e5aa8",
+    "aliases": [
+      "上海任鑫物流有限公司",
+      "任鑫物流",
+      "任鑫国际",
+      "Shanghai Renxin Logistics"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "renxin-logistics",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://shrx56.ytdns.net/member/ViewTracking.aspx?no={trackingNumber}",
+    "trackingSearchUrl": "http://shrx56.ytdns.net/member/ViewTracking.aspx",
+    "linkRules": [
+      {
+        "domains": [
+          "shrx56.ytdns.net"
+        ],
+        "pathPattern": "^/member/[Vv]iew[Tt]racking\\.aspx$",
+        "params": [
+          "no"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "renyuanwuliu": {
@@ -94536,7 +94752,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "shenghang",
+      "localClocks": true
     },
     "canaryUrl": "https://www.shenghanggj.com/checkexpress",
     "trackingUrlTemplate": "https://www.shenghanggj.com/checkexpress?act=cx&order_tracking_search={trackingNumber}",
@@ -100756,7 +100973,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "sumxpress",
+      "localClocks": true
     },
     "canaryUrl": "https://oms.sumxpress.com/",
     "trackingUrlTemplate": "https://oms.sumxpress.com/#/query?trackingNo={trackingNumber}",
@@ -105574,10 +105792,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tonda-global",
+      "localClocks": true
     },
     "canaryUrl": "https://www.tarrive.com/",
-    "trackingUrlTemplate": "https://www.tarrive.com/track?q={trackingNumber}",
+    "trackingUrlTemplate": "https://www.tarrive.com/track/?q={trackingNumber}",
     "trackingSearchUrl": "https://www.tarrive.com/track",
     "helpUrl": "https://www.tarrive.com/contact",
     "linkRules": [
@@ -118535,7 +118754,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "yha",
+      "localClocks": true
     },
     "canaryUrl": "https://www.yha56.com/",
     "trackingUrlTemplate": "https://www.yha56.com/page/indexDetail/indexDetail2.html?manifestId={trackingNumber}",
@@ -121330,7 +121550,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "yuexi-logistics"
     },
     "canaryUrl": "https://www.yxlg.com/track.html",
     "trackingUrlTemplate": "https://www.yxlg.com/track.html?no={trackingNumber}",
@@ -121830,6 +122050,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "yuntor": {
+    "displayName": "Yuntor Logistics",
+    "color": "#0b1a4a",
+    "aliases": [
+      "芸拓国际物流",
+      "芸拓",
+      "Yuntor",
+      "Yuntuo"
+    ],
+    "countries": [
+      "CN",
+      "ZA"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yuntor",
+      "localClocks": true
+    },
+    "canaryUrl": "https://track.yuntuoex.cn/",
+    "trackingUrlTemplate": "https://track.yuntuoex.cn/",
+    "trackingSearchUrl": "https://track.yuntuoex.cn/",
+    "helpUrl": "https://www.yuntuoex.cn/",
+    "linkRules": [],
     "detectionRules": []
   },
   "yuntuo": {
@@ -125228,6 +125475,7 @@ export const CARRIER_IDS = [
   "airzeta",
   "ait-home-delivery",
   "ait-worldwide",
+  "aiwenqi",
   "aiya",
   "ajex",
   "akasa-air-cargo",
@@ -126836,6 +127084,7 @@ export const CARRIER_IDS = [
   "kco-logistics",
   "kcs-express",
   "kdgj-express",
+  "kdlepx",
   "kdz-express",
   "kec-ecommerce",
   "keke-international",
@@ -126901,6 +127150,7 @@ export const CARRIER_IDS = [
   "kwick-box",
   "kya-kenya-shipping",
   "kylm360",
+  "kym-express",
   "kyoungdong",
   "kyrgyz-express-post",
   "kyrgyz-post",
@@ -127517,6 +127767,7 @@ export const CARRIER_IDS = [
   "postnet-za",
   "postplus",
   "posturinn",
+  "potatoship",
   "power-house-courier",
   "ppex",
   "ppl",
@@ -127563,6 +127814,7 @@ export const CARRIER_IDS = [
   "qianhai-gongxiang",
   "qianliniao",
   "qiantong-hk",
+  "qianxiang-box",
   "qianyi-logistics",
   "qianyi-mujie",
   "qianyunfan",
@@ -127640,6 +127892,7 @@ export const CARRIER_IDS = [
   "reliable-logistics",
   "renan-logistics",
   "rensu56",
+  "renxin-logistics",
   "renyuanwuliu",
   "repack-sierra",
   "reunidas-cargas",
@@ -128661,6 +128914,7 @@ export const CARRIER_IDS = [
   "yunjian-international",
   "yunjiang-logistics",
   "yunsu-supply-chain",
+  "yuntor",
   "yuntuo",
   "yunyi-express",
   "yunyi-scm",
@@ -128980,6 +129234,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "airzeta": [],
   "ait-home-delivery": [],
   "ait-worldwide": [],
+  "aiwenqi": [],
   "aiya": [],
   "ajex": ["ajex-1"],
   "akasa-air-cargo": [],
@@ -130588,6 +130843,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kco-logistics": [],
   "kcs-express": [],
   "kdgj-express": [],
+  "kdlepx": [],
   "kdz-express": [],
   "kec-ecommerce": [],
   "keke-international": [],
@@ -130653,6 +130909,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kwick-box": [],
   "kya-kenya-shipping": [],
   "kylm360": [],
+  "kym-express": [],
   "kyoungdong": [],
   "kyrgyz-express-post": [],
   "kyrgyz-post": ["kyrgyz-post-s10"],
@@ -131269,6 +131526,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "postnet-za": ["postnet-za-1"],
   "postplus": [],
   "posturinn": ["posturinn-s10"],
+  "potatoship": [],
   "power-house-courier": [],
   "ppex": [],
   "ppl": ["ppl-1"],
@@ -131315,6 +131573,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "qianhai-gongxiang": [],
   "qianliniao": [],
   "qiantong-hk": [],
+  "qianxiang-box": [],
   "qianyi-logistics": [],
   "qianyi-mujie": [],
   "qianyunfan": [],
@@ -131392,6 +131651,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "reliable-logistics": [],
   "renan-logistics": [],
   "rensu56": [],
+  "renxin-logistics": [],
   "renyuanwuliu": [],
   "repack-sierra": [],
   "reunidas-cargas": [],
@@ -132413,6 +132673,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "yunjian-international": [],
   "yunjiang-logistics": [],
   "yunsu-supply-chain": [],
+  "yuntor": [],
   "yuntuo": [],
   "yunyi-express": [],
   "yunyi-scm": [],
