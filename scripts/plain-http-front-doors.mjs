@@ -173,6 +173,7 @@ export const plainHttpFrontDoors = {
   'shangliu-supply-chain': 'its tracker is a Hualei tenant on 114.132.222.247:8082, served over plain HTTP only',
   shennanxing: 'its tracker is a Hualei tenant on www.szsnx.com:8082, served over plain HTTP only',
   shexp: 'its site and tracking lookup are on www.singhotexp.com, served over plain HTTP only',
+  'shouzheng-supply-chain': 'its tracker is an rtb56 tenant on szsz.rtb56.com, served over plain HTTP only',
   'shiqi-international': 'its tracker is an rtb56 tenant on zjsq.rtb56.com, served over plain HTTP only',
   'shuncang-express': 'its tracker is its logistics system on 120.79.98.64:8888, served over plain HTTP only',
   'shunfeida-international': 'its tracker is a GInfo server on sfdkd.ebaidi.com, served over plain HTTP only',
