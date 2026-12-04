@@ -1,0 +1,31 @@
+{
+  "id": "encoenvios",
+  "displayName": "Enco Envíos",
+  "aliases": ["Encoenvios", "Encoenvios Logística y Transporte S.A.S."],
+  "region": {
+    "countries": ["CO"]
+  },
+  "brand": {
+    "color": "#c02030"
+  },
+  "selectable": true,
+  "timezone": "America/Bogota",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "encoenvios",
+    "steps": ["direct"],
+    "localClocks": true
+  },
+  "capabilities": ["history"],
+  "portal": {
+    "url": "https://encoenvios.gelotra.com/rastrearguia?guia={trackingNumber}",
+    "searchUrl": "https://encoenvios.gelotra.com/rastrearguia",
+    "canaryUrl": "https://encoenvios.gelotra.com/rastrearguia",
+    "shows": ["history"],
+    "scraped": ["history", "status"],
+    "discarded": [],
+    "unavailable": ["scan_offsets"]
+  },
+  "links": [],
+  "detection": []
+}

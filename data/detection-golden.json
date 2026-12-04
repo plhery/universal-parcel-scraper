@@ -97574,6 +97574,28 @@
     ]
   },
   {
+    "input": "EE2469625",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "rl-carriers"
+    ],
+    "asked": [
+      "rl-carriers"
+    ]
+  },
+  {
+    "input": "EE2486734",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "rl-carriers"
+    ],
+    "asked": [
+      "rl-carriers"
+    ]
+  },
+  {
     "input": "EE299377630KR",
     "carrier": "korea-post",
     "confidence": "high",

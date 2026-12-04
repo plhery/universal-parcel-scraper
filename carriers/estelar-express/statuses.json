@@ -1,0 +1,17 @@
+{
+  "carrier": "estelar-express",
+  "entries": [
+    { "code": null, "wording": "Mercancía aforada", "stage": "accepted", "language": "es", "confirmedBy": "live",
+      "note": "The origin office checked the goods in, with the office after the wording." },
+    { "code": null, "wording": "Mercancía despachada desde oficina", "stage": "in_transit", "language": "es", "confirmedBy": "live" },
+    { "code": null, "wording": "Mercancía en muellex", "stage": "in_transit", "language": "es", "confirmedBy": "live",
+      "note": "At a logistics centre's dock, with the centre after the wording." },
+    { "code": null, "wording": "Mercancía en tránsito nacional", "stage": "in_transit", "language": "es", "confirmedBy": "live",
+      "note": "A departure, with the leg's destination after the wording." },
+    { "code": null, "wording": "Mercancia en reparto urbano", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live" },
+    { "code": null, "wording": "Recibido en destino", "stage": "delivered", "language": "es", "confirmedBy": "live",
+      "note": "The page gives the delivery date the clock of this scan." },
+    { "code": null, "wording": "Encomienda cumplida", "stage": "delivered", "language": "es", "confirmedBy": "live",
+      "note": "The guide closed after its delivery." }
+  ]
+}

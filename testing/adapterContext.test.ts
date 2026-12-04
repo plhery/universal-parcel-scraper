@@ -1704,6 +1704,12 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'encar-trading': ['QZXTPK9W7V4'],
   'inbox-logistic': ['QZXTPK9W7V4'],
   'halcon-global-cargo': ['QZXTPK9W7V4'],
+  'encargo-360': ['GLTEST0101'],
+  'transcarga-berlinas': ['GLTEST0102'],
+  trasladarc: ['GLTEST0103'],
+  susencargos: ['GLTEST0104'],
+  encoenvios: ['GLTEST0105'],
+  encolombia: ['GLTEST0106'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

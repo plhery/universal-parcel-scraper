@@ -29,9 +29,10 @@ import { statusMap as paqmex } from '../../carriers/paqmex/status.js';
 import { statusMap as parcelninja } from '../../carriers/parcelninja/status.js';
 import { statusMap as cootranstame } from '../../carriers/cootranstame/status.js';
 import { statusMap as ibexExpressBo } from '../../carriers/ibex-express-bo/status.js';
-import { statusMap as redecarga } from '../../carriers/redecarga/status.js';
 import { statusMap as djouldeGroup } from '../../carriers/djoulde-group/status.js';
 import { statusMap as habaTrans } from '../../carriers/haba-trans/status.js';
+import { gelotraPlatformStatusMap as gelotra, statusMap as redecarga } from '../../carriers/redecarga/status.js';
+import { statusMap as estelarExpress } from '../../carriers/estelar-express/status.js';
 import { statusMap as paqueteriaVencedor } from '../../carriers/paqueteria-vencedor/status.js';
 import { statusMap as aHartrodt } from '../../carriers/a-hartrodt/status.js';
 import { statusMap as airEuropaCargo } from '../../carriers/air-europa-cargo/status.js';
@@ -2475,6 +2476,13 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   potatoship,
   'pony-express': ponyExpress,
   'ouxiang-oversize': ouxiangOversize,
+  'estelar-express': estelarExpress,
+  'encargo-360': gelotra,
+  'transcarga-berlinas': gelotra,
+  trasladarc: gelotra,
+  susencargos: gelotra,
+  encoenvios: gelotra,
+  encolombia: gelotra,
 };
 
 /** The carrier the app files the universal providers' scans under. */

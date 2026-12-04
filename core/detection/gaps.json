@@ -8144,5 +8144,11 @@
     "pattern": "^SBE[A-Z]{2}\\d{10}YQ$",
     "kind": "open",
     "reason": "ShunBang's public number has this layout, SBE, two letters, ten digits and YQ, from one tracking site's example; one number does not establish the family. The adapter tracks explicitly selected numbers."
+  },
+  {
+    "carrier": "estelar-express",
+    "pattern": "^EE\\d{7}$",
+    "kind": "open",
+    "reason": "Estelar Express's guides on public pages are EE and seven digits, but the firm publishes no format. A rule waits for one; the adapter answers explicit selection."
   }
 ]

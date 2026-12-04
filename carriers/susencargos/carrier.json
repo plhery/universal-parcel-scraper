@@ -1,0 +1,31 @@
+{
+  "id": "susencargos",
+  "displayName": "Susencargos",
+  "aliases": ["Susencargos Logística S.A.S."],
+  "region": {
+    "countries": ["CO"]
+  },
+  "brand": {
+    "color": "#ff7000"
+  },
+  "selectable": true,
+  "timezone": "America/Bogota",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "susencargos",
+    "steps": ["direct"],
+    "localClocks": true
+  },
+  "capabilities": ["history"],
+  "portal": {
+    "url": "https://susencargos.gelotra.com/rastrearguia?guia={trackingNumber}",
+    "searchUrl": "https://susencargos.gelotra.com/rastrearguia",
+    "canaryUrl": "https://susencargos.gelotra.com/rastrearguia",
+    "shows": ["history"],
+    "scraped": ["history", "status"],
+    "discarded": [],
+    "unavailable": ["scan_offsets"]
+  },
+  "links": [],
+  "detection": []
+}

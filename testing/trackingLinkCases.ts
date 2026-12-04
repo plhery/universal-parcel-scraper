@@ -6615,6 +6615,28 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'haba-trans', number: 'HTL-2020-00001',
     route: /^https:\/\/haba-trans\.ca\/suivi\/HTL-2020-00001$/,
     marker: /Numéro de suivi introuvable/ },
+  // Gelotra hosts answer an unknown guide with the platform's sentence under the firm's logo.
+  { carrier: 'estelar-express', number: 'ZZZZZZZZ000000000000000',
+    route: /^https:\/\/estelarexpress\.gelotra\.com\/rastrearguia\?guia=ZZZZZZZZ000000000000000$/,
+    marker: /No se encontraron resultados/ },
+  { carrier: 'encargo-360', number: 'ZZZZZZZZ000000000000000',
+    route: /^https:\/\/encargo360\.gelotra\.com\/rastrearguia\?guia=ZZZZZZZZ000000000000000$/,
+    marker: /No se encontraron resultados/ },
+  { carrier: 'transcarga-berlinas', number: 'ZZZZZZZZ000000000000000',
+    route: /^https:\/\/transcargaberlinas\.gelotra\.com\/rastrearguia\?guia=ZZZZZZZZ000000000000000$/,
+    marker: /No se encontraron resultados/ },
+  { carrier: 'trasladarc', number: 'ZZZZZZZZ000000000000000',
+    route: /^https:\/\/trasladarc\.gelotra\.com\/rastrearguia\?guia=ZZZZZZZZ000000000000000$/,
+    marker: /No se encontraron resultados/ },
+  { carrier: 'susencargos', number: 'ZZZZZZZZ000000000000000',
+    route: /^https:\/\/susencargos\.gelotra\.com\/rastrearguia\?guia=ZZZZZZZZ000000000000000$/,
+    marker: /No se encontraron resultados/ },
+  { carrier: 'encoenvios', number: 'ZZZZZZZZ000000000000000',
+    route: /^https:\/\/encoenvios\.gelotra\.com\/rastrearguia\?guia=ZZZZZZZZ000000000000000$/,
+    marker: /No se encontraron resultados/ },
+  { carrier: 'encolombia', number: 'ZZZZZZZZ000000000000000',
+    route: /^https:\/\/encolombia\.gelotra\.com\/rastrearguia\?guia=ZZZZZZZZ000000000000000$/,
+    marker: /No se encontraron resultados/ },
 ];
 
 /**

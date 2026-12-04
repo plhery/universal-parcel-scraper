@@ -1,0 +1,29 @@
+{
+  "carrier": "estelar-express",
+  "records": [
+    {
+      "number": "EE2469625",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://estelarexpress.gelotra.com/rastrearguia?guia=EE2469625&iframe=SI&iframe=SI",
+        "access": "full_page"
+      },
+      "context": { "assessment": "confirmed" },
+      "expect": { "carrier": "unknown", "confidence": "low", "candidates": ["rl-carriers"] },
+      "note": "A search engine indexes Estelar Express's own tracker page for it. The tracker answers it with a guide checked in at a Bogotá office, sorted in Bogotá and Tunja and delivered."
+    },
+    {
+      "number": "EE2486734",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://estelarexpress.gelotra.com/rastrearguia?guia=ee2486734",
+        "access": "full_page"
+      },
+      "context": { "assessment": "confirmed" },
+      "expect": { "carrier": "unknown", "confidence": "low", "candidates": ["rl-carriers"] },
+      "note": "A search engine indexes the tracker page for it in lower case. The tracker answers it with a guide checked in at a Medellín office, sorted in Bogotá and Ibagué and delivered."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "trasladarc",
+  "displayName": "Trasladarc",
+  "aliases": ["Trasladarc S.A.S."],
+  "region": {
+    "countries": ["CO"]
+  },
+  "brand": {
+    "color": "#363436"
+  },
+  "selectable": true,
+  "timezone": "America/Bogota",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "trasladarc",
+    "steps": ["direct"],
+    "localClocks": true
+  },
+  "capabilities": ["history"],
+  "portal": {
+    "url": "https://trasladarc.gelotra.com/rastrearguia?guia={trackingNumber}",
+    "searchUrl": "https://trasladarc.gelotra.com/rastrearguia",
+    "canaryUrl": "https://trasladarc.gelotra.com/rastrearguia",
+    "shows": ["history"],
+    "scraped": ["history", "status"],
+    "discarded": [],
+    "unavailable": ["scan_offsets"]
+  },
+  "links": [],
+  "detection": []
+}
