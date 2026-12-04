@@ -22,6 +22,17 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   // its drop-off at USPS's international service center (ShipmentDropoff), before USPS's own scans.
   ['outbound shipment pickup', 'in_transit'],
   ['tendered to postal service', 'in_transit'],
+  // USPS's international scans after that drop-off, relayed with USPS's event codes: its international service center
+  // (BB), the airline's acceptance and uplift (AP, AT), the departure (AH), the destination's office of exchange (D0,
+  // MF), its customs and their release (E0, F0), and the destination post's attempt (H0).
+  ['arrived at international service center', 'in_transit'],
+  ['accepted by origin airline carrier', 'in_transit'],
+  ['origin airline carrier departed/uplift', 'in_transit'],
+  ['departed', 'in_transit'],
+  ['processed through office of exchange', 'in_transit'],
+  ['customs clearance', 'customs'],
+  ['customs clearance processing complete', 'in_transit'],
+  ['attempted delivery abroad', 'failed_attempt'],
   // DAI Post, for New Zealand: its manifest, then its origin hub and the airline.
   ['customer information manifested', 'registered'],
   ['checked in at origin hub', 'in_transit'],
