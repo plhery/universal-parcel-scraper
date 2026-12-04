@@ -1,0 +1,11 @@
+{
+  "carrier": "dps-logistics",
+  "entries": [
+    {"code": "0", "wording": "已下单", "english": "Order placed", "stage": "registered", "language": "zh", "confirmedBy": "bundle", "note": "The order status the tracking page's script labels 已下单: booked, the goods not yet collected."},
+    {"code": "01", "wording": "提货中", "english": "Collecting the goods", "stage": "registered", "language": "zh", "confirmedBy": "bundle", "note": "The page's label for an order whose goods are being collected from the sender, before they reach DPS's warehouse."},
+    {"code": "1", "wording": "已入仓", "english": "Received at the warehouse", "stage": "accepted", "language": "zh", "confirmedBy": "bundle", "note": "The page's label for goods received at DPS's warehouse: the first step in its hands."},
+    {"code": "2", "wording": "转运中", "english": "In transit", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The page's label for an order on its way abroad."},
+    {"code": "3", "wording": "已签收", "english": "Signed for", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "The page's label for a delivered order."},
+    {"code": "4", "wording": "已取消", "english": "Cancelled", "stage": "exception", "language": "zh", "confirmedBy": "bundle", "note": "The page's label for a cancelled order."}
+  ]
+}

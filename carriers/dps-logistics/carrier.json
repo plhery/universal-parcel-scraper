@@ -1,0 +1,60 @@
+{
+  "id": "dps-logistics",
+  "displayName": "DPS Logistics",
+  "aliases": [
+    "达派思",
+    "达派思供应链",
+    "深圳市达派思供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1d5fd1"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "dps-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "provider_code",
+    "destination_country"
+  ],
+  "portal": {
+    "searchUrl": "https://www.worlddps.com/order-serch",
+    "canaryUrl": "https://www.worlddps.com/order-serch",
+    "shows": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

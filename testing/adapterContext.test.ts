@@ -1564,6 +1564,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'quanmin-jiyun': ['HKZZ00000001'],
   'yifeng-jiyun': ['YFZZ00000001'],
   miton: ['MT00000001'],
+  'dps-logistics': ['DPSZZ9900000001'],
   'bqc-logistics': ['TEST0000000001'],
   'sjl-express': ['SJL123456789'],
   xportel: ['XP19700105895'],

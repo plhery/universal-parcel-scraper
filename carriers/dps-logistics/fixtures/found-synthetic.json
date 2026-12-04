@@ -1,0 +1,12 @@
+{"code":200,"msg":"操作成功","data":[
+{"odd":"DPSZZ0000000001","status":"2","receiveCountry":{"name":"中国","enAbbreviation":"CN"},"deliveryCountry":{"name":"德国","enAbbreviation":"DE"},"logisticsInfors":[
+{"nodeTime":"2026-11-20 09:15:00","nodeDesc":"Arrived at destination airport"},
+{"nodeTime":"2026-11-18 23:40:00","nodeDesc":"Flight departed"},
+{"nodeTime":"2026-11-17 16:05:12","nodeDesc":"Export customs clearance completed"},
+{"nodeTime":"2026-11-15 10:22:31","nodeDesc":"Goods received at the Shenzhen warehouse"},
+{"nodeTime":"2026-11-15 10:22:31","nodeDesc":"Goods received at the Shenzhen warehouse"}
+]},
+{"odd":"DPSZZ0000000011","status":"3","receiveCountry":{"name":"中国","enAbbreviation":"CN"},"deliveryCountry":{"name":"美国","enAbbreviation":"US"},"logisticsInfors":[
+{"nodeTime":"2026-10-02 12:00:00","nodeDesc":"Delivered"}
+]}
+]}
