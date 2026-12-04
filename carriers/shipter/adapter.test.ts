@@ -5,6 +5,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, ShipterTracker } from './adapter.js';
 import { normalizeShipterNumber, parseShipter, SHIPTER_ENDPOINT } from './parser.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { shipterScanKey, shipterStage } from './status.js';
 import carrier from './carrier.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
@@ -114,6 +115,19 @@ describe('Shipter native tracking', () => {
     await expect(new ShipterTracker({ fetcher }).fetch(number)).resolves.toMatchObject({ current_stage: 'delivered' });
     expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body))).toEqual({ trackNos: [number] });
     expect(() => parseShipter(fixture(), number)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
+  it('takes four letters after H3, the last two the destination, and detects them for Shipter', async () => {
+    const number = 'H3SPKZ48271KR', reply = fixture();
+    reply.result[0]!.in_track_no = number;
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json(reply));
+    await expect(new ShipterTracker({ fetcher }).fetch(number.toLowerCase())).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body))).toEqual({ trackNos: [number] });
+    expect(detectCarrierMatch(number)).toMatchObject({ confidence: 'low', candidates: ['shipter'] });
+    for (const other of ['H3SPK48271KR', 'H3SPKZAB48271KR', 'H3SPKZ4827KR']) {
+      expect(() => normalizeShipterNumber(other), other).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('shipter');
+    }
   });
 
   it('recognizes only the observed error-envelope absence signature', () => {

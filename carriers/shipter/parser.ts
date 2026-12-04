@@ -9,7 +9,8 @@ import { isShipterNotice, shipterStage } from './status.js';
 
 export const PROVIDER = 'Shipter';
 export const SHIPTER_ENDPOINT = 'https://shiptertracking.com:3963/tracking/getTracks';
-const NUMBER = /^H3[A-Z]{2}\d{5,6}KR$/;
+// H3, two letters or four that end in the destination's code, five or six digits and KR.
+const NUMBER = /^H3(?:[A-Z]{2}){1,2}\d{5,6}KR$/;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 // The API's event clock and the date column of its official tracking page both state GMT offsets.

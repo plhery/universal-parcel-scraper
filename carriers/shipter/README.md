@@ -1,7 +1,8 @@
 # Shipter
 
-Tracks Shipter's own H3 shipment numbers through its ordinary guest service. A delivery
-carrier's reference is not a Shipter identifier and does not establish a delivery handoff.
+Tracks Shipter's own H3 shipment numbers through its ordinary guest service: H3, two letters or
+four that end in the destination's code, five or six digits and KR. A delivery carrier's
+reference is not a Shipter identifier and does not establish a delivery handoff.
 
 ## How it works
 

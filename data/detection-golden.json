@@ -103376,6 +103376,17 @@
     ]
   },
   {
+    "input": "H3SPKZ48271KR",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "shipter"
+    ],
+    "asked": [
+      "shipter"
+    ]
+  },
+  {
     "input": "H5002649686",
     "carrier": "unknown",
     "confidence": "low",
