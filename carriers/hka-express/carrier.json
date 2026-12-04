@@ -1,0 +1,77 @@
+{
+  "id": "hka-express",
+  "displayName": "HKA Express",
+  "aliases": [
+    "海卡空通",
+    "上海海卡空通供应链管理有限公司",
+    "HKA",
+    "hkaexpress"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US",
+      "CA",
+      "GB",
+      "DE",
+      "FR",
+      "JP",
+      "KR",
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#0d47a1"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "hka-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country"
+  ],
+  "portal": {
+    "url": "https://hkaexpress.com/trajectoryQuery.html?logisticsNo={trackingNumber}",
+    "searchUrl": "https://hkaexpress.com/",
+    "canaryUrl": "https://hkaexpress.com/trajectoryQuery.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "destination_country"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "weight",
+      "eta",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "hkaexpress.com"
+      ],
+      "pathPattern": "^/trajectoryQuery\\.html$",
+      "params": [
+        "logisticsNo"
+      ]
+    }
+  ],
+  "detection": []
+}
