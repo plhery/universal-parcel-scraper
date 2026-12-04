@@ -740,6 +740,10 @@ function providerWordingStage(description: string): Stage | undefined {
   // the carrier, as PTT's own map reads them.
   if (/^kabul edildi[.!]?$/i.test(value)) return 'accepted';
   if (/^transfer surecinde[.!]?$/i.test(value)) return 'in_transit';
+  // bpost's round on the delivery day, relayed without the carrier after its hand-over for delivery: the postman
+  // preparing the round, then the item in distribution, before the delivery (bpost's labels on ParcelsApp's and
+  // TrackingMore's carrier pages).
+  if (/^(?:shipment being prepared by the postman|item in distribution phase)[.!]?$/i.test(value)) return 'out_for_delivery';
   // ECMS's pre-alert, in English then Chinese: the parcel has yet to reach its origin warehouse.
   if (/^virtual manifest has been received[.!]?(?:\s*发货预报已收到[，,]?\s*正在等待货物到达我们的始发站仓库[。.]?)?$/iu.test(value)) return 'registered';
   // DHL's arrival in the destination country, relayed in German, as DHL's own map reads it.

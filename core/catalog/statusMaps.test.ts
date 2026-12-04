@@ -1982,6 +1982,7 @@ describe("universal providers' answers", () => {
       ['您的快件正途经【示例市】', 'in_transit'],
       ['集荷', 'in_transit'], ['輸送中', 'in_transit'],
       ['KABUL EDİLDİ', 'accepted'], ['kabul edi̇ldi̇', 'accepted'], ['TRANSFER SÜRECİNDE', 'in_transit'], ['transfer süreci̇nde', 'in_transit'],
+      ['Shipment being prepared by the postman', 'out_for_delivery'], ['Item in distribution phase', 'out_for_delivery'],
       ['Acceptance at destination, SAMPLEBURG DISTRIBUTION CENTER', 'in_transit'], ['ACCEPTANCE AT DESTINATION', 'in_transit'],
       ['邮件到达Sample City，准备发往【示例航空中心】', 'in_transit'],
       ['预计【01月02日】到达Example City，两地距离1000km，将在【01月02日上午】更新邮件状态，请您放心。', 'in_transit'],
