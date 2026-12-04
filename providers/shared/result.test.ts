@@ -376,7 +376,8 @@ describe('shared provider result', () => {
 
   it("leaves out a carrier's schedule, dated when it is due: a vessel's estimated departure and arrival, the cut-off, a flight's ETD or ETA", () => {
     for (const label of ['Estimated Vessel Departure', 'Estimated Vessel Departure (Last Updated)', 'Estimated Vessel Arrival',
-      'Estimated Vessel Arrival (Last Updated)', 'CFS/CY Cut-Off Date', 'Customer Documentation Cut-off', 'Flight ETD Sep 23.', 'Flight ETA Sep 25.']) {
+      'Estimated Vessel Arrival (Last Updated)', 'CFS/CY Cut-Off Date', 'Customer Documentation Cut-off', 'Flight ETD Sep 23.', 'Flight ETA Sep 25.',
+      'Flight Schedule ETD【<>】<2026-01-10 08:00:00>, ETA【<AMS>】<2026-01-11 06:00:00>.']) {
       expect(event('2026-12-10T11:00:00Z', label, 'InTransit')).toBeNull();
     }
     expect(event('2026-10-05T01:27:00Z', 'Actual Vessel Departure', 'InTransit')).toMatchObject({ stage: 'in_transit' });
@@ -493,8 +494,8 @@ describe('shared provider result', () => {
       .toMatchObject({ stage: 'accepted', stage_source: 'wording:provider' });
   });
 
-  it("reads Yanwen's batch hand-over and the destination pickup, and China Post's relayed receipt, hold and security return", () => {
-    for (const wording of ['Batch delivery to carrier', 'Pick up by local carrier at destination port']) {
+  it("reads Yanwen's batch hand-over and the destination pickup, and China Post's relayed receipt, hand-over, hold and security return", () => {
+    for (const wording of ['Batch delivery to carrier', 'Delivery to carrier', 'Pick up by local carrier at destination port']) {
       expect(event('2026-01-07T12:45:00+08:00', wording)).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
     }
     for (const [wording, stage] of [['中国邮政已收取邮件', 'accepted'], ['出口海关/留存待验', 'customs'], ['【广州市处理中心】退回', 'exception'],

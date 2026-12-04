@@ -1744,6 +1744,11 @@ describe("universal providers' answers", () => {
     expect(answer('unknown', null, 'Shipment Received, Package Acceptance Pending, ZIP Code 10001')).toEqual(mapped('registered'));
     expect(answer('unknown', null, 'Aceite. O envio foi aceite. O processo de envio foi iniciado.')).toEqual(mapped('accepted'));
     expect(answer('unknown', null, 'Clearance processing complete at EXAMPLE GATEWAY - USA')).toEqual(mapped('in_transit'));
+    // China Post's hand-over to the carrier that flies the item abroad, in Chinese and in 17TRACK's English, and iMile's
+    // flight booked with its planned clocks, which the providers leave out as iMile's own adapter does.
+    expect(answer('unknown', null, '送交承运商')).toEqual(mapped('in_transit'));
+    expect(answer('unknown', null, 'Delivery to carrier')).toEqual(mapped('in_transit'));
+    expect(answer('unknown', null, 'Flight Schedule ETD【<>】<2026-01-10 08:00:00>, ETA【<AMS>】<2026-01-11 06:00:00>.')).toEqual(gap);
     expect(answer('unknown', null, "  Colis en préparation chez l'expéditeur ")).toEqual(mapped('registered'));
     expect(answer('unknown', null, 'Delivered')).toEqual(mapped('delivered'));
     expect(answer('unknown', null, 'Item prepared for pick-up at the post office.')).toEqual(mapped('ready_for_pickup'));

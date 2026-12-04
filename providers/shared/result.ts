@@ -547,8 +547,8 @@ function providerWordingStage(description: string): Stage | undefined {
   // Yanwen's scan after its pickup, as its own map reads it.
   if (/^processing information input[.!]?$/i.test(value)) return 'accepted';
   // Yanwen's batch hand-over to the carrier and the local carrier's pickup at the destination port, as its own map
-  // reads them.
-  if (/^batch delivery to carrier[.!]?$|^pick up by local carrier at destination port[.!]?$/i.test(value)) return 'in_transit';
+  // reads them, and China Post's hand-over to the carrier that flies the item abroad in 17TRACK's English ("送交承运商").
+  if (/^(?:batch )?delivery to carrier[.!]?$|^pick up by local carrier at destination port[.!]?$/i.test(value)) return 'in_transit';
   // Landmark Global's hand-over to the postal operator that carries the parcel on, as its own map reads it:
   // the shared rules would read "deposited" as a delivery.
   if (/^item deposited to (?:the )?local postal operator[.!]?$/i.test(value)) return 'in_transit';
@@ -1014,9 +1014,9 @@ const flightToCome = (label: string): boolean => FLIGHT_ESTIMATE.test(label) || 
   || intelValleyFlight(label) || MAYIYINFU_FLIGHT.test(label) || BOOKED_FLIGHT.test(label);
 
 // A carrier's schedule, as 17TRACK and Ship24 relay it beside the milestones: an ocean line's estimated vessel departure
-// and arrival, each again once updated, and its cargo and documentation cut-offs, and a flight's ETD or ETA. Each is
-// dated when it is due, often weeks ahead, so it is no scan.
-const SCHEDULE = /^(?:estimated vessel (?:departure|arrival)|cfs\/cy cut-off date|customer documentation cut-off)(?: \(last updated\))?$|^flight et[ad]\b/i;
+// and arrival, each again once updated, and its cargo and documentation cut-offs, and a flight's ETD or ETA, which iMile
+// heads "Flight Schedule" as its own adapter leaves it out. Each is dated when it is due, often weeks ahead, so it is no scan.
+const SCHEDULE = /^(?:estimated vessel (?:departure|arrival)|cfs\/cy cut-off date|customer documentation cut-off)(?: \(last updated\))?$|^flight (?:schedule )?et[ad]\b/i;
 
 // A time or date in brackets with no words, as 17TRACK relays a Juxi Express row between the flight
 // being arranged at the airport and the departure, and ParcelsApp one dated by month and day ("(10.20)")
