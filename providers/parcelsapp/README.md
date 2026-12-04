@@ -814,7 +814,9 @@ alone is enough. The browser step exists for future protocol changes.
   except in a town of a part with its own clock (Florida's Panhandle keeps Central time, West Texas Mountain time), as
   in the USPS adapter. A state written out counts only after the country ("Example City
   Minnesota, United States of America", as Orange Connex writes SpeedPAK's), since Georgia
-  is a country too. A code shared with a single-clock country (CO, DE, IL, IN, MT, NL, SK)
+  is a country too. A Canadian province written out counts after its town ("Example Town,
+  Ontario", as YunExpress's and GOFO's copies of GOFO Canada's scans come), since no country
+  shares its name: read as labeled, they came five hours before GOFO Canada's own instants. A code shared with a single-clock country (CO, DE, IL, IN, MT, NL, SK)
   counts, before that country, only for a town of the state or province: UPS writes both
   "Chicago, IL" and "Koeln, DE". Such a town is never read in the country, whatever the
   carrier: "Denver, CO" is not in Colombia. The town lists come from the server's GeoNames

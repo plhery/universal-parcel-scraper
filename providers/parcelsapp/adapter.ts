@@ -935,6 +935,13 @@ const US_STATE_NAMES: ReadonlyMap<string, string> = new Map(Object.entries({
   rhodeisland: 'RI', southcarolina: 'SC', southdakota: 'SD', tennessee: 'TN', texas: 'TX', utah: 'UT',
   vermont: 'VT', virginia: 'VA', washington: 'WA', westvirginia: 'WV', wisconsin: 'WI', wyoming: 'WY',
 }));
+// Provinces and territories written out, as YunExpress's and GOFO's copies of GOFO Canada's scans place them
+// ("Example Town, Ontario"). No country shares their names.
+const CANADA_PROVINCE_NAMES: ReadonlyMap<string, string> = new Map(Object.entries({
+  alberta: 'AB', britishcolumbia: 'BC', manitoba: 'MB', newbrunswick: 'NB', newfoundlandandlabrador: 'NL',
+  newfoundland: 'NL', novascotia: 'NS', northwestterritories: 'NT', nunavut: 'NU', ontario: 'ON',
+  princeedwardisland: 'PE', quebec: 'QC', saskatchewan: 'SK', yukon: 'YT',
+}));
 
 /**
  * The zone of the US state or Canadian province a location names ("Riverside,
@@ -965,6 +972,10 @@ function regionClock(location: string, distrusted: ReadonlySet<string> = NO_CODE
     const state = size ? US_STATE_NAMES.get(nameKey(words.slice(-size).join('')))! : '';
     if (size) return { zone: stateClock(state, words.slice(0, -size).join(' ') || (parts.length > 1 ? parts.at(-2)! : ''))!, certain: true };
   }
+  // A province written out after its town: "Example Town, Ontario" and "Example Town, Québec, Canada".
+  const province = country !== 'US' && parts.length > 1
+    ? CANADA_PROVINCE_NAMES.get(nameKey(parts.at(-1)!.replace(POSTAL_CODE, '').normalize('NFD'))) : undefined;
+  if (province) return { zone: canadaProvinceTimeZone(province)!, certain: true };
   const code = parts.length > 1 || words.length > 1 ? words.at(-1)! : '';
   const town = parts.length > 1 ? parts.at(-2)! : words.slice(0, -1).join(' ');
   const zone = (country === 'CA' || !usStateTimeZone(code) ? null : stateClock(code.toUpperCase(), town))

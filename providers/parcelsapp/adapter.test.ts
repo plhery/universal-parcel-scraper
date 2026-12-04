@@ -1990,6 +1990,14 @@ describe('ParcelsApp result parsing', () => {
       scan('2026-11-01T22:40:00Z', 'Pensacola Florida, United States of America', 'Out for Delivery'),
       scan('2026-11-01T08:00:00Z', 'Tallahassee, FL'),
     ])).toEqual(['2026-11-02T12:15:24.000Z', '2026-11-02T04:40:00.000Z', '2026-11-01T13:00:00.000Z']);
+    // A Canadian province written out, as YunExpress's and GOFO's copies of GOFO Canada's scans place them: Toronto's
+    // clock, as GOFO Canada's own tracker dates the same scans.
+    expect(times(['Yun Express', 'GoFo Express'], [
+      scan('2026-12-03T15:04:00Z', 'Example Town,  Ontario', 'Delivered, Door/Yard.'),
+      scan('2026-12-03T15:04:00Z', 'Example Town, Ontario', 'Delivered, Door/Yard.', 1),
+      scan('2026-12-03T06:15:41Z', 'Example City,  Ontario', 'Out for Delivery'),
+      scan('2026-12-02T12:59:59Z', 'Example Hub, Québec, Canada', 'Arrived at GOFO Regional Hub', 1),
+    ])).toEqual(['2026-12-03T20:04:00.000Z', '2026-12-03T11:15:41.000Z', '2026-12-02T17:59:59.000Z']);
     // Texas's El Paso and Hudspeth counties keep Mountain time, as FedEx's own feed dates its Sierra Blanca scans.
     expect(times(['FedEx'], [
       scan('2026-11-04T18:07:00Z', 'HANKAMER, TX', 'On the way'),
