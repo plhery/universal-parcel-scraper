@@ -12,7 +12,11 @@ rule.
 
 ## Why there is no adapter
 
-Each lookup needs the shop, picked from a list, the number and an answer to an image CAPTCHA. With no public number to check the tracker's replies against, there is no adapter.
+Each lookup needs the shop, picked from the tracker's list, and the number. The page's image CAPTCHA is drawn and
+checked in the browser only: the page then asks the `trkusr` GraphQL query at `/gql/` with the shop and the number,
+which answers `@eo@` for a number it does not hold, or a token that opens the shipment's history at
+`/ordini/ord/trk/<token>/`, a page the server renders. With no public number, that page's layout and the tracker's
+answers cannot be checked, so there is no adapter.
 
 ## Links
 
