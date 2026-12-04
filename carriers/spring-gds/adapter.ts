@@ -46,11 +46,13 @@ import { countryTimeZone, explicitOffsetTime, firstOccurrence, mislabeledWallTim
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { postNLCode, postNLDomesticNotice, postNLDomesticStage, postNLStatus } from './status.js';
+import { categoryKey, postNLCode, postNLDomesticNotice, postNLDomesticStage, postNLStatus } from './status.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 /** Stages that show the parcel has moved. */
 const MOVED = new Set<Stage>(['in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered', 'returned']);
+/** The categories of an item PostNL does not have yet: Spring's notice to PostNL and its own preparation. */
+const BEFORE_POSTNL = new Set(['pre-advised', 'preparing']);
 const PROVIDER = 'PostNL';
 const RECOGNIZED = new RegExp(CARRIER_DEFINITIONS['spring-gds']?.tracking.recognitionPattern ?? '(?!)');
 const TOKEN_URL = 'https://postnl.post/api/v1/auth/token';
@@ -225,10 +227,12 @@ export function parsePostNLTrackingResponse(value: unknown, trackingNumber: stri
   const times = settleGuessedClocks(clocks, readAt.getTime());
   const read = rawEvents.slice(0, 100).map((event) => postNLStatus(event.category, event.status_description, eventCode(event.status)));
   // An acceptance after a scan that moved the parcel, such as PostNL's acceptance centre taking in a parcel flown in
-  // from abroad and collected at the airport, hands it on to the last mile: in transit, not a step back.
+  // from abroad and collected at the airport, hands it on to the last mile: in transit, not a step back. So is a
+  // pre-advice or Preparing status after Spring's hub processed the item (3179): the item readied to leave there.
   const staged = read.map((classified, index): ClassifiedStatus | undefined => {
     const at = times[index]?.timestamp;
-    if (classified?.stage !== 'accepted' || at === undefined) return classified;
+    const beforePostNL = BEFORE_POSTNL.has(categoryKey(rawEvents[index]!.category)) && classified?.stage === 'registered';
+    if (!(classified?.stage === 'accepted' || beforePostNL) || at === undefined) return classified;
     const moved = read.some((other, otherIndex) => other !== undefined && MOVED.has(other.stage)
       && (times[otherIndex]?.timestamp ?? Number.POSITIVE_INFINITY) < at);
     return moved ? { status: 'in_transit', stage: 'in_transit' } : classified;

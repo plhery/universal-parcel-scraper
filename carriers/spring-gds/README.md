@@ -114,10 +114,13 @@ it; everything user-facing says PostNL.
   PostNL's acceptance statuses 173 and 3116 read as acceptance whatever their wording, since a
   universal provider rewords 3116 ("Arrive at transit country or district"). `Preparing` is the
   item before PostNL has it, except status 3179 ("Item is being processed"): the sorting centre's
-  step after the acceptance, just before the item is bagged, so it reads as in transit.
+  step after the acceptance, just before the item is bagged, so it reads as in transit. Spring's
+  hub abroad gives it too, before the item is ready to leave.
   An acceptance dated after a scan that moved the item, such as PostNL's acceptance centre
   taking in an item flown in from abroad and collected at the airport, hands it on to the last
-  mile and reads as in transit, not as a step back.
+  mile and reads as in transit, not as a step back. So does a `Pre-advised` or `Preparing`
+  status, such as the item ready for transport to the last mile carrier, dated after the hub
+  processed the item.
   Unknown categories leave the event unstaged and the shipment status unknown.
 - Each scan keeps its numeric `status`, a slash and its category, trimmed and in lower case, as
   its `provider_code` (`37/delivered`); a scan without a category keeps its number alone. The

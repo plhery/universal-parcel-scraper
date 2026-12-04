@@ -75,7 +75,7 @@ const CODE_STATUS = new Map<string, ReadonlyMap<string, ClassifiedStatus>>([
 ]);
 
 /** A category as the maps key it: trimmed, in lower case. */
-function categoryKey(category: unknown): string {
+export function categoryKey(category: unknown): string {
   return (typeof category === 'string' ? category : '').trim().toLocaleLowerCase('en-US');
 }
 
