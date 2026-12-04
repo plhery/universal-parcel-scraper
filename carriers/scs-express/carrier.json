@@ -1,0 +1,63 @@
+{
+  "id": "scs-express",
+  "displayName": "SCS Express",
+  "aliases": [
+    "SCSExpress"
+  ],
+  "region": {
+    "countries": [
+      "HK",
+      "CN",
+      "TW"
+    ]
+  },
+  "brand": {
+    "color": "#32742c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "scs-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://www.scsexpress.com/",
+    "searchUrl": "https://www.scsexpress.com/",
+    "canaryUrl": "https://www.scsexpress.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "manifest",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "manifest",
+      "signatory"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "destination_country",
+      "delivery_tracking_number",
+      "delivery_partner"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
