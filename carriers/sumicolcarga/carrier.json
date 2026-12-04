@@ -1,0 +1,31 @@
+{
+  "id": "sumicolcarga",
+  "displayName": "Sumicolcarga",
+  "aliases": ["Suministros Colcarga", "Empresa de Transporte Suministros Colcarga S.A.S."],
+  "region": {
+    "countries": ["CO"]
+  },
+  "brand": {
+    "color": "#0f2b5b"
+  },
+  "selectable": true,
+  "timezone": "America/Bogota",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "sumicolcarga",
+    "steps": ["direct"],
+    "localClocks": true
+  },
+  "capabilities": ["history"],
+  "portal": {
+    "url": "https://sumicarga.gelotra.com/rastrearguia?guia={trackingNumber}",
+    "searchUrl": "https://sumicarga.gelotra.com/rastrearguia",
+    "canaryUrl": "https://sumicarga.gelotra.com/rastrearguia",
+    "shows": ["history"],
+    "scraped": ["history", "status"],
+    "discarded": [],
+    "unavailable": ["scan_offsets"]
+  },
+  "links": [],
+  "detection": []
+}

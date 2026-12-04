@@ -6637,6 +6637,9 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'encolombia', number: 'ZZZZZZZZ000000000000000',
     route: /^https:\/\/encolombia\.gelotra\.com\/rastrearguia\?guia=ZZZZZZZZ000000000000000$/,
     marker: /No se encontraron resultados/ },
+  { carrier: 'sumicolcarga', number: 'ZZZZZZZZ000000000000000',
+    route: /^https:\/\/sumicarga\.gelotra\.com\/rastrearguia\?guia=ZZZZZZZZ000000000000000$/,
+    marker: /No se encontraron resultados/ },
 ];
 
 /**
@@ -7240,6 +7243,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'inbox-logistic': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
   'halcon-global-cargo': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
   'master-delivery': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  cargo2lagos: 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];

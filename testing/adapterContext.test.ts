@@ -1711,6 +1711,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   encoenvios: ['GLTEST0105'],
   encolombia: ['GLTEST0106'],
   'master-delivery': ['QZXTPK9W7V4'],
+  sumicolcarga: ['GLTEST0107'],
+  cargo2lagos: ['QZXTPK9W7V4'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {

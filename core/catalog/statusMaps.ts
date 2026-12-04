@@ -2483,6 +2483,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   susencargos: gelotra,
   encoenvios: gelotra,
   encolombia: gelotra,
+  sumicolcarga: gelotra,
 };
 
 /** The carrier the app files the universal providers' scans under. */

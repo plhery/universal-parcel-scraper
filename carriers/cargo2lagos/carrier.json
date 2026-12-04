@@ -1,0 +1,58 @@
+{
+  "id": "cargo2lagos",
+  "displayName": "Cargo2Lagos",
+  "aliases": [
+    "Blue Line Shipping",
+    "BlueLine Shipping"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "NG"
+    ]
+  },
+  "brand": {
+    "color": "#005194"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "cargo2lagos",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://cargo2lagos.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://cargo2lagos.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://cargo2lagos.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Cargo2Lagos TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}
