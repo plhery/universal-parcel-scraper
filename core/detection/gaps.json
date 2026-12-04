@@ -4597,6 +4597,12 @@
     "reason": "PostNL's barcode documentation shows a three-letter customer code at this length, the shape most DHL Parcel barcodes have, and a few archived PostNL barcodes carry one. DHL's rule takes it: nearly all PostNL barcodes carry four letters."
   },
   {
+    "carrier": "srh-express",
+    "pattern": "^SR\\d{9}$",
+    "kind": "by_design",
+    "reason": "SR and nine digits is a short generic reference shape, and nothing published ties it to SRH Express alone."
+  },
+  {
     "carrier": "st-courier",
     "pattern": "^\\d{11}$",
     "kind": "by_design",

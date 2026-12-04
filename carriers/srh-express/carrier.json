@@ -1,0 +1,75 @@
+{
+  "id": "srh-express",
+  "displayName": "SRH Express",
+  "aliases": [
+    "赛瑞达",
+    "赛瑞达物流",
+    "深圳市赛瑞达国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#e60012"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "srh-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "canonical_tracking_number"
+  ],
+  "portal": {
+    "url": "https://www.srh-express.com/index/index/search?express_no={trackingNumber}",
+    "searchUrl": "https://www.srh-express.com/index/index/search",
+    "canaryUrl": "https://www.srh-express.com/index/index/search",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "canonical_tracking_number",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "delivered_at",
+      "offset_timestamps",
+      "delivery_carrier"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "srh-express.com",
+        "www.srh-express.com"
+      ],
+      "pathPattern": "^/index/index/search$",
+      "params": [
+        "express_no"
+      ]
+    }
+  ],
+  "detection": []
+}

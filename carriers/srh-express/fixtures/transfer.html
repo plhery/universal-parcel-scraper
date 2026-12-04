@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>赛瑞达物流官网</title>
+    <script src="/pc/js/swiper.min.js"></script>
+    <link rel="stylesheet" href="/pc/css/main.css">
+    <script src="/pc/js/jquery.min.js"></script>
+
+</head>
+<body>
+
+<div class="navBox">
+    <div class="navInfo">
+        <img src="/uploads/20220401/683709e20121eb7f3bdc0a765f607496.png" class="logo" />
+        <div class="right">
+            <div class="search">
+                <img src="/pc/img/search.png" />
+                <input placeholder="关键字搜索" />
+                <a class="btn" href="search.html">搜索</a>
+            </div>
+            <div class="callMe">
+                <img src="/pc/img/phone.png" />
+                <div>
+                    <div class="phone">400-101-1017</div>
+                    <div class="call">如有疑问请致电联系</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="navWap">
+        <div class="navIcon navShow">
+            <img src="/pc/img/daohang.png" />
+        </div>
+        <div class="navIcon navHide" style="display: none;">
+            <img src="/pc/img/daohang.png" />
+        </div>
+        <div class="logo">
+            <img src="/pc/img/logo.png" />
+        </div>
+        <div class="navIcon">
+            <a href="search.html"><img src="/pc/img/serach.png" /></a>
+
+        </div>
+    </div>
+    <div class="navList">
+        <div class="nav">
+                        <a  href="/" class="navItem" >
+                首页            </a>
+                        <a  href="/index/index/business" class="navItem" >
+                产品服务            </a>
+                        <a  href="/index/index/transport" class="navItem" >
+                国际专线            </a>
+                        <a  href="/index/index/news" class="navItem" >
+                资讯中心            </a>
+                        <a  href="/index/index/about" class="navItem" >
+                联系我们            </a>
+                        <a  href="/index/index/help" class="navItem" >
+                 帮助中心            </a>
+                    </div>
+    </div>
+</div>
+<div class="navCode">
+    <img src="/pc/img/code.jpg" style="width: 200px;height: 200px;"/>
+</div>
+
+
+<link rel="stylesheet" href="/pc/css/chaxun.css?v=1">
+<!--<div class="topHead topHead2" >-->
+<!--    <img src="/pc/img/chaxun.png" />-->
+<!--</div>-->
+<div class="banner" style="background-image: url(/pc/img/banner10.png);">
+
+</div>
+<div class="title22">Track your shipment(s) 运单查询</div>
+
+<div class="serachBox">
+    <textarea placeholder="输入运单号查询快件信息" id="express_no">60850180807770</textarea>
+    <div class="btn"  onclick="search()">TRACK 查询</div>
+</div>
+<!--<div class="tips">例如：SR220002748，多条的情况下请用逗号隔开如：60850180807770,60850185823428</div>-->
+<div class="box">
+    <div class="top">物流跟踪信息 Tracking Information</div>
+        <div class="infos">
+        <div class="sTitle">
+            <div class="left">
+                <span>运单号 Consignment No： SR220002675<span style="color: red">【
+                       已签收                
+                】</span></span>
+            </div>
+
+<!--            <div class="right openClick">展开详情</div> 【{@$express_status[$item['podInfoDTOList'][0]['scanCode']]}-->
+        </div>
+        <div class="sTitle" style="margin-top: 10px">
+            <div class="left">
+                <span>转单号 Transfer No： 60850180807770</span>
+            </div>
+        </div>
+                <div class="iList" style="display: block">
+                        <div class="itemAct">
+                                 <div>2022-03-30 19:50:49</div>
+                                <div class="dian">
+                    <div class="dBox">
+                                                <img src="/pc/img/gou.png"/>
+                                            </div>
+                </div>
+                <div>
+                    【深圳】已收到快件                </div>
+            </div>
+            
+        </div>
+    </div>
+    
+
+</div>
+<link href="/pc/layui/css/layui.css" rel="stylesheet">
+
+<script src="/pc/layui/layui.js"></script>
+<script>
+    function search(){
+        let str = $('#express_no').val().replace(/\n|\r\n/g,",")
+        location.href='?express_no='+str
+    }
+    $(function(){
+        $('.openClick').click(function(){
+            if($(this).hasClass('show')){
+                $(this).parent().next().hide(200)
+                $(this).removeClass('show')
+                $(this).text('展开详情')
+            }else{
+                $(this).text('收起详情')
+                $(this).parent().next().show(200)
+                $(this).addClass('show')
+            }
+
+        })
+        
+        $('.img').click(function(){
+            var url_image = $(this).attr('data-url');
+            var img_arr = url_image.split(',');
+                var photo_arr =[];
+                var key = 0;
+                console.log(img_arr)
+                img_arr.forEach(function (item, index) {
+                    photo_arr[key] =
+                        {
+                            "alt": "签收图",
+                            "pid": 0, //图片id
+                            "src": item, //原图地址
+                            "thumb": item//缩略图地址
+                        };
+                    key++;
+                });
+            let json = {
+  "title": "", //相册标题
+  "id": 0, //相册id
+  "start": 0, //初始显示的图片序号，默认0
+  "data": photo_arr
+};
+             layer.photos({
+                photos: json //格式见API文档手册页
+                ,anim: 5 //0-6的选择，指定弹出图片动画类型，默认随机
+            });
+
+        })
+        
+    })
+</script>
+
+
+<div class="footer">
+    <iframe style="border: none;" src="/index.php/index/index/map" height="444px" width="100%"></iframe>
+    <div class="heMap">
+        <div class="heBox">
+            <div class="title">服务网点</div>
+            <div class="subTitle" >
+                地址：<br />
+                <span style="font-size: 17px">深圳市宝安区福海街道和平社区富桥二区8栋101(66号仓)</span>
+            </div>
+            <div class="subTitle">
+                电话：<br />
+                <span style="font-size: 17px"> 400-101-1017</span>
+            </div>
+            <div class="subTitle">
+                邮箱：<br />
+                <span style="font-size: 17px"> eva@srh-express.com</span>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<div class="bottomBox">
+    <div class="cenList">
+        <img src="/uploads/20220401/683709e20121eb7f3bdc0a765f607496.png" class="logo" />
+        <div class="info">
+            <div class="left">
+                <div class="topInfo">
+                    <div class="address">
+                        <div class="name">地址</div>
+                        <div>深圳市宝安区福海街道和平社区富桥二区8栋101(66号仓)</div>
+                    </div>
+                    <div class="phone">
+                        <div class="name">电话</div>
+                        <div class="tel">400-101-1017</div>
+                    </div>
+                </div>
+                <div class="daoList">
+                                        <a  href="/" class="item" >
+                        首页                    </a>
+                                        <a  href="/index/index/business" class="item" >
+                        产品服务                    </a>
+                                        <a  href="/index/index/transport" class="item" >
+                        国际专线                    </a>
+                                        <a  href="/index/index/news" class="item" >
+                        资讯中心                    </a>
+                                        <a  href="/index/index/about" class="item" >
+                        联系我们                    </a>
+                                        <a  href="/index/index/help" class="item" >
+                         帮助中心                    </a>
+                                    </div>
+            </div>
+            <div class="right">
+                <div class="item">
+                    <img src="/uploads/20230913/427bc5ae788ef6d403339f7f2706753f.png" class="ewr"/>
+                    <div class="name">官方微信</div>
+                </div>
+                <div class="item">
+                    <img src="/uploads/20230819/09ed1a8933de3cc346ea0abc0b4dc3aa.jpg" class="ewr"/>
+                    <div class="name">微信公众号</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="copy" onclick="location.href='https://beian.miit.gov.cn'">备案号：粤ICP备2022043422号</div>
+</div>
+
+</body>
+<script>
+    $(function(){
+        $('.navShow').click(function(){
+            $('.navList').show(500)
+            $(this).hide()
+            $('.navHide').show()
+        })
+        $('.navHide').click(function(){
+            $('.navList').hide(500)
+            $(this).hide()
+            $('.navShow').show()
+
+        })
+        $('.meunItem').click(function(){
+            $('.navCode').addClass('wapClass')
+        })
+        $('.navCode').click(function(){
+            $(this).removeClass('wapClass')
+        })
+    })
+</script>
+</html>

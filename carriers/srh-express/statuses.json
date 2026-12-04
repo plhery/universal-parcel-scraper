@@ -1,0 +1,32 @@
+{
+  "carrier": "srh-express",
+  "entries": [
+    {
+      "code": null,
+      "wording": "已收到快件",
+      "language": "zh",
+      "english": "Shipment received",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "A scan row, after the warehouse's place in brackets: the firm has the parcel at its warehouse."
+    },
+    {
+      "code": null,
+      "wording": "出货",
+      "language": "zh",
+      "english": "Shipped out",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The waybill's state in brackets beside its number: the parcel has left the firm's warehouse on its line."
+    },
+    {
+      "code": null,
+      "wording": "已签收",
+      "language": "zh",
+      "english": "Signed for",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The waybill's state in brackets beside its number, which the page shows with only the receipt scan below it."
+    }
+  ]
+}

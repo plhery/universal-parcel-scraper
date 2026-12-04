@@ -1,0 +1,27 @@
+{
+  "carrier": "srh-express",
+  "records": [
+    {
+      "number": "SR220002748",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://www.srh-express.com/index/index/search",
+        "date": "2026-12-04",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it"
+        ]
+      },
+      "note": "The search page's tip, left in its source, gives it as the example of the firm's own number. The tracker answers it with a waybill shipped out after its receipt at the Shenzhen warehouse."
+    }
+  ]
+}
