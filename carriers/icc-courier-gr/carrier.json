@@ -17,19 +17,45 @@
   "timezone": "Europe/Athens",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "icc-courier-gr",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://icccourier.gr/voucher/search?voucher={trackingNumber}",
     "searchUrl": "https://icccourier.gr/voucher/search",
     "helpUrl": "https://icccourier.gr/contact",
     "canaryUrl": "https://icccourier.gr/voucher/search",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "delivery_carrier",
+      "pieces",
+      "signer",
+      "notes"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "delivery_carrier"
+    ],
+    "discarded": [
+      "pieces",
+      "signer",
+      "notes"
+    ],
+    "unavailable": [
+      "weight",
+      "eta"
+    ]
   },
   "links": [
     {

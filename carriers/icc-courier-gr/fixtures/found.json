@@ -1,0 +1,14 @@
+{
+  "rows": [
+    { "datetime": "17/11/2026 18:05", "description": "ΔΗΜΙΟΥΡΓΙΑ ΑΠΟΣΤΟΛΗΣ", "descriptionId": "27", "checkpoint": "ΑΘΗΝΑ", "receiverName": "", "comments": "" },
+    { "datetime": "18/11/2026 09:40", "description": "ΠΑΡΑΛΑΒΗ ΑΠΟΣΤΟΛΗΣ", "descriptionId": "1", "checkpoint": "ΡΕΝΤΗΣ", "receiverName": "", "comments": "" },
+    { "datetime": "18/11/2026 09:40", "description": "ΠΑΡΑΛΑΒΗ ΑΠΟΣΤΟΛΗΣ", "descriptionId": "1", "checkpoint": "ΡΕΝΤΗΣ", "receiverName": "", "comments": "" },
+    { "datetime": "19/11/2026 00:00", "description": "ΣΕ ΔΙΑΝΟΜΗ", "descriptionId": "4", "checkpoint": "ΡΕΝΤΗΣ", "receiverName": "", "comments": "" },
+    { "datetime": "19/11/2026 13:22", "description": "ΠΑΡΑΔΟΘΗΚΕ", "descriptionId": "5", "checkpoint": "ΠΕΙΡΑΙΑΣ", "receiverName": "Π. ΠΑΡΑΛΗΠΤΗΣ", "comments": "ΣΤΗΝ ΠΟΡΤΑ" }
+  ],
+  "summary": { "receiveCheckpoint": "ΑΘΗΝΑ", "receiveDate": "18/11/2026", "destinationCheckpoint": "ΠΕΙΡΑΙΑΣ", "description": "" },
+  "parcelCount": 1,
+  "provider": "icc",
+  "representativeId": "ICC0000000001",
+  "orderGroups": []
+}

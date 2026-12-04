@@ -1,4 +1,11 @@
 {
   "carrier": "icc-courier-gr",
-  "entries": []
+  "entries": [
+    {"code": "27", "wording": "CREATED", "language": "en", "stage": "registered", "confirmedBy": "bundle", "note": "The tracking page's script names description id 27 CREATED and gives its row no icon: the voucher is written, not yet moved. The reply's own description goes with the code."},
+    {"code": "5", "wording": "DELIVERED", "language": "en", "stage": "delivered", "confirmedBy": "bundle", "note": "The script's DELIVERED: a green status and a check mark."},
+    {"code": "17", "wording": "DELIVERED_TO_CUSTOMER", "language": "en", "stage": "delivered", "confirmedBy": "bundle", "note": "The script's DELIVERED_TO_CUSTOMER: a green status."},
+    {"code": "29", "wording": "DELIVERED_TO_COURIER", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "The script's DELIVERED_TO_COURIER: ICC handed the parcel to the courier that delivers it, which the page counts as done for ICC. The parcel has not reached the recipient."},
+    {"code": "6", "wording": "RETURNED", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "The script's RETURNED, drawn with a return arrow."},
+    {"code": "9", "wording": "RETURNED_TO_SENDER", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "The script's RETURNED_TO_SENDER."}
+  ]
 }

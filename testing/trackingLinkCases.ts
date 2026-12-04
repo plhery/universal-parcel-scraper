@@ -3031,6 +3031,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'xp-courier', number: 'XP0000000001',
     route: /^https:\/\/(?:www\.)?xpcourier\.gr\/track\?identifier=XP0000000001$/,
     marker: /Η υπηρεσία δεν είναι διαθέσιμη|Service unavailable|Δεν βρέθηκαν στοιχεία|No tracking records found/ },
+  // ICC Courier's tracking page looks the number in its address up on load and says when it has no such voucher.
+  { carrier: 'icc-courier-gr', number: 'ICC0000000001',
+    route: /^https:\/\/icccourier\.gr\/voucher\/search\?voucher=ICC0000000001$/,
+    marker: /Ο αριθμός αποστολής δεν βρέθηκε|Tracking number not found/, renderTimeoutMs: 30_000 },
   // The tracker looks up the order number in its address on load and answers an unknown one with a notice without the number.
   { carrier: 'quiqup', number: '0000000',
     route: /^https:\/\/track-parcel\.quiqup\.com\/0000000$/,
