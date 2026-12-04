@@ -1,0 +1,12 @@
+{"code":200,"data":[
+{"code":"order_no","msgEn":"Order No.","msgCn":"系统已接单","department":"客服部"},
+{"code":"receiving_orders","msgEn":"Orders Received","msgCn":"订单号：CD990101017","date":"2099-01-01","icon":"zaixianjiedanxian","time":"09:12:40","week":"星期四","weekEn":"Thursday","department":"客服部"},
+{"code":"warehousing","msgEn":"Goods received at the Yiwu warehouse","msgCn":"货物已入仓","date":"2099-01-03","icon":"ruku","time":"16:05:00","week":"星期六","weekEn":"Saturday","department":"仓库"},
+{"code":"actual_atd","msgEn":"Vessel departed","msgCn":"开船时间","date":"2099-01-08","icon":"kaichuan","time":"00:00:00","week":"星期四","weekEn":"Thursday","department":"操作部"},
+{"code":"actual_atd","msgEn":"Vessel departed","msgCn":"开船时间","date":"2099-01-08","icon":"kaichuan","time":"00:00:00","week":"星期四","weekEn":"Thursday","department":"操作部"},
+{"code":"eta","msgEn":"Estimated arrival","msgCn":"预计到港","date":"2099-01-24","icon":"daogang","time":"00:00:00","week":"星期六","weekEn":"Saturday","department":"操作部"},
+{"code":"arrival","msgEn":"Arrived at the port","msgCn":"到港时间","date":"2099-01-23","icon":"daogang","time":"07:30:00","week":"星期五","weekEn":"Friday","department":"操作部"},
+{"code":"delivered","msgEn":"Delivered","msgCn":"送达时间","date":"","icon":"qianshou","time":"","week":"","weekEn":"","department":"海外仓"}
+],"tdInfo":{"td_order_number":"TD990101017","td_shippingname":"SAMPLE VESSEL","td_riseport":"NINGBO","td_goalport":"LOS ANGELES"},
+"ddInfo":{"waybill_num":"CD990101017","tran_number":"","channel_type":"美森正班","end_place":"ONT8","shipment_id":"FBA0000000000"},
+"validity":[]}

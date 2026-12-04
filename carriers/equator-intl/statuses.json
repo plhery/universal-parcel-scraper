@@ -1,0 +1,9 @@
+{
+  "carrier": "equator-intl",
+  "entries": [
+    {"code": "order_no", "wording": "系统已接单", "english": "Order No.", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "The undated first row of every reply: the system holds the order. The adapter keeps no row without a date."},
+    {"code": "receiving_orders", "wording": "订单号：", "english": "Orders Received", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "The row that names the waybill when the order is booked, before the goods reach the warehouse."},
+    {"code": "actual_atd", "wording": "开船时间", "english": "Actual departure", "stage": "in_transit", "language": "zh", "confirmedBy": "bundle", "note": "The departure the tracking page counts the transit time from; the open API names its step 开船时间."},
+    {"code": "delivered", "wording": "送达时间", "english": "Delivered", "stage": "delivered", "language": "zh", "confirmedBy": "bundle", "note": "The row the tracking page ends the transit time at, with the proof of delivery attached; the open API names its step 送达时间."}
+  ]
+}

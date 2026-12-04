@@ -1,0 +1,82 @@
+{
+  "id": "equator-intl",
+  "displayName": "Equator International",
+  "aliases": [
+    "Equator Intl",
+    "浙江赤道",
+    "浙江赤道供应链",
+    "浙江赤道供应链有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#0a6ebd"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "equator-intl",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
+  "portal": {
+    "url": "https://track.ywcd56.com/#/MultiWaybillTrackSimple?num={trackingNumber}",
+    "searchUrl": "https://track.ywcd56.com/",
+    "canaryUrl": "https://track.ywcd56.com/",
+    "shows": [
+      "status",
+      "history",
+      "provider_code",
+      "eta",
+      "service_name",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code"
+    ],
+    "discarded": [
+      "eta",
+      "service_name",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "track.ywcd56.com"
+      ],
+      "pathPattern": "^/?$",
+      "fragment": "^/MultiWaybillTrackSimple\\?(?:.*&)?(?:num|waybills)=([^&,]+)(?=&|$)"
+    },
+    {
+      "domains": [
+        "ywcd56.com",
+        "www.ywcd56.com"
+      ],
+      "pathPattern": "^/?$",
+      "fragment": "^/Waybill\\?(?:.*&)?num=([^&]+)(?=&|$)"
+    }
+  ],
+  "detection": []
+}
