@@ -17,18 +17,41 @@
   "timezone": "Europe/Vilnius",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "zipasgo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "delivery_tracking_number"
+  ],
   "portal": {
     "url": "https://zipasgo.com/lt/siuntimas?tid={trackingNumber}",
     "searchUrl": "https://zipasgo.com/lt/siuntimas",
     "helpUrl": "https://zipasgo.com/lt/pagalba",
     "canaryUrl": "https://zipasgo.com/lt/siuntimas",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "delivery_tracking_number",
+      "delivery_partner"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "delivery_partner"
+    ],
     "unavailable": []
   },
   "links": [

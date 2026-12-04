@@ -16,17 +16,52 @@
   "timezone": "America/Los_Angeles",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "wpx",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://01000.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
     "searchUrl": "https://01000.cxtsoftware.net/rapidship/#/track-order",
     "canaryUrl": "https://01000.cxtsoftware.net/rapidship/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "postcodes",
+      "customer_reference",
+      "signatory",
+      "parcel_count",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta"
+    ],
+    "discarded": [
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "postcodes",
+      "customer_reference",
+      "signatory",
+      "parcel_count",
+      "remarks"
+    ],
     "unavailable": []
   },
   "links": [

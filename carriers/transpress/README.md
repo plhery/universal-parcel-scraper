@@ -1,6 +1,6 @@
 # Transpress
 
-Transpress parcels use enabled universal providers. There is no dedicated adapter.
+Transpress shipments are tracked on its own tracker.
 
 Transpress, Транспрес ООД of Bozhurishte, is a Bulgarian carrier of pallets, parcels and freight
 across the country and, as Dachser's partner, to the rest of Europe. Its sister company Транспрес
@@ -8,12 +8,34 @@ across the country and, as Dachser's partner, to the rest of Europe. Its sister 
 
 ## Numbers
 
-No public page shows a Transpress number or its layout, so there is no rule.
+The tracking form's example and court records show waybills of digits alone and of a shipper's
+letters with digits. Other carriers issue numbers of those shapes, so there is no rule.
 
-## Why there is no adapter
+## How it works
 
-Its tracking page finds a shipment by its waybill number. With no public number to check its replies
-against, there is no adapter.
+The tracking page looks the number up on the server when it opens with `?track-number=`, without
+a session or CAPTCHA, and writes the shipment into its script as `const TRACK`. The adapter opens
+the English page and reads that object: the number looked up, whether the shipment is delivered,
+and each step's code, instant, wording and depot. A lookup that fails to reach the tracker or hangs
+gets one more try.
+
+- A `TRACK` without steps, which the page words "Shipment № … was not found", is a number the
+  tracker does not hold: not found.
+- A `TRACK` for another number is inconclusive. HTTP 429 is a rate limit, and another HTTP answer
+  an unavailable tracker.
+
+## Notes
+
+- The English page words the steps in English; `statuses.json` records each code with its English
+  and Bulgarian wording and its stage. A code it does not list is staged by its wording.
+- A step's `ts` is an instant, which the page shows on the visitor's clock. A step without one
+  keeps its Sofia date and time as a wall clock.
+- When the shipment is delivered, the page reads its last step as the delivery, and so does the
+  adapter.
+- A step's note, which the page shows in place of the depot, can name the courier, so the adapter
+  keeps the depot instead. The route map's points are left out.
+- The found reply is the tracker's answer for the tracking form's own example, with the courier's
+  name replaced.
 
 ## Links
 
@@ -23,5 +45,6 @@ either language names Transpress.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `TRANSPRESS_TRACKING_NUMBER` outside the repository for a found shipment and run
+`npm run test:carriers:live -- carriers/transpress`. The not-found check asks an invented number,
+or `TRANSPRESS_UNKNOWN_NUMBER` when set.

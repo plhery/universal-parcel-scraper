@@ -21,18 +21,71 @@
   "timezone": "Europe/Oslo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "collicare",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "offset_timestamps",
+    "eta_window",
+    "weight"
+  ],
   "portal": {
-    "url": "https://www.collicare.no/track-and-trace?s={trackingNumber}",
+    "url": "https://www.collicare.no/track-and-trace#/s/{trackingNumber}",
     "searchUrl": "https://www.collicare.no/kundeservice/sporing",
     "helpUrl": "https://www.collicare.no/kundeservice/kontakt-oss",
     "canaryUrl": "https://www.collicare.no/track-and-trace",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "offset_timestamps",
+      "parcel_count",
+      "parcel_scans",
+      "weight",
+      "volume",
+      "customer_reference",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "signatory",
+      "signature_image",
+      "delivery_photo",
+      "proof_of_delivery",
+      "coordinates",
+      "remarks",
+      "documents"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "offset_timestamps",
+      "parcel_scans",
+      "weight"
+    ],
+    "discarded": [
+      "parcel_count",
+      "volume",
+      "customer_reference",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "signatory",
+      "signature_image",
+      "delivery_photo",
+      "proof_of_delivery",
+      "coordinates",
+      "remarks",
+      "documents"
+    ],
     "unavailable": []
   },
   "links": [

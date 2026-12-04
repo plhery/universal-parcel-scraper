@@ -16,18 +16,43 @@
   "timezone": "Europe/Vilnius",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "samus",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "delivery_tracking_number"
+  ],
   "portal": {
     "url": "https://www.samus.lt/siuntu-sekimas/?id={trackingNumber}",
     "searchUrl": "https://www.samus.lt/siuntu-sekimas/",
     "helpUrl": "https://www.samus.lt/kontaktai/",
     "canaryUrl": "https://www.samus.lt/siuntu-sekimas/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "delivery_tracking_number",
+      "canonical_tracking_number",
+      "progress_rail",
+      "delivery_options"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "canonical_tracking_number",
+      "progress_rail",
+      "delivery_options"
+    ],
     "unavailable": []
   },
   "links": [

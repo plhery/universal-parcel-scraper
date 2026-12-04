@@ -473,6 +473,7 @@ import { adapter as codeTransport } from '../carriers/code-transport/adapter.js'
 import { adapter as codexpress } from '../carriers/codexpress/adapter.js';
 import { adapter as colisPrive } from '../carriers/colis-prive/adapter.js';
 import { adapter as colisweb } from '../carriers/colisweb/adapter.js';
+import { adapter as collicare } from '../carriers/collicare/adapter.js';
 import { adapter as commerciveParcel } from '../carriers/commercive-parcel/adapter.js';
 import { adapter as comoneExpress } from '../carriers/comone-express/adapter.js';
 import { adapter as conceptFreight } from '../carriers/concept-freight/adapter.js';
@@ -1903,6 +1904,7 @@ import { adapter as pearlCouriers } from '../carriers/pearl-couriers/adapter.js'
 import { adapter as pecom } from '../carriers/pecom/adapter.js';
 import { adapter as peddler } from '../carriers/peddler/adapter.js';
 import { adapter as pedroCambeiro } from '../carriers/pedro-cambeiro/adapter.js';
+import { adapter as pegasusLogistics } from '../carriers/pegasus-logistics/adapter.js';
 import { adapter as pelicanExpress } from '../carriers/pelican-express/adapter.js';
 import { adapter as pengchengda } from '../carriers/pengchengda/adapter.js';
 import { adapter as penguinBox } from '../carriers/penguin-box/adapter.js';
@@ -1920,6 +1922,7 @@ import { adapter as pfcExpress } from '../carriers/pfc-express/adapter.js';
 import { adapter as pflogistics } from '../carriers/pflogistics/adapter.js';
 import { adapter as phantomCouriers } from '../carriers/phantom-couriers/adapter.js';
 import { adapter as phlpost } from '../carriers/phlpost/adapter.js';
+import { adapter as pigeonExpress } from '../carriers/pigeon-express/adapter.js';
 import { adapter as pigeonship } from '../carriers/pigeonship/adapter.js';
 import { adapter as pilotFreight } from '../carriers/pilot-freight/adapter.js';
 import { adapter as pinAg } from '../carriers/pin-ag/adapter.js';
@@ -2146,6 +2149,7 @@ import { adapter as saiyascm } from '../carriers/saiyascm/adapter.js';
 import { adapter as salamPacificIndonesiaLines } from '../carriers/salam-pacific-indonesia-lines/adapter.js';
 import { adapter as sallaumLines } from '../carriers/sallaum-lines/adapter.js';
 import { adapter as sameday } from '../carriers/sameday/adapter.js';
+import { adapter as samus } from '../carriers/samus/adapter.js';
 import { adapter as sandahls } from '../carriers/sandahls/adapter.js';
 import { adapter as sanheYuntong } from '../carriers/sanhe-yuntong/adapter.js';
 import { adapter as sanmuzi } from '../carriers/sanmuzi/adapter.js';
@@ -2546,6 +2550,7 @@ import { adapter as transportersLogistics } from '../carriers/transporters-logis
 import { adapter as transportesCardosoIrmao } from '../carriers/transportes-cardoso-irmao/adapter.js';
 import { adapter as transportesChevalier } from '../carriers/transportes-chevalier/adapter.js';
 import { adapter as transportesRapex } from '../carriers/transportes-rapex/adapter.js';
+import { adapter as transpress } from '../carriers/transpress/adapter.js';
 import { adapter as transsourense } from '../carriers/transsourense/adapter.js';
 import { adapter as trendyolExpress } from '../carriers/trendyol-express/adapter.js';
 import { adapter as trilhosDinamicos } from '../carriers/trilhos-dinamicos/adapter.js';
@@ -2711,6 +2716,7 @@ import { adapter as worldFirst } from '../carriers/world-first/adapter.js';
 import { adapter as worldPackage } from '../carriers/world-package/adapter.js';
 import { adapter as wpGround } from '../carriers/wp-ground/adapter.js';
 import { adapter as wpeFreightServices } from '../carriers/wpe-freight-services/adapter.js';
+import { adapter as wpx } from '../carriers/wpx/adapter.js';
 import { adapter as wulubaInternational } from '../carriers/wuluba-international/adapter.js';
 import { adapter as wusudaInternational } from '../carriers/wusuda-international/adapter.js';
 import { adapter as wynnExpress } from '../carriers/wynn-express/adapter.js';
@@ -2998,6 +3004,7 @@ import { adapter as zhuoyueGaopin } from '../carriers/zhuoyue-gaopin/adapter.js'
 import { adapter as ziegler } from '../carriers/ziegler/adapter.js';
 import { adapter as zim } from '../carriers/zim/adapter.js';
 import { adapter as zimpost } from '../carriers/zimpost/adapter.js';
+import { adapter as zipasgo } from '../carriers/zipasgo/adapter.js';
 import { adapter as zmcExpress } from '../carriers/zmc-express/adapter.js';
 import { adapter as znlogic } from '../carriers/znlogic/adapter.js';
 import { adapter as zonace } from '../carriers/zonace/adapter.js';
@@ -3488,6 +3495,7 @@ export const REGISTRY: RegistryDefinition = {
     "codexpress": codexpress,
     "colis-prive": colisPrive,
     "colisweb": colisweb,
+    "collicare": collicare,
     "commercive-parcel": commerciveParcel,
     "comone-express": comoneExpress,
     "concept-freight": conceptFreight,
@@ -4918,6 +4926,7 @@ export const REGISTRY: RegistryDefinition = {
     "pecom": pecom,
     "peddler": peddler,
     "pedro-cambeiro": pedroCambeiro,
+    "pegasus-logistics": pegasusLogistics,
     "pelican-express": pelicanExpress,
     "pengchengda": pengchengda,
     "penguin-box": penguinBox,
@@ -4935,6 +4944,7 @@ export const REGISTRY: RegistryDefinition = {
     "pflogistics": pflogistics,
     "phantom-couriers": phantomCouriers,
     "phlpost": phlpost,
+    "pigeon-express": pigeonExpress,
     "pigeonship": pigeonship,
     "pilot-freight": pilotFreight,
     "pin-ag": pinAg,
@@ -5161,6 +5171,7 @@ export const REGISTRY: RegistryDefinition = {
     "salam-pacific-indonesia-lines": salamPacificIndonesiaLines,
     "sallaum-lines": sallaumLines,
     "sameday": sameday,
+    "samus": samus,
     "sandahls": sandahls,
     "sanhe-yuntong": sanheYuntong,
     "sanmuzi": sanmuzi,
@@ -5561,6 +5572,7 @@ export const REGISTRY: RegistryDefinition = {
     "transportes-cardoso-irmao": transportesCardosoIrmao,
     "transportes-chevalier": transportesChevalier,
     "transportes-rapex": transportesRapex,
+    "transpress": transpress,
     "transsourense": transsourense,
     "trendyol-express": trendyolExpress,
     "trilhos-dinamicos": trilhosDinamicos,
@@ -5726,6 +5738,7 @@ export const REGISTRY: RegistryDefinition = {
     "world-package": worldPackage,
     "wp-ground": wpGround,
     "wpe-freight-services": wpeFreightServices,
+    "wpx": wpx,
     "wuluba-international": wulubaInternational,
     "wusuda-international": wusudaInternational,
     "wynn-express": wynnExpress,
@@ -6013,6 +6026,7 @@ export const REGISTRY: RegistryDefinition = {
     "ziegler": ziegler,
     "zim": zim,
     "zimpost": zimpost,
+    "zipasgo": zipasgo,
     "zmc-express": zmcExpress,
     "znlogic": znlogic,
     "zonace": zonace,
@@ -6635,7 +6649,7 @@ export const REGISTRY: RegistryDefinition = {
     "colis-gros-volume": "universal",
     "colis-prive": "colis-prive",
     "colisweb": "colisweb",
-    "collicare": "universal",
+    "collicare": "collicare",
     "commercive-parcel": "commercive-parcel",
     "comone-express": "comone-express",
     "comoros-post": "universal",
@@ -8415,7 +8429,7 @@ export const REGISTRY: RegistryDefinition = {
     "pecom": "pecom",
     "peddler": "peddler",
     "pedro-cambeiro": "pedro-cambeiro",
-    "pegasus-logistics": "universal",
+    "pegasus-logistics": "pegasus-logistics",
     "pelican-express": "pelican-express",
     "pengchengda": "pengchengda",
     "penguin-box": "penguin-box",
@@ -8443,7 +8457,7 @@ export const REGISTRY: RegistryDefinition = {
     "pickupp": "universal",
     "pickupp-sg": "universal",
     "pickwings": "universal",
-    "pigeon-express": "universal",
+    "pigeon-express": "pigeon-express",
     "pigeonship": "pigeonship",
     "piggy-express": "universal",
     "pilot-freight": "pilot-freight",
@@ -8734,7 +8748,7 @@ export const REGISTRY: RegistryDefinition = {
     "sameday": "sameday",
     "samex": "universal",
     "samoa-post": "universal",
-    "samus": "universal",
+    "samus": "samus",
     "san-marino-mail": "universal",
     "sandahls": "sandahls",
     "sanhe-yuntong": "sanhe-yuntong",
@@ -9227,7 +9241,7 @@ export const REGISTRY: RegistryDefinition = {
     "transportes-condesa": "universal",
     "transportes-rapex": "transportes-rapex",
     "transports-besson": "universal",
-    "transpress": "universal",
+    "transpress": "transpress",
     "transsourense": "transsourense",
     "travel-express": "universal",
     "treggo": "universal",
@@ -9452,7 +9466,7 @@ export const REGISTRY: RegistryDefinition = {
     "world-package": "world-package",
     "wp-ground": "wp-ground",
     "wpe-freight-services": "wpe-freight-services",
-    "wpx": "universal",
+    "wpx": "wpx",
     "wse-logistics": "universal",
     "wuluba-international": "wuluba-international",
     "wusuda-international": "wusuda-international",
@@ -9765,7 +9779,7 @@ export const REGISTRY: RegistryDefinition = {
     "ziegler": "ziegler",
     "zim": "zim",
     "zimpost": "zimpost",
-    "zipasgo": "universal",
+    "zipasgo": "zipasgo",
     "zippd": "universal",
     "zippee": "universal",
     "zmc-express": "zmc-express",

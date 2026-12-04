@@ -17,18 +17,48 @@
   "timezone": "Europe/Sofia",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "pigeon-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta"
+  ],
   "portal": {
     "url": "https://track.pigeonexpress.com/?tracking_number={trackingNumber}",
     "searchUrl": "https://track.pigeonexpress.com/",
     "helpUrl": "https://pigeonexpress.com/contact",
     "canaryUrl": "https://track.pigeonexpress.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "weight",
+      "progress_rail",
+      "related_tracking_numbers",
+      "office_addresses"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta"
+    ],
+    "discarded": [
+      "weight",
+      "progress_rail",
+      "related_tracking_numbers",
+      "office_addresses"
+    ],
     "unavailable": []
   },
   "links": [

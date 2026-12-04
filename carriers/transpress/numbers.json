@@ -2,6 +2,30 @@
   "carrier": "transpress",
   "records": [
     {
+      "number": "14173543",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://transpress.bg/en/prosledjavane",
+        "date": "2026-12-04",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "The example Transpress's tracking form shows in its search field. Its tracker answers it with a delivered shipment from Bozhurishte to Varna."
+    },
+    {
       "number": "362997",
       "role": "shipment",
       "evidence": "public_shipment_report",
@@ -19,7 +43,7 @@
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "The Pleven court record identifies this Transpress waybill and its shipment date. Lookup blocked by verification."
+      "note": "The Pleven court record identifies this Transpress waybill and its shipment date. The tracker no longer holds it."
     },
     {
       "number": "TRIERAA25077",
@@ -39,7 +63,7 @@
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "The Plovdiv court decision identifies the waybill issued when Transpress accepted the consignment. The public tracker requires reCAPTCHA."
+      "note": "The Plovdiv court decision identifies the waybill issued when Transpress accepted the consignment. The tracker no longer holds it."
     }
   ]
 }

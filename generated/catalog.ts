@@ -25119,10 +25119,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Oslo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "collicare",
+      "localClocks": true
     },
     "canaryUrl": "https://www.collicare.no/track-and-trace",
-    "trackingUrlTemplate": "https://www.collicare.no/track-and-trace?s={trackingNumber}",
+    "trackingUrlTemplate": "https://www.collicare.no/track-and-trace#/s/{trackingNumber}",
     "trackingSearchUrl": "https://www.collicare.no/kundeservice/sporing",
     "helpUrl": "https://www.collicare.no/kundeservice/kontakt-oss",
     "linkRules": [
@@ -82227,7 +82228,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Chicago",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "pegasus-logistics",
+      "localClocks": true
     },
     "canaryUrl": "https://partners.pegasuslogistics.com/Tracking/TrackingWithoutLogin",
     "trackingUrlTemplate": "https://partners.pegasuslogistics.com/Tracking/ShipmentTrackingWithoutLogin?ID={trackingNumber}",
@@ -83208,7 +83210,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Sofia",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "pigeon-express",
+      "localClocks": true
     },
     "canaryUrl": "https://track.pigeonexpress.com/",
     "trackingUrlTemplate": "https://track.pigeonexpress.com/?tracking_number={trackingNumber}",
@@ -92353,7 +92356,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Vilnius",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "samus",
+      "localClocks": true
     },
     "canaryUrl": "https://www.samus.lt/siuntu-sekimas/",
     "trackingUrlTemplate": "https://www.samus.lt/siuntu-sekimas/?id={trackingNumber}",
@@ -108147,7 +108151,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Sofia",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "transpress",
+      "localClocks": true
     },
     "canaryUrl": "https://transpress.bg/bg/prosledjavane",
     "trackingUrlTemplate": "https://transpress.bg/bg/prosledjavane?track-number={trackingNumber}",
@@ -115150,7 +115155,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Los_Angeles",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "wpx"
     },
     "canaryUrl": "https://01000.cxtsoftware.net/rapidship/",
     "trackingUrlTemplate": "https://01000.cxtsoftware.net/rapidship/#/track-order;trackingId={trackingNumber}",
@@ -124748,7 +124753,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Vilnius",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "zipasgo",
+      "localClocks": true
     },
     "canaryUrl": "https://zipasgo.com/lt/siuntimas",
     "trackingUrlTemplate": "https://zipasgo.com/lt/siuntimas?tid={trackingNumber}",

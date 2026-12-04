@@ -20,18 +20,44 @@
   "timezone": "Europe/Sofia",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "transpress",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "offset_timestamps"
+  ],
   "portal": {
     "url": "https://transpress.bg/bg/prosledjavane?track-number={trackingNumber}",
     "searchUrl": "https://transpress.bg/bg/prosledjavane",
     "helpUrl": "https://transpress.bg/bg/kontakti",
     "canaryUrl": "https://transpress.bg/bg/prosledjavane",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "offset_timestamps",
+      "driver_name",
+      "coordinates"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "driver_name",
+      "coordinates"
+    ],
     "unavailable": []
   },
   "links": [

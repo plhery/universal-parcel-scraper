@@ -1603,6 +1603,10 @@ import { statusMap as geisPl } from '../../carriers/geis-pl/status.js';
 import { statusMap as dmExpressMe } from '../../carriers/dm-express-me/status.js';
 import { statusMap as courierExpressMalta } from '../../carriers/courier-express-malta/status.js';
 import { statusMap as elitPost } from '../../carriers/elit-post/status.js';
+import { statusMap as collicare } from '../../carriers/collicare/status.js';
+import { statusMap as samus } from '../../carriers/samus/status.js';
+import { statusMap as pigeonExpress } from '../../carriers/pigeon-express/status.js';
+import { statusMap as transpress } from '../../carriers/transpress/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as tondaGlobal } from '../../carriers/tonda-global/status.js';
 import { statusMap as yha } from '../../carriers/yha/status.js';
@@ -2344,6 +2348,10 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'dm-express-me': dmExpressMe,
   'courier-express-malta': courierExpressMalta,
   'elit-post': elitPost,
+  collicare,
+  samus,
+  'pigeon-express': pigeonExpress,
+  transpress,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,

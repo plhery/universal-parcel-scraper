@@ -1,4 +1,15 @@
 {
   "carrier": "transpress",
-  "entries": []
+  "entries": [
+    {"code": "CCCCL", "wording": "Col.Order - Accepted", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The collection order is in the system, before a courier takes the shipment. The English tracking page's step for the tracker's own example number."},
+    {"code": "CCCCL", "wording": "Приета заявка в системата", "stage": "registered", "language": "bg", "confirmedBy": "live", "note": "Order accepted in the system. The Bulgarian tracking page's step for the tracker's own example number."},
+    {"code": "CCCCS", "wording": "Picked up by courier", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The English tracking page's step for the tracker's own example number."},
+    {"code": "CCCCS", "wording": "Взет от куриер", "stage": "accepted", "language": "bg", "confirmedBy": "live", "note": "Picked up by a courier. The Bulgarian tracking page's step for the tracker's own example number."},
+    {"code": "DDDDC", "wording": "In warehouse - to be called", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Held at the destination depot until arranged; in the example the depot delivered it to the door the next morning. The English tracking page's step for the tracker's own example number."},
+    {"code": "DDDDC", "wording": "В склад - до поискване", "stage": "in_transit", "language": "bg", "confirmedBy": "live", "note": "In the warehouse until requested. The Bulgarian tracking page's step for the tracker's own example number."},
+    {"code": "DDDDF", "wording": "Being delivered to client", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The English tracking page's step for the tracker's own example number."},
+    {"code": "DDDDF", "wording": "Доставя се", "stage": "out_for_delivery", "language": "bg", "confirmedBy": "live", "note": "Being delivered. The Bulgarian tracking page's step for the tracker's own example number."},
+    {"code": "FFFFA", "wording": "Delivered - without objections", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The English tracking page's step for the tracker's own example number."},
+    {"code": "FFFFA", "wording": "Доставена - без възражения", "stage": "delivered", "language": "bg", "confirmedBy": "live", "note": "Delivered without objections. The Bulgarian tracking page's step for the tracker's own example number."}
+  ]
 }

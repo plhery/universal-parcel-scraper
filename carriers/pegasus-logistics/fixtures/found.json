@@ -1,0 +1,26 @@
+{
+  "housebill": "10234567",
+  "status": "Delivered",
+  "shipmentDateTime": "2026-11-30T00:00:00",
+  "scheduledDateTime": "2026-12-02T00:00:00",
+  "podDateTime": "2026-12-02T13:22:00",
+  "podName": null,
+  "weight": 42.5,
+  "weightUnit": "LB",
+  "chargeableWeight": 50,
+  "chargeableWeightUnit": "LB",
+  "pieces": 1,
+  "shipperReference": null,
+  "consigneeReference": null,
+  "shipperAddress": null,
+  "consigneeAddress": null,
+  "shipmentMode": "Final Mile",
+  "trackingNotes": [
+    { "note": "Shipment created", "eventDate": "2026-11-30T09:14:00" },
+    { "note": "Picked up from shipper<br>", "eventDate": "2026-11-30T15:40:00" },
+    { "note": "In transit to <b>DALLAS, TX</b> terminal", "eventDate": "2026-12-01T06:05:12.837" },
+    { "note": "Out for delivery", "eventDate": "2026-12-02T08:30:00" },
+    { "note": "Out for delivery", "eventDate": "2026-12-02T08:30:00" },
+    { "note": "Delivered", "eventDate": "2026-12-02T13:22:00" }
+  ]
+}

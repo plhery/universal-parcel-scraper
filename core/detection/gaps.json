@@ -6195,9 +6195,9 @@
   },
   {
     "carrier": "transpress",
-    "pattern": "^(?:\\d{6}|TRIERAA\\d{5})$",
+    "pattern": "^(?:\\d{6}|\\d{8}|TRIERAA\\d{5})$",
     "kind": "open",
-    "reason": "Public court records name these numeric and shipper-prefixed Transpress waybills. Detection leaves Transpress out for both."
+    "reason": "Public court records and the tracking form's example name these numeric and shipper-prefixed Transpress waybills. Detection leaves Transpress out for them."
   },
   {
     "carrier": "tramaco",

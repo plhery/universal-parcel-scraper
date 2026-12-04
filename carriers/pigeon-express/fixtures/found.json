@@ -1,0 +1,71 @@
+{
+  "success": true,
+  "results": [
+    {
+      "trackingCode": "400000000101",
+      "found": true,
+      "data": {
+        "tracking_number": "400000000101",
+        "lifecycle_stage": "delivered",
+        "expected_delivery_date": "13.03.2026",
+        "delivery_date": null,
+        "total_weight": "1.000",
+        "history": [
+          {
+            "status_code": "shipment_registered",
+            "status_name": "Регистрирана пратка",
+            "date": "2026-03-10 09:14",
+            "location": "София"
+          },
+          {
+            "status_code": "shipment_accepted_in_office",
+            "status_name": "Приета в офис",
+            "date": "2026-03-10 16:02",
+            "location": "София",
+            "office": "Офис София",
+            "office_address": "ул. Примерна 1"
+          },
+          {
+            "status_code": "shipment_in_sorting_center",
+            "status_name": "В сортировъчен център",
+            "date": "2026-03-11 06:31",
+            "location": "Пловдив"
+          },
+          {
+            "status_code": "shipment_in_delivery",
+            "status_name": "В доставка",
+            "date": "2026-03-12 08:05",
+            "location": "Пловдив"
+          },
+          {
+            "status_code": "shipment_delivery_attempt_failed",
+            "status_name": "Неуспешен опит за доставка",
+            "date": "2026-03-12 13:47",
+            "location": "Пловдив"
+          },
+          {
+            "status_code": "shipment_delivered_to_office",
+            "status_name": "Доставена до офис",
+            "date": "2026-03-12 17:20",
+            "location": null,
+            "office": "Офис Пловдив"
+          },
+          {
+            "status_code": "shipment_delivered_to_recipient",
+            "status_name": "Взета от получателя",
+            "date": "2026-03-13 11:26",
+            "location": "Пловдив"
+          },
+          {
+            "status_code": "complaint",
+            "status_name": "Рекламация",
+            "date": "2026-03-14 10:02",
+            "location": null
+          }
+        ]
+      },
+      "message": null
+    }
+  ],
+  "message": null
+}

@@ -1,4 +1,9 @@
 {
   "carrier": "collicare",
-  "entries": []
+  "entries": [
+    {"code": "created", "wording": "Booking received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The order is booked; Norwegian \"Ordre opprettet\". The tracking page hides its time when it falls at midnight."},
+    {"code": "terminal_scanned", "wording": "Confirmed at Terminal {terminal}", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A terminal's control scan; Norwegian \"Terminalkontroll skanning Terminal {terminal}\"."},
+    {"code": "terminal_arrived", "wording": "Arrived Terminal {terminal}", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Norwegian \"Ankomstregistrering Terminal {terminal}\"."},
+    {"code": "delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Norwegian \"Levert\". The tracking page reads a shipment of several packages as on its way until every package has one."}
+  ]
 }

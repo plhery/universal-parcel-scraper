@@ -1,0 +1,1 @@
+{"@context":"","@id":"\/api\/customer\/tracking","@type":"Collection","member":[],"view":{"@id":"\/api\/customer\/tracking?trackingId=ZZ0000000001","@type":"PartialCollectionView"},"search":{"@type":"IriTemplate","template":"\/api\/customer\/tracking{?}","variableRepresentation":"BasicRepresentation","mapping":[]}}

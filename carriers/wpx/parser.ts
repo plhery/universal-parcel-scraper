@@ -1,0 +1,164 @@
+/**
+ * WPX's tracker: its tenant (`01000`) of CXT Software's RapidShip portal. The Quick Track page posts the
+ * numbers, joined with ", ", as one JSON string to `CxtWebService/CXTWCF.svc/v2/Shipments/Summaries` with the
+ * search type `TRACKING` and a window of order dates, and lists the reply's `summaries`. A row is an on-demand
+ * order (`ONDEMAND`), with the times it was ordered, picked up and delivered, or a route stop (`ROUTESTOP`), a
+ * pickup or a delivery (`typeDescription`), with the times the driver arrived and completed it. A row also gives
+ * the order number (`id`), the customer's reference (`reference1`), the origin and destination, the delivery
+ * estimate, the person who signed (`pod`) and `statusDescription`, which the page reads only for `CANCELED`.
+ *
+ * Each time is an object whose `timeStamp` is the instant in milliseconds, beside the date, time and zone
+ * abbreviation the page shows on the tenant's clock. A number the tracker does not hold gets no rows.
+ */
+import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { leadingScan } from '../../core/result/unstaged.js';
+import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { clean } from '../../core/transport/text.js';
+import { isRecord } from '../../core/types.js';
+
+export const PROVIDER = 'WPX';
+export const WPX_MAX_BYTES = 512 * 1024;
+/** The page lists twelve rows a page; one lookup asks the first page. */
+export const PAGE_SIZE = 12;
+/** The tracker refuses a window longer than 62 days. */
+const WINDOW_DAYS_BACK = 60;
+const ZONE = 'America/Los_Angeles';
+// WPX publishes no layout: 4 to 30 letters, digits and hyphens, with a digit. A comma would split the search.
+const NUMBER = /^(?=[A-Z-]*\d)[A-Z0-9][A-Z0-9-]{2,28}[A-Z0-9]$/;
+const DAY_MS = 86_400_000;
+
+/** The rows carry milestones, not coded scans: the shared wording rules stage the adapter's labels. */
+export const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
+
+const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
+
+/** A WPX number, upper case and without spaces. */
+export function normalizeWpxNumber(raw: string): string {
+  const number = typeof raw === 'string' && raw.length <= 64 ? raw.toUpperCase().replace(/\s+/gu, '') : '';
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, `${PROVIDER} numbers are 4 to 30 letters, digits and hyphens`);
+  return number;
+}
+
+/** The order dates a lookup searches: the last 60 days on WPX's clock, and tomorrow for a clock ahead of it. */
+export function searchWindow(now: Date): { beginDate: string; endDate: string } {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  const midnight = Date.parse(`${today}T00:00:00Z`);
+  const day = (offset: number) => new Date(midnight + offset * DAY_MS).toISOString().slice(0, 10);
+  return { beginDate: day(-WINDOW_DAYS_BACK), endDate: day(1) };
+}
+
+/** A milestone's instant, or null when the row has none. */
+function readInstant(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  if (!isRecord(value)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid time`);
+  const stamp = value.timeStamp;
+  if (typeof stamp === 'number' && Number.isFinite(stamp) && stamp > 946_684_800_000 && stamp < 8_640_000_000_000_000) {
+    return new Date(stamp).toISOString();
+  }
+  // The page shows a time whenever it has a date: a date without its instant is a changed layout.
+  if (stamp == null && !text(value.formattedDate, 40)) return null;
+  throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid time`);
+}
+
+/** A place as the page shows it, city and state; the address, name and postcode are left out. */
+function place(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (!isRecord(value)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid address`);
+  return [text(value.city, 80), text(value.state, 40)].filter(Boolean).join(', ');
+}
+
+/** Whether the row is the order or reference asked for. */
+function names(row: Record<string, unknown>, number: string, field: 'id' | 'reference1'): boolean {
+  const value = row[field];
+  if (field === 'id') return typeof value === 'number' && /^\d+$/.test(number) && Number(number) === value;
+  return typeof value === 'string' && value.trim().toUpperCase() === number;
+}
+
+/** The row for the number: the order of that number, else the order of that reference, else the only row. */
+function rowFor(rows: readonly Record<string, unknown>[], number: string, total: unknown): Record<string, unknown> {
+  const byId = rows.filter((row) => names(row, number, 'id'));
+  if (byId.length === 1) return byId[0]!;
+  if (byId.length > 1) throw new IndeterminateError(PROVIDER, `${PROVIDER} answered several orders for the number`);
+  const byReference = rows.filter((row) => names(row, number, 'reference1'));
+  const candidates = byReference.length ? byReference : rows;
+  if (candidates.length === 1 && (typeof total !== 'number' || total <= 1 || byReference.length === 1)) return candidates[0]!;
+  // Several orders share a reference, or the search matched rows by a field the reply does not echo.
+  throw new IndeterminateError(PROVIDER, `${PROVIDER} answered several orders for the number`);
+}
+
+type Milestone = { field: string; description: string; at: 'origin' | 'destination' | null };
+
+const ON_DEMAND: readonly Milestone[] = [
+  { field: 'ordered', description: 'Ordered', at: null },
+  { field: 'pickedUp', description: 'Picked up', at: 'origin' },
+  { field: 'delivered', description: 'Delivered', at: 'destination' },
+];
+
+/** A route stop's milestones, worded for its kind; the stop's place is the row's destination. */
+function stopMilestones(kind: string): readonly Milestone[] {
+  if (/pick\s*-?\s*up/iu.test(kind)) {
+    return [{ field: 'arrivalTime', description: 'Driver at the pickup stop', at: 'destination' },
+      { field: 'completedTime', description: 'Picked up', at: 'destination' }];
+  }
+  if (/deliver/iu.test(kind)) {
+    return [{ field: 'arrivalTime', description: 'Driver arrived at the delivery stop', at: 'destination' },
+      { field: 'completedTime', description: 'Delivered', at: 'destination' }];
+  }
+  return [{ field: 'arrivalTime', description: 'Driver at the stop', at: 'destination' },
+    { field: 'completedTime', description: 'Stop completed', at: 'destination' }];
+}
+
+/** The order's milestones newest first, staged by their wording, and its delivery estimate. */
+export function parseWpxReply(body: string, raw: string): CarrierResult {
+  const number = normalizeWpxNumber(raw);
+  let reply: unknown;
+  try {
+    reply = JSON.parse(body);
+  } catch {
+    throw new SchemaError(PROVIDER, `${PROVIDER} returned a reply that is not JSON`);
+  }
+  if (!isRecord(reply)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid reply`);
+  // A refused search answers its error in place of the rows.
+  if (!('summaries' in reply) && (typeof reply.errorCode === 'string' || typeof reply.generalMsg === 'string')) {
+    throw new IndeterminateError(PROVIDER, `${PROVIDER} refused the lookup`);
+  }
+  if (!Array.isArray(reply.summaries) || reply.summaries.length > 100) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid list of orders`);
+  if (!reply.summaries.length) throw new NotFoundError(PROVIDER);
+  if (!reply.summaries.every(isRecord)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid order`);
+  const row = rowFor(reply.summaries, number, reply.totalResults);
+
+  const type = text(row.type, 20).toUpperCase();
+  const milestones = type === 'ONDEMAND' ? ON_DEMAND : type === 'ROUTESTOP' ? stopMilestones(text(row.typeDescription, 40)) : null;
+  if (!milestones) throw new SchemaError(PROVIDER, `${PROVIDER} returned an order of an unknown type`);
+  const places = { origin: place(row.origin), destination: place(row.destination) };
+  const events: CarrierEvent[] = [];
+  const add = (time: string | null, description: string, location: string) => {
+    if (!time) return;
+    const worded = classifyWording(description, 'in_transit');
+    events.push({ time, description, ...(location ? { location } : {}),
+      ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
+  };
+  for (const milestone of milestones) add(readInstant(row[milestone.field]), milestone.description, milestone.at ? places[milestone.at] : '');
+  const canceled = text(row.statusDescription, 40).toUpperCase() === 'CANCELED';
+  if (canceled) add(readInstant(row.statusTimestamp), 'Canceled', '');
+  if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
+
+  // Newest first; the milestones' own order breaks ties.
+  events.reverse().sort((a, b) => (a.time! < b.time! ? 1 : a.time! > b.time! ? -1 : 0));
+  const latest = events[0]!;
+  // A canceled order stays canceled whatever its milestones; the page marks it so with or without a time.
+  const lead = canceled ? { stage: 'exception', stage_source: classifyWording('Canceled', 'in_transit').source } : leadingScan(events, statusMap);
+  const stage = lead?.stage as Stage | undefined;
+  const done = events.some((event) => event.stage === 'delivered');
+  const eta = done || canceled ? null : readInstant(row.deliverEta);
+  return {
+    status: stage ? languageStageStatus(stage) : 'unknown',
+    ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
+    last_status_text: latest.description!,
+    last_update: latest.time!,
+    expected_delivery: eta,
+    events,
+  };
+}

@@ -1,6 +1,6 @@
 # Pigeon Express
 
-Pigeon Express parcels use enabled universal providers. There is no dedicated adapter.
+Pigeon Express parcels are tracked on its own tracker.
 
 ## Numbers
 
@@ -12,21 +12,39 @@ continues under a new reference number.
 Twelve digits are shared with FedEx and many other carriers, and the package barcode reads as
 thirteen digits once the dash is stripped, so no rule claims either form.
 
+## How it works
+
+The tracking page posts `{"tracking_code": …}` to `track.pigeonexpress.com/track` with the CSRF token of its
+meta tag, which is empty, and the route takes it without a session or CAPTCHA. The adapter posts the same and
+reads the result for the number: the shipment's reference, its expected delivery date and its history, each event
+with its status code, name, date and place. A lookup that fails to reach the tracker or hangs gets one more try.
+
+- `found: false` with "Пратката не е намерена", "shipment not found", is a number the tracker does not hold:
+  not found.
+- A shipment without history has no history yet.
+- A refusal, a `found: false` with another message, or a shipment under another reference is inconclusive.
+  HTTP 429 is a rate limit, and another HTTP answer an unavailable tracker.
+
+## Notes
+
+- Events are staged by their status codes: those the API documentation words, recorded in `statuses.json`,
+  and those the tracking page's icon and progress maps list. A complaint and a redirection request move nothing,
+  so a delivery stands under them. Names are in Bulgarian, which the shared wording rules do not read, so an
+  event with another code has no stage.
+- An event named only "DELIVERY" with a linked shipment takes the page's name for its code; the linked shipment's
+  number is left out, and the adapter does not follow it.
+- The expected delivery date is dropped once the shipment is collected or stopped, as the page drops it.
+- An event's date has no zone and the page shows it unchanged, so it is kept as a wall clock.
+- No public number is known to be live, so the found reply is synthetic, in the layout the tracking page's
+  script reads.
+
 ## Links
 
 The public tracker opens one shipment from its `tracking_number` parameter, as the API
 documentation describes.
 
-## Why there is no adapter
-
-The tracker reads a shipment without a sign-in or CAPTCHA: the page gives a CSRF token and a
-session cookie, and its script posts `{"tracking_code": …}` to `track.pigeonexpress.com/track`.
-An unknown number, the documentation's examples included, gets `found: false` and "Пратката не
-е намерена". The page's script reads a found shipment's `history`, oldest first, each entry with
-a `status_code` and a `lifecycle_stage`. No public page shows a current shipment number, so a
-found reply has not been seen.
-
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `PIGEON_EXPRESS_TRACKING_NUMBER` outside the repository for a found parcel and run
+`npm run test:carriers:live -- carriers/pigeon-express`. The not-found check asks an invented number, or
+`PIGEON_EXPRESS_UNKNOWN_NUMBER` when set.
