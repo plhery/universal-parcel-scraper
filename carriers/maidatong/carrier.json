@@ -1,0 +1,87 @@
+{
+  "id": "maidatong",
+  "displayName": "Maidatong International",
+  "aliases": [
+    "迈达通国际",
+    "迈达通国际物流",
+    "深圳市迈达通国际物流有限公司",
+    "Shenzhen Maidatong International Logistics",
+    "MDTGJ"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1a4fa0"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "maidatong",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta",
+    "destination_country",
+    "delivered_at",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://mdt.linkl.com.cn/tracking/result.html?nos={trackingNumber}",
+    "searchUrl": "https://mdt.linkl.com.cn/tracking/",
+    "helpUrl": "https://www.maidatong.com/",
+    "canaryUrl": "https://mdt.linkl.com.cn/tracking/result.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "eta",
+      "destination_country",
+      "delivered_at",
+      "offset_timestamps",
+      "parcel_count",
+      "delivery_tracking_number",
+      "signature"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "eta",
+      "destination_country",
+      "delivered_at",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "parcel_count",
+      "delivery_tracking_number",
+      "signature"
+    ],
+    "unavailable": [
+      "weight"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "mdt.linkl.com.cn"
+      ],
+      "pathPattern": "^/tracking/result\\.html$",
+      "params": [
+        "nos"
+      ]
+    }
+  ],
+  "detection": []
+}

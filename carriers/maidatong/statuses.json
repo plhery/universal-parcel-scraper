@@ -1,0 +1,23 @@
+{
+  "carrier": "maidatong",
+  "entries": [
+    {
+      "code": "200",
+      "wording": "已送达",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "WAYBILL_STATUS_DELIVERED in the LinkL tracking page's result.js, the same script on Maidatong's tenant: a waybill, or a piece's row, in this state is shown as delivered (已送达, 已签收)."
+    },
+    {
+      "code": "230",
+      "wording": "异常",
+      "stage": "exception",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "WAYBILL_STATUS_ALERT in the LinkL tracking page's result.js, the same script on Maidatong's tenant: a waybill in this state is shown as an exception (异常)."
+    }
+  ]
+}
