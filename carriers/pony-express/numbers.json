@@ -12,7 +12,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -28,7 +28,7 @@
           "dpd-ie"
         ]
       },
-      "note": "Archived lookup on Pony Express's own tracker; the opened capture shows the form with an empty result table, so the history was not visible."
+      "note": "Archived lookup on Pony Express's own tracker; the opened capture shows the form with an empty result table, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
     },
     {
       "number": "22-6769-0018",
@@ -41,7 +41,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -57,7 +57,7 @@
           "dpd-ie"
         ]
       },
-      "note": "Archived lookup on Pony Express's own tracker; the capture holds the site's anti-bot challenge, so the history was not visible."
+      "note": "Archived lookup on Pony Express's own tracker; the capture holds the site's anti-bot challenge, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
     },
     {
       "number": "30-0120-0235",
@@ -70,7 +70,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -87,7 +87,7 @@
           "gls-hu"
         ]
       },
-      "note": "Archived lookup on Pony Express's own tracker; the capture holds the site's anti-bot challenge, so the history was not visible."
+      "note": "Archived lookup on Pony Express's own tracker; the capture holds the site's anti-bot challenge, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
     },
     {
       "number": "653492170-0",
@@ -100,7 +100,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -117,7 +117,7 @@
           "dpd-ie"
         ]
       },
-      "note": "Archived lookup on Pony Express's own tracker; the capture holds the site's anti-bot challenge, so the history was not visible."
+      "note": "Archived lookup on Pony Express's own tracker; the capture holds the site's anti-bot challenge, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
     },
     {
       "number": "17-7780-1465",
@@ -130,7 +130,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -149,7 +149,7 @@
           "gls-es"
         ]
       },
-      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible."
+      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
     },
     {
       "number": "18-0912-2601",
@@ -162,7 +162,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -180,7 +180,7 @@
           "gls-es"
         ]
       },
-      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible."
+      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
     },
     {
       "number": "21-8168-8168",
@@ -193,7 +193,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -209,7 +209,7 @@
           "dpd-ie"
         ]
       },
-      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible."
+      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
     },
     {
       "number": "PN50046429",
@@ -222,7 +222,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -232,7 +232,7 @@
           "tnt-it"
         ]
       },
-      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible."
+      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
     },
     {
       "number": "PN50122965",
@@ -245,7 +245,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -255,7 +255,7 @@
           "tnt-it"
         ]
       },
-      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible."
+      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
     },
     {
       "number": "E202881612140229",
@@ -268,7 +268,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -277,7 +277,7 @@
           "royal-mail"
         ]
       },
-      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible."
+      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
     },
     {
       "number": "E204331705150025",
@@ -290,7 +290,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -299,7 +299,7 @@
           "royal-mail"
         ]
       },
-      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible."
+      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
     },
     {
       "number": "RU170511-221402",
@@ -312,13 +312,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible."
+      "note": "Archived lookup on Pony Express's own tracker address; the capture is a redirect and was not opened, so the history was not visible. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
     },
     {
       "number": "EKTRU6677036526YQ",
@@ -338,7 +338,7 @@
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "Archived lookup on Pony Express's own tracker; the capture holds the site's anti-bot challenge, so the history was not visible. Its YQ suffix is the layout of marketplace import numbers, so it may be a partner's number that Pony Express delivered."
+      "note": "Archived lookup on Pony Express's own tracker; the capture holds the site's anti-bot challenge, so the history was not visible. Its YQ suffix is the layout of marketplace import numbers, so it may be a partner's number that Pony Express delivered. The lookup behind the tracking page of Pony Express's Kazakh site returns its dated scans."
     }
   ]
 }

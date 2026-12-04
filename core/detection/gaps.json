@@ -3800,7 +3800,7 @@
     "carrier": "pony-express",
     "pattern": "^(?:PN\\d{8}|E\\d{15}|RU\\d{12})$",
     "kind": "by_design",
-    "reason": "Pony Express e-commerce numbers were seen only as archived lookups without a visible result, too little to claim the layouts."
+    "reason": "Pony Express e-commerce numbers come from a few archived lookups, too few to claim the layouts."
   },
   {
     "carrier": "pos-indonesia",

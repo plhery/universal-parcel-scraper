@@ -1,4 +1,154 @@
 {
   "carrier": "pony-express",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Заявка на выполнение доставки Вашего заказа поступила. Ожидается прибытие отправления.",
+      "language": "ru",
+      "english": "Pre-order received",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "An online shop's order is booked for delivery; the parcel has not reached Pony Express yet."
+    },
+    {
+      "wording": "Отправление принято у отправителя",
+      "language": "ru",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "Pony Express collected the shipment from its sender."
+    },
+    {
+      "wording": "Принято весогабаритное измерение",
+      "language": "ru",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "The shipment was weighed and measured at the terminal that took it in."
+    },
+    {
+      "wording": "Ожидается прибытие в страну получателя",
+      "language": "ru",
+      "english": "International Transit Started",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "A shipment from abroad is on its way to the recipient's country."
+    },
+    {
+      "wording": "Ваше отправление прибыло в страну назначения. Ожидается таможенное оформление.",
+      "language": "ru",
+      "english": "Arrived at Bonded Warehouse",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "A shipment from abroad reached the recipient's country and waits for customs clearance; the English wording also reads Ready for customs clearance."
+    },
+    {
+      "wording": "Вам направлена оферта. Подтвердите, пожалуйста, персональные данные для таможенного оформления.",
+      "language": "ru",
+      "english": "Public offer sent",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "The recipient is asked to confirm their personal details for customs clearance."
+    },
+    {
+      "wording": "Ваши персональные данные в оферте успешно подтверждены.",
+      "language": "ru",
+      "english": "Public Offer Confirmed / Greenlight",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "The recipient confirmed their personal details for customs clearance."
+    },
+    {
+      "wording": "Ваше отправление проходит процедуру таможенного декларирования.",
+      "language": "ru",
+      "english": "Awaiting Customs Clearance",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "The shipment is being declared to customs."
+    },
+    {
+      "wording": "Отправление находится на проверке у таможенных органов. Таможенный досмотр может занимать 10 рабочих дней.",
+      "language": "ru",
+      "english": "On Hold . Pending Customs Inspection on Arrival",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "Customs is inspecting the shipment."
+    },
+    {
+      "wording": "Таможенное оформление Вашего отправления завершено.",
+      "language": "ru",
+      "english": "Released From Customs",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Customs released the shipment."
+    },
+    {
+      "wording": "Ваше отправление находится в пути на склад для обработки и последующей передачи в доставку.",
+      "language": "ru",
+      "english": "Depart Facility",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "After customs the shipment travels to a Pony Express warehouse for delivery."
+    },
+    {
+      "wording": "Отправление прибыло на сортировочный склад",
+      "language": "ru",
+      "english": "Arrived HUB",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The shipment arrived at the sorting terminal the scan names; at the last terminal the English wording reads Arrived at the Destination."
+    },
+    {
+      "wording": "Отправление готово к убытию с терминала.",
+      "language": "ru",
+      "english": "Shipment Consolidated, ready for departure",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The shipment is loaded for departure from the terminal the scan names."
+    },
+    {
+      "wording": "Отправление в пути.",
+      "language": "ru",
+      "english": "Depart HUB",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The shipment left the terminal the scan names."
+    },
+    {
+      "wording": "Отправление в пути",
+      "language": "ru",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The same departure, written without its full stop."
+    },
+    {
+      "wording": "Отправление передано курьеру для доставки",
+      "language": "ru",
+      "english": "Out for Delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "note": "A courier took the shipment out for delivery."
+    },
+    {
+      "wording": "Отправление готово к выдаче. Пункт выдачи Вы можете уточнить в онлайн-чате компании.",
+      "language": "ru",
+      "english": "Ready for Pick-up At the Delivery Point",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "note": "The shipment waits at a pickup point, which the company's chat names."
+    },
+    {
+      "wording": "Отправление не вручено: получатель перенес дату доставки",
+      "language": "ru",
+      "english": "Reschedule Response Message Received from Recipient",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "note": "Not delivered: the recipient moved the delivery to another day."
+    },
+    {
+      "wording": "Доставлен",
+      "language": "ru",
+      "english": "Delivered to recipient",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "Delivered; the tracker names who signed for it."
+    }
+  ]
 }

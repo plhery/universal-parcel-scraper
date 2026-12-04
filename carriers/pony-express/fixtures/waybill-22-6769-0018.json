@@ -1,0 +1,96 @@
+{
+ "result": {
+  "22-6769-0018": {
+   "tariff": {
+    "WaybillNum": "22-6769-0018",
+    "EventDT": "06.02.2018",
+    "EventTM": "18:25",
+    "EventType": "Отправление прибыло на сортировочный склад (Санкт-Петербург)",
+    "Consignee": null,
+    "From": "Санкт-Петербург",
+    "To": "Мурманск",
+    "EndDelivery": "08.02.2018",
+    "EventTypeEng": "Arrived HUB (Saint Petersburg)",
+    "FromEng": null,
+    "ToEng": null,
+    "ConsigneeEng": null,
+    "WaybillNumberEng": "22-6769-0018"
+   },
+   "1:tariff": {
+    "WaybillNum": "22-6769-0018",
+    "EventDT": "07.02.2018",
+    "EventTM": "07:00",
+    "EventType": "Отправление готово к убытию с терминала. (Санкт-Петербург)",
+    "Consignee": null,
+    "From": "Санкт-Петербург",
+    "To": "Мурманск",
+    "EndDelivery": "08.02.2018",
+    "EventTypeEng": null,
+    "FromEng": null,
+    "ToEng": null,
+    "ConsigneeEng": null,
+    "WaybillNumberEng": "22-6769-0018"
+   },
+   "2:tariff": {
+    "WaybillNum": "22-6769-0018",
+    "EventDT": "07.02.2018",
+    "EventTM": "07:51",
+    "EventType": "Отправление в пути. (Санкт-Петербург)",
+    "Consignee": null,
+    "From": "Санкт-Петербург",
+    "To": "Мурманск",
+    "EndDelivery": "08.02.2018",
+    "EventTypeEng": "Depart HUB (Saint Petersburg)",
+    "FromEng": null,
+    "ToEng": null,
+    "ConsigneeEng": null,
+    "WaybillNumberEng": "22-6769-0018"
+   },
+   "3:tariff": {
+    "WaybillNum": "22-6769-0018",
+    "EventDT": "08.02.2018",
+    "EventTM": "09:30",
+    "EventType": "Отправление прибыло на сортировочный склад (Мурманск)",
+    "Consignee": null,
+    "From": "Санкт-Петербург",
+    "To": "Мурманск",
+    "EndDelivery": "08.02.2018",
+    "EventTypeEng": "Arrived at the Destination (Murmansk)",
+    "FromEng": null,
+    "ToEng": null,
+    "ConsigneeEng": null,
+    "WaybillNumberEng": "22-6769-0018"
+   },
+   "4:tariff": {
+    "WaybillNum": "22-6769-0018",
+    "EventDT": "08.02.2018",
+    "EventTM": "10:21",
+    "EventType": "Отправление передано курьеру для доставки (Мурманск)",
+    "Consignee": null,
+    "From": "Санкт-Петербург",
+    "To": "Мурманск",
+    "EndDelivery": "08.02.2018",
+    "EventTypeEng": "Out for Delivery (Murmansk)",
+    "FromEng": null,
+    "ToEng": null,
+    "ConsigneeEng": null,
+    "WaybillNumberEng": "22-6769-0018"
+   },
+   "5:tariff": {
+    "WaybillNum": "22-6769-0018",
+    "EventDT": "08.02.2018",
+    "EventTM": "13:20",
+    "EventType": "Доставлен",
+    "Consignee": "ИВАНОВ",
+    "From": "Санкт-Петербург",
+    "To": "Мурманск",
+    "EndDelivery": "08.02.2018",
+    "EventTypeEng": "Delivered to recipient",
+    "FromEng": null,
+    "ToEng": null,
+    "ConsigneeEng": "Signature: IVANOV",
+    "WaybillNumberEng": "22-6769-0018"
+   }
+  }
+ }
+}
