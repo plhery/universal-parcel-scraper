@@ -1,0 +1,9 @@
+{"success":true,"message":null,"code":200,"result":[
+{"jobNo":"HZ990101017","refno":"REF-990101","transferNo":"","deliveryExpressNo":"","fbaNo":"FBA99010101","bizTraceVos":[
+{"haulageNo":"","cntNo":"","traceName":"已签收","traceNameEng":"Delivered","remarks":"POD uploaded","ctryNameEng":"United States","districtName":"CA","cityName":"Ontario","postCode":"91761","traceTime":"2099-01-20 15:30:00"},
+{"haulageNo":"","cntNo":"","traceName":"已开船","traceNameEng":"","remarks":null,"ctryNameEng":"","districtName":"","cityName":"","postCode":"","traceTime":"2099-01-05 22:10"},
+{"haulageNo":"","cntNo":"","traceName":"已开船","traceNameEng":"","remarks":null,"ctryNameEng":"","districtName":"","cityName":"","postCode":"","traceTime":"2099-01-05 22:10"},
+{"haulageNo":"","cntNo":"","traceName":"已入仓","traceNameEng":"Received at warehouse","remarks":"","ctryNameEng":"China","districtName":"","cityName":"Shenzhen","postCode":"","traceTime":"2099-01-03"},
+{"haulageNo":"","cntNo":"","traceName":"预计到港","traceNameEng":"","remarks":"","traceTime":""}
+],"railTraceVos":[{"cntno":"TEST9901017","traces":[{"traceName":"Departed Yantian","traceTime":"2099-01-06 08:00:00","eta":""}]}]}
+],"key":null,"timestamp":4071000000000}

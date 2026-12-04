@@ -1563,6 +1563,7 @@ import { statusMap as equatorIntl } from '../../carriers/equator-intl/status.js'
 import { statusMap as newpackets } from '../../carriers/newpackets/status.js';
 import { statusMap as eSuda } from '../../carriers/e-suda/status.js';
 import { statusMap as femtoo } from '../../carriers/femtoo/status.js';
+import { statusMap as cosmartCargo } from '../../carriers/cosmart-cargo/status.js';
 import { statusMap as ctcExpress } from '../../carriers/ctc-express/status.js';
 import { statusMap as kerryExpressTw } from '../../carriers/kerry-express-tw/status.js';
 import { statusMap as xportel } from '../../carriers/xportel/status.js';
@@ -2338,6 +2339,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   newpackets,
   'e-suda': eSuda,
   femtoo,
+  'cosmart-cargo': cosmartCargo,
   'ctc-express': ctcExpress,
   'kerry-express-tw': kerryExpressTw,
   xportel,

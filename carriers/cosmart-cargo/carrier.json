@@ -1,0 +1,67 @@
+{
+  "id": "cosmart-cargo",
+  "displayName": "Cosmart Cargo",
+  "aliases": [
+    "HUIZT",
+    "汇智通",
+    "汇智通国际",
+    "汇智通国际货运代理有限公司",
+    "COSMART CARGO SERVICES CO.,LIMITED",
+    "Shenzhen COSMART International Freight Forwarding Co., Ltd."
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "KR"
+    ]
+  },
+  "brand": {
+    "color": "#6a1b9a"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "cosmart-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "searchUrl": "https://fms.yunwuyun.com/routes-ywy.html?tenantCode=HZT",
+    "canaryUrl": "https://fms.yunwuyun.com/routes-ywy.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "weight",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "weight",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "service_name",
+      "provider_code",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
