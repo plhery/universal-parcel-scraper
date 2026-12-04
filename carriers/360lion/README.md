@@ -33,6 +33,10 @@ scan without one.
 A country code is read as the scan's place only when that country's clocks show the stated
 offset: the reply can give a scan in China the destination's code, as on a domestic courier's
 pickup at "+8" coded MX.
+J&T Mexico's rows give no place and name their town in brackets before the wording ("【Town】Tu envío
+ha llegado a…"). That town is the scan's place, in the destination country when its clocks show the
+offset; the wording keeps it, as relayed J&T Mexico rows do elsewhere. 360Lion's English milestone
+for the same step, a few seconds apart, stays as its own row.
 
 The reply lists the parcel by its number, and must list the requested one.
 

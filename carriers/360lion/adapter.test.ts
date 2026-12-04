@@ -120,6 +120,18 @@ describe('360Lion guest adapter', () => {
     expect(newest({ timeZone: '-8', location: 'MX' }).events![0]!.location).toBe('Mexico');
     expect(newest({ timeZone: '+8', location: 'CN' }).events![0]!.location).toBe('China');
     expect(newest({ timeZone: '+8', location: 'PVG' }).events![0]!.location).toBe('PVG');
+    // J&T Mexico's town in brackets before its wording, on rows the reply gives no place: in the country the reply
+    // names, else the destination's when its clocks show the offset; the wording keeps it.
+    const town = (fields: Record<string, unknown>) => parseLion(changed(p => {
+      p.destinationCountryEn = 'MEXICO';
+      p.trackItemList.unshift(scan({ timeZone: '-6', location: '', oriDescription: '【Villa Uno】Tu envío ha llegado a【SITE.pdv】', ...fields }));
+    }).data, NUMBER).events![0]!;
+    expect(town({})).toMatchObject({ location: 'Villa Uno, Mexico', description: '【Villa Uno】Tu envío ha llegado a【SITE.pdv】' });
+    expect(town({ location: 'MX' }).location).toBe('Villa Uno, Mexico');
+    expect(town({ timeZone: '+8' }).location).toBe('Villa Uno');
+    expect(town({ location: 'NLU' }).location).toBe('NLU');
+    expect(town({ oriDescription: '【】Tu envío ha llegado a【SITE.pdv】' }).location).toBeUndefined();
+    expect(town({ oriDescription: 'package arrived at delivery office' }).location).toBeUndefined();
     expect(() => newest({ oriDescription: '', description: ' ' })).toThrowError(expect.objectContaining({ kind: 'schema' }));
   });
 

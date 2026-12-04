@@ -90,6 +90,21 @@ function placeOf(value: unknown, time: string): string {
   return /^[A-Z]{3}$/.test(code) ? code : '';
 }
 
+// The last mile's town, which J&T Mexico writes in brackets before its wording ("【Town】Tu envío ha llegado a
+// 【LEN-Medina.pdv】") on rows the reply gives no place.
+const LEADING_TOWN = /^【([^【】]{1,60})】/u;
+
+/**
+ * A scan's place with the town its wording leads with: the town in the country the reply names, or else in the
+ * destination country when its clocks show the scan's offset. An airport code stays as it is.
+ */
+function townPlace(place: string, description: string, destination: string | null, time: string): string {
+  const town = clean(LEADING_TOWN.exec(description)?.[1], 60);
+  if (!town || /^[A-Z]{3}$/.test(place)) return place;
+  const country = place || (destination && countryShows(destination, time) ? countryName(destination, 'en') : '');
+  return country ? `${town}, ${country}` : town;
+}
+
 export function parseLion(data: unknown, rawNumber: string): CarrierResult {
   const number = normalizeLionNumber(rawNumber);
   if (!isRecord(data) || !Array.isArray(data.trackList) || data.trackList.length > 50) throw new SchemaError(PROVIDER, '360Lion returned no parcel list');
@@ -101,6 +116,8 @@ export function parseLion(data: unknown, rawNumber: string): CarrierResult {
   const filed = group === null ? null : lionGroup(group);
   if (filed === undefined) throw new SchemaError(PROVIDER, '360Lion filed the parcel under a group it does not name');
 
+  // The page names the destination country in English ("ARGENTINA").
+  const destination = countryCode(clean(parcel.destinationCountryEn, 60));
   const listed = parcel.trackItemList ?? [];
   if (!Array.isArray(listed) || listed.length > 300 || !listed.every(isRecord)) throw new SchemaError(PROVIDER, '360Lion returned an invalid scan list');
   if (group === 'NOT_FOUNT') {
@@ -116,7 +133,7 @@ export function parseLion(data: unknown, rawNumber: string): CarrierResult {
     const description = clean(item.oriDescription, 300) || clean(item.description, 300);
     if (!description) throw new SchemaError(PROVIDER, '360Lion returned a scan without a wording');
     const stage = lionScan(code)?.stage ?? (typeof item.icon === 'string' ? lionRail(item.icon) : undefined);
-    const location = placeOf(item.location, at.iso);
+    const location = townPlace(placeOf(item.location, at.iso), description, destination, at.iso);
     // The list runs newest first, so an earlier row of the same instant is the later scan.
     return { at: at.timestamp, index: listed.length - index, event: {
       time: at.iso, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
@@ -139,8 +156,6 @@ export function parseLion(data: unknown, rawNumber: string): CarrierResult {
   }
   const stated = clean(parcel.lastTrackStatusEn, 120);
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered')?.time : undefined;
-  // The page names the destination country in English ("ARGENTINA").
-  const destination = countryCode(clean(parcel.destinationCountryEn, 60));
   const summary = { status: stage ? languageStageStatus(stage) : 'unknown' as const,
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: stated && !/^未知$/.test(stated) ? stated : filed?.en ?? events[0]?.description ?? null, ...(group ? { provider_code: group } : {}),
