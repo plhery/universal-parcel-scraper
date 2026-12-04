@@ -9,7 +9,7 @@ import { parseHualeiTrack } from '../gzyl/hualei.js';
 import { adapter, FsqhTracker } from './adapter.js';
 import carrier from './carrier.json' with { type: 'json' };
 import { FSQH, FSQH_ORIGIN } from './parser.js';
-import { fsqhEnglish, statusMap } from './status.js';
+import { fsqhEnglish, fsqhStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 // The synthetic sample in numbers.json, which `track.json` answers; `gb-line.json` answers another made-up number.
@@ -99,6 +99,27 @@ describe('Foshan Qianhe tracking adapter', () => {
     // The booked flight's day decides nothing.
     expect(stages['Flight ETD May 23.']).toEqual(['in_transit', 'none']);
     expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+  });
+
+  it('reads the bilingual rows of the line through Hong Kong whatever days they name', () => {
+    const payload = JSON.parse(own('gb-line.json'));
+    const record = payload[0].data[0];
+    const rows: Array<[string, string]> = [
+      ['2026-05-24 19:27:00', '航班已落地；The flight has Arrived'],
+      ['2026-05-24 02:38:00', '航班起飞，预计落地时间：5-24 Flight departure, estimated landing time:5-24'],
+      ['2026-05-23 11:16:00', '已到港，安排航司提货中，预计配载航班：5-24；Arrived HK，flight schedule:5-24'],
+      ['2026-05-22 18:16:00', '通关放行，预计到港时间：5-23；Customs clearance, estimated arrival time：5-23'],
+      ['2026-05-22 09:51:00', '2026-05-22 已安排下港（计划：5-24）；2026-05-22 Already arranged to HK（Plan: 5-24）'],
+      ['2026-05-20 12:30:00', 'Package departed from the warehouse'],
+    ];
+    const template = record.trackDetails[0];
+    record.trackDetails = rows.map(([date, content], index) => ({ ...template, track_id: String(index + 1),
+      track_date: date, track_createdate: date, track_content: content, track_location: '' }));
+    Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: '' });
+    const result = parseHualeiTrack(payload, GB_NUMBER, FSQH, READ_AT)!;
+    expect(result.events?.map((event) => [event.stage, event.stage_source])).toEqual(rows.map(() => ['in_transit', 'carrier_map']));
+    expect(fsqhStage(null, '通关放行，预计到港时间：11-30；customs clearance, estimated arrival time：11-30')).toBe('in_transit');
+    expect(fsqhStage(null, '通关放行，预计到港时间：soon；customs clearance, estimated arrival time：soon')).toBeUndefined();
   });
 
   it('leaves the hand-off open for a number no partner claims', () => {

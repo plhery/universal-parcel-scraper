@@ -14,10 +14,20 @@ const FLIGHT_DAY = /^(flight et[ad]|the flight has departed) [a-z]{3,9}\.? \d{1,
 // The same agent's customs row opens with the destination airport's code, as ZXSY's does.
 const AIR_AGENT_CUSTOMS = /^[a-z]{3}(, customs clearance agent received the shipment in destnation country\.)$/;
 
+// The bilingual rows of the line through Hong Kong name the days of its plan, "2026-11-29" or "12-2":
+// "已到港，安排航司提货中，预计配载航班：12-2；Arrived HK，flight schedule:12-2".
+const PLAN_DAY = /(?<![\d-])(?:\d{4}-)?\d{1,2}-\d{1,2}(?![\d-])/g;
+
+const listed = (key: string): boolean => WORDINGS.stage(key) !== undefined || WORDINGS.unstaged(key);
+
 /** The wording a row is listed under: the place or the day a row names stands as "…". */
-export const fsqhKey = (wording: string): string => wording
-  .replace(AIRPORT, '$1…$2').replace(WAREHOUSE, '$1…$2').replace(FLIGHT, '$1(…)').replace(FLIGHT_DAY, '$1 …')
-  .replace(AIR_AGENT_CUSTOMS, '…$1');
+export const fsqhKey = (wording: string): string => {
+  const key = wording.replace(AIRPORT, '$1…$2').replace(WAREHOUSE, '$1…$2').replace(FLIGHT, '$1(…)').replace(FLIGHT_DAY, '$1 …')
+    .replace(AIR_AGENT_CUSTOMS, '…$1');
+  if (listed(key)) return key;
+  const planned = key.replace(PLAN_DAY, '…');
+  return planned !== key && listed(planned) ? planned : key;
+};
 
 /** The stage FSQH's map gives a row, by its `normalizeStatusWording` wording. A row's kind code decides nothing. */
 export function fsqhStage(_code: string | null, wording: string): Stage | undefined {
