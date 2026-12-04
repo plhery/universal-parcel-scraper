@@ -164,6 +164,13 @@ describe('JCEX HTTP adapter', () => {
     expect([0, 3, 9].map((index) => result.events![index]!.local_time)).toEqual(['2026-04-20T10:05:00', '2026-04-18T13:07:00', '2026-04-11T01:09:38']);
   });
 
+  it('reads a place JCEX writes with full-width commas as its town and state, without the postcode', () => {
+    const result = parseJcex(changed('delivered', (content) => {
+      Object.assign(content.trackDetails[3]!, { location: 'HARRISBURG\uFF0CPA\uFF0C17101', timeZone: '-04:00', countryCode: 'US' });
+    }), NUMBER, READ);
+    expect(result.events![3]).toMatchObject({ location: 'HARRISBURG, PA', time: '2026-04-18T13:07:00-04:00' });
+  });
+
   it.each(['深圳集散中心 已收货 , Sample Town,cn', '深圳集散中心 已收货, Another Hub, CN', '已落地'])('reads the uncoded JCEX transit scan %s', (wording) => {
     const result = parseJcex(changed('delivered', (content) => {
       Object.assign(content.trackDetails[0]!, { eventDetailEn: '', eventDetailCn: wording, platformEventCode: '' });

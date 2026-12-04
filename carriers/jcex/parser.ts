@@ -71,13 +71,14 @@ function writtenPlace(location: string): WrittenPlace | null {
 
 /**
  * A place as JCEX writes it, "TOWN,TOWN,FR,00000" or "TOWN, ST 00000", without its postcode and
- * each part once. A place written with its offset reads as its town, its state and the US.
+ * each part once; its full-width commas ("TOWN，ST，00000") are commas. A place written with its
+ * offset reads as its town, its state and the US.
  */
 function placeOf(location: string): string {
   const written = OFFSET_PLACE.exec(location);
   if (written) return [written[1]!.trim(), written[2], 'US'].filter(Boolean).join(', ');
   const parts: string[] = [];
-  for (const raw of location.split(',')) {
+  for (const raw of location.split(/[,\uFF0C]/u)) {
     const part = raw.trim().replace(/\s+\d{4,6}(?:-\d{4})?$/, '');
     if (!part || /^\d{4,6}(?:-\d{4})?$/.test(part) || part.toUpperCase() === parts.at(-1)?.toUpperCase()) continue;
     parts.push(part);

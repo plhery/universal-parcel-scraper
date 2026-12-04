@@ -72,7 +72,8 @@ Tracked through the lookup its tracking page makes.
   the wall clock: Colissimo's rows come on France's clock with China's offset. A row filed
   under the United States without a place keeps its wall clock too, ordered on the clock the
   reply's US places keep when they all keep one: an import clearance after a landing in
-  California comes after the landing, not before it on China's clock.
+  California comes after the landing, not before it on China's clock. Full-width commas in a
+  place ("TOWN，ST，POSTCODE") read as commas.
 - On a parcel to the United States, JCEX can file a US partner's scan under its state's code
   read as a country ("TOWN,IN", Indiana, under India with India's offset), or under China at a
   place its other rows file under the US. Such a row is read in the US, on its state's clock.
