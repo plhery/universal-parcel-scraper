@@ -618,6 +618,31 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-24",
       "note": "The UK partner's depot receipt, also sent under SupplierAndLastMileReceive, relayed without a code at the minute of Royal Mail's mail-centre scan."
+    },
+    {
+      "code": "LastMileWarehouseDeparture",
+      "wording": "Departed from depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The last-mile depot's departure on a parcel to Germany, before the local depot's receipt: the journey goes on."
+    },
+    {
+      "wording": "Processed at hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The German partner's hub processing, also sent under SupplierAndLastMileReceive, relayed without a code beside Hermes's own sort."
+    },
+    {
+      "wording": "Shipment received",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The German partner's hub receipt, relayed without a code at the minute of Hermes's own sort, before the depot's departure."
     }
   ]
 }

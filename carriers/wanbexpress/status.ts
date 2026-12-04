@@ -10,6 +10,8 @@ const STAGES: Readonly<Record<string, Stage>> = {
   // goes on at origin, as other export clearances read, not the destination's customs.
   CustomsArrival: 'in_transit',
   LinehaulArrival: 'in_transit', CustomsCleared: 'in_transit', SupplierAndLastMileReceive: 'in_transit',
+  // The last-mile depot's departure before the local depot's receipt (LastMileWarehouseReceive) on a parcel to Germany.
+  LastMileWarehouseDeparture: 'in_transit',
   LastMileWarehouseReceive: 'in_transit', LastMileInTransit: 'in_transit', LastMileOutForDelivery: 'out_for_delivery', LastMileDeliveryReady: 'out_for_delivery',
   LastMileDeliveryFailed: 'failed_attempt', LastMileDeliveryTried: 'failed_attempt', LastMileWaitForCollection: 'ready_for_pickup',
   LastMileDelivered: 'delivered',
@@ -107,6 +109,10 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // The UK partner's depot receipt, sent under SupplierAndLastMileReceive and relayed again without a code at the
   // minute of Royal Mail's own mail-centre scan: the journey goes on.
   ['shipment received in depot', 'in_transit'],
+  // The German partner's hub processing and receipt, relayed without a code beside Hermes's own sort, before the
+  // depot's departure (LastMileWarehouseDeparture): the journey goes on.
+  ['processed at hub', 'in_transit'],
+  ['shipment received', 'in_transit'],
 ]);
 
 // Partners' lines WanbExpress files under a code their words contradict, by code and `normalizeStatusWording` wording:

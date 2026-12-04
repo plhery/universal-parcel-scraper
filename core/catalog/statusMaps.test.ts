@@ -262,6 +262,7 @@ describe('status map answers', () => {
     expect(answer('sxw-express', null, 'Departed Destination Hub')).toEqual(mapped('in_transit'));
     expect(answer('wanbexpress', null, 'Die Sendung wird an Hermes weitergeleitet. Weitere Informationen folgen, sobald uns die Sendung erreicht hat.'))
       .toEqual(mapped('in_transit'));
+    expect(answer('wanbexpress', 'LastMileWarehouseDeparture', 'Departed from depot')).toEqual(mapped('in_transit'));
     for (const channel of ['SMS', 'e-mail']) {
       expect(answer('dpd-fr', null, `Le destinataire est relancé par ${channel} quant à la disponibilité de son colis dans le relais Pickup`))
         .toEqual(mapped('ready_for_pickup'));
@@ -2239,6 +2240,7 @@ describe('declared status maps', () => {
       ['yunexpress', "Picked up by Shipping Partner, Carrier's Awaiting Item", 'accepted'],
       ['dhlink', 'Parcel received by Transit Facility.', 'in_transit'],
       ['wanbexpress', 'Parcel received by Transit Facility.', 'in_transit'],
+      ['wanbexpress', 'Processed at hub', 'in_transit'], ['wanbexpress', 'Shipment received', 'in_transit'],
       ['speedpak', 'ITEM ARRIVED AT THE COLLECTION POINT WAITING FOR YOUR COLLECT', 'ready_for_pickup'],
       ['speedpak', 'NOT DELIVERED - TO KEEP DURING THE PRESCRIBED TERM BECAUSE THE ADDRESSEE IS NOT AT HOME LEFT MESSAGE IN THE LETTERBOX', 'failed_attempt'],
       ['shouwu', 'Arrived at the Port', 'in_transit'],
