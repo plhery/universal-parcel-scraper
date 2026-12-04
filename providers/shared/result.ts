@@ -493,6 +493,10 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^(?:[^,]{0,60})?,\s*-\s*the item has been shipped[.!]?$/i.test(value)) return 'in_transit';
   // The origin country a parcel left, as 17TRACK words the export.
   if (/^shipped from \p{L}[\p{L} .'-]{1,39}[.!]?$/iu.test(value)) return 'in_transit';
+  // A delivery the addressee missed, in the words ParcelsApp relays for a Romanian round: Poșta Română's notice
+  // ("Avizat", notified) and the UPU's English for an attempt the addressee was told of, beside the sending post's
+  // "Addressee not present - Message left".
+  if (/^avizat[.!]?$|^shipment presented without success\. addressee is informed[.!]?$/i.test(value)) return 'failed_attempt';
   // MRW's delivery address lacking details, as its own map reads it: the wording names no attempt.
   if (/^direccion entrega incompleta[.!]?$/i.test(value)) return 'exception';
   // A return on its way back to the sender, as other unfinished returns.

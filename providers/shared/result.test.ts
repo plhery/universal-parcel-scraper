@@ -411,6 +411,12 @@ describe('shared provider result', () => {
       .toMatchObject({ stage: 'exception', stage_source: 'wording:provider' });
   });
 
+  it('reads a missed Romanian delivery, as ParcelsApp relays it', () => {
+    for (const wording of ['Avizat', 'Shipment presented without success. Addressee is informed.']) {
+      expect(event('2026-01-07T12:45:00+02:00', wording)).toMatchObject({ stage: 'failed_attempt', stage_source: 'wording:provider' });
+    }
+  });
+
   it("reads Russian Post's hand-over to the addressee or the sender, as ParcelsApp relays it and Postal Ninja translates it", () => {
     for (const wording of ['Вручение адресату', 'Вручение адресату почтальоном', 'Вручено 22 октября', 'Handed over. Delivery to the addressee by the postman']) {
       expect(event('2026-01-07T12:45:00+03:00', wording)).toMatchObject({ stage: 'delivered', stage_source: 'wording:provider' });

@@ -6,6 +6,8 @@
     { "wording": "Your parcel has been dropped off at a DPD Pickup Shop", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-10-27", "note": "The sender's drop-off at a Pickup shop." },
     { "wording": "We have your parcel and it's on its way to our depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "The driver's collection from the sender: the parser reads it as the acceptance when no drop-off at a Pickup shop came before it." },
     { "wording": "We have your parcel and it's on its way to you", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-08" },
+    { "wording": "We have your parcel and it's on its way", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Between a Pickup shop drop-off and the run to the depot." },
+    { "wording": "Your parcel has arrived at our airport facility in the UK for processing", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04" },
     { "wording": "Your parcel is at our depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-08" },
     { "wording": "Your parcel has arrived at our depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-08" },
     { "wording": "Your parcel is at our depot ready for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "A depot scan as DPD rewords it once the parcel is ready for its round; later it reads \"Your parcel is at our depot\"." },
