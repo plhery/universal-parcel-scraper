@@ -1,0 +1,69 @@
+{
+  "id": "spectran",
+  "displayName": "Spectran",
+  "aliases": [
+    "Spectran Inc"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#c8102e"
+  },
+  "selectable": true,
+  "timezone": "America/Chicago",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "spectran",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "expected_delivery",
+    "service_name"
+  ],
+  "portal": {
+    "url": "https://tracking.shipspectran.com/?track={trackingNumber}",
+    "searchUrl": "https://tracking.shipspectran.com/",
+    "helpUrl": "https://shipspectran.com/",
+    "canaryUrl": "https://tracking.shipspectran.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "expected_delivery",
+      "service_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "expected_delivery",
+      "service_name"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "tracking.shipspectran.com"
+      ],
+      "pathPattern": "^/$",
+      "params": [
+        "track"
+      ]
+    }
+  ],
+  "detection": []
+}

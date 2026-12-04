@@ -1,0 +1,31 @@
+{
+  "carrier": "spectran",
+  "entries": [
+    {
+      "code": "in_transit",
+      "wording": "In transit",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "The tracking page's chip for a shipment picked up and not yet delivered (common.js STATUS)."
+    },
+    {
+      "code": "delivered",
+      "wording": "Delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "The tracking page's chip for a delivered shipment, shown with its delivery time."
+    },
+    {
+      "code": "no_pod",
+      "wording": "No POD on file",
+      "language": "en",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "The page adds that no proof of delivery is on file and to call customer service for the status; left without a stage."
+    }
+  ]
+}

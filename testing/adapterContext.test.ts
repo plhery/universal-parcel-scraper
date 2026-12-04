@@ -510,6 +510,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'tax-air': ['TEST0000000001'],
   'altimax-courier': ['TEST0000000001'],
   'line-drive-trucking': ['TEST0000000001'],
+  spectran: ['9746825'],
   'sun-logistics': ['TEST0000000001'],
   'mountain-movers': ['TEST0000000001'],
   freightzy: ['TEST0000000001'],
