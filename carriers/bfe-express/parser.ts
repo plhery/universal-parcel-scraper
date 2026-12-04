@@ -1,3 +1,4 @@
+import { withoutEmail } from '../../core/result/email.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -63,7 +64,8 @@ function eventsOf(item: Record<string, unknown>): CarrierEvent[] {
       const groupOrder = order(group.carrierCodeViewOrder);
       for (const detail of group.trackingDetails) {
         if (!isRecord(detail)) throw invalid('BFE Express returned an invalid scan');
-        const written = text(detail.description, 'scan wording', 300);
+        // The delivery row can end with BFE's contact address in brackets, which says nothing about the parcel.
+        const written = withoutEmail(text(detail.description, 'scan wording', 300));
         if (!written) throw invalid('BFE Express returned a scan without wording');
         const shown = bfeWording(written);
         const stage = bfeStage(normalizeStatusWording(shown.description));

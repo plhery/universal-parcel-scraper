@@ -32,6 +32,11 @@
     {"wording": "Customs clearance in progress", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Import clearance under way, after the airport pickup."},
     {"wording": "Customs released", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Released by import customs; the hand-over to the last mile follows."},
     {"wording": "Handed over to last-mile carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
-    {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's hub in the United States after the last-mile pickup, as BYT relays it."}
+    {"wording": "Arrived at GOFO Regional Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "GOFO's hub in the United States after the last-mile pickup, as BYT relays it."},
+    {"wording": "Item received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "After the hand-over to the airline: the next leg's receipt, so the parcel is already on its way."},
+    {"wording": "Item in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "The parcel depart the processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Between the flight's legs, before its landing."},
+    {"wording": "Arrived at destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "After the flight's landing, with the airport's code as its place."},
+    {"wording": "Customs import clearance completed, awaiting pickup by local carrier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Cleared and waiting for the last-mile carrier to collect it."}
   ]
 }

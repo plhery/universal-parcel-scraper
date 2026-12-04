@@ -53,6 +53,14 @@ describe('BFE Express tracking', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|BFEexpress|-----/);
   });
 
+  it('reads a delivery row that ends with a contact address without the address', () => {
+    const payload = reply();
+    rows(payload)[0]!.description = 'AR, Entregado (info@example.com)';
+    const result = parseBfe(payload, NUMBER);
+    expect(result.events?.[0]).toMatchObject({ description: 'Entregado', location: 'AR', stage: 'delivered' });
+    expect(JSON.stringify(result)).not.toContain('@');
+  });
+
   it("keeps BFE's planned day while the parcel is on its way", () => {
     const value = reply();
     Object.assign(value[0], { orderStatus: 'InTransit', destinctCountry: 'Unknown', planDeliveryTimeDescription: '2026-01-09' });

@@ -404,6 +404,20 @@ describe('shared provider result', () => {
     expect(event('2026-11-22T09:08:00+01:00', '已出库')).not.toBeNull();
   });
 
+  it("reads Passport's notice before it has the parcel and FleetOptics' terminal scan and round, relayed without their carrier", () => {
+    expect(classifyEvent('Passport does not have the package yet. Your estimated delivery date will be updated once we receive it.'))
+      .toEqual({ stage: 'registered', stage_source: 'wording:provider' });
+    expect(classifyEvent('Parcel scanned at FleetOptics terminal')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+    expect(classifyEvent('Driver started route')).toEqual({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
+  });
+
+  it("reads a line's operations center at work on the parcel and a gateway's receipt by its code in transit", () => {
+    for (const wording of ['Processing at operations center', 'Shipping from operations center', 'Cargo leaves operation center',
+      'Shipment received by LAX01']) {
+      expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+    }
+  });
+
   it("reads Sameday's Bulgarian steps before it has the parcel, as ParcelsApp relays them", () => {
     expect(event('2026-01-07T12:45:00+02:00', 'Скоро ще вземем пратката Ви от подателя.'))
       .toMatchObject({ stage: 'registered', stage_source: 'wording:provider' });

@@ -60,6 +60,14 @@
       "confirmedBy": "portal"
     },
     {
+      "code": "361",
+      "wording": "Paquete intercambiado entre conductores en rutas de última milla",
+      "stage": "in_transit",
+      "language": "es",
+      "confirmedBy": "live",
+      "note": "The parcel moved to another driver's last-mile route; the round that follows dispatches it."
+    },
+    {
       "code": "303",
       "wording": "Paquete próximo en entrega",
       "stage": "out_for_delivery",

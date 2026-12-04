@@ -921,6 +921,13 @@ function providerWordingStage(description: string): Stage | undefined {
   // DHLink's export declaration in China and its warehouse there before export, as providers relay them and DHLink's
   // own map reads them: "出口申报完成", "您的物品已离开华东仓".
   if (/^出口申报完成$|^您的物品已(?:到达|离开).{1,30}仓$/u.test(value)) return 'in_transit';
+  // Passport's notice before it has the parcel, and the rows it relays from FleetOptics, as their own maps read them.
+  if (/^passport does not have the package yet\. your estimated delivery date will be updated once we receive it[.!]?$/i.test(value)) return 'registered';
+  if (/^parcel scanned at [a-z][a-z -]{1,30} terminal[.!]?$/i.test(value)) return 'in_transit';
+  if (/^driver started route[.!]?$/i.test(value)) return 'out_for_delivery';
+  // A line's operations center in China at work on the parcel and sending it on, and a gateway's receipt naming the
+  // gateway's code ("LAX01"): the parcel is on its way.
+  if (/^processing at operations? center[.!]?$|^shipping from operations? center[.!]?$|^cargo leav(?:e|es|ing) (?:the )?operations? center[.!]?$|^shipment received by [a-z]{3}\d{1,3}[.!]?$/i.test(value)) return 'in_transit';
   // Posta Shqiptare's Albanian rows, its own and those it relays from the foreign post, and Ukrposhta's Ukrainian
   // ones, as their own maps read them.
   // JETSPEED's English rows as 17TRACK relays them read as JETSPEED's map reads them.

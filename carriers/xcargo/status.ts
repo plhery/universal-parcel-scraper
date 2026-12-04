@@ -13,6 +13,8 @@ const STATES: Readonly<Record<string, State>> = {
   '201': { description: 'At station', stage: 'in_transit', type: 'line_haul' },
   '210': { description: 'At last-mile station', stage: 'in_transit', type: 'last_mile' },
   '301': { description: 'Assigned to delivery route', stage: 'in_transit', type: 'last_mile' },
+  // "Paquete intercambiado entre conductores": moved to another driver's last-mile route, still in the station's rounds.
+  '361': { description: 'Handed over to another driver', stage: 'in_transit', type: 'last_mile' },
   '303': { description: 'Out for delivery', stage: 'out_for_delivery', type: 'last_mile' },
   '310': { description: 'Delivery attempted', stage: 'failed_attempt', type: 'last_mile' },
   '311': { description: 'Recipient unavailable', stage: 'failed_attempt', type: 'last_mile' },

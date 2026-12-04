@@ -27,7 +27,7 @@ const DAY = /^([A-Z][a-z]{2}) (\d{2})$/;
 const CLOCK = /^(\d{2}):(\d{2})$/;
 // Passport converts these partners' scans to UTC, as its own; it relays the
 // others' wall clocks under the same UTC label.
-const UTC_PARTNERS = new Set(['uniuni', 'parcel right']);
+const UTC_PARTNERS = new Set(['uniuni', 'parcel right', 'fleetoptics']);
 // A scan dated weeks before the order belongs to the next year.
 const ORDER_SLACK_MS = 30 * 86_400_000;
 const MAX_ROWS = 300;

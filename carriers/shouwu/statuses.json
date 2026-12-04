@@ -1499,6 +1499,7 @@
     {"wording": "Handed over to the courier", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The courier taking the parcel for the round."},
     {"wording": "Out for delivery with the courier", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The courier's round."},
     {"wording": "Delivered at the neighbours", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Delivered to a neighbour."},
-    {"wording": "The package has arrived at the airport and is waiting to be loaded for takeoff", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "At the airport of origin before the flight."}
+    {"wording": "The package has arrived at the airport and is waiting to be loaded for takeoff", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "At the airport of origin before the flight."},
+    {"wording": "快件已从发件人处提取", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "Collected from the sender, a row without a code."}
   ]
 }

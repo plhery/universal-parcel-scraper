@@ -94,6 +94,10 @@ describe('Passport tracking page', () => {
     }), TRANSIT);
     expect(uniuni).toMatchObject({ delivery_carrier: 'uniuni', last_update: '2026-01-06T05:55:00Z' });
     expect(uniuni.delivery_tracking_number).toBeUndefined();
+    // Passport converts FleetOptics' clocks to UTC too.
+    const fleetoptics = parsePassport(edit(transit, ($) => $('.last-mile-carrier .name a').text('FleetOptics')), TRANSIT);
+    expect(fleetoptics).toMatchObject({ last_update: '2026-01-06T05:55:00Z' });
+    expect(fleetoptics).not.toHaveProperty('last_update_local');
     const mismatched = parsePassport(edit(delivered, ($) => $('.last-mile-carrier .name a').text('UniUni')), DELIVERED, READ_AT);
     expect(mismatched.delivery_carrier).toBeUndefined();
     expect(mismatched.events?.[0]).toMatchObject({ time: '2026-03-06T12:22:00Z' });

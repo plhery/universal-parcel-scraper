@@ -24,6 +24,11 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['parcel received by uniuni', 'in_transit'],
   ['your parcel has been assigned to a delivery driver', 'in_transit'],
   ['received from prior carrier', 'in_transit'],
+  // Canada's clearance and line haul, then FleetOptics' terminal scan and its driver's round.
+  ['customs cleared', 'in_transit'],
+  ['in transit in destination country', 'in_transit'],
+  ['parcel scanned at fleetoptics terminal', 'in_transit'],
+  ['driver started route', 'out_for_delivery'],
   // On its way to Passport's processing centre, between the label and the centre's departure scan, with no place.
   ['on the way to processing center', 'in_transit'],
 ]);

@@ -28,6 +28,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['arrived at destination airport', 'in_transit'],
   ['import customs clearance completed', 'in_transit'],
   ['has been given to local carrier', 'in_transit'],
+  // PostNord's scan on the way after the hand-off, relayed under IA, as PostNord words it with or without a full stop.
+  ['the shipment item is under transportation', 'in_transit'],
+  ['the shipment item is under transportation.', 'in_transit'],
   ['data processed', 'in_transit'],
   // The line to DHL, relayed under ND, and the hand-over to the service provider's warehouse (交仓), under IA.
   ['the shipment is in transit to dhl.', 'in_transit'],
