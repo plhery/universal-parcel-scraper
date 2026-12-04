@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -304,6 +305,15 @@ describe('Speedaf numbers', () => {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['speedaf'] });
     }
     for (const other of ['IE12000000017', 'IE1200000000170', 'IL120000000017']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('speedaf');
+    }
+  });
+
+  it('suggests Speedaf for CH and twelve digits, which its tracker lists with Switzerland as the destination', () => {
+    expect(detectCarrierMatch('CH129999999974')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['speedaf'] });
+    expect(recognitionAskedCarriers('CH129999999974', { countryHint: 'CH' })).toEqual(['speedaf']);
+    expect(detectCarrierMatch('CH129999999974T')).toMatchObject({ carrier: 'speedaf', confidence: 'high' });
+    for (const other of ['CH12999999997', 'CH1299999999740', 'CA129999999974']) {
       expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('speedaf');
     }
   });

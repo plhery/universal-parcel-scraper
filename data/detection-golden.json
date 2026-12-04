@@ -92980,6 +92980,17 @@
     ]
   },
   {
+    "input": "CH129999999974",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "speedaf"
+    ],
+    "asked": [
+      "speedaf"
+    ]
+  },
+  {
     "input": "CH165421756NL",
     "carrier": "spring-gds",
     "confidence": "high",
