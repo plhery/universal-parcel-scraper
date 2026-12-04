@@ -6,9 +6,10 @@ import { MTSCN } from '../../carriers/mtscn/parser.js';
 import { PENGYOU } from '../../carriers/pengyou/parser.js';
 import { XINGHE_FREIGHT } from '../../carriers/xinghe-freight/parser.js';
 import { YUSUDA } from '../../carriers/yusuda/parser.js';
+import { carrierIdFromName } from '../../core/catalog/hints.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { UniversalTracker } from '../universal.js';
-import { withoutScriptCopies } from './scripts.js';
+import { PLANNED_DELIVERIES, withoutScriptCopies } from './scripts.js';
 
 // A synthetic copy of GZYL's script, as a provider relays it under GZYL's name.
 const relayed = (overrides: Partial<CarrierResult> = {}): CarrierResult => ({
@@ -48,6 +49,20 @@ describe('provider copies of a one-batch script', () => {
     // Another carrier's answer is untouched.
     const other = relayed({ events: relayed().events!.map((event) => ({ ...event, reporting_carrier: 'Swiss Post' })) });
     expect(withoutScriptCopies(other, '17TRACK')).toBe(other);
+  });
+
+  it('sets aside the round and the delivery of a carrier that writes them from its plan, and keeps its other rows', () => {
+    for (const name of ['JETSPEED', 'Quick Fort', 'Horche Global', 'XYL-Ships']) {
+      expect(PLANNED_DELIVERIES.has(carrierIdFromName(name) ?? ''), name).toBe(true);
+      const plan = relayed({ reported_carriers: [name], events: [
+        { time: '2026-03-14T10:00:00+08:00', description: 'Delivered', stage: 'delivered', stage_source: 'carrier_map', reporting_carrier: name },
+        { time: '2026-03-14T02:00:00+08:00', description: 'Out for delivery', stage: 'out_for_delivery', stage_source: 'carrier_map', reporting_carrier: name },
+        { time: '2026-03-12T15:07:14+08:00', description: 'Arrived at the delivery station', stage: 'in_transit', stage_source: 'carrier_map', reporting_carrier: name },
+      ] });
+      const kept = withoutScriptCopies(plan, '17TRACK');
+      expect(kept.events!.map((event) => event.description), name).toEqual(['Arrived at the delivery station']);
+      expect(kept).not.toHaveProperty('current_stage');
+    }
   });
 
   it('reads a copy of the script alone as no history', async () => {

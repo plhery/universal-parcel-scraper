@@ -33,10 +33,13 @@ synthetic ones.
 
 ## Limitations
 
-The tracker shows no expected delivery. The last mile's own scans arrive as XYL-Ships's English
-wordings, without the delivering carrier's name or number, and at the times XYL-Ships records them,
-in China's office hours: deliveries in France are dated between 2 and 11 in the morning there, so
-a delivery shows the morning after and the round before it can still be the latest scan.
+The tracker shows no expected delivery. The last mile's rows come as XYL-Ships's English wordings,
+without the delivering carrier's name or number. The delivery round and the delivery are written
+from the route's plan, not scanned: they are entered in China's office hours, at the destination's
+night, a day or so apart, nothing follows them, and readers said parcels shown delivered never came.
+The adapter holds them back as written ahead (`written_ahead`, `planned_events`) whatever their
+clocks ([`written.ts`](../../core/result/written.ts)), so the parcel keeps the stage of its last
+scan, and an answer with only those has no history. Providers' copies of them are set aside too.
 
 ## Testing
 

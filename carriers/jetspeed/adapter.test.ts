@@ -72,6 +72,27 @@ describe('JETSPEED tracking adapter', () => {
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-05-21T03:09:55', time: '2026-05-21T03:09:55+08:00' });
   });
 
+  it('holds the round and the delivery back as steps its plan wrote ahead, before and after their clocks', async () => {
+    // Synthetic rows: the plan's round and delivery, one passed and one still ahead of the lookup.
+    const page = rowsPage([
+      ['2999-01-02 05:15:00', 'Example Town,Example Area,France,00000,Delivered Example Residence'],
+      ['2026-05-10 02:00:00', 'Example Town,Example Area,00000 Out for Delivery'],
+      ['2026-05-09 12:07:06', 'Arrived at the delivery station Example Town,Example Area,00000'],
+    ]);
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(page));
+    const registry = new AdapterRegistry({ factories: { jetspeed: adapter }, carriers: { jetspeed: 'jetspeed' } }, environment(fetcher));
+    const result = await trackCarrier('jetspeed', { number: NUMBER }, { registry, universal: {} as UniversalTracker });
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_update: '2026-05-09T12:07:06+08:00',
+      written_ahead: ['2999-01-02T05:15:00+08:00', '2026-05-10T02:00:00+08:00'] });
+    expect(result.events).toHaveLength(1);
+    expect(result.planned_events?.map((step) => [step.time, step.stage])).toEqual([
+      ['2026-05-10T02:00:00+08:00', 'out_for_delivery'], ['2999-01-02T05:15:00+08:00', 'delivered']]);
+    // A page with nothing else has no history, and names the steps.
+    expect(() => parseJetspeedPage(rowsPage([['2026-05-10 02:00:00', 'Example Town,Example Area,00000 Out for Delivery']]), NUMBER))
+      .toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead', writtenAhead: ['2026-05-10T02:00:00+08:00'],
+        plannedEvents: [expect.objectContaining({ stage: 'out_for_delivery' })] }));
+  });
+
   it('settles the site’s no-order page as not found, and recognition with it', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(own('unknown.html')));
     await expect(adapter(environment(fetcher)).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
@@ -135,10 +156,17 @@ describe('JETSPEED tracking adapter', () => {
       ['2026-05-10 14:45:25', 'Example Town,Example Area,00000 Out for Delivery'],
       ['2026-05-10 12:07:06', 'Arrived at the delivery station Example Town,Example Area,00000'],
     ]), NUMBER);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map' });
+    // Both are the plan's, written at their planned times: held back as written ahead, the parcel stays at its last scan.
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      last_status_text: 'Arrived at the delivery station Example Town,Example Area,00000',
+      written_ahead: ['2026-05-10T16:46:00+08:00', '2026-05-10T14:45:25+08:00'] });
     expect(result.events?.map((event) => [event.stage, event.stage_source, event.location])).toEqual([
-      ['delivered', 'carrier_map', 'Example Town, Example Area'], ['out_for_delivery', 'carrier_map', 'Example Town, Example Area'],
       ['in_transit', 'carrier_map', 'Example Town, Example Area'],
+    ]);
+    expect(result.planned_events).toEqual([
+      { time: '2026-05-10T14:45:25+08:00', description: 'Example Town,Example Area,00000 Out for Delivery', location: 'Example Town, Example Area', stage: 'out_for_delivery' },
+      { time: '2026-05-10T16:46:00+08:00', description: 'Example Town,Example Area,France,00000,Delivered Example Residence, Esc 1 porte 2',
+        location: 'Example Town, Example Area', stage: 'delivered' },
     ]);
     expect(jetspeedPlace('Example Town,Example Area,France,00000,Not delivered')).toBeUndefined();
     // The UK last mile's delivery has a British postcode, with or without its space.
@@ -157,10 +185,9 @@ describe('JETSPEED tracking adapter', () => {
       ['2026-05-10 09:12:00', 'Example Town,00000 Out for Delivery'],
       ['2026-05-08 10:00:00', 'Customs clearance pending: required paperwork not received.'],
     ]), NUMBER);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map' });
-    expect(result.events?.map((event) => [event.stage, event.stage_source, event.location])).toEqual([
-      ['delivered', 'carrier_map', 'Example Town'], ['out_for_delivery', 'carrier_map', 'Example Town'], ['customs', 'carrier_map', undefined],
-    ]);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', current_stage_source: 'carrier_map' });
+    expect(result.events?.map((event) => [event.stage, event.stage_source, event.location])).toEqual([['customs', 'carrier_map', undefined]]);
+    expect(result.planned_events?.map((step) => [step.stage, step.location])).toEqual([['out_for_delivery', 'Example Town'], ['delivered', 'Example Town']]);
     expect(jetspeedStage('example town,00000,delivery attempted')).toBeUndefined();
   });
 

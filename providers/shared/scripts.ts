@@ -3,21 +3,32 @@ import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { withoutEvents } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { plannedDelivery } from '../../core/result/written.js';
+
+/**
+ * The carriers whose tracker writes the delivery round and the delivery from the route's plan, each at its planned time,
+ * not from a scan: JETSPEED, Horche Global and Quick Fort, whose sites run the same tracker, and XYL-Ships. Neither row
+ * names a last-mile carrier, both fall at any hour of the destination's night, and readers answered that parcels the
+ * tracker showed delivered never came. Each adapter holds them back as written ahead (`withoutPlannedDelivery`).
+ */
+export const PLANNED_DELIVERIES: ReadonlySet<string> = new Set(['jetspeed', 'horche-global', 'quick-fort', 'xyl-ships']);
 
 /**
  * A provider's answer without its copies of a script (`ONE_BATCH_SCRIPTS`): every row it relays from
  * a carrier that writes a record's whole feed at once but the order's registration, as the carrier's
  * own answer holds them back. The copies carry no write times, so the carrier's own test cannot be
- * run on them: without it, a copy of the script's delivery row would read as a delivery. The carrier
- * is the one a row names (`reporting_carrier`), else the parcel's (`discovered_carrier`) when the
- * provider names no other. An answer with nothing else relays only the script.
+ * run on them: without it, a copy of the script's delivery row would read as a delivery. So are the
+ * delivery round and the delivery of a carrier that writes those from its plan (`PLANNED_DELIVERIES`).
+ * The carrier is the one a row names (`reporting_carrier`), else the parcel's (`discovered_carrier`)
+ * when the provider names no other. An answer with nothing else relays only the script.
  */
 export function withoutScriptCopies(result: CarrierResult, source: string): CarrierResult {
   const named = Array.isArray(result.reported_carriers) ? result.reported_carriers : [];
   const parcel = typeof result.discovered_carrier === 'string' && named.length <= 1 ? result.discovered_carrier : null;
   const scripted = (event: CarrierEvent) => {
     const carrier = typeof event.reporting_carrier === 'string' ? carrierIdFromName(event.reporting_carrier) ?? null : parcel;
-    return carrier !== null && ONE_BATCH_SCRIPTS.has(carrier) && event.stage !== 'registered';
+    return carrier !== null && (ONE_BATCH_SCRIPTS.has(carrier) && event.stage !== 'registered'
+      || PLANNED_DELIVERIES.has(carrier) && plannedDelivery(event));
   };
   const kept = withoutEvents(result, scripted);
   if (!kept) throw new NoHistoryError(source, `${source} relays only a timeline written ahead`, { reason: 'written_ahead' });

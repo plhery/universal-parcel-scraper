@@ -5,6 +5,7 @@ import { languageStageStatus } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
 import { jetspeedPlace } from './place.js';
 import { jetspeedRowStage } from './status.js';
+import { onlyPlannedDelivery, withoutPlannedDelivery } from '../../core/result/written.js';
 
 export const PROVIDER = 'jetspeed';
 export const JETSPEED_ORIGIN = 'https://www.jetspeed-express.com';
@@ -44,7 +45,8 @@ const DESTINATION = /^Shipment arrived at the ([A-Z]{2}) destination processing 
 /**
  * The tracker's server-rendered answer for `number`. Its rows carry wall clocks without a zone, all
  * on the tracker's clock: each keeps its wall clock and is dated on that clock, and keeps the place
- * its wording names.
+ * its wording names. The delivery round and the delivery are the plan's, held back as written ahead
+ * (`withoutPlannedDelivery`).
  */
 export function parseJetspeedPage(html: string, number: string, site: JetspeedSite = JETSPEED_SITE): CarrierResult {
   const { provider, name, zone } = site;
@@ -76,14 +78,16 @@ export function parseJetspeedPage(html: string, number: string, site: JetspeedSi
   }
   // The page lists rows newest first; keep that order for rows of one second.
   events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
-  const latest = events[0];
-  if (!latest) throw new NoHistoryError(provider);
-  const staged = events.map((event) => jetspeedRowStage(event.description!)).find(Boolean);
+  const { scans, ahead } = withoutPlannedDelivery(events);
+  const latest = scans[0];
+  if (!latest) throw ahead ? onlyPlannedDelivery(provider, name, ahead) : new NoHistoryError(provider);
+  const staged = scans.map((event) => jetspeedRowStage(event.description!)).find(Boolean);
   const destination = events.map((event) => DESTINATION.exec(event.description!)?.[1]).find(Boolean);
   return {
     status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
     ...(destination ? { destination_country: destination } : {}),
-    last_status_text: latest.description, last_update: latest.time, last_update_local: latest.local_time, events,
+    last_status_text: latest.description, last_update: latest.time, last_update_local: latest.local_time, events: scans,
+    ...(ahead ?? {}),
   };
 }

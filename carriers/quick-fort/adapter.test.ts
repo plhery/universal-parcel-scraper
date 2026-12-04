@@ -29,8 +29,9 @@ describe('Quick Fort parser', () => {
     expect(timeline).toEqual(parseQuickFort(fixture('found'), NUMBER));
     expect(timeline.events).toHaveLength(8);
     const round = fixture('timeline').replace('L\'envoi est dans le réseau de livraison local.', 'Out for delivery in Springfield,00000 Sampleton,ES');
-    expect(parseQuickFort(round, NUMBER).events?.[1]).toMatchObject({ description: 'Out for delivery', location: 'Springfield, Sampleton, ES',
-      stage: 'out_for_delivery' });
+    // The round is the plan's: a step written ahead, not a scan.
+    expect(parseQuickFort(round, NUMBER).planned_events).toEqual([{ time: '2026-03-13T20:48:59+08:00', description: 'Out for delivery',
+      location: 'Springfield, Sampleton, ES', stage: 'out_for_delivery' }]);
     const empty = fixture('timeline').replace(/<div class="timeline">[\s\S]*?\n {8}<\/div>\n/, '<div class="timeline"></div>\n');
     expect(() => parseQuickFort(empty, NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate' }));
     const unlabelled = fixture('timeline').replace('<div class="time">2026-03-13 20:48:59</div>', '<span>2026-03-13 20:48:59</span>');
@@ -91,10 +92,13 @@ describe('Quick Fort parser', () => {
       ['2026-03-03 08:00:00', 'Sampleton,ON,CA,X0X 0X0,Order information received by the carrier.'],
     ].map(([time, text]) => `<tr><td>${time}</td><td>${text}</td></tr>`);
     const result = parseQuickFort(fixture('found').replace(/<tbody>[\s\S]*<\/tbody>/, `<tbody>${rows.join('')}</tbody>`), NUMBER);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map' });
+    // The round and the delivery are the plan's, held back as written ahead: the parcel stays at its last scan.
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      written_ahead: ['2026-03-20T09:00:00+08:00', '2026-03-19T08:00:00+08:00'] });
+    expect(result.planned_events?.map(({ description, location, stage }) => [description, location, stage])).toEqual([
+      ['Out for delivery', 'Sampleburg, DE', 'out_for_delivery'], ['Delivered', 'Sampleburg, DE', 'delivered'],
+    ]);
     expect(result.events?.map(({ description, location }) => [description, location])).toEqual([
-      ['Delivered', 'Sampleburg, DE'],
-      ['Out for delivery', 'Sampleburg, DE'],
       ['Delivery has been scheduled with the carrier.', undefined],
       ['Parcel arrived at the local delivery station.', 'Sampleburg'],
       ['Shipment information has been received for destination processing. .', undefined],
@@ -104,7 +108,7 @@ describe('Quick Fort parser', () => {
       ['Consignment received at the local warehouse.', 'Sampleton, ON, CA'],
       ['Order information received by the carrier.', 'Sampleton, ON, CA'],
     ]);
-    expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit',
+    expect(result.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit',
       'in_transit', 'in_transit', 'in_transit', 'accepted', 'registered']);
     expect(result.events?.every(event => event.stage_source === 'carrier_map')).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/00000|X0X|straße/);
@@ -156,7 +160,7 @@ describe('Quick Fort parser', () => {
     expect(parseQuickFort(page(101), NUMBER).events).toHaveLength(100);
   });
 
-  it('reads a delivery dated after the lookup as the expected day, and holds the planned rows back', async () => {
+  it('reads a delivery dated after the lookup as the expected day, and holds the round and the delivery back once they pass', async () => {
     // Synthetic rows: the tracker's plan lists the round and the delivery ahead of the lookup.
     const rows = [
       ['2026-03-21 12:00:00', 'Delivered'],
@@ -167,7 +171,15 @@ describe('Quick Fort parser', () => {
     const page = fixture('found').replace(/<tbody>[\s\S]*<\/tbody>/, `<tbody>${rows.join('')}</tbody>`);
     const readAt = Date.parse('2026-03-19T12:00:00+08:00');
     expect(parseQuickFort(page, NUMBER, readAt)).toMatchObject({ expected_delivery: '2026-03-21' });
-    expect(parseQuickFort(page, NUMBER, Date.parse('2026-03-22T00:00:00+08:00'))).toMatchObject({ expected_delivery: null, current_stage: 'delivered' });
+    // Once its day has passed, the delivery is still a step the plan wrote, and the parcel stays at its last scan.
+    const passed = parseQuickFort(page, NUMBER, Date.parse('2026-03-22T00:00:00+08:00'));
+    expect(passed).toMatchObject({ expected_delivery: null, current_stage: 'in_transit', last_update: '2026-03-18T08:00:00+08:00',
+      written_ahead: ['2026-03-21T12:00:00+08:00', '2026-03-20T09:00:00+08:00'] });
+    expect(passed.planned_events?.map(step => step.stage)).toEqual(['out_for_delivery', 'delivered']);
+    // A page with only those two steps has no history.
+    const planOnly = fixture('found').replace(/<tbody>[\s\S]*<\/tbody>/, `<tbody>${rows.slice(0, 2).join('')}</tbody>`);
+    expect(() => parseQuickFort(planOnly, NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead',
+      writtenAhead: ['2026-03-21T12:00:00+08:00', '2026-03-20T09:00:00+08:00'] }));
     const fetcher = (async () => new Response(page, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } })) as typeof fetch;
     const registry = new AdapterRegistry({ factories: { 'quick-fort': adapter }, carriers: { 'quick-fort': 'quick-fort' } },
       { trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER, fetcher });
@@ -177,6 +189,7 @@ describe('Quick Fort parser', () => {
       expect(result.events?.map(event => event.time)).toEqual(['2026-03-18T08:00:00+08:00', '2026-03-11T08:00:00+08:00']);
       expect(result).toMatchObject({ expected_delivery: '2026-03-21', last_update: '2026-03-18T08:00:00+08:00' });
       expect(result.current_stage).not.toBe('delivered');
+      expect(result.planned_events?.map(step => step.description)).toEqual(['Out for delivery', 'Delivered']);
     } finally {
       vi.useRealTimers();
     }

@@ -20,6 +20,11 @@ Recognition asks the same lookup.
   destination or anywhere west of Asia. Each row keeps its wall clock and is dated on that clock.
 - The rows follow a plan, a steady day or two apart at any hour, as Quick Fort's do. One dated after
   the lookup waits until it is due.
+- The delivery round and the delivery are the plan's last steps, not scans: they fall at any hour of
+  the destination's night, name no last-mile carrier, and readers said parcels shown delivered never
+  came. The adapter holds them back as written ahead (`written_ahead`, `planned_events`) whatever
+  their clocks ([`written.ts`](../../core/result/written.ts)), so the parcel keeps the stage of its last scan, and an
+  answer with only those has no history. Providers' copies of them are set aside too.
 - Some rows name a place in the wording itself: the origin's town, the origin hub, the country of
   the airport or facility the parcel reached, the town the delivery station serves, or the station's
   own town, with or without its area, before its postcode, French or British. The adapter

@@ -31,8 +31,10 @@ page and a changed page keep their failure kinds.
   as a timeline planned ahead would. On any clock some fall at night, such as a German delivery
   round starting at midnight on the tracker's clock.
 - A row dated after the lookup is part of that plan, not a scan: the adapter holds it back until
-  it is due, and a delivery dated ahead gives the expected day instead. The tracker has so far
-  shown each row only once its time has come, so a row already due reads as a scan.
+  it is due, and a delivery dated ahead gives the expected day. The tracker has so far shown each
+  row only once its time has come, so a row already due reads as a scan, except the delivery round
+  and the delivery: as on JETSPEED's tracker, they stay steps written ahead whatever their clocks
+  ([`written.ts`](../../core/result/written.ts)), and the parcel keeps the stage of its last scan.
 - Some rows write a place before, within or after the sentence, with a region or country code and
   a postcode, which can precede the town in the same part: English rows name it after "in" or ", serving". The adapter takes it out of the
   sentence and keeps its names and codes as the row's place, without the postcode. A place with

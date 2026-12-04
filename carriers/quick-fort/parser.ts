@@ -8,6 +8,7 @@ import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { quickFortRow } from './row.js';
 import { quickFortStage } from './status.js';
+import { onlyPlannedDelivery, withoutPlannedDelivery } from '../../core/result/written.js';
 
 export const PROVIDER = 'Quick Fort';
 // The tracker writes every row on its own Hong Kong clock, wherever the scan was.
@@ -61,7 +62,9 @@ function orderRows($: CheerioAPI): [string, string][] {
 /**
  * The tracker's page for one order: its rows, newest first, each with a date and a sentence. The
  * page names the number in its search field, and a number it does not hold gets the site's
- * notice that no order was found. A delivery dated after `readAt` is the day the plan expects.
+ * notice that no order was found. The delivery round and the delivery are the plan's, as on
+ * JETSPEED's tracker, held back as written ahead (`withoutPlannedDelivery`); a delivery dated after
+ * `readAt` is the day the plan expects.
  */
 export function parseQuickFort(html: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = quickFortNumber(raw);
@@ -89,16 +92,19 @@ export function parseQuickFort(html: string, raw: string, readAt = Date.now()): 
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   }
   events.sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
-  // The timeline is planned: a delivery dated after the lookup is the expected day, on the tracker's clock, and the
-  // adapter's planned scans hold the row back until it is due.
+  const { scans, ahead } = withoutPlannedDelivery(events);
+  // The timeline is planned: a delivery dated after the lookup is the expected day, on the tracker's clock. The
+  // adapter's planned scans hold the other rows dated after it back until they are due.
   const planned = events.find(event => event.stage === 'delivered' && Date.parse(event.time) > readAt + CLOCK_SKEW_MS);
-  const newest = events[0]!;
+  const newest = scans[0];
+  if (!newest) throw onlyPlannedDelivery(PROVIDER, PROVIDER, ahead!);
   const staged = quickFortStage(newest.description!);
   return {
     status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
     last_status_text: newest.description!, last_update: newest.time, expected_delivery: planned ? planned.time.slice(0, 10) : null,
-    ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
-    events: events.slice(0, MAX_EVENTS),
+    ...(scans.length > MAX_EVENTS ? { history_truncated: true } : {}),
+    events: scans.slice(0, MAX_EVENTS),
+    ...(ahead ?? {}),
   };
 }

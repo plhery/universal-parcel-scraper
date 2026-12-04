@@ -14,14 +14,31 @@ const instance = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RE
 describe('XYL-Ships tracker', () => {
   it('binds the whole number, keeps the stated offsets and maps the wordings', () => {
     const result = parseXylShips(fixture(), NUMBER);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: '2026-01-12T03:15:00+08:00', expected_delivery: null });
-    expect(result.events).toHaveLength(10);
-    expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', ...Array(8).fill('in_transit')]);
-    expect(result.events![0]).toMatchObject({ time: '2026-01-12T03:15:00+08:00', location: 'Los Angeles, CA', stage_source: 'carrier_map' });
-    expect(result.events![3]).not.toHaveProperty('location');
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      last_update: '2026-01-10T22:05:00+08:00', expected_delivery: null });
+    expect(result.events).toHaveLength(8);
+    expect(result.events!.map(event => event.stage)).toEqual(Array(8).fill('in_transit'));
+    expect(result.events![0]).toMatchObject({ time: '2026-01-10T22:05:00+08:00', location: 'Los Angeles, CA', stage_source: 'carrier_map' });
+    expect(result.events![1]).not.toHaveProperty('location');
     expect(result.events!.every(event => event.time?.endsWith('+08:00') && !event.local_time)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE/);
+  });
+
+  it('holds the round and the delivery back as steps its plan wrote ahead, whatever their clocks', async () => {
+    expect(parseXylShips(fixture(), NUMBER)).toMatchObject({
+      written_ahead: ['2026-01-12T03:15:00+08:00', '2026-01-11T21:40:00+08:00'],
+      planned_events: [
+        { time: '2026-01-11T21:40:00+08:00', description: 'Parcel currently being delivered', location: 'Los Angeles, CA', stage: 'out_for_delivery' },
+        { time: '2026-01-12T03:15:00+08:00', description: 'Delivered', location: 'Los Angeles, CA', stage: 'delivered' },
+      ] });
+    const tracked = await instance(vi.fn(async () => Response.json(fixture()))).track({ number: NUMBER });
+    expect(tracked).toMatchObject({ current_stage: 'in_transit', planned_events: [{ stage: 'out_for_delivery' }, { stage: 'delivered' }] });
+    expect(tracked.events!.some(event => event.stage === 'delivered' || event.stage === 'out_for_delivery')).toBe(false);
+    // An answer with only those steps has no history yet.
+    const plan = fixture(); plan.data.events = plan.data.events.slice(0, 2);
+    expect(() => parseXylShips(plan, NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead',
+      writtenAhead: ['2026-01-12T03:15:00+08:00', '2026-01-11T21:40:00+08:00'],
+      plannedEvents: [expect.objectContaining({ stage: 'out_for_delivery' }), expect.objectContaining({ stage: 'delivered' })] }));
   });
 
   it('gives the recipient\'s street and town and the country the parcel is addressed to', () => {
@@ -85,8 +102,9 @@ describe('XYL-Ships tracker', () => {
   it('orders scans by instant, removes exact duplicates and leaves a new wording unmapped', () => {
     const p = fixture(); p.data.events.reverse(); p.data.events.push(p.data.events[0]);
     const sorted = parseXylShips(p, NUMBER);
-    expect(sorted.events).toHaveLength(10);
-    expect(sorted.events![0]!.description).toBe('Delivered');
+    expect(sorted.events).toHaveLength(8);
+    expect(sorted.written_ahead).toHaveLength(2);
+    expect(sorted.events![0]!.time).toBe('2026-01-10T22:05:00+08:00');
     p.data.events.push({ id: 9011, content: 'Parcel returned to the warehouse', event_time: '2026-01-13T09:00:00+08:00', location: '', order: 999001 });
     const result = parseXylShips(p, NUMBER);
     expect(result.status).toBe('unknown'); expect(result).not.toHaveProperty('current_stage');
@@ -108,7 +126,7 @@ describe('XYL-Ships tracker', () => {
       return Response.json(fixture());
     });
     const result = await instance(fetcher).track({ number: NUMBER.toLowerCase() }, { budgetMs: 1000 });
-    expect(result.events).toHaveLength(10); expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(result.events).toHaveLength(8); expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it.each([403, 429, 302, 503])('never retries an HTTP %s or turns it into absence', async status => {
@@ -132,7 +150,7 @@ describe('XYL-Ships tracker', () => {
 
   it('retries only a network failure and honors cancellation', async () => {
     const fetcher = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(Response.json(fixture()));
-    expect((await instance(fetcher).track({ number: NUMBER })).events).toHaveLength(10);
+    expect((await instance(fetcher).track({ number: NUMBER })).events).toHaveLength(8);
     expect(fetcher).toHaveBeenCalledTimes(2);
     const controller = new AbortController(); controller.abort(); fetcher.mockClear();
     await expect(instance(fetcher).track({ number: NUMBER }, { signal: controller.signal })).rejects.toBeDefined();

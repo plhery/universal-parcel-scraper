@@ -22,7 +22,8 @@ Recognition asks the same lookup.
   hub or a country's code, is the row's place.
 - The rows state no zone. They are dated on the tracker's clock in Hong Kong, wherever the scan
   was, as 17TRACK dates them. They follow a plan, as on JETSPEED's tracker, so a row dated after
-  the lookup waits until it is due.
+  the lookup waits until it is due, and the delivery round and the delivery stay steps written
+  ahead whatever their clocks.
 - The orders page asks `/search_kuai_di/searchjson/orderid/<number>` for the same rows as JSON,
   which also names the delivery carrier and its number but not the number asked. The adapter reads
   the page, which names it.
