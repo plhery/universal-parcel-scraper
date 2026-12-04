@@ -493,6 +493,7 @@ export const plainHttpFrontDoors = {
   yitongda: 'its tracker is a Hualei tenant on 129.28.205.24:8082, served over plain HTTP only',
   yitu: 'its tracker is an rtb56 tenant on ytgyl.rtb56.com, served over plain HTTP only',
   'yitong-anda': 'its tracker is a 宇腾 member system on 47.106.217.202:5010, whose API is on 47.106.217.202:8010, served over plain HTTP only',
+  'huanqiutong': 'its tracker is a 宇腾 member system on 47.112.98.253:5007, whose API is on 47.112.98.253:8007, served over plain HTTP only',
   'yiwu-pengyuan': 'its tracker is an rtb56 tenant on ywpy.rtb56.com, served over plain HTTP only',
   'yixiang-international': 'its tracker is a GInfo server on www.szdhl.cn, served over plain HTTP only',
   'yiya-international': 'its tracker is an rtb56 tenant on zjyy.rtb56.com, served over plain HTTP only',

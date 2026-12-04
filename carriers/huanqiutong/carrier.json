@@ -1,0 +1,65 @@
+{
+  "id": "huanqiutong",
+  "displayName": "Huanqiutong",
+  "aliases": [
+    "HUANQIUTONG",
+    "环球通物流",
+    "深圳市环球通物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#004797"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "huanqiutong",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "http://47.112.98.253:5007/#/tracking?order={trackingNumber}",
+    "searchUrl": "http://47.112.98.253:5007/#/tracking",
+    "shows": [
+      "status",
+      "history",
+      "origin",
+      "destination",
+      "pieces",
+      "transit_time",
+      "related_tracking_numbers",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "pieces",
+      "transit_time",
+      "related_tracking_numbers",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "location",
+      "offset_timestamps"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
