@@ -1,0 +1,67 @@
+{
+  "id": "tengxin",
+  "displayName": "TENGXIN",
+  "aliases": [
+    "腾信物流",
+    "浙江腾信国际物流",
+    "Zhejiang Tengxin International Logistics",
+    "TX FBA"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#1d4f91"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "tengxin",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
+  "portal": {
+    "url": "https://txfba.com/",
+    "searchUrl": "https://txfba.com/track/",
+    "canaryUrl": "https://txfba.com/track/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "destination_country",
+      "delivery_tracking_number"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "delivery_partner",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

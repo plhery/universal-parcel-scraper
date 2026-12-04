@@ -1,0 +1,19 @@
+{
+  "carrier": "tengxin",
+  "entries": [
+    {"code": "提交预报", "wording": "提交预报", "language": "zh", "english": "Forecast submitted", "stage": "registered", "confirmedBy": "live", "note": "The customer has booked the shipment; nothing has been received."},
+    {"code": "仓库收货", "wording": "仓库收货", "language": "zh", "english": "Received at the warehouse", "stage": "accepted", "confirmedBy": "live"},
+    {"code": "进场", "wording": "进场", "language": "zh", "english": "Entered the port", "stage": "in_transit", "confirmedBy": "live", "note": "The goods reached the port of loading and wait for export clearance."},
+    {"code": "预计离港", "wording": "预计离港", "language": "zh", "english": "Expected departure", "stage": "in_transit", "confirmedBy": "live", "note": "A row naming the vessel's planned departure, logged once the goods are at the port."},
+    {"code": "装船", "wording": "装船", "language": "zh", "english": "Loaded on board", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "实际离港", "wording": "实际离港", "language": "zh", "english": "Departed", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "预计到港", "wording": "预计到港", "language": "zh", "english": "Expected arrival", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "抵港", "wording": "抵港", "language": "zh", "english": "Arrived at the port", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "卸船", "wording": "卸船", "language": "zh", "english": "Discharged", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "清关放行（海运）", "wording": "清关放行（海运）", "language": "zh", "english": "Released by customs (sea)", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "提柜(货)", "wording": "提柜(货)", "language": "zh", "english": "Container picked up", "stage": "in_transit", "confirmedBy": "live", "note": "The container left the terminal for unpacking and sorting."},
+    {"code": "已实际预约送FBA仓", "wording": "已实际预约送FBA仓", "language": "zh", "english": "Delivery to the FBA warehouse booked", "stage": "out_for_delivery", "confirmedBy": "live", "note": "A delivery appointment at the destination warehouse is made; the goods go there next."},
+    {"code": "上传POD", "wording": "上传POD", "language": "zh", "english": "Proof of delivery uploaded", "stage": "delivered", "confirmedBy": "live", "note": "Its row says the goods were delivered to the warehouse and the proof of delivery is in the system."},
+    {"code": "已清关", "wording": "已清关", "language": "zh", "english": "Customs cleared", "stage": "in_transit", "confirmedBy": "live", "note": "An order status, which each row repeats and which can lag behind the newest row."}
+  ]
+}
