@@ -1,0 +1,147 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>
+	Tracking 
+</title>
+    <script src="Scripts/jquery-1.7.2.min.js" type="text/javascript"> </script>
+    <script src="Scripts/jquery-ui.min.js" type="text/javascript"></script>
+    <link rel="stylesheet" href="css/demo.css" /><link rel="stylesheet" href="/resources/demos/style.css" /><link rel="stylesheet" href="Styles/Site.css" />
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#accordion").accordion({
+                collapsible: true
+            });
+        });
+
+        function funcall(status) {
+
+
+
+            if (document.getElementById('hdfileld').value != '') {
+
+
+                var url = 'ShowClientDetail.aspx?cnote=' + document.getElementById('hdfileld').value + '&t=' + new Date().getTime() + '&statusvalue=' + status;
+                window.open(url, "_blank", "height=250px, width=520px, status=yes, toolbar=no, menubar=no, location=no,addressbar=no,scroll=yes");
+
+                return false;
+
+            }
+        }
+
+        
+       
+    
+    </script>
+    <style type="text/css">
+        .style1
+        {
+            width: 264px;
+        }
+    </style>
+</head>
+<body>
+    
+    <form method="post" action="./mastertracking.aspx?AWB=90000001" id="form1">
+<div class="aspNetHidden">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="" />
+</div>
+
+<div class="aspNetHidden">
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="FF29FB49" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="" />
+</div>
+    <div>
+    <input type="hidden" name="hdfileld" id="hdfileld" value="90000001" />
+        <table id="tblMain" width="750" align="center" title="" style="font-weight: normal; font-size: medium; border-bottom-color: blue; width: 750px;
+            font-style: oblique; height: 218px; background-color: #e6e6fa; font-variant: normal">
+	<tr style="background-color: #C00000; height: 50px">
+		<td colspan="4">
+                    <span style="color: Yellow; font-size: larger; font-weight: bolder">Docket Status
+                        <span id="txtConsignment1">90000001</span>
+                    <span style="color: rgb(0, 0, 0); font-family: 'Segoe UI', Arial, Helvetica, Verdana, sans-serif; font-size: medium; font-style: italic; font-variant: normal; font-weight: normal; letter-spacing: normal; line-height: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 1; word-spacing: 0px; -webkit-text-stroke-width: 0px; display: inline !important; float: none; background-color: rgb(230, 230, 250);">
+                    </span>
+                    </span>
+                </td>
+	</tr>
+	<tr>
+		<td align="left" style="color: Gray; font-weight: bold" class="style1">
+                    <span id="Label3">Booking Date</span>
+                </td>
+		<td>
+                    &nbsp;</td>
+		<td>
+                </td>
+		<td align="left" style="color: Gray; font-weight: bold">
+                    <span id="Label5">Current Status: </span>
+                    
+                </td>
+	</tr>
+	<tr>
+		<td align="left" style="color: Black;" class="style1">
+                    <span id="txtBookingDate">03-Mar-2026</span>
+                </td>
+		<td colspan="2" align="left" style="color: Black; font-weight: bold">
+                    &nbsp;</td>
+		<td align="left" style="color: Black;">
+                   
+                   <span id="txtStatus">SHIPMENT BOOKED IN PUNE</span> </td>
+	</tr>
+	<tr style="height: 15px">
+		<td class="style1">
+                </td>
+	</tr>
+	<tr>
+		<td class="style1">
+                    <span style="color: Gray; font-size: large; font-weight: bold">SHIPMENT DETAILS
+                    </span>
+                </td>
+	</tr>
+	<tr style="height: 15px">
+		<td class="style1">
+                </td>
+	</tr>
+	<tr>
+		<td align="left" style="color: Gray;" class="style1">
+                    <span id="Label18">From</span>
+                </td>
+		<td align="left" style="color: Black;">
+                    <span id="txtFrom">PUNE</span>
+                </td>
+		<td align="left" style="color: Gray;">
+                    <span id="Label15">To</span>
+                </td>
+		<td align="left" style="color: Black;">
+                    <span id="txtTo">NAGPUR</span>
+                </td>
+	</tr>
+	<tr>
+		<td align="left" style="color: Gray;" class="style1">
+                    &nbsp;</td>
+		<td align="left" style="color: Black;">
+                    &nbsp;</td>
+	</tr>
+	<tr>
+		<td colspan="2" align="right">
+                    <div class="divtd w100">
+                        <input type="submit" name="ShowPod" value="Show Proof of Delivery" id="ShowPod" class="btn_act" />
+                    </div>
+                </td>
+	</tr>
+</table>
+
+       
+        <div style="height: 10PX">
+        </div>
+         
+        <div id="divDetails" style="width: 750px; margin: auto">
+            <div style='border-style: groove;'><div><p> 06/Mar/2026&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Forwarded To Wardha <samp style='float:right'><input id='Submit1' type='submit' value='Contact' class='btn_act' name='Forwarded To Wardha' onclick='funcall(this.name)' /></samp></p> <div><p> 05/Mar/2026&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; SHIPMENT Received IN NAGPUR <samp style='float:right'><input id='Submit1' type='submit' value='Contact' class='btn_act' name='SHIPMENT Received IN NAGPUR' onclick='funcall(this.name)' /></samp></p> <div><p> 04/Mar/2026&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; SHIPMENT Received IN AMRAVATI <samp style='float:right'><input id='Submit1' type='submit' value='Contact' class='btn_act' name='SHIPMENT Received IN AMRAVATI' onclick='funcall(this.name)' /></samp></p> <div><p> 04/Mar/2026&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Forwarded To Amravati <samp style='float:right'><input id='Submit1' type='submit' value='Contact' class='btn_act' name='Forwarded To Amravati' onclick='funcall(this.name)' /></samp></p> <div><p> 03/Mar/2026&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; SHIPMENT Received IN PUNE <samp style='float:right'><input id='Submit1' type='submit' value='Contact' class='btn_act' name='SHIPMENT Received IN PUNE' onclick='funcall(this.name)' /></samp></p> </div>
+            
+        </div>
+    </div>
+    </form>
+    
+</body>
+</html>

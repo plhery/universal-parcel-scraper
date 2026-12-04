@@ -1635,6 +1635,7 @@ import { statusMap as potatoship } from '../../carriers/potatoship/status.js';
 import { statusMap as ponyExpress } from '../../carriers/pony-express/status.js';
 import { statusMap as ouxiangOversize } from '../../carriers/ouxiang-oversize/status.js';
 import { statusMap as spectran } from '../../carriers/spectran/status.js';
+import { statusMap as blueSkyCourier } from '../../carriers/blue-sky-courier/status.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
@@ -1705,6 +1706,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'sarjak-container-lines': sarjakContainerLines, 'ck-line': ckLine, 'vasco-maritime': vascoMaritime, romocean, amass,
   'high-energy-transport': highEnergyTransport, 'ryder-last-mile': ryderLastMile,
   danx, 'bic-logi-service': bicLogiService, unitrade, 's7-cargo': s7Cargo, 'ural-airlines-cargo': uralAirlinesCargo, 'silk-way-west': silkWayWest, 'posta-bez-hranic': postaBezHranic, 'bluecare-express': bluecareExpress, 'brunei-post': bruneiPost, airmee, 'e24metro-ca': e24metroCa, kargolife, 'emo-trans': emoTrans, topparcel, 'usend-chile': usendChile, 'phantom-couriers': phantomCouriers, 'gaint-logistic': gaintLogistic, milaha,
+  'blue-sky-courier': blueSkyCourier,
   spectran,
   'wan-hai': wanHai, 'cu-lines': cuLines, 'wanjia-logistics': wanjiaLogistics, kmtc, 'swire-shipping': swireShipping, 'air-inuit': airInuit, 'acpl-cargo': acplCargo, 'jtl-express-id': jtlExpressId, '21-express-id': twentyOneExpress, spedire,
   'ocean-network-express': oceanNetworkExpress, 'cosco-shipping-lines': coscoShippingLines, oocl, maersk, msc, hmm, zim, 'yang-ming': yangMing,

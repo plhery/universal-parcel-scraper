@@ -1,0 +1,71 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>
+	Tracking 
+</title>
+    <script src="Scripts/jquery-1.7.2.min.js" type="text/javascript"> </script>
+    <script src="Scripts/jquery-ui.min.js" type="text/javascript"></script>
+    <link rel="stylesheet" href="css/demo.css" /><link rel="stylesheet" href="/resources/demos/style.css" /><link rel="stylesheet" href="Styles/Site.css" />
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#accordion").accordion({
+                collapsible: true
+            });
+        });
+
+        function funcall(status) {
+
+
+
+            if (document.getElementById('hdfileld').value != '') {
+
+
+                var url = 'ShowClientDetail.aspx?cnote=' + document.getElementById('hdfileld').value + '&t=' + new Date().getTime() + '&statusvalue=' + status;
+                window.open(url, "_blank", "height=250px, width=520px, status=yes, toolbar=no, menubar=no, location=no,addressbar=no,scroll=yes");
+
+                return false;
+
+            }
+        }
+
+        
+       
+    
+    </script>
+    <style type="text/css">
+        .style1
+        {
+            width: 264px;
+        }
+    </style>
+</head>
+<body>
+    <span id="lblAlert" style="color:Red;font-weight:bold;"></span>
+    <form method="post" action="./mastertracking.aspx?AWB=ZZ97468251" id="form1">
+<div class="aspNetHidden">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="/wEPDwUJMzYzOTIyMzkwD2QWAgIDDw8WAh4HVmlzaWJsZWdkZGQudbKRMdnFNidT1/ALf20ZydeyyZzmFLI6ScETfRqePg==" />
+</div>
+
+<div class="aspNetHidden">
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="FF29FB49" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="/wEdAAJsQXbg0bYTCzN2oVEAJuRc0WmmuTZas0flcyYTWwUUmvTCkAY2SDbtlLW0a9ucQC+z/LFoCMYxBvxUYbJ39WDB" />
+</div>
+    <div>
+    <input type="hidden" name="hdfileld" id="hdfileld" value="ZZ97468251" />
+        
+       
+        <div style="height: 10PX">
+        </div>
+         
+        <div id="divDetails" style="width: 750px; margin: auto">
+            No Details found!
+            
+        </div>
+    </div>
+    </form>
+    
+</body>
+</html>

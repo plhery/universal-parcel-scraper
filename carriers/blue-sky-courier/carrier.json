@@ -1,0 +1,79 @@
+{
+  "id": "blue-sky-courier",
+  "displayName": "Blue Sky Courier",
+  "aliases": [
+    "Bue Sky Courier",
+    "BluSky Courier and Cargo"
+  ],
+  "region": {
+    "countries": [
+      "IN"
+    ]
+  },
+  "brand": {
+    "color": "#3b3891"
+  },
+  "selectable": true,
+  "timezone": "Asia/Kolkata",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "blue-sky-courier",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://authorcodesoftware.in/bluesky/mastertracking.aspx?AWB={trackingNumber}",
+    "searchUrl": "https://authorcodesoftware.in/blueskyweb/INDEX.html",
+    "canaryUrl": "https://authorcodesoftware.in/bluesky/mastertracking.aspx",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "offset_timestamps",
+      "scan_times"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "authorcodesoftware.in"
+      ],
+      "pathPattern": "^/blueskyweb/Tracking\\.html$",
+      "params": [
+        "awb"
+      ]
+    },
+    {
+      "domains": [
+        "authorcodesoftware.in"
+      ],
+      "pathPattern": "^/bluesky/mastertracking\\.aspx$",
+      "params": [
+        "AWB"
+      ]
+    }
+  ],
+  "detection": []
+}

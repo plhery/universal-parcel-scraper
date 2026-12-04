@@ -1,0 +1,32 @@
+{
+  "carrier": "blue-sky-courier",
+  "entries": [
+    {
+      "code": "SHIPMENT BOOKED IN",
+      "wording": "SHIPMENT BOOKED IN <city>",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The page's current status beside the booking date: the docket booked at the city it names."
+    },
+    {
+      "code": "SHIPMENT RECEIVED IN",
+      "wording": "SHIPMENT Received IN <city>",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "A row for the docket received at the branch or hub of the city it names."
+    },
+    {
+      "code": "FORWARDED TO",
+      "wording": "Forwarded To <city>",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "A row for the docket sent on towards the city it names."
+    }
+  ]
+}
