@@ -1,0 +1,111 @@
+{
+  "id": "byond-global-ship",
+  "displayName": "BYond Global Ship",
+  "aliases": [
+    "比洋云仓",
+    "深圳市比洋云仓物流科技有限公司",
+    "BYond",
+    "Byond Express",
+    "byondglobalship"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1565c0"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "byond-global-ship",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "service_name",
+    "destination_country",
+    "canonical_tracking_number"
+  ],
+  "portal": {
+    "url": "http://45.117.195.246:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "searchUrl": "http://www.byondglobalship.com/html/query.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "service_name",
+      "destination_country",
+      "canonical_tracking_number",
+      "parcel_count",
+      "weight",
+      "customer_reference",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "postcodes",
+      "signatory",
+      "signature",
+      "proof_of_delivery",
+      "payment_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "service_name",
+      "destination_country",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "parcel_count",
+      "weight",
+      "customer_reference",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "postcodes",
+      "signatory",
+      "signature",
+      "proof_of_delivery",
+      "payment_details"
+    ],
+    "unavailable": [
+      "eta",
+      "delivered_at",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "45.117.195.246"
+      ],
+      "pathPattern": "^/trackIndex\\.htm$",
+      "params": [
+        "documentCode"
+      ]
+    },
+    {
+      "domains": [
+        "www.byondglobalship.com",
+        "byondglobalship.com"
+      ],
+      "pathPattern": "^/html/query\\.html$",
+      "params": [
+        "no"
+      ]
+    }
+  ],
+  "detection": []
+}
