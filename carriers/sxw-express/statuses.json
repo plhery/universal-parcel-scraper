@@ -133,6 +133,9 @@
     {"wording": "Parcel Infomation Received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The parcel's data again, in the platform's spelling, a second after its electronic cargo information."},
     {"wording": "Shipment Processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The export line's sorting at its South China facility, after the receiving point."},
     {"wording": "Depart From Local Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "The export line leaving that facility for the airport."},
-    {"wording": "Arrived Export Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Arrival at the export airport, before China's export release."}
+    {"wording": "Arrived Export Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "Arrival at the export airport, before China's export release."},
+    {"wording": "Delivery instructions are provided by the recipient.", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The delivering carrier's record that the recipient gave delivery instructions: no scan, so the parcel keeps the stage it had."},
+    {"wording": "The parcel has arrived at the terminal and is soon on its way to your mailbox. The next update will be when it is delivered.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The last mile's terminal, before it delivers the parcel to the mailbox."},
+    {"wording": "The parcel was delivered at the door.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The last mile's delivery at the recipient's door."}
   ]
 }

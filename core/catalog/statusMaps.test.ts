@@ -2335,6 +2335,15 @@ describe('declared status maps', () => {
     expect(answer('js-express', 'OIT', 'Shipping Label Created')).toEqual(mapped('registered'));
   });
 
+  it("answers Austrian Post's logistics-centre row, Shouwu's relayed last-mile round and SXW Express's door delivery and the recipient's instructions", () => {
+    expect(answer('austrian-post', 'BAU', 'Sendung im Logistikzentrum in Bearbeitung')).toEqual(mapped('in_transit'));
+    expect(answer('shouwu', null, 'Entered into handheld device of the courier')).toEqual(mapped('in_transit'));
+    expect(answer('shouwu', null, 'Handed over to the courier')).toEqual(mapped('out_for_delivery'));
+    expect(answer('shouwu', null, 'Delivered at the neighbours')).toEqual(mapped('delivered'));
+    expect(answer('sxw-express', null, 'The parcel was delivered at the door.')).toEqual(mapped('delivered'));
+    expect(answer('sxw-express', null, 'Delivery instructions are provided by the recipient.')).toEqual(gap);
+  });
+
   it("answers Chronopost's failed delivery under PA as under RC, and leaves JS Express's preferred-place notice without a stage", () => {
     const failed = "Echec de livraison, en attente d'instructions pour nouvelle livraison";
     expect(answer('chronopost', 'PA', failed)).toEqual(mapped('failed_attempt'));

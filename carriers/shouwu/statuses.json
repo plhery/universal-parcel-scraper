@@ -1489,6 +1489,15 @@
     {"wording": "Processing at Designated Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The delivering partner's facility after its arrival at the destination facility: before the last mile, not the delivery."},
     {"wording": "Parcel information received", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The order's data, before the partner collects the parcel; Parcel Data Received on other lines."},
     {"wording": "Completed the customs clearance process at destination", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The release by the destination country's customs, a day after \"Shipment started the customs clearance process at destination\"."},
-    {"wording": "During transportation", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "On the way in the destination country, after customs."}
+    {"wording": "During transportation", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "On the way in the destination country, after customs."},
+    {"wording": "Shipment not yet received or processed", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The last mile's record of the parcel's data, before it receives the parcel."},
+    {"wording": "Processed at the sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The last mile's sorting, before it plans the delivery."},
+    {"wording": "Delivery planned at the CityHub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The last mile planning the delivery from its local hub."},
+    {"wording": "Delivery planned in the route of the courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The parcel added to a courier's round, before the courier takes it."},
+    {"wording": "Arrived in your region", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Arrival at the last mile's local depot."},
+    {"wording": "Entered into handheld device of the courier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The courier's scanner logging the parcel, before the parcel is handed to the courier."},
+    {"wording": "Handed over to the courier", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The courier taking the parcel for the round."},
+    {"wording": "Out for delivery with the courier", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The courier's round."},
+    {"wording": "Delivered at the neighbours", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Delivered to a neighbour."}
   ]
 }

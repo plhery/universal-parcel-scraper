@@ -61,6 +61,8 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   // An item it sends abroad at the airport (EXP), before its flight to the destination country.
   'sendung ist am flughafen angekommen und ins zielland unterwegs': SUMMARY.IV,
   'sendung in bearbeitung österreich': SUMMARY.IV,
+  // Processing at a logistics centre (BAU).
+  'sendung im logistikzentrum in bearbeitung': SUMMARY.IV,
   eingeworfen: SUMMARY.ZU,
   // A notice (RU, reason HS) of a parcel a partner abroad keeps for its recipient to collect.
   'sendung zur selbstabholung hinterlegt': SUMMARY.EB,

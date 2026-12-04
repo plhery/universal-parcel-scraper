@@ -22,7 +22,8 @@
       "language": "de",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "note": "Processing at a logistics centre, which the adapter reads as in transit; filed under BAU."
     },
     {
       "wording": "Sendung in Zustellung",
