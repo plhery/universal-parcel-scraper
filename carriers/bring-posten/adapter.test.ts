@@ -237,6 +237,37 @@ describe('Bring fields, pieces and causes', () => {
     latest(value, { status: 'ATTEMPTED_DELIVERY' });
     expect(parseBring(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
   });
+
+  it('reads the sending post\'s scans of an item from abroad on that post\'s clock, before its arrival in Norway', () => {
+    const abroad = (number: string, rows: Record<string, unknown>[]) => {
+      const value = payload(); parcel(value).packageNumber = number;
+      Object.assign(value.consignmentWithDomainAsync, { consignmentId: number, numberOfConsignmentItems: 0 });
+      parcel(value).eventSet = rows.map(row => ({ insignificant: false, city: '', ...row }));
+      Object.assign(parcel(value).domain, { currentStatus: 'EN_ROUTE', eta: null, latestSignificantEvent: { ...parcel(value).eventSet[0] } });
+      return parseBring(value, number);
+    };
+    // China Post's posting at 20:15+08:00, as Bring gives it.
+    const sent = [
+      { status: 'INTERNATIONAL', dateIso: '2026-01-03T04:10:00+01:00', lmEventCode: 'C', city: 'SAMPLE EMS' },
+      { status: 'CUSTOMS', dateIso: '2026-01-02T22:05:00+01:00', lmEventCode: 'M' },
+      { status: 'COLLECTED', dateIso: '2026-01-02T20:15:00+01:00', lmEventCode: 'A' },
+    ];
+    const arrived = [{ status: 'INTERNATIONAL', dateIso: '2026-01-05T09:30:00+01:00', lmEventCode: 'D', city: 'OSLO' }, ...sent];
+    const chinese = abroad('RR000000005CN', arrived);
+    expect(chinese.events?.map(event => event.time)).toEqual(['2026-01-05T09:30:00+01:00', '2026-01-03T04:10:00+08:00',
+      '2026-01-02T22:05:00+08:00', '2026-01-02T20:15:00+08:00']);
+    expect(chinese.events?.[3]).toMatchObject({ local_time: '2026-01-02T20:15:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'place' });
+    expect(chinese.last_update).toBe('2026-01-05T09:30:00+01:00');
+    // Before it arrives, the summary is the sending post's scan too.
+    expect(abroad('RR000000005CN', sent)).toMatchObject({ last_update: '2026-01-03T04:10:00+08:00', last_update_local: '2026-01-03T04:10:00' });
+    // A country of several clocks keeps the wall clock alone.
+    expect(abroad('RR000000005US', arrived).events?.[3]).toEqual(expect.not.objectContaining({ time: expect.anything() }));
+    expect(abroad('RR000000005US', arrived).events?.[3]).toMatchObject({ local_time: '2026-01-02T20:15:00' });
+    // Posten's own items, and scans after the arrival, keep the offset Bring gives.
+    expect(abroad('RR000000005NO', arrived).events?.map(event => event.time)).toEqual(arrived.map(row => row.dateIso));
+    const returned = abroad('RR000000005CN', [{ status: 'INTERNATIONAL', dateIso: '2026-01-09T10:00:00+01:00', lmEventCode: 'C', city: 'OSLO' }, ...arrived]);
+    expect(returned.events?.[0]?.time).toBe('2026-01-09T10:00:00+01:00');
+  });
 });
 
 describe('Bring bounded anonymous retrieval', () => {

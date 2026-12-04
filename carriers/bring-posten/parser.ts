@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
+import { calendarDay, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { bringStatus, bringWording } from './status.js';
@@ -21,7 +21,9 @@ export function normalizeBringNumber(raw: string): string {
   return number;
 }
 
-function clock(value: unknown): Pick<CarrierEvent, 'time'> & { local_time?: string; provider_time_text?: string } {
+type Clock = Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis'> & { provider_time_text?: string };
+
+function clock(value: unknown): Clock {
   if (value != null && typeof value !== 'string') throw new SchemaError('Bring', 'Invalid event clock');
   const raw = clean(value, 64);
   const base = '^\\d{4}-\\d{2}-\\d{2}T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d{1,9})?';
@@ -34,6 +36,21 @@ function clock(value: unknown): Pick<CarrierEvent, 'time'> & { local_time?: stri
     if (wall.isValid) return { local_time: wall.toISO({ includeOffset: false }) };
   }
   return raw ? { provider_time_text: raw } : {};
+}
+
+/**
+ * The sending post's events on an item from abroad, before its arrival in Norway (D): the posting (A), the arrival at
+ * and despatch from the outward office of exchange (B, C) and export customs (M). Bring gives that post's wall clock
+ * with Oslo's offset: Chinese, Singaporean and Ukrainian items show the hour their post states on its own clock, with
+ * +01:00 for its +08:00 or +02:00. Read on the sending country's clock, or kept as a wall clock when it has several.
+ */
+const SENDING_POST_EVENTS = new Set(['A', 'B', 'C', 'M']);
+function sendingPostClock(value: unknown, zone: string | null): Clock | null {
+  const wall = typeof value === 'string'
+    ? /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,9})?(?:Z|[+-]\d{2}:?\d{2})$/.exec(value.trim())?.[1] : undefined;
+  if (!wall || !DateTime.fromISO(wall, { zone: 'UTC' }).isValid) return null;
+  const time = zone ? isoTime(wall, zone)?.iso : undefined;
+  return time ? { time, local_time: wall, time_zone: zone!, time_zone_basis: 'place' } : { local_time: wall };
 }
 
 /** Change and notification notices can sit above the scan the portal summarizes. */
@@ -116,17 +133,23 @@ export function parseBring(payload: unknown, rawNumber: string): CarrierResult {
   if (typeof simple !== 'string' || (terminal && simple !== terminal)
     || (!terminal && ['DELIVERED', 'DELIVERED_RETURN'].includes(simple))) throw new IndeterminateError('Bring', 'Inconsistent terminal summary');
   const events: CarrierEvent[] = [];
-  for (const row of parcel.eventSet) {
+  // On an item from abroad, the rows below the oldest arrival in Norway, newest first, are the sending post's.
+  const abroad = /^[A-Z]{2}\d{9}[A-Z]{2}$/.test(number) && !number.endsWith('NO');
+  const sendingZone = abroad ? countryTimeZone(number.slice(-2)) : null;
+  const arrival = (parcel.eventSet as unknown[]).reduce<number>((at, row, index) => (isRecord(row) && row.lmEventCode === 'D' ? index : at), -1);
+  const rowClock = (row: Record<string, unknown>, index: number): Clock => (abroad && index > arrival
+    && SENDING_POST_EVENTS.has(String(row.lmEventCode)) ? sendingPostClock(row.dateIso, sendingZone) : null) ?? clock(row.dateIso);
+  for (const [index, row] of parcel.eventSet.entries()) {
     if (!isRecord(row) || typeof row.status !== 'string' || !/^[A-Z0-9_]{1,64}$/.test(row.status)
       || typeof row.insignificant !== 'boolean' || (row.city != null && typeof row.city !== 'string')) throw new SchemaError('Bring', 'Invalid parcel scan');
     const cause = text(row.lmCauseCode, 8);
     const mapped = bringStatus(row.status, cause);
-    events.push({ ...clock(row.dateIso), provider_code: row.status, description: bringWording(row.status, cause),
+    events.push({ ...rowClock(row, index), provider_code: row.status, description: bringWording(row.status, cause),
       location: clean(row.city, 200), ...(mapped ? { stage: mapped.stage } : {}) });
   }
   const currentCause = text(summary.lmCauseCode, 8);
   const current = bringStatus(String(summary.status), currentCause);
-  const currentClock = clock(summary.dateIso);
+  const currentClock = rowClock(summary, parcel.eventSet.findIndex(row => isRecord(row) && SUMMARY_KEYS.every(key => summary[key] === row[key])));
   let returning = false;
   for (const event of [...events].reverse()) {
     if (event.provider_code === 'RETURN' || event.provider_code === 'DELIVERED_SENDER') returning = true;
