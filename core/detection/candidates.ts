@@ -9,6 +9,7 @@
 import type { CarrierId } from '../../generated/catalog.js';
 import { calendarDay } from '../time/index.js';
 import { brandCarrierIds, carrierIdFromName, isKnownCarrierName } from '../catalog/hints.js';
+import { isAmazonTrackingNumber } from './amazon.js';
 import { TRACKING_CANDIDATE_PATTERNS } from './candidatePatterns.js';
 import { detectCarrierMatch } from './detect.js';
 import type { CarrierDetection, TrackingInputMatch } from './types.js';
@@ -47,8 +48,10 @@ export function recognizedNumberInScan(raw: string, scan: CandidateScan): string
     for (const match of raw.matchAll(pattern)) {
       const candidate = match[0].trim();
       if (!/\d/.test(candidate) && candidate !== raw.trim()) continue;
+      const start = match.index + match[0].indexOf(candidate);
       // A tax number is skipped where its label stands, not asked about: the same number printed elsewhere is read there.
-      if (followsTaxLabel(raw, match.index + match[0].indexOf(candidate))) continue;
+      if (followsTaxLabel(raw, start)) continue;
+      if (headOfLongerIdentifier(raw, start + candidate.length, candidate)) continue;
       const key = candidate.toUpperCase();
       if (scan.asked.has(key)) continue;
       if (scan.asked.size >= MOST_TEXT_CANDIDATES) return undefined;
@@ -77,6 +80,15 @@ const TAX_LABEL = new RegExp(
 export function followsTaxLabel(text: string, index: number): boolean {
   const lineStart = text.lastIndexOf('\n', index - 1) + 1;
   return TAX_LABEL.test(text.slice(Math.max(lineStart, index - 48), index));
+}
+
+/**
+ * Whether Amazon's shape, ending at `end` of a text, goes on with a hyphen and a digit: a firm's own number in an
+ * email's footer, a country's code and ten digits, can: "DE0123456789-1". Amazon prints its numbers whole, so the
+ * candidate is the head of a longer identifier.
+ */
+function headOfLongerIdentifier(text: string, end: number, candidate: string): boolean {
+  return /^-\d/.test(text.slice(end, end + 2)) && isAmazonTrackingNumber(candidate);
 }
 
 /** The first candidate in the text that one carrier claims confidently. */

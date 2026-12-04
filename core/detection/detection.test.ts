@@ -967,6 +967,18 @@ describe('the detection engine', () => {
     expect(followsTaxLabel('VAT reg. no. BE0123456789', 13)).toBe(true);
   });
 
+  it("reads no country code and ten digits that a hyphen and a digit continue, as a firm's number in a footer", () => {
+    // Synthetic: a firm's own number in Amazon's shape, printed with one more digit after a hyphen.
+    for (const text of ['Acme GmbH · DE0123456789-1', 'Acme GmbH\nDE0123456789-1\nwww.example.com', 'ID DE 01234 56789-1']) {
+      expect(recognizedNumberInText(text), text).toBeUndefined();
+      expect(parseTrackingInput(text).carrier, text).not.toBe('amazon-logistics');
+    }
+    // The same number printed whole elsewhere is read, and so is one a spaced dash or a word follows.
+    expect(recognizedNumberInText('Acme GmbH DE0123456789-1\nTracking: DE0123456789')).toBe('DE0123456789');
+    expect(recognizedNumberInText('Your parcel DE0123456789 - 1 item')).toBe('DE0123456789');
+    expect(recognizedNumberInText('Your parcel DE0123456789-Amazon')).toBe('DE0123456789');
+  });
+
   it('reads the number after a Russian or Chinese label', () => {
     for (const text of ['Трек-номер: 1234567899', 'трек номер 1234567899', 'Номер отслеживания: 1234567899', 'Номер отправления: 1234567899',
       'ШПИ: 1234567899', 'Почтовый идентификатор 1234567899', '运单号：1234567899', '快递单号: 1234567899', '物流单号 1234567899',
