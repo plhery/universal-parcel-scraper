@@ -6686,6 +6686,13 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'yegati', number: 'QZXHG7K2W9',
     route: /^https:\/\/yegati\.helgasys\.com\/consulta-estado\/consulta-estado\?tracking_number=QZXHG7K2W9$/,
     marker: /No se encontró la referencia QZXHG7K2W9\./ },
+  // FivePostal tenants open the platform's page, which reads the guide from its address.
+  { carrier: 'zexpress', number: '999999999999990',
+    route: /^https:\/\/zexpress\.fivesoft\.com\.co\/tag_detail_v1\.html\?d=999999999999990$/,
+    marker: /No existe en la plataforma FivePostal|N[uú]mero de Gu[ií]a/i },
+  { carrier: 'tax-belalcazar', number: '999999999999990',
+    route: /^https:\/\/belalcazar\.fivesoft\.com\.co\/tag_detail_v1\.html\?d=999999999999990$/,
+    marker: /No existe en la plataforma FivePostal|N[uú]mero de Gu[ií]a/i },
 ];
 
 /**

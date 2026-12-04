@@ -1,0 +1,31 @@
+{
+  "id": "zexpress",
+  "displayName": "ZExpress",
+  "aliases": ["ZExpress S.A.S.", "Zexpress SAS", "Envientrega"],
+  "region": {
+    "countries": ["CO"]
+  },
+  "brand": {
+    "color": "#fc5009"
+  },
+  "selectable": true,
+  "timezone": "America/Bogota",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "zexpress",
+    "steps": ["direct"],
+    "localClocks": true
+  },
+  "capabilities": ["history", "location"],
+  "portal": {
+    "url": "https://zexpress.fivesoft.com.co/tag_detail_v1.html?d={trackingNumber}",
+    "searchUrl": "https://zexpress.com.co/track.html",
+    "canaryUrl": "https://zexpress.com.co/track.html",
+    "shows": ["status", "history", "location", "origin", "destination", "sender_name", "recipient_name", "recipient_address", "proof_of_delivery", "weight"],
+    "scraped": ["status", "history", "location"],
+    "discarded": ["origin", "destination", "sender_name", "recipient_name", "recipient_address", "proof_of_delivery", "weight"],
+    "unavailable": []
+  },
+  "links": [],
+  "detection": []
+}

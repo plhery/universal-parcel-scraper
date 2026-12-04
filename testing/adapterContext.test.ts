@@ -1718,6 +1718,8 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'master-delivery': ['QZXTPK9W7V4'],
   sumicolcarga: ['GLTEST0107'],
   cargo2lagos: ['QZXTPK9W7V4'],
+  zexpress: ['900000000001'],
+  'tax-belalcazar': ['900000000003'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {
