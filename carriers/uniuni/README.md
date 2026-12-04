@@ -54,7 +54,10 @@ names UniUni when that letter is `U`: every public one is on UniUni's tracker an
 unknown to Intelcom's. Those for the United States carry `USA0` instead; no public
 sample shows one, but UniUni's tracker follows them. The `JY` shipper also writes
 `JY`, two digits, `CA`, two digits, `A` and nine digits; UniUni's tracker follows
-those, and they only suggest UniUni.
+those, and they only suggest UniUni. A Canadian shipper's references of `N`, two
+digits, `T`, a digit, `D` and ten digits reach both UniUni and Neighbour Express:
+UniUni's tracker lists them with the shipper's notice and Neighbour Express's with
+its first row, so they suggest both.
 Recognition looks them up at UniUni, whose tracker lists a reference it does not
 know as invalid.
 

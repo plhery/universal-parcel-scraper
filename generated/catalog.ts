@@ -4011,6 +4011,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^JY\\d{2}CA\\d{2}A\\d{9}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^N\\d{2}T\\dD\\d{10}$",
+        "confidence": "low"
       }
     ]
   },
@@ -132768,7 +132772,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "canpar": ["canpar-1"],
   "ontrac": ["ontrac-5","ontrac-1","ontrac-2","ontrac-3","ontrac-4"],
   "speedx": ["speedx-1","speedx-2"],
-  "uniuni": ["uniuni-1","uniuni-2","uniuni-3","uniuni-4","uniuni-9","uniuni-5","uniuni-7","uniuni-6","uniuni-8"],
+  "uniuni": ["uniuni-1","uniuni-2","uniuni-3","uniuni-4","uniuni-9","uniuni-5","uniuni-7","uniuni-6","uniuni-8","uniuni-10"],
   "landmark-global": ["landmark-global-1","landmark-global-u-be"],
   "old-dominion": ["old-dominion-1","old-dominion-2","old-dominion-3"],
   "spee-dee": ["spee-dee-1"],

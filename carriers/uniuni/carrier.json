@@ -118,6 +118,11 @@
       "id": "uniuni-8",
       "pattern": "^JY\\d{2}CA\\d{2}A\\d{9}$",
       "confidence": "low"
+    },
+    {
+      "id": "uniuni-10",
+      "pattern": "^N\\d{2}T\\dD\\d{10}$",
+      "confidence": "low"
     }
   ]
 }

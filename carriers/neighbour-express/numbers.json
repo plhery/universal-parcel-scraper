@@ -37,10 +37,11 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "uniuni",
           "neighbour-express"
         ]
       },
-      "note": "Made-up number in the layout of a Canadian shipment a universal provider names Neighbour Express for: N, two digits, T, a digit, D and ten digits, whose first scan is the shipment data Neighbour Express's system generates. No public page shows one. Its serial sits far beyond the range in use."
+      "note": "Made-up number in the layout of a Canadian shipper's reference, N, two digits, T, a digit, D and ten digits, which Neighbour Express's shipment route lists with its first row, the shipment data its system generates, and UniUni's tracker lists with a cross-border shipper's notice. No public page shows one. Its serial sits far beyond the range in use."
     }
   ]
 }

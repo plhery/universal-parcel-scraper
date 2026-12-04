@@ -63,6 +63,17 @@ describe('UniUni confirmed parcel formats', () => {
     }
   });
 
+  it("suggests UniUni beside Neighbour Express for a Canadian shipper's N, two digits, T, a digit, D and ten digits", () => {
+    const rule = metadata.detection.find((candidate: { id: string }) => candidate.id === 'uniuni-10');
+    expect(rule.confidence).toBe('low');
+    expect(detectCarrierMatch('N26T2D9999999981')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['uniuni', 'neighbour-express'] });
+    expect(normalizeUniuniRecognitionNumber('n26t2d 9999999981')).toBe('N26T2D9999999981');
+    for (const number of ['N26T2R9999999981', 'N26T2D999999998', 'N26T2D99999999810', 'N6T2D9999999981', 'N26X2D9999999981']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('uniuni');
+      expect(() => normalizeUniuniRecognitionNumber(number), number).toThrow(InvalidInputError);
+    }
+  });
+
   it('keeps full identity-bound history for the compact format', () => {
     const result = normalizeCarrierResult(parseUniuni(uuscFixture(), UUSC_NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: result.last_update });

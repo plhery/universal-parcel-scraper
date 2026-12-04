@@ -9222,5 +9222,13 @@
       "relais-colis"
     ],
     "reason": "A Relais Colis CC number with twelve digits reads as fourteen hexadecimal digits, E24's numbers without their dash. The CC prefix names Relais Colis, so recognition does not ask E24."
+  },
+  {
+    "shape": "N, two digits, T, a digit, D and ten digits",
+    "carriers": [
+      "neighbour-express",
+      "uniuni"
+    ],
+    "reason": "A Canadian shipper's references in this layout reach both carriers before either holds the parcel: Neighbour Express's shipment route lists one with its first row, the shipment data its system generates, and UniUni's tracker with a cross-border shipper's notice. Both rules are low confidence and recognition asks both."
   }
 ]

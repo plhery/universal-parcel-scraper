@@ -18,9 +18,10 @@ scan addresses, destinations, photos and signatures are left out.
 
 Scan clocks keep each event's stated offset, including when it differs from the destination's
 seasonal clock. Rule `neighbour-express-1` suggests Neighbour Express for N, two digits, T, a
-digit, D and ten digits: universal providers name Neighbour Express for that layout, whose first
-scan is the shipment data its own system generates, and it matches the return labels' N, four
-characters and R with D in R's place. HTTP recognition asks the shipment route about any reference
+digit, D and ten digits, the return labels' N, four characters and R with D in R's place. The
+shipment route lists such a reference with its first row, the shipment data its own system
+generates, and UniUni's tracker lists the same reference with a cross-border shipper's notice, so
+UniUni is suggested too. HTTP recognition asks the shipment route about any reference
 but a return label; the return route needs the browser. The other shapes overlap other carriers'
 numbers, so no rule claims them. Public samples and their sources are in [numbers.json](numbers.json).
 
