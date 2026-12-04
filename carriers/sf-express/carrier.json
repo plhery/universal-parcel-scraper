@@ -95,6 +95,11 @@
       "checksum": "sf-express"
     },
     {
+      "id": "sf-express-5",
+      "pattern": "^SF631\\d{10}$",
+      "confidence": "high"
+    },
+    {
       "id": "sf-express-4",
       "pattern": "^SF\\d{13}$",
       "confidence": "low"

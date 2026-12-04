@@ -216,6 +216,18 @@
         ]
       },
       "note": "Official waybill layout placeholder, not a real shipment. Its last digit is not SF Express's check digit, so SF Express is only suggested."
+    },
+    {
+      "number": "SF6319999999990",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-05",
+      "expect": {
+        "carrier": "sf-express",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of waybills from SF's area 631 that the app tracked: SF Express's own tracker answered them with their scans though their last digit fails SF's check. No public page shows a whole number in this shape. Its serial sits far beyond the range in use."
     }
   ]
 }

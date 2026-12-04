@@ -9,7 +9,8 @@ The `SF` family identifies the carrier, following the official
 Unprefixed waybills remain ambiguous with other carriers. Both forms end in a check
 digit over the serial after the three-digit area code. A 12-digit waybill that passes
 moves to the front of the suggestions, behind FedEx when FedEx's own check also passes;
-an `SF` number that fails stays a suggestion.
+an `SF` number that fails stays a suggestion. Area 631 is the exception: SF tracks its
+waybills though they fail the check, so `SF631` and ten digits names SF Express on its own.
 
 ## How it works
 

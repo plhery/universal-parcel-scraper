@@ -4701,6 +4701,10 @@
         "checksum": "sf-express"
       },
       {
+        "pattern": "^SF631\\d{10}$",
+        "confidence": "high"
+      },
+      {
         "pattern": "^SF\\d{13}$",
         "confidence": "low"
       }

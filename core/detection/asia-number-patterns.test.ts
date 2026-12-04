@@ -19,6 +19,15 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
+  it("names SF Express for area 631's waybills, whose last digit fails SF's check", () => {
+    // Synthetic numbers: both fail SF's check digit; only area 631 is exempt.
+    expect(detectCarrierMatch('SF6319999999990')).toMatchObject({ carrier: 'sf-express', confidence: 'high' });
+    expect(detectCarrierMatch('SF6329999999990')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['sf-express'] });
+    for (const number of ['SF631999999999', 'SF63199999999990', '6319999999990', 'SF6319999999990X']) {
+      expect(detectCarrierMatch(number)).not.toMatchObject({ carrier: 'sf-express', confidence: 'high' });
+    }
+  });
+
   it('selects JD Logistics for its prefixed domestic waybills at their own length only', () => {
     for (const number of ['JD0000000000000', 'JDV000000000000', 'JDVA00000000000', 'jdx 000000000000']) {
       expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'jd-logistics', confidence: 'high' });

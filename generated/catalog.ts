@@ -4706,6 +4706,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "checksum": "sf-express"
       },
       {
+        "pattern": "^SF631\\d{10}$",
+        "confidence": "high"
+      },
+      {
         "pattern": "^SF\\d{13}$",
         "confidence": "low"
       }
@@ -132681,7 +132685,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "nz-post": ["nz-post-1","nz-post-2","nz-post-3"],
   "singapore-post": ["singapore-post-1","singapore-post-2"],
   "japan-post": ["japan-post-1","japan-post-domestic","japan-post-registered"],
-  "sf-express": ["sf-express-3","sf-express-1","sf-express-2","sf-express-4"],
+  "sf-express": ["sf-express-3","sf-express-1","sf-express-2","sf-express-5","sf-express-4"],
   "sto": ["sto-1","sto-2"],
   "yunda": ["yunda-1"],
   "yto": ["yto-1","yto-2","yto-3","yto-4"],
