@@ -1,0 +1,69 @@
+{
+  "id": "taiyu-logistics",
+  "displayName": "Taiyu Logistics",
+  "aliases": [
+    "TYL",
+    "泰裕物流",
+    "广州泰裕物流有限公司",
+    "Guangzhou Maxwell Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#d87d05"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "taiyu-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "http://www.ty-logis.com/en/wl-search?keys={trackingNumber}",
+    "searchUrl": "http://www.ty-logis.com/en/wl-search",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "location",
+      "weight",
+      "service_name",
+      "destination_country",
+      "delivery_tracking_number",
+      "delivery_partner",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.ty-logis.com"
+      ],
+      "pathPattern": "^/(?:en/wl-search|%E7%89%A9%E6%B5%81%E6%9F%A5%E8%AF%A2)$",
+      "params": [
+        "keys"
+      ]
+    }
+  ],
+  "detection": []
+}

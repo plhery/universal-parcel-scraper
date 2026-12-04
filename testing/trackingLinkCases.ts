@@ -4957,6 +4957,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'renxin-logistics', number: 'TEST0000000001',
     route: /^http:\/\/shrx56\.ytdns\.net\/member\/ViewTracking\.aspx\?no=TEST0000000001$/,
     marker: /运单不存在/ },
+  // Taiyu Logistics's tracking page asks its lookup for the number in `keys` on load and writes Not Found under an unknown one.
+  { carrier: 'taiyu-logistics', number: 'TEST0000000001',
+    route: /^http:\/\/www\.ty-logis\.com\/en\/wl-search\?keys=TEST0000000001$/,
+    marker: /Not Found/ },
   // Europai's 宇腾 tracking page searches the number in its fragment's query and answers an unknown one in the page,
   // once its many plain HTTP chunks have loaded from Hong Kong.
   { carrier: 'europai', number: 'TEST0000000001',

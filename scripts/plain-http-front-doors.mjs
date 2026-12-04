@@ -181,6 +181,7 @@ export const plainHttpFrontDoors = {
   sinolinx: 'its tracker is a Kingtrans tenant on au.51fahuo.cn, served over plain HTTP only',
   sufan: 'its tracker is an rtb56 tenant on szsf.rtb56.com, served over plain HTTP only',
   szkj: 'its site and tracking lookup are on www.szkj18.com, served over plain HTTP only',
+  'taiyu-logistics': 'its site and tracking lookup on www.ty-logis.com are served over plain HTTP only',
   'taojing-express': 'its tracker is a GInfo server on www.shtjkd.com, served over plain HTTP only',
   'tengshun-supply-chain': 'its tracker is a Hualei tenant on www.gztsexp.com:8082, served over plain HTTP only',
   'tjz-supply-chain': 'its tracker is a Hualei tenant on 43.136.54.98:8082, served over plain HTTP only',
