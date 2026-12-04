@@ -1,0 +1,58 @@
+{
+  "id": "miton",
+  "displayName": "Miton",
+  "aliases": [
+    "飞越集运",
+    "gxmiton"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#ff5000"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "miton",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "offset_timestamps",
+    "destination_country"
+  ],
+  "portal": {
+    "searchUrl": "https://www.gxmiton.com/postdh.php",
+    "shows": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ],
+    "canaryUrl": "https://www.gxmiton.com/postdh.php"
+  },
+  "links": [],
+  "detection": []
+}

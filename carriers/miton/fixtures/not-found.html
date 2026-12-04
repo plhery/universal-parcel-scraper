@@ -1,0 +1,1017 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="Keywords" content="" />
+<meta name="Description" content="" />
+<title>快件跟踪查询_MT00000001_飞越集运系统</title>
+<link rel="shortcut icon" href="favicon.ico" />
+<link rel="icon" href="animated_favicon.gif" type="image/gif" />
+<link rel="stylesheet" type="text/css" href="https://www.gxmiton.com/themes/default/css/index.css" />
+<link rel="stylesheet" type="text/css" href="https://www.gxmiton.com/themes/default/css/news.css" />
+<link rel="stylesheet" href="https://www.gxmiton.com/themes/default/css/index9.css">
+<link rel="stylesheet" href="https://www.gxmiton.com/themes/default/css/index9_2.css">
+<script src="https://www.gxmiton.com/themes/default/js/jquery-1.4.2.min.js"></script>
+<script src="https://www.gxmiton.com/themes/default/js/focunt.js"></script>
+<script src="https://www.gxmiton.com/js/transport2.js"></script>
+</head>
+
+<body>
+<link rel="stylesheet" type="text/css" href="https://www.gxmiton.com/themes/default/css/lrtk.css" />
+<link rel="stylesheet" type="text/css" href="https://www.gxmiton.com/themes/default/css/2/index8.css?1206" />
+<link rel="stylesheet" href="https://www.gxmiton.com/themes/default/css/index9.css">
+<script type="text/javascript" src="themes/default/js/jquery.form.min.js"></script>
+<script type="text/javascript" src="themes/default/js/layer/layer.min.js"></script>
+<style>
+    :root {
+        --theme-c: #ff5000;
+        --theme-c2: #ffefe7;
+    }
+    .fixed-shopping-cart {
+        position: fixed ;
+        top: auto ;
+        bottom: 150px ;
+        right: 71px ;
+        width: 250px ;
+        background-color: #fff ;
+        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1) ;
+    }
+    .fixed-shopping-cart .title {
+        height: 50px ;
+        line-height: 50px ;
+        overflow: hidden ;
+        color: #333 ;
+        font-size: 18px ;
+        text-align: center ;
+        width: 100% ;
+        box-sizing: border-box ;
+    }
+    .fixed-shopping-cart .inner {
+        max-height: 440px ;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+    }
+    .fixed-shopping-cart .inner .empty-box {
+        display: none;
+    }
+    .fixed-shopping-cart .inner .empty-box img {
+        width: 60px;
+        height:60px;
+        display: table;
+        margin: 30px auto 10px;
+    }
+    .fixed-shopping-cart .inner .empty-box p {
+        font-size: 12px;
+        color: #ccc;
+        text-align: center;
+        line-height: 1.5;
+        padding-bottom: 30px;
+    }
+    .fixed-shopping-cart .inner .item {
+        box-sizing: border-box;
+        background: #fff;
+        overflow: hidden;
+        padding: 10px 15px 10px 10px;
+        display: flex;
+        align-items: center;
+        position: relative;
+    }
+    .fixed-shopping-cart .inner .item:hover {
+        background-color: #f9f9f9;
+    }
+    .fixed-shopping-cart .inner .item:hover .del {
+        display: block;
+    }
+    .fixed-shopping-cart .inner .pic {
+        width: 76px;
+        height: 76px;
+        margin-right: 10px;
+        flex: none;
+    }
+    .fixed-shopping-cart .inner .pic img {
+        width: 100%;
+        height: 100%;
+        -o-object-fit: cover;
+        object-fit: cover;
+    }
+    .fixed-shopping-cart .inner .info {
+        flex: auto;
+        overflow: hidden;
+    }
+    .fixed-shopping-cart .inner .info p {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.5;
+        margin-top: 3px;
+    }
+    .fixed-shopping-cart .inner .info .name {
+        color: #333;
+    }
+    .fixed-shopping-cart .inner .info .intr {
+        color: #999;
+    }
+    .fixed-shopping-cart .inner .info .price {
+        color: #666;
+        background: none !important;
+        margin:0 !important;
+        width: auto !important;
+        height: auto !important;
+    }
+    .fixed-shopping-cart .inner .count {
+        width: 88px;
+        display: flex;
+        background-color: #eee;
+        border-radius: 4px;
+        margin-top: 5px;
+    }
+    .fixed-shopping-cart .inner .count span {
+        flex: none;
+        width: 22px;
+        height: 22px;
+        position: relative;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .fixed-shopping-cart .inner .count span:before, .fixed-shopping-cart .inner .count span:after {
+        content: "";
+        width: 50%;
+        height: 1px;
+        background-color: #333;
+    }
+    .fixed-shopping-cart .inner .count span:after {
+        transform: rotate(90deg);
+    }
+    .fixed-shopping-cart .inner .count span.reduce:after {
+        display: none;
+    }
+    .fixed-shopping-cart .inner .count span.add:before {
+        position: absolute;
+        left:50%
+    }
+    .fixed-shopping-cart .inner .count span.add:after {
+        position: absolute;
+        left:50%
+    }
+    .fixed-shopping-cart .inner .count span.disabled {
+        cursor: not-allowed;
+    }
+    .fixed-shopping-cart .inner .count span.disabled:before, .fixed-shopping-cart .inner .count span.disabled:after {
+        background-color: #ccc;
+    }
+    .fixed-shopping-cart .inner .count .input-box {
+        flex: none;
+        width: 40px;
+    }
+    .fixed-shopping-cart .inner .count .input-box input {
+        display: block;
+        width: 100%;
+        border: none;
+        background-color: transparent;
+        line-height: 22px;
+        font-size: 12px;
+        color: #333;
+        text-align: center;
+    }
+    .fixed-shopping-cart .inner .count .input-box input::-moz-placeholder {
+        color: #ccc;
+    }
+    .fixed-shopping-cart .inner .count .input-box input::placeholder {
+        color: #ccc;
+    }
+    .fixed-shopping-cart .inner .del {
+        width: 14px;
+        height: 14px;
+        background: url(/shop/templates/pc/images/shoppingCart/icon_2.png);
+        background-size: 100% 100%;
+        position: absolute;
+        right: 15px;
+        bottom: 10px;
+        cursor: pointer;
+        display: none;
+    }
+    .fixed-shopping-cart .sum-box {
+        padding: 10px;
+    }
+    .fixed-shopping-cart .sum-box p {
+        text-align: center;
+        font-size: 12px;
+        color: #333;
+        line-height: 1.5;
+        margin-bottom: 4px;
+    }
+    .fixed-shopping-cart .sum-box .total-price {
+        font-weight: 700;
+        font-size: 18px;
+        color: #333;
+        margin-left: 5px;
+    }
+    .fixed-shopping-cart .sum-box a {
+        display: block;
+        height: 28px;
+        line-height: 28px;
+        text-align: center;
+        background: var(--theme-c);
+        border-radius: 4px;
+        border: none;
+        color: #fff;
+        font-size: 14px;
+        justify-content: center;
+        align-items: center;
+    }
+    .fixed-shopping-cart.empty .empty-box {
+        display: block;
+    }
+    .fixed-shopping-cart.empty .inner .item {
+        display: none;
+    }
+    .fixed-shopping-cart.empty .sum-box {
+        display: none;
+    }
+
+    .fixed-shopping-cart .inner{max-height: 300px;overflow-y: scroll;}
+</style>
+
+<div class="nav_big" style="height: auto;">
+    <div class="nav_2">
+        <div class="headfix">
+            <div class="fl nav_2L">
+                <img src="https://www.gxmiton.com/themes/default/images/logo.png?1" alt="飞越集运系统" class="logo">
+            </div>
+            <div class="fl hedrig">
+                <ul class="nav_2ul">
+                    <li class="nav_2li"><a href="https://www.gxmiton.com/" class="hlet_hre ">首页</a></li>
+                    
+                                           <li class="nav_2li"> 
+                        <a href="user.php" class="hlet_hre" target="_blank">我要集运</a>
+                                              </li>
+                                          <li class="nav_2li"> 
+                        <a href="postdh.php" class="hlet_hre hlet_retun" >物流查询</a>
+                                              </li>
+                                          <li class="nav_2li"> 
+                        <a href="about_us.php" class="hlet_hre" >关于我们</a>
+                                              </li>
+                                    </ul>
+            </div>
+            <div class="fr nav_1R">
+                <div class="fl head_03" >
+                    <span class="head_03_01" >
+                         <a href="https://www.gxmiton.com/user.php" class="log" style="color: #666">登录</a> <span class="string">|</span> <a  href="user.php?act=register" class="log" style="color: #666">注册</a>
+                    </span>
+                </div>
+                
+                <div class="fl hedlang" style="padding-left: 20px;">
+                 <a href="javascript:void(0)" class="ab h1 lang_switch" style="line-height: 57px;color: #666">languages</a>
+                    <div class="uil_swith" style="display: none;top:38px;">
+                        <img src="https://www.gxmiton.com/themes/default/images/click_sjx.png" alt="" class="swi_ame" style="position: absolute;top:2px;">
+                        <ul class="swiselct" style="margin-top: 8px;">
+                            <li><a href="https://www.gxmiton.com/index.php?lan=zh" class="swihor">简体</a></li>
+                            <li><a href="https://www.gxmiton.com/index.php?lan=ft">繁體</a></li>
+                            <li><a href="https://www.gxmiton.com/index.php?lan=en">English</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    
+
+<div id="kf_main" οndragstart="return false;" style="width: 60%;height: 645px;border:1px solid #ccc;border-radius: 10px;background: #fff;display: none;margin: auto;position: fixed;top: 20%;left: 20%;z-index:99999;overflow: hidden;-webkit-box-shadow: 0px 0px 6px #999;-moz-box-shadow: 0px 0px 6px #999;box-shadow: 0px 0px 6px #999;behavior: url(ie-css3.htc);/*兼容ie，加上这句*/">
+    <div style="width: 100%;height: 45px;line-height: 45px;padding: 0 20px;box-sizing: border-box;font-weight: bold;border-bottom: 1px solid #ccc;display:flex;">
+       <div id="cktd" style="color: #000;flex: 1"> 在线客服</div>
+       <img src="https://www.gxmiton.com/themes/default/images/popu.png" id="fk_close" style="margin-right: 15px;margin-top: 15px;height: 15px;cursor: pointer;">
+    </div>
+    <div id="lt_main">
+        <iframe src="kf.php" frameborder="0" style="width: 100%;height: 600px"></iframe>
+    </div>
+</div>
+<div style="position: absolute;width: 100%;height: 100%;top:0;left:0;background: rgba(0,0,0,0);display: none;z-index: 999999;" id="kf_ceng"></div>
+
+<div id="outerbox" style="width:100%;height:100%;display:none;position:fixed;top:0;left:0;background:rgba(0,0,0,0.6);z-index:99999;">
+    <div id="innerbox" style="position:absolute;z-index:99;">
+        <img id="bigimg" src="" style="cursor:grab;border:5px solid #fff;border-radius:10px;width: 100%;" draggable="false">
+    </div>
+</div>
+<script>
+/*	let isart = 0
+	$(".nav_2li.mxj").mouseenter(function(){
+		isart = 1
+		$(".nav3").show();
+		console.log('dd');
+	}).mouseleave(function(){
+		isart = 0
+		console.log('cc');
+		setTimeout(function(){
+			if(!isart){
+				$(".nav3").hide()
+			}
+		},1000)
+
+	})*/
+</script>
+<script>
+  $(function(){
+    $('#zxkf').click(function() {
+        var wh=$(window).height();
+        $('#kf_main').css("top",(wh-645)/2);
+        $('#xx_num').html('0');
+        $('#xx_num').hide();
+        $('#kf_main').show();
+        var uid=localStorage.getItem('uuid');
+        var formData = new FormData();
+        formData.append('act',"update_log");
+        formData.append('uid',uid);
+        $.ajax({
+                url:'kf.php',
+                type: 'POST',
+                data: formData,
+                //这两个设置项必填
+                contentType: false,
+                processData: false,
+                success:function(data){ 
+                }});
+    });
+	$('#zxkf2').click(function() {
+        var wh=$(window).height();
+        $('#kf_main').css("top",(wh-645)/2);
+        $('#xx_num').html('0');
+        $('#xx_num').hide();
+        $('#kf_main').show();
+        var uid=localStorage.getItem('uuid');
+        var formData = new FormData();
+        formData.append('act',"update_log");
+        formData.append('uid',uid);
+        $.ajax({
+                url:'kf.php',
+                type: 'POST',
+                data: formData,
+                //这两个设置项必填
+                contentType: false,
+                processData: false,
+                success:function(data){ 
+                }});
+    });
+    $('#fk_close').click(function() {
+        $('#kf_main').hide();
+    });
+    //窗口的拖动
+    var bool=false;
+    var offsetX=0;
+    var offsetY=0;
+    var ck='';
+    $("#cktd").mousedown(function(){
+        bool=true;
+        offsetX = event.offsetX;
+        offsetY = event.offsetY;
+        $('#cktd').css("cursor","move");
+        $('#kf_ceng').show();
+        ck='kf_main';
+    }).mouseup(function(){
+        bool=false;
+        $('#kf_ceng').hide();
+    });
+    $('#kf_ceng').mouseup(function(){
+        bool=false;
+        $('#kf_ceng').hide();
+    });   
+    
+    $("#innerbox").mousedown(function(e){
+
+        bool=true;
+        var ww=$('#bigimg').width();
+        var hh=$('#bigimg').height();
+        offsetX = e.offsetX;
+        offsetY = e.offsetY;
+        $('#innerbox').css("cursor","move");
+        $('#kf_ceng').show();
+        ck='innerbox';
+    }).mouseup(function(){
+        bool=false;
+        $('#kf_ceng').hide();
+    });
+
+    $(document).mousemove(function(e){
+        if(!bool)
+            return;
+        var x = e.clientX-offsetX;
+        var y = e.clientY-offsetY;
+        $("#"+ck).css("left", x);
+        $("#"+ck).css("top", y);
+    });
+    
+  })
+  //图片放大
+    var scaling = 1; //图片的缩放比例: 1 为正常大小; 0 会消失，所以不能小于等于
+    var realW =0;
+    var realH =0;
+    var windowW = $(window).width(); //获取当前窗口宽度
+    var windowH = $(window).height(); //获取当前窗口高度
+    function showBigImg(outerbox, innerbox, bigimg, _this) {
+        var src = _this.attr('src'); //获取当前点击图片元素的src属性
+        $(bigimg).attr('src', src); //设置#bigimg元素的src属性值
+
+        /* 获取当前点击图片的真实大小，并显示弹出层及大图 */
+        $(bigimg).attr('src', src).load(function() {
+            
+            realW = this.width; //获取图片真实宽度
+            realH = this.height; //获取图片真实高度
+            var imgW, imgH;
+            var scale = 0.8; //当图片的真实宽高大于窗口的宽高时要进行的缩放尺寸
+            if (realH > windowH * scale) { //判断图片高度
+                imgH = windowH * scale; //如大于窗口高度，图片高度进行缩放
+                imgW = imgH / realH * realW; //等比例缩放宽度
+                if (imgW > windowW * scale) { //如宽度仍大于窗口宽度
+                    imgW = windowW * scale; //再对宽度进行缩放
+                }
+            } else if (realW > windowW * scale) { //如图片高度合适，判断图片宽度
+                imgW = windowW * scale; //图片宽度进行缩放
+                imgH = imgW / realW * realH; //等比例缩放高度
+            } else { //如图片真实宽高都符合要求，宽高不变
+                imgW = realW;
+                imgH = realH;
+            }
+            $(bigimg).css('width', imgW); //以最终的宽度对图片进行缩放
+            var w = (windowW - imgW) / 2; //计算图片与窗口的左右边距
+            var h = (windowH - imgH) / 2; //计算图片与窗口的上下边距
+            $(innerbox).css({
+                'top': h,
+                'left': w
+            });
+            $(outerbox).fadeIn('fast'); //淡入显示
+            $('body').css('overflow-y', 'hidden'); //隐藏页面滚动条防止滚动缩放图片时影响页面滚动条位置
+
+            // IE9, Chrome, Safari, Opera  -- 鼠标滚动监听
+            $('#outerbox').on("mousewheel",'#bigimg', MouseWheelHandler);
+            // Firefox  -- 鼠标滚动监听
+            // $('#bigimg').on("DOMMouseScroll", MouseWheelHandler);
+            $('#outerbox').on("DOMMouseScroll",'#bigimg', MouseWheelHandler);
+        })
+
+        $(outerbox).click(function(e) { //再次点击淡出消失弹窗
+          if($(e.target).closest('#innerbox').length==0){
+            $(this).fadeOut('fast');
+            // 解绑 鼠标滚轮监听事件
+            $('#bigimg').off("mousewheel");
+            $('#bigimg').off("DOMMouseScroll");
+            // 重置
+            scaling = 1;
+            $('#innerbox').css('transform', 'scale(1)');
+            $('body').css('overflow-y', 'auto');
+          }
+            
+        });
+    }
+
+    // 鼠标滚轮放大缩小
+    function MouseWheelHandler(event) {
+        var type = event.type;
+        if (type == 'DOMMouseScroll' || type == 'mousewheel') {
+            event.delta = (event.originalEvent.wheelDelta) ? event.originalEvent.wheelDelta / 120 : -(event.detail || 0) / 3;
+        }
+
+        if (event.delta == 1 || event.delta > 0) { //上滚 -- 放大
+            zoomImg('#innerbox', 'add')
+        } else if (event.delta == -1 || event.delta < 0) { //下滚 -- 缩小
+            zoomImg('#innerbox', 'cut')
+        } else {
+            console.log("鼠标滚轮放大缩小状态获取失败")
+        }
+    }
+    // 缩放图片比例
+    function zoomImg(img, type) {
+        if (type == 'add') {
+            scaling += 0.1;
+        } else {
+            if (scaling < 0.5) { //控制图片缩小到一定大小
+                return
+            }
+            scaling -= 0.1;
+        }
+        // $(img).css('transform', `scale(${scaling})`);
+        var nw=scaling*realW;
+        var nh=scaling*realH;
+        $(img).css('width', nw);
+        $("#bigimg").css('width', nw);
+        $(img).css('height', nh);
+
+        $(img).css('left', (windowW-nw)/2);
+        $(img).css('top', (windowH-nh)/2);
+    }
+</script>
+
+
+
+<script>
+    $(function () {
+        var isLoadingCartList = false
+        $(document).ready(function(){
+            getCartList()
+
+            $(".fixed-shopping-cart .del").live("click",function(){
+                let id = $(this).parents(".cart-item").attr("data-id")
+                removeCart(id)
+            })
+
+            window.getCartList = getCartList
+        })
+
+        function getCartList(){
+            if(isLoadingCartList){
+                return true
+            }
+            isLoadingCartList = true
+            $(".cart-nums").html(0)
+            $(".fixed-shopping-cart .list").empty()
+            $('.fixed-shopping-cart .total-price').text(0);
+            $(".fixed-shopping-cart").addClass("empty")
+            $.ajax({
+                url:"/shop.php?act=getCartList",
+                dataType:"json",
+                success:function(res){
+                    isLoadingCartList = false
+                    $(".cart-nums").html(res?.data?.total)
+                    if(res?.data?.total <= 0){
+                        return false
+                    }
+                    $(".fixed-shopping-cart").removeClass("empty")
+                    let str = ``
+                    res.data.list.forEach((function(item){
+                        str += ` <div class="item cart-item cart-item-${item.rec_id}" data-id="${item.rec_id}" data-unitPrice="${item.goods_price}" data-maxNum="9">
+                        <div class="pic"><img src="${item.goods_img}"></div>
+                        <div class="info">
+                            <p class="name">${item.goods_name}</p>
+                            <p class="intr">${item.goods_attr}</p>
+                            <div class="count">
+                                <span class="reduce disabled"></span>
+                                <div class="input-box">
+                                    <input type="text" autocomplete="off" value="${item.goods_number}" />
+                                </div>
+                                <span class="add"></span>
+                            </div>
+                            <p class="price">￥${item.goods_price}</p>
+                        </div>
+                        <div class="del"></div>
+                    </div>`
+                    }))
+
+                    $(".fixed-shopping-cart .list").append(str)
+                    countPrice();
+                }
+            })
+        }
+
+        function updateCartNums(id,nums){
+            $.ajax({
+                url: "/user_dg.php?act=updateCartNums&id=" + id + "&nums=" + nums,
+                dataType: "json"
+            })
+        }
+
+        function removeCart(id){
+            $.ajax({
+                url: "/user_dg.php?act=deletes_cart&cart_id=" + id,
+                dataType: "json",
+                success: function (res) {
+                    if(res.error){
+                        alert(res.msg)
+                        return false
+                    }
+                    // $(".cart-item-" + id).remove()
+                    // $(".cart-nums").html($(".cart-nums").html()- 1)
+                    getCartList()
+                }
+            })
+        }
+
+        // 数量加减
+        $('.fixed-shopping-cart .item .reduce').live('click', function () {
+            var input = $(this).siblings('.input-box').find('input');
+            var number = parseInt(input.val());
+            if (number == 'NaN' || number == 1) {
+                number = 2;
+                $(this).addClass('disabled');
+            }
+            $(this).siblings('.add').removeClass('disabled');
+            number--;
+            input.val(number).trigger('blur');
+        })
+        $('.fixed-shopping-cart .item .add').live('click', function () {
+            var input = $(this).siblings('.input-box').find('input');
+            var number = parseInt(input.val());
+            if (number == 'NaN') {
+                number = 1;
+            }
+            number++;
+            if (number >= 2) {
+                $(this).siblings('.reduce').removeClass('disabled');
+            }
+            var maxNum = $(this).parents('.item').attr('data-maxNum');
+            if (number > maxNum) {
+                number = maxNum;
+                $(this).addClass('disabled');
+            }
+            input.val(number).trigger('blur');
+        })
+        // 监听商品数量发生改变，价格统计改变
+        $('.fixed-shopping-cart .item .input-box input').live('blur' , function () {
+            var number = parseInt($(this).val());
+            let id = $(this).parents(".cart-item").attr("data-id")
+            // if (number == 'NaN') {
+            //   number = 1;
+            // }
+            // $(this).val(1);
+            updateCartNums(id,number)
+
+            countPrice();
+        });
+        function countPrice() {
+            var allTotalPrice = 0;
+            $('.fixed-shopping-cart .item').each(function (index, item) {
+                var price = $(item).attr('data-unitPrice');
+                var number = parseInt($(item).find('.input-box input').val());
+                if (number.toString() == 'NaN' || number < 1) {
+                    number = 1;
+                    $(item).find('.input-box input').val(1);
+                }
+                if (number > $(item).attr('data-maxNum')) {
+                    number = $(item).attr('data-maxNum');
+                    $(item).find('.input-box input').val($(item).attr('data-maxNum'));
+                }
+                var totalPrice = price * number;
+                allTotalPrice += totalPrice;
+            });
+            $('.fixed-shopping-cart .total-price').text(allTotalPrice.toFixed(2));
+        }
+    });
+</script>
+<div class="right_up" >
+      <div class="right_upin">
+      <div class="right_upin1" id="zxkf" style="position: relative;">
+        <img src="https://www.gxmiton.com/themes/default/images/right_icon05.png?2" alt="">
+        <div id="xx_num" style="position: absolute;width: 1.2rem;height: 1.2rem;background: #f10e0e;color: #fff;border-radius: 50%;font-size: 0.8rem;line-height: 1.4rem;right: 5px;top: 4px;display: none;">0</div>
+      </div>
+        <div class="right_upin2" style="display: none">
+            <div class="right_triangle"><img src="themes/default/images/right_icon11.png?1" alt=""></div>
+            <div class="right_upup">
+                <ul class="floatDqq" style="width: 120px;">
+                    <li style="padding-left:0px;"><a href="javascript:;" id="zxkf2">在线客服</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="right_upin">
+    <div class="right_upin1">
+      <img src="https://www.gxmiton.com/themes/default/images/right_icon06.png?2" alt="">
+    </div>
+    <div class="right_upin2" style="display: none">
+      <div class="right_triangle"><img src="themes/default/images/right_icon11.png?2" alt=""></div>
+      <div class="right_upup">
+        <ul class="floatDqq" style="width: 120px;">
+                                       
+                         <li style="padding-left:0px;"><a href="https://wpa.qq.com/msgrd?v=3&uin=&site=飞越集运系统&menu=yes" target="_blank"><img src="https://wpa.qq.com/pa?p=1::4" height="16" border="0" alt="QQ" align="absmiddle">&nbsp;&nbsp;</a></li>
+                        <li style="padding-left:0px;">&nbsp;&nbsp;热线电话</li>
+        <li style="padding-left:0px;">&nbsp;&nbsp;</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+    <div class="right_upin">
+    
+          <a href="user.php?act=order_list&mark=1">
+        <div class="right_upin1">
+          <img src="https://www.gxmiton.com/themes/default/images/right_icon08.png?2" alt="">
+        </div>
+      </a>
+      </div>
+  <div class="right_upin">
+    <div class="right_upin1">
+      <img src="https://www.gxmiton.com/themes/default/images/right_icon09.png?3" alt="">
+    </div>
+    <div class="right_upin2" style="display: none">
+      <div class="right_triangle"><img src="themes/default/images/right_icon11.png?1" alt=""></div>
+      <div class="right_upup">
+        <p class="right_upupp">微信公众账号</p>
+        <img class="right_upupimg" src="../themes/default/images/qrcode_for_gh_9184112c42da_430(1).jpg" alt="">
+      </div>
+    </div>
+  </div>
+  <div class="right_upin" id="top">
+    <div class="right_upin1">
+      <img src="https://www.gxmiton.com/themes/default/images/right_icon10.png?3" alt="">
+    </div>
+  </div>
+</div>
+<script>
+  let timeout = 0
+ $(".right_upin1").mouseover(function(e){
+    var par=$(this).next().show();
+  }).mouseout(function(e){
+     $(this).next().hide();
+
+  }).mousemove(function(e){
+      var par=$(this).next().show()
+  });
+  $(".right_upin2").mouseover(function(e){
+    var par=$(this).show()
+    clearTimeout(timeout)
+  }).mouseout(function(e){
+    let that= this
+    timeout = setTimeout(function(){
+      $(that).hide();
+    },500);
+
+  }).mousemove(function(e){
+      var par=$(this).show()
+      clearTimeout(timeout)
+  });
+
+  $(window).scroll(function () {
+    // 判断显示还是隐藏按钮
+    if($(this).scrollTop()>=$(this).height()){
+      $('#top').fadeIn('slow');
+    }else {
+      $('#top').fadeOut('slow');
+    }
+  });
+  $('#top').click(function () {
+    let tempInterval = 0
+    tempInterval = setInterval(function(){
+      if($(window).scrollTop() <= 0){
+        clearInterval(tempInterval)
+        return 
+      }
+      $(window).scrollTop( $(window).scrollTop() - 100);
+    },10) 
+  });
+</script> 
+
+<script language="javascript">
+  $("#wx_reg").click(function(){
+                
+                $.layer({
+                    type: 2,
+                    title: false,
+                    shadeClose: true,
+                    shade: [0.4, '#000'],
+                    area: ['330px','310px'],
+                    border: [0],
+                    iframe: {src:'user.php?act=recognition'}
+                });
+                check2();
+            });
+   function check2()
+   {
+       var newurl="user.php";
+      res = Ajax.call(newurl, "act=checklogin", null, "POST", "JSON", false);
+      if(res.content)
+      { 
+        var result=res.content;
+         if(result.status==1)
+         {
+             window.setTimeout(check2,5000);
+         }
+         else
+         {
+            
+            window.location.href=newurl;
+          }
+      }
+   }
+  </script>
+<div class="index_main">
+  <style>
+        .a-title {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 1rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid grey;
+        }
+        .a-content {
+            margin: 0 auto;
+            /*width: 870px;*/
+            word-break: break-all;
+        }
+
+        .pre-next-article {
+            padding: 1rem 0;
+        }
+        .pre-next-article > div {
+            margin: 1.5rem 0;
+            cursor: pointer;
+        }
+    </style>
+    
+    <div class="z_index_0">
+        <div class="yf_1">
+                            <img class="yf_1img" src="https://www.gxmiton.com/data/afficheimg/1623960305361633611.jpg"  alt="运费估算banner">
+                    </div>
+        <div class="about_2">
+            <div class="about_6in">
+                <form action="https://www.gxmiton.com/postdh.php?lan=" method="post" name="sdh" onsubmit="return checkjg();">
+                  <img class="yf_1img" src="https://www.gxmiton.com/themes/default/images/17tarck.png" style="width: 100px">
+                    <div class="gs_search">
+                        
+                        <select name="prid" id="prid">
+                            <option value="2" selected>国外包裹查询</option>
+                            <option value="1" >国内包裹查询</option>
+                        </select>
+                        <input type="text"  name="keyword" placeholder="请输入查询的快递单号" class="search_inp" value="MT00000001" >
+                        <input type="hidden" value="searchs" id="act" name="act" />
+                        <input type="submit" value="轨迹查询" name="sub" id="sub" class="logistics_floor_2bu"/>
+                        
+                    </div>
+                </form>
+
+                
+                <div class="about_6_l">
+                                                                  <p class="logistics_floor_3p">请输入快递单号查询</p>
+                        <img src="themes/default/images/logistics_icon.png" alt="" class="logistics_floor_3img"> 
+                                                          </div>
+                <div class="about_6_r">
+                                            <div class="logistics_floor_6">
+                          <table class="logistics_floor_6ta">
+                            <tr>
+                              <th class="logistics_floor_th1">时间</th>
+                              <th>货况</th>
+                            </tr>
+                            <tr>
+                                                              <td colspan='2' class="logistics_floor_6ta_td" style="border:0;">查无此单号，请先<A href='user.php?act=addwg' class='addlist'>添加快递单号</a></td>
+                                                          </tr>
+                          </table>
+                        </div>
+                                    </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function checkjg()
+        {
+           var country=document.getElementById("country").value;
+           var weight=document.getElementById("prid").value;
+           if(country=='0'||country=='')
+           {
+               alert('请选择目的地');
+               return false;
+            }
+            if(weight=='')
+           {
+               alert('请输入货物重量');
+               return false;
+            }
+            return true;
+        }
+        function get_route(sid,types,addtime)
+        {
+            $(".foreign_number_li").removeClass("foreign_number_li_on");
+            $("#for_"+sid).addClass("foreign_number_li_on");
+            var newurl="postdh.php";
+            // $(".new_floor_2sp01").html("添加时间："+addtime);
+            var strx='';
+            res = Ajax.call(newurl, "act=get_rounte&keyword=" + sid+"&types="+types, null, "POST", "JSON", false);
+            if(res.content)
+            {
+                var result=res.content;
+                 strx ='<table class="logistics_floor_6ta">';   
+                 strx +='<tr>'; 
+                 strx +='<th class="logistics_floor_th1">时间</th>';    
+                 strx +='<th>货况</th>';    
+                 strx +='</tr>';    
+               if(result.uid==0)
+               {  
+                  strx +='<tr  class="logistics_floor_6tr01"';
+                  strx +='>';
+                  strx +='<td height="40" colspan="2">'+result.message+'</td>';
+                  strx +='</tr>';
+               }
+               else
+               { 
+                   var ulist=result.ulist;
+                   for(var i=0; i<ulist.length; i++)
+                   {
+                     
+                       strx +='<tr';
+                       if(i%2==0)
+                       {
+                           strx +=' class="logistics_floor_6tr01"';
+                       }
+                       else
+                       {
+                           strx +=' class="logistics_floor_6tr02"';
+                       }
+                        strx +='>';
+                        strx +='<td height="40">'+ulist[i]['date']+' '+ulist[i]['time']+'</td>';
+                        strx +='<td>'+ulist[i]['content']+'</td>';
+                        strx +='</tr>';
+                   }
+               }
+                strx +='</table>';  
+        //      alert(strx);
+        //      return false;
+                $(".logistics_floor_6").html(strx);
+            }
+        }
+    </script>   
+    
+ <div class="footer w1"> <div class="green_base">
+    <div class="green_base_in">
+        <div class="green_baseL">
+            <div class="green_base2">
+                <div class="green_base2in1">
+                    <img src="themes/default/images/base_1.png" alt="" class="base_img">
+                    <span class="green_base2in1sp">联系电话</span>
+                </div>
+                <div class="green_base2in2"></div>
+            </div>
+                                      <div class="green_base2" id="zxkf2">
+                <sapn class="green_base3">
+                    <img src="themes/default/images/base_3.png" alt="" class="base_img">
+                    <span class="green_base2in1sp">在线客服</span>
+                </sapn>
+            </div>
+                     
+        </div>
+        <div class="green_baseR">
+            <div class="green_baseR1">
+                
+                                <div class="green_baseRt"><a  href="article_cat.php?id=22" target="_blank"  class="green_baseR1a">关于我们</a></div>
+                                 
+                                <div class="green_baseRt"><a  href="article.php?id=69&amp;u=24389" target="_blank"  class="green_baseR1a">公司简介</a></div>
+                                 
+                                <div class="green_baseRt"><a  href="article.php?id=70" target="_blank"  class="green_baseR1a">联系方式</a></div>
+                                 
+                                <div class="green_baseRt"><a  href="https://www.kuaidi100.com" target="_blank"  class="green_baseR1a">友情链接</a></div>
+                                            </div>
+            <div class="green_baseR1">
+                 
+                                <div class="green_baseRt"><a  href="article_cat.php?id=19" target="_blank"  class="green_baseR1a">集运服务</a></div>
+                                 
+                                <div class="green_baseRt"><a  href="article.php?id=62" target="_blank"  class="green_baseR1a">服务条款</a></div>
+                                 
+                                <div class="green_baseRt"><a  href="article.php?id=265" target="_blank"  class="green_baseR1a">邮寄常识</a></div>
+                                 
+                                <div class="green_baseRt"><a  href="article.php?id=263" target="_blank"  class="green_baseR1a">用户须知</a></div>
+                                            </div>
+            <div class="green_baseR1">
+                 
+                                <div class="green_baseRt"><a  href="user.php" target="_blank"  class="green_baseR1a">我要集运</a></div>
+                                 
+                                <div class="green_baseRt"><a  href="user.php?act=addwg" target="_blank"  class="green_baseR1a">添加包裹</a></div>
+                                 
+                                <div class="green_baseRt"><a  href="postdh.php" target="_blank"  class="green_baseR1a">查询轨迹</a></div>
+                                 
+                                <div class="green_baseRt"><a  href="search.php" target="_blank"  class="green_baseR1a">运费估算</a></div>
+                                            </div>
+              <div class="green_baseR1">
+                 
+                                <div class="green_baseRt"><a  href="article_cat.php?id=18" target="_blank"  class="green_baseR1a">常见问题</a></div>
+                                 
+                                <div class="green_baseRt"><a  href="article.php?id=264" target="_blank"  class="green_baseR1a">闭坑指南</a></div>
+                                 
+                                <div class="green_baseRt"><a  href="article.php?id=57" target="_blank"  class="green_baseR1a">体积计算</a></div>
+                                            </div>
+            <div class="green_baseR1">
+                <div class="green_baseRt">关注微信公众号</div>
+                <img src="../themes/default/images/qrcode_for_gh_9184112c42da_430(1).jpg" alt="" class="base_ewm">
+            </div>
+        </div>
+    </div>
+    <div class="green_baseb">
+       Copyright&copy; 2016-2023. All rights reserved. 飞越集运系统 <a href="https://beian.miit.gov.cn/" target="_blank" style="color:#ccc">桂ICP备2024042795号-1</a>
+    </div>
+</div>
+        
+
+
+<div id="rightArrow" style="display:none"><a href="javascript:;" title="在线客服"></a></div>
+<div id="floatDivBoxs" style="display:none">
+	<div class="floatDtt">在线客服</div>
+    <div class="floatShadow">
+      
+        <ul class="floatDqq">
+                    <li style="padding-left:0px;"><a href="javascript:;" id="zxkf"><img src="https://www.gxmiton.com/themes/default/images/kf_logo.png" width="20" height="20" border="0" alt="在线客服" align="absmiddle" />&nbsp;&nbsp; 在线客服</a> </li>
+                                                
+                         <li style="padding-left:0px;"><a href="https://wpa.qq.com/msgrd?v=3&uin=&site=飞越集运系统&menu=yes" target="_blank"><img src="https://wpa.qq.com/pa?p=1::4" height="16" border="0" alt="QQ" align="absmiddle">&nbsp;&nbsp;</a></li>
+                        </ul>
+        <div class="floatDtxt">热线电话</div>
+        <div class="floatDtel"></div>
+        <div class="floatDewm"><img src="../themes/default/images/qrcode_for_gh_9184112c42da_430(1).jpg"><br>微信公众账号</div>
+    </div>
+    <div class="floatDbg"></div>
+</div>
+<script type="text/javascript" src="https://www.gxmiton.com/themes/default/js/lrtk.js"></script>
+
+
+<script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id: "JXWr06z7lU9rEaSG",ck: "JXWr06z7lU9rEaSG"})</script> </div>
+</div>
+</body>
+</html>
