@@ -380,6 +380,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'huanyue-international': ['HYFB9900000025'],
   aaf: ['AAGM2612000025'],
   aaiex: ['AAEX99000025'],
+  aknien: ['AKN2612000025'],
   'guangzhou-hongshitong': ['TEST0000000001'],
   dezhengtong: ['TEST0000000001'],
   'xinlian-logistics': ['TEST0000000001'],

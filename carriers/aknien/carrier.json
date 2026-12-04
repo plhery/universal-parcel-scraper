@@ -1,0 +1,69 @@
+{
+  "id": "aknien",
+  "displayName": "Aknien",
+  "aliases": [
+    "尼恩国际物流",
+    "尼恩供应链",
+    "尼恩供应链管理（上海）有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "MX",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#a1864e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "aknien",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "searchUrl": "http://www.aknien.cn/logisticTracking",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "location",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "delivery_partner"
+    ],
+    "url": "http://www.aknien.cn/logisticTracking?code={trackingNumber}"
+  },
+  "links": [
+    {
+      "domains": [
+        "www.aknien.cn",
+        "aknien.cn"
+      ],
+      "pathPattern": "^/(?:en/)?logisticTracking$",
+      "params": [
+        "code"
+      ]
+    }
+  ],
+  "detection": []
+}
