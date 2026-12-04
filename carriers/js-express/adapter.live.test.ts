@@ -13,9 +13,12 @@ describe('JS Express live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'js-express', source: 'js-express' });
     expect(answer.attempts[0]).toMatchObject({ source: 'js-express', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // A row whose place or courier settles its clock has an instant, never ahead of the lookup; the others keep the site's wall clock.
-    expect(answer.result.events.every(event => event.description
-      && (event.time ? !event.local_time && Date.parse(event.time) <= Date.now() : WALL_CLOCK.test(String(event.local_time))))).toBe(true);
+    // A row whose place or courier settles its clock has an instant, never ahead of the lookup, and keeps its wall clock
+    // beside the zone it was read in; the others keep the site's wall clock.
+    const walled = (event: { local_time?: string }) => WALL_CLOCK.test(String(event.local_time));
+    expect(answer.result.events.every(event => event.description && (event.time
+      ? Date.parse(event.time) <= Date.now() && (!event.local_time || (walled(event) && Boolean(event.time_zone)))
+      : walled(event)))).toBe(true);
     await expect(direct().recognize!(number)).resolves.toMatchObject({ known: true });
   }, 45_000);
 

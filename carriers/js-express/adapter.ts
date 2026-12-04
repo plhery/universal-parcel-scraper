@@ -2,8 +2,8 @@ import { load } from 'cheerio';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
-import { runSteps } from '../../core/runner/index.js';
-import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
+import { runSteps, type StepContext } from '../../core/runner/index.js';
+import { networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
@@ -14,6 +14,8 @@ import { JS_EXPRESS_MAX_BYTES, jsExpressReply, normalizeJsExpressNumber, normali
 export const JS_EXPRESS_PAGE = 'https://www.js-exp.com/EN/index.php?page=19';
 /** The lookup that page makes. It answers JSON, with the destination courier's number. */
 export const JS_EXPRESS_TRACKER = 'https://www.js-exp.com/EN/index.php?c=trace';
+/** One request's time: the tracker can take twelve seconds to answer a known waybill and seven an unknown one. */
+const LOOKUP_MS = 20_000;
 const REDIRECTS = [301, 302, 303, 307, 308];
 // A missing route is not a missing parcel: the lookup answers unknown numbers itself.
 const GONE = [404, 410];
@@ -62,12 +64,14 @@ export class JsExpressTracker {
       }
       return parseJsExpress(reply, number);
     };
-    // A request that fails to reach the tracker, or hangs, gets one more try:
-    // the first gets half of the budget, so the retry fits in the rest.
-    return runSteps({ carrier: 'js-express', budgetMs: context.budgetMs ?? (this.options.trawl ? 60_000 : 15_000), signal: context.signal,
+    // Each request may take as long as the tracker takes to answer, within the budget: a shorter
+    // first attempt times out before a slow answer. One that fails to reach the tracker, or hangs,
+    // gets one more try in the time left, and a challenge leaves the rest to the browser.
+    const lookup = ({ signal, remainingMs }: StepContext) => read(signal, Math.min(LOOKUP_MS, remainingMs));
+    return runSteps({ carrier: 'js-express', budgetMs: context.budgetMs ?? (this.options.trawl ? 60_000 : 2 * LOOKUP_MS), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(this.options.trawl ? Math.min(15_000, remainingMs) : remainingMs)) },
-      networkRetryStep(({ signal, remainingMs }) => read(signal, this.options.trawl ? Math.min(7_500, remainingMs) : remainingMs)),
+      { id: 'direct', run: lookup },
+      networkRetryStep(lookup),
       // The same guest lookup accepts a whole-number GET, without a form or token.
       trawlPageStep({ ...this.options, provider: PROVIDER,
         url: `${JS_EXPRESS_TRACKER}&card_num=${encodeURIComponent(number)}`, maxBytes: JS_EXPRESS_MAX_BYTES,

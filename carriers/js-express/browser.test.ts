@@ -119,6 +119,21 @@ describe('JS Express browser recovery', () => {
     expect(scrape).not.toHaveBeenCalled();
   });
 
+  it('gives each request time for the tracker\'s slow answer rather than half of the budget', async () => {
+    const timeouts = vi.spyOn(AbortSignal, 'timeout');
+    try {
+      const { trawl } = browser();
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => response(json));
+      await expect(new JsExpressTracker({ fetcher, trawl }).fetch(NUMBER, { budgetMs: 60_000 })).resolves.toMatchObject({ status: 'delivered' });
+      // The request's own timer is the last made, after the lookup budget's.
+      expect(timeouts.mock.calls.at(-1)).toEqual([20_000]);
+      timeouts.mockClear();
+      // A recognition's short budget goes whole to the one request it has time for.
+      await expect(new JsExpressTracker({ fetcher }).fetch(NUMBER, { budgetMs: 15_000 })).resolves.toMatchObject({ status: 'delivered' });
+      expect(timeouts.mock.calls.at(-1)![0]).toBeGreaterThan(14_000);
+    } finally { timeouts.mockRestore(); }
+  });
+
   it('honours cancellation and a spent browser budget without starting recovery', async () => {
     const { trawl, scrape } = browser();
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => response(blocked, 403));

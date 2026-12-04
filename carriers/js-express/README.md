@@ -12,8 +12,10 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
    it, with that page as the referrer. It needs no cookie, token, captcha or browser. The reply
    is JSON, served as HTML: the waybill, the country it goes to, the destination courier's
    number once it has one, and the scans newest first.
+   The tracker can take a dozen seconds to answer, so each request gets twenty seconds of the
+   budget rather than half of it.
 2. `retry`: a lookup that fails to reach the tracker, or hangs, is sent once more within the
-   budget. With TRAWL configured, the HTTP attempts leave time for browser recovery.
+   budget. A challenge leaves the rest of the budget to browser recovery.
 3. `trawl`: after a browser check, the optional TRAWL service opens the same guest lookup
    with `card_num` in its GET query. It reads the JSON text the browser renders and applies
    the same whole-waybill, history and clock checks. No custom browser helper is needed.
