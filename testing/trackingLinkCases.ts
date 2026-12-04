@@ -6591,6 +6591,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'southwest-cargo': "Southwest's results page asks its cargo API for the waybill in its address and shows only an empty table for an unknown one, with no notice and no number on the page, and no public waybill is known to check the page against.",
   'pallex-it': "Pallex Italia's numbers share the layout of Amazon's Italian ones, so the app links them to Amazon's orders; the tracker refuses any other number in its form before looking it up.",
   'bafang-dingsheng': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
+  'beitai-international': 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   easyship: 'Cloudflare holds a plain browser on its verification page, and the page sends an unknown id back to its search form, so only a real shipment would show the tracker.',
   cargobus: 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
   'kurer-as': 'The Opter page takes the number from its keyword parameter and fills its log in the browser from the reply the adapter reads, and no public number finds a shipment.',
