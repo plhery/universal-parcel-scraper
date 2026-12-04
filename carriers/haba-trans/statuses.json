@@ -1,0 +1,13 @@
+{
+  "carrier": "haba-trans",
+  "entries": [
+    {"code": "En attente", "wording": "En attente", "language": "fr", "english": "Waiting", "stage": "registered", "confirmedBy": "bundle", "note": "The first status of every shipment, before the office receives it."},
+    {"code": "Reçu au Québec", "wording": "Reçu au Québec", "language": "fr", "english": "Received in Quebec", "stage": "accepted", "confirmedBy": "bundle", "note": "Received at the firm's office in Quebec."},
+    {"code": "En transit", "wording": "En transit", "language": "fr", "english": "In transit", "stage": "in_transit", "confirmedBy": "bundle"},
+    {"code": "Arrivé à Abidjan", "wording": "Arrivé à Abidjan", "language": "fr", "english": "Arrived in Abidjan", "stage": "in_transit", "confirmedBy": "bundle", "note": "Arrived in the destination city, before customs."},
+    {"code": "En dédouanement", "wording": "En dédouanement", "language": "fr", "english": "In customs clearance", "stage": "customs", "confirmedBy": "bundle"},
+    {"code": "En livraison", "wording": "En livraison", "language": "fr", "english": "Out for delivery", "stage": "out_for_delivery", "confirmedBy": "bundle"},
+    {"code": "Livré", "wording": "Livré", "language": "fr", "english": "Delivered", "stage": "delivered", "confirmedBy": "bundle"},
+    {"code": "Problème / Retenu en douane", "wording": "Problème / Retenu en douane", "language": "fr", "english": "Problem / held in customs", "stage": "exception", "confirmedBy": "bundle", "note": "The tracker's one problem status."}
+  ]
+}

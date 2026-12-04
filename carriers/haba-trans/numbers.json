@@ -1,0 +1,74 @@
+{
+  "carrier": "haba-trans",
+  "records": [
+    {
+      "number": "HTL-2026-88491",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://haba-trans.ca/",
+        "date": "2026-12-04",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "purolator",
+          "tnt-au"
+        ]
+      },
+      "note": "One of the three examples Haba Trans Logistique's tracking page offers under its search box; its tracker answers it with a shipment in transit by air, with the same time of day on every scan."
+    },
+    {
+      "number": "HTL-2026-10294",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://haba-trans.ca/",
+        "date": "2026-12-04",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "purolator",
+          "tnt-au"
+        ]
+      },
+      "note": "One of the three examples Haba Trans Logistique's tracking page offers under its search box; its tracker answers it with a shipment arrived in Abidjan by sea, with the same time of day on every scan."
+    },
+    {
+      "number": "HTL-2026-55410",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://haba-trans.ca/",
+        "date": "2026-12-04",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "purolator",
+          "tnt-au"
+        ]
+      },
+      "note": "One of the three examples Haba Trans Logistique's tracking page offers under its search box; its tracker answers it with a shipment delivered by air, with the same time of day on every scan."
+    }
+  ]
+}

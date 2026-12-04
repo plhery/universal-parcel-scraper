@@ -14,6 +14,7 @@ import { DJOULDE_LAYOUT, djouldeNumber } from '../../carriers/djoulde-group/numb
 import { ecoscootingReference } from '../../carriers/ecoscooting/number.js';
 import { FLIPPOST_ONE_LAYOUT, flippostWaybills } from '../../carriers/flippost/number.js';
 import { normalizeGogoXpressNumber } from '../../carriers/gogo-xpress/number.js';
+import { HABA_LAYOUT, habaNumber } from '../../carriers/haba-trans/number.js';
 import { inpostUkTrackingUrl } from '../../carriers/inpost/number.js';
 import { KHAZENLY_LAYOUT, normalizeKhazenlyNumber } from '../../carriers/khazenly/number.js';
 import { MHI_LAYOUT, mhiPrintedNumber } from '../../carriers/mhi/number.js';
@@ -121,6 +122,8 @@ export function trackingNumberForLink(carrierId: CarrierId, raw: string): string
   if (carrierId === 'x-express-rs' && X_EXPRESS_RS_LAYOUT.test(normalized)) return xExpressRsRequestNumber(normalized);
   // Djoulde Group's page finds a number only with the hyphens after DJG and the year.
   if (carrierId === 'djoulde-group' && DJOULDE_LAYOUT.test(normalized)) return djouldeNumber(normalized);
+  // Haba Trans Logistique's tracker finds a number only with the hyphens after HTL and the year.
+  if (carrierId === 'haba-trans' && HABA_LAYOUT.test(normalized)) return habaNumber(normalized);
   return raw;
 }
 

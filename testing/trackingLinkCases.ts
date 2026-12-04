@@ -6507,6 +6507,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'djoulde-group', number: 'DJG-2020-00000001',
     route: /^https:\/\/www\.trackingdjouldegroup\.com\/track\?q=DJG-2020-00000001$/,
     marker: /Aucun colis trouvé avec ce numéro/ },
+  // Haba Trans Logistique's page reads the number from its path and shows the tracker's answer.
+  { carrier: 'haba-trans', number: 'HTL-2020-00001',
+    route: /^https:\/\/haba-trans\.ca\/suivi\/HTL-2020-00001$/,
+    marker: /Numéro de suivi introuvable/ },
 ];
 
 /**

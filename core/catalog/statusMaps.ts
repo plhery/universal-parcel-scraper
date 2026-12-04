@@ -30,6 +30,7 @@ import { statusMap as cootranstame } from '../../carriers/cootranstame/status.js
 import { statusMap as ibexExpressBo } from '../../carriers/ibex-express-bo/status.js';
 import { statusMap as redecarga } from '../../carriers/redecarga/status.js';
 import { statusMap as djouldeGroup } from '../../carriers/djoulde-group/status.js';
+import { statusMap as habaTrans } from '../../carriers/haba-trans/status.js';
 import { statusMap as paqueteriaVencedor } from '../../carriers/paqueteria-vencedor/status.js';
 import { statusMap as aHartrodt } from '../../carriers/a-hartrodt/status.js';
 import { statusMap as airEuropaCargo } from '../../carriers/air-europa-cargo/status.js';
@@ -2067,6 +2068,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   auod,
   changwooair,
   'djoulde-group': djouldeGroup,
+  'haba-trans': habaTrans,
   adiexpress,
   yuansuhy,
   homecourier,

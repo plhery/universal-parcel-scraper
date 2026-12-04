@@ -2214,6 +2214,12 @@
     "reason": "Three public Guatex guías in two variants are too few to fix a layout for a rule."
   },
   {
+    "carrier": "haba-trans",
+    "pattern": "^HTL20\\d{6,10}$",
+    "kind": "by_design",
+    "reason": "HTL, the year and the shipment digits are Haba Trans Logistique's own, but the tracker's only public numbers are its page's examples, so no rule claims the prefix."
+  },
+  {
     "carrier": "hanjin",
     "pattern": "^\\d{12}$",
     "kind": "by_design",

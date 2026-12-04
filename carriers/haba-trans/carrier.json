@@ -1,0 +1,83 @@
+{
+  "id": "haba-trans",
+  "displayName": "Haba Trans Logistique",
+  "aliases": [
+    "Haba Trans",
+    "HabaTrans",
+    "haba-trans.ca"
+  ],
+  "region": {
+    "countries": [
+      "CA",
+      "CI"
+    ]
+  },
+  "brand": {
+    "color": "#1E3A8A"
+  },
+  "selectable": true,
+  "timezone": "America/Toronto",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "haba-trans",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "provider_code",
+    "eta"
+  ],
+  "portal": {
+    "url": "https://haba-trans.ca/suivi/{trackingNumber}",
+    "searchUrl": "https://haba-trans.ca/",
+    "canaryUrl": "https://haba-trans.ca/",
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "eta",
+      "destination",
+      "departure_date",
+      "weight",
+      "service",
+      "sender_name",
+      "recipient_name",
+      "summary"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code",
+      "eta",
+      "destination_country"
+    ],
+    "discarded": [
+      "destination",
+      "departure_date",
+      "weight",
+      "service",
+      "sender_name",
+      "recipient_name",
+      "summary"
+    ],
+    "unavailable": [
+      "location",
+      "signatory",
+      "proof_of_delivery"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "haba-trans.ca",
+        "www.haba-trans.ca"
+      ],
+      "path": "^/suivi/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}
