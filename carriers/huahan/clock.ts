@@ -1,6 +1,44 @@
 import { countryCode, countryTimeZone } from '../../core/time/index.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
 
+/**
+ * Landmark Global's page writes every scan's clock in US Central time, wherever the scan was, and
+ * HuaHan relays its rows so: its record of the sender's data before HuaHan's receipt in China, then
+ * everything after the hand-off, its depot scans and its copies of bpost's and the destination
+ * post's scans. Read so, they fell at the instants bpost and Posta Romana gave the same steps,
+ * which a destination's clock put seven or eight hours earlier.
+ */
+const LANDMARK_ZONE = 'America/Chicago';
+/** Landmark Global's own wordings, which tell its relay apart. */
+const LANDMARK_OWN = new Set(['shipment data uploaded', 'incoming scan at facility', 'outgoing scan at facility']);
+/** Its record of the sender's data and its processing, relayed without a code before the hand-off. */
+const LANDMARK_MANIFEST = new Set(['shipment data uploaded', 'processed']);
+/** The hand-off to the carrier delivering the parcel: code JY, or its wording in a copy without codes. */
+const HANDED_OVER = /^has been given to local carrier$/i;
+
+/** A row of HuaHan's history: its wording, and its code when the copy keeps one. */
+export interface HuahanRow { description: string; code?: string }
+
+/** Whether a history holds Landmark Global's own words, which HuaHan relays on Landmark's clock. */
+export const huahanLandmarkRelay = (rows: readonly HuahanRow[]): boolean =>
+  rows.some((row) => LANDMARK_OWN.has(row.description.trim().toLowerCase()));
+
+/** Whether a row of a Landmark relay is its record of the sender's data or its processing, which names Landmark's office. */
+export const landmarkManifest = (row: HuahanRow): boolean => !row.code && LANDMARK_MANIFEST.has(row.description.trim().toLowerCase());
+
+/**
+ * The clock of each row of a HuaHan history, newest first, that relays the carrier delivering the
+ * parcel: the rows after the hand-off, on Landmark Global's clock for its relay, else on the
+ * destination's when that country keeps one; and Landmark's record of the sender's data. Null for
+ * HuaHan's own rows, which keep their wall clocks, and for those no clock places.
+ */
+export function huahanRelayZones(rows: readonly HuahanRow[], destination: string | null): (string | null)[] {
+  const landmark = huahanLandmarkRelay(rows);
+  const handedOver = rows.findIndex((row) => (row.code ? row.code === 'JY' : HANDED_OVER.test(row.description.trim())));
+  const zone = landmark ? LANDMARK_ZONE : handedOver > 0 && destination ? countryTimeZone(destination) : null;
+  return rows.map((row, index) => (zone && (index < handedOver || (landmark && landmarkManifest(row))) ? zone : null));
+}
+
 // HuaHan's own rows are in China, or name no place.
 const HOME = new Set(['CN', 'HK', 'MO']);
 

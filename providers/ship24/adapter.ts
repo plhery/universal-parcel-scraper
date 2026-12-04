@@ -30,6 +30,7 @@ import { correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { seventeenFeiaCopyZone } from '../../carriers/17feia/clock.js';
 import { cttSiteZone, portugalZone } from '../../carriers/ctt/clock.js';
 import { gofoScanZone } from '../../carriers/gofo/clock.js';
+import { huahanRelayZones } from '../../carriers/huahan/clock.js';
 import { imileCountryClock } from '../../carriers/imile/clock.js';
 import { POSTNL_CUSTOMS_STAMP, POSTNL_UTC_RECORD } from '../../carriers/spring-gds/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
@@ -237,6 +238,27 @@ const RELABELLED_FEEDS: Readonly<Record<string, Omit<Feed, 'code'>>> = {
   // (carriers/lm-parcel): read back on China's clock, they give the wall clock.
   'lm-parcel-tracking': { shift: 'Asia/Shanghai' },
 };
+
+/**
+ * Feeds whose clocks only their whole history tells, read as the carrier's own adapter reads them. HuaHan's gives
+ * its rows without codes, newest first, and relays the carrier delivering the parcel after the hand-off: Landmark
+ * Global's rows on Landmark's US Central clock, another's on the destination's when it keeps one (carriers/huahan).
+ * Each feed gives its scans' zones, null to leave a scan to the readings below.
+ */
+const HISTORY_FEEDS: ReadonlyMap<string, (statuses: readonly string[], journey: Journey) => readonly (string | null)[]> = new Map([
+  ['hh-exp-cn-tracking', (statuses, journey) => huahanRelayZones(statuses.map((description) => ({ description })), journey.destination)],
+]);
+
+/** The zones the history feeds give their scans, by scan. */
+function historyZones(events: readonly unknown[], journey: Journey): Map<unknown, string> {
+  const zones = new Map<unknown, string>();
+  for (const [code, read] of HISTORY_FEEDS) {
+    const scans = events.filter((scan): scan is Record<string, unknown> & { status: string } => isRecord(scan)
+      && isRecord(scan.courier) && scan.courier.crawler_code === code && typeof scan.status === 'string');
+    if (scans.length) read(scans.map((scan) => scan.status), journey).forEach((zone, index) => zone && zones.set(scans[index], zone));
+  }
+  return zones;
+}
 
 function feedOf(scan: Record<string, unknown>): Feed | null {
   const code = isRecord(scan.courier) ? scan.courier.crawler_code : null;
@@ -628,6 +650,7 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
   const forwarding = forwardingJob(data.events);
   const numbers = parcelNumbers(data, number);
   const named = data.events.some((raw) => isRecord(raw) && namedNumbers(raw).some((value) => numbers.has(value)));
+  const histories = historyZones(data.events, journey);
   const readings: Reading[] = [];
   for (const raw of data.events) {
     if (!isRecord(raw)) throw new SchemaError(SOURCE, 'Ship24 returned an invalid event');
@@ -661,7 +684,7 @@ export function parseShip24Response(payload: unknown, trackingNumber: string, ti
     const unnamed = feed || (forwarding && isRecord(raw.courier) && raw.courier.crawler_code === 'mainfreight-tracking');
     // Correos's copy of an origin post's scan takes that post's clock, or keeps its wall clock.
     const sent = wall ? correosOriginCopy(raw, journey) : undefined;
-    const placed = !wall ? null : carrierZone(relayed) ?? carrierZone(feed?.clock?.(journey))
+    const placed = !wall ? null : carrierZone(relayed) ?? carrierZone(feed?.clock?.(journey)) ?? carrierZone(histories.get(raw))
       ?? (sent !== undefined ? carrierZone(sent) : placedZone(journey, raw, wall, feed)
         ?? (unnamed ? null : carrierZone(scanCourierZone(journey, raw, wall) ?? namedZone(journey, wall))));
     readings.push({ event: parsed, wall, feed, country: feed?.country ?? locationCountry(raw.location), zone: placed?.zone ?? null, basis: placed?.basis,

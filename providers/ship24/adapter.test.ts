@@ -523,6 +523,20 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
       'local 2026-12-02T20:48:00', '2026-12-02T03:32:00.000Z', '2026-11-29T04:09:16.000Z', '2026-11-29T02:41:43.000Z', '2026-11-26T02:54:45.000Z']);
   });
 
+  it('reads HuaHan\'s relay after the hand-off as its adapter does: Landmark Global\'s on Chicago\'s clock, another\'s on the destination\'s', () => {
+    const relayed: [string, string | undefined, string?][] = [['2026-12-02T06:38:00', undefined, 'Delivery failed'],
+      ['2026-11-26T13:33:00', ', Romania', 'Arrival from abroad'], ['2026-11-23T15:45:00', undefined, 'arrived at last mile sorting center'],
+      ['2026-11-23T15:00:18', undefined, 'Has been given to local carrier'], ['2026-11-20T14:29:24', 'NL', 'Arrived at destination airport']];
+    const journey = { origin_country_code: 'CN', destination_country_code: 'RO' };
+    // Landmark's record of the sender's data, before HuaHan's receipt in China, is on its clock too; HuaHan's own rows are not.
+    expect(feed('hh-exp-cn-tracking', 'HuaHan Logistics', [...relayed, ['2026-11-11T00:22:00', 'Example, Belgium', 'Shipment Data Uploaded'],
+      ['2026-11-09T09:46:59', undefined, 'Shipment information received']], journey)).toEqual(['2026-12-02T12:38:00.000Z',
+      '2026-11-26T19:33:00.000Z', '2026-11-23T21:45:00.000Z', 'local 2026-11-23T15:00:18', '2026-11-20T13:29:24.000Z',
+      '2026-11-11T06:22:00.000Z', 'local 2026-11-09T09:46:59']);
+    expect(feed('hh-exp-cn-tracking', 'HuaHan Logistics', relayed, journey)).toEqual(['2026-12-02T04:38:00.000Z',
+      '2026-11-26T11:33:00.000Z', 'local 2026-11-23T15:00:18', '2026-11-23T13:45:00.000Z', '2026-11-20T13:29:24.000Z']);
+  });
+
   it('keeps the stage before LM Parcel\'s record of the last-mile number, as its own map does', () => {
     const courier = { crawler_code: 'lm-parcel-tracking', translation: { name: 'Liumai Express' } };
     const result = parseShip24Response({ data: { tracking_number: number, couriers: [{ translation: { name: 'Liumai Express' } }],

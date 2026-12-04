@@ -5,10 +5,11 @@ import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detectio
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
-import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js';
+import { countryCode, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { DHL_PAKET_ROW, DHL_PAKET_ZONE } from '../dhl/paket-rows.js';
+import { huahanLandmarkRelay, huahanRelayZones, landmarkManifest } from './clock.js';
 import { huahanNotice, huahanStage } from './status.js';
 
 export const PROVIDER = 'HuaHan Logistics';
@@ -119,19 +120,6 @@ const partnerZone = (description: string): string | null =>
   description.toLowerCase() === CTT_NOTICE ? 'Europe/Madrid' : DHL_PAKET_ROW.test(description) ? DHL_PAKET_ZONE : null;
 
 /**
- * Landmark Global's page writes every scan's clock in US Central time, wherever the scan was, and
- * HuaHan relays its rows so: its record of the sender's data before HuaHan's receipt in China, then
- * everything after the hand-off, its depot scans and its copies of bpost's and the destination
- * post's scans. Read so, they fell at the instants bpost and Posta Romana gave the same steps,
- * which a destination's clock put seven or eight hours earlier.
- */
-const LANDMARK_ZONE = 'America/Chicago';
-/** Landmark Global's own wordings, which tell its relay apart. */
-const LANDMARK_OWN = new Set(['shipment data uploaded', 'incoming scan at facility', 'outgoing scan at facility']);
-/** Its record of the sender's data and its processing, relayed without a code before the hand-off. */
-const LANDMARK_MANIFEST = new Set(['shipment data uploaded', 'processed']);
-
-/**
  * A reply with `ask: 0`, from the lookup or from the verification it opens. The hourly cap
  * ("请求次数已达每小时上限") counts the verification sessions one address opens.
  */
@@ -164,11 +152,11 @@ export function parseHuahan(payload: unknown, raw: string): CarrierResult {
     if (!description) throw new SchemaError(PROVIDER, 'HuaHan returned an empty scan');
     return { local_time: clock(text(scan, 'Occur_date', 32)), description, code: text(scan, 'Status', 32), location: text(scan, 'track_area', 200) };
   });
-  const landmark = scans.some((scan) => LANDMARK_OWN.has(scan.description.toLowerCase()));
+  const landmark = huahanLandmarkRelay(scans);
   const events: CarrierEvent[] = withoutGenericCopies(scans).map(({ local_time, description, code, location }) => {
     const staged = huahanStage(code, description);
     // Landmark Global's record of the sender's data names its own office, not a place the parcel has been.
-    const place = landmark && !code && LANDMARK_MANIFEST.has(description.toLowerCase()) ? '' : location;
+    const place = landmark && landmarkManifest({ description, code }) ? '' : location;
     return { local_time, description, ...(code ? { provider_code: code } : {}), ...(place ? { location: place } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
   });
@@ -208,17 +196,15 @@ export function parseHuahan(payload: unknown, raw: string): CarrierResult {
   // The scans after the hand-off to the destination carrier (JY) relay that
   // carrier's own clock: a destination of one zone places them, Landmark
   // Global's relay its own. HuaHan's own scans keep their wall clocks.
-  const handedOver = events.findIndex((event) => event.provider_code === 'JY');
-  const zone = landmark ? LANDMARK_ZONE : handedOver > 0 && country ? countryTimeZone(country) : null;
-  const relayed = (event: CarrierEvent, index: number) => index < handedOver
-    || (landmark && !event.provider_code && LANDMARK_MANIFEST.has(event.description!.toLowerCase()));
+  const zones = huahanRelayZones(events.map((event) => ({ description: event.description!, code: event.provider_code })), country ?? null);
   const placed = events.map(({ local_time, ...event }, index): CarrierEvent => {
     const partner = landmark || !local_time ? null : partnerZone(event.description!);
     if (partner) {
       const time = isoTime(local_time, partner)?.iso;
       return time ? { local_time, time, ...event, time_zone: partner, time_zone_basis: 'carrier' } : { local_time, ...event };
     }
-    const time = zone && relayed(event, index) ? isoTime(local_time, zone)?.iso : undefined;
+    const zone = zones[index];
+    const time = zone ? isoTime(local_time, zone)?.iso : undefined;
     if (!time) return { local_time, ...event };
     return landmark ? { local_time, time, ...event, time_zone: zone!, time_zone_basis: 'carrier' } : { time, ...event };
   });

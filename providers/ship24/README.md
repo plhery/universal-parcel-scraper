@@ -111,6 +111,10 @@ No account, cookie, fingerprint or issued token is used.
 - `lm-parcel-tracking` gives UTC instants with no offset: the epochs LM Parcel makes by
   reading each scan's wall clock on China's, abroad too ([LM Parcel](../../carriers/lm-parcel/README.md)).
   Read back on China's clock, they give the wall clock, which is then placed.
+- `hh-exp-cn-tracking` copies HuaHan's rows without codes or offsets. Its clocks are read from the whole
+  history, as [HuaHan](../../carriers/huahan/README.md)'s adapter reads them: after `Has been given to local
+  carrier`, Landmark Global's relay is on US Central time and another partner's on the destination's clock
+  when it keeps one, and Landmark's record of the sender's data is on Landmark's clock too.
 - `ems-tracking` and `upu-tracking` give a US delivery office's scans of an item bound for the
   US ("Out for delivery") at a ZIP Code alone. They are read in the ZIP's state, as ParcelsApp's
   copy is; five digits on another feed or another country's item are no ZIP Code.
