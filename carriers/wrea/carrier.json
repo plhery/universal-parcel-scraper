@@ -1,0 +1,65 @@
+{
+  "id": "wrea",
+  "displayName": "WREA",
+  "aliases": [
+    "WREA LLC"
+  ],
+  "region": {
+    "countries": [
+      "US",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1e6fd9"
+  },
+  "selectable": true,
+  "timezone": "America/Los_Angeles",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "wrea",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "destination_country",
+    "delivery_tracking_number"
+  ],
+  "portal": {
+    "url": "https://marveadise.com/",
+    "searchUrl": "https://marveadise.com/",
+    "canaryUrl": "https://marveadise.com/",
+    "shows": [
+      "status",
+      "history",
+      "origin_country",
+      "destination_country",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination_country",
+      "delivery_tracking_number"
+    ],
+    "discarded": [
+      "origin_country"
+    ],
+    "unavailable": [
+      "eta",
+      "location",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "delivery_partner"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

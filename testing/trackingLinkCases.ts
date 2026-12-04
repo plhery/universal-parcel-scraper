@@ -6587,6 +6587,7 @@ const laterCases: TrackingLinkCase[] = [
  */
 export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   aiwenqi: "Aiwenqi's tracking page reads no number from its address: it looks up what is typed in its box, so the link opens the empty search page.",
+  wrea: "WREA's search box reads no number from its address: it looks up what is typed in it, so the link opens the site's home page.",
   yuntor: "Yuntor's tracking page reads no number from its address: it looks up what is typed or imported in its box, so the link opens the empty search page.",
   'faster-ae': 'The tracking page reads the number from its no parameter and draws the rows in the browser from the reply the adapter reads, and no public number is known to check the page against.',
   cathedis: 'The tracking page reads the number from its code parameter and draws the steps in the browser from the reply the adapter reads, and no public number is known to check the page against.',
