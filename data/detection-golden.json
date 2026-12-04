@@ -38360,6 +38360,14 @@
     ]
   },
   {
+    "input": "2612019999CHRPAB12NO",
+    "carrier": "boxtal",
+    "confidence": "high",
+    "candidates": [
+      "boxtal"
+    ]
+  },
+  {
     "input": "26120307",
     "carrier": "unknown",
     "confidence": "low",

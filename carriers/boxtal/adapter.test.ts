@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
@@ -12,6 +13,8 @@ import statuses from './statuses.json' with { type: 'json' };
 
 const REFERENCE = '2603150000MONRAB12FR';
 const UNKNOWN = '2603150000MONRZZ99FR';
+// A booking for a parcel sent to Norway ends in NO.
+const ABROAD = '2612019999CHRPAB12NO';
 const RELAY = '00000017';
 
 const text = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -206,7 +209,7 @@ describe('Boxtal HTTP adapter', () => {
   it('refuses what is no Boxtal reference, or a cancelled lookup, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
     // The collecting carrier's number and other layouts are not asked.
-    for (const number of ['12345', RELAY, 'XX000000017FR', '2603150000MONRAB12', '2603150000MONRAB12DE', '260315000MONRAB12FR',
+    for (const number of ['12345', RELAY, 'XX000000017FR', '2603150000MONRAB12', '2603150000MONRAB12F1', '260315000MONRAB12FR',
       '2603150000MON1AB12FR', '2603150000MONRAB1-FR', '0'.repeat(65)]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }
@@ -214,6 +217,15 @@ describe('Boxtal HTTP adapter', () => {
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeBoxtalReference(' 2603150000-monr-ab12-fr ')).toBe(REFERENCE);
     expect(boxtalTrackingUrl(REFERENCE)).toBe(`https://private-gateway.boxtal.com/v2.1/carrier/tracking/${REFERENCE}`);
+  });
+
+  it('detects and asks a reference that ends in another country than FR', async () => {
+    expect(detectCarrierMatch(ABROAD)).toMatchObject({ carrier: 'boxtal', confidence: 'high' });
+    // A date that cannot be the booking's is not detected, whatever the country.
+    expect(detectCarrierMatch('2613019999CHRPAB12NO').carrier).not.toBe('boxtal');
+    const fetcher = replying(() => json(text('not-found.json').replaceAll(UNKNOWN, ABROAD), { status: 404 }));
+    await expect(carrier(fetcher).track({ number: ABROAD.toLowerCase() })).rejects.toMatchObject({ kind: 'not_found' });
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([boxtalTrackingUrl(ABROAD)]);
   });
 
   it('tries a read that hangs once more, inside the budget', async () => {

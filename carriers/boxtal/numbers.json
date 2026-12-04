@@ -60,6 +60,18 @@
         "confidence": "high"
       },
       "note": "An archived copy of Boxtal's tracking page names this reference, and Boxtal's tracker answers for it with the collecting carrier's scans."
+    },
+    {
+      "number": "2612019999CHRPAB12NO",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-04",
+      "expect": {
+        "carrier": "boxtal",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a booking the app tracked for a parcel sent to Norway: the date, Chronopost's code, four letters or digits and NO, which Boxtal's tracker answered for. No public page shows a whole reference that ends in another country than FR."
     }
   ]
 }

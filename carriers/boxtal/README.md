@@ -42,7 +42,8 @@ deliver them under their own numbers. Its booking reference is tracked through i
 ## Numbers
 
 A Boxtal reference is ten digits that start with the booking's date, the carrier's four-letter
-code, four letters or digits and FR. Detection takes those with a valid date.
+code, four letters or digits and a country's two letters, such as FR within France or NO for a parcel
+sent to Norway. Detection takes those with a valid date.
 
 ## Links
 
