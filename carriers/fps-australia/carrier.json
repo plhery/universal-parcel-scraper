@@ -1,0 +1,57 @@
+{
+  "id": "fps-australia",
+  "displayName": "Famous Pacific Shipping Australia",
+  "aliases": [
+    "FPS Australia",
+    "Famous Pacific Shipping (Vic)",
+    "Famous Pacific Shipping (QLD)",
+    "Famous Pacific Shipping (WA)"
+  ],
+  "region": {
+    "countries": [
+      "AU"
+    ]
+  },
+  "brand": {
+    "color": "#092f57"
+  },
+  "selectable": true,
+  "timezone": "Australia/Melbourne",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "fps-australia",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "searchUrl": "https://track.fpsaus.com.au/",
+    "helpUrl": "https://www.fpsaus.com.au/contact-us/",
+    "canaryUrl": "https://track.fpsaus.com.au/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "eta"
+    ],
+    "unavailable": [
+      "weight"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
