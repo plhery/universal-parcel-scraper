@@ -6,7 +6,7 @@ import statuses from './statuses.json' with { type: 'json' };
 const WORDINGS = statusWordings(statuses.entries);
 
 // The rows that name a city, an airport or a country: "… d'origine à Toronto.", "… de l'aéroport international Pearson
-// de Toronto.", "… à l'aéroport in DE.", and in English "… processing facility Toronto.", "… completed [Toronto].",
+// de Toronto.", "… à l'aéroport in DE.", and in English "… processing facility Toronto.", "<town> Processing Center has received it [<town>]",
 // "Shipment arrived at DE Airport", "… at the DE destination processing facility.", "… for destination processing. Sampleburg.".
 const PLACES = [
   /^(le colis est arrivé au centre de traitement d'origine à ).+?(\.?)$/,
@@ -16,7 +16,7 @@ const PLACES = [
   /^(parcel received at the processing facility ).+?(\.?)$/,
   /^(parcel sorted and ready for international dispatch ).+?(\.?)$/,
   /^(parcel departed the processing facility ).+?(\.?)$/,
-  /^(origin processing completed \[).+?(\]\.?)$/,
+  /^().+?( processing center has received it \[…\]\.?)$/,
   /^(shipment arrived at ).+?( airport\.?)$/,
   /^(shipment arrived at the ).+?( destination processing facility\.?)$/,
   /^(shipment information has been received for destination processing\. ).+?(\.?)$/,
@@ -36,12 +36,19 @@ const WITHIN = [
 // A town and a three-letter country leading a row, which the parser leaves: "<town>,usa,Order information received …".
 const LEADING = /^\p{L}[\p{L}\p{M}' -]{0,39},[a-z]{3},(?=\S)/u;
 
+// The place in brackets before or after the sentence, a town with or without its country: "[<town> CHN] The order
+// information has been sent", "Package leaves processing center [<town>]", "Origin processing completed [<town>].".
+const BRACKETED_BEFORE = /^\[[^\]]{1,40}\] (?=\S)/;
+const BRACKETED_AFTER = / \[[^\]]{1,40}\](\.?)$/;
+
 /**
  * The key a row's `normalizeStatusWording` wording is mapped under: a city, airport or country it names becomes an
- * ellipsis, a place the parser takes out or leaves before or within the row goes, and a doubled final full stop is one.
+ * ellipsis, as does a place in brackets before or after it, a place the parser takes out or leaves before or within
+ * the row goes, and a doubled final full stop is one.
  */
 export const quickFortScanKey = (wording: string): string => {
-  const key = wording.replace(LEADING, '').replace(/\.(?:\s*\.)+$/, '.');
+  const key = wording.replace(LEADING, '').replace(/\.(?:\s*\.)+$/, '.')
+    .replace(BRACKETED_BEFORE, '[…] ').replace(BRACKETED_AFTER, ' […]$1');
   const within = WITHIN.find((pattern) => pattern.test(key));
   if (within) return key.replace(within, '$1$2');
   const place = PLACES.find((pattern) => pattern.test(key));
