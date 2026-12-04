@@ -195,7 +195,8 @@ describe('bpost direct history', () => {
     announced.items[0].events = [
       scan('20:39', 'Departure to country of destination'),
       scan('13:25', 'Arrival at international depot', { countryCode: 'BE' }),
-      scan('13:25', 'Arrival at facilities', { locationName: 'Example', countryCode: 'BE' }),
+      // A facility abroad keeps the feed's wall clock, which the announcement reads on Brussels time.
+      scan('13:25', 'Arrival at facilities', { locationName: 'Example', countryCode: 'NL' }),
       scan('13:25', 'Item is announced / Landmark Global (bpost) received the information', { countryCode: 'BE' }),
     ];
     const events = parseBpost(announced, NUMBER).events ?? [];

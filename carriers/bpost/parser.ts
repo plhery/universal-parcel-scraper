@@ -180,10 +180,13 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
   }
   if (!events.length) throw new IndeterminateError('bpost', 'bpost returned no parcel history');
   // Landmark Global's announcement of a parcel from abroad can come with arrivals at the same minute, written with its
-  // data while the parcel is still at the sender's end: they move nothing and name no place the parcel has been.
-  const announced = new Set(events.filter((event) => ANNOUNCEMENT.test(event.description!)).map((event) => event.time ?? event.local_time));
+  // data while the parcel is still at the sender's end: they move nothing and name no place the parcel has been. The
+  // minute is the feed's wall clock, which an arrival at a facility abroad keeps while the announcement reads it on
+  // Brussels time.
+  const minute = (event: CarrierEvent) => (event.time ?? event.local_time ?? '').slice(0, 19);
+  const announced = new Set(events.filter((event) => ANNOUNCEMENT.test(event.description!)).map(minute));
   for (const event of events) {
-    if (event.stage !== 'in_transit' || !announced.has(event.time ?? event.local_time)) continue;
+    if (event.stage !== 'in_transit' || !announced.has(minute(event))) continue;
     delete event.location;
     Object.assign(event, { stage: 'registered', stage_source: 'none' });
   }
