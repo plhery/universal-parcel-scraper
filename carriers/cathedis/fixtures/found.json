@@ -1,0 +1,9 @@
+{"kind":"found","steps":[
+  {"id":101,"status":"CREATED","city":"Casablanca","date":"2026-03-02T09:30:00.000Z"},
+  {"id":102,"status":"COLLECTED","city":"Casablanca","date":"2026-03-02T15:10:00.000Z"},
+  {"id":103,"status":"IN_PROGRESS","city":"Casablanca","date":"2026-03-02T19:45:00.000Z"},
+  {"id":104,"status":"IN_PROGRESS","city":"Casablanca","date":"2026-03-02T19:45:00.000Z"},
+  {"id":105,"status":"IN_DELIVERING","city":"Marrakech","date":"2026-03-03T08:20:00.000Z"},
+  {"id":106,"status":"DELIVERED","city":"Marrakech","date":"2026-03-03T13:05:00.000Z"},
+  {"id":107,"status":"REIMBURSED","city":null,"date":"2026-03-06T10:00:00.000Z"}
+]}

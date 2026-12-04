@@ -17,18 +17,65 @@
   "timezone": "America/Los_Angeles",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "senpex",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://web.senpex.com/t2/{trackingNumber}",
     "searchUrl": "https://web.senpex.com/t2",
     "canaryUrl": "https://web.senpex.com/t2",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "driver_name",
+      "driver_phone",
+      "sender_name",
+      "sender_address",
+      "sender_contact",
+      "recipient_name",
+      "recipient_address",
+      "recipient_contact",
+      "delivery_photo",
+      "order_contents",
+      "pickup_time",
+      "vehicle",
+      "weight",
+      "distance",
+      "declared_value"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code"
+    ],
+    "discarded": [
+      "driver_name",
+      "driver_phone",
+      "sender_name",
+      "sender_address",
+      "sender_contact",
+      "recipient_name",
+      "recipient_address",
+      "recipient_contact",
+      "delivery_photo",
+      "order_contents",
+      "pickup_time",
+      "vehicle",
+      "weight",
+      "distance",
+      "declared_value"
+    ],
+    "unavailable": [
+      "location",
+      "eta"
+    ]
   },
   "links": [
     {

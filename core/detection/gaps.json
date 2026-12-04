@@ -8113,5 +8113,11 @@
     "pattern": "^\\d{11}$",
     "kind": "collision",
     "reason": "Online Worldwide's waybills are eleven bare digits, a shape other carriers' numeric numbers share, so the shape cannot name Online Worldwide."
+    },
+    {
+    "carrier": "shunbang-express",
+    "pattern": "^SBE[A-Z]{2}\\d{10}YQ$",
+    "kind": "open",
+    "reason": "ShunBang's public number has this layout, SBE, two letters, ten digits and YQ, from one tracking site's example; one number does not establish the family. The adapter tracks explicitly selected numbers."
   }
 ]

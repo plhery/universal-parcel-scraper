@@ -23,17 +23,53 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "shunbang-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "destination_country"
+  ],
   "portal": {
     "searchUrl": "https://www.shunbang.vip/",
     "canaryUrl": "https://www.shunbang.vip/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "destination_country",
+      "origin_country",
+      "transit_days",
+      "customer_reference",
+      "delivery_tracking_number",
+      "delivery_partner",
+      "contact_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "destination_country"
+    ],
+    "discarded": [
+      "origin_country",
+      "transit_days",
+      "customer_reference",
+      "delivery_tracking_number",
+      "delivery_partner",
+      "contact_details"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "offset_timestamps",
+      "recipient_name",
+      "sender_name",
+      "proof_of_delivery"
+    ]
   },
   "links": [],
   "detection": []

@@ -1,4 +1,9 @@
 {
   "carrier": "makesend",
-  "entries": []
+  "entries": [
+    {"code": "Delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "One of the three statuses the tracking page's script draws as a delivery, with the proof-of-delivery button."},
+    {"code": "Delivered (Delay)", "wording": "Delivered (Delay)", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "Drawn as a delivery like Delivered: delivered after the promised time."},
+    {"code": "Re-Delivered", "wording": "Re-Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "Drawn as a delivery like Delivered: delivered on a second run."},
+    {"code": "Delivering", "wording": "Delivering", "stage": "out_for_delivery", "language": "en", "confirmedBy": "bundle", "note": "The step the page's script draws with its same-day delivery deadline in place of the note: a rider has the parcel."}
+  ]
 }

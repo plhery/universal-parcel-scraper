@@ -89,6 +89,7 @@ import { adapter as alfaMensajes } from '../carriers/alfa-mensajes/adapter.js';
 import { adapter as alftaFrakt } from '../carriers/alfta-frakt/adapter.js';
 import { adapter as algeriePoste } from '../carriers/algerie-poste/adapter.js';
 import { adapter as aliexpress } from '../carriers/aliexpress/adapter.js';
+import { adapter as alilPost } from '../carriers/alil-post/adapter.js';
 import { adapter as allegroOne } from '../carriers/allegro-one/adapter.js';
 import { adapter as alliedCouriersAndLogistics } from '../carriers/allied-couriers-and-logistics/adapter.js';
 import { adapter as alohaAirCargo } from '../carriers/aloha-air-cargo/adapter.js';
@@ -360,6 +361,7 @@ import { adapter as casellaExpress } from '../carriers/casella-express/adapter.j
 import { adapter as castleParcels } from '../carriers/castle-parcels/adapter.js';
 import { adapter as castores } from '../carriers/castores/adapter.js';
 import { adapter as categorinauta } from '../carriers/categorinauta/adapter.js';
+import { adapter as cathedis } from '../carriers/cathedis/adapter.js';
 import { adapter as cautcurier } from '../carriers/cautcurier/adapter.js';
 import { adapter as cblLogistica } from '../carriers/cbl-logistica/adapter.js';
 import { adapter as cbsExpress } from '../carriers/cbs-express/adapter.js';
@@ -716,6 +718,7 @@ import { adapter as edPost } from '../carriers/ed-post/adapter.js';
 import { adapter as edasun } from '../carriers/edasun/adapter.js';
 import { adapter as ediExpress } from '../carriers/edi-express/adapter.js';
 import { adapter as eekLogistikk } from '../carriers/eek-logistikk/adapter.js';
+import { adapter as efsAsia } from '../carriers/efs-asia/adapter.js';
 import { adapter as egxpress } from '../carriers/egxpress/adapter.js';
 import { adapter as egyptPost } from '../carriers/egypt-post/adapter.js';
 import { adapter as eimskip } from '../carriers/eimskip/adapter.js';
@@ -817,6 +820,7 @@ import { adapter as fasiteSupplyChain } from '../carriers/fasite-supply-chain/ad
 import { adapter as fastEst } from '../carriers/fast-est/adapter.js';
 import { adapter as fastbox } from '../carriers/fastbox/adapter.js';
 import { adapter as fastdrop } from '../carriers/fastdrop/adapter.js';
+import { adapter as fasterAe } from '../carriers/faster-ae/adapter.js';
 import { adapter as fasterShipe } from '../carriers/faster-shipe/adapter.js';
 import { adapter as fastfrate } from '../carriers/fastfrate/adapter.js';
 import { adapter as fastgo } from '../carriers/fastgo/adapter.js';
@@ -1126,6 +1130,7 @@ import { adapter as hongshengSupplyChain } from '../carriers/hongsheng-supply-ch
 import { adapter as hongshiInternational } from '../carriers/hongshi-international/adapter.js';
 import { adapter as hongshidaFreight } from '../carriers/hongshida-freight/adapter.js';
 import { adapter as hongshuExpress } from '../carriers/hongshu-express/adapter.js';
+import { adapter as hongsuda } from '../carriers/hongsuda/adapter.js';
 import { adapter as hongtaiLogistics } from '../carriers/hongtai-logistics/adapter.js';
 import { adapter as hongxinCrossBorder } from '../carriers/hongxin-cross-border/adapter.js';
 import { adapter as hongxinInternational } from '../carriers/hongxin-international/adapter.js';
@@ -1623,6 +1628,7 @@ import { adapter as maimaiLogistics } from '../carriers/maimai-logistics/adapter
 import { adapter as mainfreight } from '../carriers/mainfreight/adapter.js';
 import { adapter as makatiExpress } from '../carriers/makati-express/adapter.js';
 import { adapter as makeFly } from '../carriers/make-fly/adapter.js';
+import { adapter as makesend } from '../carriers/makesend/adapter.js';
 import { adapter as makizto } from '../carriers/makizto/adapter.js';
 import { adapter as maltapost } from '../carriers/maltapost/adapter.js';
 import { adapter as mandae } from '../carriers/mandae/adapter.js';
@@ -2148,6 +2154,7 @@ import { adapter as sendyExpress } from '../carriers/sendy-express/adapter.js';
 import { adapter as senfan } from '../carriers/senfan/adapter.js';
 import { adapter as sengiExpress } from '../carriers/sengi-express/adapter.js';
 import { adapter as senlei } from '../carriers/senlei/adapter.js';
+import { adapter as senpex } from '../carriers/senpex/adapter.js';
 import { adapter as sentidoDoTempo } from '../carriers/sentido-do-tempo/adapter.js';
 import { adapter as sentralCargo } from '../carriers/sentral-cargo/adapter.js';
 import { adapter as senyu } from '../carriers/senyu/adapter.js';
@@ -2221,6 +2228,7 @@ import { adapter as shreeMahavir } from '../carriers/shree-mahavir/adapter.js';
 import { adapter as shreeMaruti } from '../carriers/shree-maruti/adapter.js';
 import { adapter as shreeNandan } from '../carriers/shree-nandan/adapter.js';
 import { adapter as shuangzimen } from '../carriers/shuangzimen/adapter.js';
+import { adapter as shunbangExpress } from '../carriers/shunbang-express/adapter.js';
 import { adapter as shunfeidaInternational } from '../carriers/shunfeida-international/adapter.js';
 import { adapter as shunhengSupplyChain } from '../carriers/shunheng-supply-chain/adapter.js';
 import { adapter as shunjie } from '../carriers/shunjie/adapter.js';
@@ -3071,6 +3079,7 @@ export const REGISTRY: RegistryDefinition = {
     "alfta-frakt": alftaFrakt,
     "algerie-poste": algeriePoste,
     "aliexpress": aliexpress,
+    "alil-post": alilPost,
     "allegro-one": allegroOne,
     "allied-couriers-and-logistics": alliedCouriersAndLogistics,
     "aloha-air-cargo": alohaAirCargo,
@@ -3342,6 +3351,7 @@ export const REGISTRY: RegistryDefinition = {
     "castle-parcels": castleParcels,
     "castores": castores,
     "categorinauta": categorinauta,
+    "cathedis": cathedis,
     "cautcurier": cautcurier,
     "cbl-logistica": cblLogistica,
     "cbs-express": cbsExpress,
@@ -3698,6 +3708,7 @@ export const REGISTRY: RegistryDefinition = {
     "edasun": edasun,
     "edi-express": ediExpress,
     "eek-logistikk": eekLogistikk,
+    "efs-asia": efsAsia,
     "egxpress": egxpress,
     "egypt-post": egyptPost,
     "eimskip": eimskip,
@@ -3799,6 +3810,7 @@ export const REGISTRY: RegistryDefinition = {
     "fast-est": fastEst,
     "fastbox": fastbox,
     "fastdrop": fastdrop,
+    "faster-ae": fasterAe,
     "faster-shipe": fasterShipe,
     "fastfrate": fastfrate,
     "fastgo": fastgo,
@@ -4108,6 +4120,7 @@ export const REGISTRY: RegistryDefinition = {
     "hongshi-international": hongshiInternational,
     "hongshida-freight": hongshidaFreight,
     "hongshu-express": hongshuExpress,
+    "hongsuda": hongsuda,
     "hongtai-logistics": hongtaiLogistics,
     "hongxin-cross-border": hongxinCrossBorder,
     "hongxin-international": hongxinInternational,
@@ -4605,6 +4618,7 @@ export const REGISTRY: RegistryDefinition = {
     "mainfreight": mainfreight,
     "makati-express": makatiExpress,
     "make-fly": makeFly,
+    "makesend": makesend,
     "makizto": makizto,
     "maltapost": maltapost,
     "mandae": mandae,
@@ -5130,6 +5144,7 @@ export const REGISTRY: RegistryDefinition = {
     "senfan": senfan,
     "sengi-express": sengiExpress,
     "senlei": senlei,
+    "senpex": senpex,
     "sentido-do-tempo": sentidoDoTempo,
     "sentral-cargo": sentralCargo,
     "senyu": senyu,
@@ -5203,6 +5218,7 @@ export const REGISTRY: RegistryDefinition = {
     "shree-maruti": shreeMaruti,
     "shree-nandan": shreeNandan,
     "shuangzimen": shuangzimen,
+    "shunbang-express": shunbangExpress,
     "shunfeida-international": shunfeidaInternational,
     "shunheng-supply-chain": shunhengSupplyChain,
     "shunjie": shunjie,
@@ -6094,7 +6110,7 @@ export const REGISTRY: RegistryDefinition = {
     "algerie-poste": "algerie-poste",
     "alibaba-com-logistics": "universal",
     "aliexpress": "aliexpress",
-    "alil-post": "universal",
+    "alil-post": "alil-post",
     "allegro-one": "allegro-one",
     "alliance-air-freight": "universal",
     "allied-couriers-and-logistics": "allied-couriers-and-logistics",
@@ -6447,7 +6463,7 @@ export const REGISTRY: RegistryDefinition = {
     "castle-parcels": "castle-parcels",
     "castores": "castores",
     "categorinauta": "categorinauta",
-    "cathedis": "universal",
+    "cathedis": "cathedis",
     "cautcurier": "cautcurier",
     "cayman-islands-post": "universal",
     "cbl-logistica": "cbl-logistica",
@@ -6881,7 +6897,7 @@ export const REGISTRY: RegistryDefinition = {
     "edi-express": "edi-express",
     "eek-logistikk": "eek-logistikk",
     "ees-logistics": "universal",
-    "efs-asia": "universal",
+    "efs-asia": "efs-asia",
     "egxpress": "egxpress",
     "egypt-post": "egypt-post",
     "eimskip": "eimskip",
@@ -7017,7 +7033,7 @@ export const REGISTRY: RegistryDefinition = {
     "fast-express-tr": "universal",
     "fastbox": "fastbox",
     "fastdrop": "fastdrop",
-    "faster-ae": "universal",
+    "faster-ae": "faster-ae",
     "faster-shipe": "faster-shipe",
     "fastfrate": "fastfrate",
     "fastgo": "fastgo",
@@ -7393,7 +7409,7 @@ export const REGISTRY: RegistryDefinition = {
     "hongshi-international": "hongshi-international",
     "hongshida-freight": "hongshida-freight",
     "hongshu-express": "hongshu-express",
-    "hongsuda": "universal",
+    "hongsuda": "hongsuda",
     "hongtai-logistics": "hongtai-logistics",
     "hongxin-cross-border": "hongxin-cross-border",
     "hongxin-international": "hongxin-international",
@@ -7995,7 +8011,7 @@ export const REGISTRY: RegistryDefinition = {
     "major-express": "universal",
     "makati-express": "makati-express",
     "make-fly": "make-fly",
-    "makesend": "universal",
+    "makesend": "makesend",
     "makizto": "makizto",
     "malawi-post": "universal",
     "maldives-post": "universal",
@@ -8710,7 +8726,7 @@ export const REGISTRY: RegistryDefinition = {
     "senfan": "senfan",
     "sengi-express": "sengi-express",
     "senlei": "senlei",
-    "senpex": "universal",
+    "senpex": "senpex",
     "sentido-do-tempo": "sentido-do-tempo",
     "sentral-cargo": "sentral-cargo",
     "senyu": "senyu",
@@ -8796,7 +8812,7 @@ export const REGISTRY: RegistryDefinition = {
     "shree-maruti": "shree-maruti",
     "shree-nandan": "shree-nandan",
     "shuangzimen": "shuangzimen",
-    "shunbang-express": "universal",
+    "shunbang-express": "shunbang-express",
     "shunfeida-international": "shunfeida-international",
     "shunheng-supply-chain": "shunheng-supply-chain",
     "shunjie": "shunjie",

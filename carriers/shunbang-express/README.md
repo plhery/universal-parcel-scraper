@@ -1,26 +1,48 @@
 # ShunBang Express
 
-ShunBang Express parcels use enabled universal providers. There is no dedicated adapter.
-
 ShunBang Express (顺邦科技物流) is the parcel line of the Shenzhen cross-border group KJY (跨境翼),
 running express and registered lines from China to the United Kingdom, Germany, Australia and the
 United States and handing parcels to local carriers. Its site is shunbang.vip.
 
+## How it works
+
+1. `direct`: one `GET http://tracking.kjy.com/track_kjy?xfc={code}&shipment={number}`, as the tracker's form opens
+   it, with no cookie or CAPTCHA. The host answers plain HTTP only. The server draws the answer into the page.
+2. `retry`: one more request when the first fails to reach the page or hangs. The first gets half of the budget.
+
+## Notes
+
+- The code is the page's own: the number's first character moved three places along an alphabet the page writes into
+  `#random_sign`, between two random characters of it. The tracker answers the same without it.
+- The page gives one item per number, named in its title, which must be the number asked. An item marked as not
+  queried, with the notice "We can't find any information about your single number", is not found; any other
+  notice is inconclusive.
+- A found item lists its rows newest first in English, to the minute; its copy text repeats them to the second, and
+  the adapter takes those clocks when the two list the same rows. Rows give no zone and are written in China and the
+  destination country: each keeps its wall clock in `local_time`.
+- The copy text also gives the item's status code and destination country. The code the page files under Case
+  Close, the section it marks as signed for, makes the parcel delivered (`statuses.json`); otherwise the rows are
+  staged by the shared wording rules.
+
+## Limitations
+
+- The rows name no place. The last-mile number, the delivery carrier the page's More info asks for, the order number
+  and the transit days are not read.
+- No delivery estimate or weight.
+
 ## Numbers
 
-No public ShunBang number has been looked up, so there is no rule.
-
-## Why there is no adapter
-
-Its tracker on tracking.kjy.com answers plain HTTP only, with HTML, and needs a small code derived
-from the number alongside it. An unknown number gets a not-found page. No public number is known to
-see a found reply.
+One public number is known, too few for a rule, so detection never offers the carrier: parcels reach it by an
+explicit carrier or a universal provider's carrier name. The tracker answers its own numbers; the adapter takes 5 to 40
+letters, digits and hyphens.
 
 ## Links
 
-The tracker is HTTP only, so the catalog opens the brand site, which links it.
+`http://tracking.kjy.com/track_kjy?shipment={number}` opens one parcel, but the tracker is HTTP only, so the catalog
+opens the brand site, which links it.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Set `SHUNBANG_EXPRESS_TRACKING_NUMBER` outside the repository for a found parcel and run
+`npm run test:carriers:live -- carriers/shunbang-express`. The not-found check asks an invented number, or
+`SHUNBANG_EXPRESS_UNKNOWN_NUMBER` when set.

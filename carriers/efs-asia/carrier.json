@@ -19,19 +19,50 @@
   "timezone": "Asia/Seoul",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "efs-asia",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://web.efs.asia/script/users/tracking.php?search_no={trackingNumber}&mode=search&lang=",
     "searchUrl": "https://web.efs.asia/script/users/tracking.php",
     "helpUrl": "https://efs.asia/customer_form.php",
     "canaryUrl": "https://efs.asia/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "history",
+      "location",
+      "sender_name",
+      "recipient_name",
+      "customer_reference",
+      "remarks",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "office_contact_details"
+    ],
+    "scraped": [
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "sender_name",
+      "recipient_name",
+      "customer_reference",
+      "remarks",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "office_contact_details"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

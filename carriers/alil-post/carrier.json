@@ -16,18 +16,36 @@
   "timezone": "Asia/Jerusalem",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "alil-post",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://alilpost.com/en/",
     "helpUrl": "https://alilpost.com/en/contacts/",
     "canaryUrl": "https://alilpost.com/en/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
   },
   "links": [],
   "detection": []

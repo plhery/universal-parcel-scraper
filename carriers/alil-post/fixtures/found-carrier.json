@@ -1,0 +1,7 @@
+{"events":[
+  {"datetime":"2026-03-05 10:02:11","message":"Shipment created but not submitted for delivery Shipment created but not submitted for delivery","country":"UKRAINE","city":"Kyiv","source":"carrier"},
+  {"datetime":"2026-03-09 08:12:44","message":"In transit","country":"UKRAINE","city":"","source":"carrier"},
+  {"datetime":"2026-03-10 13:27:05","message":"Arrived at the branch","country":"UKRAINE","city":"Lviv","source":"carrier"},
+  {"datetime":"2026-03-10 13:27:05","message":"Arrived at the branch","country":"UKRAINE","city":"Lviv","source":"carrier"},
+  {"datetime":"2026-03-11 17:48:30","message":"Delivered","country":"UKRAINE","city":"Lviv","source":"carrier"}
+]}

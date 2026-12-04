@@ -10084,7 +10084,8 @@
     "timezone": "Asia/Jerusalem",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "alil-post",
+      "localClocks": true
     },
     "canaryUrl": "https://alilpost.com/en/",
     "trackingSearchUrl": "https://alilpost.com/en/",
@@ -21280,13 +21281,22 @@
     "timezone": "Africa/Casablanca",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cathedis"
     },
     "canaryUrl": "https://cathedis.ma/",
-    "trackingUrlTemplate": "https://cathedis.ma/shipment/?track_number={trackingNumber}",
-    "trackingSearchUrl": "https://cathedis.ma/shipment/",
-    "helpUrl": "https://cathedis.ma/contacts/",
+    "trackingUrlTemplate": "https://www.cathedis.ma/fr/suivi/?code={trackingNumber}",
+    "trackingSearchUrl": "https://www.cathedis.ma/fr/suivi/",
+    "helpUrl": "https://www.cathedis.ma/fr/contact/",
     "linkRules": [
+      {
+        "domains": [
+          "cathedis.ma"
+        ],
+        "pathPattern": "^/(?:fr|ar|en)/suivi/?$",
+        "params": [
+          "code"
+        ]
+      },
       {
         "domains": [
           "cathedis.ma"
@@ -35359,7 +35369,8 @@
     "timezone": "Asia/Seoul",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "efs-asia",
+      "localClocks": true
     },
     "canaryUrl": "https://efs.asia/",
     "trackingUrlTemplate": "https://web.efs.asia/script/users/tracking.php?search_no={trackingNumber}&mode=search&lang=",
@@ -39793,7 +39804,8 @@
     "timezone": "Asia/Dubai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "faster-ae",
+      "localClocks": true
     },
     "canaryUrl": "https://faster.ae/",
     "trackingUrlTemplate": "https://faster.ae/track?no={trackingNumber}",
@@ -51651,10 +51663,12 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hongsuda",
+      "localClocks": true
     },
     "canaryUrl": "https://www.hsd-express.cn/",
     "trackingSearchUrl": "https://www.hsd-express.cn/en",
+    "helpUrl": "https://www.hsd-express.cn/en/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -71014,7 +71028,8 @@
     "timezone": "Asia/Bangkok",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "makesend",
+      "localClocks": true
     },
     "canaryUrl": "https://app.makesend.asia/tracking",
     "trackingUrlTemplate": "https://app.makesend.asia/tracking?t={trackingNumber}",
@@ -93709,7 +93724,8 @@
     "timezone": "America/Los_Angeles",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "senpex",
+      "localClocks": true
     },
     "canaryUrl": "https://web.senpex.com/t2",
     "trackingUrlTemplate": "https://web.senpex.com/t2/{trackingNumber}",
@@ -96406,7 +96422,8 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "shunbang-express",
+      "localClocks": true
     },
     "canaryUrl": "https://www.shunbang.vip/",
     "trackingSearchUrl": "https://www.shunbang.vip/",

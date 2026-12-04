@@ -1,4 +1,21 @@
 {
   "carrier": "senpex",
-  "entries": []
+  "entries": [
+    {"code": "0", "wording": "Draft Order", "stage": "pending", "language": "en", "confirmedBy": "official-doc", "note": "Order status 0 in Senpex's API documentation: saved as a draft, not placed."},
+    {"code": "5", "wording": "Waiting for pay", "stage": "pending", "language": "en", "confirmedBy": "official-doc", "note": "Order status 5 in Senpex's API documentation: placed and awaiting payment."},
+    {"code": "7", "wording": "Scheduled order", "stage": "registered", "language": "en", "confirmedBy": "official-doc", "note": "Order status 7 in Senpex's API documentation: placed for a future date and time."},
+    {"code": "8", "wording": "Repeated order", "stage": "pending", "language": "en", "confirmedBy": "official-doc", "note": "Order status 8 in Senpex's API documentation: the root order of a schedule, not a delivery itself."},
+    {"code": "10", "wording": "Paid order", "stage": "registered", "language": "en", "confirmedBy": "official-doc", "note": "Order status 10 in Senpex's API documentation; its history row reads Package paid."},
+    {"code": "10", "wording": "Package paid", "stage": "registered", "language": "en", "confirmedBy": "official-doc", "note": "The history row of order status 10 in the order-details example of Senpex's API documentation."},
+    {"code": "20", "wording": "Courier selected", "stage": "registered", "language": "en", "confirmedBy": "official-doc", "note": "Order status 20 in Senpex's API documentation: a courier took the order."},
+    {"code": "22", "wording": "Started working", "stage": "registered", "language": "en", "confirmedBy": "official-doc", "note": "Order status 22 in Senpex's API documentation: the courier is on the way to the pick-up."},
+    {"code": "25", "wording": "Arrived to pickup location", "stage": "registered", "language": "en", "confirmedBy": "official-doc", "note": "Order status 25 in Senpex's API documentation: the courier reached the pick-up, before taking the item."},
+    {"code": "30", "wording": "Item in transit", "stage": "out_for_delivery", "language": "en", "confirmedBy": "official-doc", "note": "Order status 30 in Senpex's API documentation: the courier has the item and drives it to the drop-off."},
+    {"code": "35", "wording": "Arrived to drop-off location", "stage": "out_for_delivery", "language": "en", "confirmedBy": "official-doc", "note": "Order status 35 in Senpex's API documentation: the courier reached the drop-off."},
+    {"code": "40", "wording": "Item is delivered", "stage": "delivered", "language": "en", "confirmedBy": "official-doc", "note": "Order status 40 in Senpex's API documentation."},
+    {"code": "50", "wording": "Item not given", "stage": "failed_attempt", "language": "en", "confirmedBy": "official-doc", "note": "Order status 50 in Senpex's API documentation: the package was not delivered."},
+    {"code": "90", "wording": "Reported order", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Order status 90 in Senpex's API documentation: an incident was reported."},
+    {"code": "100", "wording": "Cancelled order", "stage": "exception", "language": "en", "confirmedBy": "official-doc", "note": "Order status 100 in Senpex's API documentation: cancelled by the customer."},
+    {"code": "200", "wording": "Cancelled order", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The site's order pages draw status 200 as cancelled with 100; the documentation does not list it."}
+  ]
 }

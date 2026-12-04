@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>EFS Tracking System</title>
+<link rel="shortcut icon" type="image/x-icon" href="/img/efs_logo2.png" />
+<script src="//code.jquery.com/jquery-2.1.4.min.js"></script>
+<script src="//code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+<link rel="stylesheet" href="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.css" />
+<script src="/js/mockjax.js"></script>
+
+<script>
+$(function() {
+    var moveLeft = 0;
+    var moveDown = 0;
+    $('a.popper').hover(function(e) {
+        var target = '#' + ($(this).attr('data-popbox'));
+        $(target).show();
+        moveLeft = $(this).outerWidth();
+        moveDown = ($(target).outerHeight() / 2);
+    }, function() {
+        var target = '#' + ($(this).attr('data-popbox'));
+        $(target).hide();
+    });
+ 
+    $('a.popper').mousemove(function(e) {
+        var target = '#' + ($(this).attr('data-popbox'));
+         
+        leftD = e.pageX + parseInt(moveLeft);
+        maxRight = leftD + $(target).outerWidth();
+        windowLeft = $(window).width() - 40;
+        windowRight = 0;
+        maxLeft = e.pageX - (parseInt(moveLeft) + $(target).outerWidth() + 20);
+         
+        if(maxRight > windowLeft && maxLeft > windowRight) {
+            leftD = maxLeft;
+        }
+     
+        topD = e.pageY - parseInt(moveDown);
+        maxBottom = parseInt(e.pageY + parseInt(moveDown) + 20);
+        windowBottom = parseInt(parseInt($(document).scrollTop()) + parseInt($(window).height()));
+        maxTop = topD;
+        windowTop = parseInt($(document).scrollTop());
+        if(maxBottom > windowBottom) {
+            topD = windowBottom - $(target).outerHeight() - 20;
+        } else if(maxTop < windowTop){
+            topD = windowTop + 20;
+        }
+     
+        $(target).css('top', topD).css('left', leftD);
+    });
+});
+
+function showHandedOverInfo(url, line_name, phone, trno, trno2, c_ctry){
+// 	console.log(trno2);
+	if (url && line_name && trno) {
+    	if (line_name == "IML") {
+    		var str = "Отслеживание доступно на сайте <a href='https://" + url + "' target='_blank'>" + line_name + "</a> по трек-номеру <font color='red'>" + trno + "</font>";
+    	}else if (line_name == "EMSPREMIUM") {
+    		var str = "Your item can be also tracked at <a href='http://www.epost.go.kr/main.retrieveMainPage.comm' target='_blank'>" + line_name + "</a> with <font color='red'>" + trno + "</font>";
+    	} else {
+    		if (c_ctry == "RU") {
+    			var str = "Your item can be also tracked at <a href='https://parcelsapp.com/en/tracking/" + trno + "' target='_blank'>" + line_name + "</a> with <font color='red'>" + trno + "</font>";
+    		} else {
+    			var str = "Your item can be also tracked at <a href='https://" + url + "' target='_blank'>" + line_name + "</a> with <font color='red'>" + trno + "</font>";
+    		}
+    	} 
+// 		console.log(str);
+		$('#tracking_info').html(str);
+	}
+	if (phone) {
+		if (line_name != "YAMATO") {
+			if (line_name == "IML") {
+			
+        		var str = "Горячая линия <font color='#3388cc'><b>" + phone + "</b></font><br>После того, как посылка будет передана Почте России, Вы сможете отслеживать ее на сайте <a href='https://www.pochta.ru' target='_blank'>Почта России</a> по трек-номеру <font color='red'>" + trno2 + "</font>"; 
+        		$('#contact_info').html(str);
+        	} else {
+        		var str = "You can also make an inquiry by telephone at <font color='#3388cc'><b>" + phone + "</b></font>"; 
+        		$('#contact_info').html(str);
+        	}
+		}
+	}
+}
+
+$(document).ready(function(){
+	//Pressing enter in search_no input box will be triger the button click event.
+	$('#search_no').keypress(function (e) {
+		var key = e.which;
+		if (key == 13) {  // the enter key code == Enter
+			$('#btnSubmit').click();
+			return false;
+		}
+	});
+	
+	//Submit the form - check the seatch number input and submit
+	$('#form2').submit(function() {
+		if($("#search_no").val().trim().length == 0) {
+			$("#show_msg_01").css("color", "red");
+			$("#show_msg_01").text('Please input the Tracking no.').show().fadeOut(5000);
+		//	$('#btnSubmit').html('Query');
+		//	$('#btnSubmit').prop('disabled', false);
+			$('#search_no').focus();
+			return false;
+		}
+		$('#btnSubmit').html('Wait ...');
+		$('#btnSubmit').prop('disabled', true);
+		$('#form2').attr("action", "").submit();
+	});
+
+	$("#delmemo").click(function(){
+//		console.log("data=", $("form").serialize());
+		$.ajax({
+			url: "spmemodel.php",
+			type: "get",
+			data: $("form").serialize(),
+		}).done(function(data) {
+			alert(data);
+		});
+    });
+    
+	$("#delon").click(function(){
+//		console.log("data=", $("form").serialize());
+		$.ajax({
+			url: "ondel.php",
+			type: "get",
+			data: $("form").serialize(),
+		}).done(function(data) {
+			alert(data);
+		});
+    });
+	$("#deloh").click(function(){
+//		console.log("data=", $("form").serialize());
+		$.ajax({
+			url: "ohdel.php",
+			type: "get",
+			data: $("form").serialize(),
+		}).done(function(data) {
+			alert(data);
+		});
+    });
+});
+</script>
+
+<style>
+body,
+.ui-overlay-a,
+.ui-page-theme-a,
+.ui-page-theme-a .ui-panel-wrapper {
+  background-color: #f0f5ff !important;
+}
+/* ===== 전체 래퍼 ===== */
+div[style*="width: 600px"],
+div[style*="margin: 0px auto"] {
+  width: 700px !important;
+  font-family: sans-serif;
+  background: #f0f5ff;
+  padding: 16px;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+/* ===== 로고+검색 영역 테이블 ===== */
+table[border="0"][height="100"] {
+  width: 100%;
+  border: none;
+  padding: 12px 0;
+  margin-bottom: 10px;
+}
+
+/* ===== 검색 input ===== */
+input#search_no {
+  height: 34px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px;
+  font-size: 12.5px;
+  padding: 0 10px;
+  background: #ffffff;
+  color: #033c73;
+  outline: none;
+  min-width: 0;
+}
+
+/* ===== Query 버튼 ===== */
+button#btnSubmit {
+  height: 34px !important;
+  padding: 0 16px !important;
+  background: #033c73 !important;
+  color: #ffffff !important;
+  border: none;
+  border-radius: 6px;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+button#btnSubmit:hover {
+  background: #0a5299 !important;
+}
+
+/* ===== Shipper/Consignee 테이블 ===== */
+table[cellspacing="1"][cellpadding="3"] {
+  width: 668px !important;
+  /* table-layout: fixed !important; */
+  border-collapse: collapse !important;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+table[cellspacing="1"][cellpadding="3"] th {
+  background: #033c73;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 400;
+  padding: 9px 14px;
+  text-align: left;
+  width: 150px;
+  border-bottom: 1px solid #cbd5e1;
+}
+table[cellspacing="1"][cellpadding="3"] td {
+  padding: 9px 14px;
+  font-size: 12.5px;
+  color: #1e3a5f;
+  border-top: 1px solid #edf2fb;
+  background: #ffffff;
+  word-break: break-all;
+}
+
+/* ===== 트래킹 테이블 래퍼 ===== */
+td:has(> table[bgcolor="#929699"]) {
+  width: 668px !important;
+  padding: 0 !important;
+}
+
+/* ===== 트래킹 테이블 ===== */
+table[bgcolor="#929699"] {
+  width: 668px !important;
+  /*table-layout: fixed !important;*/
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+  background: #ffffff !important;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+
+/* ===== 컬럼 너비 고정 (합계 668px) ===== */
+table[bgcolor="#929699"] col:nth-child(1) { width: 10px  !important; }
+table[bgcolor="#929699"] col:nth-child(2) { width: 100px  !important; }
+table[bgcolor="#929699"] col:nth-child(3) { width: 100px  !important; }
+table[bgcolor="#929699"] col:nth-child(4) { width: 100px  !important; }
+table[bgcolor="#929699"] col:nth-child(5) { width: 250px !important; }
+table[bgcolor="#929699"] col:nth-child(6) { width: 120px !important; }
+table[bgcolor="#929699"] col:nth-child(7) { width: 300px !important; }
+
+/* ===== 헤더 행 ===== */
+tr[bgcolor="#e0e0e0"] {
+  background: #033c73 !important;
+}
+tr[bgcolor="#e0e0e0"] th {
+  color: #ffffff !important;
+  font-size: 12.5px;
+  font-weight: 400;
+  padding: 10px 4px;
+  text-align: center !important;
+  border: none !important;
+  overflow: hidden;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+/* ===== 데이터 행 ===== */
+tr[bgcolor="#FFFFFF"] { background: #ffffff !important; }
+tr[bgcolor="#fefafa"] { background: #f4f8ff !important; }
+
+table[bgcolor="#929699"] tr td {
+  padding: 9px 4px !important;
+  font-size: 12.5px !important;
+  color: #1e3a5f !important;
+  border-bottom: 1px solid #e8eef8 !important;
+  border-right: none !important;
+  border-left: none !important;
+  border-top: none !important;
+  background: inherit !important;
+  text-align: center !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+/* ===== Remarks 컬럼만 왼쪽 정렬 ===== */
+table[bgcolor="#929699"] tr td:nth-child(7) {
+  text-align: center !important;
+  padding-left: 4px !important;
+  white-space: pre-wrap !important;  /* 줄바꿈 허용 */
+  word-break: break-word !important;
+}
+
+table[bgcolor="#929699"] tr td:nth-child(5) {
+  text-align: center !important;
+  padding-left: 4px !important;
+  white-space: pre-wrap !important;  /* 줄바꿈 허용 */
+  word-break: break-word !important;
+}
+
+table[bgcolor="#929699"] tr td:nth-child(4) {
+  text-align: center !important;
+  padding-left: 4px !important;
+  white-space: pre-wrap !important;  /* 줄바꿈 허용 */
+  word-break: break-word !important;
+}
+
+/* ===== 삭제 버튼 ===== */
+input[type="button"][id^="del"] {
+  background: #ffffff;
+  color: #033c73;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font-size: 11px !important;
+  cursor: pointer;
+  width: auto !important;  /* ← 이것도 추가 */
+  
+}
+
+input[type="button"][id^="del"]:hover {
+  background: #f0f5ff;
+}
+
+#form2 table td {
+  font-size: 13px !important;
+}
+
+.ui-page,
+.ui-page-active {
+  height: auto !important;
+  overflow: visible !important;
+  min-height: 100vh;
+}
+
+.ui-content {
+  height: auto !important;
+  overflow: visible !important;
+}
+</style>
+
+</head>
+
+<body leftmargin="0" topmargin="0" marginwidth="0" marginheight="0" onload="$('#search_no').focus();">
+	<!-- Show loading image - place at the bottom of the page -->
+	<div class="modal_loading"></div>
+	<script type="text/javascript">
+
+		// Show loading image
+		$body = $("body");
+		$(document).on({
+			ajaxStart: function () { $body.addClass("loading"); },
+			ajaxStop: function () {	$body.removeClass("loading");	}
+		});
+
+		// Initiates an AJAX request when submit
+		$(document).on("submit", function () {
+			$.get("/mockjax");
+		});
+
+		$.mockjax({ url: "/mockjax", responseTime: 20000 });
+
+	</script>
+	<div style="margin: 0px auto; width: 600px;">
+		<table border="0" width="100%" cellspacing="0" cellpadding="0" align="center">
+			<tr>
+				<td align="left" width="100%">
+					<table border="0" width="100%" height="100">
+						<tr>
+							<td align="left" valign="middle" width="150">&nbsp;&nbsp;<img width="120" src="/img/efs_logo2.png" border="0"></td>
+							<td>
+								<form name="form2" id="form2" method="post" data-ajax="false">
+									<input type="hidden" name="mode" value="search" />
+									<table border="0" width="100%">
+										<tr>
+											<td height="40" colspan="3"></td>
+										</tr>
+										<tr>
+											<td align="center">Tracking No.</td>
+											<td align="right"><input type="text" id="search_no" name="search_no" value="EF1000000001" placeholder="Enter HAWB no. or Ref no." maxlength="30" style="height: 44px" onclick="this.select();" /></td>
+											<td align="right"><button type="submit" id="btnSubmit">Query</button></td>
+										</tr>
+										<tr>
+											<td align='right' width='180' colspan='3'><span id="show_msg_01"></span></td>
+										</tr>
+ 
+						<tr>
+											<td align="right" height="20" colspan="3">
+							</td>
+										</tr>
+									</table>
+								</form>
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td width="100%" colspan="2">
+					<table width="100%" border="0" cellspacing="0" cellpadding="0">
+						<tr>
+							<td height="12" width="100%" style="color: #c09853;"></td>
+						</tr>
+						<tr>
+							<td width="100%">
+								<div align="center">
+									<table width="100%" border="0" cellspacing="0" cellpadding="0">
+										<tr>
+											<td colspan="4" height="20" width="100%">
+												<table width="100%" cellspacing="1" cellpadding="3">
+													<tr height="25">
+														<th width="150" align="left">Shipper name:</th>
+														<td>Syn*****Shop</td>
+													</tr>
+													<tr height="25">
+														<th width="150" align="left">Consignee name:</th>
+														<td>Exa*****Recipient</td>
+													</tr>
+													<tr height="25">
+														<th width="150" align="left">Order No:</th>
+														<td>SHOP-ORDER-0001</td>
+													</tr>
+												</table>
+											</td>
+										</tr>
+										<tr>
+											<td height="10" colspan="4"></td>
+										</tr>
+										<tr>
+											<td colspan="4">
+												<table width="100%" cellspacing="1" cellpadding="3" border="0" bgcolor="#929699">
+                                                    <colgroup>
+                                                    	<col class="text-center" style="width: 1px;">
+                                                    	<col class="text-center" style="width: 50px;;">
+                                                    	<col class="text-center" style="width: 55px;;">
+                                                    	<col class="text-center" style="width: 150px;">
+                                                    	<col class="text-center" style="width: 100px;">
+                                                    	<col class="text-center" style="width: 100px;">
+                                                    	<col class="text-center" style="width: 300px;">
+                                                    	                                                    	<col>
+                                                    </colgroup>
+													<tr height="30" align="center" bgcolor="#e0e0e0">
+														<th class="text-center" >No.</th>
+														<th class="text-center" >Date</th>
+														<th class="text-center" >Time</th>
+														<th class="text-center">Area</th>
+														<th class="text-center" >Status</th>
+														<th class="text-center">Status(KOR)</th>
+														<th class="text-center" >Remarks</th>
+												
+
+</tr>
+							<tr height='50' bgcolor='#FFFFFF' align='center'><td style="font-size: 100%;">1</td><td>2026.03.02</td><td>09:30</td><td>Korea</td><td>Shipping Scheduled</td><td>배송 예약</td><td>Shipment info. registered</td></tr>
+<tr height='50' bgcolor='#fefafa' align='center'><td style="font-size: 100%;">2</td><td>2026.03.03</td><td>14:50</td><td>Korea</td><td>Shipment picked up</td><td>배송사인수</td><td>Act. wgt 0.85 kg</td></tr>
+<tr height='50' bgcolor='#FFFFFF' align='center'><td style="font-size: 100%;">3</td><td>2026.03.04</td><td>22:00</td><td>Korea</td><td>Onboard</td><td>출항</td><td>-</td></tr>
+<tr height='50' bgcolor='#fefafa' align='center'><td style="font-size: 100%;">4</td><td>2026.03.04</td><td>22:00</td><td>Korea</td><td>Onboard</td><td>출항</td><td>-</td></tr>
+<tr height='50' bgcolor='#FFFFFF' align='center'><td style="font-size: 100%;">5</td><td>2026.03.06</td><td>08:15</td><td>Japan</td><td>Arrived at Station</td><td>지점도착</td><td>Osaka</td></tr>
+<tr height='50' bgcolor='#fefafa' align='center'><td style="font-size: 100%;">6</td><td>2026.03.07</td><td></td><td>Japan</td><td>Out for delivery</td><td>배송출발</td><td></td></tr>
+<tr height='50' bgcolor='#FFFFFF' align='center'><td style="font-size: 100%;">7</td><td>2026.03.07</td><td>13:20</td><td>Japan</td><td>Delivered</td><td>배송완료</td><td>Signed by Ta***</td></tr>
+
+</table>
+											</td>
+										</tr>
+									</table>
+								</div>
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
+	</div>
+</body>
+</html>

@@ -21,6 +21,7 @@ import { orianSearchKey } from '../../carriers/orian/number.js';
 import { ozonPosting } from '../../carriers/ozon-logistics/number.js';
 import { normalizePackManNumber } from '../../carriers/pack-man/number.js';
 import { PAPERFLY_LAYOUT, paperflyRequestNumber } from '../../carriers/paperfly/number.js';
+import { senpexId } from '../../carriers/senpex/number.js';
 import { SPEDIAMO_LAYOUT, spediamoRequestCode } from '../../carriers/spediamo/number.js';
 import { normalizeCourierGuyNumber } from '../../carriers/the-courier-guy/number.js';
 import { tforceParsPro } from '../../carriers/tforce-freight/number.js';
@@ -61,6 +62,8 @@ export function trackingNumberForLink(carrierId: CarrierId, raw: string): string
     if (product) return normalizeCourierGuyNumber(normalized);
   }
   if (carrierId === 'postlogistics') return postlogisticsIdentifier(raw);
+  // Senpex's page finds a GUID only with its hyphens, and a tracking code in lower case.
+  if (carrierId === 'senpex') return senpexId(normalized) ?? raw;
   if (carrierId === 'ozon-logistics') return ozonPosting(raw) ?? raw;
   // CDL's page finds an order number only with the hyphen before its last digit.
   if (carrierId === 'cdl' && /^\d{10}$/.test(normalized)) return cdlRequestNumber(normalized);

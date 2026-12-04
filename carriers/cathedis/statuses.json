@@ -1,4 +1,18 @@
 {
   "carrier": "cathedis",
-  "entries": []
+  "entries": [
+    {"code": "CREATED", "wording": "Colis créé", "stage": "registered", "language": "fr", "confirmedBy": "bundle", "note": "The tracking page's script names each code; the shipper created the parcel and Cathedis does not hold it yet."},
+    {"code": "COLLECTED", "wording": "Colis ramassé", "stage": "accepted", "language": "fr", "confirmedBy": "bundle", "note": "A courier picked the parcel up from the shipper."},
+    {"code": "IN_PROGRESS", "wording": "Colis en cours d'acheminement", "stage": "in_transit", "language": "fr", "confirmedBy": "bundle"},
+    {"code": "IN_DELIVERING", "wording": "Colis en cours de livraison", "stage": "out_for_delivery", "language": "fr", "confirmedBy": "bundle"},
+    {"code": "DELIVERED", "wording": "Colis livré", "stage": "delivered", "language": "fr", "confirmedBy": "bundle"},
+    {"code": "REIMBURSED", "wording": "Colis remboursé", "language": "fr", "confirmedBy": "bundle", "unmapped": true, "note": "The cash collected on delivery was paid back to the shipper: not a movement, so the step keeps the stage of the one before it."},
+    {"code": "RETURNED", "wording": "Colis retourné", "stage": "returned", "language": "fr", "confirmedBy": "bundle"},
+    {"code": "RETURN_CUSTOMER", "wording": "Colis retourné à l'expéditeur", "stage": "returned", "language": "fr", "confirmedBy": "bundle", "note": "Cathedis calls the shipper its customer."},
+    {"code": "CANCELED", "wording": "Colis annulé", "stage": "exception", "language": "fr", "confirmedBy": "bundle"},
+    {"code": "CREATED_RECUP", "wording": "Récupération créée", "stage": "registered", "language": "fr", "confirmedBy": "bundle", "note": "A retrieval, the return or exchange service: a parcel to fetch from the person handing it back."},
+    {"code": "TO_RETRIEVED", "wording": "Colis à récupérer", "stage": "registered", "language": "fr", "confirmedBy": "bundle", "note": "A retrieval waiting for its courier."},
+    {"code": "RECUPERATED", "wording": "Colis récupéré", "stage": "accepted", "language": "fr", "confirmedBy": "bundle", "note": "The courier fetched the parcel to retrieve."},
+    {"code": "DELIVERED_CUSTOMER", "wording": "Colis remis à l'expéditeur", "stage": "returned", "language": "fr", "confirmedBy": "bundle", "note": "Handed to the shipper, Cathedis's customer, at the end of a retrieval or a return."}
+  ]
 }

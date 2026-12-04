@@ -1,0 +1,7 @@
+{"resCode":200,"trackingID":"MS1000000001","receiverName":"Test Receiver","receiverPhone":"0000000000","address":"Test address, Bangkok 10000","pickupProvinceID":1,"dropProvinceID":1,"pickupRound":2,"step":[
+  {"status":"Delivered","datetime":"2026-03-11 16:42:10","description":"ส่งสำเร็จ"},
+  {"status":"Delivering","datetime":"2026-03-11 13:05:00","description":"กำลังนำส่ง"},
+  {"status":"Delivering","datetime":"2026-03-11 13:05:00","description":"กำลังนำส่ง"},
+  {"status":"Arrived at Hub","datetime":"2026-03-11 11:30:00","description":""},
+  {"status":"Picked Up","datetime":"2026-03-11 10:15:00","description":"Rider picked up the parcel"}
+]}

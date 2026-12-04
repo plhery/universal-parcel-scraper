@@ -14,21 +14,51 @@
   "timezone": "Africa/Casablanca",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "cathedis",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code"
+  ],
   "portal": {
-    "url": "https://cathedis.ma/shipment/?track_number={trackingNumber}",
-    "searchUrl": "https://cathedis.ma/shipment/",
-    "helpUrl": "https://cathedis.ma/contacts/",
+    "url": "https://www.cathedis.ma/fr/suivi/?code={trackingNumber}",
+    "searchUrl": "https://www.cathedis.ma/fr/suivi/",
+    "helpUrl": "https://www.cathedis.ma/fr/contact/",
     "canaryUrl": "https://cathedis.ma/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code"
+    ],
     "discarded": [],
-    "unavailable": []
+    "unavailable": [
+      "eta",
+      "weight",
+      "recipient_name",
+      "proof_of_delivery"
+    ]
   },
   "links": [
+    {
+      "domains": [
+        "cathedis.ma"
+      ],
+      "pathPattern": "^/(?:fr|ar|en)/suivi/?$",
+      "params": [
+        "code"
+      ]
+    },
     {
       "domains": [
         "cathedis.ma"

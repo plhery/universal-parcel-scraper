@@ -1,0 +1,1190 @@
+﻿<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Trajectory tracking</title>
+    <link rel="stylesheet" href="/static/layui/css/layui.css"  media="all">
+    <script src="/static/jquery.js"></script>
+    <style type="text/css">
+        .language{
+            width:240px;
+            height: 40px;
+            text-align: center;
+            font-size: 15px;
+            color:red;
+            float: right;
+            margin-right: 5px;
+            margin-top: 10px;
+
+        }
+         span{
+            white-space: nowrap;
+            text-overflow: ellipsis; /*超出部分用...代替*/
+            /* max-width: 0.1em; */
+            
+            
+        }
+        .error_cell{
+            margin:3% 0% 0% 0%;
+        }
+        .daochu{
+            width:200px;
+            height: 40px;
+            text-align: center;
+            float: right;
+            margin-right: 5px;
+            margin-top: 20px;
+        }
+
+        .details{
+            text-align: right;
+            margin-right: 10px;
+            margin-top: 30px;
+        }
+        a{color:#000000;}
+        a:hover{color:#000000}
+        .copy_one{
+            width: 70px;
+            margin-top: 10px;
+            margin-left: 20px;
+            float: left;
+
+        }
+        .btn123{
+            width: 100px;
+            margin-top: 9px;
+            margin-left: 20px;
+           
+            float: left;
+            
+
+        }
+        .btnSel {
+            border: 0px;
+            border-radius: 5px;
+            background-color: #9f9fff;
+            color: white;
+        }
+        .contentsCls {
+            border: 0px;
+            width: 1px;
+            height: 1px;
+            resize: none;
+
+        }
+        
+        #all,#success,#running,#false,#tiqu{
+            margin-top :-0.3%
+        }
+        .num1{
+            margin:0% -1.0%;
+        }
+        .text-uppercase{
+            margin-bottom: 0.5px;
+        }
+        a{text-decoration:none}
+    </style>
+    <link rel="stylesheet" type="text/css" href="/static/css/sharestyle.css">
+    <link rel="stylesheet" type="text/css" href="/static/css/main.css">
+    <link yqrole="css" href="" rel="stylesheet"><link yqrole="css" href="https://res.17track.net/global-v2/css/bootstrap-extend.min.css?v=6359c90b61" rel="stylesheet"><link yqrole="css" href="https://res.17track.net/global-v2/css/site.min.css?v=4206263675" rel="stylesheet"><link yqrole="css" href="https://res.17track.net/global-v2/merge-css/base-vendor/base-vendor.min.css?v=c69aa7a712" rel="stylesheet"><link yqrole="css" href="https://res.17track.net/global-v2/merge-css/base-site/base-site.min.css?v=59883c0de4" rel="stylesheet"><link yqrole="css" href="https://res.17track.net/global-v2/merge-css/enum/enum.min.css?v=e39c83262e" rel="stylesheet"><link yqrole="css" href="https://res.17track.net/global-v2/vendor/codemirror/codemirror.min.css?v=0129c282bc" rel="stylesheet"><link yqrole="css" href="https://res.17track.net/global-v2/vendor-yq/yqinput/yqinput.min.css?v=a799bcb058" rel="stylesheet"><link yqrole="css" href="https://res.17track.net/t/css/track.min.css?v=eec207f6b7" rel="stylesheet"><link rel="dns-prefetch" href="https://www.google-analytics.com/">
+
+
+
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=0.3, maximum-scale=0.3, minimum-scale=0.3">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+</head>
+<body>
+<div class="index_header">
+    <div class="index_logo1"><a href="javascript:void(0)">
+        <!-- <img src="/shunbang/微信截图_20200511133750.png" width="280" height="100"> -->
+        <img src="/shunbang/5f9696a964bfcd1b8142884498acfe5.png" width="280" height="100">
+    </a></div>
+    <div class="belief">Logistics tracking > Query results</div>
+    <textarea class="contents_all" style="margin-left: -10000000px;">
+num：SBEAA8000845072YQ
+parcel_status：CC
+dest：DE
+Origin：CN2026-05-30 19:53:27 The shipment has been successfully delivered　
+2026-05-30 14:33:40 The shipment has been loaded onto the delivery vehicle.　
+2026-05-29 03:12:08 The shipment has been processed in the parcel center of origin　
+2026-05-26 15:32:00 Custom clearance completed　
+2026-05-25 20:46:00 Parcel arrives at Airport, Parcel Arrival　
+2026-05-25 00:05:00 Parcel is leaving Airport, Parcel Leaving Port　
+2026-05-24 20:07:00 The shipment is in transit to DHL.　
+2026-05-24 19:00:00 Parcel departure in Transit Facility, Parcel Departure　Linehaul Agent
+2026-05-24 15:59:00 Customs declaration completed　
+2026-05-23 13:15:30 Parcel dispatched from Sorting Centre
+2026-05-22 22:57:17 Parcel processed at Sorting Centre
+2026-05-22 22:07:14 Parcel received at Sorting Centre
+2026-05-21 17:55:42 Parcel Data Received
+======================================
+Powered by http://tracking.kjy.com
+                </textarea>
+    <div class="lgstatus">
+
+    </div>
+    <div class="clear"></div>
+</div>
+ 
+<div class="big_box">
+
+        <div class="rightcont">
+        <div class="nav_list">
+            <ul>
+                
+                <li class="slctd" ><a class="ps-color-000">All results(1) </a></li>
+                <li > <a  class="ps-color-00"> <i class="icon"></i> <em>Normal delivery</em></a></li>
+                <li > <a  class="ps-color-01"> <i class="icon1"></i> <em>Case Close(1)</em></a></li>
+                <li > <a  class="ps-color-02"> <i class="icon2"></i> <em>Extracted</em></a></li>
+                <li > <a  class="ps-color-03"> <i class="icon3"></i> <em>No Query</em></a></li>
+            </ul>
+
+            <ul>
+                <li class="tools" title="Copy all query results" id="copy_all"> <svg class="bi bi-files" width="2em" height="2em" viewBox="0 0 16 16" fill="currentColor" >
+                    <path fill-rule="evenodd" d="M3 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 1a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H3z" clip-rule="evenodd"/>
+                    <path d="M5 0h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2v-1a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1H3a2 2 0 0 1 2-2z"/>
+                  </svg></li>
+            </ul>
+            <!-- <button id="copy_all" title="Copy all query results"><img src="/static/images/微信图片_20181204155036.png" alt=""></button> -->
+        </div>
+
+        <!--所有查询结果(运输中或已签收)-->
+            <div id="all" style="display: block">
+
+            
+                <div class="tracklist-item">
+
+                <div class="tracklist-header">
+
+                    <!--显示大条-->
+                    <div class="num1">
+                    <div class="yqcr-ps"><a class="btn-icon1"> </a>                        
+                        <div class="btn-bi">
+                            <a href="javascript:void(0)">
+                            <p class="text-uppercase" title="SBEAA8000845072YQ">SBEAA8000845072YQ</p>
+
+                            <p class="text-capitalize" title="">received(8 days)                            </p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="yqcr-select"><a href="javascript:void(0)">CN &nbsp; <img src="/static/images/left1.jpg" width="26" height="13">&nbsp;DE</a></div>
+
+                        <div class="yqcr-iserror-cell">
+                            <a href="javascript:void(0)">
+
+                                <!--最新的物流轨迹(显示时间最大的那条)-->
+
+                                &nbsp;&nbsp;<span>2026-05-30 19:53:27</span>&nbsp;<span>The shipment has been successfully delivered　</span>
+
+                            </a>
+                        </div>
+
+                    </div>
+
+
+                    <div class="clear"></div>
+
+                    <div class="details_all" style="display:none">
+
+                        <!--中文-->
+                        <div class="yqcr-details" style="display:none">
+
+                            <dl class="des-block" data-from="zh-CHS">
+                                <dt> <span>目的地</span> <span>：DE</span> <span class="haoshi">- 查询耗时：55 毫秒</span> </dt>
+                                <!--<dd class="new"> <i></i>-->
+                                <!--<div>-->
+                                <!--<time>2018-07-30 19:22</time>-->
+                                <!--<p>昌吉回族自治州, 投递并签收，签收人：他人收 GONGYU</p>-->
+                                <!--</div>-->
+                                <!--</dd>-->
+
+                                                                <dd  class="new" > <i></i>
+                                <div class="text">
+                                    <time>2026-05-30 19:53</time>
+                                    <p>The shipment has been successfully delivered　</p>
+                                </div>
+                                </dd>
+                                                                <dd   > <i></i>
+                                <div class="text">
+                                    <time>2026-05-30 14:33</time>
+                                    <p>The shipment has been loaded onto the delivery vehicle.　</p>
+                                </div>
+                                </dd>
+                                                                <dd   > <i></i>
+                                <div class="text">
+                                    <time>2026-05-29 03:12</time>
+                                    <p>The shipment has been processed in the parcel center of origin　</p>
+                                </div>
+                                </dd>
+                                                                <dd   > <i></i>
+                                <div class="text">
+                                    <time>2026-05-26 15:32</time>
+                                    <p>Custom clearance completed　</p>
+                                </div>
+                                </dd>
+                                                                <dd   > <i></i>
+                                <div class="text">
+                                    <time>2026-05-25 20:46</time>
+                                    <p>Parcel arrives at Airport, Parcel Arrival　</p>
+                                </div>
+                                </dd>
+                                                                <dd   > <i></i>
+                                <div class="text">
+                                    <time>2026-05-25 00:05</time>
+                                    <p>Parcel is leaving Airport, Parcel Leaving Port　</p>
+                                </div>
+                                </dd>
+                                                                <dd   > <i></i>
+                                <div class="text">
+                                    <time>2026-05-24 20:07</time>
+                                    <p>The shipment is in transit to DHL.　</p>
+                                </div>
+                                </dd>
+                                                                <dd   > <i></i>
+                                <div class="text">
+                                    <time>2026-05-24 19:00</time>
+                                    <p>Parcel departure in Transit Facility, Parcel Departure　Linehaul Agent</p>
+                                </div>
+                                </dd>
+                                                                <dd   > <i></i>
+                                <div class="text">
+                                    <time>2026-05-24 15:59</time>
+                                    <p>Customs declaration completed　</p>
+                                </div>
+                                </dd>
+                                                                <dd   > <i></i>
+                                <div class="text">
+                                    <time>2026-05-23 13:15</time>
+                                    <p>包裹从分拣中心出发</p>
+                                </div>
+                                </dd>
+                                                                <dd   > <i></i>
+                                <div class="text">
+                                    <time>2026-05-22 22:57</time>
+                                    <p>包裹在分拣中心处理</p>
+                                </div>
+                                </dd>
+                                                                <dd   > <i></i>
+                                <div class="text">
+                                    <time>2026-05-22 22:07</time>
+                                    <p>包裹到达分拣中心</p>
+                                </div>
+                                </dd>
+                                                                <dd   > <i></i>
+                                <div class="text">
+                                    <time>2026-05-21 17:55</time>
+                                    <p>收到的包裹资料</p>
+                                </div>
+                                </dd>
+                                
+
+                                <dt> <span>发货地：</span> <span>CN</span>  </dt>
+                            </dl>
+
+                        </div>
+
+
+                        <!--中文<=>英文-->
+                        <div class="yqcr-details-english" style="display:block">
+
+                            <div class="yqcr-details">
+                                <dl class="des-block" data-from="zh-CHS">
+                                    <dt> <span>Destination</span> <span>：DE</span> <span class="haoshi">- Query takes：55 ms</span> </dt>
+                                    <!--<dd class="new"> <i></i>-->
+                                    <!--<div>-->
+                                    <!--<time>2018-07-30 19:22</time>-->
+                                    <!--<p>昌吉回族自治州, 投递并签收，签收人：他人收 GONGYU</p>-->
+                                    <!--</div>-->
+                                    <!--</dd>-->
+
+                                                                        <dd  class="new" > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-30 19:53</time>
+                                            <p>The shipment has been successfully delivered　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-30 14:33</time>
+                                            <p>The shipment has been loaded onto the delivery vehicle.　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-29 03:12</time>
+                                            <p>The shipment has been processed in the parcel center of origin　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-26 15:32</time>
+                                            <p>Custom clearance completed　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-25 20:46</time>
+                                            <p>Parcel arrives at Airport, Parcel Arrival　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-25 00:05</time>
+                                            <p>Parcel is leaving Airport, Parcel Leaving Port　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-24 20:07</time>
+                                            <p>The shipment is in transit to DHL.　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-24 19:00</time>
+                                            <p>Parcel departure in Transit Facility, Parcel Departure　Linehaul Agent</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-24 15:59</time>
+                                            <p>Customs declaration completed　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-23 13:15</time>
+                                            <p>Parcel dispatched from Sorting Centre</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-22 22:57</time>
+                                            <p>Parcel processed at Sorting Centre</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-22 22:07</time>
+                                            <p>Parcel received at Sorting Centre</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-21 17:55</time>
+                                            <p>Parcel Data Received</p>
+                                            
+                                        </div>
+                                    </dd>
+                                    
+
+                                    <dt> <span>Origin：</span> <span>CN</span>  </dt>
+                                </dl>
+                            </div>
+
+                        </div>
+
+
+
+                        <hr><div class="btn123" data-clipboard-action="copy" data-clipboard-target="div"><font size="2"><a href="javascript:void(0)">Copy result</a></font>
+                            <div>
+                            <textarea class="contents" style="margin-left: -10000000px;">
+num：SBEAA8000845072YQ
+parcel_status：CC
+dest：DE
+Origin：CN2026-05-30 19:53:27 The shipment has been successfully delivered　
+2026-05-30 14:33:40 The shipment has been loaded onto the delivery vehicle.　
+2026-05-29 03:12:08 The shipment has been processed in the parcel center of origin　
+2026-05-26 15:32:00 Custom clearance completed　
+2026-05-25 20:46:00 Parcel arrives at Airport, Parcel Arrival　
+2026-05-25 00:05:00 Parcel is leaving Airport, Parcel Leaving Port　
+2026-05-24 20:07:00 The shipment is in transit to DHL.　
+2026-05-24 19:00:00 Parcel departure in Transit Facility, Parcel Departure　Linehaul Agent
+2026-05-24 15:59:00 Customs declaration completed　
+2026-05-23 13:15:30 Parcel dispatched from Sorting Centre
+2026-05-22 22:57:17 Parcel processed at Sorting Centre
+2026-05-22 22:07:14 Parcel received at Sorting Centre
+2026-05-21 17:55:42 Parcel Data Received
+======================================
+Powered by http://tracking.kjy.com
+                            </textarea>
+                            </div>
+                    </div><div class="language">Translation：<a href="javascript:void(0)">English✈Chinese</a></div>
+                    <div class="more_info" style="margin-top: 19.6px;">
+                        <font size="2"><a href="javascript:void(0)">More info</a></font>
+                        <input class="more_info_countryCode" type="hidden" value="DE">
+                        <input class="more_info_shipperHawbcode" type="hidden" value="892614094527318">
+                        <input class="more_info_trackNo" type="hidden" value="00340434523236096406">
+                    </div>
+                    </div>
+
+            </div>
+
+                </div>
+
+                
+            <!--查询无果-->
+            
+            </div>
+
+        <!--运输中-->
+            <div id="running" style="display: none">
+
+
+                
+                                
+
+
+
+            </div>
+
+        <!--成功签收-->
+            <div id="success" style="display: none">
+                
+                                <div class="tracklist-item" >
+
+                    <div class="tracklist-header">
+
+                        <!--显示大条-->
+                        <div class="num1">
+                            <div class="yqcr-ps"><a class="btn-icon1"> </a>                                <div class="btn-bi">
+
+                                    <a href="javascript:void(0)">
+
+                                        <p class="text-uppercase" title="SBEAA8000845072YQ">SBEAA8000845072YQ</p>
+                                        <p class="text-capitalize" title="">received(8 days)</p>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="yqcr-select"><a href="javascript:void(0)">CN &nbsp; <img src="/static/images/left1.jpg" width="26" height="13">&nbsp;DE</a></div>
+
+                            <div class="yqcr-iserror-cell">
+                                <a href="javascript:void(0)">
+
+                                    <!--最新的物流轨迹(显示时间最大的那条)-->
+
+                                    &nbsp;&nbsp;<span>2026-05-30 19:53:27</span>&nbsp;<span>The shipment has been successfully delivered　</span>
+
+                                </a>
+                            </div>
+
+                        </div>
+
+
+                        <div class="clear"></div>
+
+                        <div class="details_all" style="display:none">
+
+                            <!--中文-->
+                            <div class="yqcr-details" style="display:none">
+
+                                <dl class="des-block" data-from="zh-CHS">
+                                    <dt> <span>目的地</span> <span>：DE</span> <span class="haoshi">- 查询耗时：55 毫秒</span> </dt>
+                                    <!--<dd class="new"> <i></i>-->
+                                    <!--<div>-->
+                                    <!--<time>2018-07-30 19:22</time>-->
+                                    <!--<p>昌吉回族自治州, 投递并签收，签收人：他人收 GONGYU</p>-->
+                                    <!--</div>-->
+                                    <!--</dd>-->
+
+                                                                        <dd  class="new" > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-30 19:53</time>
+                                            <p>The shipment has been successfully delivered　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-30 14:33</time>
+                                            <p>The shipment has been loaded onto the delivery vehicle.　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-29 03:12</time>
+                                            <p>The shipment has been processed in the parcel center of origin　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-26 15:32</time>
+                                            <p>Custom clearance completed　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-25 20:46</time>
+                                            <p>Parcel arrives at Airport, Parcel Arrival　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-25 00:05</time>
+                                            <p>Parcel is leaving Airport, Parcel Leaving Port　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-24 20:07</time>
+                                            <p>The shipment is in transit to DHL.　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-24 19:00</time>
+                                            <p>Parcel departure in Transit Facility, Parcel Departure　Linehaul Agent</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-24 15:59</time>
+                                            <p>Customs declaration completed　</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-23 13:15</time>
+                                            <p>包裹从分拣中心出发</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-22 22:57</time>
+                                            <p>包裹在分拣中心处理</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-22 22:07</time>
+                                            <p>包裹到达分拣中心</p>
+                                            
+                                        </div>
+                                    </dd>
+                                                                        <dd   > <i></i>
+                                        <div class="text">
+                                            <time>2026-05-21 17:55</time>
+                                            <p>收到的包裹资料</p>
+                                            
+                                        </div>
+                                    </dd>
+                                    
+
+
+
+
+
+
+
+                                    <dt> <span>发货地：</span> <span>CN</span>  </dt>
+                                </dl>
+
+                            </div>
+
+
+                            <!--中文<=>英文-->
+                            <div class="yqcr-details-english" style="display:block">
+
+                                <div class="yqcr-details">
+                                    <dl class="des-block" data-from="zh-CHS">
+                                        <dt> <span>Destination</span> <span>：DE</span> <span class="haoshi">- Query takes：55 ms</span> </dt>
+                                        <!--<dd class="new"> <i></i>-->
+                                        <!--<div>-->
+                                        <!--<time>2018-07-30 19:22</time>-->
+                                        <!--<p>昌吉回族自治州, 投递并签收，签收人：他人收 GONGYU</p>-->
+                                        <!--</div>-->
+                                        <!--</dd>-->
+
+                                                                                <dd  class="new" > <i></i>
+                                            <div class="text">
+                                                <time>2026-05-30 19:53</time>
+                                                <p>The shipment has been successfully delivered　</p>
+                                                
+                                            </div>
+                                        </dd>
+                                                                                <dd   > <i></i>
+                                            <div class="text">
+                                                <time>2026-05-30 14:33</time>
+                                                <p>The shipment has been loaded onto the delivery vehicle.　</p>
+                                                
+                                            </div>
+                                        </dd>
+                                                                                <dd   > <i></i>
+                                            <div class="text">
+                                                <time>2026-05-29 03:12</time>
+                                                <p>The shipment has been processed in the parcel center of origin　</p>
+                                                
+                                            </div>
+                                        </dd>
+                                                                                <dd   > <i></i>
+                                            <div class="text">
+                                                <time>2026-05-26 15:32</time>
+                                                <p>Custom clearance completed　</p>
+                                                
+                                            </div>
+                                        </dd>
+                                                                                <dd   > <i></i>
+                                            <div class="text">
+                                                <time>2026-05-25 20:46</time>
+                                                <p>Parcel arrives at Airport, Parcel Arrival　</p>
+                                                
+                                            </div>
+                                        </dd>
+                                                                                <dd   > <i></i>
+                                            <div class="text">
+                                                <time>2026-05-25 00:05</time>
+                                                <p>Parcel is leaving Airport, Parcel Leaving Port　</p>
+                                                
+                                            </div>
+                                        </dd>
+                                                                                <dd   > <i></i>
+                                            <div class="text">
+                                                <time>2026-05-24 20:07</time>
+                                                <p>The shipment is in transit to DHL.　</p>
+                                                
+                                            </div>
+                                        </dd>
+                                                                                <dd   > <i></i>
+                                            <div class="text">
+                                                <time>2026-05-24 19:00</time>
+                                                <p>Parcel departure in Transit Facility, Parcel Departure　Linehaul Agent</p>
+                                                
+                                            </div>
+                                        </dd>
+                                                                                <dd   > <i></i>
+                                            <div class="text">
+                                                <time>2026-05-24 15:59</time>
+                                                <p>Customs declaration completed　</p>
+                                                
+                                            </div>
+                                        </dd>
+                                                                                <dd   > <i></i>
+                                            <div class="text">
+                                                <time>2026-05-23 13:15</time>
+                                                <p>Parcel dispatched from Sorting Centre</p>
+                                                
+                                            </div>
+                                        </dd>
+                                                                                <dd   > <i></i>
+                                            <div class="text">
+                                                <time>2026-05-22 22:57</time>
+                                                <p>Parcel processed at Sorting Centre</p>
+                                                
+                                            </div>
+                                        </dd>
+                                                                                <dd   > <i></i>
+                                            <div class="text">
+                                                <time>2026-05-22 22:07</time>
+                                                <p>Parcel received at Sorting Centre</p>
+                                                
+                                            </div>
+                                        </dd>
+                                                                                <dd   > <i></i>
+                                            <div class="text">
+                                                <time>2026-05-21 17:55</time>
+                                                <p>Parcel Data Received</p>
+                                                
+                                            </div>
+                                        </dd>
+                                        
+
+
+
+
+
+
+
+                                        <dt> <span>Origin：</span> <span>CN</span>  </dt>
+                                    </dl>
+                                </div>
+
+                            </div>
+
+
+
+                            <hr><div class="btn123" data-clipboard-action="copy" data-clipboard-target="div"><font size="2"><a href="javascript:void(0)">Copy result</a></font>
+                            <!--复制内容-->
+                            <div>
+                                <textarea class="contents" style="margin-left: -10000000px;">
+num：SBEAA8000845072YQ
+parcel_status：CC
+dest：DE
+Origin：CN2026-05-30 19:53:27 The shipment has been successfully delivered　
+2026-05-30 14:33:40 The shipment has been loaded onto the delivery vehicle.　
+2026-05-29 03:12:08 The shipment has been processed in the parcel center of origin　
+2026-05-26 15:32:00 Custom clearance completed　
+2026-05-25 20:46:00 Parcel arrives at Airport, Parcel Arrival　
+2026-05-25 00:05:00 Parcel is leaving Airport, Parcel Leaving Port　
+2026-05-24 20:07:00 The shipment is in transit to DHL.　
+2026-05-24 19:00:00 Parcel departure in Transit Facility, Parcel Departure　Linehaul Agent
+2026-05-24 15:59:00 Customs declaration completed　
+2026-05-23 13:15:30 Parcel dispatched from Sorting Centre
+2026-05-22 22:57:17 Parcel processed at Sorting Centre
+2026-05-22 22:07:14 Parcel received at Sorting Centre
+2026-05-21 17:55:42 Parcel Data Received
+======================================
+Powered by http://tracking.kjy.com
+                        </textarea>
+                                                    </div>
+                        </div><div class="language">Translation：<a href="javascript:void(0)">English✈Chinese</a></div>
+                        <div class="more_info" style="margin-top: 19.6px;">
+                            <font size="2"><a href="javascript:void(0)">More info</a></font>
+                            <input class="more_info_countryCode" type="hidden" value="DE">
+                            <input class="more_info_shipperHawbcode" type="hidden" value="892614094527318">
+                            <input class="more_info_trackNo" type="hidden" value="00340434523236096406">
+                        </div>
+                        </div>
+
+                    </div>
+
+                </div>
+                                
+            </div>
+
+        <!--已提取-->
+        <div id="tiqu" style="display: none">
+                
+                               
+            </div>
+
+        <!--查询无果-->
+            <div id="false" style="display: none">
+                        </div>
+
+
+
+</div>
+
+    <!--<div class="leftbar">-->
+        <!--<textarea name="" cols="" rows="" class="input_seach"></textarea>-->
+        <!--<input type="submit" value="查 询" class="input_botton"><input type="submit" value="全部清空" class="input_del">-->
+        <!--<div class="secret_code"> <img src="/static/images/guangao_07.png" width="280" height="167"></div>-->
+        <!--<div class="secret_code"> <img src="/static/images/guangao_10.png" width="280" height="167"></div>-->
+        <!--<input type="submit" value="获取报价" class="input_bute"></div>-->
+    <div class="leftbar">
+        <textarea name="" cols="" rows="" class="input_seach" placeholder="Enter a single number in each line and inquire for up to 40 orders at a time. Customer, service provider and channel invoice numbers can be inquired.">SBEAA8000845072YQ</textarea>
+        <input type="submit" value="Query" class="input_botton"><input type="submit" value="reset" class="input_del">
+        <!-- <div class="secret_code"> <img src="/static/images/kjy1.png" width="280" height="167"></div>
+        <div class="secret_code"> <img src="/static/images/kjy2.png" width="280" height="167"></div> -->
+        <input type="hidden" id="random_sign" value="PXhw7UT1B0a9kQLLXsjIASmOewxYG4CHo5Jyfg2b8FLpEcRr3WtVnlqMidu6cN">
+    </div>
+    <!-- <div style="position:fixed; bottom:2px;margin-left: 2%;"><a href="http://oms.kjy.com/" target="_blank"><img src="/static/images/9931047824150203121.png"></a></div> -->
+    <!-- <div class="copyright"> ©2019版权归跨境翼电子商务股份有限公司所有 </div> -->
+    <!-- <form action="/track_kjy.html" target="_self" id="tracking" method="post" style="display:none;">
+        <input type="hidden" id="number" name="track_number" value="">
+        <input type="hidden" name="token_wang" value="">
+    </form> -->
+    
+
+
+</div>
+</body>
+<script src="/static/layui/layui.js" charset="utf-8"></script>
+<script src="/static/layui/layui.all.js"></script>
+
+<script>
+    function encode(_str){
+      var staticchars = $('#random_sign').val();
+      var encodechars = "";
+      for(var i=0;i<_str.length;i++){
+          var num0 = staticchars.indexOf(_str[i]);
+          if(num0 == -1){
+              var code = _str[i];
+          }else{
+              var code = staticchars[(num0+3)%62];
+          }
+          var num1 = parseInt(Math.random()*62,10);
+          var num2 = parseInt(Math.random()*62,10);
+          encodechars += staticchars[num1]+code+staticchars[num2];
+      }
+      return encodechars;
+  }
+  document.addEventListener("keydown", e => {
+    // DISABLE CONTROL AND ALL FUNCTION KEYS
+    // if (e.ctrlKey || (e.keyCode>=112 && e.keyCode<=123)) {
+    // DISABLE CONTROL AND F12
+    // if (e.ctrlKey || e.keyCode==123) {
+    if (e.keyCode==123) {
+        e.stopPropagation();
+        e.preventDefault();
+    }
+});
+</script>
+<script>
+
+    function copyText(text) {
+    var $temp = $('<textarea>');
+    $('body').append($temp);
+    $temp.val(text).select();
+    document.execCommand('copy');
+    $temp.remove();
+    console.log('复制完成');
+    }
+
+    $('.more_info').click(function(){
+        //hawbcode_more_info
+        //获取当前单号的业务ID
+        var e1 = $(this).find('.more_info_countryCode').val();
+        var e2 = $(this).find('.more_info_shipperHawbcode').val();
+        var e3 = $(this).find('.more_info_trackNo').val();
+        // var num = e.substring(4);
+        // console.log(e1);
+        // console.log(e2);
+        // console.log(e3);
+        // return;
+        var string;
+        string = '';
+
+        var string2;
+        string2 = '';
+
+        $.ajax({
+            url : '/get_lastMile?countryCode='+e1+'&trackNo='+e3,
+            type : 'GET',
+            dataType : "json",
+            success : function(res){
+
+                string += 'orderNo：';
+                string += e2 + '<br/>';
+
+                string += 'TrackingNo：';
+                string += e3 + '<br/>';
+
+                string += 'Last Mile：';
+                string += res.last_mile + '<br/>';
+             
+                string += 'phone：';
+                string += res.phone + '<br/>';
+
+                string += 'website：';
+                string += res.website;
+
+                string2 += 'orderNo：';
+                string2 += e2 + '\n';
+
+                string2 += 'TrackingNo：';
+                string2 += e3 + '\n';
+
+                string2 += 'Last Mile：';
+                string2 += res.last_mile + '\n';
+             
+                string2 += 'phone：';
+                string2 += res.phone + '\n';
+
+                string2 += 'website：';
+                string2 += res.website;
+
+                copyText(string2);
+
+                layer.msg(string, {
+                    time: 20000, //20s后自动关闭
+                    // btn: ['明白了', '知道了', '哦']
+                });
+                
+            }
+        })
+
+    })
+    
+
+    $('.btn123').click(function () {
+        var e = $(this).find('.contents')[0];
+        e.value = $(this).find('.contents').html();
+        //console.log(e.value);
+        //console.log($(".contents").is(":focus"));
+        e.select(); //选择对象
+        //console.log($(".contents").is(":focus"));
+        //alert(re);
+        //document.execCommand("e.select()");
+        e.setSelectionRange(0, e.value.length);
+        //console.log($(".contents").is(":focus"));
+        //document.execCommand("SelectAll");
+        document.execCommand('Copy');
+        //alert('Successful replication');
+        layer.confirm('Successful replication', {
+                            icon: 7,
+                            skin: 'layui-layer-lan',
+                            btn: ['OK'] //按钮
+                            }, function(){
+                                layer.msg({time: 0, icon:6});
+                            });
+        //var e = document.getElementById("contents"); //对象是contents
+    })
+
+    $('#copy_all').click(function () {
+       var e = $('.contents_all')[0];
+        e.value = $('.contents_all').html();
+        //console.log(e);
+        //console.log($(".contents").is(":focus"));
+        e.select(); //选择对象
+        //console.log($(".contents").is(":focus"));
+        //alert(re);
+        //document.execCommand("e.select()");
+        e.setSelectionRange(0, e.value.length);
+        //console.log($(".contents").is(":focus"));
+        //document.execCommand("SelectAll");
+        document.execCommand('Copy');
+        layer.confirm('Successful replication', {
+                            icon: 7,
+                            skin: 'layui-layer-lan',
+                            btn: ['OK'] //按钮
+                            }, function(){
+                                layer.msg({time: 0, icon:6});
+                            });
+        //var e = document.getElementById("contents"); //对象是contents
+    })
+
+//    document.getElementsByClassName("btn")[0].onclick = function(){
+//        var e = $(this).find('.contents');
+//        e.select(); //选择对象
+//        document.execCommand("Copy"); //执行浏览器复制命令
+//        alert('复制结果成功');
+//    }
+
+
+//    $('.btn').click(function () {
+//        var copy_text = $(".contents");
+//        copy_text.value = str + '\n' + remark;
+//        copy_text.select();
+//        copy_text.setSelectionRange(0, copy_text.value.length);
+//        document.execCommand('Copy');
+//
+//        })
+
+
+    // $('.input_botton').click(function () {
+    //     var num = $('.input_seach').val();
+    //     $('#number').val(num);
+    //     if(num == ""){
+    //         alert('Please fill in the form number correctly');
+    //         return;
+    //     }
+    //     //提交表单
+    //     $('#tracking').submit();
+
+    // })
+
+
+    $('.input_del').click(function () {
+
+        $('.input_seach').val("");
+
+    })
+
+    $(function () {
+        //获取到当前class="new"的dd标签里面的内容
+        var time = $('dd[class=new] time').html();
+        var code = $('dd[class=new] p').html();
+        if (code != undefined) {
+            $('.wangcun').html(time + '　' + code);
+        }
+
+        var num = $('.kjy').html();
+        if (num == "") {
+            //alert('Please enter the correct query number');
+            layer.confirm('Please enter the correct query number', {
+                            icon: 7,
+                            skin: 'layui-layer-lan',
+                            btn: ['OK'] //按钮
+                            }, function(){
+                                layer.msg({time: 0, icon:6});
+                            });
+        }
+
+//        $('.language').click(function () {
+//            $('#wangcuncun').attr('style', 'display:block');
+//            $('#wangdandan').attr('style', 'display:none');
+//        })
+
+
+        $('.input_botton').click(function () {
+            var num = $('.input_seach').val();
+            //$('#number').val(num);
+            if (num == "") {
+                // alert('Please fill in the form number correctly');
+                // return;
+                layer.msg('Please fill in the form number correctly');return;
+            }
+                //var hawbcode = $('#hawbcode').val();
+                //alert(hawbcode);
+                // var str = num.replace(/[(\r\n)|(\ +)|(，)|(,,)]/g,',');
+                str = num.trim().replace(/\n/g,",");
+                //alert(str);
+                // var str_base = encode(str);
+                str1 = str.substr(0,1);
+                str2 = encode(str1);
+                var url = '/track_kjy'+'?xfc='+str2+'&shipment='+str;
+                // var url = '/track_kjy'+'?shipment='+str;
+                location.href = url;           
+
+        })
+
+        $('.input_del').click(function () {
+            $('.input_seach').val("");
+
+        })
+    })
+
+
+//    $('.tracklist-header').click(function () {
+//            //var _that = this;
+//            $(this).find('.yqcr-details').toggle();
+//            $(this).find('.details_all').toggle();
+//            $(this).find('.translate').attr('style','display:block');
+//
+//        })
+
+
+    //copy文本内容
+//    function copyText() {
+//        var text = document.getElementById("text").innerText;
+//        var input = document.getElementById("input");
+//        input.value = text; // 修改文本框的内容
+//        input.select(); // 选中文本
+//        document.execCommand("copy"); // 执行浏览器复制命令
+//        alert("复制成功");
+//    }
+
+    //获取当前点击复制处所属div里面的轨迹信息
+
+    $('.num1').click(function () {
+            //$(this).find('.yqcr-details').toggle();
+            $(this).siblings('.details_all').toggle();
+            //$(this).find('.translate').attr('style','display:block');
+        $(this).siblings('.details_all').find('.translate').attr('style','display:block');
+
+    })
+
+
+    $('.language').click(function () {
+        //$(this).closest('.yqcr-details-english').attr('style','display:block');
+        //$(this).closest('.yqcr-details-english').attr('style','display:block');
+        //$(this).parents('.yqcr-details-english').attr('style','display:block');
+        //$(this).find('.details_all').toggle();
+        //$(this).find('.yqcr-details').attr('style','display:none');
+        //(this).find('.yqcr-details-english').toggle();
+        //$(_that).find('.details_all').toggle();
+        $(this).siblings('.yqcr-details').toggle();
+        $(this).siblings('.yqcr-details-english').toggle();
+
+        //$(this).siblings('.yqcr-details-english').attr('style','display:block');
+
+    })
+
+
+    $('.ps-color-00').click(function () {
+            $('#all').attr('style','display:none');
+            $('#success').attr('style','display:none');
+            $('#false').attr('style', 'display:none');
+            $('#tiqu').attr('style', 'display:none');
+            $('#running').attr('style', 'display:block');
+            $(this).closest('li').attr('class','slctd');
+            $('.ps-color-000').closest('li').attr('class','');
+            $('.ps-color-01').closest('li').attr('class','');
+            $('.ps-color-02').closest('li').attr('class','');
+            $('.ps-color-03').closest('li').attr('class','');
+        })
+
+    $('.ps-color-000').click(function (){
+            $('#all').attr('style','display:block');
+            $('#running').attr('style', 'display:none');
+            $('#false').attr('style', 'display:none');
+            $('#success').attr('style','display:none');
+            $('#tiqu').attr('style', 'display:none');
+            $(this).closest('li').attr('class','slctd');
+            $('.ps-color-00').closest('li').attr('class','');
+            $('.ps-color-01').closest('li').attr('class','');
+            $('.ps-color-02').closest('li').attr('class','');
+            $('.ps-color-03').closest('li').attr('class','');
+
+        })
+
+    $('.ps-color-01').click(function () {
+            $('#all').attr('style','display:none');
+            $('#running').attr('style', 'display:none');
+            $('#false').attr('style', 'display:none');
+            $('#success').attr('style','display:block');
+            $('#tiqu').attr('style', 'display:none');
+            $(this).closest('li').attr('class','slctd');
+            $('.ps-color-000').closest('li').attr('class','');
+            $('.ps-color-00').closest('li').attr('class','');
+            $('.ps-color-02').closest('li').attr('class','');
+            $('.ps-color-03').closest('li').attr('class','');
+        })
+
+    $('.ps-color-02').click(function () {
+            $('#all').attr('style','display:none');
+            $('#running').attr('style', 'display:none');
+            $('#success').attr('style','display:none');
+            $('#false').attr('style', 'display:none');
+            $('#tiqu').attr('style', 'display:block');
+            $(this).closest('li').attr('class','slctd');
+            $('.ps-color-000').closest('li').attr('class','');
+            $('.ps-color-01').closest('li').attr('class','');
+            $('.ps-color-00').closest('li').attr('class','');
+            $('.ps-color-03').closest('li').attr('class','');
+        })
+    $('.ps-color-03').click(function () {
+            $('#all').attr('style','display:none');
+            $('#running').attr('style', 'display:none');
+            $('#success').attr('style','display:none');
+            $('#false').attr('style', 'display:block');
+            $('#tiqu').attr('style', 'display:none');
+            $(this).closest('li').attr('class','slctd');
+            $('.ps-color-000').closest('li').attr('class','');
+            $('.ps-color-01').closest('li').attr('class','');
+            $('.ps-color-00').closest('li').attr('class','');
+            $('.ps-color-02').closest('li').attr('class','');
+        }) 
+         $('span').each(function() {
+        var words = $(this).text().length;
+        if(words > 40){
+            $(this).text($(this).text().slice(0,40)+"...");
+        }
+    });
+
+             $('.text-uppercase').each(function() {
+                    var words = $(this).text().length;
+                    if(words > 26){
+                        $(this).text($(this).text().slice(0,26)+"...");
+                    }
+                });
+
+
+
+</script>
+
+
+<script>
+
+$(function(){
+    if (window.navigator.webdriver === true){    alert('您的访问被拒绝！');    window.location.href ='about:blank';}
+})
+
+
+</script>

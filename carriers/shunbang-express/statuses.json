@@ -1,4 +1,6 @@
 {
   "carrier": "shunbang-express",
-  "entries": []
+  "entries": [
+    {"code": "CC", "wording": "Case Close", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The item's status code in its copy text when the page files it under Case Close, the section it marks as signed for; seen on a parcel whose last row is its delivery."}
+  ]
 }

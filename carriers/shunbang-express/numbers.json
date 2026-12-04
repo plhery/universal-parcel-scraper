@@ -12,14 +12,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "review"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "TrackShip's ShunBang Express page gives it as a tracking number example. ShunBang's tracker needs a code derived from the number alongside it, so it has not been looked up.",
-      "quarantine": true
+      "note": "TrackShip's ShunBang Express page gives it as a tracking number example. ShunBang's tracker answers it with its scans from China to Germany, handed to DHL, and its delivery. Its reply is the adapter's found fixture."
     }
   ]
 }

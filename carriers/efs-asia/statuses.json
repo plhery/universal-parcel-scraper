@@ -1,4 +1,14 @@
 {
   "carrier": "efs-asia",
-  "entries": []
+  "entries": [
+    {"wording": "Shipping Scheduled", "stage": "registered", "language": "en", "confirmedBy": "source", "note": "Shown with 배송 예약 and the remark that the shipment information was registered, on an EFS page an open-source tracker keeps as its test fixture. The LMS reading Doora shares maps it."},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "source", "note": "Named by an open-source EFS tracker's status rules."},
+    {"wording": "Consignee absent", "stage": "failed_attempt", "language": "en", "confirmedBy": "source", "note": "Named by an open-source EFS tracker's status rules as a failed attempt."},
+    {"wording": "Failed delivery", "stage": "failed_attempt", "language": "en", "confirmedBy": "source", "note": "Named by an open-source EFS tracker's status rules."},
+    {"wording": "Customer refused", "stage": "exception", "language": "en", "confirmedBy": "source", "note": "Named by an open-source EFS tracker's status rules."},
+    {"wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "source", "note": "Named by an open-source EFS tracker's status rules."},
+    {"wording": "Network Completed", "language": "en", "confirmedBy": "source", "unmapped": true, "note": "Named beside Delivered by an open-source EFS tracker's status rules; no row has shown what EFS means by it."},
+    {"wording": "Bad Address", "language": "en", "confirmedBy": "source", "unmapped": true, "note": "Named among exceptions by an open-source EFS tracker's status rules; the shared rules read no stage in it."},
+    {"wording": "Declared lost", "language": "en", "confirmedBy": "source", "unmapped": true, "note": "Named among exceptions by an open-source EFS tracker's status rules; the shared rules read no stage in it."}
+  ]
 }

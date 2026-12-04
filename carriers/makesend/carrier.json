@@ -19,19 +19,48 @@
   "timezone": "Asia/Bangkok",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "makesend",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://app.makesend.asia/tracking?t={trackingNumber}",
     "searchUrl": "https://app.makesend.asia/tracking",
     "helpUrl": "https://www.makesend.asia/contact/",
     "canaryUrl": "https://app.makesend.asia/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "provider_code",
+      "recipient_name",
+      "recipient_contact",
+      "recipient_address",
+      "eta",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code"
+    ],
+    "discarded": [
+      "recipient_name",
+      "recipient_contact",
+      "recipient_address",
+      "eta",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "location",
+      "weight"
+    ]
   },
   "links": [
     {
