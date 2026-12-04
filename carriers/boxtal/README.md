@@ -25,7 +25,9 @@ deliver them under their own numbers. Its booking reference is tracked through i
   shows for it, and is kept as the provider code; letter Z, "Other", leaves the stage to the
   shared wording rules on the carrier's text. Letter C, in transit, also covers the delivery
   round, so a carrier's text the shared rules read as out for delivery ("Mise en tournée") gives
-  that stage, in the result and in the status map alike.
+  that stage, in the result and in the status map alike. Boxtal files Mondial Relay's choice of
+  a substitute relay under C but its forcing under D, exception; the parcel goes on to that relay,
+  as Mondial Relay's own tracking has it, so both read as in transit.
 - Scan clocks stay `local_time`, on French time for the French carriers Boxtal books.
 - For a booking of one parcel, the carrier its tracking link points to becomes the delivery
   carrier, with the number beside the link when the link names it. The link carries the shipper's

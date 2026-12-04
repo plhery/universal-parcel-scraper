@@ -88,6 +88,15 @@ describe('Boxtal HTTP adapter', () => {
     expect(round.events![0]).toMatchObject({ provider_code: 'C', stage: 'out_for_delivery', stage_source: 'wording:language' });
     const agency = parseBoxtal(line((row) => { row.boxtalState = 'C'; row.message = 'Prise en charge par agence'; row.description = null; }), REFERENCE);
     expect(agency.events![0]).toMatchObject({ provider_code: 'C', stage: 'in_transit', stage_source: 'carrier_map' });
+    // Boxtal files Mondial Relay's choice of a substitute relay under C and its forcing under D: both are in transit.
+    for (const [state, detail] of [['C', 'Choix du relais de substitution'], ['D', 'Forçage du relais de substitution']]) {
+      const substitute = parseBoxtal(line((row) => { row.boxtalState = state; row.message = 'Replace Relais'; row.description = detail; }), REFERENCE);
+      expect(substitute).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: `Replace Relais - ${detail}` });
+      expect(substitute.events![0]).toMatchObject({ provider_code: state, stage: 'in_transit', stage_source: 'carrier_map' });
+    }
+    // Any other scan under D stays an exception.
+    const incident = parseBoxtal(line((row) => { row.boxtalState = 'D'; row.message = 'Colis endommagé'; row.description = null; }), REFERENCE);
+    expect(incident).toMatchObject({ status: 'exception', current_stage: 'exception' });
     // Of two scans on one clock, the one listed first is the newer; a repeated scan is kept once.
     const tied = parseBoxtal(edited((parcel) => {
       parcel.lines[1]!.trackingDate = parcel.lines[0]!.trackingDate;
@@ -247,5 +256,7 @@ describe('Boxtal status vocabulary', () => {
     // Under letter C, the map reads the delivery round the carrier's text names, as the adapter does.
     expect(statusMapAnswer({ carrier: 'boxtal', providerCode: 'C', description: 'Mise en tournée (Distribution)' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'boxtal', providerCode: 'C', description: 'Prise en charge par agence' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'boxtal', providerCode: 'D', description: 'Replace Relais / Forçage du relais de substitution' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'boxtal', providerCode: 'D', description: 'Colis endommagé' })).toEqual({ kind: 'mapped', stage: 'exception' });
   });
 });

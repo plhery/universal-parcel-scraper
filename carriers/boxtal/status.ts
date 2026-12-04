@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { comparableText } from '../mondial-relay/status.js';
 
 /**
  * Boxtal files each scan of the collecting carrier under a state letter of its
@@ -26,10 +27,19 @@ export function boxtalMappedStage(state: string | null): Stage | undefined {
 }
 
 /**
+ * Mondial Relay's substitute relay: the relay asked for cannot take the parcel, and the carrier chooses another,
+ * then forces it ("Replace Relais / Forçage du relais de substitution"). The parcel goes on to that relay.
+ */
+const SUBSTITUTE_RELAY = 'relais de substitution';
+
+/**
  * A scan's stage: its state letter's, else the shared wording rules', else nothing. Letter C, in transit, also
- * covers the delivery round, which the carrier's text names ("Mise en tournée"): that text gives it.
+ * covers the delivery round, which the carrier's text names ("Mise en tournée"): that text gives it. Boxtal files
+ * the choice of a substitute relay under C and its forcing under D, exception; both read as in transit, as Mondial
+ * Relay's own tracking reads them.
  */
 export function boxtalStage(state: string | null, description: string): ClassifiedWording | null {
+  if (state === 'D' && comparableText(description).includes(SUBSTITUTE_RELAY)) return { stage: 'in_transit', source: 'carrier_map' };
   const mapped = boxtalMappedStage(state);
   const worded = classifyWording(description, 'in_transit');
   if (mapped === 'in_transit' && worded.source !== 'none' && worded.stage === 'out_for_delivery') return worded;
@@ -37,8 +47,11 @@ export function boxtalStage(state: string | null, description: string): Classifi
   return worded.source === 'none' ? null : worded;
 }
 
-/** What the map says about one scan: its letter's stage, the delivery round its text names under letter C included. */
+/**
+ * What the map says about one scan: its letter's stage, the delivery round its text names under letter C and a
+ * substitute relay under letter D included.
+ */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (boxtalMappedStage(code) === 'in_transit' ? boxtalStage(code, wording)!.stage : boxtalMappedStage(code)),
+  stage: (code, wording) => (boxtalMappedStage(code) ? boxtalStage(code, wording)!.stage : undefined),
   gaps: [{ code: 'Z', note: 'Boxtal labels it "Other"; the collecting carrier\'s text decides.' }],
 };
