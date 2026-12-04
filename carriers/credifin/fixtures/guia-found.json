@@ -1,0 +1,27 @@
+{
+  "status": "success",
+  "data": {
+    "guia_info": {
+      "codigo_seguimiento": "120212210008415430",
+      "onombre": "REMITENTE EJEMPLO",
+      "otelefono": "0000000000",
+      "odomicilio": "CALLE EJEMPLO 100",
+      "dnombre": "DESTINATARIO EJEMPLO",
+      "dtelefono": null,
+      "ddomicilio": "CALLE EJEMPLO 200",
+      "guias_detalles_bulto": [
+        {
+          "etiqueta": "120212218233556"
+        }
+      ]
+    },
+    "dfilial": {
+      "nombre": "Sucursal Ejemplo",
+      "telefono": "0000000000",
+      "calle": "Calle Ejemplo",
+      "altura": "300",
+      "localidad": "Ejemplo",
+      "dias_atencion": "Lunes a viernes"
+    }
+  }
+}

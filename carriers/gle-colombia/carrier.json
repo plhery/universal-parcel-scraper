@@ -18,18 +18,61 @@
   "timezone": "America/Bogota",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "gle-colombia",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "eta",
+    "weight",
+    "service_name"
+  ],
   "portal": {
     "url": "https://agile.glecolombia.com/GLEWeb/Home/DetailsGuia?guia={trackingNumber}",
     "searchUrl": "https://www.glecolombia.com/es/rastreo",
     "helpUrl": "https://www.glecolombia.com/es/contactanos",
     "canaryUrl": "https://www.glecolombia.com/es/rastreo",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code",
+      "eta",
+      "weight",
+      "service_name",
+      "origin",
+      "destination",
+      "parcel_count",
+      "customer_reference",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "proof_of_delivery",
+      "related_tracking_numbers"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code",
+      "eta",
+      "weight",
+      "service_name"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "customer_reference",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "proof_of_delivery",
+      "related_tracking_numbers"
+    ],
     "unavailable": []
   },
   "links": [

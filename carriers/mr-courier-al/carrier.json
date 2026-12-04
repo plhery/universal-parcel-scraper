@@ -17,16 +17,30 @@
   "timezone": "Europe/Tirane",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "mr-courier-al",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://mrcourier.al/gjurmo-dergesen/",
     "helpUrl": "https://mrcourier.al/kontakt/",
     "canaryUrl": "https://mrcourier.al/gjurmo-dergesen/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
     "discarded": [],
     "unavailable": []
   },

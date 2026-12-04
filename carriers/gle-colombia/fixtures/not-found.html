@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> aGiLE</title>
+
+    <link rel="shortcut icon" type="image/ico" href="/GLEWeb/favicon.png">
+    <link rel="shortcut icon" />
+    <link href="/GLEWeb/Content/jquery-ui.css" rel="stylesheet"/>
+<link href="/GLEWeb/Content/jquery-ui.structure.css" rel="stylesheet"/>
+<link href="/GLEWeb/Content/jquery-ui.theme.css" rel="stylesheet"/>
+
+    <link href="/GLEWeb/Content/Bootstrap/bootstrap.css" rel="stylesheet"/>
+
+    <link href="/GLEWeb/Content/DataTables/dataTables.bootstrap4.min.css" rel="stylesheet"/>
+<link href="/GLEWeb/Content/DataTables/responsive.dataTables.min.css" rel="stylesheet"/>
+<link href="/GLEWeb/Content/DataTables/select.dataTables.min.css" rel="stylesheet"/>
+<link href="/GLEWeb/Content/DataTables/dataTables.checkboxes.min.css" rel="stylesheet"/>
+
+    <link href="/GLEWeb/Content/Select2/select2.css" rel="stylesheet"/>
+
+    <link href="/GLEWeb/Content/AirDatepicker/datepicker.css" rel="stylesheet"/>
+
+    <link href="/GLEWeb/Content/FullCalendar/core/main.css" rel="stylesheet"/>
+<link href="/GLEWeb/Content/FullCalendar/list/main.css" rel="stylesheet"/>
+<link href="/GLEWeb/Content/FullCalendar/timegrid/main.css" rel="stylesheet"/>
+<link href="/GLEWeb/Content/FullCalendar/bootstrap/main.css" rel="stylesheet"/>
+
+    <link href="/GLEWeb/Content/images/icons/font-awesome.css" rel="stylesheet"/>
+<link href="/GLEWeb/Content/animate-css.css" rel="stylesheet"/>
+<link href="/GLEWeb/Content/site.css" rel="stylesheet"/>
+
+    <link href="/GLEWeb/Content/SweetAlert2/sweetalert2.min.css" rel="stylesheet"/>
+
+    
+</head>
+<body>
+    
+    <a class="actionPQR" href="/GLEWeb/PQR/CreatePQR_Otros">
+        <span>
+            <i class="fa fa-exclamation-circle"></i>
+        </span>
+    </a>
+
+    <div class="action" id="action">
+        <span onclick="actionToggle()">
+            <i class="fa fa-search"></i>
+        </span>
+        <ul>
+            <li class="text-light text-center mb-3">
+                Rastrear guía
+            </li>
+            <li class="mb-3">
+                    <input id="GuiaExterna" type="text" class="form-control" placeholder="N. Guía" />
+            </li>
+            <li class="mb-3">
+                    <button onclick="valorGuiaExterno()" class="btn btn-primary btn-login w-100">Rastrear</button>
+
+            </li>
+        </ul>
+    </div>
+
+    <a class="actionPlus" href="/GLEWeb/Guias/Create">
+        <span>
+            <i class="fa fa-plus"></i>
+        </span>
+    </a>
+
+    <div class="container navbar-content">
+        <div class="container navbar-expand-lg bg-primary">
+            <nav class="navbar navbar-dark">
+
+<a class="navbar-brand" href="/GLEWeb/">aGiLE</a>                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarResponsive">
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item">
+                            <div class="form-inline my-2 my-lg-0">
+                                    <ul class="navbar-nav mr-auto">
+        <li class="nav-item">
+            <a href="/GLEWeb/Account/Login" class="nav-link" id="loginLink"><i class="fas fa-sign-in-alt"></i> Ingresar</a>
+        </li>
+    </ul>
+
+<script type="text/javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        // make it as accordion for smaller screens
+        if (window.innerWidth < 992) {
+
+            // close all inner dropdowns when parent is closed
+            document.querySelectorAll('.navbar .dropdown').forEach(function (everydropdown) {
+                everydropdown.addEventListener('hidden.bs.dropdown', function () {
+                    // after dropdown is hidden, then find all submenus
+                    this.querySelectorAll('.submenu').forEach(function (everysubmenu) {
+                        // hide every submenu as well
+                        everysubmenu.style.display = 'none';
+                    });
+                })
+            });
+
+            document.querySelectorAll('.dropdown-menu a').forEach(function (element) {
+                element.addEventListener('click', function (e) {
+                    let nextEl = this.nextElementSibling;
+                    if (nextEl && nextEl.classList.contains('submenu')) {
+                        // prevent opening link if link needs to open dropdown
+                        e.preventDefault();
+                        if (nextEl.style.display == 'block') {
+                            nextEl.style.display = 'none';
+                        } else {
+                            nextEl.style.display = 'block';
+                        }
+
+                    }
+                });
+            })
+        }
+        // end if innerWidth
+    });
+// DOMContentLoaded  end
+</script>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="ModalUnidadesPendientes" tabindex="-1" aria-labelledby="UnidadesModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="UnidadesModalLabel">UNIDADES</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <!--TABLA-->
+                    <table class="table" id="TableUnidades">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th scope="col">SKU</th>
+                                <th scope="col">PRODUCTO</th>
+                                <th scope="col">ESTIMADO</th>
+                                <th scope="col">RECEPCIONADO</th>
+                                <th scope="col">PACKING</th>
+                                <th scope="col">RET-DEV</th>
+                                <th scope="col">FALTANTE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row">1</th>
+                                <td>Mark</td>
+                                <td>Otto</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!--FIN TABLA-->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container body-content" style="background-color: #F7F7F7">
+        <br />
+        
+    <div>No existe o no se encuentra la guía</div>
+
+
+        <footer class="text-center small">
+            Copyright &copy; 2026
+            | <a href="#" data-toggle="modal" data-target="#ModalAcercaDe">Versión v3.001.126</a>
+        </footer>
+        <div class="modal fade" id="ModalAcercaDe" tabindex="-1" aria-labelledby="AcercaDeLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="AcercaDeLabel">Acerca de</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1"><strong>Plataforma:</strong> aGiLE</p>
+                <p class="mb-1"><strong>Versión:</strong> v3.001.126</p>
+                <p class="mb-1"><strong>Fecha de liberación:</strong> 11/03/2026 00:00</p>
+                <p class="mb-0"><strong>Ambiente:</strong> PRO</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <hr />
+    </div>
+
+    <script src="/GLEWeb/Scripts/jquery-3.5.1.js"></script>
+
+    <script src="/GLEWeb/Scripts/jquery.validate.js"></script>
+<script src="/GLEWeb/Scripts/jquery.validate.unobtrusive.js"></script>
+
+    <script src="/GLEWeb/Scripts/Bootstrap/bootstrap.js"></script>
+
+    <script src="/GLEWeb/Scripts/DataTables/jquery.dataTables.min.js"></script>
+<script src="/GLEWeb/Scripts/DataTables/dataTables.bootstrap4.min.js"></script>
+<script src="/GLEWeb/Scripts/DataTables/dataTables.responsive.min.js"></script>
+<script src="/GLEWeb/Scripts/DataTables/dataTables.buttons.min.js"></script>
+<script src="/GLEWeb/Scripts/DataTables/dataTables.select.min.js"></script>
+<script src="/GLEWeb/Scripts/DataTables/dataTables.checkboxes.min.js"></script>
+<script src="/GLEWeb/Scripts/DataTables/jszip.min.js"></script>
+<script src="/GLEWeb/Scripts/DataTables/pdfmake.min.js"></script>
+<script src="/GLEWeb/Scripts/DataTables/vfs_fonts.js"></script>
+<script src="/GLEWeb/Scripts/DataTables/buttons.html5.min.js"></script>
+
+    <script src="/GLEWeb/Scripts/Select2/select2.full.min.js"></script>
+
+    <script src="/GLEWeb/Scripts/jquery-ui.js"></script>
+
+    <script src="/GLEWeb/Scripts/AirDatepicker/datepicker.js"></script>
+<script src="/GLEWeb/Scripts/AirDatepicker/i18n/datepicker.es.js"></script>
+
+    <script src="/GLEWeb/Scripts/clipboard/clipboard.js"></script>
+
+    <script src="/GLEWeb/Scripts/SweetAlert2/sweetalert2.all.min.js"></script>
+
+    <script src="/GLEWeb/Scripts/FullCalendar/core/main.js"></script>
+<script src="/GLEWeb/Scripts/FullCalendar/core/locales-all.js"></script>
+<script src="/GLEWeb/Scripts/FullCalendar/daygrid/main.js"></script>
+<script src="/GLEWeb/Scripts/FullCalendar/interaction/main.js"></script>
+<script src="/GLEWeb/Scripts/FullCalendar/list/main.js"></script>
+<script src="/GLEWeb/Scripts/FullCalendar/luxon/main.js"></script>
+<script src="/GLEWeb/Scripts/FullCalendar/moment/main.js"></script>
+<script src="/GLEWeb/Scripts/FullCalendar/moment-timezone/main.js"></script>
+<script src="/GLEWeb/Scripts/FullCalendar/bootstrap/main.js"></script>
+<script src="/GLEWeb/Scripts/FullCalendar/rrule/main.js"></script>
+<script src="/GLEWeb/Scripts/FullCalendar/timegrid/main.js"></script>
+
+    <script src="/GLEWeb/Scripts/Util/Util.js"></script>
+
+    <script src="/GLEWeb/Scripts/Cross/Imprimir.js"></script>
+
+    
+
+    <style>
+        .overlay {
+            display: none;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 999;
+            background: rgba(255,255,255,0.8) url("../Content/images/loader.gif") center no-repeat;
+            background-size: 5%;
+        }
+
+        /* Make spinner image visible when body element has the loading class */
+        body.loading .overlay {
+            display: block;
+        }
+    </style>
+    <script type="text/javascript">
+        // Add remove loading class on body element depending on Ajax request status
+        $(document).on({
+            ajaxStart: function () {
+                $("body").addClass("loading");
+            },
+            ajaxStop: function () {
+                $("body").removeClass("loading");
+            }
+        });
+
+        $(document).ready(function () {
+            $("form").on("submit", function () {
+                // Muestra el overlay de carga
+                $("body").addClass("loading");
+            });
+        });
+
+        $(document).ready(function () {
+            $('.autocomplete').select2({
+                width: '100%'
+            });
+
+            var clipboard = new ClipboardJS('.btn-copy');
+        });
+
+        $(function () {
+            $('#tb-list').DataTable({
+                lengthMenu: [[10, 50, 100, -1], [10, 50, 100, "Todo"]],
+                bFilter: true,
+                scrollX: true,
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json' // Idioma en español
+                }
+            });
+        });
+
+        function actionToggle() {
+            var action = document.querySelector('#action');
+            action.classList.toggle('active')
+        }
+
+        $(function () {
+            $('#Guia').bind('input', function () {
+                $(this).val(function (_, v) {
+                    return v.replace(/\s+/g, '');
+                });
+            });
+        });
+
+        $(function () {
+            $('#GuiaExterna').bind('input', function () {
+                $(this).val(function (_, v) {
+                    return v.replace(/\s+/g, '');
+                });
+            });
+        });
+
+        $('#Guia').keypress(function (event) {
+            var keycode = (event.keyCode ? event.keyCode : event.which);
+            if (keycode == '13') {
+                valorGuia();
+            }
+            event.stopPropagation();
+        });
+
+        $('#GuiaExterna').keypress(function (event) {
+            var keycode = (event.keyCode ? event.keyCode : event.which);
+            if (keycode == '13') {
+                valorGuiaExterno();
+            }
+            event.stopPropagation();
+        });
+
+        function valorGuia() {
+            var urlDetails = '/GLEWeb/Guias/Details';
+            var nGuia = document.querySelector('#Guia').value;
+            var baseUrl = urlDetails + "?guia=" + encodeURIComponent(nGuia);
+
+            $.ajax({
+                url: baseUrl,
+                type: "GET",
+                dataType: "json",
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            }).done(function (data) {
+                if (data.cantidad === 0) {
+                    Swal.fire("Sin resultados", data.mensaje, "info");
+                } else if (data.cantidad === 1) {
+                    window.location.href = baseUrl;
+                } else {
+                    var html = '<table class="table table-sm text-left"><thead><tr><th>Guía</th><th>Guía proveedor</th><th>Fecha creación</th><th>Último estado</th><th>Activa</th><th></th></tr></thead><tbody>';
+                    $.each(data.items, function (i, g) {
+                        var link = urlDetails + "?guia=" + encodeURIComponent(g.guiaProveedor || g.guia);
+                        html += '<tr><td>' + $('<div>').text(g.guia).html() + '</td><td>' + $('<div>').text(g.guiaProveedor).html() + '</td><td>' + g.fechaCreacion + '</td><td>' + $('<div>').text(g.ultimoEstado || '').html() + '</td><td>' + (g.activa ? 'Sí' : 'No') + '</td>' +
+                            '<td><a href="' + link + '" target="_blank" rel="noopener">Ver</a></td></tr>';
+                    });
+                    html += '</tbody></table>';
+                    Swal.fire({ title: "Se encontraron varias guías", html: html, width: 800, confirmButtonText: "Cerrar" });
+                }
+            }).fail(function () {
+                window.location.href = baseUrl;
+            });
+        }
+
+        function valorGuiaExterno() {
+            var urlDetails = '/GLEWeb/Home/DetailsGuia';
+            var nGuia = document.querySelector('#GuiaExterna').value;
+            var baseUrl = urlDetails + "?guia=" + encodeURIComponent(nGuia);
+
+            $.ajax({
+                url: baseUrl,
+                type: "GET",
+                dataType: "json",
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            }).done(function (data) {
+                if (data.cantidad === 0) {
+                    Swal.fire("Sin resultados", data.mensaje, "info");
+                } else if (data.cantidad === 1) {
+                    window.location.href = baseUrl;
+                } else {
+                    var html = '<table class="table table-sm text-left"><thead><tr><th>Guía proveedor</th><th>Fecha creación</th><th>Último estado</th><th>Activa</th><th></th></tr></thead><tbody>';
+                    $.each(data.items, function (i, g) {
+                        var link = urlDetails + "?guia=" + encodeURIComponent(g.guiaProveedor);
+                        html += '<tr><td>' + $('<div>').text(g.guiaProveedor).html() + '</td><td>' + g.fechaCreacion + '</td><td>' + $('<div>').text(g.ultimoEstado || '').html() + '</td><td>' + (g.activa ? 'Sí' : 'No') + '</td>' +
+                            '<td><a href="' + link + '" target="_blank" rel="noopener">Ver</a></td></tr>';
+                    });
+                    html += '</tbody></table>';
+                    Swal.fire({ title: "Se encontraron varias guías", html: html, width: 800, confirmButtonText: "Cerrar" });
+                }
+            }).fail(function () {
+                window.location.href = baseUrl;
+            });
+        }
+    </script>
+</body>
+</html>

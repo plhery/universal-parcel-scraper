@@ -27008,7 +27008,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Argentina/Buenos_Aires",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "credifin",
+      "localClocks": true
     },
     "canaryUrl": "https://credifin.com.ar/seguimiento/",
     "trackingUrlTemplate": "https://credifin.com.ar/seguimiento/{trackingNumber}",
@@ -30888,7 +30889,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Moscow",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "dimex",
+      "localClocks": true,
+      "dateOnlyScans": true
     },
     "canaryUrl": "https://www.dimex.ws/",
     "trackingUrlTemplate": "https://www.dimex.ws/otslezhivanie-nakladnyh/?nomer={trackingNumber}&lng=rus",
@@ -45348,7 +45351,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Bogota",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "gle-colombia",
+      "localClocks": true
     },
     "canaryUrl": "https://www.glecolombia.com/es/rastreo",
     "trackingUrlTemplate": "https://agile.glecolombia.com/GLEWeb/Home/DetailsGuia?guia={trackingNumber}",
@@ -75012,7 +75016,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Tirane",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "mr-courier-al",
+      "localClocks": true
     },
     "canaryUrl": "https://mrcourier.al/gjurmo-dergesen/",
     "trackingSearchUrl": "https://mrcourier.al/gjurmo-dergesen/",
@@ -76947,7 +76952,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Moscow",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "nord-wheel",
+      "localClocks": true,
+      "dateOnlyScans": true
     },
     "canaryUrl": "https://nordw.ru/tracking/",
     "trackingUrlTemplate": "https://nordw.ru/tracking/?n={trackingNumber}",

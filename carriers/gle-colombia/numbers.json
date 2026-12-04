@@ -12,7 +12,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -29,7 +29,7 @@
           "ppl"
         ]
       },
-      "note": "A search engine's copy of G.L.E.'s own tracker page showed this guide on a shipment from Medellín to San Gil; the tracker no longer finds it."
+      "note": "A search engine's copy of G.L.E.'s own tracker page showed this guide on a shipment from Medellín to San Gil; the tracker's page shows its whole history, which the adapter's found fixture keeps."
     }
   ]
 }

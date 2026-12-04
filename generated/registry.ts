@@ -523,6 +523,7 @@ import { adapter as courierwalaExpress } from '../carriers/courierwala-express/a
 import { adapter as courrierSlr } from '../carriers/courrier-slr/adapter.js';
 import { adapter as craneWorldwide } from '../carriers/crane-worldwide/adapter.js';
 import { adapter as crcPost } from '../carriers/crc-post/adapter.js';
+import { adapter as credifin } from '../carriers/credifin/adapter.js';
 import { adapter as crhTransportation } from '../carriers/crh-transportation/adapter.js';
 import { adapter as cristaoShipping } from '../carriers/cristao-shipping/adapter.js';
 import { adapter as crossLogistics } from '../carriers/cross-logistics/adapter.js';
@@ -616,6 +617,7 @@ import { adapter as diamondLine } from '../carriers/diamond-line/adapter.js';
 import { adapter as dicargo } from '../carriers/dicargo/adapter.js';
 import { adapter as didaInternational } from '../carriers/dida-international/adapter.js';
 import { adapter as diera } from '../carriers/diera/adapter.js';
+import { adapter as dimex } from '../carriers/dimex/adapter.js';
 import { adapter as dingju } from '../carriers/dingju/adapter.js';
 import { adapter as dingshangTechnology } from '../carriers/dingshang-technology/adapter.js';
 import { adapter as dingxinYuntong } from '../carriers/dingxin-yuntong/adapter.js';
@@ -970,6 +972,7 @@ import { adapter as gintracom } from '../carriers/gintracom/adapter.js';
 import { adapter as giroCarga } from '../carriers/giro-carga/adapter.js';
 import { adapter as gjsguoji } from '../carriers/gjsguoji/adapter.js';
 import { adapter as gkGlobalKr } from '../carriers/gk-global-kr/adapter.js';
+import { adapter as gleColombia } from '../carriers/gle-colombia/adapter.js';
 import { adapter as glex } from '../carriers/glex/adapter.js';
 import { adapter as globalDeliveryNetwork } from '../carriers/global-delivery-network/adapter.js';
 import { adapter as globalExpressIn } from '../carriers/global-express-in/adapter.js';
@@ -1734,6 +1737,7 @@ import { adapter as morelink56 } from '../carriers/morelink56/adapter.js';
 import { adapter as morningGlobal } from '../carriers/morning-global/adapter.js';
 import { adapter as mountainMovers } from '../carriers/mountain-movers/adapter.js';
 import { adapter as movicarga } from '../carriers/movicarga/adapter.js';
+import { adapter as mrCourierAl } from '../carriers/mr-courier-al/adapter.js';
 import { adapter as mrlGlobal } from '../carriers/mrl-global/adapter.js';
 import { adapter as mrw } from '../carriers/mrw/adapter.js';
 import { adapter as msc } from '../carriers/msc/adapter.js';
@@ -1778,6 +1782,7 @@ import { adapter as nkLogistic } from '../carriers/nk-logistic/adapter.js';
 import { adapter as nmxTransportes } from '../carriers/nmx-transportes/adapter.js';
 import { adapter as noLimit } from '../carriers/no-limit/adapter.js';
 import { adapter as noest } from '../carriers/noest/adapter.js';
+import { adapter as nordWheel } from '../carriers/nord-wheel/adapter.js';
 import { adapter as norskGlobal } from '../carriers/norsk-global/adapter.js';
 import { adapter as northernAirCargo } from '../carriers/northern-air-cargo/adapter.js';
 import { adapter as northline } from '../carriers/northline/adapter.js';
@@ -3545,6 +3550,7 @@ export const REGISTRY: RegistryDefinition = {
     "courrier-slr": courrierSlr,
     "crane-worldwide": craneWorldwide,
     "crc-post": crcPost,
+    "credifin": credifin,
     "crh-transportation": crhTransportation,
     "cristao-shipping": cristaoShipping,
     "cross-logistics": crossLogistics,
@@ -3638,6 +3644,7 @@ export const REGISTRY: RegistryDefinition = {
     "dicargo": dicargo,
     "dida-international": didaInternational,
     "diera": diera,
+    "dimex": dimex,
     "dingju": dingju,
     "dingshang-technology": dingshangTechnology,
     "dingxin-yuntong": dingxinYuntong,
@@ -3992,6 +3999,7 @@ export const REGISTRY: RegistryDefinition = {
     "giro-carga": giroCarga,
     "gjsguoji": gjsguoji,
     "gk-global-kr": gkGlobalKr,
+    "gle-colombia": gleColombia,
     "glex": glex,
     "global-delivery-network": globalDeliveryNetwork,
     "global-express-in": globalExpressIn,
@@ -4756,6 +4764,7 @@ export const REGISTRY: RegistryDefinition = {
     "morning-global": morningGlobal,
     "mountain-movers": mountainMovers,
     "movicarga": movicarga,
+    "mr-courier-al": mrCourierAl,
     "mrl-global": mrlGlobal,
     "mrw": mrw,
     "msc": msc,
@@ -4800,6 +4809,7 @@ export const REGISTRY: RegistryDefinition = {
     "nmx-transportes": nmxTransportes,
     "no-limit": noLimit,
     "noest": noest,
+    "nord-wheel": nordWheel,
     "norsk-global": norskGlobal,
     "northern-air-cargo": northernAirCargo,
     "northline": northline,
@@ -6712,7 +6722,7 @@ export const REGISTRY: RegistryDefinition = {
     "cpszy": "universal",
     "crane-worldwide": "crane-worldwide",
     "crc-post": "crc-post",
-    "credifin": "universal",
+    "credifin": "credifin",
     "crh-transportation": "crh-transportation",
     "cristao-shipping": "cristao-shipping",
     "cross-logistics": "cross-logistics",
@@ -6833,7 +6843,7 @@ export const REGISTRY: RegistryDefinition = {
     "dicargo": "dicargo",
     "dida-international": "dida-international",
     "diera": "diera",
-    "dimex": "universal",
+    "dimex": "dimex",
     "dingju": "dingju",
     "dingshang-technology": "dingshang-technology",
     "dingxin-yuntong": "dingxin-yuntong",
@@ -7271,7 +7281,7 @@ export const REGISTRY: RegistryDefinition = {
     "giro-carga": "giro-carga",
     "gjsguoji": "gjsguoji",
     "gk-global-kr": "gk-global-kr",
-    "gle-colombia": "universal",
+    "gle-colombia": "gle-colombia",
     "glex": "glex",
     "global-business-tw": "universal",
     "global-delivery-network": "global-delivery-network",
@@ -8203,7 +8213,7 @@ export const REGISTRY: RegistryDefinition = {
     "movicarga": "movicarga",
     "movin": "universal",
     "movvi": "universal",
-    "mr-courier-al": "universal",
+    "mr-courier-al": "mr-courier-al",
     "mr-spedag": "universal",
     "mrl-global": "mrl-global",
     "mrw": "mrw",
@@ -8269,7 +8279,7 @@ export const REGISTRY: RegistryDefinition = {
     "noerpel": "universal",
     "noest": "noest",
     "nomex-kg": "universal",
-    "nord-wheel": "universal",
+    "nord-wheel": "nord-wheel",
     "nordbrief": "universal",
     "norsk-global": "norsk-global",
     "northern-air-cargo": "northern-air-cargo",

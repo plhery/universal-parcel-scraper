@@ -1607,6 +1607,10 @@ import { statusMap as collicare } from '../../carriers/collicare/status.js';
 import { statusMap as samus } from '../../carriers/samus/status.js';
 import { statusMap as pigeonExpress } from '../../carriers/pigeon-express/status.js';
 import { statusMap as transpress } from '../../carriers/transpress/status.js';
+import { statusMap as credifin } from '../../carriers/credifin/status.js';
+import { statusMap as gleColombia } from '../../carriers/gle-colombia/status.js';
+import { statusMap as dimex } from '../../carriers/dimex/status.js';
+import { statusMap as nordWheel } from '../../carriers/nord-wheel/status.js';
 import type { CarrierId, Stage } from '../../generated/catalog.js';
 import { statusMap as tondaGlobal } from '../../carriers/tonda-global/status.js';
 import { statusMap as yha } from '../../carriers/yha/status.js';
@@ -2352,6 +2356,10 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   samus,
   'pigeon-express': pigeonExpress,
   transpress,
+  credifin,
+  'gle-colombia': gleColombia,
+  dimex,
+  'nord-wheel': nordWheel,
   'a-1-delivery': delivro,
   'airport-courier-service': delivro,
   'atl-courier': delivro,

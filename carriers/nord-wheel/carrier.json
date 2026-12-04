@@ -18,17 +18,40 @@
   "timezone": "Europe/Moscow",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "nord-wheel",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "dateOnlyScans": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "eta"
+  ],
   "portal": {
     "url": "https://nordw.ru/tracking/?n={trackingNumber}",
     "searchUrl": "https://nordw.ru/tracking/",
     "helpUrl": "https://nordw.ru/contacts/",
     "canaryUrl": "https://nordw.ru/tracking/",
-    "shows": [],
-    "scraped": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "eta"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "eta"
+    ],
     "discarded": [],
     "unavailable": []
   },

@@ -1,4 +1,9 @@
 {
   "carrier": "gle-colombia",
-  "entries": []
+  "entries": [
+    {"code": "E100", "wording": "ENVÍO CREADO", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "State of the guide's creation and of the partner's consignment note; a platform arrival also comes under it, which its detail stages."},
+    {"code": "E200", "wording": "EN TRANSITO", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "State of trunk loads and manifests."},
+    {"wording": "INGRESO A PLATAFORMA", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Scan detail under E100 when the parcel reaches a platform; the town and manifest follow."},
+    {"wording": "INGRESO PLATAFORMA", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "The same detail without 'A'."}
+  ]
 }

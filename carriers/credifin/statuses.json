@@ -7,6 +7,7 @@
     {"wording": "En Distribución Domiciliaria.", "stage": "out_for_delivery", "language": "es", "confirmedBy": "portal"},
     {"wording": "En DEPOSITO", "stage": "in_transit", "language": "es", "confirmedBy": "portal", "note": "Event state shown with the origin branch, hub and delivery events; it means the parcel is in a Credifin depot."},
     {"wording": "En TRANSITO", "stage": "in_transit", "language": "es", "confirmedBy": "portal", "note": "Event state of the trips between hubs."},
-    {"wording": "Entregado", "stage": "delivered", "language": "es", "confirmedBy": "official-doc", "note": "Event state the current tracker page colours green; read from its script."}
+    {"wording": "Entregado", "stage": "delivered", "language": "es", "confirmedBy": "official-doc", "note": "Event state the current tracker page colours green; read from its script."},
+    {"wording": "Tu envío fue recibido. ¡Gracias por elegirnos!", "stage": "delivered", "language": "es", "confirmedBy": "source", "note": "The tracker page's line for the delivery record (entrega), which names the receiver after 'recibido'; the adapter drops the name."}
   ]
 }

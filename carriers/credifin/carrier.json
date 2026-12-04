@@ -18,18 +18,58 @@
   "timezone": "America/Argentina/Buenos_Aires",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "credifin",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://credifin.com.ar/seguimiento/{trackingNumber}",
     "searchUrl": "https://credifin.com.ar/seguimiento/",
     "helpUrl": "https://credifin.com.ar/faqs",
     "canaryUrl": "https://credifin.com.ar/seguimiento/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "canonical_tracking_number",
+      "parcel_count",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "contact_details",
+      "office_contact_details",
+      "office_opening_hours",
+      "proof_of_delivery",
+      "signatory"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "canonical_tracking_number",
+      "parcel_count",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "contact_details",
+      "office_contact_details",
+      "office_opening_hours",
+      "proof_of_delivery",
+      "signatory"
+    ],
     "unavailable": []
   },
   "links": [

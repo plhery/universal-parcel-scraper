@@ -1,6 +1,8 @@
 {
   "carrier": "nord-wheel",
   "entries": [
+    {"wording": "Груз выдан, заказ завершен", "stage": "delivered", "language": "ru", "confirmedBy": "live", "note": "The tracker's status for waybills from Nord Wheel's public API specification, with the day of the handover. The cargo was handed over and the order completed."},
+    {"wording": "Заявка отменена", "stage": "exception", "language": "ru", "confirmedBy": "live", "note": "The tracker's status for a waybill from Nord Wheel's public API specification, with the request's day alone. The order was cancelled."},
     {"code": "processing", "wording": "В планировании", "stage": "registered", "language": "ru", "confirmedBy": "official-doc", "note": "Status list in Nord Wheel's public API specification. The order is being planned."},
     {"code": "processing", "wording": "Заказ принят в работу", "stage": "registered", "language": "ru", "confirmedBy": "official-doc", "note": "Status list in Nord Wheel's public API specification. Short text the status call returns for the same key; its long form asks the sender to prepare the cargo and documents."},
     {"code": "pickup", "wording": "К забору", "stage": "registered", "language": "ru", "confirmedBy": "official-doc", "note": "Status list in Nord Wheel's public API specification. Awaiting collection from the sender."},

@@ -1,4 +1,10 @@
 {
   "carrier": "dimex",
-  "entries": []
+  "entries": [
+    {"wording": "Прием, подготовка к отправке", "stage": "accepted", "language": "ru", "confirmedBy": "portal", "note": "An archived lookup of a public waybill on DIMEX's tracker, the first row, dated without a time; DIMEX's tracking API documentation gives it as its example status. Taken in and prepared for dispatch."},
+    {"wording": "Отправление покинуло пункт отправки", "stage": "in_transit", "language": "ru", "confirmedBy": "portal", "note": "An archived lookup of a public waybill on DIMEX's tracker. The item left the office it was sent from."},
+    {"wording": "Отправление прибыло в пункт транзита", "stage": "in_transit", "language": "ru", "confirmedBy": "portal", "note": "An archived lookup of a public waybill on DIMEX's tracker, also for the arrival in the destination town. The item reached a transit office."},
+    {"wording": "Отправление покинуло пункт транзита", "stage": "in_transit", "language": "ru", "confirmedBy": "portal", "note": "An archived lookup of a public waybill on DIMEX's tracker. The item left a transit office."},
+    {"wording": "Отправление доставлено", "stage": "delivered", "language": "ru", "confirmedBy": "portal", "note": "An archived lookup of a public waybill on DIMEX's tracker, the last row, with the recipient's surname in its note column."}
+  ]
 }
