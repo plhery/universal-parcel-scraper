@@ -688,6 +688,10 @@ function providerWordingStage(description: string): Stage | undefined {
   // abroad and its own map reads them. ParcelsApp repeats the scan's place after USPS's wording.
   if (/^collect for pick ?up(?:, [^,]{1,80})?$/i.test(value)) return 'ready_for_pickup';
   if (/^payment of charges - item being held, addressee being notified(?:, [^,]{1,80})?$/i.test(value)) return 'customs';
+  // USPS's acceptance at its destination facility of a parcel a shipping partner brought there ("Accepted at USPS
+  // Facility"), as an aggregator words it with the facility after a comma, and an inbound line's acceptance at
+  // destination, as Joom Logistics' and International Bridge's maps read it: a hand-over on the way, not the acceptance.
+  if (/^acceptance at destination(?:, [^,]{1,80})?$/i.test(value)) return 'in_transit';
   // The UPU's measure after a missed delivery, the item held at the delivery office while its addressee is notified to
   // collect it, as 17TRACK relays it under its pickup status and as SpeedPAK's own map reads it.
   if (/^the item is being held, addressee being notified[.!]?$/i.test(value)) return 'ready_for_pickup';
