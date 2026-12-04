@@ -41,7 +41,8 @@ describe.each(cases)('$carrier native guest transport', entry => {
     expect((await instance.track({ number: entry.number })).events).toHaveLength(entry.count);
     expect(fetcher).toHaveBeenCalledTimes(entry.requests);
     await expect(instance.recognize!(entry.number)).resolves.toMatchObject(entry.carrier === 'lm-parcel'
-      ? { known: true, lastActivityAt: '2026-01-06T23:53:15.000Z' }
+      // LM Parcel's recognition reads its search alone, whose scan keeps the facility's wall clock without the offset.
+      ? { known: true, lastActivityLocal: '2026-01-06T15:53:15', finished: true }
       : { known: true, lastActivityAt: null, lastActivityLocal: '2026-01-06T12:43:00' });
   });
 

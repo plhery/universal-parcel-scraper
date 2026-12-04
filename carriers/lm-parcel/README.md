@@ -17,4 +17,9 @@ position details are omitted. There is no ETA in the observed reply.
 Retrieval uses the caller's transport and budget, with one network-only retry. Refusals, rate
 limits and malformed replies remain distinct, so enabled universal providers can still help.
 
+Recognition asks the search alone, with its whole budget and no retry: the search and the details
+together take two to three seconds on a cold connection, more than half of recognition's few
+seconds. A waybill the search binds to the whole reference is held, and the search's scan gives
+its wall clock and whether it was delivered.
+
 Run `LM_PARCEL_TRACKING_NUMBER=… LM_PARCEL_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/lm-parcel/adapter.live.test.ts` with private inputs.

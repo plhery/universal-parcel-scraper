@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { adapter } from './adapter.js';
 import { normalizeLmParcelNumber, parseLmParcel, parseLmParcelSummary } from './parser.js';
 import { lmParcelStage } from './status.js';
 
@@ -103,5 +105,20 @@ describe('LM Parcel guest history', () => {
     p.details.data[100].waybillNo += '1';
     expect(() => parseLmParcel(p.summary, p.details, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(normalizeLmParcelNumber(' lm 9746825104 ')).toBe(NUMBER);
+  });
+
+  it('recognizes a number from the bound search alone, with the whole budget, and absence only from the bound empty signature', async () => {
+    const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(json(fixture().summary))
+      .mockResolvedValueOnce(json(absent()))
+      .mockResolvedValueOnce(new Response('Forbidden', { status: 403 }));
+    const instance = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+    await expect(instance.recognize!(NUMBER, { budgetMs: 3_000 })).resolves.toEqual({ known: true, lastActivityLocal: '2026-01-06T15:53:15', finished: true });
+    expect(String(fetcher.mock.calls[0]![0])).toBe('https://www.lmparcel.com/route-soa/route/findwaybill');
+    await expect(instance.recognize!(NUMBER)).resolves.toEqual({ known: false });
+    await expect(instance.recognize!(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(instance.recognize!('LM974682510')).resolves.toEqual({ known: false });
+    expect(fetcher).toHaveBeenCalledTimes(3);
   });
 });

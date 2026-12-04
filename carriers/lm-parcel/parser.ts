@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { isLmParcelReference } from '../../core/detection/lmParcel.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
+import type { Recognition } from '../../core/adapter/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
@@ -51,6 +52,15 @@ export function parseLmParcelSummary(payload: unknown, raw: string): JsonObject 
   }
   if (identity(row.waybillNo) !== number || ![2, 3, 4, 5].includes(row.status as number)) throw new SchemaError(PROVIDER, 'LM Parcel returned an unbound parcel');
   return row;
+}
+
+/**
+ * What the bound search says of the parcel for recognition: the wall clock of its newest scan, which
+ * the search gives without the row's offset, and whether it was delivered.
+ */
+export function lmParcelSummaryActivity(row: JsonObject): Pick<Recognition, 'lastActivityLocal' | 'finished'> {
+  const local = typeof row.occurTime === 'number' && row.occurTime > 0 ? clock(row.occurTime, null).local_time : undefined;
+  return { ...(local ? { lastActivityLocal: local } : {}), ...(row.status === 4 ? { finished: true } : {}) };
 }
 
 function code(value: unknown): string {
