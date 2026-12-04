@@ -78493,6 +78493,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "tracking": {
       "mode": "automatic",
       "adapter": "neighbour-express",
+      "recognitionRank": 661,
       "browser": true
     },
     "canaryUrl": "https://neighbourexpress.com/track",
@@ -78512,7 +78513,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^N\\d{2}T\\dD\\d{10}$",
+        "confidence": "low"
+      }
+    ]
   },
   "nepal-can-move": {
     "displayName": "Nepal Can Move",
@@ -135021,7 +135027,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "navlungo": [],
   "ncs-courier": [],
   "nege": [],
-  "neighbour-express": [],
+  "neighbour-express": ["neighbour-express-1"],
   "nepal-can-move": [],
   "nepal-post": ["nepal-post-s10"],
   "netco-post": [],

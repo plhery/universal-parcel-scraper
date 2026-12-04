@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
@@ -115,9 +117,10 @@ describe('Neighbour Express return guest tracking', () => {
     expect(h.fetcher).not.toHaveBeenCalled(); expect(normalizeNeighbourNumber(NUMBER.toLowerCase())).toBe(NUMBER);
   });
 
-  it('dispatches selected-carrier tracking without an HTTP recognizer or a number rule', async () => {
+  it('dispatches selected-carrier tracking and leaves a return label out of HTTP recognition', async () => {
     const h = harness(); const a = adapter({ env: {}, recorder: NOOP_RECORDER, fetcher: h.fetcher, browserExecutablePath: null, trawl: new TrawlClient('https://trawl.invalid') });
-    expect(a.recognize).toBeUndefined(); expect(a.recognizeWithBrowser).toBeUndefined();
+    await expect(a.recognize!(NUMBER, {})).resolves.toEqual({ known: false }); expect(a.recognizeWithBrowser).toBeUndefined();
+    expect(h.fetcher).not.toHaveBeenCalled();
     const result = await createTracker({ providers: [], trawlUrl: 'https://trawl.invalid', fetcher: h.fetcher }).track({ number: NUMBER, carrier: 'neighbour-express' });
     expect(result).toMatchObject({ source: 'neighbour-express', result: { current_stage: 'delivered' } }); expect(result.result.events).toHaveLength(5);
     for (const number of [NUMBER, 'PARTNER746193820571']) {
@@ -211,6 +214,22 @@ describe('Neighbour Express shipment tracking', () => {
       [json('', 302), 'transport'], [json('<!doctype html><title>Just a moment</title>', 200, 'text/html'), 'challenge'],
       [json('not json', 200, 'text/plain'), 'schema'], [json('{', 200), 'schema']];
     for (const [reply, kind] of cases) await expect(shipmentHarness(reply).tracker.fetch(SHIPMENT)).rejects.toMatchObject({ kind });
+  });
+
+  it('offers N, two digits, T, a digit, D and ten digits, and recognizes a shipment through its route', async () => {
+    const offered = 'N25T4D9999999974';
+    expect(detectCarrierMatch(offered)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['neighbour-express'] });
+    expect(recognitionAskedCarriers(offered, { countryHint: 'CA' })).toContain('neighbour-express');
+    for (const other of ['N25T4R9999999974', 'N25T4D999999997', 'N25T4D99999999740', 'N5T4D9999999974', 'N25X4D9999999974']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('neighbour-express');
+    }
+    const known = shipmentHarness(json(shipmentFixture()));
+    const a = adapter({ env: {}, recorder: NOOP_RECORDER, fetcher: known.fetcher, browserExecutablePath: null, trawl: null });
+    await expect(a.recognize!(SHIPMENT, {})).resolves.toMatchObject({ known: true });
+    expect(String(known.fetcher.mock.calls[0]![0])).toBe(NEIGHBOUR_SHIPMENT_URL);
+    const missing = shipmentHarness(json(shipmentFixture('shipment-not-found')));
+    const b = adapter({ env: {}, recorder: NOOP_RECORDER, fetcher: missing.fetcher, browserExecutablePath: null, trawl: null });
+    await expect(b.recognize!(SHIPMENT, {})).resolves.toEqual({ known: false });
   });
 
   it('dispatches selected-carrier tracking to the shipment route without the browser service', async () => {

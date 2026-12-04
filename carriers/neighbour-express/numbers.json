@@ -26,6 +26,21 @@
         ]
       },
       "note": "The customer names Neighbour Express and publishes the whole return tracking reference. Its return-label guest route requires browser verification but no recipient postcode."
+    },
+    {
+      "number": "N25T4D9999999974",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-04",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "neighbour-express"
+        ]
+      },
+      "note": "Made-up number in the layout of a Canadian shipment a universal provider names Neighbour Express for: N, two digits, T, a digit, D and ten digits, whose first scan is the shipment data Neighbour Express's system generates. No public page shows one. Its serial sits far beyond the range in use."
     }
   ]
 }

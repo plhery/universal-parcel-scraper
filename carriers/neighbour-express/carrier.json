@@ -22,7 +22,10 @@
       "direct",
       "retry"
     ],
-    "browser": true
+    "browser": true,
+    "recognition": {
+      "rank": 661
+    }
   },
   "capabilities": [
     "history",
@@ -70,5 +73,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "neighbour-express-1",
+      "pattern": "^N\\d{2}T\\dD\\d{10}$",
+      "confidence": "low"
+    }
+  ]
 }

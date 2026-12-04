@@ -121,7 +121,7 @@ const BROWSER_ONLY: Readonly<Record<string, readonly (keyof Browsers)[]>> = {
   yunexpress: ['service', 'chromium'], 'Postal Ninja': ['service', 'chromium'],
 };
 /** Numbers a carrier above tracks over plain HTTP, without its browser. */
-const HTTP_NUMBERS: Readonly<Record<string, RegExp>> = { 'mondial-relay': /^FV\d{8}$/ };
+const HTTP_NUMBERS: Readonly<Record<string, RegExp>> = { 'mondial-relay': /^FV\d{8}$/, 'neighbour-express': /^(?!NR|N[A-Z0-9]{4}R)/ };
 
 const corpus = new Map(loadNumberCorpusFiles().map((file) => [file.carrier, file.records]));
 /** Synthetic numbers in the format of a carrier whose corpus has no public number yet. */

@@ -78488,6 +78488,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "neighbour-express",
+      "recognitionRank": 661,
       "browser": true
     },
     "canaryUrl": "https://neighbourexpress.com/track",
@@ -78507,7 +78508,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^N\\d{2}T\\dD\\d{10}$",
+        "confidence": "low"
+      }
+    ]
   },
   "nepal-can-move": {
     "displayName": "Nepal Can Move",

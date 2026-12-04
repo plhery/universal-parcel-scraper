@@ -1,4 +1,4 @@
-import type { AdapterEnvironment, AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { BudgetExceededError, ChallengeError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -99,5 +99,8 @@ export class NeighbourExpressTracker {
 
 export const adapter: AdapterFactory = environment => {
   const tracker = new NeighbourExpressTracker(environment);
-  return { id: 'neighbour-express', steps: ['trawl', 'direct', 'retry'], recordsSteps: true, track: (input, context) => tracker.fetch(input.number, context) };
+  return { id: 'neighbour-express', steps: ['trawl', 'direct', 'retry'], recordsSteps: true, track: (input, context) => tracker.fetch(input.number, context),
+    // Only the shipment route, which plain HTTP reads; a return label needs the verified browser route.
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+      () => accepted(() => normalizeNeighbourNumber(number)) && !isNeighbourReturn(normalizeNeighbourNumber(number))) };
 };
