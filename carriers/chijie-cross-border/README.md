@@ -17,6 +17,9 @@ Chijie runs a tenant of the LinkL (领科) logistics system at `cjkj.linkl.com.c
 
 No account, cookie, CAPTCHA or browser is needed. The header `appType: TRACKING-PC` is sent as the page sends it.
 
+The request, the reply's checks and the reading of the results are the system's, in [`linkl.ts`](linkl.ts), which
+[CNYT](../cnyt/README.md) also uses.
+
 ## Notes
 
 - The page also asks by customer reference (1) and 17TRACK number (12). The adapter asks by waybill (0) and transfer

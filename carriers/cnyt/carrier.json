@@ -1,0 +1,85 @@
+{
+  "id": "cnyt",
+  "displayName": "CNYT",
+  "aliases": [
+    "菜鸟运通",
+    "深圳市菜鸟运通国际货运代理有限公司",
+    "Cainiao Yuntong",
+    "cainiaoyuntong"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#e65100"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "cnyt",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta",
+    "destination_country",
+    "delivered_at",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://cnyt.linkl.com.cn/tracking/result.html?nos={trackingNumber}",
+    "searchUrl": "https://cnyt.linkl.com.cn/tracking/",
+    "canaryUrl": "https://cnyt.linkl.com.cn/tracking/result.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "eta",
+      "destination_country",
+      "delivered_at",
+      "offset_timestamps",
+      "parcel_count",
+      "delivery_tracking_number",
+      "signature"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "eta",
+      "destination_country",
+      "delivered_at",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "parcel_count",
+      "delivery_tracking_number",
+      "signature"
+    ],
+    "unavailable": [
+      "weight"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "cnyt.linkl.com.cn"
+      ],
+      "pathPattern": "^/tracking/result\\.html$",
+      "params": [
+        "nos"
+      ]
+    }
+  ],
+  "detection": []
+}

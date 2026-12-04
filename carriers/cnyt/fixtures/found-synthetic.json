@@ -1,0 +1,20 @@
+[
+  {
+    "no": "TEST0000000001",
+    "waybill": {
+      "waybillNo": "TEST0000000001",
+      "trackNo": "TEST0000000099",
+      "status": 100,
+      "info": { "pieceCount": 1, "receiveTime": 1763452800000, "estimatedDeliveryAt": 1764316800000 },
+      "recipient": { "countryCode": "US", "countryName": "美国" },
+      "sender": { "countryCode": "CN", "countryName": "中国" }
+    },
+    "lastTrack": { "time": 1763712000000, "location": "Hong Kong", "description": "Departed from origin facility", "status": 100 },
+    "trackItems": [
+      { "time": 1763712000000, "location": "Hong Kong", "description": "Departed from origin facility", "status": 100 },
+      { "time": 1763625600000, "location": "Nanchang", "description": "货物已入仓", "status": 100 },
+      { "time": 1763452800000, "location": "", "description": "Shipment information received", "status": 10 }
+    ],
+    "pieceTracks": []
+  }
+]
