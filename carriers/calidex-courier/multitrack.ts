@@ -4,8 +4,9 @@
  * The firm's tracking page, `/tracking/tracking`, asks
  * `GET /tracking/search?type=1&number=<guide>&user=0&recibo=0&guia=0&consol=0` on the same host,
  * without a session or token, and the host answers in JSON: the guide's movements, the guide
- * number again and, for a guide it holds nothing for, one empty reference. The firm names its own
- * movements, so each tenant brings the stages of the wordings seen on its tracker.
+ * number again and, for a guide it holds nothing for, one empty reference named after the search
+ * in the host's language. The firm names its own movements, so each tenant brings the stages of
+ * the wordings seen on its tracker.
  *
  * The host's firewall answers HTTP 406 to a client that names itself, and HTTP 500 to some, so the
  * request carries a browser's User-Agent.
@@ -62,9 +63,13 @@ export function multitrackSearchUrl(number: string, tenant: MultitrackTenant): s
   return `https://${tenant.host}/tracking/search?${query}`;
 }
 
+// The search's name in the empty reference: "Guía" on a host in Spanish, "Shipment" on one in English.
+const EMPTY_REFERENCE_LABELS: ReadonlySet<unknown> = new Set(['Guía', 'Shipment']);
+
 /**
  * Whether a reply is the tracker's answer for a guide it holds nothing for, and only that:
- * `[[],[{"type":"Guía","view":false,"number":""}],1,[],[],[]]`.
+ * `[[],[{"type":"Guía","view":false,"number":""}],1,[],[],[]]`, or the same with "Shipment" on a
+ * host in English.
  */
 export function isMultitrackNotFound(reply: unknown): boolean {
   if (!Array.isArray(reply) || reply.length !== 6 || reply[2] !== 1) return false;
@@ -72,7 +77,8 @@ export function isMultitrackNotFound(reply: unknown): boolean {
   const empty = (value: unknown) => Array.isArray(value) && value.length === 0;
   if (!empty(rows) || !empty(items) || !empty(images) || !empty(details) || !Array.isArray(references) || references.length !== 1) return false;
   const reference: unknown = references[0];
-  return isRecord(reference) && reference.number === '' && reference.view === false;
+  return isRecord(reference) && Object.keys(reference).length === 3 && EMPTY_REFERENCE_LABELS.has(reference.type)
+    && reference.number === '' && reference.view === false;
 }
 
 /**

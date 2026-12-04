@@ -37,6 +37,18 @@ it('takes only the platform\'s empty reference with nothing beside it as not fou
   for (const reply of [withRows, withItems, [], (missing as unknown[]).slice(0, 5)]) expect(isMultitrackNotFound(reply)).toBe(false);
 });
 
+it('takes the empty reference under the search\'s Spanish or English name only, with nothing added to it', async () => {
+  const labelled = (reference: Record<string, unknown>) => [[], [reference], 1, [], [], []];
+  expect(isMultitrackNotFound(labelled({ type: 'Shipment', view: false, number: '' }))).toBe(true);
+  for (const reference of [
+    { type: 'Warehouse', view: false, number: '' }, { view: false, number: '' }, { type: 'shipment', view: false, number: '' },
+    { type: 'Shipment', view: false, number: '', id: 1 }, { type: 'Shipment', view: true, number: '' },
+  ]) {
+    expect(isMultitrackNotFound(labelled(reference)), JSON.stringify(reference)).toBe(false);
+    await expect(once(Response.json(labelled(reference))).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'indeterminate' });
+  }
+});
+
 it('reads the firewall\'s refusal and a block page as a challenge, and another page as a malformed reply, never as not found', async () => {
   const refusal = new Response('<html><head><title>406 Not Acceptable</title></head></html>', { status: 406, headers: { 'Content-Type': 'text/html' } });
   await expect(once(refusal).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'challenge' });

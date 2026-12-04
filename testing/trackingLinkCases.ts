@@ -7239,6 +7239,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'encar-trading': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
   'inbox-logistic': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
   'halcon-global-cargo': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
+  'master-delivery': 'The firm’s TrackingPremium tracker opens on an empty form and submits the typed guide through its tracking API.',
 };
 
 export const trackingLinkCases: TrackingLinkCase[] = [...firstCases, ...moreCases, ...laterCases];

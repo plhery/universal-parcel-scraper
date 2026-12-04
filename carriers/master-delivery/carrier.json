@@ -1,0 +1,56 @@
+{
+  "id": "master-delivery",
+  "displayName": "Master Delivery",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "US",
+      "VE",
+      "CO"
+    ]
+  },
+  "brand": {
+    "color": "#a00e1e"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "master-delivery",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://masterdelivery.multitrack.trackingpremium.us/tracking/tracking",
+    "searchUrl": "https://masterdelivery.multitrack.trackingpremium.us/tracking/tracking",
+    "canaryUrl": "https://masterdelivery.multitrack.trackingpremium.us/tracking/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "remarks",
+      "parcel_count",
+      "weight"
+    ],
+    "unavailable": [],
+    "siteName": "Master Delivery TrackingPremium"
+  },
+  "links": [],
+  "detection": []
+}

@@ -1710,6 +1710,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   susencargos: ['GLTEST0104'],
   encoenvios: ['GLTEST0105'],
   encolombia: ['GLTEST0106'],
+  'master-delivery': ['QZXTPK9W7V4'],
 };
 
 function credential(validator: string, number: string, carrier: string): string {
