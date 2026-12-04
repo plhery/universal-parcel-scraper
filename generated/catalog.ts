@@ -20683,7 +20683,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Vienna",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cargo-partner"
     },
     "canaryUrl": "https://public-tracking.cargo-partner.com/",
     "trackingSearchUrl": "https://public-tracking.cargo-partner.com/",
@@ -26453,7 +26453,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Montevideo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cot-uy",
+      "localClocks": true
     },
     "canaryUrl": "https://www.cot.com.uy/encomiendas",
     "trackingSearchUrl": "https://www.cot.com.uy/encomiendas",
@@ -31818,7 +31819,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Caracas",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "domesa",
+      "localClocks": true
     },
     "canaryUrl": "https://www.portal.domesa.com.ve/",
     "trackingSearchUrl": "https://www.portal.domesa.com.ve/",
@@ -31918,7 +31920,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Bogota",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "domina",
+      "localClocks": true
     },
     "canaryUrl": "https://tracking.domina.com.co/",
     "trackingSearchUrl": "https://tracking.domina.com.co/",
@@ -106920,7 +106923,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Costa_Rica",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tracopa",
+      "localClocks": true
     },
     "canaryUrl": "https://www.tracopacr.com/Servicios_encomiendas",
     "trackingSearchUrl": "https://www.tracopacr.com/Servicios_encomiendas",
@@ -106997,7 +107001,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/New_York",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "trailer-bridge"
     },
     "canaryUrl": "https://quicktrack.trailerbridge.com/",
     "trackingSearchUrl": "https://quicktrack.trailerbridge.com/",

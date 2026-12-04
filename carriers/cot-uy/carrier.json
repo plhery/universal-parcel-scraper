@@ -16,17 +16,39 @@
   "timezone": "America/Montevideo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "cot-uy",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://www.cot.com.uy/encomiendas",
     "helpUrl": "https://www.cot.com.uy/contacto",
     "canaryUrl": "https://www.cot.com.uy/encomiendas",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "origin",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "origin",
+      "destination"
+    ],
     "unavailable": []
   },
   "links": [],

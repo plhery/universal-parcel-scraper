@@ -351,6 +351,7 @@ import { adapter as cangyangInternational } from '../carriers/cangyang-internati
 import { adapter as canpar } from '../carriers/canpar/adapter.js';
 import { adapter as capitolExpressAndWarehousing } from '../carriers/capitol-express-and-warehousing/adapter.js';
 import { adapter as cardinalMessenger } from '../carriers/cardinal-messenger/adapter.js';
+import { adapter as cargoPartner } from '../carriers/cargo-partner/adapter.js';
 import { adapter as cargobus } from '../carriers/cargobus/adapter.js';
 import { adapter as cargologic } from '../carriers/cargologic/adapter.js';
 import { adapter as cargolux } from '../carriers/cargolux/adapter.js';
@@ -509,6 +510,7 @@ import { adapter as corridaDoTempo } from '../carriers/corrida-do-tempo/adapter.
 import { adapter as coscoShippingLines } from '../carriers/cosco-shipping-lines/adapter.js';
 import { adapter as coship } from '../carriers/coship/adapter.js';
 import { adapter as costcoLogistics } from '../carriers/costco-logistics/adapter.js';
+import { adapter as cotUy } from '../carriers/cot-uy/adapter.js';
 import { adapter as cotaxi } from '../carriers/cotaxi/adapter.js';
 import { adapter as courierCenter } from '../carriers/courier-center/adapter.js';
 import { adapter as courierExpressMalta } from '../carriers/courier-express-malta/adapter.js';
@@ -642,8 +644,10 @@ import { adapter as dobropost } from '../carriers/dobropost/adapter.js';
 import { adapter as dohrnTransfer } from '../carriers/dohrn-transfer/adapter.js';
 import { adapter as domainLogistics } from '../carriers/domain-logistics/adapter.js';
 import { adapter as domainWide } from '../carriers/domain-wide/adapter.js';
+import { adapter as domesa } from '../carriers/domesa/adapter.js';
 import { adapter as domex } from '../carriers/domex/adapter.js';
 import { adapter as domexDo } from '../carriers/domex-do/adapter.js';
+import { adapter as domina } from '../carriers/domina/adapter.js';
 import { adapter as dongangInternational } from '../carriers/dongang-international/adapter.js';
 import { adapter as dongdiInternational } from '../carriers/dongdi-international/adapter.js';
 import { adapter as dongdu } from '../carriers/dongdu/adapter.js';
@@ -2527,7 +2531,9 @@ import { adapter as tpLogisticsTh } from '../carriers/tp-logistics-th/adapter.js
 import { adapter as trablisaExpres } from '../carriers/trablisa-expres/adapter.js';
 import { adapter as trackingsGe } from '../carriers/trackings-ge/adapter.js';
 import { adapter as trackon } from '../carriers/trackon/adapter.js';
+import { adapter as tracopa } from '../carriers/tracopa/adapter.js';
 import { adapter as tracxLogis } from '../carriers/tracx-logis/adapter.js';
+import { adapter as trailerBridge } from '../carriers/trailer-bridge/adapter.js';
 import { adapter as tramaco } from '../carriers/tramaco/adapter.js';
 import { adapter as transCal } from '../carriers/trans-cal/adapter.js';
 import { adapter as transExpressLk } from '../carriers/trans-express-lk/adapter.js';
@@ -3378,6 +3384,7 @@ export const REGISTRY: RegistryDefinition = {
     "canpar": canpar,
     "capitol-express-and-warehousing": capitolExpressAndWarehousing,
     "cardinal-messenger": cardinalMessenger,
+    "cargo-partner": cargoPartner,
     "cargobus": cargobus,
     "cargologic": cargologic,
     "cargolux": cargolux,
@@ -3536,6 +3543,7 @@ export const REGISTRY: RegistryDefinition = {
     "cosco-shipping-lines": coscoShippingLines,
     "coship": coship,
     "costco-logistics": costcoLogistics,
+    "cot-uy": cotUy,
     "cotaxi": cotaxi,
     "courier-center": courierCenter,
     "courier-express-malta": courierExpressMalta,
@@ -3669,8 +3677,10 @@ export const REGISTRY: RegistryDefinition = {
     "dohrn-transfer": dohrnTransfer,
     "domain-logistics": domainLogistics,
     "domain-wide": domainWide,
+    "domesa": domesa,
     "domex": domex,
     "domex-do": domexDo,
+    "domina": domina,
     "dongang-international": dongangInternational,
     "dongdi-international": dongdiInternational,
     "dongdu": dongdu,
@@ -5554,7 +5564,9 @@ export const REGISTRY: RegistryDefinition = {
     "trablisa-expres": trablisaExpres,
     "trackings-ge": trackingsGe,
     "trackon": trackon,
+    "tracopa": tracopa,
     "tracx-logis": tracxLogis,
+    "trailer-bridge": trailerBridge,
     "tramaco": tramaco,
     "trans-cal": transCal,
     "trans-express-lk": transExpressLk,
@@ -6519,7 +6531,7 @@ export const REGISTRY: RegistryDefinition = {
     "cargo-expreso": "universal",
     "cargo-express-mk": "universal",
     "cargo-international": "universal",
-    "cargo-partner": "universal",
+    "cargo-partner": "cargo-partner",
     "cargo-trans-logistik": "universal",
     "cargo24": "universal",
     "cargoboard": "universal",
@@ -6703,7 +6715,7 @@ export const REGISTRY: RegistryDefinition = {
     "cosco-shipping-lines": "cosco-shipping-lines",
     "coship": "coship",
     "costco-logistics": "costco-logistics",
-    "cot-uy": "universal",
+    "cot-uy": "cot-uy",
     "cotaxi": "cotaxi",
     "coupang-logistics": "universal",
     "courier-center": "courier-center",
@@ -6872,10 +6884,10 @@ export const REGISTRY: RegistryDefinition = {
     "dohrn-transfer": "dohrn-transfer",
     "domain-logistics": "domain-logistics",
     "domain-wide": "domain-wide",
-    "domesa": "universal",
+    "domesa": "domesa",
     "domex": "domex",
     "domex-do": "domex-do",
-    "domina": "universal",
+    "domina": "domina",
     "dongang-international": "dongang-international",
     "dongdi-international": "dongdi-international",
     "dongdu": "dongdu",
@@ -9211,9 +9223,9 @@ export const REGISTRY: RegistryDefinition = {
     "trablisa-expres": "trablisa-expres",
     "trackings-ge": "trackings-ge",
     "trackon": "trackon",
-    "tracopa": "universal",
+    "tracopa": "tracopa",
     "tracx-logis": "tracx-logis",
-    "trailer-bridge": "universal",
+    "trailer-bridge": "trailer-bridge",
     "tramaco": "tramaco",
     "trans-cal": "trans-cal",
     "trans-express-lk": "trans-express-lk",

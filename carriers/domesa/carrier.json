@@ -18,17 +18,57 @@
   "timezone": "America/Caracas",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "domesa",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "eta",
+    "weight"
+  ],
   "portal": {
     "searchUrl": "https://www.portal.domesa.com.ve/",
     "helpUrl": "https://www.portal.domesa.com.ve/contacto/",
     "canaryUrl": "https://www.portal.domesa.com.ve/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "delivered_at",
+      "weight",
+      "parcel_count",
+      "origin",
+      "destination",
+      "sender_name",
+      "recipient_name",
+      "signatory",
+      "addresses"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "weight"
+    ],
+    "discarded": [
+      "delivered_at",
+      "parcel_count",
+      "origin",
+      "destination",
+      "sender_name",
+      "recipient_name",
+      "signatory",
+      "addresses"
+    ],
     "unavailable": []
   },
   "links": [],

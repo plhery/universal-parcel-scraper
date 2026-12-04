@@ -17,17 +17,41 @@
   "timezone": "America/Costa_Rica",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "tracopa",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://www.tracopacr.com/Servicios_encomiendas",
     "helpUrl": "https://www.tracopacr.com/Contactenos",
     "canaryUrl": "https://www.tracopacr.com/Servicios_encomiendas",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "progress_rail",
+      "origin",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "progress_rail"
+    ],
+    "discarded": [
+      "origin",
+      "destination"
+    ],
     "unavailable": []
   },
   "links": [],

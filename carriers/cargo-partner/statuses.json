@@ -1,4 +1,26 @@
 {
   "carrier": "cargo-partner",
-  "entries": []
+  "entries": [
+    {"code": "DRAFT", "wording": "Draft", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status DRAFT, in its locale file: a booking still being written."},
+    {"code": "SUBMITTED", "wording": "Submitted", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status SUBMITTED: the booking was sent to the forwarder."},
+    {"code": "ACCEPTED", "wording": "Accepted", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status ACCEPTED: the forwarder accepted the booking, before it has the cargo."},
+    {"code": "OPEN", "wording": "Open", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status OPEN: the shipment is booked."},
+    {"code": "APPROVAL_BY_DECISION_MAKER_REQUIRED", "wording": "Approval by Decisionmaker required", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status APPROVAL_BY_DECISION_MAKER_REQUIRED: the booking waits for the customer's approval."},
+    {"code": "DECLINED_BY_DECISION_MAKER", "wording": "Declined by Decisionmaker", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status DECLINED_BY_DECISION_MAKER: the customer declined the booking."},
+    {"code": "DECLINED", "wording": "Declined", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status DECLINED: the booking was declined."},
+    {"code": "CARGO_EXPECTED_FOR_TRANSPORT", "wording": "Cargo expected for Transport", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status CARGO_EXPECTED_FOR_TRANSPORT: the forwarder awaits the cargo."},
+    {"code": "CARGO_READY_FOR_TRANSPORT", "wording": "Cargo ready for Transport", "stage": "registered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status CARGO_READY_FOR_TRANSPORT: the shipper has the cargo ready, not yet collected."},
+    {"code": "PICKED_UP", "wording": "Picked up", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status PICKED_UP: the forwarder collected the cargo."},
+    {"code": "DEPARTED", "wording": "Departed (first)", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status DEPARTED: the cargo left its first port, airport or terminal."},
+    {"code": "ARRIVED", "wording": "Arrived (last)", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status ARRIVED: the cargo reached its last port, airport or terminal, before delivery."},
+    {"code": "DELIVERED", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status DELIVERED."},
+    {"code": "CLOSED", "wording": "Closed", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status CLOSED: the forwarder closed its file, which says nothing of the cargo; the milestones set the stage."},
+    {"code": "CANCELED", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status CANCELED."},
+    {"code": "CANCELED_DUE_TO_MERGING", "wording": "Cancelled due to merging", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "The tracker's English label for shipment status CANCELED_DUE_TO_MERGING: the shipment was merged into another, which goes on under its own SPOT ID."},
+    {"wording": "PICKED UP", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "A milestone type the tracker's replies give: the cargo was collected."},
+    {"wording": "DEPARTED", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A milestone type the tracker's replies give: the cargo left a port, airport or terminal."},
+    {"wording": "ARRIVED", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A milestone type the tracker's replies give: the cargo reached a port, airport or terminal."},
+    {"wording": "UNLOADED FROM VESSEL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A milestone type the tracker's replies give: the cargo was discharged at the port."},
+    {"wording": "DELIVERED", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A milestone type the tracker's replies give: the cargo was delivered."}
+  ]
 }

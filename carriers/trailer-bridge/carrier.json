@@ -18,17 +18,42 @@
   "timezone": "America/New_York",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "trailer-bridge",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "eta"
+  ],
   "portal": {
     "searchUrl": "https://quicktrack.trailerbridge.com/",
     "canaryUrl": "https://quicktrack.trailerbridge.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "remarks",
+      "related_tracking_numbers",
+      "vessel",
+      "origin",
+      "destination",
+      "eta"
+    ],
+    "scraped": [
+      "status",
+      "eta"
+    ],
+    "discarded": [
+      "remarks",
+      "related_tracking_numbers",
+      "vessel",
+      "origin",
+      "destination"
+    ],
+    "unavailable": [
+      "history",
+      "scan_times"
+    ]
   },
   "links": [],
   "detection": []

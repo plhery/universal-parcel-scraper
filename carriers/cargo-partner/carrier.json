@@ -17,16 +17,41 @@
   "timezone": "Europe/Vienna",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "cargo-partner",
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "searchUrl": "https://public-tracking.cargo-partner.com/",
     "canaryUrl": "https://public-tracking.cargo-partner.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "customer_reference",
+      "origin_country",
+      "destination_country",
+      "progress_rail",
+      "service_name"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "customer_reference",
+      "origin_country",
+      "destination_country",
+      "progress_rail",
+      "service_name"
+    ],
     "unavailable": []
   },
   "links": [],

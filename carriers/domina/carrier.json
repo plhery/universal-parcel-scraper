@@ -17,18 +17,44 @@
   "timezone": "America/Bogota",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "domina",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "searchUrl": "https://tracking.domina.com.co/",
     "helpUrl": "https://domina.com.co/contactanos/",
     "canaryUrl": "https://tracking.domina.com.co/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "sender_name",
+      "recipient_name",
+      "origin",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "sender_name",
+      "recipient_name",
+      "origin",
+      "destination"
+    ],
+    "unavailable": [
+      "location",
+      "proof_of_delivery"
+    ]
   },
   "links": [],
   "detection": []
