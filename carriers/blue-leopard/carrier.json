@@ -1,0 +1,87 @@
+{
+  "id": "blue-leopard",
+  "displayName": "Blue Leopard",
+  "aliases": [
+    "蓝豹云仓",
+    "蓝豹云仓供应链",
+    "深圳市蓝豹云仓供应链有限公司",
+    "LAMBAOYUNCANG",
+    "Blue Leopard Supply Chain",
+    "lb-56"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1c5fc4"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "blue-leopard",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta",
+    "destination_country",
+    "delivered_at",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://lby.linkl.com.cn/tracking/result.html?nos={trackingNumber}",
+    "searchUrl": "https://lby.linkl.com.cn/tracking/",
+    "canaryUrl": "https://lby.linkl.com.cn/tracking/result.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "eta",
+      "destination_country",
+      "delivered_at",
+      "offset_timestamps",
+      "parcel_count",
+      "delivery_tracking_number",
+      "signature"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "eta",
+      "destination_country",
+      "delivered_at",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "parcel_count",
+      "delivery_tracking_number",
+      "signature"
+    ],
+    "unavailable": [
+      "weight"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "lby.linkl.com.cn"
+      ],
+      "pathPattern": "^/tracking/result\\.html$",
+      "params": [
+        "nos"
+      ]
+    }
+  ],
+  "detection": []
+}
