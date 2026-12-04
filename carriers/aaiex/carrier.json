@@ -1,0 +1,88 @@
+{
+  "id": "aaiex",
+  "displayName": "AAIEX",
+  "aliases": [
+    "AAIEX国际物流",
+    "湖州美航国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "AU",
+      "CN",
+      "GB",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#1a5fb4"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "aaiex",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "weight"
+  ],
+  "portal": {
+    "searchUrl": "https://www.aaiex.com/tracking",
+    "canaryUrl": "https://www.aaiex.com/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "parcel_count",
+      "order_reference"
+    ],
+    "scraped": [
+      "history",
+      "location",
+      "destination_country",
+      "weight"
+    ],
+    "discarded": [
+      "status",
+      "parcel_count",
+      "order_reference",
+      "sender_address"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "delivery_tracking_number"
+    ],
+    "url": "https://www.aaiex.com/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}"
+  },
+  "links": [
+    {
+      "domains": [
+        "www.aaiex.com",
+        "aaiex.com"
+      ],
+      "pathPattern": "^/tracking$",
+      "params": [
+        "tracknum"
+      ]
+    },
+    {
+      "domains": [
+        "www.aaiex.com"
+      ],
+      "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+      "params": [
+        "cno"
+      ]
+    }
+  ],
+  "detection": []
+}
