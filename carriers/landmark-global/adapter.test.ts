@@ -247,6 +247,19 @@ describe('Landmark direct retrieval', () => {
     for (const number of ['LTN0000000', 'LTN0000000000', 'LTN000000009N2', 'LTN000000009N11']) expect(() => normalizeLandmarkNumber(number)).toThrow(InvalidInputError);
     expect(normalizeLandmarkNumber('ltn-000000009 n1')).toBe('LTN000000009N1');
   });
+  it('recognizes a parcel its search finds by the LTN or by a reference it lists, and not one it misses', async () => {
+    const reference = load(nineDigitFixture()); reference('.shipment-details-col div').text('UD999999995BE');
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(nineDigitFixture()))
+      .mockResolvedValueOnce(new Response(reference.html()))
+      .mockResolvedValueOnce(new Response(negative('UD999999995BE')));
+    const instance = adapter({ fetcher, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} });
+    await expect(instance.recognize!('LTN000000009')).resolves.toMatchObject({ known: true });
+    await expect(instance.recognize!('UD999999995BE')).resolves.toMatchObject({ known: true });
+    await expect(instance.recognize!('UD999999995BE')).resolves.toEqual({ known: false });
+    await expect(instance.recognize!('LTN1')).resolves.toEqual({ known: false });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
   it('uses one fresh anonymous GET without a bootstrap or API credentials', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(fixture()));
     const instance = adapter({ fetcher, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} });
