@@ -1695,7 +1695,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   babyxpress,
   agroxpress,
   'kawan-hantar': kawanHantar,
-  'apm-logistics': apmLogistics, gintracom, 'transglobal-express': transglobalExpress, 'turkon-line': turkonLine, 'hapag-lloyd': hapagLloyd, 'biman-bangladesh': bimanBangladesh, cargolux, cargologic,
+  'apm-logistics': apmLogistics, gintracom, 'transglobal-express': transglobalExpress, 'turkon-line': turkonLine, 'hapag-lloyd': hapagLloyd, 'biman-bangladesh': bimanBangladesh, 'tarom-cargo': bimanBangladesh, cargolux, cargologic,
   'copa-airlines-cargo': copaAirlinesCargo,
   'airasia-cargo': airasiaCargo,
   'daytona-express': daytonaExpress,

@@ -18,7 +18,7 @@ cookie or paid solver is needed.
 ## Notes
 
 - [freightAero.ts](freightAero.ts) reads any airline the tracker lists; Biman passes its code and
-  prefix. The tracker also serves other airlines that can reuse it once public samples exist.
+  prefix. [TAROM Cargo](../tarom-cargo/README.md) reads it with its own.
 - Events are staged by their status label, as [statuses.json](statuses.json) says. Places come
   from the bold airport names in each event's text, as "Dhaka (DAC)".
 - Event times are the station's wall clock without a zone. The tracker orders events by sequence
