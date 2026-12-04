@@ -2,7 +2,7 @@ import { isJAndTBrReference } from '../../core/detection/jAndTBr.js';
 import { ChallengeError, InvalidInputError, NoHistoryError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
+import { calendarDay, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { isJAndTBrPageLine, jAndTBrStage } from './status.js';
 export const PROVIDER = 'J&T Express Brazil';
@@ -13,12 +13,20 @@ export function normalizeJAndTBrNumber(raw: string): string {
   if (!isJAndTBrReference(raw)) throw new InvalidInputError(PROVIDER, 'J&T Brazil needs its fifteen-digit domestic waybill');
   return raw.trim();
 }
-function clock(raw: unknown): Pick<CarrierEvent, 'time' | 'local_time'> {
+/**
+ * J&T's scan clocks are Brasília time across Brazil, in its western states too: scans at its Mato Grosso and Rondônia
+ * centres reach the tracker before their wall clock comes round on the local one, an hour behind.
+ */
+const CLOCK_ZONE = 'America/Sao_Paulo';
+function clock(raw: unknown): Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis'> {
   const m = typeof raw === 'string' && /^(20\d{2})[-/](\d{2})[-/](\d{2})[ T]([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?(Z|[+-]\d{2}:?\d{2})?$/.exec(raw);
   const day = m && calendarDay(Number(m[1]), Number(m[2]), Number(m[3]));
   if (!m || !day) throw new SchemaError(PROVIDER, 'J&T Brazil returned an invalid scan clock');
   const wall = `${day}T${m[4]}:${m[5]}:${m[6] ?? '00'}`;
-  if (!m[7]) return { local_time: wall };
+  if (!m[7]) {
+    const time = isoTime(wall, CLOCK_ZONE)?.iso;
+    return time ? { time, local_time: wall, time_zone: CLOCK_ZONE, time_zone_basis: 'carrier' } : { local_time: wall };
+  }
   const time = wall + m[7];
   if (!explicitOffsetTime(time)) throw new SchemaError(PROVIDER, 'J&T Brazil returned an invalid stated offset');
   return { time };

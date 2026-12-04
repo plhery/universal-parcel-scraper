@@ -24,11 +24,13 @@ function harness(rows = [capture()], extra: Record<string, unknown> = {}) {
 describe('J&T Brazil guest history', () => {
   it('retains all source milestones and wall clocks while excluding private fields', () => {
     const result = parseJAndTBr(fixture(), NUMBER);
-    expect(result).toMatchObject({ current_stage: 'delivered', last_update: null, last_update_local: '2026-01-20T16:33:39' });
+    expect(result).toMatchObject({ current_stage: 'delivered', last_update: '2026-01-20T16:33:39-03:00', last_update_local: '2026-01-20T16:33:39' });
     expect(result.events).toHaveLength(10);
     expect(result.events!.map(e => e.stage)).toEqual(['delivered', 'out_for_delivery', 'out_for_delivery',
       'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted']);
-    expect(result.events!.every(e => e.local_time && !e.time)).toBe(true);
+    // On Brasília's clock, wherever the scan was.
+    expect(result.events!.every(e => e.local_time && e.time?.endsWith('-03:00') && e.time_zone === 'America/Sao_Paulo'
+      && e.time_zone_basis === 'carrier')).toBe(true);
     expect(result.summary_only).toBeUndefined(); expect(result.history_truncated).toBeUndefined();
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|private\.invalid|remark|signature|staff/i);
   });

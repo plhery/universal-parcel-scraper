@@ -24,7 +24,9 @@ than a confirmed missing waybill. Malformed replies, verification
 refusals, rate limits and other HTTP failures stay distinct. A refusal that is neither a
 challenge nor a rate limit stays a schema failure that keeps J&T's code and flag. An
 unavailable tracking page or browser service is a transport failure. The adapter
-retains every dated milestone and its provider code, preserving offset-free wall clocks.
+retains every dated milestone and its provider code. Its wall clocks are Brasília time everywhere,
+the western states included, where scans reach the tracker before their wall clock comes round
+on the local one; they are read on Brasília's clock and kept.
 Each scan is worded with the line the tracking page shows for it, its bracketed city becoming
 the place: J&T's status reads "Em transferencia" for every arrival and departure alike, while the
 line names the centres. A collection's line names the courier, masked, then adds a contact note
