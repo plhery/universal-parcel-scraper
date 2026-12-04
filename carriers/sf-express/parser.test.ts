@@ -145,6 +145,10 @@ describe('SF Express public route parsing', () => {
     expect(sfExpressEventStatus('517', '', 'At the recipient’s request, the shipment forwarding application has been submitted and is currently '
       + 'under processing. We have accepted your request.')).toEqual({ stage: 'in_transit', status: 'in_transit' });
     expect(sfExpressEventStatus('517', '', 'Status updated')).toBeUndefined();
+    // Code 125 in a Hive Box locker, to collect with a pickup code, waits for the recipient; its other remarks stay in the round.
+    expect(sfExpressEventStatus('125', '', 'The shipment has been delivered to HIVE BOXPlease pick up your shipment at 【示例丰巢柜】 with the pickup code.'))
+      .toEqual({ stage: 'ready_for_pickup', status: 'out_for_delivery' });
+    expect(sfExpressEventStatus('125', '', 'Status updated')).toEqual({ stage: 'out_for_delivery', status: 'out_for_delivery' });
     expect(sfExpressEventStatus('77', '', 'Status updated')).toBeUndefined();
     // Code 70 with a reason it does not know is read by its remark.
     for (const remark of [

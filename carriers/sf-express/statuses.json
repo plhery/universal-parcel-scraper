@@ -114,6 +114,15 @@
       "note": "Official Taiwan public route event / baseBillItem operation-code group."
     },
     {
+      "code": "125",
+      "wording": "The shipment has been delivered to HIVE BOXPlease pick up your shipment at 【…】 with the pickup code.",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Official Taiwan routes opCode 125 with this remark: the courier put the parcel in a Hive Box (丰巢) locker, where the recipient collects it with a pickup code."
+    },
+    {
       "code": "204",
       "stage": "out_for_delivery",
       "confirmedBy": "live",

@@ -76,6 +76,11 @@ const REQUESTS: readonly (readonly [RegExp, ClassifiedStatus])[] = [
   [/^At the recipient['’]s request, the shipment forwarding application has been submitted\b/i, TRANSIT],
 ];
 
+// Code 125, in the delivery round, is read by its remark when it says the courier put the parcel in a Hive Box
+// (丰巢) locker for the recipient to collect with a pickup code: it waits there, collected or not.
+const LOCKER_REMARK = /^The shipment has been delivered to HIVE ?BOX\s*\.?\s*Please pick up your shipment\b/i;
+const LOCKER: ClassifiedStatus = { stage: 'ready_for_pickup', status: 'out_for_delivery' };
+
 /** Codes 8000 and 70 are ambiguous without their reason, 70, 77, 99 and 517 without their remark; do not default them to signed. */
 export function sfExpressEventStatus(code: string, reason: string, remark = ''): ClassifiedStatus | undefined {
   if (code === '8000') {
@@ -88,11 +93,12 @@ export function sfExpressEventStatus(code: string, reason: string, remark = ''):
   if (code === '99') return NOTICES.find(([wording]) => wording.test(remark.trim()))?.[1];
   if (code === '77') return FLIGHT_WAITS.some((wording) => wording.test(remark.trim())) ? TRANSIT : undefined;
   if (code === '517') return REQUESTS.find(([wording]) => wording.test(remark.trim()))?.[1];
+  if (code === '125' && LOCKER_REMARK.test(remark.trim())) return LOCKER;
   return CODES.get(code);
 }
 
 /**
- * What the map says about one scan by its operation code, and codes 77, 99 and 517
+ * What the map says about one scan by its operation code, and codes 77, 99, 125 and 517
  * by their remark, which is the scan's wording. Codes 8000 and 70 are read by a reason
  * the provider code does not carry, so the code alone gives them no stage.
  */
