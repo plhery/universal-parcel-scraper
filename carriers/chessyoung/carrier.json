@@ -1,0 +1,56 @@
+{
+  "id": "chessyoung",
+  "displayName": "ChessYoung International",
+  "aliases": [
+    "ChessYoung",
+    "棋洋国际",
+    "棋洋物流",
+    "深圳棋洋国际物流有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#008ae2"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "chessyoung",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "http://chessyoung.com/",
+    "searchUrl": "http://chessyoung.com/wuliu2.html",
+    "shows": [
+      "status",
+      "history",
+      "destination"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "destination"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "eta"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
