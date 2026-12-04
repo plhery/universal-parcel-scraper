@@ -166,6 +166,15 @@ describe('SkyPostal sealed lookup', () => {
     expect(skypostalStage('ZZZ', 'Línea sintética')).toBeNull();
   });
 
+  it('puts a partner’s town written in lower case in capitals, as the reply’s other places are, and keeps one it capitalised', () => {
+    const { result } = readSkypostal(changed('in-transit', (rows) => {
+      rows[0]!.event_locality = 'xmp';
+      rows[1]!.event_locality = 'ciudad ejemplo';
+      rows[2]!.event_locality = 'Villa Muestra';
+    }), IN_TRANSIT);
+    expect(result.events!.slice(0, 3).map((event) => event.location)).toEqual(['XMP', 'CIUDAD EJEMPLO', 'Villa Muestra']);
+  });
+
   it('reads error 10001 as not found and anything else without scans as an unfinished lookup', () => {
     expect(() => readSkypostal(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     for (const change of [

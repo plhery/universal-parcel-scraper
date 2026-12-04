@@ -82,7 +82,9 @@ function scanOf(row: Record<string, unknown>): Scan {
   const description = text(row, 'track_description', 160);
   if (!description) throw new SchemaError(PROVIDER, 'SkyPostal returned a scan without wording');
   const local = scanClock(row);
-  const location = text(row, 'event_locality', 120) || text(row, 'iata_code', 8).toUpperCase();
+  // Places come in capitals; a partner that wrote its town in lower case, an airport code for one, is put in capitals too.
+  const locality = text(row, 'event_locality', 120);
+  const location = (/\p{Lu}/u.test(locality) ? locality : locality.toLocaleUpperCase('es')) || text(row, 'iata_code', 8).toUpperCase();
   const staged = skypostalStage(code, description);
   const event: CarrierEvent = {
     local_time: local,

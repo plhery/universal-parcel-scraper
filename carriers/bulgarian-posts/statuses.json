@@ -42,6 +42,6 @@
     {"wording": "Неуспешен опит за доставка", "stage": "failed_attempt", "language": "bg", "confirmedBy": "live", "note": "The Bulgarian page's name for \"Unsuccessful item delivery attempt (Inb)\"."},
     {"wording": "Получаване на пратка в станция за доставка", "stage": "ready_for_pickup", "language": "bg", "confirmedBy": "live", "note": "The Bulgarian page's name for \"Receive item at collection point for pick-up (Inb)\"."},
     {"wording": "Доставена пратка", "stage": "delivered", "language": "bg", "confirmedBy": "live", "note": "The Bulgarian page's name for \"Deliver item (Inb)\"."},
-    {"wording": "Създаване", "language": "bg", "confirmedBy": "live", "note": "Bulgarian Posts creating its record of an item from abroad, beside its intake: not a movement, so the item keeps the stage of the scan before it."}
+    {"wording": "Създаване", "language": "bg", "confirmedBy": "live", "note": "Bulgarian Posts creating its record of an item beside a scan that took it in: an item from abroad at its intake, or one posted in Bulgaria after its acceptance from the customer. Not a movement nor a label, so the item keeps the stage of the scan before it."}
   ]
 }

@@ -64,8 +64,9 @@ const BULGARIAN: ReadonlyMap<string, Stage> = new Map([
 ]);
 
 /**
- * Bulgarian Posts creating its own record of an item, at the minute an item
- * from abroad is taken in after its office of exchange: no movement.
+ * Bulgarian Posts creating its own record of an item beside a scan that took it in: an item from abroad at
+ * its intake after the office of exchange, or one posted in Bulgaria half an hour after its acceptance from the
+ * customer. No movement, and no label: the item was already in the post's hands.
  */
 const NOTICES: ReadonlyMap<string, string> = new Map([
   ['създаване', 'Bulgarian Posts creating its record of the item, beside its intake: not a movement, so it keeps the stage of the scan before it.'],

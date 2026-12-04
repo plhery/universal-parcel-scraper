@@ -38,7 +38,8 @@ on its tracker. Tracked through the lookup its tracking page makes.
   hub, read as a delivery and an acceptance by wording, so their codes decide. Billing steps, the
   fuel surcharge and `OTH`, seen as a hold's release, have no stage.
 - The location is the partner's town when the scan gives one, otherwise SkyPostal's station code,
-  such as `MIA`.
+  such as `MIA`, in capitals as the reply writes places: a town a partner wrote in lower case, an
+  airport code for one, is put in capitals.
 - The comments column, the proof-of-delivery image and each scan's label are not kept, but a
   delivery's comment that names the person who took the parcel, as in `Entregue a …` or
   `Recibido por …`, gives `signed_by`.
