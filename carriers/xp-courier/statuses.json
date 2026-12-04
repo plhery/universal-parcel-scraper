@@ -1,4 +1,329 @@
 {
   "carrier": "xp-courier",
-  "entries": []
+  "entries": [
+    {
+      "code": "2",
+      "wording": "ΕΠΙΒΕΒΑΙΩΜΕΝΗ ΠΑΡΑΓΓΕΛΙΑ",
+      "language": "el",
+      "english": "Confirmed Order",
+      "stage": "registered",
+      "confirmedBy": "bundle",
+      "note": "The order is booked; XP has not collected it yet."
+    },
+    {
+      "code": "3",
+      "wording": "ΑΝΑΤΕΘΕΙΜΕΝΗ ΣΕ ΔΙΑΝΟΜΕΑ ΓΙΑ ΠΑΡΑΛΑΒΗ",
+      "language": "el",
+      "english": "Assigned to courier for pickup",
+      "stage": "registered",
+      "confirmedBy": "bundle",
+      "note": "A courier is assigned to collect the parcel from the sender."
+    },
+    {
+      "code": "5",
+      "wording": "ΑΠΟΔΟΧΗ ΠΑΡΑΛΑΒΗΣ ΑΠΟ ΔΙΑΝΟΜΕΑ",
+      "language": "el",
+      "english": "Pickup assignment accepted by courier",
+      "stage": "registered",
+      "confirmedBy": "bundle",
+      "note": "The courier accepted the collection."
+    },
+    {
+      "code": "6",
+      "wording": "ΑΔΥΝΑΜΙΑ ΠΑΡΑΛΑΒΗΣ ΑΠΟ ΔΙΑΝΟΜΕΑ",
+      "language": "el",
+      "english": "Courier unavailable for pickup",
+      "stage": "registered",
+      "confirmedBy": "bundle",
+      "note": "No courier could collect the parcel; it is still with the sender."
+    },
+    {
+      "code": "7",
+      "wording": "ΑΠΟΤΥΧΙΑ ΠΑΡΑΛΑΒΗΣ",
+      "language": "el",
+      "english": "Pickup failed",
+      "stage": "registered",
+      "confirmedBy": "bundle",
+      "note": "The collection failed; the parcel is still with the sender."
+    },
+    {
+      "code": "8",
+      "wording": "ΟΛΟΚΛΗΡΩΣΗ ΠΑΡΑΛΑΒΗΣ",
+      "language": "el",
+      "english": "Pickup completed",
+      "stage": "accepted",
+      "confirmedBy": "bundle",
+      "note": "The courier collected the parcel; the page's bar moves to its first step."
+    },
+    {
+      "code": "10",
+      "wording": "ΟΛΟΚΛΗΡΩΜΕΝΗ ΠΑΡΑΓΓΕΛΙΑ",
+      "language": "el",
+      "english": "Arrival at pickup station",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "The page's English calls it arrival at the pickup station, its Greek a completed order; the bar puts it at the sorting step."
+    },
+    {
+      "code": "11",
+      "wording": "ΑΝΑΚΛΗΣΗ ΠΑΡΑΛΑΒΗΣ",
+      "language": "el",
+      "english": "Pickup recalled",
+      "stage": "registered",
+      "confirmedBy": "bundle",
+      "note": "The collection was called off; the parcel is still with the sender."
+    },
+    {
+      "code": "12",
+      "wording": "ΕΠΑΝΑΠΡΟΓΡΑΜΜΑΤΙΣΜΟΣ ΠΑΡΑΛΑΒΗΣ",
+      "language": "el",
+      "english": "Rescheduled pickup",
+      "stage": "registered",
+      "confirmedBy": "bundle",
+      "note": "The collection moved to another day."
+    },
+    {
+      "code": "13",
+      "wording": "COLLECTION ON HOLD",
+      "language": "el",
+      "english": "Collection on hold",
+      "stage": "registered",
+      "confirmedBy": "bundle",
+      "note": "The collection is on hold."
+    },
+    {
+      "code": "14",
+      "wording": "ΑΚΥΡΩΜΕΝΗ ΠΑΡΑΓΓΕΛΙΑ",
+      "language": "el",
+      "english": "Cancelled Order",
+      "stage": "exception",
+      "confirmedBy": "bundle",
+      "note": "The order was cancelled."
+    },
+    {
+      "code": "15",
+      "wording": "ΝΕΑ ΑΠΟΣΤΟΛΗ",
+      "language": "el",
+      "english": "New Shipment",
+      "stage": "registered",
+      "confirmedBy": "bundle",
+      "note": "A new shipment record."
+    },
+    {
+      "code": "18",
+      "wording": "ΑΝΑΤΕΘΕΙΜΕΝΗ ΣΕ ΣΑΚΟ",
+      "language": "el",
+      "english": "Assigned to bag",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Put in a bag for the trunk."
+    },
+    {
+      "code": "21",
+      "wording": "ΣΕ ΕΞΑΓΩΓΗ",
+      "language": "el",
+      "english": "Checked Out",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Scanned out of a station."
+    },
+    {
+      "code": "22",
+      "wording": "ΠΑΡΑΛΗΦΘΗΚΕ ΑΠΟ ΚΑΤΑΣΤΗΜΑ",
+      "language": "el",
+      "english": "Checked in - reconciled",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Scanned in at a station and reconciled."
+    },
+    {
+      "code": "23",
+      "wording": "ΣΕ ΔΙΑΔΙΚΑΣΙΑ ΠΑΡΑΛΑΒΗΣ",
+      "language": "el",
+      "english": "Checked in - in progress",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Being scanned in at a station."
+    },
+    {
+      "code": "24",
+      "wording": "ΑΝΑΤΕΘΕΙΜΕΝΗ ΓΙΑ ΠΑΡΑΔΟΣΗ",
+      "language": "el",
+      "english": "Assigned to courier for delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "bundle",
+      "note": "Given to a courier for delivery; the bar's out-for-delivery step."
+    },
+    {
+      "code": "25",
+      "wording": "ΕΠΙΣΤΡΑΦΗΚΕ ΣΤΟΝ ΑΠΟΣΤΟΛΕΑ",
+      "language": "el",
+      "english": "Return to Shipper",
+      "stage": "returned",
+      "confirmedBy": "bundle",
+      "note": "Sent back to the sender."
+    },
+    {
+      "code": "26",
+      "wording": "ΑΝΑΚΛΗΣΗ ΕΠΙΣΤΡΟΦΗΣ ΣΤΟΝ ΑΠΟΣΤΟΛΕΑ",
+      "language": "el",
+      "english": "Recall Return To Shipper",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Undoes a return to the sender; the parcel goes on."
+    },
+    {
+      "code": "28",
+      "wording": "ΑΠΟΤΥΧΗΜΕΝΗ ΠΑΡΑΔΟΣΗ",
+      "language": "el",
+      "english": "Delivery Failed",
+      "stage": "failed_attempt",
+      "confirmedBy": "bundle",
+      "note": "A delivery attempt failed; the page marks it red."
+    },
+    {
+      "code": "29",
+      "wording": "ΠΑΡΑΔΟΘΗΚΕ",
+      "language": "el",
+      "english": "Delivered",
+      "stage": "delivered",
+      "confirmedBy": "bundle",
+      "note": "Delivered; the bar's last step."
+    },
+    {
+      "code": "30",
+      "wording": "ΣΕ ΔΙΑΔΙΚΑΣΙΑ ΕΞΑΓΩΓΗΣ",
+      "language": "el",
+      "english": "Export in progress",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Being exported to another network."
+    },
+    {
+      "code": "33",
+      "wording": "ΤΕΜΑΧΙΟ ΕΝΤΑΧΘΗΚΕ ΣΕ ΣΑΚΟ",
+      "language": "el",
+      "english": "Item assigned to bag",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "A piece put in a bag."
+    },
+    {
+      "code": "34",
+      "wording": "ΤΕΜΑΧΙΟ ΑΦΑΙΡΕΘΗΚΕ ΑΠΟ ΣΑΚΟ",
+      "language": "el",
+      "english": "Item removed from bag",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "A piece taken out of a bag."
+    },
+    {
+      "code": "35",
+      "wording": "ΟΛΑ ΤΑ ΤΕΜΑΧΙΑ ΕΝΤΑΧΘΗΚΑΝ ΣΕ ΣΑΚΟ",
+      "language": "el",
+      "english": "All items assigned to bag",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Every piece put in a bag."
+    },
+    {
+      "code": "36",
+      "wording": "ΑΦΑΙΡΕΘΗΚΕ ΑΠΟ ΣΑΚΟ",
+      "language": "el",
+      "english": "Removed from bag",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Taken out of a bag."
+    },
+    {
+      "code": "37",
+      "wording": "ΑΦΑΙΡΕΘΗΚΕ ΑΠΟ ΦΥΛΛΟ ΕΠΙΔΟΣΗΣ",
+      "language": "el",
+      "english": "Recall assignment for delivery",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Taken off the delivery sheet; the parcel stays in the network."
+    },
+    {
+      "code": "38",
+      "wording": "ΠΑΡΑΛΑΒΗ ΤΕΜΑΧΙΟΥ (ΑΠΟ ΣΑΚΟ)",
+      "language": "el",
+      "english": "Item checked in (from bag)",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "A piece scanned in from a bag."
+    },
+    {
+      "code": "39",
+      "wording": "ΠΑΡΑΛΗΦΘΗΚΑΝ ΟΛΑ ΤΑ ΤΕΜΑΧΙΑ",
+      "language": "el",
+      "english": "All items checked in",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Every piece scanned in."
+    },
+    {
+      "code": "41",
+      "wording": "ΑΝΑΚΛΗΣΗ ΑΠΟΤΥΧΗΜΕΝΗΣ ΠΑΡΑΔΟΣΗΣ",
+      "language": "el",
+      "english": "Recall \"delivery failed\"",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Undoes a failed delivery record."
+    },
+    {
+      "code": "42",
+      "wording": "ΑΝΑΚΛΗΣΗ ΕΠΙΤΥΧΗΜΕΝΗΣ ΠΑΡΑΔΟΣΗΣ",
+      "language": "el",
+      "english": "Recall \"delivered\"",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Undoes a delivery record; the parcel is not delivered."
+    },
+    {
+      "code": "60",
+      "wording": "ΑΝΑΤΕΘΕΙΜΕΝΗ ΣΕ ΑΛΛΟ ΣΤΑΘΜΟ",
+      "language": "el",
+      "english": "Assigned to other station",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Assigned to another station."
+    },
+    {
+      "code": "91",
+      "wording": "ΕΠΙΣΤΡΟΦΗ ΣΤΟ ΣΤΑΘΜΟ",
+      "language": "el",
+      "english": "Returned To Station",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Back at the station after a round."
+    },
+    {
+      "code": "92",
+      "wording": "Η ΑΠΟΣΤΟΛΗ ΠΑΡΑΜΕΝΕΙ ΣΤΟ ΣΤΑΘΜΟ",
+      "language": "el",
+      "english": "Hold At Station",
+      "stage": "exception",
+      "confirmedBy": "bundle",
+      "note": "Held at the station."
+    },
+    {
+      "code": "116",
+      "wording": "ΑΦΙΞΗ ΣΤΟ ΣΤΑΘΜΟ ΠΑΡΑΔΟΣΗΣ",
+      "language": "el",
+      "english": "Arrival at Delivery Station",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Arrived at the delivering station; the page's bar puts it at the sorting step."
+    },
+    {
+      "code": "118",
+      "wording": "ΑΡΝΗΣΗ ΠΑΡΑΛΑΒΗΣ",
+      "language": "el",
+      "english": "Refused delivery attempt",
+      "stage": "exception",
+      "confirmedBy": "bundle",
+      "note": "The recipient refused the parcel; the page marks it red."
+    }
+  ]
 }

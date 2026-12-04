@@ -3027,6 +3027,10 @@ const moreCases: TrackingLinkCase[] = [
   { carrier: 'kdlepx', number: 'TEST0000000001',
     route: /^https:\/\/track\.kdlepx\.com\/\?no=TEST0000000001$/,
     marker: /未查询到该单号/, renderTimeoutMs: 30_000 },
+  // XP Courier's tracking page shows the number from its address and draws the lookup's not-found reply as a service notice.
+  { carrier: 'xp-courier', number: 'XP0000000001',
+    route: /^https:\/\/(?:www\.)?xpcourier\.gr\/track\?identifier=XP0000000001$/,
+    marker: /Η υπηρεσία δεν είναι διαθέσιμη|Service unavailable|Δεν βρέθηκαν στοιχεία|No tracking records found/ },
   // The tracker looks up the order number in its address on load and answers an unknown one with a notice without the number.
   { carrier: 'quiqup', number: '0000000',
     route: /^https:\/\/track-parcel\.quiqup\.com\/0000000$/,
