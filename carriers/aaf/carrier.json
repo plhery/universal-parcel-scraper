@@ -1,0 +1,60 @@
+{
+  "id": "aaf",
+  "displayName": "AAF",
+  "aliases": [
+    "深圳市美通供应链有限公司",
+    "美通供应链"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "DE",
+      "GB",
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#c8102e"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "aaf",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "searchUrl": "https://www.szaaf.com/",
+    "canaryUrl": "https://www.szaaf.com/",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "delivery_partner"
+    ],
+    "url": "https://www.szaaf.com/"
+  },
+  "links": [],
+  "detection": []
+}

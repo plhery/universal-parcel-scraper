@@ -1222,6 +1222,7 @@ import { statusMap as minxiangInternational } from '../../carriers/minxiang-inte
 import { statusMap as mingyuLogistics } from '../../carriers/mingyu-logistics/status.js';
 import { statusMap as tengxin } from '../../carriers/tengxin/status.js';
 import { statusMap as yunwujie } from '../../carriers/yunwujie/status.js';
+import { statusMap as aaf } from '../../carriers/aaf/status.js';
 import { statusMap as azTraders } from '../../carriers/az-traders/status.js';
 import { statusMap as chenhangInternational } from '../../carriers/chenhang-international/status.js';
 import { statusMap as tsLines } from '../../carriers/ts-lines/status.js';
@@ -2238,6 +2239,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'mingyu-logistics': mingyuLogistics,
   tengxin,
   yunwujie,
+  aaf,
   'az-traders': azTraders,
   'chenhang-international': chenhangInternational,
   'direct-rush': promedDelivery,
