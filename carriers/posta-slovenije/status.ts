@@ -32,6 +32,8 @@ const CODES: Readonly<Record<string, Stage>> = {
   EDH: 'ready_for_pickup',
   // "Pošiljka bo predvidoma dostavljena danes": with the postman, on its way to the address.
   N: 'out_for_delivery',
+  // The item goes on to be delivered as the recipient chose, such as to a parcel locker, before its round.
+  MDMI: 'in_transit',
   // On its way to the parcel locker the recipient chose, then waiting in it.
   VLPAKP: 'out_for_delivery',
   VLPKTM: 'ready_for_pickup',

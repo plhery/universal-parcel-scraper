@@ -211,6 +211,11 @@ describe('Sending tracking adapter', () => {
     }
     expect(isSendingNotice('DIRECCIÓN CORREGIDA POR EL DESTINATARIO')).toBe(true);
     expect(sendingStage('Direccion corregida por el destinatario')).toBeNull();
+    // The recipient's instruction after a missed delivery keeps the attempt as the parcel's stage.
+    expect(isSendingNotice('Indicación web - entrega en vecino')).toBe(true);
+    expect(sendingStage('Indicacion web - entrega en vecino')).toBeNull();
+    expect(statusMapAnswer({ carrier: 'sending', providerCode: null, description: 'Indicacion web - entrega en vecino' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.any(String) });
     // A wrong address is an attempt at the door, which the recipient's correction then follows.
     expect(sendingStage('Dirección incorrecta')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
     // Another wording falls to the shared rules.

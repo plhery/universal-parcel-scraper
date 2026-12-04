@@ -28,6 +28,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
 // parcel keeps the stage of the scan before it.
 const NOTICES: ReadonlyMap<string, string> = new Map([
   ['DIRECCION CORREGIDA POR EL DESTINATARIO', 'The recipient corrected the address; it moves nothing.'],
+  ['INDICACION WEB - ENTREGA EN VECINO', 'The recipient asked on the web for delivery to a neighbour; it moves nothing.'],
 ]);
 
 /** The receipt beside a delivery, "Recibido" and the name of whoever took the parcel. */

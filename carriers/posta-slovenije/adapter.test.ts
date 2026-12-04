@@ -349,5 +349,8 @@ describe('Pošta Slovenije status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
     expect(statusMapAnswer({ carrier: 'posta-slovenije', providerCode: 'VLPKTM', description: 'the item is ready for pickup at the parcel locker' }))
       .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+    // The recipient's chosen delivery, recorded at the mail centre before the round to the parcel locker.
+    expect(statusMapAnswer({ carrier: 'posta-slovenije', providerCode: 'MDMI', description: 'The item will be delivered according to your selected preferences' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 });
