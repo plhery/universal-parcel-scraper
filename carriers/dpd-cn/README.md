@@ -23,6 +23,9 @@ number. The adapter reads the tracker on `tracking.dpd.cn`.
   the branding. Recognition therefore reads a number as known only on its scans and as unknown
   only on its `NotFound` row. A row listed without scans fails recognition, since it does not
   show that DPD China holds the parcel.
+- The service sends its certificate without ZeroSSL's intermediate, which Node does not fetch
+  itself. The adapter trusts that intermediate for these requests only, over the default transport
+  and through a host's own fetcher.
 
 ## Notes
 

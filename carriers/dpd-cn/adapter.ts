@@ -5,6 +5,8 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { trustingIntermediates } from '../../core/transport/intermediates.js';
+import { ZEROSSL_RSA_DV_SSL_CA_2 } from '../hecny-shipping/certificate.js';
 import { DPD_CN_MAX_BYTES, normalizeDpdCnNumber, parseDpdCnReply, PROVIDER } from './parser.js';
 
 export { dpdCnPlace, normalizeDpdCnNumber, parseDpdCn, parseDpdCnReply, withoutContacts } from './parser.js';
@@ -15,6 +17,8 @@ export const DPD_CN_API = 'https://apitracking.hub-ez.com/api/services/app/track
 export const DPD_CN_PAGE = 'https://tracking.dpd.cn';
 const REDIRECTS = [301, 302, 303, 307, 308];
 const DEFAULT_BUDGET_MS = 20_000;
+// The service sends its certificate without ZeroSSL's intermediate, which Node does not fetch itself.
+const trusting = trustingIntermediates([ZEROSSL_RSA_DV_SSL_CA_2]);
 
 /**
  * The request body the tracker's script sends: `para` is JSON text naming the number and `H`, the
@@ -24,7 +28,12 @@ export const dpdCnRequestBody = (number: string): string =>
   JSON.stringify({ para: JSON.stringify({ trackingNumber: number, hawbType: 'H' }) });
 
 export class DpdCnTracker {
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+  readonly #fetcher: typeof fetch;
+
+  /** The service is read trusting the intermediate its certificate needs, over the global fetch or a host's own fetcher. */
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {
+    this.#fetcher = trusting(options.fetcher);
+  }
 
   private async read(number: string, signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> {
     const { response, bytes } = await fetchBounded(DPD_CN_API, { method: 'POST', signal, body: dpdCnRequestBody(number), headers: {
@@ -32,7 +41,7 @@ export class DpdCnTracker {
       Accept: 'application/json, text/plain, */*', 'Content-Type': 'application/json;charset=utf-8',
       Origin: DPD_CN_PAGE, Referer: `${DPD_CN_PAGE}/`, 'User-Agent': userAgentOf(this.options.userAgent),
     } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: DPD_CN_MAX_BYTES, redirect: 'manual',
-      fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 404, 410] })
+      fetcher: this.#fetcher, allowHttpStatuses: [...REDIRECTS, 404, 410] })
       // A request the caller cancelled ends with the caller's reason.
       .catch((error: unknown) => { signal.throwIfAborted(); throw error; });
     signal.throwIfAborted();

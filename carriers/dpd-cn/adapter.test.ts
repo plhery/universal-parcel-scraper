@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { Agent } from 'undici';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
@@ -53,6 +54,8 @@ describe('DPD China tracking adapter', () => {
     // `para` is JSON text inside the JSON body, and `H` searches tracking numbers.
     expect(JSON.parse(JSON.parse(String(init!.body)).para)).toEqual({ trackingNumber: NUMBER, hawbType: 'H' });
     expect(new Headers(init!.headers).has('cookie')).toBe(false);
+    // The service leaves ZeroSSL's intermediate out: a host's fetcher gets a dispatcher that trusts it.
+    expect((init as { dispatcher?: unknown }).dispatcher).toBeInstanceOf(Agent);
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'dpd-cn', step: 'direct', outcome: 'ok' }));
     expect(carrier(fetcher)).toMatchObject({ id: 'dpd-cn', recordsSteps: true, steps: ['direct', 'retry'] });
   });
