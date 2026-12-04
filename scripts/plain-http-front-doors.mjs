@@ -61,6 +61,7 @@ export const plainHttpFrontDoors = {
   chengxian: 'its tracker is a Kingtrans tenant on chengxian.kingtrans.net, served over plain HTTP only',
   'chengxiao-international': 'its tracker is a Hualei tenant on 111.231.110.115:8082, served over plain HTTP only',
   'byond-global-ship': 'its site and its Hualei tenant on 45.117.195.246:8082 are served over plain HTTP only',
+  'zhengbao-international': 'its tracker is a Hualei tenant on 139.186.78.151:8082, served over plain HTTP only',
   'chenxi-international': 'its tracker is an rtb56 tenant on zjcx.rtb56.com, served over plain HTTP only',
   chessyoung: 'its site and tracker on chessyoung.com and route.chessyoung.com are served over plain HTTP only',
   'chitu-international': 'its tracker is a Hualei tenant on 134.175.244.145:8082, served over plain HTTP only',
