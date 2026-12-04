@@ -1,0 +1,75 @@
+{
+  "id": "jinyue-freight",
+  "displayName": "Jinyue Freight",
+  "aliases": [
+    "Jinyue International",
+    "Jinyue International Logistics",
+    "今越国际",
+    "今越国际物流",
+    "上海今越国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#409eff"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "jinyue-freight",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location"
+  ],
+  "portal": {
+    "url": "https://www.jinyuefreight.com/track?no={trackingNumber}",
+    "searchUrl": "https://www.jinyuefreight.com/track",
+    "helpUrl": "https://www.jinyuefreight.com/contact",
+    "canaryUrl": "https://www.jinyuefreight.com/track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "scan_times",
+      "eta",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "scan_times"
+    ],
+    "discarded": [
+      "eta",
+      "destination_country"
+    ],
+    "unavailable": [
+      "weight",
+      "signature"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "jinyuefreight.com",
+        "www.jinyuefreight.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "no"
+      ]
+    }
+  ],
+  "detection": []
+}

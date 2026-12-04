@@ -1,0 +1,86 @@
+{
+  "carrier": "jinyue-freight",
+  "entries": [
+    {
+      "code": "pending",
+      "wording": "待处理",
+      "stage": "registered",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "trackStatus.pending in the tracking page's app.js, shown as 待处理: a shipment the forwarder holds but has not yet handled."
+    },
+    {
+      "code": "inTransit",
+      "wording": "运输中",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "trackStatus.inTransit in the tracking page's app.js, shown as 运输中: a shipment on its way."
+    },
+    {
+      "code": "customsClearance",
+      "wording": "清关中",
+      "stage": "customs",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "trackStatus.customsClearance in the tracking page's app.js, shown as 清关中: a shipment in customs clearance."
+    },
+    {
+      "code": "outForDelivery",
+      "wording": "派送中",
+      "stage": "out_for_delivery",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "trackStatus.outForDelivery in the tracking page's app.js, shown as 派送中: a shipment out for delivery."
+    },
+    {
+      "code": "availableForPickup",
+      "wording": "待自提",
+      "stage": "ready_for_pickup",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "trackStatus.availableForPickup in the tracking page's app.js, shown as 待自提: a shipment waiting to be collected."
+    },
+    {
+      "code": "returning",
+      "wording": "退回中",
+      "stage": "returned",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "trackStatus.returning in the tracking page's app.js, shown as 退回中: a shipment on its way back to the sender."
+    },
+    {
+      "code": "delivered",
+      "wording": "已签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "trackStatus.delivered in the tracking page's app.js, shown as 已签收: a shipment signed for."
+    },
+    {
+      "code": "exception",
+      "wording": "异常",
+      "stage": "exception",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "trackStatus.exception in the tracking page's app.js, shown as 异常: a shipment with a problem."
+    },
+    {
+      "code": "returned",
+      "wording": "已退回",
+      "stage": "returned",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "trackStatus.returned in the tracking page's app.js, shown as 已退回: a shipment returned to the sender."
+    }
+  ]
+}

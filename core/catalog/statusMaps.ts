@@ -1217,6 +1217,7 @@ import { statusMap as blueLeopard } from '../../carriers/blue-leopard/status.js'
 import { statusMap as lensenInternational } from '../../carriers/lensen-international/status.js';
 import { statusMap as maidatong } from '../../carriers/maidatong/status.js';
 import { statusMap as cxcExpress } from '../../carriers/cxc-express/status.js';
+import { statusMap as jinyueFreight } from '../../carriers/jinyue-freight/status.js';
 import { statusMap as minxiangInternational } from '../../carriers/minxiang-international/status.js';
 import { statusMap as mingyuLogistics } from '../../carriers/mingyu-logistics/status.js';
 import { statusMap as azTraders } from '../../carriers/az-traders/status.js';
@@ -2230,6 +2231,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'lensen-international': lensenInternational,
   maidatong,
   'cxc-express': cxcExpress,
+  'jinyue-freight': jinyueFreight,
   'minxiang-international': minxiangInternational,
   'mingyu-logistics': mingyuLogistics,
   'az-traders': azTraders,

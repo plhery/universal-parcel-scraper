@@ -1,0 +1,8 @@
+{"msg":"操作成功","code":200,"data":{"customerNo":"JY-REF-0001","waybillNo":"JY2026030200001","trackNo":"1Z999AA10123456784","destination":"美国 洛杉矶","originPort":"上海","destinationPort":"Los Angeles","dateType":"shipDate","shipDate":"2026-03-02","estDelivery":"2026-03-20","status":"delivered","statusDescription":"已签收","timeline":[
+{"status":"已签收","time":"2026-03-14 15:20:00","location":"Los Angeles, CA"},
+{"status":"outForDelivery","description":"Out for delivery","time":"2026-03-14 08:05:00","location":"Los Angeles, CA"},
+{"description":"清关完成","time":"2026-03-12 09:30:00","remark":"Los Angeles"},
+{"description":"清关完成","time":"2026-03-12 09:30:00","remark":"Los Angeles"},
+{"status":"completed","description":"航班已起飞","time":"2026-03-07 02:15:00","location":"上海浦东"},
+{"description":"货物已入仓","date":"2026-03-05","location":"上海"}
+]}}
