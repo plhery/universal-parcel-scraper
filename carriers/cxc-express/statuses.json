@@ -1,0 +1,77 @@
+{
+  "carrier": "cxc-express",
+  "entries": [
+    {
+      "code": "0",
+      "wording": "未收件",
+      "stage": "registered",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "Not Collected in the tracking page's labels: the waybill is booked and nothing is collected yet."
+    },
+    {
+      "code": "1",
+      "wording": "已收件",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "Collected in the tracking page's labels: the courier picked the item up."
+    },
+    {
+      "code": "2",
+      "wording": "已入場",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "Arrived in the tracking page's labels: the item reached CXC's depot."
+    },
+    {
+      "code": "3",
+      "wording": "已出場",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "Dispatched in the tracking page's labels: the item left the depot. The label does not say it left for the delivery round, so it stays in transit."
+    },
+    {
+      "code": "4",
+      "wording": "問題件",
+      "stage": "exception",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "Problem in the tracking page's labels: the item is held as a problem shipment."
+    },
+    {
+      "code": "5",
+      "wording": "已簽收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "Signed in the tracking page's labels; the page attaches the proof-of-delivery photos to this row."
+    },
+    {
+      "code": "8",
+      "wording": "已完成",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "Completed in the tracking page's labels; the page attaches the proof-of-delivery photos to this row before a signed row."
+    },
+    {
+      "code": "11",
+      "wording": "已出場",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-04",
+      "note": "Dispatched in the tracking page's labels, a second code for code 3's step."
+    }
+  ]
+}

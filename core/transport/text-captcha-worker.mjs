@@ -31,6 +31,8 @@ const profiles = {
   'china-railway-express': { width: 140, height: 65, format: 'jpeg', keepAspect: true },
   // ANNTO's four capitals, crossed by thin lines, read best kept to the picture's proportions.
   annto: { width: 90, height: 30, format: 'jpeg', keepAspect: true },
+  // CXC Express's four characters, crossed by two lines, read best with a margin like DTDC's.
+  'cxc-express': { width: 90, height: 37, format: 'png', margin: 10 },
   // MTCaptcha's photographic pictures run to tens of kilobytes. The text keeps to the middle, and the
   // model reads it best cut from the margins and stretched to its input.
   mtcaptcha: { width: 350, height: 100, format: 'gif', maxBytes: 200_000, crop: { left: 30, top: 10, width: 300, height: 80 }, fit: 'fill' },

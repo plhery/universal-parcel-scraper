@@ -1,0 +1,70 @@
+{
+  "id": "cxc-express",
+  "displayName": "CXC Express",
+  "aliases": [
+    "CXC快遞",
+    "CXC快遞中心",
+    "CXC快遞中心有限公司",
+    "CXC Express Limited"
+  ],
+  "region": {
+    "countries": [
+      "HK"
+    ]
+  },
+  "brand": {
+    "color": "#2d8048"
+  },
+  "selectable": true,
+  "timezone": "Asia/Hong_Kong",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "cxc-express",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://cxc.hk/track?code={trackingNumber}",
+    "searchUrl": "https://cxc.hk/track",
+    "helpUrl": "https://cxc.hk/",
+    "canaryUrl": "https://cxc.hk/track",
+    "shows": [
+      "status",
+      "history",
+      "delivered_at",
+      "signature"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [
+      "delivered_at",
+      "signature"
+    ],
+    "unavailable": [
+      "location",
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "cxc.hk",
+        "cxc.com.hk"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "code"
+      ]
+    }
+  ],
+  "detection": []
+}

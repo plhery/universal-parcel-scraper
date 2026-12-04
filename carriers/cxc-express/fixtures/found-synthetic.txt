@@ -1,0 +1,6 @@
+event: track
+data: {"orderCode":"TEST0000000001","code":1,"info":"success","data":{"orderCode":"TEST0000000001","signTime":"2025-11-21 15:42:10","tracks":[{"scanDate":"2025-11-20 09:12:00","scanTypeCode":1,"scanType":"已收件"},{"scanDate":"2025-11-20 18:30:00","scanTypeCode":2,"scanType":"已入場"},{"scanDate":"2025-11-21 08:05:00","scanTypeCode":3,"scanType":""},{"scanDate":"2025-11-21 15:42:10","scanTypeCode":5,"scanType":"已簽收","pic_arr":{"picUrl2":"https://cxcorder.unipock.net/example.jpg"}},{"scanDate":"2025-11-21 15:42:10","scanTypeCode":5,"scanType":"已簽收"}]}}
+
+event: done
+data: {"total":1,"success":1}
+
