@@ -1,0 +1,86 @@
+{
+  "id": "lensen-international",
+  "displayName": "Lensen International",
+  "aliases": [
+    "联昇国际",
+    "LENSEN",
+    "Shenzhen Lensen International Freight Forwarding",
+    "Shenzhen Lensen International Freight Forwarder",
+    "lensenair"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1f3f8f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "lensen-international",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta",
+    "destination_country",
+    "delivered_at",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://ls.linkl.com.cn/tracking/result.html?nos={trackingNumber}",
+    "searchUrl": "https://ls.linkl.com.cn/tracking/",
+    "canaryUrl": "https://ls.linkl.com.cn/tracking/result.html",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "eta",
+      "destination_country",
+      "delivered_at",
+      "offset_timestamps",
+      "parcel_count",
+      "delivery_tracking_number",
+      "signature"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "eta",
+      "destination_country",
+      "delivered_at",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "parcel_count",
+      "delivery_tracking_number",
+      "signature"
+    ],
+    "unavailable": [
+      "weight"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "ls.linkl.com.cn"
+      ],
+      "pathPattern": "^/tracking/result\\.html$",
+      "params": [
+        "nos"
+      ]
+    }
+  ],
+  "detection": []
+}
