@@ -6816,6 +6816,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   chengxian: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   'shuncang-express': "Shuncang Express's tracking page takes numbers only from its search box and keeps none in its address, so a link opens the empty search.",
   chessyoung: "ChessYoung's tracking page takes the number only from its search box and keeps none in its address, so a link opens the empty search.",
+  'zengyuan-logistics': "Zengyuan's site takes numbers only from its tracking box and keeps none in its address, so a link opens the empty search.",
   'qianxiang-box': "Qianxiang Box's portal takes waybills only from its search form and keeps none in its address, so a link opens the empty search.",
   glex: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',
   shenglitong: 'The Kingtrans page takes the number from its form and fills its rows in the browser from the record the adapter reads, and no public waybill is known to check the page against.',

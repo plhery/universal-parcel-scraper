@@ -1,0 +1,65 @@
+{
+  "id": "zengyuan-logistics",
+  "displayName": "Zengyuan International Logistics",
+  "aliases": [
+    "Zengyuan Logistics",
+    "增沅物流",
+    "增沅国际物流"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "MM",
+      "PK",
+      "MA",
+      "AF"
+    ]
+  },
+  "brand": {
+    "color": "#0b4ea2"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "zengyuan-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://www.zywlchina.cn/",
+    "searchUrl": "https://www.zywlchina.cn/",
+    "canaryUrl": "https://www.zywlchina.cn/",
+    "shows": [
+      "status",
+      "history",
+      "canonical_tracking_number",
+      "weight",
+      "service_name",
+      "parcel_count",
+      "volume"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "canonical_tracking_number",
+      "weight",
+      "service_name"
+    ],
+    "discarded": [
+      "parcel_count",
+      "volume"
+    ],
+    "unavailable": [
+      "location",
+      "eta"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
