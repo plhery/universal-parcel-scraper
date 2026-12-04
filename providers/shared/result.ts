@@ -257,6 +257,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // Chronopost's entry into a depot (its code T), as Chronopost's own map reads it, relayed with the carrier's other
   // French scans: in transit.
   if (/^entree dans l'agence[.!]?$/.test(french)) return 'in_transit';
+  // Neighbour Express's first row, the shipper's data reaching its system ("shipment data generated in NB system"), as its own
+  // map reads it: the shipment registered before the carrier holds the parcel.
+  if (/^shipment data generated in [a-z]{2} system[.!]?$/i.test(description)) return 'registered';
   // An Post's scans keep its own whole sentences, staged as its trace codes stage them.
   const anPost = anPostWordingStage(description);
   if (anPost) return anPost;
