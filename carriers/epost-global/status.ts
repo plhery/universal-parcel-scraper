@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { mailamericasMappedStage } from '../mailamericas/status.js';
 import { osmCodeStage } from '../osm-worldwide/status.js';
 
 /**
@@ -8,7 +9,8 @@ import { osmCodeStage } from '../osm-worldwide/status.js';
  * alone names no scan: PostNL's 30 is ePost Global's 30. The map reads the
  * wording: ePost Global's own, then the partners' seen on its parcels. Other
  * partner wording goes to the shared wording rules.
- * OSM Worldwide's codes name it ("OSM04"), so its rows read as OSM's own do.
+ * OSM Worldwide's codes name it ("OSM04"), so its rows read as OSM's own do,
+ * and so do MailAmericas' ("LM-2"): a leg's family, a dash and a number.
  */
 const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['data received', 'registered'],
@@ -88,6 +90,10 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
 const HANDED_OVER = /^in transit (?:to|via) \S.* tracking ?#:/;
 // A row relayed from OSM Worldwide, under its code.
 const OSM_CODE = /^OSM\d{2}$/;
+// A row relayed from MailAmericas, under its code: the leg's family and a number.
+const MAILAMERICAS_CODE = /^(?:OC|WH|HB|TD|AR|AD|WI|RC|LM|PF|RT)-\d{1,2}$/;
+// MailAmericas' label for its leg, relayed when ePost Global ships the parcel to it: data, not a scan.
+const MAILAMERICAS_LABEL = 'OC-1';
 
 // ePost Global's own rows: its data, label, processing centers and handover. Every other row is a partner's.
 const OWN = new Set(['data received', 'shipment in transit to the epost global processing center', 'parcel received and processing',
@@ -98,7 +104,9 @@ const FACILITY_SCANS = new Set(['parcel received and processing', 'parcel shippe
 
 /** The stage the map gives a row relayed from OSM Worldwide by its code, else the wording, if it knows it. */
 export function epostGlobalScanStage(wording: string, code = ''): Stage | undefined {
-  const relayed = OSM_CODE.test(code) ? osmCodeStage(code) : undefined;
+  if (code === MAILAMERICAS_LABEL) return undefined;
+  const relayed = OSM_CODE.test(code) ? osmCodeStage(code)
+    : MAILAMERICAS_CODE.test(code) ? mailamericasMappedStage(code) : undefined;
   if (relayed) return relayed;
   const normalized = normalizeStatusWording(wording);
   return HANDED_OVER.test(normalized) ? 'in_transit' : STAGES.get(normalized);
@@ -146,9 +154,11 @@ const NOTICES: ReadonlyMap<string, string> = new Map([
   ['pre-shipment info sent to usps', "USPS's label data, relayed after ePost Global handed the parcel to USPS: data, not a scan, so it keeps the stage of the row before it."],
 ]);
 
+const LABEL_NOTE = "MailAmericas' label for its leg, relayed when ePost Global ships the parcel to it: data, not a scan, so it keeps the stage of the row before it.";
+
 /** A partner's record that moves nothing: it keeps the stage of the row before it and names no place. */
-export function epostGlobalNotice(wording: string): boolean {
-  return NOTICES.has(normalizeStatusWording(wording));
+export function epostGlobalNotice(wording: string, code = ''): boolean {
+  return code === MAILAMERICAS_LABEL || NOTICES.has(normalizeStatusWording(wording));
 }
 
 /** A scan at one of ePost Global's processing centers. */
@@ -168,11 +178,11 @@ export function epostGlobalStage(wording: string, code = ''): ClassifiedWording 
 }
 
 /**
- * Codes are shared with the partners' own, so only OSM Worldwide's and the wording are read. A partner's notice
- * keeps the stage before it with its code (USPS's MA) or without one.
+ * Codes are shared with the partners' own, so only OSM Worldwide's, MailAmericas' and the wording are read. A
+ * partner's notice keeps the stage before it with its code (USPS's MA, MailAmericas' OC-1) or without one.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => epostGlobalScanStage(wording, code ?? ''),
-  gaps: [...NOTICES].map(([wording, note]) => ({ wording, note })),
-  gapNote: (_code, wording) => NOTICES.get(wording),
+  gaps: [...[...NOTICES].map(([wording, note]) => ({ wording, note })), { code: MAILAMERICAS_LABEL, note: LABEL_NOTE }],
+  gapNote: (code, wording) => (code === MAILAMERICAS_LABEL ? LABEL_NOTE : NOTICES.get(wording)),
 };

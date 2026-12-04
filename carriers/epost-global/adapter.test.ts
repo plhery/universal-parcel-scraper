@@ -205,6 +205,20 @@ describe('ePost Global HTTP adapter', () => {
     expect(statusMap.gaps.map((gap) => gap.wording)).toContain('pre-shipment info sent to usps');
   });
 
+  it('reads the rows it relays from MailAmericas by MailAmericas’ codes, its label for its leg on the stage before it', () => {
+    const row = (ECode: string, Event: string, EventDT: string) => ({ ECode, Event, EventDT, Loc: '' });
+    const result = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
+      details.Events.splice(0, 0,
+        row('LM-7', 'Delivery office - Recipient Absent.', '2026-07-16T06:55:15'),
+        row('LM-2', 'Delivery office - In distribution with postman.', '2026-07-15T09:47:04'),
+        row('OC-1', 'Order created - Label generated.', '2026-07-14T00:00:00'));
+    }), ROYAL);
+    const before = result.events![3]!.stage;
+    expect(result.events!.slice(0, 3).map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['LM-7', 'failed_attempt', 'carrier_map'], ['LM-2', 'out_for_delivery', 'carrier_map'], ['OC-1', before, 'none']]);
+    expect(result).toMatchObject({ current_stage: 'failed_attempt' });
+  });
+
   it('reads the rows it relays from OSM Worldwide by OSM’s codes, in the stages OSM’s own tracker gives them', () => {
     const osm = (ECode: string, Event: string, EventDT: string, Loc = '') => ({ ParcelID: 12345678, ECategory: '', ECategoryID: 0, ECode, Event, EventDT, Loc, Zip: '' });
     const result = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {

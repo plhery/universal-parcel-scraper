@@ -9,16 +9,19 @@ const WORDINGS = statusWordings(ENTRIES);
 
 // The rows about the flight name its days, which the map reads as an ellipsis: the booked take-off ("航空排航，预计8号起飞:
 // Flight scheduled, expected to take off on the 8th"), the connection on the way ("航班二程中转，预计当地时间9号到达目的地：
-// The flight has a stopover … on the 9th local time.") and the estimates in English ("Estimated departure is January 8th").
+// The flight has a stopover … on the 9th local time.") and the estimates in English ("Estimated departure is January 8th",
+// "Expected flight date is 1-8.", its month and day).
 const BOOKED_TAKE_OFF = /^航空排航[，,] ?预计\d{1,2}号起飞[:：] ?flight scheduled, expected to take off on the \d{1,2}(?:st|nd|rd|th)$/;
 const STOPOVER = /^航班二程中转[，,] ?预计当地时间\d{1,2}号到达目的地[:：] ?the flight has a stopover on the second leg and is expected to arrive at the destination on the \d{1,2}(?:st|nd|rd|th) local time\.?$/;
 const ESTIMATED_DAY = /^(estimated (?:departure|arrival date) is )[a-z]+ \d{1,2}(?:st|nd|rd|th)$/;
+const EXPECTED_FLIGHT = /^(expected flight date is )\d{1,2}-\d{1,2}\.?$/;
 
 /** The key a row's `normalizeStatusWording` wording is mapped under: a day the flight's rows name becomes an ellipsis. */
 const scanKey = (wording: string): string => wording
   .replace(BOOKED_TAKE_OFF, '航空排航，预计…号起飞: flight scheduled, expected to take off on the …')
   .replace(STOPOVER, '航班二程中转，预计当地时间…号到达目的地：the flight has a stopover on the second leg and is expected to arrive at the destination on the … local time.')
-  .replace(ESTIMATED_DAY, '$1…');
+  .replace(ESTIMATED_DAY, '$1…')
+  .replace(EXPECTED_FLIGHT, '$1…');
 
 /**
  * The stage SHENGAO's map gives a row, by its `normalizeStatusWording` wording: the carrier's own,

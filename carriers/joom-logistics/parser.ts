@@ -66,15 +66,25 @@ function ownScan(event: string, country: string | null, destination: string | nu
   return OWN_EVENTS.has(event) || (ORIGIN_EVENTS.has(event) && country !== null && destination !== null && country !== destination);
 }
 
-/** A scan's clock: an instant for Joom Logistics' own scan, the wall clock under the Z for a relayed one. */
-function clockOf(raw: string, own: boolean): Pick<CarrierEvent, 'time' | 'local_time'> {
+/**
+ * A scan's clock: an instant for Joom Logistics' own scan, the wall clock under the Z for a relayed one. A scan
+ * the tracker dates after its own last update is no instant: a carrier's departure from Hong Kong after the
+ * hand-over came with a country and an origin code, its wall clock under the Z hours after that update.
+ */
+function clockOf(raw: string, own: boolean, updated: number | null): Pick<CarrierEvent, 'time' | 'local_time'> {
   const match = CLOCK.exec(raw);
   const wall = match ? `${match[1]}T${match[2]}` : '';
   // Parsing in UTC checks the calendar digits only.
   if (!match || DateTime.fromISO(wall, { zone: 'UTC' }).toFormat("yyyy-MM-dd'T'HH:mm:ss") !== wall) {
     throw new SchemaError(PROVIDER, 'Joom Logistics returned an invalid scan time');
   }
-  return own ? { time: `${wall}Z` } : { local_time: wall };
+  return own && (updated === null || Date.parse(`${wall}Z`) <= updated) ? { time: `${wall}Z` } : { local_time: wall };
+}
+
+/** When the tracker last refreshed the parcel (`successUpdatedTime`), if it says. */
+function lastUpdate(data: Record<string, unknown>): number | null {
+  const match = CLOCK.exec(text(data, 'successUpdatedTime', 40));
+  return match ? Date.parse(`${match[1]}T${match[2]}Z`) : null;
 }
 
 /**
@@ -104,6 +114,7 @@ function parcelNumbers(data: Record<string, unknown>): Set<string> {
 
 /** The scans, newest first as the page sorts them by their labelled clock, a scan listed twice once. */
 function scansOf(data: Record<string, unknown>, destination: string | null): CarrierEvent[] {
+  const updated = lastUpdate(data);
   const rows = data.checkpoints ?? [];
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'Joom Logistics returned invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Joom Logistics returned too many scans');
@@ -114,7 +125,7 @@ function scansOf(data: Record<string, unknown>, destination: string | null): Car
     const written = text(row, 'operationTime', 40);
     const code = text(row, 'event', 40);
     const country = countryCode(text(row, 'country', 8));
-    const clock = clockOf(written, ownScan(code, country, destination));
+    const clock = clockOf(written, ownScan(code, country, destination), updated);
     const description = text(row, 'message', 300);
     if (!description) throw new SchemaError(PROVIDER, 'Joom Logistics returned a scan without wording');
     // The page shows the place after the country; the country alone when that is all the scan names.

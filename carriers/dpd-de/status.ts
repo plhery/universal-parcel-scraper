@@ -21,6 +21,8 @@ export const DPD_DE_APP_SCANS: Readonly<Record<string, Stage>> = {
   'Goods issue at sender.': 'registered',
   'Parcel handed to DPD': 'accepted',
   'Parcel handed to Pickup parcelshop by consignor.': 'accepted',
+  // The sender's drop-off at a Pickup locker.
+  'Parcel handed to DPD Pickup station by consignor.': 'accepted',
   'In transit.': 'in_transit',
   'At parcel delivery centre.': 'in_transit',
   'Transfer to DPD Pickup station by DPD driver.': 'in_transit',

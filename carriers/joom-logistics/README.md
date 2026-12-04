@@ -29,7 +29,9 @@ from flights, lines, posts and couriers carry their local wall clock under the Z
   `originCountry` and `inTransit` scans whose country is not the destination. The order system
   stamps a warehouse's check-in and its own status change, to the millisecond, 3.7 seconds apart.
   Joom's backend records the marketplace's data one to four minutes after the Hong Kong centre's
-  scans.
+  scans. One of these dated after the reply's `successUpdatedTime` keeps its wall clock: a carrier's
+  departure from Hong Kong after the hand-over came with a country and an origin code, hours after
+  that update under the Z.
 - Wall clocks, kept as `local_time`: every other scan. USPS delivers at 13:50 and starts its round at
   06:10 under the Z, and its code-less rows match Pitney Bowes' rows in California to the minute.
   SEKO's flight from Hong Kong to Liège takes 12h15 between the two wall clocks, the real flight

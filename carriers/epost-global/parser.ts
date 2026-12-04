@@ -204,7 +204,7 @@ export function parseEpostGlobal(html: string, raw: string): CarrierResult {
   let before: Stage = 'registered';
   for (const event of [...events].reverse()) {
     // A notice keeps the stage of the row before it.
-    if (epostGlobalNotice(event.description!)) {
+    if (epostGlobalNotice(event.description!, event.provider_code)) {
       delete event.location;
       Object.assign(event, { stage: before, stage_source: 'none' });
       continue;

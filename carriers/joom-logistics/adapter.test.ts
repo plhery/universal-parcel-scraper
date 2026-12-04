@@ -133,6 +133,7 @@ describe('Joom Logistics HTTP adapter', () => {
 
   it('keeps a wall clock for a scan in the destination country, without one, or without a code', () => {
     const scan = (row: Row) => parseJoomLogistics(changed((parcel) => {
+      parcel.successUpdatedTime = '2023-03-09T12:00:00.000Z';
       parcel.checkpoints.push({ operationTime: '2023-03-09T10:00:00.250Z', time: '2023-03-09T10:00:00.250Z', message: 'Sample scan', ...row });
     }), US).events![0]!;
     expect(scan({ event: 'inTransit', country: 'CN' })).toMatchObject({ time: '2023-03-09T10:00:00Z', location: 'CN' });
@@ -143,6 +144,10 @@ describe('Joom Logistics HTTP adapter', () => {
       expect(scan(row), JSON.stringify(row)).toMatchObject({ local_time: '2023-03-09T10:00:00' });
       expect(scan(row), JSON.stringify(row)).not.toHaveProperty('time');
     }
+    // A scan dated after the tracker's own last update is no instant, whatever its code and country.
+    expect(parseJoomLogistics(changed((parcel) => {
+      parcel.checkpoints.push({ operationTime: '2023-03-09T10:00:00Z', event: 'inTransit', country: 'CN', location: 'HONG KONG', message: 'Package left the facility' });
+    }), US).events![0]).toEqual(expect.objectContaining({ local_time: '2023-03-09T10:00:00', location: 'HONG KONG, CN' }));
     // Without a destination, a country before the border cannot be told from one after it.
     const undirected = parseJoomLogistics(changed((parcel) => {
       delete parcel.destinationCountry;

@@ -2344,6 +2344,21 @@ describe('declared status maps', () => {
     expect(answer('sxw-express', null, 'Delivery instructions are provided by the recipient.')).toEqual(gap);
   });
 
+  it("answers MailAmericas' rows ePost Global relays by their codes, its label as a notice, and SHENGAO's, Shouwu's, UPS's and DPD Germany's new rows", () => {
+    expect(answer('epost-global', 'LM-2', 'Delivery office - In distribution with postman.')).toEqual(mapped('out_for_delivery'));
+    expect(answer('epost-global', 'LM-7', 'Delivery office - Recipient Absent.')).toEqual(mapped('failed_attempt'));
+    expect(answer('epost-global', 'AD-1', 'Destination customs - Received .')).toEqual(mapped('customs'));
+    expect(answer('epost-global', 'RC-0', 'Deliver to distributor')).toEqual(mapped('in_transit'));
+    expect(answer('epost-global', 'OC-1', 'Order created - Label generated.')).toEqual(gap);
+    // DAI Post's code without a dash stays read by its wording.
+    expect(answer('epost-global', 'AD01', 'Synthetic unrecognized partner wording')).toEqual({ kind: 'unknown' });
+    expect(answer('shengao', null, 'Package being sent to the airport for flight arrangement.')).toEqual(mapped('in_transit'));
+    expect(answer('shengao', null, 'Expected flight date is 1-8.')).toEqual(gap);
+    expect(answer('shouwu', null, 'The package has arrived at the airport and is waiting to be loaded for takeoff')).toEqual(mapped('in_transit'));
+    expect(answer('ups', '2Y', 'Due to operating conditions, your package may be delayed. / Delivery will be delayed by one business day.')).toEqual(mapped('in_transit'));
+    expect(answer('dpd-de', null, 'Parcel handed to DPD Pickup station by consignor.')).toEqual(mapped('accepted'));
+  });
+
   it("answers Chronopost's failed delivery under PA as under RC, and leaves JS Express's preferred-place notice without a stage", () => {
     const failed = "Echec de livraison, en attente d'instructions pour nouvelle livraison";
     expect(answer('chronopost', 'PA', failed)).toEqual(mapped('failed_attempt'));

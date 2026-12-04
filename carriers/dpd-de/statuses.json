@@ -60,6 +60,14 @@
       "note": "Seen in the German app's scan list, which carries wording only."
     },
     {
+      "wording": "Parcel handed to DPD Pickup station by consignor.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "Seen in the German app's scan list, which carries wording only: the sender's drop-off at a Pickup locker, like the drop-off at a Pickup shop."
+    },
+    {
       "wording": "Your parcel has been dropped off in the retrieval point",
       "language": "en",
       "stage": "accepted",
