@@ -26,6 +26,8 @@ const BEIJING = 'Asia/Shanghai';
 const SYDNEY = 'Australia/Sydney';
 // A scan abroad worded with its centre in brackets: "【Example center】Received.".
 const BRACKETED = /^【[^】]+】/;
+/** The flight's landing, "Arrive at the destination airport", which Techlink records itself. */
+const AIRPORT_ARRIVAL = 'InTransit_Arrival';
 const MAX_ENTRIES = 50;
 const MAX_SCANS = 200;
 const countries = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -63,8 +65,11 @@ function place(location: string): string {
 /**
  * One scan. Techlink's own records are on Beijing's clock: the order's
  * electronic information, which has no place, and the scans at its warehouse
- * in China. So is a scan abroad that names its centre in brackets: on the
- * destination's clock, one came hours after the lookup that returned it.
+ * in China. So are a scan abroad that names its centre in brackets and the
+ * flight's landing at the destination airport: on the destination's clock,
+ * such scans came hours after a lookup that returned them, and no flight to
+ * the United States would land within twenty hours of the departure Techlink
+ * dates in China.
  * J&T Express Australia's scans of a parcel bound for Australia are on
  * Sydney's clock, whatever state the depot is in: J&T's own instants for them
  * are those wall clocks at Sydney's offset, where a Queensland depot keeps an
@@ -82,7 +87,8 @@ function scan(row: unknown, number: string, jAndTAu: boolean): CarrierEvent {
   if (!description) throw new SchemaError(PROVIDER, 'Techlink returned a scan without its wording');
   const local = wallClock(text(row, 'actual_time', 40) || text(row, 'create_date', 40));
   const location = text(row, 'location', 120);
-  const own = location === 'CN' || (!location && text(row, 'track_code', 64) === 'InfoReceived') || BRACKETED.test(description);
+  const own = location === 'CN' || (!location && text(row, 'track_code', 64) === 'InfoReceived') || BRACKETED.test(description)
+    || code === AIRPORT_ARRIVAL;
   const time = own ? isoTime(local, BEIJING)?.iso : null;
   const sydney = !own && jAndTAu && text(row, 'receive_country', 8) === 'AU' && jAndTAuRelayedStage(description) ? isoTime(local, SYDNEY)?.iso : null;
   const staged = techlinkStage(code, description);

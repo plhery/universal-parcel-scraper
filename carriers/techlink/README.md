@@ -31,9 +31,11 @@ ships some of its parcels on Techlink's line. Tracked through the lookup its tra
   the office that delivers the parcel comes under it, hours before a mailbox delivery.
   J&T's pickup in Australia is Techlink's handover, in transit, not the parcel's acceptance.
 - Techlink's own records are on Beijing's clock: the order's electronic information, which has
-  no place, and the warehouse scans in China. So is a scan abroad worded with its centre in
-  brackets (`【…】Received.`): read on the destination's clock, one came hours after the lookup
-  that returned it. J&T Express Australia's scans of a parcel bound for Australia are on
+  no place, and the warehouse scans in China. So are a scan abroad worded with its centre in
+  brackets (`【…】Received.`) and the flight's landing at the destination airport
+  (`InTransit_Arrival`): read on the destination's clock, such scans came hours after a lookup
+  that returned them, and no flight to the United States would land within twenty hours of the
+  departure Techlink dates in China; on Beijing's clock most take nine to sixteen. J&T Express Australia's scans of a parcel bound for Australia are on
   Sydney's clock whatever state the depot is in: J&T's own instants for them are those wall
   clocks at Sydney's offset, an hour more than a Queensland depot keeps in summer. A history
   needs one of J&T's own sentences for that: "Your parcel has been delivered." alone is any

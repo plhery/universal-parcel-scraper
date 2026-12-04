@@ -95,6 +95,16 @@ describe('Techlink HTTP adapter', () => {
     expect(result.events![0]!.local_time).toBeUndefined();
   });
 
+  it('dates the flight’s landing at the destination airport on Beijing’s clock, as Techlink records it', () => {
+    const landed = changed((scans) => {
+      scans.unshift({ ...scans[0], track_code: 'InTransit', track_sub_code: 'InTransit_Arrival', track_name: '',
+        actual_time: '2026-01-10 05:42:10', create_date: '2026-01-10 05:42:10', location: 'PL', description: 'Arrive at the destination airport' });
+    });
+    const result = normalizeCarrierResult(parseTechlink(landed, IN_TRANSIT));
+    expect(result.events![0]).toMatchObject({ time: '2026-01-10T05:42:10+08:00', location: 'Poland', provider_code: 'InTransit_Arrival', stage: 'in_transit' });
+    expect(result.events![0]!.local_time).toBeUndefined();
+  });
+
   it('dates J&T Express Australia’s scans of a parcel bound for Australia on Sydney’s clock, its pickup there a handover', () => {
     const pickup = 'The parcel has been successfully picked up and is being prepared for transportation. Customer service:130000';
     const bound = (country: string, description: string) => changed((scans) => {
