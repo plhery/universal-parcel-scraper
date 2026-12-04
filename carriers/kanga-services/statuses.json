@@ -1,4 +1,19 @@
 {
   "carrier": "kanga-services",
-  "entries": []
+  "entries": [
+    {"wording": "ΕΚΤΥΠΩΣΗ ΕΤΙΚΕΤΑΣ ACS CONNECT", "stage": "registered", "language": "el", "confirmedBy": "live", "note": "ACS Courier's label was printed for a parcel Kanga hands it; ACS does not hold the parcel yet."},
+    {"wording": "ΠΑΡΑΛΑΒΗ ACS ΑΠΟ KANGA", "stage": "in_transit", "language": "el", "confirmedBy": "live", "note": "ACS Courier collected the parcel from Kanga to deliver it."},
+    {"wording": "ΑΝΑΧΩΡΗΣΗ ΑΠΟ ΚΕΝΤΡΟ ΔΙΑΛΟΓΗΣ ACS", "stage": "in_transit", "language": "el", "confirmedBy": "live", "note": "The parcel left an ACS sorting centre."},
+    {"wording": "ΑΦΙΞΗ ΣΕ ΚΑΤΑΣΤΗΜΑ ACS", "stage": "in_transit", "language": "el", "confirmedBy": "live", "note": "The parcel reached an ACS branch."},
+    {"wording": "ΕΠΙΣΤΡΟΦΗ ΣΤΟ ΚΕΝΤΡΟ ΔΙΑΛΟΓΗΣ ACS", "stage": "in_transit", "language": "el", "confirmedBy": "live", "note": "The parcel went back to an ACS sorting centre, a depot movement; it does not say the parcel is going back to the sender."},
+    {"wording": "ΚΑΤΑΝΟΜΗ ΣΕ COURIER ACS", "stage": "out_for_delivery", "language": "el", "confirmedBy": "live", "note": "The ACS branch gave the parcel to a courier for delivery; written again for each round."},
+    {"wording": "ΟΛΟΚΛΗΡΩΣΗ ΠΑΡΑΔΟΣΗΣ ACS", "stage": "delivered", "language": "el", "confirmedBy": "live", "note": "ACS Courier delivered the parcel. The remark beside it can name who took it and is not read."},
+    {"wording": "ΑΓΝΩΣΤΟΣ ΠΑΡΑΛΗΠΤΗΣ", "stage": "exception", "language": "el", "confirmedBy": "live", "note": "The recipient is unknown at the address."},
+    {"wording": "ΛΑΝΘΑΣΜΕΝΗ, ΕΛΛΙΠΗΣ ΔΙΕΥΘΥΝΣΗ", "stage": "exception", "language": "el", "confirmedBy": "live", "note": "The address is wrong or incomplete."},
+    {"wording": "ΑΡΝΗΣΗ ΠΑΡΑΛΑΒΗΣ", "stage": "exception", "language": "el", "confirmedBy": "live", "note": "The recipient refused the parcel."},
+    {"wording": "ΑΠΩΝ ΛΟΓΩ ΜΗ ΠΡΟΣΕΛΕΥΣΗΣ ΓΙΑ ΠΑΡΑΛΑΒΗ", "stage": "exception", "language": "el", "confirmedBy": "live", "note": "The recipient did not come to collect the parcel."},
+    {"wording": "ΕΠΙΣΤΡΟΦΗ ΑΠΌ ACS ΣΕ KANGA", "stage": "exception", "language": "el", "confirmedBy": "live", "note": "ACS Courier sent the parcel back to Kanga; it is not yet back with the sender."},
+    {"wording": "ΕΝΤΟΛΗ ΠΑΡΑΛΑΒΗΣ ΑΠΟ ΓΡΑΦΕΙΟ ACS", "language": "el", "confirmedBy": "live", "note": "A collection order at an ACS office. It does not say whether a parcel is to be collected or waits there, so the parcel keeps the stage it had."},
+    {"wording": "ΔΥΣΠΡΟΣΙΤΗ ΠΕΡΙΟΧΗ ACS", "language": "el", "confirmedBy": "live", "note": "The address is in an area ACS reaches less often. A note, not a movement: the parcel keeps the stage it had."}
+  ]
 }

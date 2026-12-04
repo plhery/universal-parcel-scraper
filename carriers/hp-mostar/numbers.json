@@ -19,6 +19,23 @@
         "confidence": "high"
       },
       "note": "Hrvatska pošta Mostar's tracking page gives this registered-letter number as the example of a whole item number to type; its English page and its former tracker gave the same example."
+    },
+    {
+      "number": "EE647131288BA",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://parcelplus.app/carriers/ba-post-bh-posta/track?number=EE647131288BA"
+      },
+      "context": {
+        "assessment": "scope_review"
+      },
+      "quarantine": true,
+      "expect": {
+        "carrier": "intl-post",
+        "confidence": "high"
+      },
+      "note": "An express item Pošte Srpske accepted in Trn and BH Pošta delivered in Jablanica, published with its BH Pošta history. Hrvatska pošta Mostar's tracker shows its rows in its own wording, so the tracker answers items of the other Bosnian operators and a found answer does not make an item Hrvatska pošta Mostar's. Its reply is the adapter's found fixture."
     }
   ]
 }

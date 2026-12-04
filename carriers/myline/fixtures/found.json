@@ -1,0 +1,7 @@
+{
+ "body": "[{\"jobno\":\"ML1000000001\",\"refno\":\"DLV000000001\",\"podInfoDTOList\":[{\"scanTime\":\"2026-03-11 14:20:00\",\"scanStation\":\"Los Angeles\",\"remark\":\"Delivered\"},{\"scanTime\":\"2026-03-10 07:45:00\",\"scanStation\":\"Los Angeles\",\"remark\":\"Out for delivery\"},{\"scanTime\":\"2026-03-04 22:10:00\",\"scanStation\":\"杭州\",\"remark\":\"航班已起飞\"},{\"scanTime\":\"2026-03-04 22:10:00\",\"scanStation\":\"杭州\",\"remark\":\"航班已起飞\"},{\"scanTime\":\"2026-03-02 09:30:00\",\"scanStation\":\"义乌\",\"remark\":\"快件已到达义乌仓库\"},{\"scanTime\":\"2026-03-01 18:00:00\",\"scanStation\":\"义乌\",\"remark\":\"\"}]}]",
+ "message": "请求成功",
+ "result_code": 0,
+ "solution": "请求成功",
+ "traceId": "1773000000000synthetic"
+}

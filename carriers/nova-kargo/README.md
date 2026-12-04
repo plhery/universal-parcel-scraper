@@ -12,10 +12,13 @@ rule.
 
 ## Why there is no adapter
 
-Its tracker runs on Ajan.Net's Web Postman, the software of [KargoTurk's](../kargoturk/README.md)
-tracker and of [Kargoist's](../kargoist/README.md) older one. Some carriers on that software ask for
-a code sent by SMS before they show a parcel, and no found Nova Kargo page has been seen, so
-KargoTurk's parser is not reused.
+Its tracker runs on Ajan.Net's Web Postman, in the older page layout of Ful Kargo's tracker and of
+[Kargoist's](../kargoist/README.md) archived lookups, not [KargoTurk's](../kargoturk/README.md). It
+answers an unknown number with "Kargo takip kodu bulunamadı.." and a barcode older than 90 days
+with "90 günden önceki barkodlar sorgulanamaz", which both public examples get. The server draws a
+found parcel without a script that shows its layout, and no found Nova Kargo page has been seen, so
+neither its layout nor whether it first asks for a code sent by SMS, as Kargoist's tracker does, is
+known.
 
 ## Links
 

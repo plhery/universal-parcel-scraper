@@ -1,4 +1,17 @@
 {
   "carrier": "yongma-logis",
-  "entries": []
+  "entries": [
+    {"code": "100", "wording": "인수", "english": "Taken over", "stage": "accepted", "language": "ko", "confirmedBy": "portal", "note": "The first of the tracking window's five steps, which its script lights for this code; a row worded so takes the same stage."},
+    {"code": "200", "wording": "HUB", "english": "At the hub", "stage": "in_transit", "language": "ko", "confirmedBy": "portal", "note": "The second step, lit for this code."},
+    {"code": "300", "wording": "배송 DC", "english": "At the delivery centre", "stage": "in_transit", "language": "ko", "confirmedBy": "portal", "note": "The third step, lit for this code and for 350, 400 and 401."},
+    {"code": "350", "wording": "배송 DC", "english": "At the delivery centre", "stage": "in_transit", "language": "ko", "confirmedBy": "portal", "note": "Lights the third step."},
+    {"code": "400", "wording": "배송 DC", "english": "At the delivery centre", "stage": "in_transit", "language": "ko", "confirmedBy": "portal", "note": "Lights the third step."},
+    {"code": "401", "wording": "배송 DC", "english": "At the delivery centre", "stage": "in_transit", "language": "ko", "confirmedBy": "portal", "note": "Lights the third step."},
+    {"code": "500", "wording": "배송중", "english": "Out for delivery", "stage": "out_for_delivery", "language": "ko", "confirmedBy": "portal", "note": "The fourth step, after the delivery centre, lit for this code and for 550 and 560."},
+    {"code": "550", "wording": "배송중", "english": "Out for delivery", "stage": "out_for_delivery", "language": "ko", "confirmedBy": "portal", "note": "Lights the fourth step."},
+    {"code": "560", "wording": "배송중", "english": "Out for delivery", "stage": "out_for_delivery", "language": "ko", "confirmedBy": "portal", "note": "Lights the fourth step."},
+    {"code": "600", "wording": "배송완료", "english": "Delivered", "stage": "delivered", "language": "ko", "confirmedBy": "portal", "note": "The last step, lit for this code."},
+    {"code": "700", "wording": "취소", "english": "Cancelled", "stage": "returned", "language": "ko", "confirmedBy": "portal", "note": "The window lights the last step and opens the cancellation's details: its reason and the cancelled goods' arrival back at the logistics centre and the warehouse."},
+    {"code": "701", "wording": "취소", "english": "Cancelled", "stage": "returned", "language": "ko", "confirmedBy": "portal", "note": "Read as 700: the window opens the same cancellation details."}
+  ]
 }

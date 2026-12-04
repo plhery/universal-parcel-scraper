@@ -12,8 +12,11 @@ No public page shows a Transportes Condesa tracking code, so there is no rule.
 
 ## Why there is no adapter
 
-The box posts the code to `/api/Invoice` and then loads `/Home/Invoice?trackingCode=<code>`, an
-HTML fragment it shows in a dialog. No public code is known to check its replies against.
+The box posts the code to `/api/Invoice` and, when that succeeds, loads
+`/Home/Invoice?trackingCode=<code>`, an HTML fragment it shows in a dialog. The page reads nothing
+of the first reply but its success: an unknown code gets HTTP 404 with an empty body there, and an
+error page with HTTP 500 from the fragment's address. The shipment's fields exist only in that
+fragment, and no public code is known to see one.
 
 ## Links
 

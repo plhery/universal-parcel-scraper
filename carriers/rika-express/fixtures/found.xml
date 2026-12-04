@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tracking>
+ <order orderno="4719305528163" ordercode="900001">
+   <barcode>4719305528163</barcode>
+   <sender>
+     <town code="1" country="KZ">Астана</town>
+     <date>2026-03-02</date>
+   </sender>
+   <receiver>
+     <town code="2" country="KZ">Алматы</town>
+     <zipcode>050000</zipcode>
+     <date>2026-03-05</date>
+     <time_min>09:00</time_min>
+     <time_max>18:00</time_max>
+   </receiver>
+   <weight>1.2</weight>
+   <quantity>1</quantity>
+   <courier>
+     <code>26</code>
+     <name>Example Courier</name>
+     <phone>+77000000000</phone>
+   </courier>
+   <status eventstore="Филиал в Алматы" eventtime="2026-03-04 15:40:00" createtimegmt="2026-03-04 10:41:12" message="" title="Доставлен">COMPLETE</status>
+   <statushistory>
+     <status eventstore="Офис в Астане" eventtime="2026-03-02 10:20:00" createtimegmt="2026-03-02 05:20:31" message="" title="Новый">NEW</status>
+     <status eventstore="Офис в Астане" eventtime="2026-03-02 17:38:00" createtimegmt="2026-03-02 12:38:02" message="Филиал в Алматы" title="Планируется отправка">DEPARTURING</status>
+     <status eventstore="Офис в Астане" eventtime="2026-03-02 19:53:00" createtimegmt="2026-03-02 14:53:40" message="Филиал в Алматы" title="Отправлено со склада">DEPARTURE</status>
+     <status eventstore="Офис в Астане" eventtime="2026-03-02 19:53:00" createtimegmt="2026-03-02 14:53:40" message="Филиал в Алматы" title="Отправлено со склада">DEPARTURE</status>
+     <status eventstore="Филиал в Алматы" eventtime="2026-03-04 07:41:00" createtimegmt="2026-03-04 02:41:09" message="" title="Получен складом">ACCEPTED</status>
+     <status eventstore="Филиал в Алматы" eventtime="2026-03-04 09:17:00" createtimegmt="2026-03-04 04:17:55" message="" title="Выдан курьеру на доставку">DELIVERY</status>
+     <status eventstore="Филиал в Алматы" eventtime="2026-03-04 15:40:00" createtimegmt="2026-03-04 10:41:12" message="" title="Доставлен (предварительно)">COURIERDELIVERED</status>
+     <status eventstore="Филиал в Алматы" eventtime="2026-03-04 15:40:00" createtimegmt="2026-03-04 10:41:12" message="" title="Доставлен">COMPLETE</status>
+   </statushistory>
+   <deliveredto>Example Recipient</deliveredto>
+   <delivereddate>2026-03-04</delivereddate>
+   <deliveredtime>15:40</deliveredtime>
+ </order>
+</tracking>

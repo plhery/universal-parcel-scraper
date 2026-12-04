@@ -13,9 +13,11 @@ no public one. Twelve digits would overlap Japan Post, Yamato and Sagawa, so the
 ## Why there is no adapter
 
 The search box on geswl.com opens
-`www.geswl.com:8088/ld_express//businessExpressController.do?gotrack&ids={number}`, an open page that lists
-each number's history as HTML and puts an unknown one under "その他". A second tracker covers its AliExpress
-line. No public number is known to see a found reply.
+`www.geswl.com:8088/ld_express//businessExpressController.do?gotrack&ids={number}`, an open page drawn on the
+server for up to 20 numbers. An unknown number leaves the result section empty and is only counted under "その他".
+The page's script only shows and hides the result blocks by the prefix of their ids, one prefix for each status tab,
+so it does not show how a found number's rows are drawn, and no public number or archived lookup shows a found
+reply. A second tracker covers its AliExpress line.
 
 ## Links
 

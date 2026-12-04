@@ -30,7 +30,7 @@
           "sending"
         ]
       },
-      "note": "TrackShip's Nova Kargo page gives it as a tracking code example."
+      "note": "TrackShip's Nova Kargo page gives it as a tracking code example. Nova Kargo's tracker answers it that barcodes older than 90 days cannot be looked up, not that the code is unknown."
     },
     {
       "number": "882839300002",
@@ -62,7 +62,7 @@
           "sending"
         ]
       },
-      "note": "TrackShip's Nova Kargo page gives it as a tracking code example."
+      "note": "TrackShip's Nova Kargo page gives it as a tracking code example. Nova Kargo's tracker answers it that barcodes older than 90 days cannot be looked up, not that the code is unknown."
     }
   ]
 }

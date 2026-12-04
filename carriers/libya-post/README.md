@@ -12,9 +12,13 @@ detection handles these numbers, so no rule for Libya Post claims them.
 
 ## Why there is no adapter
 
-Its tracker is its own copy of the UPU's IPS web tracker, served on port 7040 of
-tracking.libyapost.ly, and answers without a session or CAPTCHA. No public number has shown a
-known item's reply yet. An adapter can follow.
+Its tracker, on port 7040 of tracking.libyapost.ly, runs the UPU's IPS web tracker under Libya
+Post's own Arabic pages, and answers without a session or CAPTCHA. For a number it does not hold
+it shows the notice "لا توجد معلومات، يرجى التحقق من رقم البعيثة" ("no information, check the
+item number") in place of the standard IPS page, so the standard page's layout cannot be assumed
+for a found item either. The server draws that page and no script on the site describes it: the
+form on libyapost.ly only sends the number there. No public number has shown a found reply, so
+an adapter waits for one.
 
 ## Links
 

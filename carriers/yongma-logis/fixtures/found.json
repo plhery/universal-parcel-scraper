@@ -1,0 +1,11 @@
+{"resultList3":[{"ITEM_ITEM_CD":"A0001","ITEM_ITEM_NM":"예시상품","ITEM_QTY":2}],
+"resultList4":[{"ODR_NO":1,"NDLVY_RESN_NM":"수취인 부재","NDLVY_DTM":"2026-03-11 14:20:00"}],
+"resultList1":[
+  {"YMD":"2026-03-09","CENTER_NAME":"김포HUB","SEND_STATUS":"인수","PHONE":"0212345678"},
+  {"YMD":"2026-03-10","CENTER_NAME":"김포HUB","SEND_STATUS":"HUB","PHONE":"0212345678"},
+  {"YMD":"2026-03-10","CENTER_NAME":"김포HUB","SEND_STATUS":"HUB","PHONE":"0212345678"},
+  {"YMD":"2026-03-11","CENTER_NAME":"송파DC","SEND_STATUS":"배송 DC","PHONE":"0212345679"},
+  {"YMD":"2026-03-12","CENTER_NAME":"송파DC","SEND_STATUS":"배송완료","PHONE":"01033334444"}
+],
+"resultList2":[{"DELI_STS_CD":"600","OWR_NM":"예시제약","BIZ_ADRES":"경기도 김포시 예시로 1","STOP_NM":"예시약국","ADRES":"서울특별시 송파구 예시로 2","OWR_ORD_NO":"123456789012","QTY":"2/2/0","CENTER_NM":"송파DC","VHCL_NO":"12가3456","DRV_NM":"김용마","MPNO":"01033334444"}],
+"paramMap":{"ord_no":"","ord_dt":"","owr_ord_no":"123456789012","owr_cd":"","session_userid":"","call_type":""}}

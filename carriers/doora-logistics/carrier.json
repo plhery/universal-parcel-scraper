@@ -19,19 +19,48 @@
   "timezone": "Asia/Seoul",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "doora-logistics",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
-    "url": "https://www.doora.co.kr/?p=43bf98f0-5801-4251-89ff-f22199d58dff&bl={trackingNumber}",
+    "url": "https://lms.doora.co.kr/script/users/tracking.php?mode=search&search_no={trackingNumber}",
     "searchUrl": "https://www.doora.co.kr/?p=43bf98f0-5801-4251-89ff-f22199d58dff",
     "helpUrl": "https://www.doora.co.kr/?p=331528ee-9145-4fc5-a4c2-5b54b585de76",
-    "canaryUrl": "https://www.doora.co.kr/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "canaryUrl": "https://lms.doora.co.kr/script/users/tracking.php",
+    "shows": [
+      "history",
+      "location",
+      "sender_name",
+      "recipient_name",
+      "remarks",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "office_contact_details"
+    ],
+    "scraped": [
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "sender_name",
+      "recipient_name",
+      "remarks",
+      "delivery_partner",
+      "delivery_tracking_number",
+      "office_contact_details"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps"
+    ]
   },
   "links": [
     {

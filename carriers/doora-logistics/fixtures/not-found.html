@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<title>Doora LMS</title><link rel="shortcut icon" type="image/x-icon" href="/img/ico/doora_32x32.ico" />
+<!-- CSS, Open source -->
+<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css" />
+<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+<!-- <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/bootswatch/3.3.7/cerulean/bootstrap.min.css" media="screen" /> -->
+<!-- <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" media="screen" /> -->
+<link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u"
+	crossorigin="anonymous">
+<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.2/css/bootstrap-select.min.css">
+<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/bootstrap-toggle/2.2.2/css/bootstrap-toggle.min.css">
+
+<!-- To include Handsontable CSS, getting the latest version -->
+<!-- <link rel="stylesheet" media="screen" href="//handsontable.com/dist/handsontable.full.min.css"> -->
+<link rel="stylesheet" media="screen" href="/util/handsontable/dist/handsontable.full.min.css">
+<!-- To include Time & Month picker CSS files  -->
+<link rel="stylesheet" href="/css/jquery.monthpicker.css?v0.1">
+<link rel="stylesheet" href="/css/jquery.timepicker.min.css?v1.11.12">
+
+<!-- To include local CSS files -->
+<link rel="stylesheet" href="/css/common.min.css" />
+
+<!-- JavaScript, Open source -->
+<!-- To include all plugins of jQuery -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script src="//cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+<script src="//cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.min.js"></script>
+<!-- JS for jQuery AutoComplete (새로운버전 1.4.1에서는 setOptions 지원되지 않음)-->
+<!-- <script src="//cdnjs.cloudflare.com/ajax/libs/jquery.devbridge-autocomplete/1.4.1/jquery.autocomplete.min.js"></script> -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/jquery.devbridge-autocomplete/1.2.26/jquery.autocomplete.min.js"></script>
+<!-- To include all plugins of Bootstrap -->
+<!-- <script src="//cdnjs.cloudflare.com/ajax/libs/bootstrap-filestyle/1.2.1/bootstrap-filestyle.min.js"></script> -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/bootstrap-filestyle/2.1.0/bootstrap-filestyle.min.js"></script>
+<!-- <script src="//cdnjs.cloudflare.com/ajax/libs/todc-bootstrap/3.3.7-3.3.13/js/bootstrap.min.js"></script> -->
+<script src="//maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js" integrity="sha384-Tc5IQib027qvyjSMfHjOMaLkfuWVxZxUPnCJA7l2mCWNIpG9mGCD8wGNIcPD7Txa"
+	crossorigin="anonymous"></script>
+<script src="//cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.2/js/bootstrap-select.min.js"></script>
+<!-- Refer to http://www.bootstraptoggle.com/ -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/bootstrap-toggle/2.2.2/js/bootstrap-toggle.min.js"></script>
+
+<!-- To include bootpag JS, Bootstrap pagenation -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/bootpag/1.0.7/jquery.bootpag.min.js"></script>
+
+<!-- To show a responsive loading image while page loads. http://smallenvelop.com/display-loading-icon-page-loads-completely/
+	This javascript plugin will add many classes in html tag -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.min.js"></script>
+
+<!-- To include Handsontable JS, getting the latest version -->
+<!-- <script src="//handsontable.com/dist/handsontable.full.min.js"></script> -->
+<script src="/util/handsontable/dist/handsontable.full.js?v=1"></script>
+
+<!-- To include Time & Month picker JS files  -->
+<script src="/js/jquery.monthpicker.js?v0.1"></script>
+<script src="/js/jquery.timepicker.min.js?v1.11.12"></script>
+
+<!--  JS for AlaSQL query & Excel (upload, download), To handle Javascript array/object as a table of RDBMS -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/alasql/0.4.11/alasql.min.js"></script>
+<script src="//cdnjs.cloudflare.com/ajax/libs/xlsx/0.14.1/xlsx.core.min.js"></script>
+
+<!-- To include jQuery Validation Plugin -->
+<!-- To validate multiple form fields within same name. You still need unique id -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.1/jquery.validate.js"></script>
+<script src="//cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.1/additional-methods.min.js"></script>
+<script src="//bowercdn.net/c/jquery-validation-1.15.1/src/localization/messages_ko.js"></script>
+
+<script>
+'use strict';
+var language_type = (typeof language_type == "undefined") ? 'KOR' : language_type;
+$.cookie('lang', language_type, { expires: 30 });
+// var $lang_str = eval('lang_' + language_type);
+var $aspHost = "https://web.doora.co.kr:200";
+
+
+
+
+</script>
+<!-- To include local JavaScript files -->
+<script src="/js/common.min.js"></script>
+<script src="/js/language_strings.min.js"></script>
+<script src="/js/date.min.js"></script>
+<script src="/js/jquery.validate.pad.min.js"></script>
+
+<style>
+/* 페이지 네비게이션: 윈도우 사이즈가 줄어들면 두줄로 변경되는 현상을 방지하기 위해 메뉴 간격을 좁게 처리 (default: 15px @bootstrap.css) */
+.nav>li>a {
+	padding-left: 10px !important;
+	padding-right: 10px !important;
+}
+/* 네비 하단 마진 줄임 (default: 20px @bootstrap.css) */
+.navbar {
+	margin-bottom: 10px;
+}
+/* To collapse the navbar in earlier resolution than 768px. In this case,  992px */
+@media ( min-width : 768px) and (max-width: 991px) {
+	.navbar-collapse.collapse {
+		display: none !important;
+	}
+	.navbar-collapse.collapse.in {
+		display: block !important;
+	}
+	.navbar-header .collapse, .navbar-toggle {
+		display: block !important;
+	}
+	.navbar-header {
+		float: none;
+	}
+}
+</style>
+
+<script>
+$(window).on('load', function() {
+	// $showLoad: showLoading() 함수가 유효하도록 하기위한 글로벌 변수 (fadeOut makes showLoading() to be ignored.)
+	(typeof $showLoad == 'undefined' || ! $showLoad) && $('.se-pre-con').fadeOut('fast'); // Animate loader off screen
+});
+
+$(document).ready(function(){// Activate tooltips using jQuery selectors
+	$('[data-toggle="tooltip"]').tooltip();
+	$('#open_trackWin').on('click', function(){
+		var url = '/script/users/tracking.php';
+		window.open(url, 'trackWin', 'top=0, left=0, width=640, height=750, toolbar=no, status=no, menubar=no, scrollbars=yes, resizable=no, directories=no');
+	});
+
+	$('#open_af_trackWin').on('click', function(){
+		var url = 'https://track.aftership.com/';
+		window.open(url, 'trackWin', 'top=0, left=0, width=640, height=750, toolbar=no, status=no, menubar=no, scrollbars=yes, resizable=no, directories=no');
+	});
+});
+</script>
+</head>
+<body>
+	<!-- To show a responsive loading image while page loads. -->
+	<div class="se-pre-con"></div>
+
+<style>
+.popbox {
+	display: none;
+	position: absolute;
+	z-index: 99999;
+	width: 300px;
+	padding: 10px;
+	background: #EEEFEB;
+	color: #000000;
+	border: 1px solid #4D4F53;
+	margin: 0px;
+	-webkit-box-shadow: 0px 0px 5px 0px rgba(164, 164, 164, 1);
+	box-shadow: 0px 0px 5px 0px rgba(164, 164, 164, 1);
+}
+
+.popbox h2 {
+	background-color: #4D4F53;
+	color: #E3E5DD;
+	font-size: 1em;
+	font-weight: normal;
+	display: block;
+	width: 100%;
+	margin: -10px 0px 8px -10px;
+	padding: 5px 10px;
+}
+
+/*! Start by setting display:none to make this hidden.
+   Then we position it in relation to the viewport window with position:fixed.
+   Width, height, top and left speak for themselves.
+   Background we set to 80% white with our animation centered, and no-repeating
+ */
+.modal_loading {
+	display: none;
+	position: fixed;
+	z-index: 1000;
+	top: 0;
+	left: 0;
+	height: 100%;
+	width: 100%;
+	background: rgba(255, 255, 255, .8) url('/img/loader.gif') 50% 50%
+		no-repeat;
+}
+
+/* When the body has the loading class, we turn the scrollbar off with overflow:hidden */
+body.loading {
+	overflow: hidden;
+}
+
+/* Anytime the body has the loading class, our modal element will be visible */
+body.loading .modal_loading {
+	display: block;
+}
+
+table.fixed {
+	table-layout: fixed;
+}
+
+table.fixed td {
+	overflow: hidden;
+}
+/* Every odd row */
+.table tr:nth-of-type(odd)>td {
+	background-color: #f7f7f7;
+}
+/* Every even row */
+.table tr:nth-of-type(even)>td {
+	/* 	background-color: #f6f6f6; */
+
+}
+</style>
+
+</head>
+
+<div style="margin: 0px auto; width: 600px;">
+	<table border="0" width="100%" cellspacing="0" cellpadding="0" align="center" class="fixed">
+		<tr>
+			<td align="left" width="100%">
+				<table border="0" width="100%" height="100">
+					<tr>
+						<td>
+							<form name="form2" id="form2" method="post" data-ajax="false">
+								<input type="hidden" name="mode" value="search" /> <input type="hidden" name="search_ref" id="search_ref">
+								<table border="0" width="100%">
+									<tr>
+										<td align="left" valign="top">&nbsp;&nbsp;
+<img width="160" src="/img/logo/doora_200x95.png" border="0" style="margin-top: 24px;">										    </td>
+										<td align="center">Tracking No.</td>
+										<td align="right" style="width: 210px;">
+											<div class="input-group">
+												<input type="text" id="search_no" class="form-control" name="search_no" value="DR1234567890" placeholder="Enter HAWB no. or Ref no." maxlength="20"
+													style="width: 180px;" onclick="this.select();" /> <span class="input-group-btn"><button type="submit" id="btnSubmit" class="btn btn-info" style="width: 98px;">Query</button></span>
+											</div>
+										</td>
+									</tr>
+									<tr>
+										<td align='right' width='180' colspan='3'><span id="show_msg_01"></span></td>
+									</tr>
+										<tr>
+										<td align="right" height="20" colspan="4">
+										</td>
+									</tr>
+								</table>
+							</form>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td width="100%" colspan="2">
+				<table width="100%" border="0" cellspacing="0" cellpadding="0">
+					<tr>
+						<td height="12" width="100%" style="color: #c09853;"></td>
+					</tr>
+					<tr>
+						<td width="100%">
+							<div align="center">
+								<table width="100%" border="0" cellspacing="0" cellpadding="0" >
+									<tr>
+										<td colspan="4" height="20" width="100%">
+											<table width="100%" cellspacing="1" cellpadding="3" class ="contentstable">
+												<tr height="25">
+													<th width="150" align="left">Shipper name:</th>
+													<td></td>
+												</tr>
+												<tr height="25">
+													<th width="150" align="left">Consignee name:</th>
+													<td></td>
+												</tr>
+											</table>
+										</td>
+									</tr>
+									<tr>
+										<td height="10" colspan="4"></td>
+									</tr>
+									<tr>
+										<td colspan="4">
+											<table class="table contentstable" width="100%" cellspacing="1" cellpadding="3" border="0" bgcolor="#929699">
+												<tr height="30" align="center" bgcolor="#e0e0e0">
+													<th class="text-center" width="5%">No.</th>
+													<th class="text-center" width="12%">Date</th>
+													<th class="text-center" width="8%">Time</th>
+													<th class="text-center" width="8%">Area</th>
+													<th class="text-center" width="22%">Status</th>
+													<th class="text-center" width="19%">Status(KOR)</th>
+													<th class="text-center" width="30%">Remarks</th>
+</tr><tr><td height="30" colspan="7" align="center" width="100%" bgcolor="#FFFFFF">Unregistered or Incorrect Tracking Number</td></tr>

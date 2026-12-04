@@ -1,4 +1,12 @@
 {
   "carrier": "rika-express",
-  "entries": []
+  "entries": [
+    {"code": "NEW", "wording": "Новый", "stage": "registered", "language": "ru", "confirmedBy": "documentation", "note": "The order was created in MeaSoft, the courier software RIKA's tracker reads; MeaSoft's API documentation gives each code with its Russian title."},
+    {"code": "DEPARTURING", "wording": "Планируется отправка", "stage": "in_transit", "language": "ru", "confirmedBy": "documentation", "note": "A transfer to another branch is planned."},
+    {"code": "DEPARTURE", "wording": "Отправлено со склада", "stage": "in_transit", "language": "ru", "confirmedBy": "documentation", "note": "Sent to another branch."},
+    {"code": "ACCEPTED", "wording": "Получен складом", "stage": "in_transit", "language": "ru", "confirmedBy": "documentation", "note": "Received at a warehouse, the sending branch's or, after a transfer, the receiving one's."},
+    {"code": "DELIVERY", "wording": "Выдан курьеру на доставку", "stage": "out_for_delivery", "language": "ru", "confirmedBy": "documentation"},
+    {"code": "COURIERDELIVERED", "wording": "Доставлен (предварительно)", "stage": "delivered", "language": "ru", "confirmedBy": "documentation", "note": "Delivered, as the courier reports it before a manager confirms it."},
+    {"code": "COMPLETE", "wording": "Доставлен", "stage": "delivered", "language": "ru", "confirmedBy": "documentation"}
+  ]
 }

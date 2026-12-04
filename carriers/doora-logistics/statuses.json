@@ -1,4 +1,12 @@
 {
   "carrier": "doora-logistics",
-  "entries": []
+  "entries": [
+    {"wording": "Shipping Scheduled", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Shown with 배송 예약 and the remark that the shipment information was registered; the shared rules read nothing in it."},
+    {"wording": "Shipment picked up", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Shown with 배송사인수; its remark gives the weight."},
+    {"wording": "Onboard", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Shown with 출항, the departure from Korea; the shared rules read nothing in it."},
+    {"wording": "Data Handling", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Shown with 데이터 처리 at the destination; the shared rules read nothing in it."},
+    {"wording": "Arrived at Station", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Shown with 지점도착."},
+    {"wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Shown with 배송출발; written again for each attempt."},
+    {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Shown with 배송완료."}
+  ]
 }

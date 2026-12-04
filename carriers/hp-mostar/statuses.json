@@ -1,4 +1,10 @@
 {
   "carrier": "hp-mostar",
-  "entries": []
+  "entries": [
+    {"wording": "Prijam pošiljke od korisnika", "stage": "accepted", "language": "hr", "confirmedBy": "live", "note": "The item accepted from the sender."},
+    {"wording": "Otprema pošiljke", "stage": "in_transit", "language": "hr", "confirmedBy": "live", "note": "The item sent on from an office or sorting centre."},
+    {"wording": "Prispijeće pošiljke", "stage": "in_transit", "language": "hr", "confirmedBy": "live", "note": "The item arrived at an office or sorting centre, the delivery office included."},
+    {"wording": "Pošiljka u dostavi", "stage": "out_for_delivery", "language": "hr", "confirmedBy": "live", "note": "The item out with the postman."},
+    {"wording": "Pošiljka uručena na adresi", "stage": "delivered", "language": "hr", "confirmedBy": "live", "note": "The item handed over at the address."}
+  ]
 }

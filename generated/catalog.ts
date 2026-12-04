@@ -32322,10 +32322,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Seoul",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "doora-logistics",
+      "localClocks": true
     },
-    "canaryUrl": "https://www.doora.co.kr/",
-    "trackingUrlTemplate": "https://www.doora.co.kr/?p=43bf98f0-5801-4251-89ff-f22199d58dff&bl={trackingNumber}",
+    "canaryUrl": "https://lms.doora.co.kr/script/users/tracking.php",
+    "trackingUrlTemplate": "https://lms.doora.co.kr/script/users/tracking.php?mode=search&search_no={trackingNumber}",
     "trackingSearchUrl": "https://www.doora.co.kr/?p=43bf98f0-5801-4251-89ff-f22199d58dff",
     "helpUrl": "https://www.doora.co.kr/?p=331528ee-9145-4fc5-a4c2-5b54b585de76",
     "linkRules": [
@@ -45298,7 +45299,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Seoul",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "gk-global-kr",
+      "localClocks": true
     },
     "canaryUrl": "https://gkglobal.co.kr/invoice/invoice.php",
     "trackingSearchUrl": "https://gkglobal.co.kr/invoice/invoice.php",
@@ -52310,7 +52312,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Sarajevo",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "hp-mostar",
+      "localClocks": true
     },
     "canaryUrl": "https://www.post.ba/servisi/pracenje-posiljke",
     "trackingUrlTemplate": "https://www.post.ba/servisi/pracenje-posiljke?tntnumber={trackingNumber}",
@@ -62313,12 +62316,24 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Athens",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "kanga-services",
+      "localClocks": true
     },
-    "canaryUrl": "https://kanga.gr/epikoinonia/anazitisi-apostolis/",
-    "trackingSearchUrl": "https://kanga.gr/epikoinonia/anazitisi-apostolis/",
+    "canaryUrl": "https://web.kanga.gr/pegasus/courier04/search00.php",
+    "trackingUrlTemplate": "https://web.kanga.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
+    "trackingSearchUrl": "https://web.kanga.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER",
     "helpUrl": "https://kanga.gr/epikoinonia/",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "web.kanga.gr"
+        ],
+        "pathPattern": "^/pegasus/courier04/search00\\.php$",
+        "params": [
+          "r18p01"
+        ]
+      }
+    ],
     "detectionRules": []
   },
   "kargoist": {
@@ -75503,10 +75518,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "myline",
+      "localClocks": true
     },
     "canaryUrl": "https://www.myline56.com/",
-    "trackingUrlTemplate": "https://www.myline56.com/",
     "trackingSearchUrl": "https://www.myline56.com/",
     "linkRules": [],
     "detectionRules": []
@@ -89556,10 +89571,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Almaty",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "rika-express",
+      "localClocks": true
     },
     "canaryUrl": "https://rika.kz/en/tracking/",
-    "trackingUrlTemplate": "https://home.courierexe.ru/350/tracking?orderno={trackingNumber}&submit=1&lang=2",
+    "trackingUrlTemplate": "https://home.courierexe.ru/350/tracking?orderno={trackingNumber}&submit=1&singlebutton=submit",
     "trackingSearchUrl": "https://rika.kz/en/tracking/",
     "helpUrl": "https://rika.kz/en/contact/",
     "linkRules": [
@@ -91061,7 +91077,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "ruiqi",
+      "localClocks": true
     },
     "canaryUrl": "https://www.ruiqiexpress.com/",
     "trackingSearchUrl": "https://www.ruiqiexpress.com/",
@@ -120449,7 +120466,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Seoul",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "yongma-logis",
+      "localClocks": true
     },
     "canaryUrl": "https://ylis.yongmalogis.co.kr/cmm/modalDeliveryCargoTrace.do",
     "trackingUrlTemplate": "https://ylis.yongmalogis.co.kr/cmm/modalDeliveryCargoTrace.do?ordno={trackingNumber}",

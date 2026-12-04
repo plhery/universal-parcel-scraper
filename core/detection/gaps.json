@@ -1352,6 +1352,12 @@
     "reason": "The guest search accepts shared container equipment identifiers. Select Dongjin Shipping explicitly."
   },
   {
+    "carrier": "doora-logistics",
+    "pattern": "^DR\\d{10}$",
+    "kind": "open",
+    "reason": "Doora's public waybill has this layout, DR and ten digits, from one archived lookup; one waybill does not establish the family. The adapter tracks explicitly selected numbers."
+  },
+  {
     "carrier": "dpd-at",
     "pattern": "^\\d{14}$",
     "kind": "collision",

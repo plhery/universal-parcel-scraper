@@ -17,18 +17,63 @@
   "timezone": "Asia/Seoul",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "yongma-logis",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
     "url": "https://ylis.yongmalogis.co.kr/cmm/modalDeliveryCargoTrace.do?ordno={trackingNumber}",
     "searchUrl": "https://yongmalogis.co.kr/",
     "canaryUrl": "https://ylis.yongmalogis.co.kr/cmm/modalDeliveryCargoTrace.do",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "progress_rail",
+      "failed_delivery_reason",
+      "staff_details",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "parcel_count",
+      "delivery_office",
+      "vehicle",
+      "driver_name",
+      "driver_phone",
+      "order_contents"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "progress_rail",
+      "failed_delivery_reason"
+    ],
+    "discarded": [
+      "staff_details",
+      "sender_name",
+      "sender_address",
+      "recipient_name",
+      "recipient_address",
+      "parcel_count",
+      "delivery_office",
+      "vehicle",
+      "driver_name",
+      "driver_phone",
+      "order_contents"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
   },
   "links": [
     {

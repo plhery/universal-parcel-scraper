@@ -16,18 +16,38 @@
   "timezone": "Asia/Shanghai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "myline",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
-    "url": "https://www.myline56.com/",
     "searchUrl": "https://www.myline56.com/",
     "canaryUrl": "https://www.myline56.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "history",
+      "location",
+      "delivery_tracking_number"
+    ],
+    "scraped": [
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "delivery_tracking_number"
+    ],
+    "unavailable": [
+      "status",
+      "eta",
+      "weight",
+      "offset_timestamps"
+    ]
   },
   "links": [],
   "detection": []

@@ -17,19 +17,74 @@
   "timezone": "Asia/Almaty",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "rika-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "eta"
+  ],
   "portal": {
-    "url": "https://home.courierexe.ru/350/tracking?orderno={trackingNumber}&submit=1&lang=2",
+    "url": "https://home.courierexe.ru/350/tracking?orderno={trackingNumber}&submit=1&singlebutton=submit",
     "searchUrl": "https://rika.kz/en/tracking/",
     "helpUrl": "https://rika.kz/en/contact/",
     "canaryUrl": "https://rika.kz/en/tracking/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "eta",
+      "eta_window",
+      "weight",
+      "parcel_count",
+      "origin",
+      "destination",
+      "postcodes",
+      "courier_name",
+      "contact_details",
+      "coordinates",
+      "payment_details",
+      "order_contents",
+      "delivery_instructions",
+      "recipient_name",
+      "delivered_at",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "eta"
+    ],
+    "discarded": [
+      "eta_window",
+      "weight",
+      "parcel_count",
+      "origin",
+      "destination",
+      "postcodes",
+      "courier_name",
+      "contact_details",
+      "coordinates",
+      "payment_details",
+      "order_contents",
+      "delivery_instructions",
+      "recipient_name",
+      "delivered_at",
+      "remarks"
+    ],
+    "unavailable": [
+      "offset_timestamps",
+      "proof_of_delivery"
+    ]
   },
   "links": [
     {

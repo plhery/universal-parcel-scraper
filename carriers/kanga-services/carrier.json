@@ -18,19 +18,56 @@
   "timezone": "Europe/Athens",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "kanga-services",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
-    "searchUrl": "https://kanga.gr/epikoinonia/anazitisi-apostolis/",
+    "url": "https://web.kanga.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER&r18p01={trackingNumber}",
+    "searchUrl": "https://web.kanga.gr/pegasus/courier04/search00.php?pcode=SEARCHVOUCHER",
     "helpUrl": "https://kanga.gr/epikoinonia/",
-    "canaryUrl": "https://kanga.gr/epikoinonia/anazitisi-apostolis/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "canaryUrl": "https://web.kanga.gr/pegasus/courier04/search00.php",
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "customer_reference",
+      "sender_name",
+      "driver_name",
+      "delivered_at"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times"
+    ],
+    "discarded": [
+      "customer_reference",
+      "sender_name",
+      "driver_name",
+      "delivered_at"
+    ],
+    "unavailable": [
+      "location",
+      "offset_timestamps"
+    ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "web.kanga.gr"
+      ],
+      "pathPattern": "^/pegasus/courier04/search00\\.php$",
+      "params": [
+        "r18p01"
+      ]
+    }
+  ],
   "detection": []
 }
