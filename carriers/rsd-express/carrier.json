@@ -1,0 +1,76 @@
+{
+  "id": "rsd-express",
+  "displayName": "RSD",
+  "aliases": [
+    "锐速达",
+    "锐速达国际物流",
+    "上海锐速达国际物流有限公司",
+    "RSD Express",
+    "VMN EXPRESS",
+    "维马纳国际物流",
+    "上海维马纳供应链管理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#004da1"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "rsd-express",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://rsdexp.intelink.net.cn/oms/#/logisticsTracking?companyId=10226&nos={trackingNumber}",
+    "searchUrl": "https://rsdexp.com/index/wuliu.html",
+    "canaryUrl": "https://rsdexp.intelink.net.cn/oms/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "customer_reference",
+      "offset_timestamps"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "customer_reference"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
