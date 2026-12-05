@@ -4102,6 +4102,23 @@ describe('ParcelsApp result parsing', () => {
     expect(page.events?.[0]?.time).toBeUndefined();
   });
 
+  it('keeps the day of DPD\'s driver pickup, which ParcelsApp gives at 00:00', () => {
+    // Live shape: on DPD Netherlands parcels the pickup comes at 00:00 with no place, and DPD's
+    // hand-over at its minute.
+    const read = (states: Record<string, unknown>[]) => parseParcelsAppResponse({ carriers: ['DPD'], states }, number, identity(), 'Europe/Amsterdam')
+      .events?.map(({ time, local_time, stage }) => ({ time, local_time, stage }));
+    expect(read([
+      { date: '2026-11-02T06:26:00Z', status: 'Parcel handed to DPD', carrier: 0 },
+      { date: '2026-10-30T00:00:00Z', status: 'Parcel picked up by DPD driver', carrier: 0 },
+    ])).toEqual([
+      { time: '2026-11-02T05:26:00.000Z', local_time: undefined, stage: 'accepted' },
+      { time: undefined, local_time: '2026-10-30', stage: 'accepted' },
+    ]);
+    // At another time it keeps its instant.
+    expect(read([{ date: '2026-10-30T09:15:00Z', status: 'Parcel picked up by DPD driver', carrier: 0 }])?.[0])
+      .toEqual({ time: '2026-10-30T08:15:00.000Z', local_time: undefined, stage: 'accepted' });
+  });
+
   it('leaves out an untimed step a timed scan shows at the same stage that day', () => {
     // Live shape: BRT hands a parcel to DPD Germany, whose round ParcelsApp has at its minute.
     const states = [

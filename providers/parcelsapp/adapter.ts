@@ -174,10 +174,12 @@ const UNLOCATED_LOCAL_CLOCKS = new Set(['ups', 'fedex']);
  * Facility, EXAMPLE CITY, CA 12345") can come at 00:00 too, while UPS's own
  * lookup gives the same step its minute that morning. A date ParcelsApp sends
  * with no time at all ("2026-10-16"), as on BRT parcels while BRT's own
- * tracker is down, keeps its day whatever the carrier.
+ * tracker is down, keeps its day whatever the carrier. So does DPD's "Parcel
+ * picked up by DPD driver", which ParcelsApp gives at 00:00 with no place.
  */
 const USPS_UNTIMED = /^(?:in\s+transit(?:\s+to\s+next\s+facility|,\s*arriving\s+(?:on\s+time|late))|pre-shipment\s+info\s+sent\s+to\s+usps(?:,\s*usps\s+awaiting\s+item)?)$/i;
 const SHIPPING_PARTNER_STEP = /\bshipping\s+partner\b/i;
+const DPD_DRIVER_PICKUP = /^parcel\s+picked\s+up\s+by\s+dpd\s+driver$/i;
 const BARE_DAY = /^\d{4}-\d{2}-\d{2}$/;
 function datedOnly(name: unknown, status: string, date: unknown): string | null {
   const wall = mislabeledWallTime(date);
@@ -187,7 +189,7 @@ function datedOnly(name: unknown, status: string, date: unknown): string | null 
   const step = key === 'fedex' ? /^picked\s+up$/i : key === 'usps' ? USPS_UNTIMED
     : typeof name === 'string' && carrierIdFromName(name) === 'brt' ? /^for\s+delivery$/i : null;
   const partner = (key === 'ups' || key === 'usps') && SHIPPING_PARTNER_STEP.test(status);
-  return step?.test(status.trim()) || partner ? wall.slice(0, 10) : null;
+  return step?.test(status.trim()) || partner || DPD_DRIVER_PICKUP.test(status.trim()) ? wall.slice(0, 10) : null;
 }
 
 /**

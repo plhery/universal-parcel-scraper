@@ -249,6 +249,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   it: without a time, the copy has no place among that day's scans.
 - A date ParcelsApp sends with no time at all ("2026-10-16"), as it has on BRT parcels
   while BRT's own tracker was down, keeps its day the same way, whatever the carrier.
+- DPD's "Parcel picked up by DPD driver", which ParcelsApp gives at 00:00 with no place,
+  keeps its day the same way: read at midnight, it took a time ParcelsApp does not give.
 - A network whose every scan in the reply is at 00:00, at least three of them over two
   days or more, keeps their days in `local_time` the same way. ParcelsApp writes
   Shiprocket's scans so, while Shiprocket's own tracker gives each its minute. So does a
