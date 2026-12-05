@@ -41,6 +41,11 @@ The adapter holds them back as written ahead (`written_ahead`, `planned_events`)
 clocks ([`written.ts`](../../core/result/written.ts)), so the parcel keeps the stage of its last
 scan, and an answer with only those has no history. Providers' copies of them are set aside too.
 
+## Links
+
+The site's only contact is an email on its home page. Its `/contact` route redirects there, as
+every deep link does, so the help link is the home page.
+
 ## Testing
 
 `XYL_SHIPS_TRACKING_NUMBER=<number> XYL_SHIPS_UNKNOWN_NUMBER=<number> npm run test:carriers:live -- carriers/xyl-ships`

@@ -42041,6 +42041,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "trackingUrlTemplate": "http://47.111.22.87:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://47.111.22.87:8082/trackIndex.htm",
+    "helpUrl": "https://finmaship.com/contact/",
     "linkRules": [
       {
         "domains": [
@@ -121742,6 +121743,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://xylships.com/",
     "trackingSearchUrl": "https://xylships.com/",
+    "helpUrl": "https://xylships.com/",
     "linkRules": [],
     "detectionRules": [
       {

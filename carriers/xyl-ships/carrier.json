@@ -28,6 +28,7 @@
   ],
   "portal": {
     "searchUrl": "https://xylships.com/",
+    "helpUrl": "https://xylships.com/",
     "canaryUrl": "https://xylships.com/",
     "shows": [
       "status",

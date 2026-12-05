@@ -52,7 +52,8 @@ holds that sample and a made-up number in the ten-digit shape.
 
 A link to the tracker's page with the number in its `documentCode` parameter names Feima. The
 tracker is plain HTTP on a bare address, so portal links use plain HTTP, and the weekly canary lists
-the carrier instead of probing it.
+the carrier instead of probing it. The help link is finmaship.com's contact page, with its support
+email and a form.
 
 ## Testing
 

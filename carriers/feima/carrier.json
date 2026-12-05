@@ -39,6 +39,7 @@
   "portal": {
     "url": "http://47.111.22.87:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://47.111.22.87:8082/trackIndex.htm",
+    "helpUrl": "https://finmaship.com/contact/",
     "shows": [
       "status",
       "history",
