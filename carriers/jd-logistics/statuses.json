@@ -242,6 +242,15 @@
       "firstSeen": "2026-11-01"
     },
     {
+      "code": "DMAPS",
+      "wording": "Departed Destination Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "GOFO's departure from its hub in the destination country, after its arrival there under DMLMLW."
+    },
+    {
       "code": "DMAPR",
       "wording": "Arrived at GOFO Delivery Station",
       "language": "en",

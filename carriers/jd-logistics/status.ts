@@ -54,6 +54,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['DMLMLW', MOVING],
   ['DMLMIT', MOVING],
   ['DMAPR', MOVING],
+  // GOFO's departure from a hub, after its arrival there under DMLMLW.
+  ['DMAPS', MOVING],
   ['DMLMOP', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['DMLMLS', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['DLV', { status: 'delivered', stage: 'delivered' }],
