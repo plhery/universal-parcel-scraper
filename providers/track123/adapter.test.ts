@@ -65,6 +65,18 @@ describe('Track123 public courier history', () => {
     payload.data.landWaybillLists[0]!.localDetails[0]!.timezone = '';
     expect(parseTrack123Response(payload, NUMBER).events![0]).not.toHaveProperty('time');
   });
+  it('keeps the wall clock alone where the offset Track123 gives dates the scan after the read', () => {
+    const partner = { code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER, localProviderCode: 'dpd-uk',
+      localProviderEnName: 'DPD(UK)', querying: false, nodeStatus: 'NORMAL_QUERY', localDetails: [{ trackingNo: NUMBER,
+        eventTime: '2026-01-08 08:22:00', timezone: '+00:00', eventTimeUtc: '2026-01-08 08:22:00',
+        eventDetail: 'The parcel is in transit to its final destination', address: 'Example Partner Sarl' }] }] } };
+    // DPD UK's partner abroad, on a clock ahead of London's, read at 07:50 UTC.
+    const early = parseTrack123Response(partner, NUMBER, 'dpd-uk', Date.parse('2026-01-08T07:50:00Z')).events![0]!;
+    expect(early).toMatchObject({ local_time: '2026-01-08T08:22:00' });
+    expect(early).not.toHaveProperty('time');
+    expect(parseTrack123Response(partner, NUMBER, 'dpd-uk', Date.parse('2026-01-08T08:20:00Z')).events)
+      .toMatchObject([{ time: '2026-01-08T08:22:00.000Z' }]);
+  });
   it("dates Japan Post's scans at a place with a Japanese postcode on Tokyo time, whatever offset Track123 gives", () => {
     const japan = (address: string) => ({ code: '00000', data: { landWaybillLists: [{ trackingNo: NUMBER, localProviderCode: 'japan-post',
       localProviderEnName: 'Japan Post', querying: false, nodeStatus: 'NORMAL_QUERY', localDetails: [{ trackingNo: NUMBER,

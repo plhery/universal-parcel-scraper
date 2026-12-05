@@ -39,7 +39,7 @@ const together = (first: DpdGroupLookup, second: DpdGroupLookup): DpdGroupLookup
 // A unit's wall clocks are dated as its own lookup dates them, not on Germany's clock.
 const adapterUnit = (factory: AdapterFactory): Unit => (environment) => {
   const unit = factory({ ...environment, recorder: NOOP_RECORDER });
-  return async (number, context) => dateLocalClocks(unit.id, await unit.track({ number }, context));
+  return async (number, context) => dateLocalClocks(unit.id, await unit.track({ number }, context), Date.now());
 };
 
 /**
@@ -51,12 +51,12 @@ const UNITS: Readonly<Record<string, Unit>> = {
   // DPD UK's API by direct requests, without the browser recovery its adapter can use.
   GB: ({ fetcher, userAgent }) => {
     const tracker = new DpdUkTracker({ fetcher, userAgent });
-    return async (number, context) => dateLocalClocks('dpd-uk', await tracker.fetch(number, context));
+    return async (number, context) => dateLocalClocks('dpd-uk', await tracker.fetch(number, context), Date.now());
   },
   // Keep the foreign-unit handoff HTTP-only even when Portugal's adapter can recover in a browser.
   PT: ({ fetcher, userAgent }) => {
     const tracker = new DpdPtTracker({ fetcher, userAgent });
-    return async (number, context) => dateLocalClocks('dpd-pt', await tracker.fetch(number, context));
+    return async (number, context) => dateLocalClocks('dpd-pt', await tracker.fetch(number, context), Date.now());
   },
   // DPD France's page by a direct request, without the browser service its adapter can use, and
   // Chronopost, which delivers part of the group's parcels in France and answers their DPD number.
@@ -72,7 +72,7 @@ const UNITS: Readonly<Record<string, Unit>> = {
   // tracker alone: the partner its adapter adds is the group's service, which this step asks already.
   IT: ({ fetcher, userAgent }) => {
     const tracker = new BrtTracker({ fetcher, userAgent });
-    return async (number, context) => dateLocalClocks('brt', await tracker.fetch(number, context));
+    return async (number, context) => dateLocalClocks('brt', await tracker.fetch(number, context), Date.now());
   },
 };
 

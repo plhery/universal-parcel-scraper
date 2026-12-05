@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import type { AdapterFactory } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, NoHistoryError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
+import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { chinaPostCountry, chinaPostDestinationRows, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
@@ -74,9 +75,12 @@ function chinaPostAbroad(details: readonly unknown[]): Map<number, Abroad> {
 
 /**
  * Reads the courier page's final reply for `number`. The shipment must be the one asked of the
- * courier `code` (FedEx's when omitted) and every event must repeat the number.
+ * courier `code` (FedEx's when omitted) and every event must repeat the number. An offset that
+ * dates a scan more than a few minutes after `readAt`, the time of the read, is not the scan's
+ * clock, and the scan keeps its wall clock alone: Track123 labels DPD UK's partner abroad, on a
+ * clock ahead of London's, with London's offset.
  */
-export function parseTrack123Response(payload: unknown, number: string, code = 'fedex'): CarrierResult {
+export function parseTrack123Response(payload: unknown, number: string, code = 'fedex', readAt = Date.now()): CarrierResult {
   if (!isRecord(payload) || typeof payload.code !== 'string') throw new SchemaError(SOURCE, 'Unreadable tracking reply');
   // A rejected guest request says nothing about shipment existence.
   if (payload.code !== '00000') throw new IndeterminateError(SOURCE, 'The guest tracking request was refused', { reason: 'guest_refused' });
@@ -111,9 +115,10 @@ export function parseTrack123Response(payload: unknown, number: string, code = '
     const placed = abroad.get(index);
     const home = homeZone(code, number, raw);
     const zone = home === undefined ? placed?.zone : home;
-    const offset = zone ? firstOccurrence(DateTime.fromISO(wall, { zone })).toFormat('ZZ') : home === null || placed === null ? null : given;
+    const chosen = zone ? firstOccurrence(DateTime.fromISO(wall, { zone })).toFormat('ZZ') : home === null || placed === null ? null : given;
+    const offset = chosen && DateTime.fromISO(wall + chosen, { setZone: true }).toMillis() > readAt + CLOCK_SKEW_MS ? null : chosen;
     const event = localEvent(offset ? wall + offset : wall, text(raw.eventDetail) || text(raw.desc));
-    if (event) events.push({ ...event, local_time: wall, ...(placed ? { time_zone: placed.zone, time_zone_basis: placed.basis } : {}),
+    if (event) events.push({ ...event, local_time: wall, ...(placed && offset ? { time_zone: placed.zone, time_zone_basis: placed.basis } : {}),
       ...(place(raw.address) ? { location: place(raw.address) } : {}) });
   }
   const shown = text(shipment.localProviderEnName) || text(shipment.localProviderName);
