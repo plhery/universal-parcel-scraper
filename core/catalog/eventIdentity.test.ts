@@ -104,6 +104,10 @@ describe('same-instant identity policies', () => {
     expect(sameInstantIdentityPolicy('dpd')).toEqual({
       sourceCarrierId: 'dpd', storedSources: ['dpd', 'unknown'], requireProviderCode: false,
     });
+    // Dutch and Belgian lookups read the same guest API: a reader's postcode turns its unverified rows into verified scans.
+    for (const carrier of ['dpd-nl', 'dpd-be']) {
+      expect(sameInstantIdentityPolicy(carrier)).toEqual({ sourceCarrierId: carrier, storedSources: [carrier, 'unknown'], requireProviderCode: false });
+    }
   });
 
   it('lets SF Express scans take over universal copies at the same instant', () => {

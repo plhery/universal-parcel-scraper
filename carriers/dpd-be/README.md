@@ -42,6 +42,9 @@ through the myDPD guest service with Belgium's business unit.
   DPD checks it against the recipient's and then gives its verified scans. A postcode DPD
   rejects is retried once without one, and the answer says it was not verified
   (`dpd_postcode_verified`).
+  A verified scan rewords the milestone given without the postcode at the same second, so the
+  parcel app's [identity policy](../dpd/app.ts) lets it take over the row stored from that
+  milestone.
 - A clock DPD names no zone for is read in Belgian time.
 - [DPD's map](../dpd/status.ts) stages the codes, and the codes it leaves unmapped stay so
   ([status.ts](status.ts)).
