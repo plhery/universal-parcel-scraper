@@ -19,8 +19,9 @@ order, without a session, and the adapter does the same.
 - The reply holds the order's timeline: milestones with codes (booked, picked up, in transit, delivered, returned,
   exception, lost, cancelled), each with the delivering carrier's checkpoints. The checkpoints are the history,
   staged by their milestone; a milestone reached without checkpoints, such as the booking, is a row of its own.
-- An order the API does not hold gets HTTP 500 with an error saying the order was not found: not found. Another
-  HTTP 500 is inconclusive, and HTTP 429 is a rate limit.
+- An order the API does not hold gets HTTP 404 with an error whose message says the order was not found: not
+  found. It once answered with HTTP 500 and that message as the error, which still reads as not found. Another
+  HTTP 404 means the tracker moved, another HTTP 500 is inconclusive, and HTTP 429 is a rate limit.
 
 ## Notes
 

@@ -52,7 +52,9 @@ describe('Xportel tracker', () => {
 
   it('asks the order by its number, and reads the API\'s error answers', async () => {
     await expect(tracker(site(() => new Response(found))).fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });
-    await expect(tracker(site(() => new Response(missing, { status: 500 }))).fetch(NUMBER)).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(tracker(site(() => new Response(missing, { status: 404 }))).fetch(NUMBER)).rejects.toMatchObject({ kind: 'not_found' });
+    // As the API answered it before, with HTTP 500 and the message as the error.
+    await expect(tracker(site(() => Response.json({ error: 'Order not found' }, { status: 500 }))).fetch(NUMBER)).rejects.toMatchObject({ kind: 'not_found' });
     await expect(tracker(site(() => Response.json({ error: 'Failed to get tracking information: timeout' }, { status: 500 }))).fetch(NUMBER))
       .rejects.toMatchObject({ kind: 'indeterminate' });
     for (const [status, kind] of [[429, 'rate_limited'], [403, 'challenge'], [404, 'transport']] as const) {

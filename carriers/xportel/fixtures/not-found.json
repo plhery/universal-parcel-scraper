@@ -1,1 +1,1 @@
-{"error":"Failed to get tracking information: Order not found"}
+{"error":{"code":"RESOURCE_NOT_FOUND","message":"Order not found","timestamp":"2026-12-05T08:08:49.551+0000","correlationId":"3e5e2e0d-6fca-45ef-89b1-5cf7df2d8689"}}

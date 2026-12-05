@@ -3,14 +3,15 @@
  * the reply: the order's current status, its timeline of milestones (`code`, `displayName`, `timestamp`,
  * `completed`), each with the delivering carrier's checkpoints (`message`, `status`, `timestamp`, `location`), and
  * the last-mile carrier (`last_mile`) with its number (`trackingNumber`). An order the tracker does not hold gets
- * HTTP 500 with an error that says the order was not found.
+ * HTTP 404 with an error whose message says the order was not found; the API once answered it with HTTP 500 and the
+ * message as the error itself.
  *
  * The page reads a time without an offset as UTC, so the reader does too. It leaves out an exception or loss
  * milestone without checkpoints; such a milestone is a step the order may still reach, so the reader skips it too.
  */
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
-import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -47,13 +48,18 @@ function readTime(value: unknown): { iso: string; timestamp: number } | null {
   return explicitOffsetTime(match[1] ? raw.replace(' ', 'T') : `${raw.replace(' ', 'T')}Z`);
 }
 
-/** The answer to an error status: not found when it says the order is not, else inconclusive. */
-export function readXportelError(body: string): never {
+/**
+ * The answer to an error status: not found when the API says the order is not, in its error's message or as the
+ * error itself. Otherwise a 404 means the tracker moved, and a 500 is inconclusive.
+ */
+export function readXportelError(body: string, status: 404 | 500): never {
   let reply: unknown;
   try {
     reply = JSON.parse(body);
   } catch { /* an error page */ }
-  if (isRecord(reply) && NOT_FOUND.test(text(reply.error, 300))) throw new NotFoundError(PROVIDER);
+  const error = isRecord(reply) ? reply.error : undefined;
+  if (NOT_FOUND.test(isRecord(error) ? text(error.message, 300) : text(error, 300))) throw new NotFoundError(PROVIDER);
+  if (status === 404) throw new TransportError(PROVIDER, `${PROVIDER} tracker moved`, { status });
   throw new IndeterminateError(PROVIDER, `${PROVIDER} could not look the order up`);
 }
 

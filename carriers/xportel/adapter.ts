@@ -29,8 +29,8 @@ export class XportelTracker {
         allowHttpStatuses: [301, 302, 303, 307, 308, 400, 401, 403, 404, 410, 429, 500] });
       if (response.status === 429) throw new RateLimitedError(PROVIDER);
       if ([401, 403].includes(response.status)) throw new ChallengeError(PROVIDER, `${PROVIDER} refused its guest request`);
-      // The API answers an order it does not hold, and its other failures, with HTTP 500 and an error.
-      if (response.status === 500) readXportelError(decodeText(bytes, 'utf-8'));
+      // The API answers an order it does not hold with HTTP 404 and an error, and its own failures with HTTP 500.
+      if (response.status === 404 || response.status === 500) readXportelError(decodeText(bytes, 'utf-8'), response.status);
       if (response.status !== 200) throw new TransportError(PROVIDER, `${PROVIDER} tracker moved`, { status: response.status });
       return parseXportelReply(decodeText(bytes, 'utf-8'), number);
     } }]);
