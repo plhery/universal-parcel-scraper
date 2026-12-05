@@ -7521,6 +7521,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "abecargo-express": {
+    "displayName": "Abecargo Express",
+    "color": "#e1382e",
+    "aliases": [
+      "Abecargo",
+      "Abecargo Express Colombia"
+    ],
+    "countries": [
+      "US",
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "abecargo-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cbone.controlbox.net/AbeCargo/cbone/app/rastreo/",
+    "trackingSearchUrl": "https://cbone.controlbox.net/AbeCargo/cbone/app/rastreo/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "abest-express": {
     "displayName": "ABest Express",
     "color": "#283890",
@@ -8315,6 +8338,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "query": "^(?=(?:.*&)?type=waybill(?:&|$))(?:.*&)?number=([^&]+)(?=&|$)"
       }
     ],
+    "detectionRules": []
+  },
+  "aero-puerta": {
+    "displayName": "Aero Puerta",
+    "color": "#dd9933",
+    "countries": [
+      "GT",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "aero-puerta",
+      "localClocks": true
+    },
+    "canaryUrl": "https://aeropuerta.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://aeropuerta.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://aeropuerta.helgasys.com/consulta-estado/consulta-estado",
+    "linkRules": [],
     "detectionRules": []
   },
   "aerolineas-argentinas-cargo": {
@@ -20654,6 +20697,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "cam-logistics": {
+    "displayName": "Cam Logistics",
+    "color": "#d83a3a",
+    "aliases": [
+      "Cam Logistics Inc"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cam-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://camlogistics.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://camlogistics.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://camlogistics.helgasys.com/consulta-estado/consulta-estado",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "cambodia-post": {
     "displayName": "Cambodia Post",
     "color": "#024c3e",
@@ -20995,6 +21060,55 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "cargo-king": {
+    "displayName": "Cargo King",
+    "color": "#ff8c00",
+    "aliases": [
+      "Cargoking"
+    ],
+    "countries": [
+      "US",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cargo-king",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cargoking.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://cargoking.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://cargoking.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Cargo King TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "cargo-lake-logistic": {
+    "displayName": "Cargo Lake Logistic",
+    "color": "#000000",
+    "countries": [
+      "US",
+      "VE",
+      "CO",
+      "EC",
+      "CL",
+      "MX"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cargo-lake-logistic",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cargolakelogistic.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://cargolakelogistic.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://cargolakelogistic.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Cargo Lake Logistic TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "cargo-partner": {
     "displayName": "cargo-partner",
     "color": "#95c11f",
@@ -21078,6 +21192,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "cargo2lagos": {
+    "displayName": "Cargo2Lagos",
+    "color": "#005194",
+    "aliases": [
+      "Blue Line Shipping",
+      "BlueLine Shipping"
+    ],
+    "countries": [
+      "US",
+      "NG"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "cargo2lagos",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cargo2lagos.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://cargo2lagos.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://cargo2lagos.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Cargo2Lagos TrackingPremium",
+    "linkRules": [],
     "detectionRules": []
   },
   "cargoboard": {
@@ -25523,6 +25662,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "colbag-express": {
+    "displayName": "Colbag Express",
+    "color": "#de3232",
+    "aliases": [
+      "Colombia Bag Express"
+    ],
+    "countries": [
+      "US",
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "colbag-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://colombiabagexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://colombiabagexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://colombiabagexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Colbag Express TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "colis-gros-volume": {
     "displayName": "Colis Gros Volume",
     "color": "#08367c",
@@ -26874,6 +27037,25 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://fms.yunwuyun.com/routes-ywy.html",
     "trackingSearchUrl": "https://fms.yunwuyun.com/routes-ywy.html?tenantCode=HZT",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "costa-courier": {
+    "displayName": "Costa Courier",
+    "color": "#e8181f",
+    "countries": [
+      "US",
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "costa-courier",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cbone.controlbox.net/costacourier/cbone/app/rastreo/",
+    "trackingSearchUrl": "https://cbone.controlbox.net/costacourier/cbone/app/rastreo/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -34108,6 +34290,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "drago-expreso": {
+    "displayName": "Drago Expreso",
+    "color": "#6e721d",
+    "countries": [
+      "US",
+      "MX"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "drago-expreso",
+      "localClocks": true
+    },
+    "canaryUrl": "https://dragoexpreso.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://dragoexpreso.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://dragoexpreso.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Drago Expreso TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "dragon-star-curier": {
     "displayName": "Dragon Star Curier",
     "color": "#000b8c",
@@ -37111,6 +37314,98 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "encar-trading": {
+    "displayName": "Encar Trading",
+    "color": "#ec3915",
+    "aliases": [
+      "Encar Trading Corp"
+    ],
+    "countries": [
+      "US",
+      "HN"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "encar-trading",
+      "localClocks": true
+    },
+    "canaryUrl": "https://encar.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://encar.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://encar.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Encar Trading TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "encargo-360": {
+    "displayName": "Encargo 360",
+    "color": "#102040",
+    "aliases": [
+      "Encargo 360 S.A.S."
+    ],
+    "countries": [
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "encargo-360",
+      "localClocks": true
+    },
+    "canaryUrl": "https://encargo360.gelotra.com/rastrearguia",
+    "trackingUrlTemplate": "https://encargo360.gelotra.com/rastrearguia?guia={trackingNumber}",
+    "trackingSearchUrl": "https://encargo360.gelotra.com/rastrearguia",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "encoenvios": {
+    "displayName": "Enco Envíos",
+    "color": "#c02030",
+    "aliases": [
+      "Encoenvios",
+      "Encoenvios Logística y Transporte S.A.S."
+    ],
+    "countries": [
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "encoenvios",
+      "localClocks": true
+    },
+    "canaryUrl": "https://encoenvios.gelotra.com/rastrearguia",
+    "trackingUrlTemplate": "https://encoenvios.gelotra.com/rastrearguia?guia={trackingNumber}",
+    "trackingSearchUrl": "https://encoenvios.gelotra.com/rastrearguia",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "encolombia": {
+    "displayName": "Encolombia",
+    "color": "#9fc03f",
+    "aliases": [
+      "Encolombia Group",
+      "Envios & Logistica de Colombia Group S.A.S."
+    ],
+    "countries": [
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "encolombia",
+      "localClocks": true
+    },
+    "canaryUrl": "https://encolombia.gelotra.com/rastrearguia",
+    "trackingUrlTemplate": "https://encolombia.gelotra.com/rastrearguia?guia={trackingNumber}",
+    "trackingSearchUrl": "https://encolombia.gelotra.com/rastrearguia",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "endeavour-delivery": {
     "displayName": "Endeavour Delivery",
     "color": "#410156",
@@ -37389,6 +37684,119 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "path": "^/([A-Za-z0-9]+)/?$"
       }
     ],
+    "detectionRules": []
+  },
+  "envios-gg": {
+    "displayName": "Envíos G&G",
+    "color": "#f6ab36",
+    "aliases": [
+      "Envios GG"
+    ],
+    "countries": [
+      "US",
+      "VE",
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "envios-gg",
+      "localClocks": true
+    },
+    "canaryUrl": "https://enviosgg.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://enviosgg.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://enviosgg.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Envíos G&G TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "envios-hacia-guatemala": {
+    "displayName": "Envíos hacia Guatemala",
+    "color": "#d62252",
+    "aliases": [
+      "Envios hacia Guatemala"
+    ],
+    "countries": [
+      "US",
+      "GT"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "envios-hacia-guatemala",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ehg.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://ehg.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://ehg.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Envíos hacia Guatemala TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "envios-hacia-panama": {
+    "displayName": "Envíos hacia Panamá",
+    "color": "#d71920",
+    "aliases": [
+      "Envios hacia Panama"
+    ],
+    "countries": [
+      "US",
+      "PA"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "envios-hacia-panama",
+      "localClocks": true
+    },
+    "canaryUrl": "https://ehp.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://ehp.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://ehp.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Envíos hacia Panamá TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "envios-para-nicaragua": {
+    "displayName": "Envíos para Nicaragua",
+    "color": "#0072ff",
+    "countries": [
+      "US",
+      "NI"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "envios-para-nicaragua",
+      "localClocks": true
+    },
+    "canaryUrl": "https://enviosparanicaragua.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://enviosparanicaragua.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://enviosparanicaragua.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Envíos para Nicaragua TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "envios-sin-fronteras": {
+    "displayName": "Envíos Sin Fronteras",
+    "color": "#673de6",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "envios-sin-fronteras",
+      "localClocks": true
+    },
+    "canaryUrl": "https://enviossinfronteras.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://enviossinfronteras.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://enviossinfronteras.helgasys.com/consulta-estado/consulta-estado",
+    "linkRules": [],
     "detectionRules": []
   },
   "epaka": {
@@ -38031,6 +38439,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "estelar-express": {
+    "displayName": "Estelar Express",
+    "color": "#003090",
+    "aliases": [
+      "Estelar Express S.A.S."
+    ],
+    "countries": [
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "estelar-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://estelarexpress.gelotra.com/rastrearguia",
+    "trackingUrlTemplate": "https://estelarexpress.gelotra.com/rastrearguia?guia={trackingNumber}",
+    "trackingSearchUrl": "https://estelarexpress.gelotra.com/rastrearguia",
+    "linkRules": [],
     "detectionRules": []
   },
   "estes": {
@@ -39660,6 +40090,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://ecc.itdida.com/",
     "trackingSearchUrl": "https://ecc.itdida.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "extraequipaje": {
+    "displayName": "ExtraEquipaje",
+    "color": "#043179",
+    "aliases": [
+      "Extra Equipaje"
+    ],
+    "countries": [
+      "CA",
+      "CO",
+      "EC",
+      "BR",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/Toronto",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "extraequipaje",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cbone.controlbox.net/Extraequipaje/cbone/app/rastreo/",
+    "trackingSearchUrl": "https://cbone.controlbox.net/Extraequipaje/cbone/app/rastreo/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -46532,6 +46987,36 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "globalexs": {
+    "displayName": "Globalexs",
+    "color": "#124486",
+    "aliases": [
+      "Globalexs Paquetería"
+    ],
+    "countries": [
+      "ES",
+      "EC",
+      "CO",
+      "BO",
+      "HN",
+      "PY",
+      "NI",
+      "VE",
+      "PE",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "globalexs",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cbone.controlbox.net/GLOBALEXSPAQUETERIA/cbone/app/rastreo/",
+    "trackingSearchUrl": "https://cbone.controlbox.net/GLOBALEXSPAQUETERIA/cbone/app/rastreo/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "globalpost": {
     "displayName": "GlobalPost",
     "color": "#11003a",
@@ -47448,6 +47933,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://gorushbn.com/",
     "trackingSearchUrl": "https://gorushbn.com/",
     "helpUrl": "https://gorushbn.com/contact-us",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "go-up-express": {
+    "displayName": "Go Up Express",
+    "color": "#42348c",
+    "countries": [
+      "EC",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "go-up-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://goupexpress.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://goupexpress.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://goupexpress.helgasys.com/consulta-estado/consulta-estado",
     "linkRules": [],
     "detectionRules": []
   },
@@ -49656,6 +50161,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "halcon-global-cargo": {
+    "displayName": "Halcón Global Cargo",
+    "color": "#1976d2",
+    "aliases": [
+      "Halcon Global Cargo"
+    ],
+    "countries": [
+      "US",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "halcon-global-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://halconglobalc.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://halconglobalc.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://halconglobalc.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Halcón Global Cargo TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "halosend": {
     "displayName": "Halosend Logistics",
     "color": "#0278fc",
@@ -51466,6 +51995,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       "adapter": "universal"
     },
     "canaryUrl": "https://t.17track.net/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "hg-global-cargo": {
+    "displayName": "HG Global Cargo",
+    "color": "#011494",
+    "countries": [
+      "US",
+      "VE",
+      "CO",
+      "PA",
+      "MX"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "hg-global-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://hgglobalcargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://hgglobalcargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://hgglobalcargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "HG Global Cargo TrackingPremium",
     "linkRules": [],
     "detectionRules": []
   },
@@ -56430,6 +56983,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "inbox-logistic": {
+    "displayName": "Inbox Logistic",
+    "color": "#feac00",
+    "aliases": [
+      "Inboxlogistic"
+    ],
+    "countries": [
+      "US",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "inbox-logistic",
+      "localClocks": true
+    },
+    "canaryUrl": "https://inbox.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://inbox.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://inbox.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Inbox Logistic TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "indah-logistik": {
     "displayName": "Indah Logistik",
     "color": "#f28f2a",
@@ -58861,6 +59438,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "janak-logistics": {
+    "displayName": "Janak Logistics",
+    "color": "#0077b5",
+    "countries": [
+      "US",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "janak-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://janaklogistics.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://janaklogistics.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://janaklogistics.helgasys.com/consulta-estado/consulta-estado",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "janani-express": {
     "displayName": "Janani Express",
     "color": "#02a550",
@@ -59306,6 +59903,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "jdg-cargo": {
+    "displayName": "JDG Cargo",
+    "color": "#ffc000",
+    "aliases": [
+      "JDG Cargo LLC"
+    ],
+    "countries": [
+      "US",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jdg-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://jdgcargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://jdgcargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://jdgcargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "JDG Cargo TrackingPremium",
+    "linkRules": [],
     "detectionRules": []
   },
   "jdiex": {
@@ -61716,6 +62337,34 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "jireh-ze-al": {
+    "displayName": "Jireh Ze-Al",
+    "color": "#0070b0",
+    "aliases": [
+      "Jireh Ze-Al Inc",
+      "Jireh Zeal"
+    ],
+    "countries": [
+      "US",
+      "HN",
+      "GT",
+      "MX",
+      "NI",
+      "SV",
+      "DO"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jireh-ze-al",
+      "localClocks": true
+    },
+    "canaryUrl": "https://cbone.controlbox.net/JIREHZEAL/cbone/app/rastreo/",
+    "trackingSearchUrl": "https://cbone.controlbox.net/JIREHZEAL/cbone/app/rastreo/",
+    "linkRules": [],
     "detectionRules": []
   },
   "jisuhang-supply-chain": {
@@ -66215,6 +66864,56 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "la-fuente-cargo": {
+    "displayName": "La Fuente Cargo",
+    "color": "#d81830",
+    "countries": [
+      "US",
+      "MX",
+      "GT",
+      "HN",
+      "SV",
+      "NI",
+      "DO",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "la-fuente-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://lafuentecargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://lafuentecargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://lafuentecargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "La Fuente Cargo TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "la-maga-de-los-envios": {
+    "displayName": "La Maga de los Envíos",
+    "color": "#673de6",
+    "aliases": [
+      "MV Solutions USA"
+    ],
+    "countries": [
+      "US",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "la-maga-de-los-envios",
+      "localClocks": true
+    },
+    "canaryUrl": "https://lamagadelosenvios.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://lamagadelosenvios.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://lamagadelosenvios.helgasys.com/consulta-estado/consulta-estado",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "la-nuova-posta": {
     "displayName": "La Nuova Posta",
     "color": "#23147d",
@@ -66974,6 +67673,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       }
     ]
+  },
+  "latino-pack": {
+    "displayName": "Latino Pack",
+    "color": "#00ae41",
+    "aliases": [
+      "Latinoamerica Pack"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "latino-pack",
+      "localClocks": true
+    },
+    "canaryUrl": "https://latinoamericapack.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://latinoamericapack.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://latinoamericapack.helgasys.com/consulta-estado/consulta-estado",
+    "linkRules": [],
+    "detectionRules": []
   },
   "latvijas-pasts": {
     "displayName": "Latvijas Pasts",
@@ -70440,6 +71161,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "los-dorados-cargo": {
+    "displayName": "Los Dorados Cargo",
+    "color": "#3d8a42",
+    "aliases": [
+      "Los Dorados"
+    ],
+    "countries": [
+      "US",
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "los-dorados-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://losdorados.controlbox.net/app/rastreo/",
+    "trackingSearchUrl": "https://losdorados.controlbox.net/app/rastreo/",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "lot-cargo": {
     "displayName": "LOT Cargo",
     "color": "#252668",
@@ -72951,6 +73694,25 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "mascargo": {
+    "displayName": "MasCargo",
+    "color": "#fed300",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mascargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://mascargo.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://mascargo.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://mascargo.helgasys.com/consulta-estado/consulta-estado",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "mascas-transportes": {
     "displayName": "Mascas Transportes",
     "color": "#faaf3b",
@@ -73010,6 +73772,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "fragment": "^/public-tracking\\?(?:[^#]*&)?orderNum=([^&,]+)"
       }
     ],
+    "detectionRules": []
+  },
+  "master-delivery": {
+    "displayName": "Master Delivery",
+    "color": "#a00e1e",
+    "countries": [
+      "US",
+      "VE",
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "master-delivery",
+      "localClocks": true
+    },
+    "canaryUrl": "https://masterdelivery.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://masterdelivery.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://masterdelivery.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Master Delivery TrackingPremium",
+    "linkRules": [],
     "detectionRules": []
   },
   "matkahuolto": {
@@ -74782,6 +75566,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "mia-tuya": {
+    "displayName": "Mia Tuya",
+    "color": "#603090",
+    "aliases": [
+      "MiaTuya Sales"
+    ],
+    "countries": [
+      "US",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mia-tuya",
+      "localClocks": true
+    },
+    "canaryUrl": "https://miatuyasales.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://miatuyasales.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://miatuyasales.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Mia Tuya TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "micro-express": {
     "displayName": "Micro Express",
     "color": "#e73100",
@@ -75819,6 +76627,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "mondo-logistics": {
+    "displayName": "Mondo Logistics",
+    "color": "#fbb042",
+    "countries": [
+      "US",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mondo-logistics",
+      "localClocks": true
+    },
+    "canaryUrl": "https://mondologistics.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://mondologistics.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://mondologistics.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Mondo Logistics TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "mongol-infinity-post": {
     "displayName": "Mongol Infinity Post",
     "color": "#404b9b",
@@ -76576,6 +77405,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "multi-compras-usa": {
+    "displayName": "Multi Compras USA",
+    "color": "#0a1e40",
+    "countries": [
+      "US",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "multi-compras-usa",
+      "localClocks": true
+    },
+    "canaryUrl": "https://multicomprasusa.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://multicomprasusa.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://multicomprasusa.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Multi Compras USA TrackingPremium",
+    "linkRules": [],
     "detectionRules": []
   },
   "multi-transport-logistics": {
@@ -80141,6 +80991,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://shipping.oohpod.com/tracking",
     "trackingSearchUrl": "https://shipping.oohpod.com/tracking",
     "helpUrl": "https://help.oohpod.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "ops-cargo": {
+    "displayName": "OPS Cargo",
+    "color": "#4b0082",
+    "countries": [
+      "DO",
+      "US",
+      "CN",
+      "HT"
+    ],
+    "selectable": true,
+    "timezone": "America/Santo_Domingo",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ops-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://opscargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://opscargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://opscargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "OPS Cargo TrackingPremium",
     "linkRules": [],
     "detectionRules": []
   },
@@ -84581,6 +85454,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://consignee.pickwings.ch/",
     "trackingSearchUrl": "https://pickwings.ch/de",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "pidobox": {
+    "displayName": "PidoBox",
+    "color": "#256aaf",
+    "countries": [
+      "GT",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "pidobox",
+      "localClocks": true
+    },
+    "canaryUrl": "https://pidobox.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://pidobox.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://pidobox.helgasys.com/consulta-estado/consulta-estado",
     "linkRules": [],
     "detectionRules": []
   },
@@ -89456,6 +90349,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "quizhpi-express": {
+    "displayName": "Quizhpi Express",
+    "color": "#222454",
+    "aliases": [
+      "JoquiExpress"
+    ],
+    "countries": [
+      "EC",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Guayaquil",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "quizhpi-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://quizhpiexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://quizhpiexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://quizhpiexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Quizhpi Express TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "qunxinda": {
     "displayName": "Qunxinda Supply Chain",
     "color": "#1565c0",
@@ -89977,6 +90894,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://rapidoochoa.tmsolutions.com.co/tmland/faces/public/tmland-carga/cotizador_envios.xhtml",
     "trackingSearchUrl": "https://rapidoochoa.tmsolutions.com.co/tmland/faces/public/tmland-carga/cotizador_envios.xhtml?parametroInicial=cmFwaWRvb2Nob2E=",
     "helpUrl": "https://www.rapidoochoa.com.co/contacto/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "rapimex": {
+    "displayName": "Rapimex",
+    "color": "#3fcc46",
+    "countries": [
+      "US",
+      "MX"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rapimex",
+      "localClocks": true
+    },
+    "canaryUrl": "https://rapimex.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://rapimex.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://rapimex.helgasys.com/consulta-estado/consulta-estado",
     "linkRules": [],
     "detectionRules": []
   },
@@ -95307,6 +96244,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "serven-logistica": {
+    "displayName": "Serven Logística",
+    "color": "#0493de",
+    "aliases": [
+      "Servenlogistica"
+    ],
+    "countries": [
+      "VE",
+      "CN",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Caracas",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "serven-logistica",
+      "localClocks": true
+    },
+    "canaryUrl": "https://servenlogistica.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://servenlogistica.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://servenlogistica.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Serven Logística TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "servex": {
     "displayName": "Servex",
     "color": "#ed1c24",
@@ -95363,6 +96325,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://www.servicargamiami.com/rastreo/",
     "trackingSearchUrl": "https://www.servicargamiami.com/rastreo/",
     "helpUrl": "https://www.servicargamiami.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "servicargo-express": {
+    "displayName": "ServiCargo Express",
+    "color": "#26368c",
+    "aliases": [
+      "Servicargo"
+    ],
+    "countries": [
+      "US",
+      "HN"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "servicargo-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://servicargoexpress.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://servicargoexpress.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://servicargoexpress.helgasys.com/consulta-estado/consulta-estado",
     "linkRules": [],
     "detectionRules": []
   },
@@ -99762,6 +100747,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "smart-cargo-express": {
+    "displayName": "Smart Cargo Express",
+    "color": "#ff9239",
+    "aliases": [
+      "ProCarga Colombia"
+    ],
+    "countries": [
+      "CO",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "smart-cargo-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://smartcargo.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://smartcargo.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://smartcargo.helgasys.com/consulta-estado/consulta-estado",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "smart-delivery-service": {
     "displayName": "Smart Delivery Service",
     "color": "#0f1676",
@@ -102592,6 +103600,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "sumicolcarga": {
+    "displayName": "Sumicolcarga",
+    "color": "#0f2b5b",
+    "aliases": [
+      "Suministros Colcarga",
+      "Empresa de Transporte Suministros Colcarga S.A.S."
+    ],
+    "countries": [
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "sumicolcarga",
+      "localClocks": true
+    },
+    "canaryUrl": "https://sumicarga.gelotra.com/rastrearguia",
+    "trackingUrlTemplate": "https://sumicarga.gelotra.com/rastrearguia?guia={trackingNumber}",
+    "trackingSearchUrl": "https://sumicarga.gelotra.com/rastrearguia",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "sumtom": {
     "displayName": "Sumtom",
     "color": "#333333",
@@ -103183,6 +104214,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://www.surpost.com/",
     "trackingSearchUrl": "https://www.surpost.com/index.php/track-and-trace",
     "helpUrl": "https://www.surpost.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "susencargos": {
+    "displayName": "Susencargos",
+    "color": "#ff7000",
+    "aliases": [
+      "Susencargos Logística S.A.S."
+    ],
+    "countries": [
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "susencargos",
+      "localClocks": true
+    },
+    "canaryUrl": "https://susencargos.gelotra.com/rastrearguia",
+    "trackingUrlTemplate": "https://susencargos.gelotra.com/rastrearguia?guia={trackingNumber}",
+    "trackingSearchUrl": "https://susencargos.gelotra.com/rastrearguia",
     "linkRules": [],
     "detectionRules": []
   },
@@ -104565,7 +105618,9 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Bucharest",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "tarom-cargo",
+      "localClocks": true,
+      "browser": true
     },
     "canaryUrl": "https://www.freight.aero/tracking.asp",
     "trackingSearchUrl": "https://www.freight.aero/tracking.asp",
@@ -104670,6 +105725,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "tax-belalcazar": {
+    "displayName": "Tax Belalcázar",
+    "color": "#870f0f",
+    "aliases": [
+      "Tax Belalcazar",
+      "Cooperativa Integral de Taxis Belalcázar"
+    ],
+    "countries": [
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tax-belalcazar",
+      "localClocks": true
+    },
+    "canaryUrl": "https://taxbelalcazar.com.co/envios/",
+    "trackingUrlTemplate": "https://belalcazar.fivesoft.com.co/tag_detail_v1.html?d={trackingNumber}",
+    "trackingSearchUrl": "https://taxbelalcazar.com.co/envios/",
+    "helpUrl": "https://taxbelalcazar.com.co/contacto/",
+    "linkRules": [],
     "detectionRules": []
   },
   "taxydema": {
@@ -106095,6 +107174,25 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "path": "^/customer/([^/?#]+)/?$"
       }
     ],
+    "detectionRules": []
+  },
+  "the-courier-expert": {
+    "displayName": "The Courier Expert",
+    "color": "#f79468",
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "the-courier-expert",
+      "localClocks": true
+    },
+    "canaryUrl": "https://thecourierexpert.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://thecourierexpert.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://thecourierexpert.helgasys.com/consulta-estado/consulta-estado",
+    "linkRules": [],
     "detectionRules": []
   },
   "the-delivery-group": {
@@ -108616,6 +109714,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ]
   },
+  "traigotodo": {
+    "displayName": "Traigotodo",
+    "color": "#ffd200",
+    "countries": [
+      "US",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "traigotodo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://traigotodo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://traigotodo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://traigotodo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Traigotodo TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "trailer-bridge": {
     "displayName": "Trailer Bridge",
     "color": "#215e7e",
@@ -108921,6 +110040,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "transcarga-berlinas": {
+    "displayName": "Transcarga Berlinas",
+    "color": "#60a080",
+    "aliases": [
+      "Transcarga Berlinas S.A.S."
+    ],
+    "countries": [
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "transcarga-berlinas",
+      "localClocks": true
+    },
+    "canaryUrl": "https://transcargaberlinas.gelotra.com/rastrearguia",
+    "trackingUrlTemplate": "https://transcargaberlinas.gelotra.com/rastrearguia?guia={trackingNumber}",
+    "trackingSearchUrl": "https://transcargaberlinas.gelotra.com/rastrearguia",
+    "linkRules": [],
     "detectionRules": []
   },
   "transcorp": {
@@ -109844,6 +110985,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "trasladarc": {
+    "displayName": "Trasladarc",
+    "color": "#363436",
+    "aliases": [
+      "Trasladarc S.A.S."
+    ],
+    "countries": [
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "trasladarc",
+      "localClocks": true
+    },
+    "canaryUrl": "https://trasladarc.gelotra.com/rastrearguia",
+    "trackingUrlTemplate": "https://trasladarc.gelotra.com/rastrearguia?guia={trackingNumber}",
+    "trackingSearchUrl": "https://trasladarc.gelotra.com/rastrearguia",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "travel-express": {
     "displayName": "Travel & Express",
     "color": "#2e3192",
@@ -110250,6 +111413,28 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "canaryUrl": "https://www.tslines.com/en/tracking",
     "trackingSearchUrl": "https://www.tslines.com/en/tracking?nowmenu=search_by_container_number",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "tsb-cargo": {
+    "displayName": "TSB Cargo",
+    "color": "#0033a0",
+    "countries": [
+      "PA",
+      "US",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/Panama",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "tsb-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://tsbcargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://tsbcargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://tsbcargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "TSB Cargo TrackingPremium",
     "linkRules": [],
     "detectionRules": []
   },
@@ -111886,6 +113071,27 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "unitedbox": {
+    "displayName": "UnitedBox",
+    "color": "#2ea3f2",
+    "countries": [
+      "US",
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "unitedbox",
+      "localClocks": true
+    },
+    "canaryUrl": "https://unitedbox.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://unitedbox.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://unitedbox.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "UnitedBox TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "uniti-courier": {
     "displayName": "Uniti Courier & Cargo",
     "color": "#f17e00",
@@ -113325,6 +114531,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "veneson-express": {
+    "displayName": "Veneson Express",
+    "color": "#009090",
+    "aliases": [
+      "Envios Veneson Express"
+    ],
+    "countries": [
+      "US",
+      "VE",
+      "CO",
+      "MX",
+      "EC",
+      "CL",
+      "DO",
+      "HN",
+      "GT",
+      "NI",
+      "SV",
+      "PA",
+      "CR"
+    ],
+    "selectable": true,
+    "timezone": "America/Chicago",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "veneson-express",
+      "localClocks": true
+    },
+    "canaryUrl": "https://venesonexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://venesonexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://venesonexpress.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Veneson Express TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "venipak": {
     "displayName": "Venipak",
     "color": "#9339f2",
@@ -113732,6 +114973,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "low"
       }
     ]
+  },
+  "vikargo": {
+    "displayName": "Vikargo",
+    "color": "#ff304d",
+    "aliases": [
+      "Vikargo Sales and Logistics"
+    ],
+    "countries": [
+      "US",
+      "VE",
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "vikargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://vikargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://vikargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://vikargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Vikargo TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
   },
   "vilaolimpica": {
     "displayName": "Vilaolimpica",
@@ -115317,6 +116583,55 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "wayne-cargo-spain": {
+    "displayName": "Wayne Cargo España",
+    "color": "#1277be",
+    "aliases": [
+      "Wayne Cargo Spain",
+      "Wayne Cargo Group"
+    ],
+    "countries": [
+      "ES",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "Europe/Madrid",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wayne-cargo-spain",
+      "localClocks": true
+    },
+    "canaryUrl": "https://waynecargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://waynecargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://waynecargo.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Wayne Cargo España TrackingPremium",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "wayne-cargo-usa": {
+    "displayName": "Wayne Cargo USA",
+    "color": "#1277be",
+    "aliases": [
+      "Wayne Cargo LLC"
+    ],
+    "countries": [
+      "US",
+      "VE"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "wayne-cargo-usa",
+      "localClocks": true
+    },
+    "canaryUrl": "https://waynecargollc.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingUrlTemplate": "https://waynecargollc.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSearchUrl": "https://waynecargollc.multitrack.trackingpremium.us/tracking/tracking",
+    "trackingSiteName": "Wayne Cargo USA TrackingPremium",
+    "linkRules": [],
     "detectionRules": []
   },
   "wcs-distribution": {
@@ -119069,6 +120384,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "xoom-cargo": {
+    "displayName": "Xoom Cargo",
+    "color": "#8b0000",
+    "aliases": [
+      "Envios Xoom Cargo"
+    ],
+    "countries": [
+      "US",
+      "CO",
+      "VE",
+      "PA"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "xoom-cargo",
+      "localClocks": true
+    },
+    "canaryUrl": "https://enviosxoomcargo.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://enviosxoomcargo.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://enviosxoomcargo.helgasys.com/consulta-estado/consulta-estado",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "xp-courier": {
     "displayName": "XP Courier",
     "color": "#073b62",
@@ -120458,6 +121798,26 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "trackingUrlTemplate": "http://www.fba11.com/",
     "trackingSearchUrl": "http://www.fba11.com/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "yegati": {
+    "displayName": "Yegati",
+    "color": "#e82430",
+    "countries": [
+      "EC",
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yegati",
+      "localClocks": true
+    },
+    "canaryUrl": "https://yegati.helgasys.com/consulta-estado/consulta-estado",
+    "trackingUrlTemplate": "https://yegati.helgasys.com/consulta-estado/consulta-estado?tracking_number={trackingNumber}",
+    "trackingSearchUrl": "https://yegati.helgasys.com/consulta-estado/consulta-estado",
     "linkRules": [],
     "detectionRules": []
   },
@@ -124889,6 +126249,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "zexpress": {
+    "displayName": "ZExpress",
+    "color": "#fc5009",
+    "aliases": [
+      "ZExpress S.A.S.",
+      "Zexpress SAS",
+      "Envientrega"
+    ],
+    "countries": [
+      "CO"
+    ],
+    "selectable": true,
+    "timezone": "America/Bogota",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "zexpress",
+      "localClocks": true
+    },
+    "canaryUrl": "https://zexpress.com.co/track.html",
+    "trackingUrlTemplate": "https://zexpress.fivesoft.com.co/tag_detail_v1.html?d={trackingNumber}",
+    "trackingSearchUrl": "https://zexpress.com.co/track.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "zgtux": {
     "displayName": "Tuxing Supply Chain",
     "color": "#C30D23",
@@ -127311,6 +128695,7 @@ export const CARRIER_IDS = [
   "ab-courier",
   "abacus-express-logistics",
   "abc-cargo-express",
+  "abecargo-express",
   "abest-express",
   "abf-freight",
   "abuja-errands",
@@ -127335,6 +128720,7 @@ export const CARRIER_IDS = [
   "adiexpress",
   "adl-delivery",
   "ads-intl",
+  "aero-puerta",
   "aerolineas-argentinas-cargo",
   "aeronet",
   "aeropaq",
@@ -127713,6 +129099,7 @@ export const CARRIER_IDS = [
   "caifengwl",
   "calidex-courier",
   "callcourier",
+  "cam-logistics",
   "cambodia-post",
   "campos-cadilhe",
   "campost",
@@ -127724,9 +129111,12 @@ export const CARRIER_IDS = [
   "cargo-expreso",
   "cargo-express-mk",
   "cargo-international",
+  "cargo-king",
+  "cargo-lake-logistic",
   "cargo-partner",
   "cargo-trans-logistik",
   "cargo24",
+  "cargo2lagos",
   "cargoboard",
   "cargobus",
   "cargoline",
@@ -127862,6 +129252,7 @@ export const CARRIER_IDS = [
   "cnyt",
   "code-transport",
   "codexpress",
+  "colbag-express",
   "colis-gros-volume",
   "collicare",
   "commercive-parcel",
@@ -127903,6 +129294,7 @@ export const CARRIER_IDS = [
   "cosco-shipping-lines",
   "coship",
   "cosmart-cargo",
+  "costa-courier",
   "costco-logistics",
   "cot-uy",
   "cotaxi",
@@ -128111,6 +129503,7 @@ export const CARRIER_IDS = [
   "dps-logistics",
   "dpx-express",
   "dpx-logistics",
+  "drago-expreso",
   "dragon-star-curier",
   "dragonfe",
   "dragonfly-au",
@@ -128196,6 +129589,10 @@ export const CARRIER_IDS = [
   "emons",
   "ems-vietnam",
   "emu-express",
+  "encar-trading",
+  "encargo-360",
+  "encoenvios",
+  "encolombia",
   "endeavour-delivery",
   "energia-tk",
   "energo",
@@ -128205,6 +129602,11 @@ export const CARRIER_IDS = [
   "enviamos-comunicaciones",
   "enviopack-ar",
   "enviopack-mx",
+  "envios-gg",
+  "envios-hacia-guatemala",
+  "envios-hacia-panama",
+  "envios-para-nicaragua",
+  "envios-sin-fronteras",
   "epaka",
   "eparcel-kr",
   "epex-colombia",
@@ -128224,6 +129626,7 @@ export const CARRIER_IDS = [
   "espeedpost",
   "espoirer",
   "estafetas-ao-minuto",
+  "estelar-express",
   "estes",
   "estes-forwarding",
   "eswatini-post",
@@ -128274,6 +129677,7 @@ export const CARRIER_IDS = [
   "expressit-delivery",
   "expresso-lousaestradas",
   "expvia",
+  "extraequipaje",
   "extrans",
   "exway",
   "ezship",
@@ -128486,6 +129890,7 @@ export const CARRIER_IDS = [
   "global-speed-link",
   "global99",
   "globalexp",
+  "globalexs",
   "globalpost",
   "globe-one-courier",
   "globex-post",
@@ -128507,6 +129912,7 @@ export const CARRIER_IDS = [
   "go-girl-couriers",
   "go-logistics-au",
   "go-rush",
+  "go-up-express",
   "go-world-express",
   "go-xpressit",
   "go4",
@@ -128574,6 +129980,7 @@ export const CARRIER_IDS = [
   "haiwaitong",
   "haixin-express",
   "haizhi-express",
+  "halcon-global-cargo",
   "halosend",
   "hanbang",
   "handspost",
@@ -128633,6 +130040,7 @@ export const CARRIER_IDS = [
   "hexing-international",
   "hey-couriers",
   "hfd",
+  "hg-global-cargo",
   "hgd",
   "hhh",
   "hhm-express",
@@ -128789,6 +130197,7 @@ export const CARRIER_IDS = [
   "imile",
   "impact-express-uk",
   "impactexpress-pt",
+  "inbox-logistic",
   "indah-logistik",
   "indigo-cargo",
   "indopaket",
@@ -128859,6 +130268,7 @@ export const CARRIER_IDS = [
   "jamaica-post",
   "jamef",
   "jana-post",
+  "janak-logistics",
   "janani-express",
   "janco-express",
   "janio",
@@ -128872,6 +130282,7 @@ export const CARRIER_IDS = [
   "jch",
   "jcw-express",
   "jdexpressusa",
+  "jdg-cargo",
   "jdiex",
   "jdxexpress",
   "jdy-logistics",
@@ -128949,6 +130360,7 @@ export const CARRIER_IDS = [
   "jinyangcheng",
   "jinyangsheng",
   "jinyue-freight",
+  "jireh-ze-al",
   "jisuhang-supply-chain",
   "jisuyunda",
   "jitong-express",
@@ -129085,6 +130497,8 @@ export const CARRIER_IDS = [
   "kyrgyz-express-post",
   "kyrgyz-post",
   "l-post",
+  "la-fuente-cargo",
+  "la-maga-de-los-envios",
   "la-nuova-posta",
   "la-poste-benin",
   "la-poste-burkina-faso",
@@ -129111,6 +130525,7 @@ export const CARRIER_IDS = [
   "latam-cargo",
   "latam-global-express",
   "latam-you",
+  "latino-pack",
   "latvijas-pasts",
   "lbc-express",
   "lbtx",
@@ -129217,6 +130632,7 @@ export const CARRIER_IDS = [
   "longyun-sutong",
   "longzhengda",
   "loomis-express",
+  "los-dorados-cargo",
   "lot-cargo",
   "lotte-global",
   "lousheng-international",
@@ -129295,8 +130711,10 @@ export const CARRIER_IDS = [
   "marken",
   "maruti-air",
   "marvisur",
+  "mascargo",
   "mascas-transportes",
   "masspack",
+  "master-delivery",
   "matkahuolto",
   "matson",
   "maty-express",
@@ -129353,6 +130771,7 @@ export const CARRIER_IDS = [
   "meyership",
   "mgl-express",
   "mhi",
+  "mia-tuya",
   "micro-express",
   "micronesia-post",
   "mida-freight",
@@ -129387,6 +130806,7 @@ export const CARRIER_IDS = [
   "mohe-freight",
   "mol-ace",
   "mondego-express",
+  "mondo-logistics",
   "mongol-infinity-post",
   "mongol-post",
   "monsoon-logistics",
@@ -129412,6 +130832,7 @@ export const CARRIER_IDS = [
   "mte-xpress",
   "mtscn",
   "mudacarga",
+  "multi-compras-usa",
   "multi-transport-logistics",
   "multidrop",
   "multientrega",
@@ -129520,6 +130941,7 @@ export const CARRIER_IDS = [
   "onway-ge",
   "oocl",
   "oohpod",
+  "ops-cargo",
   "opt-nc",
   "optima-overnight",
   "optimus-courier",
@@ -129650,6 +131072,7 @@ export const CARRIER_IDS = [
   "pickupp",
   "pickupp-sg",
   "pickwings",
+  "pidobox",
   "pigeon-express",
   "pigeonship",
   "piggy-express",
@@ -129795,6 +131218,7 @@ export const CARRIER_IDS = [
   "quicksilver-sa",
   "quicktrack-global",
   "quiqup",
+  "quizhpi-express",
   "qunxinda",
   "quriers",
   "qwintry",
@@ -129812,6 +131236,7 @@ export const CARRIER_IDS = [
   "rapid-courier-gr",
   "rapid-despatch",
   "rapido-ochoa",
+  "rapimex",
   "raydo-logistics",
   "rayspeed",
   "rds-delivery",
@@ -129978,8 +131403,10 @@ export const CARRIER_IDS = [
   "sentral-cargo",
   "senyu",
   "serpost",
+  "serven-logistica",
   "servex",
   "servicarga-doral",
+  "servicargo-express",
   "servientrega",
   "servipost",
   "seven-days-supply-chain",
@@ -130114,6 +131541,7 @@ export const CARRIER_IDS = [
   "sm-express",
   "sm-line",
   "smafrakt",
+  "smart-cargo-express",
   "smart-delivery-service",
   "smartpost-genova",
   "smsa-express",
@@ -130195,6 +131623,7 @@ export const CARRIER_IDS = [
   "suhui-international",
   "suketong",
   "sulianda",
+  "sumicolcarga",
   "sumtom",
   "sumxpress",
   "sun-logistics",
@@ -130213,6 +131642,7 @@ export const CARRIER_IDS = [
   "surat-kargo",
   "surespeed-couriers",
   "surpost",
+  "susencargos",
   "suteng-express",
   "suto-logistics",
   "sutongst",
@@ -130261,6 +131691,7 @@ export const CARRIER_IDS = [
   "tas-courier",
   "tawssil",
   "tax-air",
+  "tax-belalcazar",
   "taxydema",
   "tayari-courier",
   "tcc-co",
@@ -130303,6 +131734,7 @@ export const CARRIER_IDS = [
   "thabit-logistics",
   "thai-airways-cargo",
   "the-courier-company",
+  "the-courier-expert",
   "the-delivery-group",
   "the-human-express",
   "thelorry",
@@ -130378,6 +131810,7 @@ export const CARRIER_IDS = [
   "trackon",
   "tracopa",
   "tracx-logis",
+  "traigotodo",
   "trailer-bridge",
   "tramaco",
   "trans-cal",
@@ -130388,6 +131821,7 @@ export const CARRIER_IDS = [
   "transagueda",
   "transaher",
   "transam",
+  "transcarga-berlinas",
   "transcorp",
   "transcruzado",
   "transdirect",
@@ -130418,6 +131852,7 @@ export const CARRIER_IDS = [
   "transports-besson",
   "transpress",
   "transsourense",
+  "trasladarc",
   "travel-express",
   "treggo",
   "trendyol-express",
@@ -130432,6 +131867,7 @@ export const CARRIER_IDS = [
   "trusk",
   "trustexpress",
   "ts-lines",
+  "tsb-cargo",
   "tsb-es",
   "tsjy",
   "tsn-groen",
@@ -130483,6 +131919,7 @@ export const CARRIER_IDS = [
   "united-delivery-service",
   "united-pallet-network",
   "united-worldwide-couriers",
+  "unitedbox",
   "uniti-courier",
   "unitrade",
   "unovy-supply-chain",
@@ -130528,6 +131965,7 @@ export const CARRIER_IDS = [
   "velox-express",
   "velta",
   "vemo-logistik",
+  "veneson-express",
   "venipak",
   "veoy",
   "vert-chez-vous",
@@ -130541,6 +131979,7 @@ export const CARRIER_IDS = [
   "victorian-freight-specialists",
   "viet-an-express",
   "viettel-post",
+  "vikargo",
   "vilaolimpica",
   "vimenpaq",
   "vinted-go",
@@ -130591,6 +132030,8 @@ export const CARRIER_IDS = [
   "washington-express",
   "wassel",
   "way-services",
+  "wayne-cargo-spain",
+  "wayne-cargo-usa",
   "wcs-distribution",
   "wcxex",
   "we-logistics",
@@ -130708,6 +132149,7 @@ export const CARRIER_IDS = [
   "xls-futar",
   "xlty56",
   "xmlxswl",
+  "xoom-cargo",
   "xp-courier",
   "xpect-same-day",
   "xpedist",
@@ -130754,6 +132196,7 @@ export const CARRIER_IDS = [
   "ycs-logistics",
   "ydh",
   "ydkj",
+  "yegati",
   "yemen-post",
   "yfhex",
   "yha",
@@ -130897,6 +132340,7 @@ export const CARRIER_IDS = [
   "zerodistanze",
   "zes-express",
   "zetian-international",
+  "zexpress",
   "zgtux",
   "zhanfei-international",
   "zhaochi-supply-chain",
@@ -131124,6 +132568,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ab-courier": [],
   "abacus-express-logistics": [],
   "abc-cargo-express": [],
+  "abecargo-express": [],
   "abest-express": [],
   "abf-freight": [],
   "abuja-errands": [],
@@ -131148,6 +132593,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "adiexpress": [],
   "adl-delivery": [],
   "ads-intl": [],
+  "aero-puerta": [],
   "aerolineas-argentinas-cargo": [],
   "aeronet": [],
   "aeropaq": [],
@@ -131526,6 +132972,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "caifengwl": [],
   "calidex-courier": [],
   "callcourier": [],
+  "cam-logistics": [],
   "cambodia-post": [],
   "campos-cadilhe": [],
   "campost": [],
@@ -131537,9 +132984,12 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "cargo-expreso": [],
   "cargo-express-mk": [],
   "cargo-international": [],
+  "cargo-king": [],
+  "cargo-lake-logistic": [],
   "cargo-partner": [],
   "cargo-trans-logistik": [],
   "cargo24": [],
+  "cargo2lagos": [],
   "cargoboard": [],
   "cargobus": [],
   "cargoline": [],
@@ -131675,6 +133125,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "cnyt": [],
   "code-transport": [],
   "codexpress": [],
+  "colbag-express": [],
   "colis-gros-volume": [],
   "collicare": [],
   "commercive-parcel": ["commercive-parcel-1"],
@@ -131716,6 +133167,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "cosco-shipping-lines": [],
   "coship": [],
   "cosmart-cargo": [],
+  "costa-courier": [],
   "costco-logistics": ["costco-logistics-1"],
   "cot-uy": [],
   "cotaxi": [],
@@ -131924,6 +133376,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dps-logistics": [],
   "dpx-express": [],
   "dpx-logistics": [],
+  "drago-expreso": [],
   "dragon-star-curier": [],
   "dragonfe": [],
   "dragonfly-au": [],
@@ -132009,6 +133462,10 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "emons": [],
   "ems-vietnam": ["ems-vietnam-s10"],
   "emu-express": [],
+  "encar-trading": [],
+  "encargo-360": [],
+  "encoenvios": [],
+  "encolombia": [],
   "endeavour-delivery": [],
   "energia-tk": [],
   "energo": ["energo-1"],
@@ -132018,6 +133475,11 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "enviamos-comunicaciones": [],
   "enviopack-ar": [],
   "enviopack-mx": [],
+  "envios-gg": [],
+  "envios-hacia-guatemala": [],
+  "envios-hacia-panama": [],
+  "envios-para-nicaragua": [],
+  "envios-sin-fronteras": [],
   "epaka": [],
   "eparcel-kr": ["eparcel-kr-1"],
   "epex-colombia": [],
@@ -132037,6 +133499,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "espeedpost": [],
   "espoirer": [],
   "estafetas-ao-minuto": [],
+  "estelar-express": [],
   "estes": [],
   "estes-forwarding": [],
   "eswatini-post": [],
@@ -132087,6 +133550,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "expressit-delivery": [],
   "expresso-lousaestradas": [],
   "expvia": [],
+  "extraequipaje": [],
   "extrans": [],
   "exway": [],
   "ezship": [],
@@ -132299,6 +133763,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "global-speed-link": [],
   "global99": ["global99-1"],
   "globalexp": ["globalexp-1"],
+  "globalexs": [],
   "globalpost": ["globalpost-1"],
   "globe-one-courier": [],
   "globex-post": [],
@@ -132320,6 +133785,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "go-girl-couriers": [],
   "go-logistics-au": [],
   "go-rush": [],
+  "go-up-express": [],
   "go-world-express": [],
   "go-xpressit": [],
   "go4": [],
@@ -132387,6 +133853,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "haiwaitong": [],
   "haixin-express": [],
   "haizhi-express": [],
+  "halcon-global-cargo": [],
   "halosend": [],
   "hanbang": [],
   "handspost": [],
@@ -132446,6 +133913,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hexing-international": [],
   "hey-couriers": [],
   "hfd": [],
+  "hg-global-cargo": [],
   "hgd": ["hgd-1"],
   "hhh": [],
   "hhm-express": [],
@@ -132602,6 +134070,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "imile": ["imile-3","imile-1","imile-4","imile-5","imile-2"],
   "impact-express-uk": [],
   "impactexpress-pt": [],
+  "inbox-logistic": [],
   "indah-logistik": ["indah-logistik-1"],
   "indigo-cargo": [],
   "indopaket": [],
@@ -132672,6 +134141,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jamaica-post": [],
   "jamef": [],
   "jana-post": [],
+  "janak-logistics": [],
   "janani-express": [],
   "janco-express": ["janco-express-1"],
   "janio": ["janio-1"],
@@ -132685,6 +134155,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jch": ["jch-1"],
   "jcw-express": [],
   "jdexpressusa": [],
+  "jdg-cargo": [],
   "jdiex": [],
   "jdxexpress": ["jdxexpress-1"],
   "jdy-logistics": [],
@@ -132762,6 +134233,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "jinyangcheng": [],
   "jinyangsheng": [],
   "jinyue-freight": [],
+  "jireh-ze-al": [],
   "jisuhang-supply-chain": [],
   "jisuyunda": [],
   "jitong-express": [],
@@ -132898,6 +134370,8 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "kyrgyz-express-post": [],
   "kyrgyz-post": ["kyrgyz-post-s10"],
   "l-post": ["l-post-1"],
+  "la-fuente-cargo": [],
+  "la-maga-de-los-envios": [],
   "la-nuova-posta": [],
   "la-poste-benin": [],
   "la-poste-burkina-faso": ["la-poste-burkina-faso-s10"],
@@ -132924,6 +134398,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "latam-cargo": [],
   "latam-global-express": [],
   "latam-you": ["latam-you-1"],
+  "latino-pack": [],
   "latvijas-pasts": ["latvijas-pasts-own","latvijas-pasts-s10"],
   "lbc-express": ["lbc-domestic"],
   "lbtx": [],
@@ -133030,6 +134505,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "longyun-sutong": [],
   "longzhengda": [],
   "loomis-express": ["loomis-express-1","loomis-express-2"],
+  "los-dorados-cargo": [],
   "lot-cargo": [],
   "lotte-global": [],
   "lousheng-international": [],
@@ -133108,8 +134584,10 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "marken": [],
   "maruti-air": [],
   "marvisur": [],
+  "mascargo": [],
   "mascas-transportes": [],
   "masspack": [],
+  "master-delivery": [],
   "matkahuolto": ["matkahuolto-1","matkahuolto-2","matkahuolto-3","matkahuolto-4"],
   "matson": [],
   "maty-express": [],
@@ -133166,6 +134644,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "meyership": [],
   "mgl-express": [],
   "mhi": ["mhi-1"],
+  "mia-tuya": [],
   "micro-express": ["micro-express-1"],
   "micronesia-post": [],
   "mida-freight": [],
@@ -133200,6 +134679,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mohe-freight": [],
   "mol-ace": [],
   "mondego-express": [],
+  "mondo-logistics": [],
   "mongol-infinity-post": [],
   "mongol-post": [],
   "monsoon-logistics": [],
@@ -133225,6 +134705,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "mte-xpress": [],
   "mtscn": ["mtscn-1","mtscn-2"],
   "mudacarga": [],
+  "multi-compras-usa": [],
   "multi-transport-logistics": [],
   "multidrop": [],
   "multientrega": [],
@@ -133333,6 +134814,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "onway-ge": [],
   "oocl": [],
   "oohpod": [],
+  "ops-cargo": [],
   "opt-nc": [],
   "optima-overnight": ["optima-overnight-1"],
   "optimus-courier": [],
@@ -133463,6 +134945,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "pickupp": ["pickupp-1"],
   "pickupp-sg": ["pickupp-sg-1"],
   "pickwings": [],
+  "pidobox": [],
   "pigeon-express": [],
   "pigeonship": ["pigeonship-1"],
   "piggy-express": [],
@@ -133608,6 +135091,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "quicksilver-sa": ["quicksilver-sa-1"],
   "quicktrack-global": [],
   "quiqup": [],
+  "quizhpi-express": [],
   "qunxinda": [],
   "quriers": [],
   "qwintry": ["qwintry-1"],
@@ -133625,6 +135109,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "rapid-courier-gr": [],
   "rapid-despatch": [],
   "rapido-ochoa": [],
+  "rapimex": [],
   "raydo-logistics": [],
   "rayspeed": ["rayspeed-1"],
   "rds-delivery": [],
@@ -133791,8 +135276,10 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sentral-cargo": [],
   "senyu": [],
   "serpost": ["serpost-s10"],
+  "serven-logistica": [],
   "servex": [],
   "servicarga-doral": [],
+  "servicargo-express": [],
   "servientrega": [],
   "servipost": [],
   "seven-days-supply-chain": [],
@@ -133927,6 +135414,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sm-express": [],
   "sm-line": [],
   "smafrakt": [],
+  "smart-cargo-express": [],
   "smart-delivery-service": [],
   "smartpost-genova": [],
   "smsa-express": ["smsa-express-1"],
@@ -134008,6 +135496,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "suhui-international": [],
   "suketong": [],
   "sulianda": [],
+  "sumicolcarga": [],
   "sumtom": [],
   "sumxpress": [],
   "sun-logistics": [],
@@ -134026,6 +135515,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "surat-kargo": [],
   "surespeed-couriers": [],
   "surpost": [],
+  "susencargos": [],
   "suteng-express": [],
   "suto-logistics": [],
   "sutongst": ["sutongst-1"],
@@ -134074,6 +135564,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tas-courier": [],
   "tawssil": [],
   "tax-air": [],
+  "tax-belalcazar": [],
   "taxydema": [],
   "tayari-courier": [],
   "tcc-co": [],
@@ -134116,6 +135607,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "thabit-logistics": [],
   "thai-airways-cargo": [],
   "the-courier-company": [],
+  "the-courier-expert": [],
   "the-delivery-group": [],
   "the-human-express": ["the-human-express-1"],
   "thelorry": ["thelorry-1"],
@@ -134191,6 +135683,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "trackon": [],
   "tracopa": [],
   "tracx-logis": ["tracx-logis-1"],
+  "traigotodo": [],
   "trailer-bridge": [],
   "tramaco": [],
   "trans-cal": [],
@@ -134201,6 +135694,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "transagueda": [],
   "transaher": ["transaher-1"],
   "transam": [],
+  "transcarga-berlinas": [],
   "transcorp": [],
   "transcruzado": [],
   "transdirect": [],
@@ -134231,6 +135725,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "transports-besson": [],
   "transpress": [],
   "transsourense": [],
+  "trasladarc": [],
   "travel-express": [],
   "treggo": [],
   "trendyol-express": [],
@@ -134245,6 +135740,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "trusk": [],
   "trustexpress": [],
   "ts-lines": [],
+  "tsb-cargo": [],
   "tsb-es": [],
   "tsjy": ["tsjy-1","tsjy-cfjy"],
   "tsn-groen": [],
@@ -134296,6 +135792,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "united-delivery-service": ["united-delivery-service-1"],
   "united-pallet-network": [],
   "united-worldwide-couriers": [],
+  "unitedbox": [],
   "uniti-courier": [],
   "unitrade": [],
   "unovy-supply-chain": [],
@@ -134341,6 +135838,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "velox-express": [],
   "velta": [],
   "vemo-logistik": [],
+  "veneson-express": [],
   "venipak": ["venipak-1"],
   "veoy": [],
   "vert-chez-vous": [],
@@ -134354,6 +135852,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "victorian-freight-specialists": [],
   "viet-an-express": [],
   "viettel-post": ["viettel-post-1"],
+  "vikargo": [],
   "vilaolimpica": [],
   "vimenpaq": [],
   "vinted-go": ["vinted-go-1","vinted-go-vgs","vinted-go-uw"],
@@ -134404,6 +135903,8 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "washington-express": [],
   "wassel": [],
   "way-services": [],
+  "wayne-cargo-spain": [],
+  "wayne-cargo-usa": [],
   "wcs-distribution": [],
   "wcxex": [],
   "we-logistics": [],
@@ -134521,6 +136022,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "xls-futar": [],
   "xlty56": [],
   "xmlxswl": [],
+  "xoom-cargo": [],
   "xp-courier": [],
   "xpect-same-day": [],
   "xpedist": [],
@@ -134567,6 +136069,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ycs-logistics": [],
   "ydh": ["ydh-1"],
   "ydkj": [],
+  "yegati": [],
   "yemen-post": [],
   "yfhex": [],
   "yha": [],
@@ -134710,6 +136213,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "zerodistanze": [],
   "zes-express": ["zes-express-1"],
   "zetian-international": [],
+  "zexpress": [],
   "zgtux": [],
   "zhanfei-international": [],
   "zhaochi-supply-chain": [],

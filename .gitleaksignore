@@ -40,3 +40,5 @@ ba26a01082119110d4f43ca5f8bc02aca482675d:carriers/union-express/adapter.test.ts:
 # Synthetic Laravel cookies in ServiPost's adapter test.
 42df9a1f30b6b26d294741b60aedb23b6fed8ddf:carriers/servipost/adapter.test.ts:generic-api-key:25
 42df9a1f30b6b26d294741b60aedb23b6fed8ddf:carriers/servipost/adapter.test.ts:generic-api-key:73
+# Certipostal's FivePostal API hostname, not a key.
+21bb1f28e285f12cf8164d91bf1f3c5a0c2f79f4:carriers/certipostal/adapter.ts:generic-api-key:7
