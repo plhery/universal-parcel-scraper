@@ -21,7 +21,8 @@ reads on a later poll or through the universal providers. Other error replies, t
 tracking page shows as "Ha ocurrido un error", concern one shipment: CTT repeats one for a
 quarter of an hour or more while other shipments read normally, so it is not read again at once
 either, and the exception uses a fixed description to keep recipient details out of diagnostics. A body that is not JSON and a request that
-fails to reach the service are read once more. A number with no shipment gets HTTP 200 with an empty body, which the
+fails to reach the service are read once more. The first read waits for four fifths of the lookup's budget: the tracker answers
+some lookups only after ten seconds or more, and a second request after a timeout is as slow. A number with no shipment gets HTTP 200 with an empty body, which the
 tracking page reads as a shipment it has not located; two empty reads in a row are not found.
 Every code in CTT Express's [agency list](https://transfer.cttexpress.com/IT/export/integra/CANALREC.csv)
 starts with `00`, so detection offers it a reference only when both its agency codes do. TIPSA

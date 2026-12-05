@@ -1,12 +1,19 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { firstAttemptMs, isNetworkFailure } from '../../core/runner/networkRetry.js';
+import { isNetworkFailure } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { normalizeCttExpressNumber, parseCttExpress } from './parser.js';
 
 const ENDPOINT = 'https://wct.cttexpress.com/p_track_redis_v2.php';
+
+/**
+ * The share of the time left that the first read waits for. CTT's tracker answers some lookups only
+ * after ten seconds or more, and a second request after a timeout is as slow, so the first read
+ * waits for most of the budget; the rest is for a body that is not JSON or a request that failed fast.
+ */
+const FIRST_READ_SHARE = 0.8;
 
 /** A body that is not JSON. */
 class UnreadableReply extends SchemaError {}
@@ -45,7 +52,7 @@ export class CttExpressTracker {
     // or more while other shipments read, and the parcel reads normally on a later poll.
     return runSteps({ carrier: 'ctt-express', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
+      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, remainingMs * FIRST_READ_SHARE) },
       { id: 'retry', recovers: (error) => error instanceof UnreadableReply || isNetworkFailure(error),
         run: ({ signal, remainingMs }) => read(signal, remainingMs) },
     ]);
