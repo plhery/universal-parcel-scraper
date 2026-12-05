@@ -122,6 +122,14 @@
       "note": "The same post's missed delivery: the addressee was out, a notice went in the letterbox and the item is kept for the collection period."
     },
     {
+      "wording": "NOT DELIVERED - ADDRESS INCOMPLETE",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "The same post's round that could not deliver to an incomplete address; its irregularity scan for the address follows an hour later."
+    },
+    {
       "wording": "Out for delivery",
       "language": "en",
       "stage": "out_for_delivery",

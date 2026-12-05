@@ -799,6 +799,8 @@ function providerWordingStage(description: string): Stage | undefined {
   // DHL Express's delivery scheduled after a hold (AD) and DTDC's label for a processing centre's receipt, as providers
   // relay them without the code or the centre, and as those carriers' own maps read them.
   if (/^shipment is scheduled for delivery[.!]?$|^at processing centre[.!]?$/i.test(value)) return 'in_transit';
+  // XLCourier's delivery booking (900), its title and description as ParcelsApp relays them, as its own map reads the type.
+  if (/^scheduled\. your parcel has been scheduled for delivery[.!]?$/i.test(value)) return 'in_transit';
   // Cainiao's inspection of an import, as ParcelsApp relays it days after the import clearance started.
   if (/^we['’]re inspecting your order[.!]?$/i.test(value)) return 'customs';
   // A forwarder's collection at a store, after the order's data and before its warehouse weighs the parcel, as

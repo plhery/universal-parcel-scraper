@@ -274,6 +274,7 @@ describe('Chronopost direct tracking', () => {
     ['R', 'Colis en retour expéditeur', 'exception'],
     ['FI', "Fin d'instance", 'exception'],
     ['RO', "Colis reconditionné pendant l'acheminement", 'in_transit'],
+    ['FC', 'Colis sorti du CRESA', 'in_transit'],
   ])('maps the observed %s scan when its wording agrees', (code, label, stage) => {
     expect(chronopostStage(code, label)).toEqual({ stage, source: 'carrier_map' });
     expect(chronopostStage(code, 'Unmapped carrier message')).toEqual({ stage: 'pending', source: 'none' });
@@ -366,7 +367,7 @@ describe('Chronopost direct tracking', () => {
     expect(parseChronopostTrackingXml(history(instruction('2026-06-27T10:07:00+02:00')), number))
       .toMatchObject({ current_stage: 'pending', current_stage_source: 'none' });
     expect(statusMap.stage('CL', normalizeStatusWording('Instruction de livraison reçue'))).toBeUndefined();
-    expect(statusMap.gaps.map(gap => gap.code)).toEqual(['SM', 'CL', 'PM', 'I']);
+    expect(statusMap.gaps.map(gap => gap.code)).toEqual(['SM', 'CL', 'PM', 'I', 'NN']);
   });
 
   it('keeps the stage the parcel already had through a payment notice', () => {
@@ -418,6 +419,13 @@ describe('Chronopost direct tracking', () => {
     // Without the return, the same delivery is the recipient's.
     expect(parseChronopostTrackingXml(history(customs, sorted, depot, round, delivered), number)).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', delivered_at: '2026-04-23T09:01:00+02:00' });
+    // The returns centre's second number for the return keeps its stage, and its exit moves it on.
+    const numbered = scan('NN', '2026-04-22T14:50:00+02:00', "Attribution d'un numéro de colis complémentaire");
+    const left = scan('FC', '2026-04-22T15:10:00+02:00', 'Colis sorti du CRESA');
+    expect(parseChronopostTrackingXml(history(customs, sentBack, numbered), number).events?.[0])
+      .toMatchObject({ provider_code: 'NN', stage: 'exception', stage_source: 'none' });
+    expect(parseChronopostTrackingXml(history(customs, sentBack, numbered, left, sorted, depot, round, delivered), number))
+      .toMatchObject({ current_stage: 'returned' });
     // Only the return's own code and wording start it.
     expect(parseChronopostTrackingXml(history(customs, scan('RX', '2026-04-22T14:49:00+02:00', 'Colis en retour expéditeur'),
       sorted, delivered), number)).toMatchObject({ current_stage: 'delivered' });

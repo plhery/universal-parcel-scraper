@@ -26,6 +26,10 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // DELIVERED FROM AIRLINE TO OPERATOR: handed to the ground operator at the
   // destination airport, which the wording rules would read as a delivery.
   ['DTP', 'in_transit'],
+  // PRE CUSTOMS ENTRY: the destination's customs declaration, lodged before the flight leaves Miami. The
+  // parcel reaches customs with CUSTOMS ENTRY after it lands.
+  ['PCN', 'in_transit'],
+  ['DLY', 'in_transit'], // DELAYED at the Miami hub, before its flight: the parcel moves on by itself.
   ['CEN', 'customs'], // CUSTOMS ENTRY.
   ['CHE', 'customs'], // CUSTOMS HOLD AT CONTROL ENTITY: waiting for the airport's bonded warehouse to release it.
   ['HTI', 'exception'], // HOLD FOR PROBLEMATIC TAX ID: customs wait for the buyer to correct their tax ID.

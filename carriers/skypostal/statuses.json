@@ -20,6 +20,8 @@
     {"code": "ATT", "wording": "ARRIVED IN TRANSIT COUNTRY", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A stop between flights."},
     {"code": "ATC", "wording": "ARRIVED IN COUNTRY", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"code": "DTP", "wording": "DELIVERED FROM AIRLINE TO OPERATOR", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Handed from the airline to the ground operator at the destination airport, not to the recipient."},
+    {"code": "PCN", "wording": "PRE CUSTOMS ENTRY", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The destination's customs declaration, lodged while the parcel is still at the Miami hub, before its flight. Customs take the parcel with CUSTOMS ENTRY after it lands."},
+    {"code": "DLY", "wording": "DELAYED", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A delay at the Miami hub before the flight; the parcel moves on by itself."},
     {"code": "CEN", "wording": "CUSTOMS ENTRY", "stage": "customs", "language": "en", "confirmedBy": "portal"},
     {"code": "CHE", "wording": "CUSTOMS HOLD AT CONTROL ENTITY", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Waiting for the airport's bonded warehouse to release it."},
     {"code": "HTI", "wording": "HOLD FOR PROBLEMATIC TAX ID", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "Customs wait for the buyer to correct their tax ID."},

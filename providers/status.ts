@@ -46,6 +46,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['we have not received the recipient’s phone number', "Posti's notification tool noting it has no phone number to notify the recipient by: not a scan."],
   ['we sent the recipient a letter about the item', "Posti's notification tool noting it wrote to the recipient: not a scan."],
   ['delivery cannot be changed', "PostNL's note, as ParcelsApp relays it, that the delivery can no longer be changed: not a scan."],
+  ['change address and delivery date', "CTT Express's offer to change the delivery address and day, as ParcelsApp relays it after the shipment scan; CTT's own history has no such scan: not a scan."],
   ['preferred day ordered.', "DHL's note of a delivery day the recipient booked, as Ship24 relays it: not a scan."],
   ['delivery instructions added', "A note that the recipient left delivery instructions, as Apple Express logs it and ParcelsApp relays it: not a scan."],
   ['we have received the authority to leave your parcel without a signature.',

@@ -418,6 +418,7 @@ describe('DHL public tracking normalization', () => {
     ['Your shipment could unfortunately not be delivered today due to unexpected circumstances such as illness, accident, or overtime. A new delivery attempt will be made on the next business day.', 'in_transit', 'in_transit'],
     // A misrouted parcel DHL readdresses is late, not attempted.
     ['The shipment was misrouted and could not be delivered. The shipment will be readdressed and forwarded to the recipient.', 'in_transit', 'in_transit'],
+    ['Delivery not possible - shipment forwarded to recipient.', 'in_transit', 'in_transit'],
     ['Die Sendung wurde leider fehlgeleitet. Gegebenenfalls verzögert sich dadurch die Zustellung.', 'in_transit', 'in_transit'],
     ['Die Sendung wurde nicht erfolgreich zugestellt.', 'failed_attempt', 'exception'],
     // A "nicht" in one sentence and "zugestellt" in the next are no failed delivery.

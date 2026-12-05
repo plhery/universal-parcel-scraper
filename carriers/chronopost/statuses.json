@@ -213,6 +213,14 @@
       "language": "fr"
     },
     {
+      "code": "NN",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "A second parcel number given to a returned parcel, at the returns centre (CRESA) that took it in, with the return scan and again with its preparation there. It moves nothing: the scan keeps the stage the parcel already had.",
+      "wording": "Attribution d'un numéro de colis complémentaire",
+      "language": "fr"
+    },
+    {
       "code": "T",
       "stage": "in_transit",
       "confirmedBy": "live",
@@ -443,6 +451,15 @@
       "firstSeen": "2026-10-08",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The parcel starts back to the sender. Like other returns under way it stays nonterminal: the return's own scans follow, and a delivery after it is staged returned.",
       "wording": "Colis en retour expéditeur",
+      "language": "fr"
+    },
+    {
+      "code": "FC",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "Chronopost trackSkybillV2; code mapping requires matching wording. A returned parcel leaves the returns centre (CRESA) that took it in, on its way back to the sender; the departure agency's sort follows.",
+      "wording": "Colis sorti du CRESA",
       "language": "fr"
     },
     {

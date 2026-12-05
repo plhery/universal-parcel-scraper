@@ -100,6 +100,8 @@ const OBSERVED: ReadonlyArray<readonly [code: string, label: string, stage: Chro
   // The parcel starts back to the sender. Like other returns under way it stays nonterminal:
   // the return's own scans follow, and its delivery is the return's (see the parser).
   [RETURN_CODE, RETURN_LABEL, 'exception'],
+  // A returned parcel leaves the returns centre (CRESA) that took it in, on its way back to the sender.
+  ['FC', 'Colis sorti du CRESA', 'in_transit'],
   // The pickup point's holding time ran out with the parcel uncollected: it is no longer there to collect,
   // and the return to the sender (R) follows.
   ['FI', "Fin d'instance", 'exception'],
@@ -116,12 +118,14 @@ const INSTRUCTION = 'Instruction de livraison reçue';
 const PAYMENT = 'Information paiement';
 // A hold at an agency, seen at the delivery agency after the delivery was put off to the next Monday.
 const HOLD = 'Colis en attente';
+// A second parcel number given to a parcel on its way back, at the returns centre that takes it in.
+const EXTRA_NUMBER = "Attribution d'un numéro de colis complémentaire";
 /** Chronopost's notice to the recipient, which providers relay as it is. */
 export const CHRONOPOST_NOTIFICATION = NOTIFICATION;
 
-/** A notice to the recipient, a payment notice, or the recipient's own delivery instruction: none is a scan. */
+/** A notice to the recipient, a payment notice, the recipient's own delivery instruction or a return's second number: none is a scan. */
 export function isChronopostNotification(label: string): boolean {
-  return label === NOTIFICATION || label === INSTRUCTION || label === PAYMENT;
+  return label === NOTIFICATION || label === INSTRUCTION || label === PAYMENT || label === EXTRA_NUMBER;
 }
 
 /** The scan that sends the parcel back to its sender. */
@@ -166,5 +170,8 @@ export const statusMap: CarrierStatusMap = {
   }, {
     code: 'I', wording: normalizeStatusWording(HOLD),
     note: 'A hold at an agency, which moves nothing: it keeps the stage the parcel already had.',
+  }, {
+    code: 'NN', wording: normalizeStatusWording(EXTRA_NUMBER),
+    note: 'A second parcel number for the return, which moves nothing: it keeps the stage the parcel already had.',
   }],
 };

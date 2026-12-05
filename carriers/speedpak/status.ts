@@ -25,6 +25,8 @@ const MAP: Readonly<Record<string, ClassifiedStatus>> = {
   // notice left in the letterbox, the item kept for the collection period.
   'ITEM ARRIVED AT THE COLLECTION POINT WAITING FOR YOUR COLLECT': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   'NOT DELIVERED - TO KEEP DURING THE PRESCRIBED TERM BECAUSE THE ADDRESSEE IS NOT AT HOME LEFT MESSAGE IN THE LETTERBOX': { status: 'exception', stage: 'failed_attempt' },
+  // The same post's round that could not deliver to an incomplete address; its irregularity scan follows an hour later.
+  'NOT DELIVERED - ADDRESS INCOMPLETE': { status: 'exception', stage: 'failed_attempt' },
   'Out for delivery': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   // SpeedX's last-mile wording, relayed without its Chinese label.
   'Attempted Delivery: No access': { status: 'exception', stage: 'failed_attempt' },
