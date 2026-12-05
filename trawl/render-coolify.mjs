@@ -45,7 +45,7 @@ if (!copies.length || commands !== 'bun /tmp/install-tracking-capture.mjs && rm 
   throw new Error('Review the TRAWL Dockerfile before rendering');
 }
 const installer = pinned ? `# Pinned sources: ${JSON.stringify(pinned)}
-RUN bun -e '(${installPinnedSources.toString().replaceAll(/\s+/g, " ").replaceAll("'", "\"")})(${JSON.stringify(pinned)}).catch(()=>{console.error("Pinned TRAWL source installation failed");process.exit(1)})'
+RUN bun -e '(${installPinnedSources.toString().replaceAll(/\s+/g, " ").replaceAll("'", "\"")})(${JSON.stringify(pinned)}).catch(e=>{console.error("Pinned TRAWL source installation failed:",e&&e.message);process.exit(1)})'
 ` : '';
 const rendered = `${header}
 LABEL org.opencontainers.image.revision="${revision}"

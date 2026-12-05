@@ -1,4 +1,5 @@
 // Self-contained so the renderer can put this installer in a Docker RUN.
+// GitHub's archive of the repository passed 50 MB on 5 Dec 2026 (50.3 MB); 200 MB leaves months of growth.
 export async function installPinnedSources(config, { fetcher = fetch, extract } = {}) {
   const fs = await import('node:fs/promises');
   const { tmpdir } = await import('node:os');
@@ -13,12 +14,12 @@ export async function installPinnedSources(config, { fetcher = fetch, extract } 
     const response = await fetcher(`https://codeload.github.com/plhery/universal-parcel-scraper/tar.gz/${config.revision}`,
       { redirect: 'error', signal: AbortSignal.timeout(120000) });
     if (!response.ok || !response.body) throw Error('Pinned source download failed');
-    if (Number(response.headers.get('content-length')) > 50000000) throw Error('Pinned source archive too large');
+    if (Number(response.headers.get('content-length')) > 200000000) throw Error('Pinned source archive too large');
     const reader = response.body.getReader(), chunks = []; let length = 0;
     try {
       for (;;) {
         const { done, value } = await reader.read(); if (done) break;
-        length += value.length; if (length > 50000000) throw Error('Pinned source archive too large');
+        length += value.length; if (length > 200000000) throw Error('Pinned source archive too large');
         chunks.push(value);
       }
     } finally { await reader.cancel().catch(() => {}); }

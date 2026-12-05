@@ -34,7 +34,7 @@ test('a changed source hash never installs a file',async()=>{
 test('download refusal, oversized archive and extraction failure stop installation',async()=>{
   for(const change of [
     {fetcher:async()=>new Response('',{status:403})},
-    {fetcher:async()=>new Response('x',{headers:{'content-length':'50000001'}})},
+    {fetcher:async()=>new Response('x',{headers:{'content-length':'200000001'}})},
     {extract:async()=>{throw Error('synthetic extraction error');}},
   ]){
     const f=await fixture();try{
