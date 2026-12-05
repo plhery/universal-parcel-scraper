@@ -347,6 +347,52 @@
       "note": "Looked up on Yodel's former tracker, now InPost's UK network, as an archived address shows; the capture was not opened."
     },
     {
+      "number": "JJD0002235165767540",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261201142609/https://manage.inpost.co.uk/inpost-pm-web/JJD0002235165767540/OX17%202LP",
+        "date": "2026-12-01",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "inpost",
+          "dhl"
+        ]
+      },
+      "note": "Opened on InPost UK's delivery options page with the postcode the archived address carries. The hub and Yodel's former site, now InPost UK's manage site, both returned its history."
+    },
+    {
+      "number": "JJD0002219970212234",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261123174517/https://inpost.co.uk/tracking/result?trackingNumber=JJD0002219970212234",
+        "date": "2026-11-23",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "inpost",
+          "dhl"
+        ]
+      },
+      "note": "Looked up on InPost UK's tracker, as an archived address shows; the page renders its result in the browser, so the capture holds none. Yodel's former site, now InPost UK's manage site, gives it as delivered."
+    },
+    {
       "number": "529999999999999999999980",
       "role": "shipment",
       "evidence": "synthetic",

@@ -106,6 +106,17 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   [status vocabulary](https://dokumentacja-inpost.atlassian.net/wiki/spaces/PL/pages/18153478/Statuses)
   defines these distinctions. ShipX failure leaves a healthy hub history usable.
   Recognition reads no pickup point; it asks ShipX only after the hub fails on the parcel.
+- Yodel's former site, now `manage.inpost.co.uk`, still answers its GraphQL API (`POST /graphql`)
+  without a session or token. `trackParcel(consignmentOrUpiCode, postcode)` returns Yodel's own scans
+  under Yodel's own codes, but only with the delivery postcode: without one it answers `Tracking error`
+  with code 2, with a wrong one code 1, and for a number it doesn't know code 3. The
+  [Home Assistant Yodel integration](https://github.com/jampez77/Yodel) sends the same query. Its
+  `customerTrackingParcelsResponse` field also holds the recipient's address and e-mail. Without a
+  postcode, `parcel(upiCode)` gives the current status in words and the estimated delivery day, but no
+  scans; a number it doesn't know comes back with those fields empty. This adapter takes no postcode for
+  InPost, so it uses neither.
+- InPost UK's app API (`api-inmobile-uk.easypack24.net`) refuses every request without a signed-in
+  token, and the Italian and Polish sites' tracking proxies take digits only.
 
 ## Limitations
 

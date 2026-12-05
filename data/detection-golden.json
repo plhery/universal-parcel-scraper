@@ -108417,6 +108417,21 @@
     ]
   },
   {
+    "input": "JJD0002219970212234",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "inpost",
+      "dhl"
+    ],
+    "preferred": [
+      "inpost"
+    ],
+    "asked": [
+      "inpost"
+    ]
+  },
+  {
     "input": "JJD0002233564270287",
     "carrier": "unknown",
     "confidence": "low",
@@ -108433,6 +108448,21 @@
   },
   {
     "input": "JJD0002234751512367",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "inpost",
+      "dhl"
+    ],
+    "preferred": [
+      "inpost"
+    ],
+    "asked": [
+      "inpost"
+    ]
+  },
+  {
+    "input": "JJD0002235165767540",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
