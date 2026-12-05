@@ -127,6 +127,8 @@ const LANDING_CODES = new Set(['AircraftArrived', 'TransportLegCompleted']);
 const RECEIPT_CODE = 'ItemReceived';
 // The label a take-off's wall clock arrives under; any other offset is kept.
 const UTC_LABEL = /(?:Z|[+-]00:?00)$/i;
+// How far past MySpeedPost's sync of a reply a row labelled UTC may fall and still be read so.
+const SYNC_LEEWAY_MS = 5 * 60_000;
 
 // Only verified names are expanded; other airport codes stay as the carrier wrote them.
 const AIRPORT_PLACES: Readonly<Record<string, { name: string; country: string }>> = {
@@ -599,6 +601,7 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
   const parsed: ParsedEvent[] = [];
   const seen = new Set<string>();
   const reported = handOverReportZones(rows);
+  const syncedAt = isoTime(synced, 'UTC', 100);
   rows.forEach((rawEvent, index) => {
     const office = clean(rawEvent.office, 120);
     const providerCode = clean(rawEvent.event_type, 100);
@@ -609,10 +612,18 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
     // destination's.
     const zone = airportClockZone(providerCode, office, clean(rawEvent.tracked_at, 100), rawEvent.remarks) ?? reported[index]!;
     const foreign = abroad.has(index) && !zone ? foreignClock(rawEvent.tracked_at, abroad.get(index) ?? null) : null;
-    const time = foreign ? ('time' in foreign ? foreign.time : null) : zone
+    const read = foreign ? ('time' in foreign ? foreign.time : null) : zone
       ? mislabeledLocalTime(rawEvent.tracked_at, zone, 100)
       : isoTime(rawEvent.tracked_at, INDIA_ZONE, 100);
-    const local = foreign && 'local' in foreign ? foreign : null;
+    // The airline's report of a bag's arrival labelled UTC past MySpeedPost's own sync of the reply is no UTC instant:
+    // one came labelled hours after it, the wall clock of an airport ahead of UTC, as take-offs come. Its digits stay
+    // its wall clock.
+    const ahead = read && !zone && !foreign && syncedAt && UTC_LABEL.test(clean(rawEvent.tracked_at, 100))
+      && (ARRIVAL_CODES.has(providerCode) || TRACK91_ARRIVALS.has(clean(rawEvent.event, 100)))
+      && read.timestamp > syncedAt.timestamp + SYNC_LEEWAY_MS;
+    const time = ahead ? null : read;
+    const wall = ahead ? DateTime.fromMillis(read.timestamp, { zone: 'UTC' }).toISO({ includeOffset: false, suppressMilliseconds: true }) : null;
+    const local = foreign && 'local' in foreign ? foreign : ahead && wall ? { local: wall, timestamp: read.timestamp } : null;
     const takeOff = providerCode === TAKE_OFF_CODE;
     const flight = flightDetails(providerCode, rawEvent.remarks, office);
     const description = flight?.description ?? (takeOff ? 'Aircraft Departure' : indiaPostEventText(clean(rawEvent.event)));
@@ -666,7 +677,6 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
   const classified = latest.classified.status === 'unknown'
     ? { status: 'in_transit' as const, stage: 'in_transit' }
     : latest.classified;
-  const syncedAt = isoTime(synced, 'UTC', 100);
   return {
     status: classified.status,
     current_stage: classified.stage,

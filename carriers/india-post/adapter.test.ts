@@ -558,8 +558,11 @@ describe('India Post response normalization', () => {
 });
 
 describe('India Post scans abroad', () => {
+  // MySpeedPost syncs a reply after its newest row.
+  const syncAfter = (events: ReadonlyArray<Record<string, unknown>>) =>
+    [INBOUND.synced_at, ...events.map((event) => String(event.tracked_at))].sort().at(-1);
   const parse = (destination?: string, events = INBOUND.tracking_events) => parseIndiaPostTrackingHtml(
-    trackingHistoryHtml(SAMPLE_NUMBER, events, INBOUND.synced_at) + (destination ? bookingCards(destination) : ''),
+    trackingHistoryHtml(SAMPLE_NUMBER, events, syncAfter(events)) + (destination ? bookingCards(destination) : ''),
     SAMPLE_NUMBER,
   );
   const clocks = (destination?: string, events = INBOUND.tracking_events) =>
@@ -608,6 +611,25 @@ describe('India Post scans abroad', () => {
     expect(times([{ ...events[1]!, office: 'ANOTHER POST OFFICE' }, events[2]!], undefined)).toMatchObject({ RECEIVED: '2026-11-07T15:40:00Z' });
     expect(times([events[0]!, { ...events[2]!, tracked_at: '2026-11-07T15:42:00.000000Z' }], undefined))
       .toMatchObject({ 'Bag unloaded at destination Airport': '2026-11-07T15:40:00Z' });
+  });
+
+  it("keeps the wall clock of a row labelled UTC past MySpeedPost's own sync, which no UTC instant can be", () => {
+    const row = (trackedAt: string, eventType: string, event: string, office: string, remarks = '') =>
+      ({ tracked_at: trackedAt, event, event_type: eventType, office, pincode: '', remarks });
+    const events = [
+      row('2026-07-20T12:23:00.000000Z', 'BagUnloaded', 'Bag unloaded at destination Airport', 'Office - SGSIN', 'Flight No: ZZ0201 (From SGSIN To AUSYD)'),
+      row('2026-07-20T03:53:00.000000Z', 'BagUnloaded', 'Bag unloaded at destination Airport', 'Office - SGSIN', 'Flight No: ZZ0201 (From SGSIN To AUSYD)'),
+      row('2026-07-18T09:06:38.000000Z', 'ItemDispatched', 'Dispatched ', 'EXAMPLE FOREIGN POST OFFICE'),
+    ];
+    const result = parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, events, '2026-07-20T03:50:05.000000Z'), SAMPLE_NUMBER);
+    expect(result.events?.map((event) => [event.time ?? `local ${String(event.local_time)}`, event.provider_code])).toEqual([
+      // Labelled eight and a half hours past the sync: an airport's clock ahead of UTC, which the row does not name.
+      ['local 2026-07-20T12:23:00', 'BagUnloaded'],
+      // A few minutes past it is the label's own minute.
+      ['2026-07-20T03:53:00Z', 'BagUnloaded'],
+      ['2026-07-18T09:06:38Z', 'ItemDispatched'],
+    ]);
+    expect(result).toMatchObject({ last_update: null, last_update_local: '2026-07-20T12:23:00', source_synced_at: '2026-07-20T03:50:05Z' });
   });
 
   it('proposes the destination\'s post for the same S10 number', () => {

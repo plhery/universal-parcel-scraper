@@ -108,7 +108,10 @@ Outcomes:
   Airport") and receipt ("RECEIVED") with it, labelled at most a minute apart, at its office or an
   airport on its clock. They take its clock, also once a flight's arrival in the destination
   country has opened the destination's rows: read as UTC, an unloading came after its flight left
-  Delhi and before it could land. The destination's hand-over, beside the flight's arrival, names
+  Delhi and before it could land. A bag's arrival labelled UTC more than five minutes after
+  MySpeedPost's own sync of the reply (`synced_at`) is no UTC instant either: one came labelled hours
+  past it, the wall clock of an airport ahead of UTC that the row does not name, so its digits stay
+  its wall time in `local_time`. The destination's hand-over, beside the flight's arrival, names
   no office and keeps its label. Replies that give India Post's own codes write the hand-over
   as a receipt (`ItemReceived`, "RECEIVED") whose flight remark leaves from the office, and the
   landing as `TransportLegCompleted`: they are read the same way.
