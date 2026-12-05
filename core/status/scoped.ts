@@ -116,6 +116,16 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
       + "the warehouse holds, not a parcel sent back.",
   },
   {
+    carrier: 'alibaba-com-logistics', wording: '下单成功，等待包裹全部到仓', stage: 'registered',
+    note: "The same order notice in Alibaba.com's Chinese, as ParcelsApp relays it untranslated: the packages have still to "
+      + "reach the line's warehouse.",
+  },
+  {
+    carrier: 'alibaba-com-logistics', wording: '服务商回传面单', stage: 'in_transit',
+    note: "The same waybill notice in Alibaba.com's Chinese, as ParcelsApp relays it untranslated: the line's label for a "
+      + "package the warehouse holds, minutes before the warehouse sends it on.",
+  },
+  {
     carrier: 'alibaba-com-logistics', wording: 'the package has been shipped out', stage: 'in_transit',
     note: "Alibaba.com's warehouse sending the package on to the line, as universal providers relay it: it came hours after "
       + "the warehouse's outbound and dispatch scans and before the line's receipt the next day.",

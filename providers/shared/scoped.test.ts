@@ -44,6 +44,9 @@ describe('carrier-scoped wording', () => {
       .toBe('registered');
     expect(scopedWordingStage('Carrier has returned the waybill', { carrier: 'alibaba-com-logistics', provider: '17TRACK' })).toBe('in_transit');
     expect(scopedWordingStage('The package has been shipped out', { carrier: 'alibaba-com-logistics', provider: 'ParcelsApp' })).toBe('in_transit');
+    // The same notices in Chinese, as ParcelsApp relays them untranslated.
+    expect(scopedWordingStage('下单成功，等待包裹全部到仓', { carrier: 'alibaba-com-logistics', provider: 'ParcelsApp' })).toBe('registered');
+    expect(scopedWordingStage('服务商回传面单', { carrier: 'alibaba-com-logistics', provider: 'ParcelsApp' })).toBe('in_transit');
     expect(scopedWordingStage('Carrier has returned the waybill', { carrier: 'aliexpress', provider: 'ParcelsApp' })).toBeUndefined();
     expect(scopedWordingStage('The package has been shipped out', { carrier: 'aliexpress', provider: 'ParcelsApp' })).toBeUndefined();
     // BUFFALO's own statuses, from any provider: the parcel gone from China, and its depot before the driver takes it.

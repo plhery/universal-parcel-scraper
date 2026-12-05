@@ -10,6 +10,7 @@
     {"wording": "Cleared by customs by PasarEx.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "PasarEX, the customs broker, cleared the parcel."},
     {"wording": "Cleared by customs and transferred to OPS.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Under RECEIVED FOR DELIVERY: cleared and handed to operations."},
     {"wording": "Package in ground transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Under IN TRANSIT: by road between stations."},
+    {"wording": "Package in air transit.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Under IN TRANSIT: by air between stations."},
     {"wording": "Package in transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Under IN TRANSIT."},
     {"wording": "Reception of consolidated cargo at a station.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Under IN WAREHOUSE: the load reached the destination station."},
     {"wording": "Package received in warehouse.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-19", "note": "Under IN WAREHOUSE."},
