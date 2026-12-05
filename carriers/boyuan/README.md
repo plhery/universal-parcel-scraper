@@ -7,7 +7,9 @@ site, boyuangyl.com, has a search form that opens the tracker.
 ## How it works
 
 Boyuan runs its own tenant of the Hualei (华磊) platform at `tms.boyuangyl.com:8082`, which answers
-over plain HTTP only. The adapter is the platform's ([hualei.ts](../gzyl/hualei.ts)) with this
+over plain HTTP only. Its cloud answers the boyuangyl.com names with its block page for an
+unregistered domain, while the server still answers its address, so the adapter asks
+`134.175.219.52:8082`. The adapter is the platform's ([hualei.ts](../gzyl/hualei.ts)) with this
 carrier's host:
 
 1. `direct`: one GET to `selectTrack.htm?documentCode=<number>`.

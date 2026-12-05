@@ -1,8 +1,11 @@
 import type { AdapterFactory } from '../../core/adapter/index.js';
 import { HualeiTracker, type HualeiTenant } from '../gzyl/hualei.js';
 
-/** Boyuan Supply Chain's tenant of the Hualei platform on port 8082, which answers over plain HTTP only. */
-export const ORIGIN = 'http://tms.boyuangyl.com:8082';
+/**
+ * Boyuan Supply Chain's tenant of the Hualei platform on port 8082, which answers over plain HTTP only. Its server is
+ * asked by its address: the host answers its domain's name with its cloud's block page for an unregistered domain.
+ */
+export const ORIGIN = 'http://134.175.219.52:8082';
 
 /**
  * No Boyuan Supply Chain record has been seen, so the tenant names no partner or wording of its

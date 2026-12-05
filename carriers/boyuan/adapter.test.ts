@@ -34,7 +34,7 @@ describe('Boyuan Supply Chain', () => {
     expect(fetcher.mock.calls.map(([url, init]) => [String(url), init?.method])).toEqual([
       [`${ORIGIN}/selectTrack.htm?documentCode=${UNKNOWN}`, 'GET'],
     ]);
-    expect(ORIGIN).toBe('http://tms.boyuangyl.com:8082');
+    expect(ORIGIN).toBe('http://134.175.219.52:8082');
   });
 
   it('reads a record the platform gives', async () => {
