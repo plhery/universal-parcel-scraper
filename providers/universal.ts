@@ -26,6 +26,7 @@ import { BudgetExceededError, IndeterminateError, InvalidInputError, NoHistoryEr
 import type { CarrierResult } from '../core/result/index.js';
 import { namesOneOf, parcelOwners } from '../core/result/partial.js';
 import { readLateRegistrations } from '../core/result/registration.js';
+import { readPartnerPreAdvice } from '../places/preAdvice.js';
 import { readLateAcceptances } from './shared/acceptance.js';
 import { withoutMinuteCopies, withoutRepeatedScans } from '../core/result/repeats.js';
 import { NOOP_RECORDER } from '../core/telemetry/index.js';
@@ -219,7 +220,8 @@ export class UniversalTracker {
       throw new NoHistoryError(source, `${source} names another carrier, or none, for a number this short`, { reason: 'unattributed_history' });
     }
     const history = withoutMinuteCopies(withoutScriptCopies(withScopedWording(result, source), source));
-    return withReturnTrip(readLateAcceptances(readLateRegistrations(withoutRepeatedScans(history, { distinguishCodes: true }))), carrier);
+    return withReturnTrip(readLateAcceptances(readPartnerPreAdvice(carrier,
+      readLateRegistrations(withoutRepeatedScans(history, { distinguishCodes: true })))), carrier);
   }
 
   /** One provider adapter, built from this tracker's environment. */

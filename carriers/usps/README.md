@@ -192,6 +192,12 @@ Parsing, in order:
   The partner's own scans are `accepted` for its pickup and `in_transit` for its facilities'
   arrivals and departures, also when USPS adds ", USPS Awaiting Item": that only says USPS has
   not received the item yet, so they are no label, and their clock is the place's.
+- A partner bringing a line's parcels from abroad writes its pickup, arrival and departure as
+  the line books the parcel, at set intervals, while the parcel is still at its origin; its real
+  arrival at the same town's facility follows the flight. Those rows are `registered` pre-advice
+  once a later row shows it: the partner arriving at the town again at least 12 hours after its
+  departure, or, in a relay's copy, a scan in another country while the rows are in the
+  destination. Every adapter's and provider's answer is read so.
 - A return starts with "Return to Sender" or "Refused". From that scan the history is the trip
   back (`provider_leg` `return`): its movements and its delivery to the sender are `returned`, as
   is the parcel's stage while the newest scan is on that trip. USPS keeps naming them "Arrived at

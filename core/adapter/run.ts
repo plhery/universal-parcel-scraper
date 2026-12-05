@@ -11,6 +11,7 @@ import { runSteps } from '../runner/index.js';
 import type { StepRecorder } from '../telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { restoreLostLetters } from '../../places/index.js';
+import { readPartnerPreAdvice } from '../../places/preAdvice.js';
 import type { CarrierAdapter, KnownEstimate, TrackingInput } from './index.js';
 
 export interface AdapterLookup {
@@ -29,12 +30,13 @@ export interface AdapterLookup {
 /**
  * An adapter answer as it leaves the package: normalized, scans the carrier plans held back until
  * they are due, lost letters restored, local clocks dated, repeats read once, late registrations
- * and an unstaged newest scan read as no step back.
+ * and an unstaged newest scan read as no step back, and a USPS partner's rows written ahead of the
+ * parcel read as its pre-advice.
  */
 export function finishAdapterAnswer(carrier: string, result: unknown, plannedScans = false): CarrierResult {
   const answer = normalizeCarrierResult(result);
-  return readNewestStage(readLateRegistrations(withoutRepeatedScans(dateLocalClocks(carrier,
-    restoreLostLetters(plannedScans ? dueScans(answer, carrier) : answer), Date.now()))));
+  return readNewestStage(readPartnerPreAdvice(carrier, readLateRegistrations(withoutRepeatedScans(dateLocalClocks(carrier,
+    restoreLostLetters(plannedScans ? dueScans(answer, carrier) : answer), Date.now())))));
 }
 
 /**

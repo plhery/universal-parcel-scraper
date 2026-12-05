@@ -374,8 +374,10 @@ carrier lookup and leaves scheduling and provider choice to the caller. It runs 
 `createTracker()` runs its direct lookup and a delivery partner's
 ([run.ts](core/adapter/run.ts)): a single-step adapter runs in `runSteps`, which records the
 lookup, and the answer is normalized, then its planned scans are held back until due, lost
-letters restored, local clocks dated, repeats read once, and late registrations and an
-unstaged newest scan read as no step back. It and `UniversalTracker` hand adapters and
+letters restored, local clocks dated, repeats read once, late registrations and an
+unstaged newest scan read as no step back, and a USPS partner's rows written ahead of the
+parcel read as its pre-advice ([preAdvice.ts](places/preAdvice.ts)), as in universal providers'
+answers. It and `UniversalTracker` hand adapters and
 providers the normalized number, as `createTracker()` does: a number stored as typed, with a
 letter O for a zero in an S10 serial, reaches them corrected. A caller that holds a delivery
 estimate can pass it as `knownEstimate` with the `last_update` it came with: an adapter whose
