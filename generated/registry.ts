@@ -221,6 +221,7 @@ import { adapter as bahaoInternational } from '../carriers/bahao-international/a
 import { adapter as baicangda } from '../carriers/baicangda/adapter.js';
 import { adapter as baichengBangyun } from '../carriers/baicheng-bangyun/adapter.js';
 import { adapter as baichengInternational } from '../carriers/baicheng-international/adapter.js';
+import { adapter as baichuanTianxia } from '../carriers/baichuan-tianxia/adapter.js';
 import { adapter as baihangInternational } from '../carriers/baihang-international/adapter.js';
 import { adapter as baijiade } from '../carriers/baijiade/adapter.js';
 import { adapter as baijingLogistics } from '../carriers/baijing-logistics/adapter.js';
@@ -232,7 +233,9 @@ import { adapter as baishun } from '../carriers/baishun/adapter.js';
 import { adapter as baisiyu } from '../carriers/baisiyu/adapter.js';
 import { adapter as baiyanda } from '../carriers/baiyanda/adapter.js';
 import { adapter as baiyunda } from '../carriers/baiyunda/adapter.js';
+import { adapter as baizhouInternational } from '../carriers/baizhou-international/adapter.js';
 import { adapter as bandruiInternational } from '../carriers/bandrui-international/adapter.js';
+import { adapter as bangguotianxia } from '../carriers/bangguotianxia/adapter.js';
 import { adapter as bangladeshPost } from '../carriers/bangladesh-post/adapter.js';
 import { adapter as banling } from '../carriers/banling/adapter.js';
 import { adapter as baoshuntong } from '../carriers/baoshuntong/adapter.js';
@@ -431,6 +434,7 @@ import { adapter as chenxiInternational } from '../carriers/chenxi-international
 import { adapter as chenyuFreight } from '../carriers/chenyu-freight/adapter.js';
 import { adapter as chessyoung } from '../carriers/chessyoung/adapter.js';
 import { adapter as chfGlobalLogistics } from '../carriers/chf-global-logistics/adapter.js';
+import { adapter as chiaoInternational } from '../carriers/chiao-international/adapter.js';
 import { adapter as chicExpress } from '../carriers/chic-express/adapter.js';
 import { adapter as chicagoMessengerService } from '../carriers/chicago-messenger-service/adapter.js';
 import { adapter as chijieCrossBorder } from '../carriers/chijie-cross-border/adapter.js';
@@ -464,6 +468,7 @@ import { adapter as cintilanteRota } from '../carriers/cintilante-rota/adapter.j
 import { adapter as citiSprint } from '../carriers/citi-sprint/adapter.js';
 import { adapter as citilinkCargo } from '../carriers/citilink-cargo/adapter.js';
 import { adapter as citilogistics } from '../carriers/citilogistics/adapter.js';
+import { adapter as citiparcel } from '../carriers/citiparcel/adapter.js';
 import { adapter as cititrans } from '../carriers/cititrans/adapter.js';
 import { adapter as cityAirExpress } from '../carriers/city-air-express/adapter.js';
 import { adapter as cityCourierGr } from '../carriers/city-courier-gr/adapter.js';
@@ -645,6 +650,7 @@ import { adapter as dicargo } from '../carriers/dicargo/adapter.js';
 import { adapter as didaInternational } from '../carriers/dida-international/adapter.js';
 import { adapter as diera } from '../carriers/diera/adapter.js';
 import { adapter as dimex } from '../carriers/dimex/adapter.js';
+import { adapter as dingfengShiji } from '../carriers/dingfeng-shiji/adapter.js';
 import { adapter as dingju } from '../carriers/dingju/adapter.js';
 import { adapter as dingshangTechnology } from '../carriers/dingshang-technology/adapter.js';
 import { adapter as dingxinYuntong } from '../carriers/dingxin-yuntong/adapter.js';
@@ -3375,6 +3381,7 @@ export const REGISTRY: RegistryDefinition = {
     "baicangda": baicangda,
     "baicheng-bangyun": baichengBangyun,
     "baicheng-international": baichengInternational,
+    "baichuan-tianxia": baichuanTianxia,
     "baihang-international": baihangInternational,
     "baijiade": baijiade,
     "baijing-logistics": baijingLogistics,
@@ -3386,7 +3393,9 @@ export const REGISTRY: RegistryDefinition = {
     "baisiyu": baisiyu,
     "baiyanda": baiyanda,
     "baiyunda": baiyunda,
+    "baizhou-international": baizhouInternational,
     "bandrui-international": bandruiInternational,
+    "bangguotianxia": bangguotianxia,
     "bangladesh-post": bangladeshPost,
     "banling": banling,
     "baoshuntong": baoshuntong,
@@ -3585,6 +3594,7 @@ export const REGISTRY: RegistryDefinition = {
     "chenyu-freight": chenyuFreight,
     "chessyoung": chessyoung,
     "chf-global-logistics": chfGlobalLogistics,
+    "chiao-international": chiaoInternational,
     "chic-express": chicExpress,
     "chicago-messenger-service": chicagoMessengerService,
     "chijie-cross-border": chijieCrossBorder,
@@ -3618,6 +3628,7 @@ export const REGISTRY: RegistryDefinition = {
     "citi-sprint": citiSprint,
     "citilink-cargo": citilinkCargo,
     "citilogistics": citilogistics,
+    "citiparcel": citiparcel,
     "cititrans": cititrans,
     "city-air-express": cityAirExpress,
     "city-courier-gr": cityCourierGr,
@@ -3799,6 +3810,7 @@ export const REGISTRY: RegistryDefinition = {
     "dida-international": didaInternational,
     "diera": diera,
     "dimex": dimex,
+    "dingfeng-shiji": dingfengShiji,
     "dingju": dingju,
     "dingshang-technology": dingshangTechnology,
     "dingxin-yuntong": dingxinYuntong,
@@ -6598,6 +6610,7 @@ export const REGISTRY: RegistryDefinition = {
     "baicangda": "baicangda",
     "baicheng-bangyun": "baicheng-bangyun",
     "baicheng-international": "baicheng-international",
+    "baichuan-tianxia": "baichuan-tianxia",
     "baihang-international": "baihang-international",
     "baijiade": "baijiade",
     "baijing-logistics": "baijing-logistics",
@@ -6610,8 +6623,10 @@ export const REGISTRY: RegistryDefinition = {
     "baisiyu": "baisiyu",
     "baiyanda": "baiyanda",
     "baiyunda": "baiyunda",
+    "baizhou-international": "baizhou-international",
     "banana-express": "universal",
     "bandrui-international": "bandrui-international",
+    "bangguotianxia": "bangguotianxia",
     "bangladesh-post": "bangladesh-post",
     "banling": "banling",
     "baoshuntong": "baoshuntong",
@@ -6864,6 +6879,7 @@ export const REGISTRY: RegistryDefinition = {
     "chenyu-freight": "chenyu-freight",
     "chessyoung": "chessyoung",
     "chf-global-logistics": "chf-global-logistics",
+    "chiao-international": "chiao-international",
     "chic-express": "chic-express",
     "chicago-messenger-service": "chicago-messenger-service",
     "chijie-cross-border": "chijie-cross-border",
@@ -6898,6 +6914,7 @@ export const REGISTRY: RegistryDefinition = {
     "citi-sprint": "citi-sprint",
     "citilink-cargo": "citilink-cargo",
     "citilogistics": "citilogistics",
+    "citiparcel": "citiparcel",
     "cititrans": "cititrans",
     "city-air-express": "city-air-express",
     "city-courier-gr": "city-courier-gr",
@@ -7122,6 +7139,7 @@ export const REGISTRY: RegistryDefinition = {
     "dida-international": "dida-international",
     "diera": "diera",
     "dimex": "dimex",
+    "dingfeng-shiji": "dingfeng-shiji",
     "dingju": "dingju",
     "dingshang-technology": "dingshang-technology",
     "dingxin-yuntong": "dingxin-yuntong",

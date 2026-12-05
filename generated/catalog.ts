@@ -15170,6 +15170,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "baichuan-tianxia": {
+    "displayName": "BCTX",
+    "color": "#1d4f91",
+    "aliases": [
+      "Baichuan Tianxia",
+      "百川天下",
+      "广州百川天下国际货运代理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "baichuan-tianxia",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.bctxtr.com/index/tracking.html",
+    "trackingUrlTemplate": "https://www.bctxtr.com/index/tracking.html",
+    "trackingSearchUrl": "https://www.bctxtr.com/index/tracking.html",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "baihang-international": {
     "displayName": "Baihang International Logistics",
     "color": "#333333",
@@ -15510,6 +15534,41 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "baizhou-international": {
+    "displayName": "Baizhou International",
+    "color": "#1f5fae",
+    "aliases": [
+      "BAIZHOU",
+      "佰州国际",
+      "佰州国际物流",
+      "上海佰州国际货运代理有限公司",
+      "Shanghai Baizhou"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "baizhou-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://baizhouguoji.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://baizhouguoji.com:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "baizhouguoji.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "banana-express": {
     "displayName": "Banana Express",
     "color": "#08b9c1",
@@ -15558,6 +15617,42 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "pathPattern": "^/track/ViewTrack/?$",
         "params": [
           "NOS"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
+  "bangguotianxia": {
+    "displayName": "Bangguo Tianxia",
+    "color": "#c8161d",
+    "aliases": [
+      "BANGGUOTIANXIA",
+      "邦国天下",
+      "邦国天下货运",
+      "深圳邦国天下货运代理有限公司",
+      "BGTX"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bangguotianxia",
+      "localClocks": true
+    },
+    "canaryUrl": "https://bgtx56.kingtrans.cn/WebTrack",
+    "trackingUrlTemplate": "https://bgtx56.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "trackingSearchUrl": "https://bgtx56.kingtrans.cn/WebTrack",
+    "linkRules": [
+      {
+        "domains": [
+          "bgtx56.kingtrans.cn"
+        ],
+        "pathPattern": "^/WebTrack$",
+        "params": [
+          "bills"
         ]
       }
     ],
@@ -23565,6 +23660,29 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "chiao-international": {
+    "displayName": "CHIAO",
+    "color": "#11408b",
+    "aliases": [
+      "驰澳国际供应链",
+      "驰澳国际",
+      "CHIAO International Supply Chain"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "chiao-international"
+    },
+    "canaryUrl": "https://mms.intelink.net.cn/oms/",
+    "trackingUrlTemplate": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10487&nos={trackingNumber}",
+    "trackingSearchUrl": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10487",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "chic-express": {
     "displayName": "Chic Express",
     "color": "#0e8157",
@@ -24610,6 +24728,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "canaryUrl": "https://tracking.citilogistics.ca/",
     "trackingSearchUrl": "https://tracking.citilogistics.ca/",
     "helpUrl": "https://citilogistics.ca/contact/",
+    "linkRules": [],
+    "detectionRules": []
+  },
+  "citiparcel": {
+    "displayName": "Citiparcel",
+    "color": "#235591",
+    "aliases": [
+      "诚邮达",
+      "誠郵達",
+      "i-eparcel",
+      "爱派仓配",
+      "愛派倉配",
+      "爱派仓配科技"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "citiparcel"
+    },
+    "trackingUrlTemplate": "http://i-eparcel.com/",
+    "trackingSearchUrl": "http://i-eparcel.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -31641,6 +31784,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
+    "detectionRules": []
+  },
+  "dingfeng-shiji": {
+    "displayName": "DFSJ",
+    "color": "#c0392b",
+    "aliases": [
+      "鼎峰世纪",
+      "鼎峰国际物流",
+      "深圳鼎峰国际物流",
+      "Dingfeng Shiji"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dingfeng-shiji"
+    },
+    "canaryUrl": "https://mms.intelink.net.cn/oms/",
+    "trackingUrlTemplate": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10185&nos={trackingNumber}",
+    "trackingSearchUrl": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10185",
+    "linkRules": [],
     "detectionRules": []
   },
   "dingju": {
@@ -128942,6 +129109,7 @@ export const CARRIER_IDS = [
   "baicangda",
   "baicheng-bangyun",
   "baicheng-international",
+  "baichuan-tianxia",
   "baihang-international",
   "baijiade",
   "baijing-logistics",
@@ -128954,8 +129122,10 @@ export const CARRIER_IDS = [
   "baisiyu",
   "baiyanda",
   "baiyunda",
+  "baizhou-international",
   "banana-express",
   "bandrui-international",
+  "bangguotianxia",
   "bangladesh-post",
   "banling",
   "baoshuntong",
@@ -129201,6 +129371,7 @@ export const CARRIER_IDS = [
   "chenyu-freight",
   "chessyoung",
   "chf-global-logistics",
+  "chiao-international",
   "chic-express",
   "chicago-messenger-service",
   "chijie-cross-border",
@@ -129232,6 +129403,7 @@ export const CARRIER_IDS = [
   "citi-sprint",
   "citilink-cargo",
   "citilogistics",
+  "citiparcel",
   "cititrans",
   "city-air-express",
   "city-courier-gr",
@@ -129443,6 +129615,7 @@ export const CARRIER_IDS = [
   "dida-international",
   "diera",
   "dimex",
+  "dingfeng-shiji",
   "dingju",
   "dingshang-technology",
   "dingxin-yuntong",
@@ -132815,6 +132988,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "baicangda": [],
   "baicheng-bangyun": [],
   "baicheng-international": [],
+  "baichuan-tianxia": [],
   "baihang-international": [],
   "baijiade": [],
   "baijing-logistics": [],
@@ -132827,8 +133001,10 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "baisiyu": [],
   "baiyanda": [],
   "baiyunda": [],
+  "baizhou-international": [],
   "banana-express": [],
   "bandrui-international": [],
+  "bangguotianxia": [],
   "bangladesh-post": ["bangladesh-post-s10"],
   "banling": [],
   "baoshuntong": [],
@@ -133074,6 +133250,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "chenyu-freight": [],
   "chessyoung": [],
   "chf-global-logistics": [],
+  "chiao-international": [],
   "chic-express": [],
   "chicago-messenger-service": [],
   "chijie-cross-border": [],
@@ -133105,6 +133282,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "citi-sprint": [],
   "citilink-cargo": [],
   "citilogistics": [],
+  "citiparcel": [],
   "cititrans": [],
   "city-air-express": ["city-air-express-1"],
   "city-courier-gr": [],
@@ -133316,6 +133494,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dida-international": [],
   "diera": [],
   "dimex": [],
+  "dingfeng-shiji": [],
   "dingju": [],
   "dingshang-technology": [],
   "dingxin-yuntong": [],
