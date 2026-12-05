@@ -1666,6 +1666,7 @@ import { statusMap as abecargoExpress } from '../../carriers/abecargo-express/st
 import { statusMap as extraequipaje } from '../../carriers/extraequipaje/status.js';
 import { statusMap as globalexs } from '../../carriers/globalexs/status.js';
 import { statusMap as chiaoInternational } from '../../carriers/chiao-international/status.js';
+import { statusMap as dingfengShiji } from '../../carriers/dingfeng-shiji/status.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
@@ -2514,6 +2515,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   extraequipaje,
   globalexs,
   'chiao-international': chiaoInternational,
+  'dingfeng-shiji': dingfengShiji,
 };
 
 /** The carrier the app files the universal providers' scans under. */

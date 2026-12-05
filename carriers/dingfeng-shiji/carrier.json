@@ -1,0 +1,73 @@
+{
+  "id": "dingfeng-shiji",
+  "displayName": "DFSJ",
+  "aliases": [
+    "鼎峰世纪",
+    "鼎峰国际物流",
+    "深圳鼎峰国际物流",
+    "Dingfeng Shiji"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#c0392b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "dingfeng-shiji",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10185&nos={trackingNumber}",
+    "searchUrl": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10185",
+    "canaryUrl": "https://mms.intelink.net.cn/oms/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "customer_reference",
+      "offset_timestamps"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "customer_reference"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
