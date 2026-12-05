@@ -615,6 +615,24 @@ describe('Cainiao projection', () => {
     expect(result.delivery_carrier).toBeUndefined();
   });
 
+  it('names the delivering carrier Cainiao names for a plain number it gives no partner number for, where that carrier delivers', () => {
+    const parse = (number: string, cpName: string, destCountry: string, copyRealMailNo?: string) => parseCainiaoTrackingResponse({ module: [{
+      mailNo: number, destCountry, destCpInfo: { cpName }, ...(copyRealMailNo ? { copyRealMailNo } : {}),
+      latestTrace: { actionCode: 'GTMS_ACCEPT', standerdDesc: 'Received by local delivery company' },
+      detailList: [{ actionCode: 'GTMS_ACCEPT', standerdDesc: 'Received by local delivery company' }],
+    }] }, number);
+    expect(parse('1000000001', 'Blue Express', 'Chile')).toMatchObject({ delivery_carrier: 'blue-express' });
+    expect(parse('1000000001', 'Blue Express', 'Chile').delivery_tracking_number).toBeUndefined();
+    // Cainiao's echo of the number asked is no partner number.
+    expect(parse('1000000001', 'Blue Express', 'Chile', '1000000001')).toMatchObject({ delivery_carrier: 'blue-express' });
+    // Not a carrier that does not deliver in the destination country, nor one Cainiao gives a partner number for,
+    // nor for one of Cainiao's own numbers.
+    expect(parse('1000000001', 'Blue Express', 'France').delivery_carrier).toBeUndefined();
+    expect(parse('1000000001', 'Blue Express', 'Chile', 'RA999999987CH').delivery_carrier).toBeUndefined();
+    expect(parse('LP00000000000001', 'Blue Express', 'Chile').delivery_carrier).toBeUndefined();
+    expect(parse('1000000001', 'Example Post', 'Chile').delivery_carrier).toBeUndefined();
+  });
+
   it('uses display prose only when the machine-readable reference is invalid', () => {
     const result = normalizeCarrierResult(parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001',
       copyRealMailNo: 'bad?number', realMailNo: 'Handover reference: ra999999987ch', detailList: [],

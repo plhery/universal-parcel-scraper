@@ -22,6 +22,8 @@
  * feed knows is inconclusive, not missing.
  */
 import { lookupBudget, recognizeFromLookup, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
+import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
+import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/detect.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { validTrackingNumber } from '../../core/detection/valid.js';
@@ -102,6 +104,22 @@ function comparableIdentifier(value: unknown): string {
 function cainiaoOwnNumber(number: string): boolean {
   const detected = detectCarrierMatch(number);
   return detected.confidence === 'high' && detected.carrier === 'aliexpress';
+}
+
+/**
+ * The carrier Cainiao names to deliver a number that carrier issued, when Cainiao gives no partner
+ * number: it follows a Blue Express order by its plain digits, names Blue Express, and leaves the
+ * destination scans without the places Blue Express's tracker shows. Only a carrier that delivers
+ * in the destination country, and only for a number in none of Cainiao's own formats nor in one a
+ * rule claims with high confidence, which recognition already routes.
+ */
+function namedDeliverer(trackingModule: JsonObject, number: string, destination: string): string | undefined {
+  const carrier = carrierIdFromName(text(record(trackingModule.destCpInfo).cpName).trim());
+  const country = countryCode(destination);
+  if (!carrier || carrier === 'aliexpress' || !country) return undefined;
+  if (!(CARRIER_DEFINITIONS[carrier as keyof typeof CARRIER_DEFINITIONS]?.countries ?? []).includes(country)) return undefined;
+  const detected = detectCarrierMatch(number);
+  return detected.confidence === 'high' || detected.candidates.includes('aliexpress') ? undefined : carrier;
 }
 
 function cainiaoHandoffNumber(trackingModule: JsonObject): string {
@@ -344,6 +362,8 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   const expectedFrom = etaDay(eta.deliveryMinTime);
   const expected = etaDay(eta.deliveryMaxTime) ?? expectedFrom;
   const handoff = cainiaoHandoffNumber(trackingModule);
+  const partner = handoff && comparableIdentifier(handoff) !== requested && !cainiaoOwnNumber(handoff) ? handoff : '';
+  const deliverer = partner ? undefined : namedDeliverer(trackingModule, trackingNumber, destination);
   const standingClock = scanClock(standing, destinationZone);
   const deliveredAt = status === 'delivered' ? ('time' in standingClock ? standingClock.time : scanTime(standing)) || null : null;
   const latestClock = scanClock(latest, destinationZone);
@@ -359,7 +379,8 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
       ? {}
       : { expected_delivery_from: expectedFrom }),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
-    ...(handoff && comparableIdentifier(handoff) !== requested && !cainiaoOwnNumber(handoff) ? { delivery_tracking_number: handoff } : {}),
+    ...(partner ? { delivery_tracking_number: partner } : {}),
+    ...(deliverer ? { delivery_carrier: deliverer } : {}),
     ...(destination ? { destination_country_name: destination } : {}),
     events,
   };

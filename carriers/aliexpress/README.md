@@ -88,6 +88,12 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   Cainiao's own numbers, such as the `CNG` number it gives beside an Ecoscooting `CNPRT`
   reference: it names no partner, and would hide Ecoscooting's hand-off. Cainiao can follow the
   country with the recipient's town after a comma; only the part before the comma is read.
+- Without a partner number, the carrier Cainiao names in `destCpInfo` is returned as
+  `delivery_carrier` when it delivers in the destination country and the number is in none of
+  Cainiao's own formats nor in one a rule claims with high confidence. Cainiao follows a Blue
+  Express order by its plain digits that way and names Blue Express, but leaves the destination
+  scans without the places Blue Express's tracker shows, so the hand-off asks Blue Express about
+  the same number.
 - The host decides whether to hand off to the partner; see [`docs/ROUTING.md`](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md).
   Checksum-valid `L…CH` numbers keep a Swiss Post confirmation probe unless Cainiao names another
   destination. The destination label only restricts that probe; it never picks the operator.
