@@ -1,0 +1,24 @@
+{
+  "carrier": "ysd-post",
+  "records": [
+    {
+      "number": "YSD403933969YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260609114423/https://www.parcelpanel.com/couriers/ysdpost/",
+        "date": "2026-06-09",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ysd-post",
+        "confidence": "high"
+      },
+      "note": "ParcelPanel's YSD Post page offered it to try, as an archived copy shows. YSD Post's tracker answers it with a parcel flown from Hong Kong to Los Angeles, which USPS delivered in Illinois."
+    }
+  ]
+}

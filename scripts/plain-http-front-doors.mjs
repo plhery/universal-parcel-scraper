@@ -519,6 +519,7 @@ export const plainHttpFrontDoors = {
   'youmao-logistics': 'its tracker is a jiyunamei tenant on ymexp.jiyunamei.com:5903, served over plain HTTP only',
   'youyi-industrial': 'its tracker is a Kingtrans tenant on ds.kingtrans.net, served over plain HTTP only',
   youyiex: 'its tracker and tracking API are on track.youyiex.com and intl.youyiex.com, served over plain HTTP only',
+  'ysd-post': 'its tracker is a Hualei tenant on 106.55.233.167:8082, served over plain HTTP only',
   yuanchuan: 'its tracker is an rtb56 tenant on szyc.rtb56.com, served over plain HTTP only',
   'yuanfeng-international': 'its tracker is a Hualei tenant on 43.136.106.103:8082, served over plain HTTP only',
   'yuanhong-supply-chain': 'its tracker is a Hualei tenant on 123.207.4.229:8082, served over plain HTTP only',

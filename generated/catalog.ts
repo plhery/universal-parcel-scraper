@@ -124947,6 +124947,43 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "ysd-post": {
+    "displayName": "YSD Post",
+    "color": "#1e3a8a",
+    "aliases": [
+      "YSDPOST",
+      "优时达",
+      "深圳市优时达供应链有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "ysd-post"
+    },
+    "trackingUrlTemplate": "http://106.55.233.167:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "http://106.55.233.167:8082/trackIndex.htm",
+    "linkRules": [
+      {
+        "domains": [
+          "106.55.233.167"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^YSD\\d{9}YQ$",
+        "confidence": "high"
+      }
+    ]
+  },
   "ysf": {
     "displayName": "YSF",
     "color": "#0056ef",
@@ -133078,6 +133115,7 @@ export const CARRIER_IDS = [
   "youyiex",
   "youyisu",
   "yqs",
+  "ysd-post",
   "ysf",
   "yto-ph",
   "yuanchuan",
@@ -136974,6 +137012,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "youyiex": [],
   "youyisu": [],
   "yqs": [],
+  "ysd-post": ["ysd-post-1"],
   "ysf": [],
   "yto-ph": [],
   "yuanchuan": [],

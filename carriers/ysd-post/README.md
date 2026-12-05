@@ -1,0 +1,56 @@
+# YSD Post
+
+Tracks shipments of YSD Post (优时达, 深圳市优时达供应链有限公司), a Shenzhen forwarder whose
+site is ysdpost.com, on its lines to the United States and Canada. Parcels fly from Hong Kong; at
+the destination USPS, or a Canadian delivery network, takes them over, and the tracker copies their
+scans into its own record. The client is shared with [GZYL](../gzyl/README.md), whose README
+describes the Hualei (华磊) platform.
+
+## How it works
+
+1. `direct`: one GET to `selectTrack.htm?documentCode=<number>` on YSD's tracker at
+   `106.55.233.167:8082`, then, when the interface holds no row for the number, one POST of the
+   same `documentCode` to the tracking page `trackIndex.htm`, which settles not-found
+   ([hualei.ts](../gzyl/hualei.ts)).
+2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
+
+The tracker answers plain HTTP only, on a bare address that can move. No account, key, cookie,
+CAPTCHA or browser is needed. The site's own tracking box sends visitors to 17TRACK, so the
+adapter asks the tracker its client login sits on.
+
+## Notes
+
+- The line's rows in mainland China and at Hong Kong's airport are read on Beijing's clock, and
+  so is any row the platform wrote as it happened, such as a customs check without a place. The
+  destination's rows, which the platform imports hours or days later, keep their wall clocks.
+- A record keeps YSD's number in its invoice field and the delivery network's in its tracking
+  number. Once the delivery network's number has taken over, the tracker can still find a record
+  by YSD's number without naming it anywhere: a lone record then answers it, unless its tracking
+  number is another YSD number.
+- On the line to the United States the tracking number is USPS's, which USPS's own rule claims
+  whole, so the result names USPS with it. The Canadian network is not named.
+- [status.ts](status.ts) maps the line's own English rows and the Canadian network's, such as
+  "Out of Delivery". USPS's rows go through the shared rules. Kind codes follow no one scheme and
+  decide nothing.
+- The record's product name is the service name. The tracker also finds a parcel by the
+  shipper's reference.
+
+## Limitations
+
+No delivery estimate or weight. The tracking page shows the recipient's name; the interface the
+adapter reads does not.
+
+## Numbers
+
+Numbers are YSD, nine digits and YQ, the suffix the Hualei platform's tenants add. YSD Post's
+tracker answers that shape for a tracking directory's sample, and no other carrier's numbers take
+it, so a high rule claims it. The sample and its source are in [`numbers.json`](numbers.json).
+
+## Links
+
+The tracking page is plain HTTP on a bare address, so its links use plain HTTP, and the weekly
+canary lists the carrier instead of probing it.
+
+## Testing
+
+`YSD_POST_TRACKING_NUMBER=… YSD_POST_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/ysd-post`

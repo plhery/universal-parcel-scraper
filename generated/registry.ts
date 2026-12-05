@@ -3045,6 +3045,7 @@ import { adapter as youyiIndustrial } from '../carriers/youyi-industrial/adapter
 import { adapter as youyiex } from '../carriers/youyiex/adapter.js';
 import { adapter as youyisu } from '../carriers/youyisu/adapter.js';
 import { adapter as yqs } from '../carriers/yqs/adapter.js';
+import { adapter as ysdPost } from '../carriers/ysd-post/adapter.js';
 import { adapter as ysf } from '../carriers/ysf/adapter.js';
 import { adapter as yto } from '../carriers/yto/adapter.js';
 import { adapter as yuanchuan } from '../carriers/yuanchuan/adapter.js';
@@ -6224,6 +6225,7 @@ export const REGISTRY: RegistryDefinition = {
     "youyiex": youyiex,
     "youyisu": youyisu,
     "yqs": yqs,
+    "ysd-post": ysdPost,
     "ysf": ysf,
     "yto": yto,
     "yuanchuan": yuanchuan,
@@ -10106,6 +10108,7 @@ export const REGISTRY: RegistryDefinition = {
     "youyiex": "youyiex",
     "youyisu": "youyisu",
     "yqs": "yqs",
+    "ysd-post": "ysd-post",
     "ysf": "ysf",
     "yto": "yto",
     "yto-ph": "universal",

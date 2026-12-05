@@ -1,0 +1,21 @@
+{
+  "carrier": "ysd-post",
+  "entries": [
+    {"wording": "Mainland China, CN, Arrived at origin facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The line's first scan of the parcel, at its facility in China."},
+    {"wording": "Mainland China, CN, Departed from sort facility", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Export customs clearance started", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Export clearance at Shenzhen, before the flight from Hong Kong: the parcel is not held."},
+    {"wording": "Export customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Export clearance success", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Hong Kong's export clearance done, before the flight: the parcel is not held."},
+    {"wording": "Arrived at the origin international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "International flight has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "In clearance processing - Import", "language": "en", "stage": "customs", "confirmedBy": "live"},
+    {"wording": "Customs check", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The destination's customs inspect the parcel; the line writes it without a place."},
+    {"wording": "Customs cleared", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Depart from the destination distribution center.", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "TASK ASSIGNED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The delivery network books the parcel to a round before sorting it; the parcel is not out yet."},
+    {"wording": "ORDER SORTED", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Sorted at the delivery network's station, before the round."},
+    {"wording": "Out of Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The delivery network's wording for out for delivery."},
+    {"wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live"}
+  ]
+}
