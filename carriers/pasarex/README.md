@@ -22,6 +22,16 @@ read did not get past the checkbox or its token was refused. Without it there is
 and a history, a not-found or a rate limit never starts one. The read through the proxy never
 falls back to the service's own address.
 
+Once the own address has not got past the checkbox, lookups go straight to the read through the
+proxy for twelve hours, still recorded as `retry`, and the next one after that asks the own
+address first again. That address passes now and then however long ago it last failed, so the
+rest waits out no block: it bounds how often a lookup spends a failing read there before the
+proxied one. A proxied read in the rest that does not get past the checkbox or does not load ends
+it. Each browser service rests apart, and a host that keeps adapters' holds (`keepAdapterHolds`)
+keeps the rest across restarts. The helper still answers the pictures on the own address rather
+than giving up early: without a proxy it is the only read, and the solver passes there often
+enough to matter.
+
 ## Notes
 
 - The page groups its rows under its own statuses (DELIVERED, IN CUSTOMS PROCESS, COMMENTS, …),

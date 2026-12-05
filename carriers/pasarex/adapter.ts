@@ -1,6 +1,7 @@
 import type { AdapterEnvironment, AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
-import { BudgetExceededError, ChallengeError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
+import { BudgetExceededError, carrierErrorKind, ChallengeError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { HoldKind, serviceTag } from '../../core/runner/holds.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS } from '../../core/transport/trawl.js';
 import { MAX_BYTES, normalizePasarexNumber, parsePasarex, PROVIDER } from './parser.js';
@@ -12,6 +13,20 @@ export const PASAREX_RESULT = 'https://tracking.pasarex.com/tracking';
 const PASAREX_BROWSER_MS = 60_000;
 export const pasarexUrl = (number: string): string => `${PASAREX_PAGE}?${new URLSearchParams({ awb: normalizePasarexNumber(number) })}`;
 
+/**
+ * How long lookups go straight to the read through the proxy once the browser service's own address
+ * did not get past the checkbox. That address passes now and then however long ago it last failed,
+ * so the rest waits out no block: it bounds how often a lookup spends a failing read there before
+ * the proxied one, to twice a day, and the own address is still asked that often. Each browser
+ * service has its own rest; a host that keeps adapters' holds (`keepAdapterHolds`) keeps it across
+ * restarts.
+ */
+export const PASAREX_OWN_REST_MS = 12 * 3_600_000;
+const ownRests = new Map<string, number>();
+const ownHolds = new HoldKind('pasarex-own-rest', (key, until) => {
+  ownRests.set(key, Math.max(ownRests.get(key) ?? 0, Math.min(until, Date.now() + PASAREX_OWN_REST_MS)));
+});
+
 export class PasarexTracker {
   constructor(private readonly environment: AdapterEnvironment) {}
 
@@ -20,12 +35,35 @@ export class PasarexTracker {
     const number = normalizePasarexNumber(raw), url = pasarexUrl(number);
     // A residential exit the caller configures, for a checkbox the service's own address could not get past.
     const proxy = this.environment.env.PASAREX_BROWSER_PROXY_URL?.trim() || undefined;
+    // Without a proxy the own address is the only read, and it never rests.
+    const service = this.environment.trawl?.endpoint?.href;
+    const rest = proxy && service ? serviceTag(service) : null;
+    const resting = rest !== null && (ownRests.get(rest) ?? 0) > Date.now();
     const read = (step: StepContext, through?: string) => this.read(url, number, step, through);
     return runSteps({ carrier: 'pasarex', recorder: this.environment.recorder, signal: context.signal,
-      budgetMs: context.budgetMs ?? (proxy ? 2 : 1) * (PASAREX_BROWSER_MS + TRAWL_TRANSPORT_ALLOWANCE_MS) }, [
-      { id: 'trawl', run: (step) => read(step) },
-      { id: 'retry', enabled: proxy !== undefined, recovers: (error) => error instanceof ChallengeError, run: (step) => read(step, proxy) },
+      budgetMs: context.budgetMs ?? (proxy && !resting ? 2 : 1) * (PASAREX_BROWSER_MS + TRAWL_TRANSPORT_ALLOWANCE_MS) }, [
+      { id: 'trawl', enabled: !resting, run: async (step) => {
+        try { return await read(step); } catch (error) {
+          // The checkbox not passed here: the next lookups go straight through the proxy for a while.
+          if (rest !== null && error instanceof ChallengeError) this.rest(rest, Date.now() + PASAREX_OWN_REST_MS);
+          throw error;
+        }
+      } },
+      { id: 'retry', enabled: proxy !== undefined, recovers: (error) => error instanceof ChallengeError, run: async (step) => {
+        try { return await read(step, proxy); } catch (error) {
+          // The rest holds while the proxied read gets past the checkbox: once it does not, the next lookup asks the
+          // service's own address first again. This lookup does not, as a failed proxied read never falls back to it.
+          if (resting && rest !== null && (error instanceof ChallengeError || carrierErrorKind(error) === 'transport')) this.rest(rest, Date.now());
+          throw error;
+        }
+      } },
     ]);
+  }
+
+  /** Rests the service's own address until `until`, or ends its rest with a time already passed. */
+  private rest(key: string, until: number): void {
+    ownRests.set(key, until);
+    ownHolds.save(key, until);
   }
 
   private async read(url: string, number: string, { signal, remainingMs }: StepContext, proxy?: string): Promise<CarrierResult> {

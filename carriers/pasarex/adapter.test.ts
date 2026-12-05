@@ -2,9 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 // The browser helper's reading of the public sample's reply (numbers.json), its rows grouped by status.
 import fixture from './fixtures/delivered.json' with { type: 'json' };
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
-import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { keepAdapterHolds, resetAdapterHolds, serviceTag, type AdapterHold } from '../../core/runner/holds.js';
+import { NOOP_RECORDER, type StepRecord } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
-import { adapter, PASAREX_RESULT, PasarexTracker, pasarexUrl } from './adapter.js';
+import { adapter, PASAREX_OWN_REST_MS, PASAREX_RESULT, PasarexTracker, pasarexUrl } from './adapter.js';
 import { normalizePasarexNumber, parsePasarex } from './parser.js';
 import { pasarexStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -12,6 +13,22 @@ import statuses from './statuses.json' with { type: 'json' };
 const NUMBER = fixture.number;
 const capture = (data: unknown = fixture, extra: Record<string, unknown> = {}) => ({ url: PASAREX_RESULT, status: 200, trackingNumberSubmitted: NUMBER,
   headers: {}, body: JSON.stringify(data), ...extra });
+const page = (rows: unknown[], statusCode = 200) => new Response(JSON.stringify({ url: pasarexUrl(NUMBER), html: '', statusCode, tier: 3, cookies: [],
+  capturedResponses: rows }), { headers: { 'content-type': 'application/json' } });
+const PROXY = 'http://proxy.invalid:8080';
+let services = 0;
+/** A browser service of its own, so a rest one test starts never reaches another's lookups. */
+const service = () => new TrawlClient(`https://trawl-${services += 1}.invalid`);
+/** A tracker whose service answers the own address and the proxy apart; `asked` lists the reads in order. */
+function routes(own: () => Response, proxied: () => Response = () => page([capture()]), env: Record<string, string> = { PASAREX_BROWSER_PROXY_URL: PROXY },
+  trawl = service()) {
+  const proxyOf = (init?: RequestInit) => (JSON.parse(String(init?.body)) as { proxy?: string }).proxy;
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => (proxyOf(init) ? proxied() : own()));
+  const records: StepRecord[] = [];
+  const tracker = new PasarexTracker({ fetcher, recorder: { step: record => records.push(record), lookup: () => undefined }, env,
+    browserExecutablePath: null, trawl });
+  return { tracker, trawl, records, asked: () => fetcher.mock.calls.map(call => proxyOf(call[1]) ?? 'own') };
+}
 function harness(rows = [capture()], statusCode = 200) {
   const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify({ url: pasarexUrl(NUMBER), html: '', statusCode,
     tier: 3, cookies: [], capturedResponses: rows }), { headers: { 'content-type': 'application/json' } }));
@@ -74,22 +91,87 @@ describe('PasarEX tracking', () => {
   });
 
   it('reads again through the configured proxy only after the checkbox was not passed', async () => {
-    const page = (rows: unknown[]) => new Response(JSON.stringify({ url: pasarexUrl(NUMBER), html: '', statusCode: 200, tier: 3, cookies: [], capturedResponses: rows }),
-      { headers: { 'content-type': 'application/json' } });
-    const proxied = (first: unknown[], env: Record<string, string> = { PASAREX_BROWSER_PROXY_URL: 'http://proxy.invalid:8080' }) => {
+    const proxied = (first: unknown[], env: Record<string, string> = { PASAREX_BROWSER_PROXY_URL: PROXY }) => {
       const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(page(first)).mockResolvedValue(page([capture()]));
-      return { fetcher, tracker: new PasarexTracker({ fetcher, recorder: NOOP_RECORDER, env, browserExecutablePath: null, trawl: new TrawlClient('https://trawl.invalid') }) };
+      return { fetcher, tracker: new PasarexTracker({ fetcher, recorder: NOOP_RECORDER, env, browserExecutablePath: null, trawl: service() }) };
     };
     const retried = proxied([]);
     await expect(retried.tracker.fetch(NUMBER)).resolves.toMatchObject({ current_stage: 'delivered' });
     const bodies = retried.fetcher.mock.calls.map((call) => JSON.parse(String(call[1]?.body)) as { proxy?: string });
-    expect(bodies.map((body) => body.proxy)).toEqual([undefined, 'http://proxy.invalid:8080']);
+    expect(bodies.map((body) => body.proxy)).toEqual([undefined, PROXY]);
     // A history, a rate limit or no proxy at all asks once.
     for (const [first, env] of [[[capture()], undefined], [[capture(null, { status: 429 })], undefined], [[], {}]] as const) {
       const once = proxied([...first], env);
       await once.tracker.fetch(NUMBER).catch(() => undefined);
       expect(once.fetcher).toHaveBeenCalledOnce();
     }
+  });
+
+  it('goes straight through the proxy for a while once the service\'s own address did not get past the checkbox', async () => {
+    const h = routes(() => page([]));
+    await expect(h.tracker.fetch(NUMBER)).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(h.asked()).toEqual(['own', PROXY]);
+    await expect(h.tracker.fetch(NUMBER)).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(h.asked()).toEqual(['own', PROXY, PROXY]);
+    expect(h.records.at(-1)).toMatchObject({ step: 'retry', outcome: 'ok', fallbackFrom: null });
+    // Another browser service, and a tracker without a proxy on this one, still ask the own address.
+    const other = routes(() => page([capture()]));
+    await other.tracker.fetch(NUMBER);
+    expect(other.asked()).toEqual(['own']);
+    const alone = routes(() => page([capture()]), undefined, {}, h.trawl);
+    await alone.tracker.fetch(NUMBER);
+    expect(alone.asked()).toEqual(['own']);
+    // The rest over, the own address is asked first again.
+    const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + PASAREX_OWN_REST_MS + 1);
+    try {
+      await h.tracker.fetch(NUMBER);
+      expect(h.asked().slice(3)).toEqual(['own', PROXY]);
+    } finally { later.mockRestore(); }
+  });
+
+  it('asks the own address first again once a proxied read in the rest does not get past the checkbox or does not load', async () => {
+    for (const failing of [() => page([]), () => page([], 0)]) {
+      let proxied = () => page([capture({ kind: 'not_found' })]);
+      const h = routes(() => page([]), () => proxied());
+      await expect(h.tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'not_found' });
+      // A parcel the tracker does not hold keeps the rest.
+      await expect(h.tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'not_found' });
+      expect(h.asked()).toEqual(['own', PROXY, PROXY]);
+      // A failed proxied read does not fall back to the own address in the same lookup, and ends the rest.
+      proxied = failing;
+      await expect(h.tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: expect.stringMatching(/^(challenge|transport)$/) });
+      expect(h.asked()).toEqual(['own', PROXY, PROXY, PROXY]);
+      proxied = () => page([capture()]);
+      await expect(h.tracker.fetch(NUMBER)).resolves.toMatchObject({ current_stage: 'delivered' });
+      expect(h.asked().slice(4)).toEqual(['own', PROXY]);
+    }
+  });
+
+  it('saves the rest to the host\'s holds, which a restarted host takes up for that service alone', async () => {
+    const saved: AdapterHold[] = [];
+    await keepAdapterHolds({ load: async () => [], save: async hold => { saved.push(hold); } });
+    try {
+      const h = routes(() => page([]));
+      await h.tracker.fetch(NUMBER);
+      const key = `pasarex-own-rest/${serviceTag(h.trawl.endpoint.href)}`;
+      expect(saved).toEqual([{ key, until: expect.any(Number) }]);
+      expect(saved[0]!.until - Date.now()).toBeGreaterThan(PASAREX_OWN_REST_MS - 60_000);
+      expect(JSON.stringify(saved)).not.toContain('invalid');
+    } finally { resetAdapterHolds(); }
+    // The next process rests a service it never asked, for the rule's length at most whatever the hold says.
+    const restarted = service();
+    const key = `pasarex-own-rest/${serviceTag(restarted.endpoint.href)}`;
+    await expect(keepAdapterHolds({ load: async () => [{ key, until: Date.now() + 7 * 86_400_000 }], save: async () => undefined })).resolves.toBe(1);
+    try {
+      const h = routes(() => page([capture()]), undefined, undefined, restarted);
+      await h.tracker.fetch(NUMBER);
+      expect(h.asked()).toEqual([PROXY]);
+      const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + PASAREX_OWN_REST_MS + 1);
+      try {
+        await h.tracker.fetch(NUMBER);
+        expect(h.asked()).toEqual([PROXY, 'own']);
+      } finally { later.mockRestore(); }
+    } finally { resetAdapterHolds(); }
   });
 
   it('keeps refusals, rate limits and an unfinished checkbox apart from a history', async () => {
