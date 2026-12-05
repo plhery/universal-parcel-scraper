@@ -6718,6 +6718,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'yes-speed', number: 'YS0000000001',
     route: /^https:\/\/www\.yes-speed\.com:84\/track\?trackNumber=YS0000000001$/,
     marker: /Origin[\s\S]*Destination/, renderTimeoutMs: 20_000 },
+  // Miles Express's Bizhandle tracker heads its results table the same way for any number in tracking_no.
+  { carrier: 'miles-express', number: '000000000001',
+    route: /^https:\/\/booking\.milesxp\.com\/tracking\?tracking_no=000000000001$/,
+    marker: /Tracking information[\s\S]*Tracking ID[\s\S]*Reference No\./ },
 ];
 
 /**
