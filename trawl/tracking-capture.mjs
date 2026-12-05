@@ -61,6 +61,74 @@ export function australiaPostClientKnown(pathname) {
   return australiaPostClients.has(pathname);
 }
 
+/**
+ * The kind of challenge a DataDome address shows: its slider (`/captcha/`, `t=fe`), its block, which
+ * DataDome serves at the same path with `t=bv`, or its device check (`/interstitial/`).
+ */
+export function dataDomeChallenge(address) {
+  let url;
+  try { url = new URL(address); } catch { return 'unknown'; }
+  if (url.protocol !== 'https:' || url.port || !/^(?:[a-z0-9-]+\.)?captcha-delivery\.com$/.test(url.hostname)) return 'unknown';
+  if (url.pathname.startsWith('/interstitial/')) return 'device_check';
+  if (!url.pathname.startsWith('/captcha/')) return 'unknown';
+  const verdict = url.searchParams.get('t');
+  return verdict === 'bv' ? 'block' : verdict === 'fe' ? 'captcha' : 'unknown';
+}
+
+/**
+ * The kind of a DataDome refusal: a request made by script gets JSON whose `url` is the challenge's
+ * address; a page gets HTML whose `dd` object names it, `rt` the variant (`c` slider, `i` device
+ * check) and `t` the verdict (`bv` block).
+ */
+export function dataDomeRefusal(text) {
+  if (typeof text !== 'string' || text.length > 16_384) return 'unknown';
+  try {
+    const data = JSON.parse(text);
+    if (typeof data?.url === 'string') return dataDomeChallenge(data.url);
+  } catch { /* Not the JSON form. */ }
+  const dd = /\bdd\s*=\s*\{([^}]{0,600})/.exec(text)?.[1];
+  if (!dd || !/captcha-delivery\.com/.test(dd)) return 'unknown';
+  const field = name => new RegExp(`['"]${name}['"]\\s*:\\s*['"]([^'"]*)['"]`).exec(dd)?.[1];
+  const verdict = field('t');
+  const variant = field('rt');
+  return verdict === 'bv' ? 'block' : variant === 'i' ? 'device_check' : variant === 'c' && verdict === 'fe' ? 'captcha' : 'unknown';
+}
+
+/**
+ * How long a refused tracking request may stay held after a refusal whose kind could not be read.
+ * Answered reads on the browser service's own route end less than this after refused reads end
+ * there, so a device check that passes repeats the request within it.
+ */
+const AUSTRALIA_POST_REFUSAL_GRACE_MS = 5_000;
+// A device check DataDome repeats by itself; its slider and its block wait for a person or a new address.
+const REFUSAL_RANK = { none: 0, unknown: 1, device_check: 2, captcha: 3, block: 3 };
+
+/**
+ * Records a refusal of the tracking request, from its reply or the challenge DataDome then shows,
+ * and ends the capture on one DataDome will not repeat by itself. A device check keeps the wait;
+ * a refusal of unknown kind ends it after a grace.
+ */
+function australiaPostRefusal(state, kind) {
+  if (state.ended || state.closed) return;
+  if (REFUSAL_RANK[kind] > REFUSAL_RANK[state.refusal ?? 'none']) state.refusal = kind;
+  if (kind === 'captcha' || kind === 'block') {
+    clearTimeout(state.grace);
+    state.ended = 'at_once';
+    state.endedAt = Date.now();
+    state.finish();
+  } else if (kind === 'device_check') {
+    clearTimeout(state.grace);
+    state.grace = undefined;
+  } else if (!state.grace) {
+    state.grace = setTimeout(() => {
+      state.ended = 'grace';
+      state.endedAt = Date.now();
+      state.finish();
+    }, AUSTRALIA_POST_REFUSAL_GRACE_MS);
+    state.grace.unref?.();
+  }
+}
+
 function rememberAustraliaPostClient(pathname, source) {
   const matches = [...source.matchAll(AUSTRALIA_POST_CLIENT)];
   if (matches.length !== 1) return;
@@ -314,11 +382,17 @@ const SITES = [
       if (page.origin !== 'https://auspost.com.au' || page.search || page.hash) return null;
       return /^\/mypost\/track\/details\/([A-Z0-9]{10,34})\/?$/.exec(page.pathname)?.[1] ?? null;
     },
-    settled(data, number) {
-      return Array.isArray(data) && data.some(item => Array.isArray(item?.trackingIds) && item.trackingIds.includes(number));
+    settled(data, number, state) {
+      const settled = Array.isArray(data) && data.some(item => Array.isArray(item?.trackingIds) && item.trackingIds.includes(number));
+      if (settled && !state.ended) {
+        clearTimeout(state.grace);
+        state.settledAt ??= Date.now();
+      }
+      return settled;
     },
     // Reads the key from the module the page loads, so preparation need not download it again.
-    async setup(page, number, state) {
+    async setup(page, number, state, options, target, { finish }) {
+      state.finish = finish;
       state.onModule = response => {
         let url;
         try { url = new URL(response.url()); } catch { return; }
@@ -330,35 +404,90 @@ const SITES = [
       };
       page.on('response', state.onModule);
       state.reported = new Promise(resolve => {
-        state.onReport = request => { if (australiaPostReport(request)) resolve(); };
+        const reported = answer => request => {
+          if (!australiaPostReport(request)) return;
+          state.report ??= answer;
+          resolve();
+        };
+        state.onReport = reported('answered');
+        state.onReportFailed = reported('failed');
       });
       page.on('requestfinished', state.onReport);
-      page.on('requestfailed', state.onReport);
+      page.on('requestfailed', state.onReportFailed);
+      // The module the page names, and the challenge DataDome's tag shows after refusing a request.
+      state.onRequest = request => {
+        let url;
+        try { url = new URL(request.url()); } catch { return; }
+        if (url.origin === 'https://auspost.com.au' && AUSTRALIA_POST_MODULE.test(url.pathname) && !url.search) {
+          state.modulePath = url.pathname;
+        } else if (state.refusedAt && dataDomeChallenge(url.href) !== 'unknown') {
+          australiaPostRefusal(state, dataDomeChallenge(url.href));
+        }
+      };
+      page.on('request', state.onRequest);
       state.page = page;
     },
     cleanup(state) {
+      state.closed = true;
+      clearTimeout(state.grace);
       state.page?.off('response', state.onModule);
       state.page?.off('requestfinished', state.onReport);
-      state.page?.off('requestfailed', state.onReport);
+      state.page?.off('requestfailed', state.onReportFailed);
+      state.page?.off('request', state.onRequest);
+    },
+    // DataDome's tag holds a refused request while it shows its challenge, and repeats it once the
+    // challenge passes (https://docs.datadome.co/docs/how-to-configure-the-javascript-tag:
+    // `abortAsyncOnChallengeDisplay`, `overrideAbortFetch`, and the page's `replayAfterChallenge`).
+    async refused(response, state) {
+      state.refusedAt ??= Date.now();
+      // The grace runs from the refusal until its reply, or the challenge shown for it, names its kind.
+      australiaPostRefusal(state, 'unknown');
+      try {
+        const length = Number(response.headers()['content-length'] ?? 0);
+        if (Number.isSafeInteger(length) && length >= 0 && length <= 16_384) {
+          australiaPostRefusal(state, dataDomeRefusal((await response.body()).toString('utf8')));
+        }
+      } catch { /* An unreadable refusal keeps its kind unknown. */ }
+    },
+    diagnose(state, statuses, requested) {
+      return {
+        api: statuses.length ? statuses.slice(-4).join(',') : requested ? 'sent' : 'none',
+        report: state.report ?? 'none',
+        key: !state.modulePath ? 'none' : (state.keyKnown ?? australiaPostClients.has(state.modulePath)) ? 'known' : 'unknown',
+        refusal: state.refusal ?? 'none',
+        // How long the refused request was held, until its reply was read or the capture gave up on it.
+        ...(state.refusedAt ? { heldMs: (state.settledAt ?? state.endedAt ?? Date.now()) - state.refusedAt } : {}),
+        ...(state.ended ? { ended: state.ended } : {}),
+      };
     },
     // A tracking request sent before DataDome's first report is answered is refused, so it waits
     // for that answer, briefly, as the page's own requests do while the application starts.
-    async prepare(page, number, budgetMs, { state, finish }) {
+    async prepare(page, number, budgetMs, { state, finish, ended }) {
       const deadline = Date.now() + budgetMs;
       const timers = [];
       let waited = false;
+      let over = false;
+      // The page's own request can end the capture first, with history or a refusal.
+      const end = ended().then(() => { over = true; });
       const wait = ms => new Promise(resolve => { if (!waited) timers.push(setTimeout(resolve, ms)); else resolve(); });
       try {
         await Promise.race([
           Promise.all([state.moduleRead, state.reported?.then(() => wait(500))]),
           wait(Math.min(budgetMs / 2, 8_000)),
+          end,
         ]);
       } finally {
         waited = true;
         timers.forEach(clearTimeout);
       }
-      const status = await page.evaluate(requestAustraliaPostMainWorld,
+      if (over) return;
+      // Whether the request could use a key this process already read, or had to fetch the module.
+      if (state.modulePath) state.keyKnown = australiaPostClients.has(state.modulePath);
+      const request = page.evaluate(requestAustraliaPostMainWorld,
         { number, budgetMs: Math.max(0, deadline - Date.now()), clients: Object.fromEntries(australiaPostClients), source: requestAustraliaPostInPage.toString() });
+      // A capture that ended on a refusal stops waiting for the request DataDome holds.
+      request.catch(() => {});
+      const status = await Promise.race([request, end]);
       // A completed refused fetch has no native retry left. A 200 waits for its
       // captured body instead, even if an earlier protection response was 403.
       if (Number.isInteger(status) && status !== 200) finish();
@@ -629,16 +758,6 @@ export async function attachTrackingCapture(page, url, options) {
   if (!site) return undefined;
   const number = site.number(target);
   const state = {};
-  if (site.setup && (!site.prepareFor || site.prepareFor(target))) await site.setup(page, number, state, options, target);
-  // TRAWL's outbound policy is already routed on this page and still sees what passes here.
-  if (site.lean) await page.route('**/*', route => unreadByLookup(route.request()) ? route.abort('blockedbyclient') : route.fallback());
-  const api = site.apiForNumber ? site.apiForNumber(number)
-    : site.api + (site.queryNumber ? `?trackingIds=${number}` : site.perNumber ? number : '');
-  if (site.perNumber) {
-    await page.context().addCookies(Object.entries(ROYAL_MAIL_OPT_OUT).map(([name, value]) => ({
-      name, value, domain: '.royalmail.com', path: '/', secure: true, sameSite: 'Lax',
-    })));
-  }
   const entries = [];
   let terminal = false;
   let trackingRequested = false;
@@ -654,6 +773,18 @@ export async function attachTrackingCapture(page, url, options) {
     return new Promise(resolve => { finish = () => { terminal = true; replied.abort(); resolve(); }; });
   };
   let ready = restart();
+  if (site.setup && (!site.prepareFor || site.prepareFor(target))) {
+    await site.setup(page, number, state, options, target, { finish: () => finish() });
+  }
+  // TRAWL's outbound policy is already routed on this page and still sees what passes here.
+  if (site.lean) await page.route('**/*', route => unreadByLookup(route.request()) ? route.abort('blockedbyclient') : route.fallback());
+  const api = site.apiForNumber ? site.apiForNumber(number)
+    : site.api + (site.queryNumber ? `?trackingIds=${number}` : site.perNumber ? number : '');
+  if (site.perNumber) {
+    await page.context().addCookies(Object.entries(ROYAL_MAIL_OPT_OUT).map(([name, value]) => ({
+      name, value, domain: '.royalmail.com', path: '/', secure: true, sameSite: 'Lax',
+    })));
+  }
   const settle = async budgetMs => {
     let timer;
     try {
@@ -695,7 +826,9 @@ export async function attachTrackingCapture(page, url, options) {
     // order and latest metadata, including refusals whose bodies are private.
     if (site.keepLatestCaptures && entries.length > 20) entries.shift();
     if (entry.status !== 200 && !site.perNumber && !site.readStatuses?.includes(entry.status)) {
-      if (!site.protectionRetry || ![401, 403].includes(entry.status)) finish();
+      // The site's protection may verify and repeat this refusal; the site decides whether to wait.
+      if (site.protectionRetry && [401, 403].includes(entry.status)) await site.refused?.(response, state);
+      else finish();
       return;
     }
     const type = headers['content-type'] ?? '';
@@ -747,7 +880,7 @@ export async function attachTrackingCapture(page, url, options) {
     ...(site.prepare && (!site.prepareFor || site.prepareFor(target)) ? { async prepare(budgetMs) {
       const deadline = Date.now() + Math.max(0, budgetMs);
       await site.prepare(page, number, Math.max(0, deadline - Date.now()), { state, target, settle,
-        restart: () => { ready = restart(); }, hasTrackingRequest: () => trackingRequested, finish,
+        restart: () => { ready = restart(); }, hasTrackingRequest: () => trackingRequested, finish, ended: () => ready,
         refuse({ status, retryAfter }) {
           if (entries.length >= 20) entries.shift();
           entries.push({ url: api, status, body: null, headers: retryAfter ? { 'retry-after': String(retryAfter).slice(0, 100) } : {},
@@ -827,6 +960,8 @@ export async function attachTrackingCapture(page, url, options) {
     // TRAWL's Turnstile solver waits for a token field some pages never fill;
     // their final reply already says the check passed.
     ...(site.endsSolver ? { solverSignal: signal => AbortSignal.any([signal, replied.signal]) } : {}),
+    // Fixed words and HTTP statuses that say how far the lookup got, for a failure's reason.
+    ...(site.diagnose ? { diagnose: () => site.diagnose(state, entries.map(entry => entry.status), trackingRequested) } : {}),
     hasResponse() { return Boolean(((site.checkApi || site.queryNumber || site.requestMethod) && terminal) || (site.perNumber && entries.some(entry => entry.body !== null || entry.status !== 200))); },
     // Royal Mail can use an existing API session or a fresh CAPTCHA token.
     // Once the lookup starts, let its own refresh callback handle E0015.

@@ -52,6 +52,23 @@ function failureCategory(error) {
   return 'unknown';
 }
 
+// What the capture saw, in fixed words and HTTP statuses: never the number, key, cookies or bodies.
+function captureDiagnostics(pageCapture) {
+  try {
+    const seen = pageCapture?.diagnose?.();
+    if (!seen) return undefined;
+    const word = value => typeof value === 'string' && /^[a-z0-9_,]{1,40}$/.test(value) ? value : 'unknown';
+    return { api: word(seen.api), report: word(seen.report), key: word(seen.key), refusal: word(seen.refusal),
+      ...(Number.isSafeInteger(seen.heldMs) ? { heldMs: seen.heldMs } : {}), ...(seen.ended ? { ended: word(seen.ended) } : {}) };
+  } catch { return undefined; }
+}
+
+// One line for each read that met a refusal of the tracking request: its kind and how the read ended.
+function reportRefusal(fields) {
+  try { console.warn(JSON.stringify({ level: 'warn', event: 'australia-post.refusal', host: 'auspost.com.au', ...fields })); }
+  catch { /* Logging never fails a lookup. */ }
+}
+
 /** A fresh context on the leased browser; an injected context retains its proxy and fingerprint. */
 export async function runAustraliaPostBrowser({ url, handle, tier, maxTimeout, capture, installPolicy, openContext, signal,
   locale = process.env.AUSTRALIA_POST_BROWSER_LOCALE || 'de-DE',
@@ -63,6 +80,7 @@ export async function runAustraliaPostBrowser({ url, handle, tier, maxTimeout, c
   let abort;
   let expired = false;
   let phase = 'validation';
+  let outcome = 'error';
   const remaining = () => Math.max(1, maxTimeout - (Date.now() - start));
   const close = async target => {
     let finished = false;
@@ -113,9 +131,11 @@ export async function runAustraliaPostBrowser({ url, handle, tier, maxTimeout, c
         phase = 'page_content';
         const html = await page.content();
         phase = 'response_metadata';
-        return { tier, status: 'success', durationMs: Date.now() - start,
+        const reply = { tier, status: 'success', durationMs: Date.now() - start,
           html, statusCode: navigation?.status() ?? 0, effectiveUrl: page.url(),
           cookies: [], userAgent: await page.evaluate(() => navigator.userAgent), ...evidence };
+        outcome = 'success';
+        return reply;
       })(),
       new Promise((resolve, reject) => {
         timer = setTimeout(() => { expired = true; reject(new Error('Australia Post browser budget exhausted')); }, maxTimeout);
@@ -128,15 +148,22 @@ export async function runAustraliaPostBrowser({ url, handle, tier, maxTimeout, c
     ]);
   } catch (error) {
     const category = expired ? signal?.aborted ? 'aborted' : 'budget_exhausted' : failureCategory(error);
+    // TRAWL's reply keeps only the reason, so it names the phase the deadline reached and what
+    // the capture saw: the API's statuses, DataDome's first report, the key and the refusal's kind.
+    const seen = captureDiagnostics(pageCapture);
+    const details = seen ? `; api=${seen.api}; report=${seen.report}; key=${seen.key}; refusal=${seen.refusal}` : '';
     return { tier, status: 'error', durationMs: Date.now() - start,
-      // TRAWL's reply keeps only the reason, so it names the phase the deadline reached.
-      reason: expired ? `Australia Post browser budget exhausted (phase=${phase})`
-        : `Australia Post browser retrieval failed (phase=${phase}; category=${category})`,
-      diagnostic: { phase, category } };
+      reason: expired ? `Australia Post browser budget exhausted (phase=${phase}${details})`
+        : `Australia Post browser retrieval failed (phase=${phase}; category=${category}${details})`,
+      diagnostic: { phase, category, ...(seen ? { api: seen.api, report: seen.report, key: seen.key, refusal: seen.refusal } : {}) } };
   } finally {
     clearTimeout(timer);
     if (abort) signal.removeEventListener('abort', abort);
     expired = true;
+    const seen = captureDiagnostics(pageCapture);
+    if (seen && seen.refusal !== 'none') {
+      reportRefusal({ status: outcome, phase, proxied: Boolean(openContext), durationMs: Date.now() - start, ...seen });
+    }
     await pageCapture?.drain().catch(() => {});
     if (context) await close(context);
   }

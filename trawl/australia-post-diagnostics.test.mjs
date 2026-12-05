@@ -148,3 +148,30 @@ test('an accounting callback throwing after late creation still closes the conte
   assert.equal(f.state.counted, 1); assert.equal(f.state.closed, 1); assert.equal(f.state.policy, 0);
   assert.doesNotMatch(JSON.stringify(result), /PRIVATE|private\.invalid|secret|password|proxy-user/);
 });
+
+test('a failure names what the capture saw in fixed words, and nothing it did not expect', async () => {
+  for (const [seen, words] of [
+    [{ api: '403,200', report: 'answered', key: 'known', refusal: 'device_check', heldMs: 1200 }, 'api=403,200; report=answered; key=known; refusal=device_check'],
+    [{ api: 'PRIVATE https://private.invalid/secret', report: '<script>', key: 'secret=1', refusal: 'x'.repeat(41), ended: 'proxy-user:password' },
+      'api=unknown; report=unknown; key=unknown; refusal=unknown'],
+  ]) {
+    const f = fixture('capture_preparation');
+    const attach = f.attach;
+    f.attach = async (...args) => ({ ...(await attach(...args)), diagnose: () => seen });
+    const { runAustraliaPostBrowser } = await load(source, f.attach);
+    const result = await runAustraliaPostBrowser(f.options);
+    assert.equal(result.reason, `Australia Post browser retrieval failed (phase=capture_preparation; category=unknown; ${words})`);
+    assert.equal(f.state.closed, 1);
+    assert.doesNotMatch(JSON.stringify(result), /PRIVATE|private\.invalid|secret|password|proxy-user|script/);
+  }
+});
+
+test('a diagnose that throws leaves the reason as before', async () => {
+  const f = fixture('capture_preparation');
+  const attach = f.attach;
+  f.attach = async (...args) => ({ ...(await attach(...args)), diagnose: () => { throw new Error('PRIVATE'); } });
+  const { runAustraliaPostBrowser } = await load(source, f.attach);
+  const result = await runAustraliaPostBrowser(f.options);
+  assert.equal(result.reason, 'Australia Post browser retrieval failed (phase=capture_preparation; category=unknown)');
+  assert.doesNotMatch(JSON.stringify(result), /PRIVATE/);
+});

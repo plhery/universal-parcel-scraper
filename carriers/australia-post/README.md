@@ -28,6 +28,12 @@ passes, and international numbers ending in `AU`. Only a dated record confirms t
      downloaded twice. The GET runs in the page's execution world so DataDome's own fetch
      wrapper can verify and repeat a refused request. Capture keeps the intermediate refusal
      until that wrapper finishes and the final tracking body has been read.
+   - DataDome's reply to a refused GET, or the challenge its tag then shows, names the refusal's
+     kind. Its slider (`t=fe`) and its block (`t=bv`) wait for a person or another address, and
+     the tag holds the GET meanwhile without honouring the page's abort, so the read ends at once
+     with the refusal captured and moves to the next route. A device check (`/interstitial/`)
+     repeats the GET by itself, so the read waits for it. A refusal of unknown kind waits 5 s,
+     longer than a device check that passes takes.
    - The GET waits until DataDome's tag has had its first report answered (at most half the page's
      budget, 8 s): sent earlier, it is refused.
    - Through a proxy, which is paid by the byte, the page loads only its document, DataDome's
@@ -68,7 +74,9 @@ per tracker instance. Without a proxy the setting changes nothing. An unknown va
 Budget: 45 s by default (max 60 s). `trawl` keeps a 15 s transport allowance and fails when less
 remains. A browser read TRAWL gives up for lack of time (its deadline passed, or the page step ran
 out of budget or was aborted at it) fails as `budget`, not as the service's HTTP 500; the helper's
-reason names the phase the deadline reached. Either reply is capped at 1 MB. On the capture, 401/403 is a challenge and 429 is rate
+reason names the phase the deadline reached. Once the page is open it also names the API statuses
+seen, whether DataDome's first report was answered, whether the module's key was already known and
+the refusal's kind. Either reply is capped at 1 MB. On the capture, 401/403 is a challenge and 429 is rate
 limited; a missing capture or changed schema is an error for normal provider fallback.
 
 ## Mobile app

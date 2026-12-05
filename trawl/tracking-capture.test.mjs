@@ -1,8 +1,8 @@
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { attachTrackingCapture, australiaPostClientKnown, requestAustraliaPostInPage, requestAustraliaPostMainWorld, reserveDeadline, unreadByLookup, untilPageReady } from './tracking-capture.mjs';
+import { attachTrackingCapture, australiaPostClientKnown, dataDomeChallenge, dataDomeRefusal, requestAustraliaPostInPage, requestAustraliaPostMainWorld, reserveDeadline, unreadByLookup, untilPageReady } from './tracking-capture.mjs';
 import { swiftxDropPhoneFragment, swiftxEnterPhoneDigits } from './swiftx-slider.mjs';
 const api = 'https://t.17track.net/track/restapi';
 const number = 'ZZ12345678900';
@@ -1397,6 +1397,142 @@ test('Australia Post ends promptly when the native wrapper finishes with a refus
   await capture.prepare(5000);
   assert.ok(Date.now() - started < 1500);
   assert.equal((await capture.drain()).capturedResponses[0].status, 403);
+});
+
+// DataDome's refusals in their public shapes, with synthetic session values.
+const dataDome = (path, verdict) => JSON.stringify({ url: `https://geo.captcha-delivery.com/${path}/?initialCid=synthetic&hash=synthetic&cid=synthetic${verdict ? `&t=${verdict}` : ''}&s=1&e=synthetic` });
+const dataDomeBlock = dataDome('captcha', 'bv');
+const dataDomeSlider = dataDome('captcha', 'fe');
+const dataDomeDeviceCheck = dataDome('interstitial');
+const held = () => new Promise(() => {});
+
+test('DataDome refusals name their slider, block and device check, and nothing else', () => {
+  assert.equal(dataDomeRefusal(dataDomeBlock), 'block');
+  assert.equal(dataDomeRefusal(dataDomeSlider), 'captcha');
+  assert.equal(dataDomeRefusal(dataDomeDeviceCheck), 'device_check');
+  assert.equal(dataDomeRefusal("<script>var dd={'rt':'c','cid':'synthetic','hsh':'synthetic','t':'fe','host':'geo.captcha-delivery.com'}</script>"), 'captcha');
+  assert.equal(dataDomeRefusal("<script>var dd={'rt':'c','cid':'synthetic','t':'bv','host':'geo.captcha-delivery.com'}</script>"), 'block');
+  assert.equal(dataDomeRefusal("<script>var dd={'rt':'i','cid':'synthetic','host':'geo.captcha-delivery.com'}</script>"), 'device_check');
+  for (const text of ['', '{}', '{"url":7}', 'Forbidden', dataDome('captcha'), dataDome('captcha', 'xx'), dataDome('other', 'bv'),
+    dataDomeBlock.replace('geo.captcha-delivery.com', 'captcha-delivery.com.other.test'), dataDomeBlock.replace('https:', 'http:'),
+    dataDomeBlock.replace('geo.captcha-delivery.com', 'geo.captcha-delivery.com:8443'), "var dd={'rt':'c','t':'bv'}",
+    JSON.stringify({ url: 'https://geo.captcha-delivery.com/captcha/?t=bv', pad: 'x'.repeat(16_384) }), undefined]) {
+    assert.equal(dataDomeRefusal(text), 'unknown', String(text).slice(0, 80));
+  }
+  assert.equal(dataDomeChallenge('https://ct.captcha-delivery.com/c.js'), 'unknown');
+  assert.equal(dataDomeChallenge('not a URL'), 'unknown');
+});
+
+test('Australia Post ends at once on a block DataDome holds, without waiting for the held request', async () => {
+  for (const [body, kind] of [[dataDomeBlock, 'block'], [dataDomeSlider, 'captcha']]) {
+    const { page, capture, respond, handlers } = await fixture(australiaUrl, australiaApi);
+    await handlers.request({ url: () => 'https://auspost.com.au/mypost/track/assets/index-held.js', method: () => 'GET' });
+    page.evaluate = async () => { await respond(body, { status: 403 }); return held(); };
+    await handlers.requestfinished(australiaReport);
+    const started = Date.now();
+    await capture.prepare(5000);
+    assert.ok(Date.now() - started < 1500);
+    assert.equal(capture.hasResponse(), true);
+    const { heldMs, ...seen } = capture.diagnose();
+    assert.ok(heldMs >= 0 && heldMs < 1500);
+    assert.deepEqual(seen, { api: '403', report: 'answered', key: 'unknown', refusal: kind, ended: 'at_once' });
+    const rows = (await capture.drain()).capturedResponses;
+    assert.deepEqual(rows.map(row => [row.status, row.body]), [[403, null]]);
+    assert.doesNotMatch(JSON.stringify(rows), /synthetic/);
+  }
+});
+
+test('Australia Post ends on the slider or block DataDome shows after a refusal it could not read', async () => {
+  const { page, capture, respond, handlers } = await fixture(australiaUrl, australiaApi);
+  // The challenge DataDome shows for another request before any tracking refusal changes nothing.
+  await handlers.request({ url: () => 'https://geo.captcha-delivery.com/captcha/?initialCid=synthetic&t=bv', method: () => 'GET' });
+  page.evaluate = async () => {
+    await respond('', { status: 403 });
+    assert.equal(capture.hasResponse(), false);
+    await handlers.request({ url: () => 'https://geo.captcha-delivery.com/interstitial/?initialCid=synthetic', method: () => 'GET' });
+    assert.equal(capture.hasResponse(), false);
+    await handlers.request({ url: () => 'https://geo.captcha-delivery.com/captcha/?initialCid=synthetic&t=fe', method: () => 'GET' });
+    return held();
+  };
+  await handlers.requestfailed(australiaReport);
+  await capture.prepare(5000);
+  const { heldMs, ...seen } = capture.diagnose();
+  assert.ok(heldMs >= 0);
+  assert.deepEqual(seen, { api: '403', report: 'failed', key: 'none', refusal: 'captcha', ended: 'at_once' });
+  await capture.drain();
+});
+
+test('Australia Post keeps waiting through a device check and captures the repeated request\'s history', async () => {
+  const { page, capture, respond, handlers } = await fixture(australiaUrl, australiaApi);
+  page.evaluate = async () => {
+    await respond(dataDomeDeviceCheck, { status: 403 });
+    await new Promise(resolve => setTimeout(resolve, 50));
+    assert.equal(capture.hasResponse(), false);
+    await respond(australiaReply());
+    return 200;
+  };
+  await handlers.requestfinished(australiaReport);
+  await capture.prepare(5000);
+  const { heldMs, ...seen } = capture.diagnose();
+  assert.ok(heldMs >= 40);
+  assert.deepEqual(seen, { api: '403,200', report: 'answered', key: 'none', refusal: 'device_check' });
+  assert.deepEqual((await capture.drain()).capturedResponses.map(row => row.status), [403, 200]);
+});
+
+test('Australia Post ends a held refusal of unknown kind after its grace, not at the deadline', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    const { page, capture, respond, handlers } = await fixture(australiaUrl, australiaApi);
+    let requested = false;
+    page.evaluate = async () => { requested = true; await respond('', { status: 403, read: async () => { throw new Error('unreadable'); } }); return held(); };
+    await handlers.requestfinished(australiaReport);
+    let done = false;
+    const preparing = capture.prepare(20_000).then(() => { done = true; });
+    const advance = async ms => { for (let spent = 0; spent < ms; spent += 100) { mock.timers.tick(100); await new Promise(resolve => setImmediate(resolve)); } };
+    await advance(600);
+    assert.equal(requested, true);
+    await advance(4_800);
+    assert.equal(done, false);
+    assert.equal(capture.hasResponse(), false);
+    await advance(300);
+    await preparing;
+    assert.equal(capture.diagnose().ended, 'grace');
+    assert.equal(capture.diagnose().refusal, 'unknown');
+    assert.deepEqual((await capture.drain()).capturedResponses.map(row => row.status), [403]);
+  } finally { mock.timers.reset(); }
+});
+
+test('Australia Post sends no request of its own once the page\'s own one was blocked', async () => {
+  const { page, capture, respond } = await fixture(australiaUrl, australiaApi);
+  let requested = false;
+  page.evaluate = async () => { requested = true; return 200; };
+  const preparing = capture.prepare(20_000);
+  await respond(dataDomeBlock, { status: 403 });
+  const started = Date.now();
+  await preparing;
+  assert.ok(Date.now() - started < 1000);
+  assert.equal(requested, false);
+  assert.equal(capture.diagnose().api, '403');
+  await capture.drain();
+});
+
+test('Australia Post diagnostics say whether its request went out and the key was known', async () => {
+  const modulePath = '/mypost/track/assets/index-diagnosed.js';
+  const { page, capture, respond, handlers } = await fixture(australiaUrl, australiaApi);
+  assert.deepEqual(capture.diagnose(), { api: 'none', report: 'none', key: 'none', refusal: 'none' });
+  await handlers.request({ url: () => `https://auspost.com.au${modulePath}?v=1`, method: () => 'GET' });
+  assert.equal(capture.diagnose().key, 'none');
+  await handlers.request({ url: () => `https://auspost.com.au${modulePath}`, method: () => 'GET' });
+  assert.equal(capture.diagnose().key, 'unknown');
+  await respond('a={shipmentsGateway:"synthetic-diagnosed-client-config"}', { url: `https://auspost.com.au${modulePath}`, method: 'GET' });
+  page.evaluate = async () => {
+    await handlers.request({ url: () => australiaApi, method: () => 'GET' });
+    return held();
+  };
+  await handlers.requestfinished(australiaReport);
+  await Promise.race([capture.prepare(5000), new Promise(resolve => setTimeout(resolve, 600))]);
+  assert.deepEqual(capture.diagnose(), { api: 'sent', report: 'answered', key: 'known', refusal: 'none' });
+  await capture.drain().catch(() => {});
 });
 
 test('Australia Post main-world bridge uses the page realm and removes its ephemeral nodes', async () => {

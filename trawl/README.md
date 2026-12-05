@@ -249,6 +249,12 @@ custom session state or explicit page-readiness options keep the ordinary browse
 Its guest request runs in the page's execution world, preserving DataDome's native fetch wrapper;
 the worker's isolated evaluation world has a different fetch. Intermediate API refusals stay in
 the response sequence while that wrapper verifies and retries within the same deadline.
+DataDome's slider and block hold the request until a person or another address passes them, so
+either ends the read at once with the refusal captured; a device check keeps the wait, and a
+refusal of unknown kind ends it after 5 s. A failed read's reason names the API statuses, whether
+DataDome's first report was answered, whether the key was known and the refusal's kind. An
+`australia-post.refusal` warning records each refused read: the kind, how the read ended and how
+long the request was held.
 Through a proxy its page loads only the document, DataDome's requests, the tracking request and
 an app module whose key the process has not read; everything else is refused to save proxy bytes.
 A request's proxy carries WanbExpress's whole fresh context; through it the helper runs only

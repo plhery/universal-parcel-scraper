@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { australiaPostBrowserRequest, australiaPostProxyAllows, runAustraliaPostBrowser } from './australia-post-browser.mjs';
 
@@ -244,5 +244,71 @@ test('an exhausted or invalid budget cannot open an injected context', async () 
     const answer = await runAustraliaPostBrowser({ ...options, maxTimeout,
       openContext: async () => { opened++; throw new Error('Unexpected context'); } });
     assert.equal(answer.status, 'error'); assert.equal(opened, 0); assert.equal(state.counted, 0);
+  }
+});
+
+// DataDome's refusal of the tracking request in its public JSON shape, with synthetic session values.
+const refusal = (path, verdict) => JSON.stringify({ url: `https://geo.captcha-delivery.com/${path}/?initialCid=synthetic&cid=synthetic${verdict ? `&t=${verdict}` : ''}` });
+function refuseAndHold(state, emit, body) {
+  return async (_callback, args) => {
+    if (!args) return 'synthetic-browser';
+    state.evaluated.push(args);
+    await emit('response', { url: () => api, status: () => 403, request: () => ({ method: () => 'GET' }),
+      headers: () => ({ 'content-type': 'application/json;charset=utf-8', 'content-length': String(body.length) }),
+      body: async () => Buffer.from(body) });
+    // DataDome's tag holds the refused request while its challenge shows.
+    return new Promise(() => {});
+  };
+}
+function warnings() {
+  const lines = [];
+  const spy = mock.method(console, 'warn', line => { lines.push(String(line)); });
+  return { lines, restore: () => spy.mock.restore() };
+}
+
+test('a block DataDome holds returns the captured refusal at once, without waiting for the held request', async () => {
+  const { options, page, state, emit } = fixture();
+  page.evaluate = refuseAndHold(state, emit, refusal('captcha', 'bv'));
+  page.goto = async () => { await emit('requestfinished', { url: () => 'https://dd.auspost.com.au/js/' }); return { status: () => 200 }; };
+  const log = warnings();
+  try {
+    const result = await runAustraliaPostBrowser({ ...options, maxTimeout: 5000 });
+    assert.equal(result.status, 'success');
+    assert.ok(result.durationMs < 2000);
+    assert.deepEqual(result.capturedResponses.map(row => [row.status, row.body]), [[403, null]]);
+    assert.equal(state.closed, 1);
+    const [line, ...rest] = log.lines.map(text => JSON.parse(text)).filter(row => row.event === 'australia-post.refusal');
+    assert.equal(rest.length, 0);
+    const { durationMs, heldMs, ...fields } = line;
+    assert.ok(durationMs < 2000 && heldMs >= 0);
+    assert.deepEqual(fields, { level: 'warn', event: 'australia-post.refusal', host: 'auspost.com.au', status: 'success',
+      phase: 'response_metadata', proxied: false, api: '403', report: 'answered', key: 'none', refusal: 'block', ended: 'at_once' });
+    assert.doesNotMatch(log.lines.join('\n'), new RegExp(`${number}|synthetic`));
+  } finally { log.restore(); }
+});
+
+test('a deadline in capture preparation names what the capture saw', async () => {
+  for (const [body, words] of [[undefined, 'api=none; report=none; key=none; refusal=none'],
+    [refusal('interstitial'), 'api=403; report=none; key=none; refusal=device_check']]) {
+    const { options, page, state, emit } = fixture();
+    page.evaluate = body ? refuseAndHold(state, emit, body)
+      : async (_callback, args) => args ? new Promise(() => {}) : 'synthetic-browser';
+    const log = warnings();
+    try {
+      const result = await runAustraliaPostBrowser({ ...options, maxTimeout: 800 });
+      assert.equal(result.status, 'error');
+      assert.equal(result.reason, `Australia Post browser budget exhausted (phase=capture_preparation; ${words})`);
+      assert.equal(result.diagnostic.phase, 'capture_preparation');
+      assert.equal(result.diagnostic.refusal, body ? 'device_check' : 'none');
+      assert.equal(state.closed, 1);
+      const lines = log.lines.map(text => JSON.parse(text)).filter(row => row.event === 'australia-post.refusal');
+      assert.equal(lines.length, body ? 1 : 0);
+      if (body) {
+        assert.equal(lines[0].status, 'error');
+        assert.equal(lines[0].refusal, 'device_check');
+        assert.equal(Object.hasOwn(lines[0], 'ended'), false);
+      }
+      assert.doesNotMatch(JSON.stringify(result) + log.lines.join('\n'), new RegExp(`${number}|synthetic`));
+    } finally { log.restore(); }
   }
 });
