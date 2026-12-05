@@ -9,6 +9,12 @@ import { normalizeChinaPostNumber, parseChinaPostTraces, PROVIDER } from './pars
 import { CHINA_POST_WEB, CHINA_POST_WEB_FLAG, CHINA_POST_WEB_TRACE, parseChinaPostWebPreview } from './web.js';
 
 const BUDGET_MS = 15_000;
+/**
+ * Domestic numbers: the app answers them only with its request for a contact phone's digits, or with
+ * "no information", never with a history, so a tracker with the browser service reads the web preview
+ * without asking the app first.
+ */
+const DOMESTIC = /^(?:Z[SCA]\d{11}|98\d{11})$/;
 
 export class ChinaPostTracker {
   readonly #userAgent: string;
@@ -35,7 +41,8 @@ export class ChinaPostTracker {
     };
     return runSteps({ carrier: 'china-post', budgetMs,
       signal: context.signal, recorder: this.options.recorder }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => this.direct(number, { signal, budgetMs: remainingMs }).catch(error => failed(error, signal)) },
+      { id: 'direct', enabled: !(this.options.trawl && DOMESTIC.test(number)),
+        run: ({ signal, remainingMs }) => this.direct(number, { signal, budgetMs: remainingMs }).catch(error => failed(error, signal)) },
       { id: 'trawl', enabled: !!this.options.trawl,
         // The app can also give "no information" for mail the web preview holds.
         // Neither answer prevents the anonymous site from checking the number.

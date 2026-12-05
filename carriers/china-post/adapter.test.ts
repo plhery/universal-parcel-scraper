@@ -221,7 +221,7 @@ describe('China Post adapter', () => {
     ['empty check', [() => json('{"code":"000000","info":3}')], 'indeterminate'],
     ['empty trace', [open, () => json('{"code":"000000","info":null}')], 'indeterminate'],
   ] as const)('recovers the app %s through the anonymous preview and keeps its provenance', async (_name, replies, reason) => {
-    const number = 'ZS00000000001';
+    const number = NUMBER;
     const browserFetcher = vi.fn<typeof fetch>(async (_url, init) => {
       expect(init?.signal).toBeInstanceOf(AbortSignal);
       expect(JSON.parse(String(init?.body))).toMatchObject({ url: `https://www.ems.com.cn/queryList?mailNo=${number}`,
@@ -241,8 +241,22 @@ describe('China Post adapter', () => {
     expect(lookup).toHaveBeenCalledWith(expect.objectContaining({ finalStep: 'trawl', outcome: 'ok' }));
   });
 
+  it.each(['ZS00000000001', 'ZC00000000001', 'ZA00000000001', '9800000000001'])('reads the preview for the domestic number %s without asking the app', async (number) => {
+    const fetcher = transport();
+    const browserFetcher = vi.fn<typeof fetch>(async () => json(JSON.stringify({ tier: 3, status: 'success', statusCode: 200, html: '',
+      capturedResponses: [{ url: CHINA_POST_WEB_TRACE, status: 200, trackingNumberSubmitted: number, headers: {},
+        body: JSON.stringify({ success: true, match: true, scans: [{ number, time: '2030-01-02 12:30', code: 'O_051', state: '到达境外目的地' }] }),
+      }] })));
+    const step = vi.fn(), lookup = vi.fn();
+    const carrier = adapter({ fetcher, env: {}, recorder: { step, lookup },
+      trawl: new TrawlClient('http://browser.test', browserFetcher), browserExecutablePath: null });
+    await expect(carrier.track({ number })).resolves.toMatchObject({ current_stage: 'in_transit', history_truncated: true });
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(step.mock.calls.map(([row]) => [row.step, row.outcome])).toEqual([['trawl', 'ok']]);
+  });
+
   it('keeps an empty browser answer inconclusive after an empty app answer', async () => {
-    const number = 'ZS00000000001';
+    const number = NUMBER;
     const browserFetcher = vi.fn<typeof fetch>(async () => json(JSON.stringify({ tier: 3, status: 'success', statusCode: 200,
       html: '', capturedResponses: [{ url: CHINA_POST_WEB_FLAG, status: 200, trackingNumberSubmitted: number, headers: {},
         body: JSON.stringify({ success: false, reason: 'empty' }) }] })));

@@ -45,6 +45,9 @@ completed. A form that fails to initialise ends the lookup; reloading the page
 rarely brought it back. The tracker's scripts and styles, which a fresh context
 reads from China before the form appears, are kept between lookups as a browser
 cache would keep them. HTTP recognition continues to use the app alone.
+The app answers `ZS`, `ZC` and `ZA` numbers and domestic `98` waybills only with its request for
+the phone digits or "no information", never with a history, so tracking with TRAWL reads the
+preview for them without asking the app first.
 
 The character prompt is read one glyph at a time after removing coloured
 interference lines; a whole-line read can omit required clicks. Other prompt
