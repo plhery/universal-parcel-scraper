@@ -1,0 +1,76 @@
+{
+  "id": "goex",
+  "displayName": "Shianda Express",
+  "aliases": [
+    "时安达速递",
+    "时安达物流",
+    "Go Express New Zealand",
+    "GOEX NZ"
+  ],
+  "region": {
+    "countries": [
+      "NZ",
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#d7261e"
+  },
+  "selectable": true,
+  "timezone": "Pacific/Auckland",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "goex",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "weight"
+  ],
+  "portal": {
+    "url": "https://www.goex.co.nz/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "searchUrl": "https://www.goex.co.nz/track/",
+    "canaryUrl": "https://www.goex.co.nz/track/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "destination_country",
+      "parcel_count"
+    ],
+    "scraped": [
+      "history",
+      "location",
+      "destination_country",
+      "weight"
+    ],
+    "discarded": [
+      "status",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "delivery_tracking_number"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.goex.co.nz",
+        "goex.co.nz"
+      ],
+      "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+      "params": [
+        "cno"
+      ]
+    }
+  ],
+  "detection": []
+}
