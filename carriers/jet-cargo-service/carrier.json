@@ -1,0 +1,77 @@
+{
+  "id": "jet-cargo-service",
+  "displayName": "Jet Cargo Service",
+  "aliases": [
+    "Jet Cargo Service S.A.C.",
+    "JCS Perú"
+  ],
+  "region": {
+    "countries": [
+      "PE"
+    ]
+  },
+  "brand": {
+    "color": "#0b3c7d"
+  },
+  "selectable": true,
+  "timezone": "America/Lima",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "jet-cargo-service",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "weight"
+  ],
+  "portal": {
+    "url": "https://www.jetcargoservice.com/timeline/{trackingNumber}",
+    "searchUrl": "https://www.jetcargoservice.com/tracking",
+    "canaryUrl": "https://www.jetcargoservice.com/tracking",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "sender",
+      "receiver",
+      "receiver_address",
+      "signatory",
+      "parcel_count",
+      "weight",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "weight"
+    ],
+    "discarded": [
+      "sender",
+      "receiver",
+      "receiver_address",
+      "signatory",
+      "parcel_count",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.jetcargoservice.com",
+        "jetcargoservice.com"
+      ],
+      "path": "^/timeline/([^/?#]+)/?$"
+    }
+  ],
+  "detection": []
+}

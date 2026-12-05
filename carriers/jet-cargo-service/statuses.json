@@ -1,0 +1,11 @@
+{
+  "carrier": "jet-cargo-service",
+  "entries": [
+    {"wording": "Registrado en Origen", "stage": "accepted", "language": "es", "confirmedBy": "bundle", "note": "The tracker's first step, dated by the order's registration at the origin agency."},
+    {"wording": "Despachado a destino", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "The tracker's second step: the order left the origin agency for its destination."},
+    {"wording": "Recepcionado en agencia destino", "stage": "in_transit", "language": "es", "confirmedBy": "bundle", "note": "The tracker's third step: the destination agency received the order."},
+    {"wording": "Entregado al Consignatario", "stage": "delivered", "language": "es", "confirmedBy": "bundle", "note": "The tracker's last step: the consignee received the order."},
+    {"wording": "ENTREGADO", "stage": "delivered", "language": "es", "confirmedBy": "bundle", "note": "The order's state, estadooperacion, for which the tracker lights every step."},
+    {"wording": "Motivo no entrega", "stage": "failed_attempt", "language": "es", "confirmedBy": "bundle", "note": "The heading over the reasons a delivery failed, each with its date."}
+  ]
+}
