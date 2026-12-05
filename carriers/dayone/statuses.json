@@ -10,6 +10,8 @@
     {"wording": "Arrived at the origin international airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-26", "note": "At the airport of departure in China, before the flight."},
     {"wording": "Order processed by shipper", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Yanwen's record of the merchant's order data, the first scan."},
     {"wording": "SHIPPING INFORMATION RECEIVED", "stage": "registered", "language": "en", "confirmedBy": "live"},
+    {"wording": "Arrived at sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The destination network's arrival at its sorting centre."},
+    {"wording": "Package departed from sorting center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The destination network's departure from its sorting centre."},
     {"wording": "SHIPPING INFORMATION RECEIVED BY AUSTRALIA POST", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Australia Post's manifest, relayed: it comes after the parcel has moved and is no step back."},
     {"wording": "SHIPPING INFORMATION APPROVED BY AUSTRALIA POST", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Australia Post's manifest, relayed: it comes after the parcel has moved and is no step back."},
     {"wording": "Yanwen Pickup Scan", "stage": "accepted", "language": "en", "confirmedBy": "live"},
