@@ -1,0 +1,74 @@
+{
+  "id": "bincheng-international",
+  "displayName": "BCGJ",
+  "aliases": [
+    "彬诚国际",
+    "彬诚供应链",
+    "东莞市彬诚供应链管理有限公司",
+    "Bincheng International",
+    "DongGuan Bincheng Supply Chain Management"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1d7cff"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "bincheng-international",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10537&nos={trackingNumber}",
+    "searchUrl": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10537",
+    "canaryUrl": "https://mms.intelink.net.cn/oms/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "customer_reference",
+      "offset_timestamps"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "customer_reference"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
