@@ -706,6 +706,11 @@ describe('shared provider result', () => {
     expect(event('2026-01-07T10:02:00-05:00', 'Dropped off at Veho locker')).toMatchObject({ stage_source: 'none' });
   });
 
+  it("reads Veho's delivery that ran into a problem, as Ship24 relays it, as an exception", () => {
+    expect(event('2026-01-07T18:40:00-05:00', 'Package had delivery issue')).toMatchObject({ stage: 'exception', stage_source: 'wording:provider' });
+    expect(event('2026-01-07T18:40:00-05:00', 'Package had delivery issue resolved')).not.toMatchObject({ stage: 'exception' });
+  });
+
   it("reads a forwarder's export clearance, with its clock and its Chinese after it, as transit", () => {
     expect(event('2026-01-07T13:39:00+08:00', 'Export Cleared & Released. 2026-01-07 13:39:00, 出口报关放行'))
       .toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });

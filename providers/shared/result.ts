@@ -892,6 +892,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // Veho's own event for a parcel handed in at its facility (`droppedOffAtVeho`), in Ship24's words ("Dropped off at
   // Veho"), in transit as Veho's own map reads it.
   if (/^dropped off at veho[.!]?$/i.test(value)) return 'in_transit';
+  // Veho's own event for a delivery that ran into a problem (`packageHadDeliveryIssue`), in Ship24's words ("Package
+  // had delivery issue"), an exception as Veho's own map reads it.
+  if (/^package had (?:a )?delivery issue[.!]?$/i.test(value)) return 'exception';
   // A forwarder's export clearance, its clock and its Chinese ("出口报关放行") after it: the parcel leaves the country.
   if (/^export cleared (?:&|and) released\b/i.test(value)) return 'in_transit';
   // Aramex New Zealand's courier scanning the parcel on board for the round, as ParcelsApp relays it with its sentence

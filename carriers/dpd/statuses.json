@@ -212,6 +212,15 @@
       "note": "Scan code, seen on a German parcel before the line haul."
     },
     {
+      "code": "SPW",
+      "wording": "Your parcel is on our premises",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "Scan code, seen on Dutch parcels at a hub after HUS sent them on, like SPX."
+    },
+    {
       "code": "DLR",
       "wording": "We couldn't deliver your parcel and had to return it to the depot",
       "language": "en",
