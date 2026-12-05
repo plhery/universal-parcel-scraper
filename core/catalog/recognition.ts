@@ -141,10 +141,15 @@ export function recognitionCandidates(
   // A carrier the number points to but that cannot be asked about it keeps its
   // brand's other networks out when they share one lookup: DPD's guest API also
   // answers for DPD France's own parcels, which only DPD France's trace page
-  // reads, and would file one under DPD Switzerland.
+  // reads, and would file one under DPD Switzerland. So does one asked about a
+  // layout it issues itself (the numbers its browser lookup is worth), which reads
+  // that lookup for its brand: DPD France reads which unit sent the parcel.
+  const groupLookup = (carrier: string) => GROUP_LOOKUP_BRANDS.includes(carrierBrand(carrier) ?? '');
+  const leading = new Set(preferred.filter((carrier) => groupLookup(carrier) && ranks[carrier] !== undefined
+    && patterns.get(carrier)?.test(normalized) !== false && BROWSER_RECOGNITION_PATTERNS.get(carrier)?.test(normalized) === true));
   const shadowed = new Set(preferred
-    .filter((carrier) => ranks[carrier] === undefined
-      || (GROUP_LOOKUP_BRANDS.includes(carrierBrand(carrier) ?? '') && patterns.get(carrier)?.test(normalized) === false))
+    .filter((carrier) => ranks[carrier] === undefined || leading.has(carrier)
+      || (groupLookup(carrier) && patterns.get(carrier)?.test(normalized) === false))
     .map((carrier) => carrierBrand(carrier)).filter(Boolean));
   const country = options.countryHint?.trim().toUpperCase();
   const countryScore = (carrier: string) => {
@@ -180,7 +185,8 @@ export function recognitionCandidates(
   // A browser lookup is costly: a carrier names the numbers worth one (DPD France its own layouts, not every run of digits).
   const answers = (carrier: string) => patterns.get(carrier)?.test(normalized) ?? true;
   const asked = candidates.filter((carrier) => ranks[carrier] !== undefined && AUTOMATIC_CARRIER_IDS.has(carrier)
-    && carrierAdapter(carrier) !== 'universal' && answers(carrier) && !shadowed.has(carrierBrand(carrier)) && !options.skip?.(carrier));
+    && carrierAdapter(carrier) !== 'universal' && answers(carrier) && (leading.has(carrier) || !shadowed.has(carrierBrand(carrier)))
+    && !options.skip?.(carrier));
   const outsiders = new Set(asked.filter(outside));
   const lastResort = new Set(asked.filter((carrier) => outsiders.has(carrier) || offeredOnlyBy(carrier, 'lastResort')));
   const checks = new Map(asked.map((carrier) => [carrier, checkDigit(carrier, normalized, printed)]));

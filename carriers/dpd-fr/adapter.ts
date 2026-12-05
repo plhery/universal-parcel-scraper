@@ -29,8 +29,14 @@ const TRACKING_BASE = 'https://trace.dpd.fr/fr/trace';
 const TIMEZONE = 'Europe/Paris';
 /** DPD France's own numbers, which browser recognition reads on the trace page (its catalog `browserRecognition` pattern). */
 const OWN_LAYOUTS = /^(?:10\d{12}|250\d{13})$/;
-/** DPD France as DPD's group guest service names its country. */
-const FRANCE = { country: 'FR', name: 'DPD France', carrier: 'dpd-fr', zone: TIMEZONE };
+/** The ex-Exapaq depots' fourteen digits, which DPD's group service holds too. */
+const DEPOT_NUMBERS = /^10\d{12}$/;
+/**
+ * DPD France as DPD's group guest service names its country and, as `shipmentBUCode`, the business
+ * unit that sent a parcel: Germany's own parcels carry `001`, the Netherlands' `010`, Belgium's
+ * `034` and DPD France's `038`.
+ */
+const FRANCE = { country: 'FR', name: 'DPD France', carrier: 'dpd-fr', zone: TIMEZONE, sender: '038' };
 const DEFAULT_TIMEOUT_MS = 90_000;
 const DIRECT_TIMEOUT_MS = 20_000;
 /** The browser service keeps its own transport allowance on top of this budget. */
@@ -413,15 +419,17 @@ export const adapter: AdapterFactory = (environment) => {
     // The browser service's native scrape API, or a direct HTML GET without one.
     steps: ['direct', 'retry', 'trawl'],
     track: (input, context) => tracker.fetch(input.number, context, true),
-    // A parcel another DPD unit sent carries that unit's number. DPD's group service, which no
-    // challenge guards, places it at a French delivery depot. DPD France's own layouts are left to
-    // browser recognition: the group service need not hold them.
+    // DPD's group service, which no challenge guards, names DPD France as the unit that sent a
+    // parcel, or places another unit's parcel at a French delivery depot. It holds the ex-Exapaq
+    // depots' numbers, but a miss there leaves them to the trace page; the sixteen-digit labels are
+    // left to browser recognition.
     recognize: async (number, context) => {
       if (!accepted(() => normalizeDPDFranceTrackingNumber(number))) return { known: false };
-      if (OWN_LAYOUTS.test(normalizeDPDFranceTrackingNumber(number))) {
+      const normalized = normalizeDPDFranceTrackingNumber(number);
+      if (OWN_LAYOUTS.test(normalized) && !DEPOT_NUMBERS.test(normalized)) {
         throw new IndeterminateError('DPD France', 'Only the trace page settles DPD France\'s own numbers');
       }
-      return { known: await group.deliversIn(number, FRANCE, context) };
+      return { known: await group.deliversIn(number, FRANCE, context, DEPOT_NUMBERS.test(normalized)) };
     },
     // Cloudflare challenges every plain GET, so only the browser phase can ask DPD France. The trace page
     // shows only the requested parcel, on Paris time: its dated rows confirm the number.

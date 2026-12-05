@@ -213,9 +213,10 @@ describe('recognition candidates', () => {
       .toEqual(['dpd-be', 'dpd-nl', 'dpd-de', 'chronopost', 'dpd-at', 'seur', 'brt', 'dpd-uk', 'dpd-pt', 'dpd-hu', 'dpd-fr', 'dpd-pl']);
     // A selected carrier needs no recognition.
     expect(recognitionCandidates('1Z999AA10123456784')).toEqual([]);
-    // A DPD France depot: DPD France cannot be asked, and DPD Switzerland's or
-    // DPD Germany's group-wide answer would file its parcel under the wrong network.
-    expect(inside('10009999999980').map((candidate) => candidate.carrier)).toEqual(['seur', 'brt', 'anteraja']);
+    // A DPD France depot: DPD France reads DPD's group service for it, which says
+    // which unit sent the parcel, and DPD Switzerland's or DPD Germany's group-wide
+    // answer would file its parcel under the wrong network.
+    expect(inside('10009999999980').map((candidate) => candidate.carrier)).toEqual(['dpd-fr', 'seur', 'brt', 'anteraja']);
   });
 
   it('asks GLS France, then GLS Germany, then GLS Switzerland about a GLS number', () => {

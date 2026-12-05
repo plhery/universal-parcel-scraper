@@ -28,13 +28,20 @@ non-2xx statuses are indeterminate.
   published integration example), without selecting it.
 - HTTP recognition never reads the trace page: Cloudflare challenges every plain
   GET of it. It asks DPD's group guest service, through Belgium's unit as
-  [DPD Ireland](../dpd-ie/README.md) does, about another unit's fourteen digits, the number a
-  parcel sent to France from abroad keeps. It claims the parcel once that service places it at a
-  French delivery depot or past it; before the depot, the service's country can be the sender's,
-  so the answer is inconclusive. The trace page tracks the parcel by that number.
+  [DPD Ireland](../dpd-ie/README.md) does, about fourteen digits. The service names the
+  business unit that sent a parcel as `shipmentBUCode`: Germany's own parcels carry `001`, the
+  Netherlands' `010`, Belgium's `034` and DPD France's `038`. A parcel filed under `038` is DPD
+  France's wherever DPD places it. Another unit's number, the one a parcel sent to France from
+  abroad keeps, is claimed once the service places the parcel at a French delivery depot or past
+  it; before the depot, the service's country can be the sender's, so the answer is
+  inconclusive. The trace page tracks the parcel by that number.
+- The group service holds the ex-Exapaq depots' fourteen digits too, but the trace page can
+  hold a parcel the group's does not, so a miss there is inconclusive rather than not found.
+  Of the DPD networks, recognition asks DPD France alone about those numbers, since the others
+  would ask the same service.
 - The opt-in browser phase asks the trace page through the browser service about
-  the ex-Exapaq depots' fourteen digits and the sixteen-digit labels, which the
-  group service need not hold, so HTTP recognition leaves them to it. It does not
+  the ex-Exapaq depots' fourteen digits HTTP recognition leaves inconclusive and the
+  sixteen-digit labels, which the group service need not hold. It does not
   ask about every run of digits the rules suggest, which are more often other
   carriers'. The trace page's dated rows for the requested number confirm it.
 - Labels print the `250` number with a GS1 check digit as a sixteenth digit, and

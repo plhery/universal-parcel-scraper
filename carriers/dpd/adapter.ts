@@ -1054,15 +1054,22 @@ export class DPDTracker {
    * sent from another country there carries that country's number. Before the delivery depot, the
    * status's country can be the sender's, so that is inconclusive, as is a reply naming no
    * country. Another country, or a positive not-found, is false.
+   * A reply naming the unit's `sender` code as the shipment's business unit is the unit's
+   * parcel wherever DPD places it. For `own` numbers, the layouts the unit issues itself, a
+   * positive not-found is inconclusive: the unit's own tracker can hold a parcel the group's does not.
    */
-  async deliversIn(raw: string, unit: { country: string; name: string; carrier: string; zone: string },
-    context: TrackingContext = {}): Promise<boolean> {
+  async deliversIn(raw: string, unit: { country: string; name: string; carrier: string; zone: string; sender?: string },
+    context: TrackingContext = {}, own = false): Promise<boolean> {
     const trackingNumber = dpdParcelNumber(raw);
     if (!trackingNumber) return false;
     const lookup = lookupBudget(context, this.budgetMs, unit.carrier);
     try {
       const payload = await this.detailsWithFreshToken(trackingNumber, undefined, lookup);
       if (clean(payload.parcelNumber ?? payload.shipmentId) !== trackingNumber) return false;
+      if (unit.sender && known(payload.shipmentBUCode) === unit.sender) {
+        requireGuestActivity(payload, parseDPDTrackingApi(payload, trackingNumber, undefined, unit.zone));
+        return true;
+      }
       const current = isRecord(payload.status) ? payload.status : {};
       const country = known(current.countryCode).toUpperCase();
       if (/^[A-Z]{2}$/.test(country) && country !== unit.country) return false;
@@ -1072,7 +1079,10 @@ export class DPDTracker {
       requireGuestActivity(payload, parseDPDTrackingApi(payload, trackingNumber, undefined, unit.zone));
       return true;
     } catch (error) {
-      if (error instanceof DPDTrackingError) return false;
+      if (error instanceof DPDTrackingError) {
+        if (own) throw new IndeterminateError(unit.name, 'DPD\'s group service holds no parcel under the number');
+        return false;
+      }
       throw this.reported(error);
     }
   }

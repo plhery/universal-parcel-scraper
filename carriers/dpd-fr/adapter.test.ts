@@ -93,17 +93,25 @@ afterEach(() => vi.restoreAllMocks());
 /** Synthetic: another DPD unit's fourteen digits, as DPD's group service answers for them. */
 const GROUP_NUMBER = '06080000000001';
 
-/** DPD's group guest service answering for GROUP_NUMBER, placed in `countryCode` with `description` as its status. */
-function groupReply(countryCode: string, description: string) {
+/** Synthetic: an ex-Exapaq depot's fourteen digits. */
+const DEPOT_NUMBER = '10080000000001';
+
+/**
+ * DPD's group guest service answering for GROUP_NUMBER, placed in `countryCode` with `description` as its status,
+ * or for `number` filed under the business unit `unit`; a `null` details reply is DPD's positive not-found.
+ */
+function groupReply(countryCode: string, description: string, { number = GROUP_NUMBER, unit }: { number?: string; unit?: string } = {},
+  reply?: Response) {
   const details = JSON.parse(readFileSync(new URL('../dpd/fixtures/delivered-unverified.json', import.meta.url), 'utf8')) as
-    { parcelNumber: string; status: Record<string, unknown> };
+    { parcelNumber: string; shipmentId: string; shipmentBUCode: string; status: Record<string, unknown> };
   expect(details.parcelNumber).toBe(GROUP_NUMBER);
   Object.assign(details.status, { countryCode, description });
+  Object.assign(details, { parcelNumber: number, shipmentId: number }, unit ? { shipmentBUCode: unit } : {});
   return vi.spyOn(globalThis, 'fetch')
     .mockResolvedValueOnce(Response.json({ fid: 'unit-test-fid', authToken: { token: 'installation-token', expiresIn: '604800s' } }))
     .mockResolvedValueOnce(Response.json({ entries: { basic_dpd_token: 'dW5pdDp0ZXN0' } }))
     .mockResolvedValueOnce(Response.json({ access_token: 'unit-test-access-token', expires_in: 3600 }))
-    .mockResolvedValueOnce(Response.json(details));
+    .mockResolvedValueOnce(reply ?? Response.json(details));
 }
 
 it('reads the depot collection notice as ready for pickup', () => {
@@ -738,10 +746,11 @@ describe('DPD France adapter factory', () => {
     await expect(instance.recognizeWithBrowser!(other, { budgetMs: 30_000 })).rejects.toThrow('different shipment');
   });
 
-  it('is a browser recognition candidate for the ex-Exapaq depots\' fourteen digits only, never an HTTP one', () => {
-    // Synthetic: a 10xx depot's fourteen digits.
-    const number = '10080000000001';
-    expect(recognitionCandidates(number).map((candidate) => candidate.carrier)).not.toContain('dpd-fr');
+  it('is an HTTP recognition candidate for fourteen digits, and a browser one for the ex-Exapaq depots\' only', () => {
+    const number = DEPOT_NUMBER;
+    // DPD France reads DPD's group service for the brand: the other DPD networks, which ask the same service, stay out.
+    expect(recognitionCandidates(number).map((candidate) => candidate.carrier).filter((carrier) => carrier.startsWith('dpd')))
+      .toEqual(['dpd-fr']);
     // Another unit's fourteen digits are asked over HTTP, of DPD's group service, and never in a browser.
     expect(recognitionCandidates(GROUP_NUMBER).map((candidate) => candidate.carrier)).toContain('dpd-fr');
     expect(recognitionCandidates(GROUP_NUMBER, { phase: 'browser' }).map((candidate) => candidate.carrier)).not.toContain('dpd-fr');
@@ -770,11 +779,36 @@ describe('DPD France adapter factory', () => {
     await expect(instance.recognize!(GROUP_NUMBER, { budgetMs: 15_000 })).rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
-  it('leaves DPD France\'s own numbers to the trace page and asks nothing for a number it does not issue', async () => {
+  it('asks nothing for a number it does not issue', async () => {
     const fetcher = vi.spyOn(globalThis, 'fetch');
     const instance = adapter({ trawl: null, browserExecutablePath: null, recorder: recordingRecorder().recorder, env: {} });
-    await expect(instance.recognize!('10080000000001', { budgetMs: 15_000 })).rejects.toMatchObject({ kind: 'indeterminate' });
     await expect(instance.recognize!('84000000000001', { budgetMs: 15_000 })).resolves.toEqual({ known: false });
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('recognizes a parcel DPD\'s group service files under DPD France\'s business unit, wherever DPD places it', async () => {
+    const fetcher = groupReply('DE', 'DELIVERED', { number: DEPOT_NUMBER, unit: '038' });
+    const instance = adapter({ trawl: null, browserExecutablePath: null, recorder: recordingRecorder().recorder, env: {} });
+    await expect(instance.recognize!(DEPOT_NUMBER, { budgetMs: 15_000 })).resolves.toEqual({ known: true });
+    expect(String(fetcher.mock.calls[3]![0])).toContain(DEPOT_NUMBER);
+    groupReply('DE', 'DELIVERED', { unit: '038' });
+    await expect(adapter({ trawl: null, browserExecutablePath: null, recorder: recordingRecorder().recorder, env: {} })
+      .recognize!(GROUP_NUMBER, { budgetMs: 15_000 })).resolves.toEqual({ known: true });
+  });
+
+  it('reads an ex-Exapaq depot\'s number under another unit as it reads that unit\'s numbers', async () => {
+    groupReply('DE', 'DELIVERED', { number: DEPOT_NUMBER });
+    const instance = adapter({ trawl: null, browserExecutablePath: null, recorder: recordingRecorder().recorder, env: {} });
+    await expect(instance.recognize!(DEPOT_NUMBER, { budgetMs: 15_000 })).resolves.toEqual({ known: false });
+  });
+
+  it('leaves an ex-Exapaq depot\'s number the group service does not hold to the trace page', async () => {
+    groupReply('FR', 'DELIVERED', { number: DEPOT_NUMBER }, new Response('', { status: 404 }));
+    const instance = adapter({ trawl: null, browserExecutablePath: null, recorder: recordingRecorder().recorder, env: {} });
+    await expect(instance.recognize!(DEPOT_NUMBER, { budgetMs: 15_000 })).rejects.toMatchObject({ kind: 'indeterminate' });
+    // Another unit's number the group service does not hold is not DPD France's.
+    groupReply('FR', 'DELIVERED', {}, new Response('', { status: 404 }));
+    await expect(adapter({ trawl: null, browserExecutablePath: null, recorder: recordingRecorder().recorder, env: {} })
+      .recognize!(GROUP_NUMBER, { budgetMs: 15_000 })).resolves.toEqual({ known: false });
   });
 });
