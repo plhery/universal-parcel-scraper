@@ -26,7 +26,8 @@
     "adapter": "elta",
     "steps": [
       "direct",
-      "retry"
+      "retry",
+      "courier"
     ],
     "recognition": {
       "rank": 150

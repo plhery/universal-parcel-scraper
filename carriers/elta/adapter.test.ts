@@ -5,8 +5,8 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, ELTA_ENDPOINT, EltaTracker } from './adapter.js';
-import { parseElta } from './parser.js';
+import { adapter, ELTA_COURIER_ENDPOINT, ELTA_ENDPOINT, EltaTracker } from './adapter.js';
+import { parseElta, parseEltaCourier } from './parser.js';
 import { eltaScanStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -19,6 +19,11 @@ const fixture = (name: string): unknown => JSON.parse(text(name));
 const reply = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=UTF-8' } });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const carrier = (fetcher: typeof fetch) => adapter(environment(fetcher));
+// ELTA Courier's answer for a voucher it does not know, and for one with scans (synthetic station and clock).
+const courierUnknown = (number: string) => JSON.stringify({ status: 1, result: { [number]: { status: 0, result: 'wrong number' } } });
+const courierScans = (number: string) => JSON.stringify({ status: 1, result: { [number]: { status: 1, result: [
+  { date: '05-03-2026', time: '09:15', place: 'ΑΘΗΝΑ (Κ.Κ.)', status: 'Αποστολή βρίσκεται σε στάδιο μεταφοράς' },
+] } } });
 
 type Slot = { out_date: string; out_time: string; out_station: string; out_status_name: string };
 type Reply = [{ code: string; response: { out_flag: number | string; out_title: string; out_counter: number; out_status: Slot[] } }];
@@ -160,9 +165,10 @@ describe('ELTA tracking adapter', () => {
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });
     }
     expect(fetcher).not.toHaveBeenCalled();
-    const any = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => {
-      const code = new URLSearchParams(String(init!.body)).get('code[]')!;
-      return reply(text('not-found').replace(ABSENT, code));
+    const any = vi.fn<typeof fetch>().mockImplementation(async (url, init) => {
+      const form = new URLSearchParams(String(init!.body));
+      if (String(url) === ELTA_COURIER_ENDPOINT) return reply(courierUnknown(form.get('number')!));
+      return reply(text('not-found').replace(ABSENT, form.get('code[]')!));
     });
     for (const number of ['RR000000014DE', '123456789012']) {
       await expect(carrier(any).track({ number }), number).rejects.toMatchObject({ kind: 'not_found' });
@@ -170,11 +176,48 @@ describe('ELTA tracking adapter', () => {
   });
 
   it('recognizes a known item and the no-history notice, from plain HTTP', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(text('collected'))).mockResolvedValueOnce(reply(text('not-found')));
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(text('collected'))).mockResolvedValueOnce(reply(text('not-found')))
+      .mockResolvedValueOnce(reply(courierUnknown(ABSENT)));
     // A local clock dates the last activity without an instant.
     await expect(carrier(fetcher).recognize!(COLLECTED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-03-05T14:10:00', finished: true });
+    // Unknown to ELTA and to ELTA Courier.
     await expect(carrier(fetcher).recognize!(ABSENT)).resolves.toEqual({ known: false });
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([ELTA_ENDPOINT, ELTA_ENDPOINT, ELTA_COURIER_ENDPOINT]);
+  });
+
+  it('asks ELTA Courier for a voucher ELTA has no history for, and records the step', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(text('not-found'))).mockResolvedValueOnce(reply(courierScans(ABSENT)));
+    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
+    await expect(new EltaTracker({ fetcher, recorder }).fetch(ABSENT, { budgetMs: 1000 })).resolves.toEqual({
+      status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      last_status_text: 'Αποστολή βρίσκεται σε στάδιο μεταφοράς', last_update: null, last_update_local: '2026-03-05T09:15:00',
+      expected_delivery: null,
+      events: [{ local_time: '2026-03-05T09:15:00', description: 'Αποστολή βρίσκεται σε στάδιο μεταφοράς', location: 'ΑΘΗΝΑ (Κ.Κ.)',
+        stage: 'in_transit', stage_source: 'carrier_map' }],
+    });
+    const [url, init] = fetcher.mock.calls[1]!;
+    expect(String(url)).toBe(ELTA_COURIER_ENDPOINT);
+    expect(Object.fromEntries(new URLSearchParams(String(init!.body)))).toEqual({ number: ABSENT, s: '0' });
+    expect(recorder.step.mock.calls.map(([event]) => [event.step, event.outcome])).toEqual([['direct', 'not_found'], ['courier', 'ok']]);
+    // A definite answer from ELTA other than "no history" is not asked again.
+    const known = vi.fn<typeof fetch>().mockResolvedValue(reply(text('collected')));
+    await carrier(known).track({ number: COLLECTED });
+    expect(known).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps ELTA Courier's notices, other vouchers and failures apart from missing vouchers", () => {
+    expect(() => parseEltaCourier(JSON.parse(courierUnknown(ABSENT)), ABSENT)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    for (const [payload, kind] of [
+      [{ status: -1, result: 'Service unavailable' }, 'indeterminate'],
+      [{ status: 1, result: { [ABSENT]: { status: 2, result: 'Notice' } } }, 'indeterminate'],
+      [{ status: 1, result: { [ABSENT]: { status: 0, result: 'other' } } }, 'indeterminate'],
+      [{ status: 1, result: { [ABSENT]: { status: 1, result: [] } } }, 'indeterminate'],
+      [{ status: 1, result: { [COLLECTED]: { status: 0, result: 'wrong number' } } }, 'schema'],
+      [{ status: 1, result: { [ABSENT]: { status: 1, result: [{ date: '2026-03-05', time: '09:15', place: '', status: 'x' }] } } }, 'schema'],
+      [{ status: 0 }, 'schema'],
+    ] as const) {
+      expect(() => parseEltaCourier(payload, ABSENT), JSON.stringify(payload)).toThrow(expect.objectContaining({ kind }));
+    }
   });
 
   it.each([[403, 'challenge'], [429, 'rate_limited'], [404, 'transport'], [410, 'transport'], [500, 'indeterminate'], [503, 'maintenance']] as const)(

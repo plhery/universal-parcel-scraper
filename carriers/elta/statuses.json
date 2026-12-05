@@ -2,6 +2,7 @@
   "carrier": "elta",
   "entries": [
     {"wording": "Label printed by customer", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The sender's own label, before ELTA has the item."},
+    {"wording": "Αποστολή βρίσκεται σε στάδιο μεταφοράς", "stage": "in_transit", "language": "el", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "ELTA Courier's tracker, in Greek only: the voucher on its way from the station the scan names, days before ELTA's own tracker has any history for it."},
     {"wording": "Item deposited at ELTA", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The sender handed the item in at the post office the scan names, minutes after the label; then it goes on in transit."},
     {"wording": "Arrival at the airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At Athens airport's hub, after the domestic legs of an item leaving Greece."},
     {"wording": "For dispatch abroad", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At Athens airport's hub two days after its arrival there: the item readied to leave Greece."},

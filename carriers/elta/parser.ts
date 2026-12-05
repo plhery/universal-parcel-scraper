@@ -89,7 +89,12 @@ export function parseElta(payload: unknown, rawNumber: string): CarrierResult {
     events.push(event);
   });
   if (!events.length) throw new IndeterminateError(PROVIDER, 'ELTA returned no scans');
-  // Newest first, as the tracker lists them; equal clocks keep its order.
+  return eltaResult(events);
+}
+
+/** Scans newest first, staged, with the item's stage and pickup point. */
+function eltaResult(events: CarrierEvent[]): CarrierResult {
+  // Newest first, as the trackers list them; equal clocks keep their order.
   if (listsNewestFirst(events) === false) events.reverse();
   events.sort((left, right) => right.local_time! > left.local_time! ? 1 : right.local_time! < left.local_time! ? -1 : 0);
 
@@ -127,4 +132,58 @@ export function parseElta(payload: unknown, rawNumber: string): CarrierResult {
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
+}
+
+// ELTA Courier's tracker answers each voucher it was asked with a status: 1 with its scans, 2 with a notice,
+// another with "wrong number", which its page shows as no entry for the number.
+const COURIER_DAY = /^(\d{2})-(\d{2})-(\d{4})$/;
+const COURIER_TIME = /^\d{2}:\d{2}$/;
+
+/** ELTA Courier's date ("02-12-2026") and time ("13:42") as a wall clock. They carry no offset. */
+function courierClock(day: string, time: string): string | null {
+  const match = COURIER_DAY.exec(day);
+  if (!match || !COURIER_TIME.test(time)) return null;
+  return wallClock(`${match[3]}${match[2]}${match[1]}`, time.replace(':', ''));
+}
+
+/**
+ * ELTA Courier's reply for one voucher, the tracker that has a courier parcel's first scans before
+ * ELTA's own tracker has any. The reply names the voucher it answers for.
+ */
+export function parseEltaCourier(payload: unknown, rawNumber: string): CarrierResult {
+  const number = normalizeEltaNumber(rawNumber);
+  if (!isRecord(payload)) throw new SchemaError(PROVIDER, 'ELTA Courier returned an invalid reply');
+  const status = flagOf(payload.status);
+  // -1 carries a message the page shows instead of any voucher.
+  if (status === -1) throw new IndeterminateError(PROVIDER, 'ELTA Courier returned a notice instead of the voucher');
+  if (status !== 1 || !isRecord(payload.result)) throw new SchemaError(PROVIDER, 'ELTA Courier returned an invalid reply');
+  const entries = Object.entries(payload.result);
+  if (entries.length !== 1 || entries[0]![0].trim().toUpperCase() !== number || !isRecord(entries[0]![1])) {
+    throw new SchemaError(PROVIDER, 'ELTA Courier answered for a different voucher');
+  }
+  const item = entries[0]![1];
+  const flag = flagOf(item.status);
+  if (flag === 2) throw new IndeterminateError(PROVIDER, 'ELTA Courier returned a notice instead of the voucher history');
+  if (flag !== 1) {
+    if (clean(item.result, 100).toLowerCase() === 'wrong number') throw new NotFoundError(PROVIDER);
+    throw new IndeterminateError(PROVIDER, 'ELTA Courier did not return the voucher history');
+  }
+  const rows = item.result;
+  if (!Array.isArray(rows) || rows.length > MAX_SLOTS) throw new SchemaError(PROVIDER, 'ELTA Courier returned an invalid voucher history');
+  const events: CarrierEvent[] = [];
+  const seen = new Set<string>();
+  for (const row of rows) {
+    if (!isRecord(row)) throw new SchemaError(PROVIDER, 'ELTA Courier returned an invalid scan');
+    const time = courierClock(clean(row.date, 16), clean(row.time, 16));
+    const description = clean(row.status, 300);
+    if (!time || !description) throw new SchemaError(PROVIDER, 'ELTA Courier returned a scan without a clock or wording');
+    const place = clean(row.place, 160);
+    const event: CarrierEvent = { local_time: time, description, ...(place ? { location: place } : {}) };
+    const identity = JSON.stringify(event);
+    if (seen.has(identity)) continue;
+    seen.add(identity);
+    events.push(event);
+  }
+  if (!events.length) throw new IndeterminateError(PROVIDER, 'ELTA Courier returned no scans');
+  return eltaResult(events);
 }

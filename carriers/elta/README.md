@@ -11,9 +11,15 @@ code and asks for English (`in_lang=2`). No account, cookie, key or browser is n
 that fails to reach ELTA is sent once more within the budget.
 
 The reply must name the whole requested code. A code without history comes back with the notice
-"No Tracking History", and only that notice is a missing item. Another notice, an empty reply, a
-block page, HTTP errors and malformed replies keep their own failure kinds. Recognition uses the
-same lookup.
+"No Tracking History". Another notice, an empty reply, a block page, HTTP errors and malformed
+replies keep their own failure kinds. Recognition uses the same lookup.
+
+A courier voucher can have scans on ELTA Courier's tracker days before ELTA's has any, so a code
+ELTA has no history for is asked there next (`courier`), with the rest of the budget. Its search
+page posts `number` to `https://www.elta-courier.gr/track.php`, which answers JSON for each
+voucher: status 1 with its scans, 2 with a notice, and otherwise "wrong number", which the page
+shows as no entry for the number. Only "wrong number" there, after ELTA's "No Tracking History",
+is a missing item.
 
 ELTA Courier is now part of ELTA, and ELTA's tracker answers its parcels from the same records as
 ELTA Courier's own tracker on `www.elta-courier.gr`.
@@ -51,9 +57,10 @@ the item ready for collection, while it waits there or once it was collected the
 The tracker keeps an item's history for a limited time, after which the item answers like an
 unknown code. The twelve-digit codes have not been seen with live history.
 
-ELTA Courier's tracker answers `POST /track.php` with a `number` field, in Greek only. It shows
-the voucher's creation and the courier's pickup, which ELTA's tracker leaves out, and leaves out
-the attempted-delivery notices ELTA's tracker shows. The adapter does not read it.
+ELTA Courier's tracker answers in Greek only, with the date and time apart (`05-03-2026`,
+`09:15`), kept as wall times like ELTA's. It shows the voucher's first scans, which ELTA's
+tracker leaves out, and leaves out the attempted-delivery notices ELTA's tracker shows, so it is
+read only when ELTA has no history. Greek wording the map does not know goes to the shared rules.
 
 ## Links
 
