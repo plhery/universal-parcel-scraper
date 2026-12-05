@@ -1,7 +1,8 @@
 # NACEX
 
-Tracks composite agency/shipment references through the anonymous Spanish portal.
-Other reference formats and international detail modes use universal providers.
+Tracks composite agency/shipment references through the anonymous Spanish portal,
+on its domestic and international detail pages, which share one layout. Other
+reference formats use universal providers.
 
 ## How it works
 

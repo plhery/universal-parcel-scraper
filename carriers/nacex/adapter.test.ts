@@ -304,8 +304,15 @@ describe('NACEX direct tracking', () => {
     await expect(adapter(environment(outage as unknown as typeof fetch)).recognize!(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
-  it('rejects different, duplicated, credentialed or international redirect parameters before requesting them', async () => {
-    const paths = [detailPath(OTHER), detailPath().replace('estado=1', 'estado='), detailPath().replace('internacional=0', 'internacional=1'),
+  it('follows the redirect to a shipment\'s international detail page, which has the same layout', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(freshSession())
+      .mockResolvedValueOnce(redirect(detailPath().replace('internacional=0', 'internacional=1'))).mockResolvedValueOnce(response());
+    expect(await new NacexTracker({ fetcher: fetcher as unknown as typeof fetch }).fetch(NUMBER)).toMatchObject({ status: 'delivered' });
+    expect(String(fetcher.mock.calls[2]?.[0])).toContain('internacional=1');
+  });
+
+  it('rejects different, duplicated, credentialed or unknown redirect parameters before requesting them', async () => {
+    const paths = [detailPath(OTHER), detailPath().replace('estado=1', 'estado='), detailPath().replace('internacional=0', 'internacional=2'),
       detailPath().replace('externo=N', 'externo=S'), detailPath().replace('usr=null', 'usr=private'), detailPath().replace('pas=null', 'pas=private'),
       detailPath() + '&agencia_origen=9900', detailPath() + '&other=1', detailPath() + '#fragment',
       'https://other.test' + detailPath(), 'https://user:password@www.nacex.es' + detailPath(),

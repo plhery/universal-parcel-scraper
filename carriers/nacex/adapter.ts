@@ -26,6 +26,9 @@ function htmlText(response: Response, bytes: Uint8Array): string {
   return decodeText(bytes, charset?.startsWith('utf') ? 'utf-8' : 'windows-1252');
 }
 
+// The portal sends a shipment to its domestic (0) or international (1) detail page; both have the same layout.
+const INTERNATIONAL = new Set(['0', '1']);
+
 function detailUrl(location: string | null, number: string): URL {
   if (!location || location.length > 2_000) throw new SchemaError('NACEX', 'NACEX returned an incomplete redirect');
   let url: URL;
@@ -34,7 +37,7 @@ function detailUrl(location: string | null, number: string): URL {
   if (url.origin !== ORIGIN || url.username || url.password || url.hash || url.pathname !== '/seguimientoDetalle.do'
     || [...url.searchParams.keys()].some(key => !DETAIL_KEYS.has(key) || url.searchParams.getAll(key).length !== 1)
     || url.searchParams.get('agencia_origen') !== agency || url.searchParams.get('numero_albaran') !== albaran
-    || !/^\d{1,2}$/.test(url.searchParams.get('estado') ?? '') || url.searchParams.get('internacional') !== '0'
+    || !/^\d{1,2}$/.test(url.searchParams.get('estado') ?? '') || !INTERNATIONAL.has(url.searchParams.get('internacional') ?? '')
     || url.searchParams.get('externo') !== 'N' || url.searchParams.get('usr') !== 'null' || url.searchParams.get('pas') !== 'null') {
     throw new SchemaError('NACEX', 'NACEX returned a different or unsupported shipment redirect');
   }
