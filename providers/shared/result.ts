@@ -315,7 +315,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   if (/deliver(?:ed)? to (?:the )?(?:local carrier|delivery partner|post office|distributor)|delivered by (?:the )?airline/i.test(description)) return 'in_transit';
   if (/\bhanded over to (?:the )?local (?:postal (?:authority|operator|service)|carrier|delivery (?:agent|partner))\b/i.test(description)) return 'in_transit';
   // DHL's "Available for pickup shortly", its German "In Kürze in Filiale abholbereit" and "Ready for pickup next business
-  // day" are the way to the outlet, as DHL's own map reads them.
+  // day" are the way to the outlet, as DHL's own map reads them. So is "Forwarding to outlet", its English of
+  // "Weiterleitung an Filiale" as Ship24 relays it.
+  if (/^forwarding to (?:the )?(?:retail )?outlet[.!]?$/i.test(description)) return 'in_transit';
   if (/will be available for (?:pickup|collection)|\bavailable for (?:pick ?up|collection) (?:shortly|soon)\b|\bin k(?:ü|ue|u)rze\b[^.]*\babholbereit\b|\bready for (?:pick ?up|collection) (?:on )?(?:the )?next (?:business|working) day\b/i.test(description)) return 'in_transit';
   // InPost's steps as aggregators relay them, as its own map reads them: a logistics centre taking the parcel in on
   // the way, after the courier's collection and again on each round trip, and its hand-over to the courier for delivery.
@@ -616,6 +618,9 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^the shipment (?:has been|was) taken over by hermes in .{1,80}? and is (?:being )?prepared for (?:the )?further shipping[.!]?$/i.test(value)) return 'accepted';
   // Hermes Germany's hub steps in an aggregator's English, and the aggregator's label for an inbound one.
   if (/^shipment added to loading unit[.!]?$|^received at hub: in motherbag[.!]?$|^shipment received[.!]?$|^the shipment (?:has been|was) prepared for (?:the )?further shipping\b/i.test(value)) return 'in_transit';
+  // PostNL bagging an item for its line after the sorting centre (status 3178), as ParcelsApp relays it on a Spring GDS
+  // parcel and as Spring GDS's own map reads it.
+  if (/^item is nested to commercial bag[.!]?$/i.test(value)) return 'in_transit';
   // Hermes Germany's delivery to the safe place its recipient booked, which the aggregator pairs with its "Delivered".
   if (/^the shipment was left at a drop-off location[.!]?$/i.test(value)) return 'delivered';
   // A line carrier taking the parcel from the seller's or forwarder's warehouse, as GlobalEco's, ExMate's and Huiyi
