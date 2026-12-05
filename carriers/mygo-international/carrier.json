@@ -1,0 +1,73 @@
+{
+  "id": "mygo-international",
+  "displayName": "MYGO",
+  "aliases": [
+    "迈购国际",
+    "深圳迈购国际供应链管理有限责任公司",
+    "Mygo International",
+    "Shenzhen Mygo International Logistics"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#fb9108"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "mygo-international",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10652&nos={trackingNumber}",
+    "searchUrl": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10652",
+    "canaryUrl": "https://mms.intelink.net.cn/oms/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "customer_reference",
+      "offset_timestamps"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "customer_reference"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

@@ -25,8 +25,8 @@ Recognition asks the same lookup.
   (`/ord/pod/status/guest/list?company=10487`) names it; the rest take the shared wording rules. The record's latest
   status code stages the order when no row does. `取消出货放行`, a release withdrawn, has no stage on purpose.
 - The same platform serves DFSJ ([dingfeng-shiji](../dingfeng-shiji)), 11000Miles ([jidi-11000miles](../jidi-11000miles)),
-  RSD ([rsd-express](../rsd-express)) and BCGJ ([bincheng-international](../bincheng-international)) under their own
-  company ids.
+  RSD ([rsd-express](../rsd-express)), BCGJ ([bincheng-international](../bincheng-international)) and MYGO
+  ([mygo-international](../mygo-international)) under their own company ids.
 
 ## Limitations
 
