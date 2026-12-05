@@ -1665,6 +1665,7 @@ import { statusMap as costaCourier } from '../../carriers/costa-courier/status.j
 import { statusMap as abecargoExpress } from '../../carriers/abecargo-express/status.js';
 import { statusMap as extraequipaje } from '../../carriers/extraequipaje/status.js';
 import { statusMap as globalexs } from '../../carriers/globalexs/status.js';
+import { statusMap as chiaoInternational } from '../../carriers/chiao-international/status.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
@@ -2512,6 +2513,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'abecargo-express': abecargoExpress,
   extraequipaje,
   globalexs,
+  'chiao-international': chiaoInternational,
 };
 
 /** The carrier the app files the universal providers' scans under. */

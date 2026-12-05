@@ -1,0 +1,72 @@
+{
+  "id": "chiao-international",
+  "displayName": "CHIAO",
+  "aliases": [
+    "驰澳国际供应链",
+    "驰澳国际",
+    "CHIAO International Supply Chain"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#11408b"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "chiao-international",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10487&nos={trackingNumber}",
+    "searchUrl": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10487",
+    "canaryUrl": "https://mms.intelink.net.cn/oms/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "customer_reference",
+      "offset_timestamps"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "customer_reference"
+    ],
+    "unavailable": [
+      "eta",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
