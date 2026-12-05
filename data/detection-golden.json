@@ -89032,6 +89032,14 @@
     ]
   },
   {
+    "input": "AO999999995KZ",
+    "carrier": "kazpost",
+    "confidence": "high",
+    "candidates": [
+      "kazpost"
+    ]
+  },
+  {
     "input": "AP00808868960945",
     "carrier": "aliexpress",
     "confidence": "high",
@@ -113980,6 +113988,14 @@
     "confidence": "high",
     "candidates": [
       "elta"
+    ]
+  },
+  {
+    "input": "PD999999995KZ",
+    "carrier": "kazpost",
+    "confidence": "high",
+    "candidates": [
+      "kazpost"
     ]
   },
   {

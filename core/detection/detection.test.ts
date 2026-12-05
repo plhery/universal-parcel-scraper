@@ -271,7 +271,7 @@ describe('Russian S10 items', () => {
 });
 
 describe('Kazakh S10 items', () => {
-  it.each(['CP999999995KZ', 'EL999999995KZ', 'GH999999995KZ', 'LA999999995KZ', 'RR999999995KZ', 'UU999999995KZ'])('names Kazpost, which tracks %s abroad', (number) => {
+  it.each(['AO123456785KZ', 'CP999999995KZ', 'EL999999995KZ', 'GH999999995KZ', 'LA999999995KZ', 'PD123456785KZ', 'RR999999995KZ', 'UU999999995KZ'])('names Kazpost, which tracks %s', (number) => {
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'kazpost', confidence: 'high', candidates: ['kazpost'] });
     expect(recognitionAskedCarriers(number)).toEqual([]);
   });

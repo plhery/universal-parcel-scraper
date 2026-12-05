@@ -904,7 +904,7 @@
     "reason": "The Nigerian issuer suffix suggests NIPOST but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
   },
   {
-    "shape": "C, E, G, L, R or U then A9{9}KZ with a valid S10 check digit",
+    "shape": "A, C, E, G, L, P, R or U then A9{9}KZ with a valid S10 check digit",
     "carriers": [
       "chronopost",
       "kazpost"

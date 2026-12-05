@@ -271,6 +271,30 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a Kazakh letter the app tracked: UU, nine digits and KZ, which Kazpost's tracker answered with its scans. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "AO999999995KZ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-05",
+      "expect": {
+        "carrier": "kazpost",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a Kazakh parcel the app tracked: AO, nine digits and KZ, which Kazpost's tracker answered with its arrival at a post office. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "PD999999995KZ",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-05",
+      "expect": {
+        "carrier": "kazpost",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a Kazakh parcel the app tracked: PD, nine digits and KZ, which Kazpost's tracker answered with its scans. Its serial sits far beyond the range in use."
     }
   ]
 }

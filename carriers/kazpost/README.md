@@ -49,8 +49,8 @@ from any post with a valid check digit, which the API looks up as it does Kazpos
 anything else is invalid without a request.
 
 Kazpost's tracker returns the journey of the items it sends abroad: parcels, EMS, letters,
-registered items and its `G` and `U` series. So `kazpost-own` names Kazpost for S10 codes ending
-`KZ` that start C, E, G, L, R or U, as for the neighbouring posts. For the other `KZ` codes the
+registered items and its `A`, `G`, `P` and `U` series. So `kazpost-own` names Kazpost for S10 codes ending
+`KZ` that start A, C, E, G, L, P, R or U, as for the neighbouring posts. For the other `KZ` codes the
 issuer does not establish who delivers them: they stay with the generic postal carrier, and
 `kazpost-s10`, at low confidence, makes preflight ask Kazpost about them. Mail from abroad reaches Kazpost when a caller
 or a provider names it. The samples and their sources are in [`numbers.json`](numbers.json).
