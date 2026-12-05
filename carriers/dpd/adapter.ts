@@ -59,7 +59,7 @@ const TIMEZONE = 'Europe/Zurich';
 const JADLOG_SEARCH_URL = 'https://www.jadlog.com.br/jadlog/home';
 
 /** A guest business unit: `businessUnit=DPD-<country>`, unless the unit has a selector of its own. */
-export type DPDCountry = 'CH' | 'DE' | 'BE' | 'NL' | 'HU' | 'IT' | 'BR';
+export type DPDCountry = 'CH' | 'DE' | 'BE' | 'NL' | 'HU' | 'IT' | 'BR' | 'AR';
 
 /**
  * What the unit changes beyond its selector: the carrier a lookup is filed
@@ -84,9 +84,11 @@ const UNITS: Readonly<Record<DPDCountry, {
   IT: { carrier: 'brt', name: 'BRT', adjective: 'Italian', zone: 'Europe/Rome' },
   // The group's network in Brazil is Jadlog's, which the myJadlog app reads under this selector.
   BR: { carrier: 'jadlog', name: 'Jadlog', adjective: 'Brazilian', zone: 'America/Sao_Paulo', selector: 'JADLOG' },
+  // The guest service reads DPD Argentina's unit apart: it does not find European parcels under it.
+  AR: { carrier: 'dpd-ar', name: 'DPD Argentina', adjective: 'Argentine', zone: 'America/Argentina/Buenos_Aires' },
 };
 /** Units read through the guest API alone, with no page or app tier after it. */
-const GUEST_ONLY: ReadonlySet<DPDCountry> = new Set(['BE', 'NL', 'HU', 'IT', 'BR']);
+const GUEST_ONLY: ReadonlySet<DPDCountry> = new Set(['BE', 'NL', 'HU', 'IT', 'BR', 'AR']);
 /** The business unit code Geopost's replies give Jadlog's parcels. */
 const JADLOG_UNIT = '060';
 /** Guest statuses at the delivery depot or after it. Before it, the status's country can be the sender's. */
@@ -353,7 +355,7 @@ function storedTime(value: string, zoneId: unknown, unitZone: string): ParsedTim
 /**
  * Guest API timestamps: an explicit offset wins, then the zone DPD names for
  * that scan, then the unit's zone (Swiss time but for Belgium, the
- * Netherlands, Hungary and Italy). Unparsable values keep their raw text.
+ * Netherlands, Hungary, Italy, Brazil and Argentina). Unparsable values keep their raw text.
  *
  * The sync keys stored events on this exact string. When the instant is the
  * one the adapter read before (with `storedZoneId`, the unit's zone for
@@ -884,7 +886,7 @@ export class DPDTracker {
     // DPD checks the postcode against the recipient's, and the service this
     // adapter asks also answers for parcels delivered in other countries: any
     // country's postcode goes through. The German unit reads German deliveries.
-    // DPD Hungary's and Jadlog's catalog entries ask for none.
+    // DPD Hungary's, DPD Argentina's and Jadlog's catalog entries ask for none.
     const resolvedPostcode = deliveryPostcodeText(postcode);
     if (resolvedPostcode && !(this.country === 'DE' ? /^\d{5}$/ : DELIVERY_POSTCODE).test(resolvedPostcode)) {
       throw new InvalidInputError('DPD', this.country === 'DE'
@@ -991,7 +993,10 @@ export class DPDTracker {
           : this.country === 'IT'
             ? `https://www.mybrt.it/it/mybrt/my-parcels/search?parcelNumber=${trackingNumber}`
             // Jadlog's own page shows a parcel only after a CAPTCHA: its search page is the link.
-            : this.country === 'BR' ? JADLOG_SEARCH_URL : dpdTrackingUrl(trackingNumber);
+            : this.country === 'BR' ? JADLOG_SEARCH_URL
+              // The link DPD Argentina's tracking box opens.
+              : this.country === 'AR' ? `https://www.dpdgroup.com/ar/mydpd/my-parcels/track?lang=ES&parcelNumber=${trackingNumber}`
+                : dpdTrackingUrl(trackingNumber);
     return result;
   }
 
@@ -1107,7 +1112,7 @@ export class DPDTracker {
   /**
    * The Swiss page and the German app can answer after Cloudflare's challenge
    * or DPD's rate limit, so those stay inconclusive for them. Belgium, the
-   * Netherlands, Hungary, Italy and Brazil have no tier after the guest API, and report them as what they are.
+   * Netherlands, Hungary, Italy, Brazil and Argentina have no tier after the guest API, and report them as what they are.
    */
   private reported(error: unknown): unknown {
     if (!GUEST_ONLY.has(this.country) || !(error instanceof Error)) return error;

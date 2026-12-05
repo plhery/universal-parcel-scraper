@@ -1,0 +1,60 @@
+{
+  "id": "dpd-ar",
+  "displayName": "DPD Argentina",
+  "aliases": [],
+  "region": {
+    "countries": [
+      "AR"
+    ]
+  },
+  "brand": {
+    "color": "#dc0032"
+  },
+  "selectable": true,
+  "timezone": "America/Argentina/Buenos_Aires",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "dpd-ar",
+    "steps": [
+      "direct"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "eta",
+    "delivered_at",
+    "provider_code"
+  ],
+  "portal": {
+    "url": "https://www.dpdgroup.com/ar/mydpd/my-parcels/track?lang=ES&parcelNumber={trackingNumber}",
+    "searchUrl": "https://www.dpd.com/ar/es/",
+    "helpUrl": "https://www.dpd.com/ar/es/servicio-al-cliente/",
+    "canaryUrl": "https://www.dpd.com/ar/es/",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "history",
+      "eta",
+      "delivered_at",
+      "provider_code"
+    ],
+    "discarded": [],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "dpdgroup.com",
+        "dpd.com"
+      ],
+      "pathPattern": "^/ar(?:/|$)",
+      "params": [
+        "parcelNumber",
+        "parcelnumber"
+      ]
+    }
+  ],
+  "detection": []
+}
