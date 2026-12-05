@@ -108752,6 +108752,38 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "todd-international": {
+    "displayName": "TODD International Express",
+    "color": "#333333",
+    "aliases": [
+      "托得国际速运",
+      "托得国际"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "todd-international",
+      "localClocks": true
+    },
+    "trackingUrlTemplate": "http://www.cntodd.top/track?waybillnumber={trackingNumber}",
+    "trackingSearchUrl": "http://www.cntodd.top/track",
+    "linkRules": [
+      {
+        "domains": [
+          "www.cntodd.top"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "waybillnumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "togo-post": {
     "displayName": "La Poste du Togo",
     "color": "#004ba8",
@@ -132077,6 +132109,7 @@ export const CARRIER_IDS = [
   "tobkk",
   "tocinda",
   "today-kr",
+  "todd-international",
   "togo-post",
   "tolos",
   "tomadica",
@@ -135959,6 +135992,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "tobkk": [],
   "tocinda": [],
   "today-kr": [],
+  "todd-international": [],
   "togo-post": [],
   "tolos": [],
   "tomadica": [],

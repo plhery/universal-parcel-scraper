@@ -2612,6 +2612,7 @@ import { adapter as tntIt } from '../carriers/tnt-it/adapter.js';
 import { adapter as tobkk } from '../carriers/tobkk/adapter.js';
 import { adapter as tocinda } from '../carriers/tocinda/adapter.js';
 import { adapter as todayKr } from '../carriers/today-kr/adapter.js';
+import { adapter as toddInternational } from '../carriers/todd-international/adapter.js';
 import { adapter as tomadica } from '../carriers/tomadica/adapter.js';
 import { adapter as tonami } from '../carriers/tonami/adapter.js';
 import { adapter as tondaGlobal } from '../carriers/tonda-global/adapter.js';
@@ -5776,6 +5777,7 @@ export const REGISTRY: RegistryDefinition = {
     "tobkk": tobkk,
     "tocinda": tocinda,
     "today-kr": todayKr,
+    "todd-international": toddInternational,
     "tomadica": tomadica,
     "tonami": tonami,
     "tonda-global": tondaGlobal,
@@ -9555,6 +9557,7 @@ export const REGISTRY: RegistryDefinition = {
     "tobkk": "tobkk",
     "tocinda": "tocinda",
     "today-kr": "today-kr",
+    "todd-international": "todd-international",
     "togo-post": "universal",
     "tolos": "universal",
     "tomadica": "tomadica",
