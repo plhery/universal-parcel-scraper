@@ -1,0 +1,85 @@
+{
+  "id": "bangguotianxia",
+  "displayName": "Bangguo Tianxia",
+  "aliases": [
+    "BANGGUOTIANXIA",
+    "邦国天下",
+    "邦国天下货运",
+    "深圳邦国天下货运代理有限公司",
+    "BGTX"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#c8161d"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "bangguotianxia",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "service_name",
+    "destination_country",
+    "canonical_tracking_number"
+  ],
+  "portal": {
+    "url": "https://bgtx56.kingtrans.cn/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
+    "searchUrl": "https://bgtx56.kingtrans.cn/WebTrack",
+    "canaryUrl": "https://bgtx56.kingtrans.cn/WebTrack",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "service_name",
+      "destination_country",
+      "canonical_tracking_number",
+      "delivery_tracking_number",
+      "customer_reference",
+      "weight",
+      "parcel_count"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "service_name",
+      "destination_country",
+      "canonical_tracking_number"
+    ],
+    "discarded": [
+      "delivery_tracking_number",
+      "customer_reference",
+      "weight",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "delivered_at",
+      "offset_timestamps"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "bgtx56.kingtrans.cn"
+      ],
+      "pathPattern": "^/WebTrack$",
+      "params": [
+        "bills"
+      ]
+    }
+  ],
+  "detection": []
+}

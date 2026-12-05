@@ -599,6 +599,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   'chengzhi-supply-chain': ['TEST0000000001'],
   'bafang-dingsheng': ['TEST0000000001'],
   'beitai-international': ['TEST0000000001'],
+  bangguotianxia: ['TEST0000000001'],
   'manzhouli-yuanhao': ['TEST0000000001'],
   sinodidi: ['TEST0000000001'],
   slicity: ['TEST0000000001'],
