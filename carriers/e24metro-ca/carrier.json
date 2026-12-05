@@ -24,7 +24,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "recognition": {
+      "rank": 89
+    }
   },
   "capabilities": [
     "history",
@@ -58,5 +61,12 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "e24metro-ca-1",
+      "pattern": "^(?=(?:\\d*[A-F]){2})[0-9A-F]{14}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    }
+  ]
 }

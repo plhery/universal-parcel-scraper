@@ -1,5 +1,6 @@
-import { fareyeAdapter, fareyeSearchPage, fareyeSearchUrl, fareyeStatusesUrl, FarEyeTracker, type FarEyeOptions } from './fareye.js';
-import { E24_ORIGIN, E24_TENANT } from './parser.js';
+import { accepted, recognizeFromLookup, type AdapterFactory } from '../../core/adapter/index.js';
+import { fareyeSearchPage, fareyeSearchUrl, fareyeStatusesUrl, FarEyeTracker, type FarEyeOptions } from './fareye.js';
+import { E24_ORIGIN, E24_TENANT, normalizeE24Number } from './parser.js';
 
 export { E24_ORIGIN, E24_SEARCH_KEY, normalizeE24Number, parseE24 } from './parser.js';
 
@@ -22,5 +23,12 @@ export class E24Tracker extends FarEyeTracker {
   }
 }
 
-// No recognition: no detection rule offers E24 for its numbers, which share the shape of other hexadecimal ids.
-export const adapter = fareyeAdapter(E24_TENANT);
+export const adapter: AdapterFactory = (environment) => {
+  const tracker = new E24Tracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
+  return {
+    id: E24_TENANT.carrier, recordsSteps: true, steps: ['direct', 'retry'],
+    track: (input, context) => tracker.fetch(input.number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+      () => accepted(() => normalizeE24Number(number))),
+  };
+};

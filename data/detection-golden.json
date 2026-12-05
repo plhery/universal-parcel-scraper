@@ -47406,8 +47406,13 @@
   {
     "input": "363C38-8B1AA496",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "e24metro-ca"
+    ],
+    "asked": [
+      "e24metro-ca"
+    ]
   },
   {
     "input": "36406704",
@@ -49619,10 +49624,12 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "e24metro-ca",
       "kuayuan-express"
     ],
     "asked": [
-      "kuayuan-express"
+      "kuayuan-express",
+      "e24metro-ca"
     ]
   },
   {
@@ -83026,8 +83033,13 @@
   {
     "input": "9336E1-D96ECADC",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "e24metro-ca"
+    ],
+    "asked": [
+      "e24metro-ca"
+    ]
   },
   {
     "input": "935911449-0",
@@ -100345,7 +100357,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "e24metro-ca",
       "fastship-th"
+    ],
+    "asked": [
+      "e24metro-ca"
     ]
   },
   {

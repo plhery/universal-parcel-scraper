@@ -8,7 +8,11 @@ tracked on FarEye, a delivery management platform, at `tracking-ca.fareye.co`.
 
 An E24 number is six and eight hexadecimal digits joined by a dash. The tracker finds a parcel only by
 that exact form in capitals; the adapter takes the digits with or without the dash, in either case, and
-writes them so. Other hexadecimal ids share the shape, so no rule names E24 and a declared gap says why.
+writes them so. Other hexadecimal ids share the shape, so detection only suggests E24 for fourteen
+hexadecimal digits with at least two letters, and recognition asks E24 for a lookup in Canada, elsewhere
+only once the others have missed (`servedCountriesOnly`). Written without the dash, a number with fewer
+letters reads as a shipper's reference, a letter and digits, or as any fourteen-digit number, so no rule
+takes it.
 The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Retrieval

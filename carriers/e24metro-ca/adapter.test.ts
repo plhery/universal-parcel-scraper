@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, E24_SEARCH, E24_SEARCH_KEY, E24_STATUSES, E24Tracker } from './adapter.js';
 import { e24Token, normalizeE24Number, parseE24 } from './parser.js';
@@ -30,6 +32,19 @@ describe('E24 numbers', () => {
       expect(() => normalizeE24Number(other), other).toThrow('six and eight hexadecimal digits');
     }
   });
+
+  it('suggests E24 for fourteen hexadecimal digits with two letters, and recognition asks it for a lookup in Canada', () => {
+    // Synthetic numbers.
+    for (const number of ['9ABCDE99999999', '9abcde-99999999', 'A9999999999B99']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['e24metro-ca'] });
+      expect(recognitionAskedCarriers(number, { countryHint: 'CA' }), number).toEqual(['e24metro-ca']);
+    }
+    for (const hint of ['US', 'DE', 'IT']) expect(recognitionAskedCarriers('9ABCDE99999999', { countryHint: hint }), hint).not.toContain('e24metro-ca');
+    // A letter and digits is a shipper's reference; digits alone, any fourteen-digit number.
+    for (const number of ['A9999999999999', '9999999999999B', '99999999999999', '9ABCDE9999999', '9ABCDE999999999', '9ABCDG99999999']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('e24metro-ca');
+    }
+  });
 });
 
 describe('E24 tracking adapter', () => {
@@ -50,6 +65,16 @@ describe('E24 tracking adapter', () => {
     const fetcher = replies(() => text(read('not-found.txt')));
     await expect(carrier(fetcher).track({ number: INVENTED })).rejects.toMatchObject({ kind: 'not_found' });
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("recognizes a parcel the search finds, not one it answers NO URL FOUND for, and asks nothing about another shape", async () => {
+    await expect(carrier(replies(() => text(read('search.txt')))).recognize!(DELIVERED)).resolves.toMatchObject({ known: true });
+    const missing = replies(() => text(read('not-found.txt')));
+    await expect(carrier(missing).recognize!(INVENTED)).resolves.toMatchObject({ known: false });
+    expect(missing).toHaveBeenCalledTimes(1);
+    const unasked = replies(() => text(read('search.txt')));
+    await expect(carrier(unasked).recognize!('AM010034806')).resolves.toEqual({ known: false });
+    expect(unasked).not.toHaveBeenCalled();
   });
 
   it('keeps refusals, block pages, error replies and redirects apart from a missing parcel', async () => {

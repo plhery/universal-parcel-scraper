@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import type { TrackingContext } from '../../core/adapter/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import {
   ChallengeError, IndeterminateError, MaintenanceError, NoHistoryError, NotFoundError, SchemaError, TransportError,
@@ -234,12 +234,3 @@ export class FarEyeTracker {
     ]);
   }
 }
-
-/** A merchant's adapter on its FarEye search page, without recognition. */
-export const fareyeAdapter = (tenant: FarEyeTenant): AdapterFactory => (environment) => {
-  const tracker = new FarEyeTracker(tenant, { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
-  return {
-    id: tenant.carrier, recordsSteps: true, steps: ['direct', 'retry'],
-    track: (input, context) => tracker.fetch(input.number, context),
-  };
-};

@@ -20,6 +20,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "e24metro-ca",
           "fastship-th"
         ]
       },

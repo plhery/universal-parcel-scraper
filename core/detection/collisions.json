@@ -9190,5 +9190,37 @@
       "360lion"
     ],
     "reason": "J&T Express Mexico's waybills, which its high rule claims. 360Lion's parcels to Mexico carry them for the last mile and its tracker follows them from the earlier legs, so 360Lion is listed among the origins."
+  },
+  {
+    "shape": "FDA, nine digits and CA",
+    "carriers": [
+      "e24metro-ca",
+      "fastship-th"
+    ],
+    "reason": "FastShip's numbers use only the letters A, C, D and F, so they read as fourteen hexadecimal digits, E24's numbers without their dash. E24 takes them too: recognition asks it for a lookup in Canada, and elsewhere only once the others have missed."
+  },
+  {
+    "shape": "3, three letters from A to F, a date and five digits",
+    "carriers": [
+      "e24metro-ca",
+      "kuayuan-express"
+    ],
+    "reason": "Kuayuan Express numbers whose three letters fall between A and F read as fourteen hexadecimal digits, E24's numbers without their dash. E24 takes them too: recognition asks it for a lookup in Canada, and elsewhere only once the others have missed."
+  },
+  {
+    "shape": "Paperfly's fourteen-character date-led number with letters from A to F",
+    "carriers": [
+      "e24metro-ca",
+      "paperfly"
+    ],
+    "reason": "A Paperfly date-led number of fourteen characters whose two letters fall between A and F reads as fourteen hexadecimal digits, E24's numbers without their dash. Paperfly's layout names Paperfly, so recognition does not ask E24."
+  },
+  {
+    "shape": "CC and twelve digits",
+    "carriers": [
+      "e24metro-ca",
+      "relais-colis"
+    ],
+    "reason": "A Relais Colis CC number with twelve digits reads as fourteen hexadecimal digits, E24's numbers without their dash. The CC prefix names Relais Colis, so recognition does not ask E24."
   }
 ]

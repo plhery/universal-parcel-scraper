@@ -35456,14 +35456,21 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "America/Toronto",
     "tracking": {
       "mode": "automatic",
-      "adapter": "e24metro-ca"
+      "adapter": "e24metro-ca",
+      "recognitionRank": 89
     },
     "canaryUrl": "https://tracking-ca.fareye.co/universal-search",
     "trackingUrlTemplate": "https://tracking-ca.fareye.co/universal-search?encodedString=Qg8NNI2PxmSa3TWy2asu6u3MzTI0ThS54ELjfozEWy2Wvg%3D%3D&lang=en&param1={trackingNumber}",
     "trackingSearchUrl": "https://tracking-ca.fareye.co/universal-search?encodedString=Qg8NNI2PxmSa3TWy2asu6u3MzTI0ThS54ELjfozEWy2Wvg%3D%3D&lang=en",
     "helpUrl": "https://www.metroscg.com/contact-us/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^(?=(?:\\d*[A-F]){2})[0-9A-F]{14}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
+      }
+    ]
   },
   "eac-cn": {
     "displayName": "EAC",
@@ -133678,7 +133685,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "e-fun-logistics": [],
   "e-pick": [],
   "e-suda": [],
-  "e24metro-ca": [],
+  "e24metro-ca": ["e24metro-ca-1"],
   "eac-cn": [],
   "eagle-air-freight": [],
   "early-bird": ["early-bird-1"],
