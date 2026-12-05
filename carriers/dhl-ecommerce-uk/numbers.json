@@ -170,7 +170,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       },
       "note": "The fourteen-digit shipment number DHL prints as its example for the UK parcel network."
@@ -549,7 +550,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       }
     },

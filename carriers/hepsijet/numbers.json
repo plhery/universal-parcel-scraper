@@ -150,7 +150,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       },
       "note": "Customer complaint on Şikayetvar's HepsiJET page quoting it as the tracking number of a shipment sent with HepsiJET."
@@ -189,7 +190,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       },
       "note": "Customer complaint on Şikayetvar quoting it as the tracking number of a parcel sent with HepsiJET."

@@ -58,6 +58,13 @@
       "checksum": "gs1"
     },
     {
+      "id": "russian-post-domestic",
+      "pattern": "^[1-46]\\d{13}$",
+      "confidence": "low",
+      "checksum": "gs1",
+      "servedCountryLookupsOnly": true
+    },
+    {
       "id": "russian-post-own",
       "pattern": "^[CELR][A-Z]\\d{9}RU$",
       "confidence": "high",

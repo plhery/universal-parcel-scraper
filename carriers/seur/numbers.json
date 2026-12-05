@@ -720,7 +720,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       },
       "note": "Tracking number in a complaint about a locker drop-off; SEUR's tracker returns its history."

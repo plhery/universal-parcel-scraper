@@ -153,7 +153,8 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
-          "mylerz"
+          "mylerz",
+          "russian-post"
         ]
       },
       "note": "Archived lookup on Mylerz's own tracker address; the capture was not opened (the tracker is a script app whose shell shows no history)."
@@ -231,7 +232,8 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
-          "mylerz"
+          "mylerz",
+          "russian-post"
         ]
       },
       "note": "Archived lookup on Mylerz's own tracker address; the capture was not opened (the tracker is a script app whose shell shows no history)."

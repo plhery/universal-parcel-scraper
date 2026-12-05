@@ -359,7 +359,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       },
       "note": "Reported under GLS Austria in a generic customer or order-number field; the identifier role is unresolved.",

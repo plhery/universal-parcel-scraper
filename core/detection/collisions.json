@@ -2084,9 +2084,10 @@
       "gls-nl",
       "hermes-de",
       "dpd-pl",
-      "dpd-at"
+      "dpd-at",
+      "russian-post"
     ],
-    "reason": "Hermes Germany parcel numbers share this numeric length with the DPD networks, GLS Netherlands and these carriers, so number shape alone cannot identify a carrier. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed."
+    "reason": "Hermes Germany parcel numbers share this numeric length with the DPD networks, GLS Netherlands and these carriers, so number shape alone cannot identify a carrier. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
   },
   {
     "shape": "14 digits",
@@ -2587,9 +2588,10 @@
       "jadlog",
       "gls-nl",
       "dpd-pl",
-      "dpd-at"
+      "dpd-at",
+      "russian-post"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too; Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. Chronopost's rule leaves out the 10 depots, DPD France's. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too; Xpressbees's low rule takes those starting 1 or 9. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. Chronopost's rule leaves out the 10 depots, DPD France's. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
   },
   {
     "shape": "14 digits that fail the Hermes checksum, ending 7, 8 or 9",
@@ -2612,9 +2614,10 @@
       "jadlog",
       "gls-nl",
       "dpd-pl",
-      "dpd-at"
+      "dpd-at",
+      "russian-post"
     ],
-    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks, GLS Netherlands and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks, GLS Netherlands and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
   },
   {
     "shape": "14 digits",
@@ -2738,9 +2741,10 @@
       "jadlog",
       "gls-nl",
       "hermes-de",
-      "dpd-at"
+      "dpd-at",
+      "russian-post"
     ],
-    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks, Hermes Germany, GLS Netherlands and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks, Hermes Germany, GLS Netherlands and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
   },
   {
     "shape": "14 digits",
@@ -2764,9 +2768,10 @@
       "chronopost",
       "jadlog",
       "gls-nl",
-      "dpd-at"
+      "dpd-at",
+      "russian-post"
     ],
-    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
   },
   {
     "shape": "14 digits",
@@ -2791,9 +2796,10 @@
       "mondial-relay",
       "jadlog",
       "gls-nl",
-      "dpd-at"
+      "dpd-at",
+      "russian-post"
     ],
-    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
   },
   {
     "shape": "14 digits",
@@ -2890,9 +2896,10 @@
       "jadlog",
       "gls-nl",
       "dpd-pl",
-      "dpd-at"
+      "dpd-at",
+      "russian-post"
     ],
-    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too, and REX Indonesia's takes its waybills that start 22201. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed."
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex, Delhivery and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too, and REX Indonesia's takes its waybills that start 22201. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
   },
   {
     "shape": "14 digits",
@@ -2959,6 +2966,30 @@
       "dpd-pt",
       "dpd-hu",
       "chronopost",
+      "jadlog",
+      "gls-nl",
+      "dpd-pl",
+      "dpd-at",
+      "russian-post"
+    ],
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
+  },
+  {
+    "shape": "14 digits, ending 7, 8 or 9",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-uk",
+      "hermes-de",
+      "seur",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
       "mondial-relay",
       "jadlog",
       "gls-nl",
@@ -2966,6 +2997,31 @@
       "dpd-at"
     ],
     "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed."
+  },
+  {
+    "shape": "14 digits, ending 7, 8 or 9",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-uk",
+      "hermes-de",
+      "seur",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "mondial-relay",
+      "jadlog",
+      "gls-nl",
+      "dpd-pl",
+      "dpd-at",
+      "russian-post"
+    ],
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
   },
   {
     "shape": "7 followed by thirteen digits, ending 7, 8 or 9",
@@ -3326,6 +3382,33 @@
       "jadlog",
       "gls-nl",
       "dpd-pl",
+      "dpd-at",
+      "russian-post"
+    ],
+    "reason": "Nova Poshta waybills overlap other numeric families; a valid Hermes checksum cannot establish carrier ownership. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
+  },
+  {
+    "shape": "14-digit Nova Poshta family passing the Hermes checksum",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "delhivery",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-uk",
+      "hermes-de",
+      "nova-poshta",
+      "seur",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "mondial-relay",
+      "jadlog",
+      "gls-nl",
+      "dpd-pl",
       "dpd-at"
     ],
     "reason": "Nova Poshta waybills overlap other numeric families; a valid Hermes checksum cannot establish carrier ownership. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed."
@@ -3336,6 +3419,32 @@
       "brt",
       "ciblex",
       "delhivery",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-uk",
+      "hermes-de",
+      "nova-poshta",
+      "seur",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "mondial-relay",
+      "jadlog",
+      "gls-nl",
+      "dpd-pl",
+      "dpd-at",
+      "russian-post"
+    ],
+    "reason": "Nova Poshta waybills overlap other numeric families; a valid Hermes checksum cannot establish carrier ownership. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
+  },
+  {
+    "shape": "14-digit Nova Poshta family passing the Hermes checksum, ending 7, 8 or 9",
+    "carriers": [
+      "brt",
+      "ciblex",
       "dpd",
       "dpd-be",
       "dpd-nl",
@@ -3377,9 +3486,10 @@
       "jadlog",
       "gls-nl",
       "dpd-pl",
-      "dpd-at"
+      "dpd-at",
+      "russian-post"
     ],
-    "reason": "Nova Poshta waybills overlap other numeric families; a valid Hermes checksum cannot establish carrier ownership. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed."
+    "reason": "Nova Poshta waybills overlap other numeric families; a valid Hermes checksum cannot establish carrier ownership. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
   },
   {
     "shape": "RLAI and eight digits",
@@ -6782,9 +6892,10 @@
       "jadlog",
       "gls-nl",
       "dpd-pl",
-      "dpd-at"
+      "dpd-at",
+      "russian-post"
     ],
-    "reason": "Anteraja ranges overlap other carriers. Its low-confidence suggestion requires the guest API to confirm the whole waybill. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed."
+    "reason": "Anteraja ranges overlap other carriers. Its low-confidence suggestion requires the guest API to confirm the whole waybill. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
   },
   {
     "shape": "7 followed by thirteen digits",
@@ -7335,9 +7446,10 @@
       "jadlog",
       "gls-nl",
       "dpd-pl",
-      "dpd-at"
+      "dpd-at",
+      "russian-post"
     ],
-    "reason": "Mylerz barcodes are fourteen digits starting 63, which fit the other carriers' fourteen-digit rules; some also pass the Hermes checksum. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed."
+    "reason": "Mylerz barcodes are fourteen digits starting 63, which fit the other carriers' fourteen-digit rules; some also pass the Hermes checksum. Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
   },
   {
     "shape": "16 digits starting 688001, 688002 or 688005",
@@ -8424,9 +8536,10 @@
       "jadlog",
       "gls-nl",
       "dpd-pl",
-      "dpd-at"
+      "dpd-at",
+      "russian-post"
     ],
-    "reason": "best-express-my numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed."
+    "reason": "best-express-my numbers of this shape fall in each of these carriers' rules; recognition asks them in turn. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. russian-post takes numbers of this shape too."
   },
   {
     "shape": "^\\d{12}$",

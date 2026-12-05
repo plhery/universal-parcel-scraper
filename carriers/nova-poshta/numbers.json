@@ -105,7 +105,8 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
-          "nova-poshta"
+          "nova-poshta",
+          "russian-post"
         ]
       },
       "note": "Inbound parcel from China; the official tracker returned its air, customs and redirected locker history."
@@ -189,7 +190,8 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
-          "nova-poshta"
+          "nova-poshta",
+          "russian-post"
         ]
       },
       "note": "Domestic waybill booked at a pickup point; the official tracker returned its history."
@@ -231,7 +233,8 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
-          "nova-poshta"
+          "nova-poshta",
+          "russian-post"
         ]
       },
       "note": "Address delivery the recipient redirected to a branch; the official tracker returned its history."
@@ -397,7 +400,8 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
-          "nova-poshta"
+          "nova-poshta",
+          "russian-post"
         ]
       },
       "note": "Inbound parcel published beside its Nova Post Global reference; the official tracker returned its customs and redirection history."
@@ -481,7 +485,8 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
-          "nova-poshta"
+          "nova-poshta",
+          "russian-post"
         ]
       },
       "note": "Inbound parcel from China; the official tracker returned its air and customs history."
@@ -524,7 +529,8 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
-          "nova-poshta"
+          "nova-poshta",
+          "russian-post"
         ]
       },
       "note": "Inbound parcel from China; the official tracker returned its air and customs history."
@@ -771,7 +777,8 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
-          "nova-poshta"
+          "nova-poshta",
+          "russian-post"
         ]
       },
       "note": "Multi-piece waybill of the 2070 family sent from Poland; the official tracker returned its customs history."

@@ -156,7 +156,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       },
       "note": "Archived lookup on myHermes.at; the opened capture shows a PaketShop drop-off, logistics-centre scans in Austria and the parcel out for delivery."
@@ -195,7 +196,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       },
       "note": "Archived lookup on myHermes.at; the opened capture shows the parcel sorted in Austria and delivered to a mailbox."
@@ -513,6 +515,7 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
+          "russian-post",
           "xpressbees"
         ]
       },

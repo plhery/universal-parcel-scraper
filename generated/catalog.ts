@@ -94309,6 +94309,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "preferred": true
       },
       {
+        "pattern": "^[1-46]\\d{13}$",
+        "confidence": "low",
+        "checksum": "gs1",
+        "servedCountryLookupsOnly": true
+      },
+      {
         "pattern": "^[CELR][A-Z]\\d{9}RU$",
         "confidence": "high",
         "checksum": "s10"
@@ -135926,7 +135932,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "runforint": [],
   "runner-express": [],
   "rush-247-courier": [],
-  "russian-post": ["russian-post-1","russian-post-own","russian-post-s10"],
+  "russian-post": ["russian-post-1","russian-post-domestic","russian-post-own","russian-post-s10"],
   "rwanda-post": [],
   "rxo": [],
   "ryder-last-mile": [],

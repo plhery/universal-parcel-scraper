@@ -3,6 +3,7 @@ import { recognitionAskedCarriers, recognitionCandidates } from '../catalog/reco
 import { isCttExpressTrackingNumber } from './cttExpress.js';
 import { checksumRejections, detectCarrierMatch, parseTrackingInput } from './index.js';
 import { carrierIdFromName } from '../catalog/hints.js';
+import { askedOnlyWhenNamed } from '../testing/recognition.js';
 
 describe('S10-shaped numbers', () => {
   it.each(['RR999999987TY', 'RR999999987MI', 'RR999999987XX', 'RR999999987GO', 'RR999999987YW', 'RR999999987CS', 'RR999999987EN', 'RR999999987MB',
@@ -439,7 +440,25 @@ describe('Russian Post domestic numbers', () => {
     expect(match).toMatchObject({ carrier: 'unknown', confidence: 'low' });
     expect(match.candidates?.[0]).toBe('russian-post');
     expect(match.candidates).toContain('dpd');
-    for (const number of ['80123456789017', '40123456789010', '8012345678901', '801234567890180']) {
+    for (const number of ['80123456789017', '8012345678901', '801234567890180']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('russian-post');
+    }
+  });
+
+  it('suggests Russian Post for a postcode first and a passing GS1 check digit, asked only for a Russian lookup or when a provider names it', () => {
+    // The accepting office's postcode starts 1, 2, 3, 4 or 6.
+    for (const number of ['10100099999999', '40123456789010', '63000099999994']) {
+      const match = detectCarrierMatch(number);
+      expect(match, number).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+      expect(match.candidates, number).toContain('russian-post');
+      expect(match.candidates?.[0], number).not.toBe('russian-post');
+      // Only a carrier whose own layout the number matches, DPD France for 101…, comes before it.
+      expect(recognitionAskedCarriers(number, { countryHint: 'RU' }).slice(0, 2), number).toContain('russian-post');
+      for (const countryHint of [undefined, 'FR', 'DE', 'BY']) {
+        expect(askedOnlyWhenNamed(number, 'russian-post', { countryHint }), `${number} ${countryHint}`).toBe(true);
+      }
+    }
+    for (const number of ['10100099999998', '50000099999990', '70000099999994', '91000099999997', '00000099999995', '1010009999999']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('russian-post');
     }
   });

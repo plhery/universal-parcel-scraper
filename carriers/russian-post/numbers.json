@@ -184,7 +184,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       },
       "note": "A user comment on gdeposylka's Russian Post page gives it as the tracking number."
@@ -221,7 +222,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       },
       "note": "An open-source Russian Post SDK's README tracks it as its example; its first six digits are the accepting office's postcode."
@@ -260,6 +262,7 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
+          "russian-post",
           "xpressbees"
         ]
       },
@@ -301,6 +304,7 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
+          "russian-post",
           "xpressbees"
         ]
       },
@@ -341,6 +345,7 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
+          "russian-post",
           "xpressbees"
         ]
       },
@@ -379,7 +384,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       },
       "note": "Looked up on Russian Post's own tracker, as an archived address shows; the capture was not opened. Its first six digits are the accepting office's postcode."
@@ -419,7 +425,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       },
       "note": "Looked up on Russian Post's own tracker, as an archived address shows; the capture was not opened. Its first six digits are the accepting office's postcode."
@@ -458,7 +465,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       },
       "note": "Looked up on Russian Post's own tracker, as an archived address shows; the capture was not opened. Its first six digits are the accepting office's postcode."

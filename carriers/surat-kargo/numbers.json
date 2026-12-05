@@ -35,7 +35,8 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
-          "jadlog"
+          "jadlog",
+          "russian-post"
         ]
       },
       "note": "An archived lookup on Sürat Kargo's own tracker; the capture shows the parcel at its delivery branch."
@@ -235,7 +236,8 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
-          "nova-poshta"
+          "nova-poshta",
+          "russian-post"
         ]
       },
       "note": "Looked up on Sürat Kargo's own tracker, as an archived address shows; the capture was not opened."
@@ -316,6 +318,7 @@
           "dpd-uk",
           "gls-nl",
           "jadlog",
+          "russian-post",
           "xpressbees"
         ]
       },

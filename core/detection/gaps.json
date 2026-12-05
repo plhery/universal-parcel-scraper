@@ -4174,12 +4174,6 @@
     "reason": "RXO tracking numbers seen in public complaints are RXO and fifteen letters and digits. RXO publishes no format and its tracker also takes retailers' order ids, so the adapter answers explicit selection and RXO's links."
   },
   {
-    "carrier": "russian-post",
-    "pattern": "^\\d{14}$",
-    "kind": "by_design",
-    "reason": "Fourteen digits outside the 80 range are shared by several carriers, and nothing in the number points to Russian Post."
-  },
-  {
     "carrier": "saco-shipping-line",
     "kind": "open",
     "reason": "Published SACO house bills include multiple layouts and can carry the SSLL carrier code. Select SACO Shipping Line explicitly."

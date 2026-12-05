@@ -94304,6 +94304,12 @@
         "preferred": true
       },
       {
+        "pattern": "^[1-46]\\d{13}$",
+        "confidence": "low",
+        "checksum": "gs1",
+        "servedCountryLookupsOnly": true
+      },
+      {
         "pattern": "^[CELR][A-Z]\\d{9}RU$",
         "confidence": "high",
         "checksum": "s10"
