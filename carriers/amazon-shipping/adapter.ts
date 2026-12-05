@@ -70,7 +70,27 @@ function eventKey(raw: JsonObject): string {
     .join(' ');
 }
 
-function eventDescription(key: string, classified: ClassifiedStatus): string {
+/**
+ * Where a delivery was left, from the delivery's `subReasonCode`: Amazon Shipping's documented
+ * detail codes (DeliveredToMailSlot and the like), which the tracker writes in upper snake case
+ * (DELIVERED_TO_MAIL_SLOT). Its page names the place beside the delivery.
+ */
+const DELIVERED_PLACES: ReadonlyMap<string, string> = new Map([
+  ['deliveredtomailslot', 'Delivered to the letterbox'],
+  ['deliveredtoporch', 'Delivered to the front porch or front door'],
+  ['deliveredtoreardoor', 'Delivered to the rear porch or rear door'],
+  ['deliveredtoneighbor', 'Delivered to a neighbour'],
+  ['deliveredtoreceptionist', 'Delivered to reception'],
+  ['deliveredtomailroom', 'Delivered to the mailroom'],
+  ['deliveredtogarage', 'Delivered to the garage'],
+  ['deliveredtogarden', 'Delivered to the garden'],
+  ['deliveredtogreenhouse', 'Delivered to the greenhouse'],
+  ['deliveredtoshed', 'Delivered to the shed'],
+  ['deliveredtobehindwheeliebin', 'Delivered behind the wheelie bin'],
+]);
+
+function eventDescription(key: string, classified: ClassifiedStatus, subReason: unknown): string {
+  if (classified.stage === 'delivered') return DELIVERED_PLACES.get(statusKey(subReason)) ?? classified.description;
   if (key.includes('creationconfirmed')) return 'Shipment information received';
   if (key.includes('pickupdone') || key.includes('detailpickedup')) return 'Shipment picked up';
   // Out-for-delivery scans carry the string id of the delivery centre's arrival; the code decides.
@@ -179,7 +199,7 @@ function parseEvent(raw: JsonObject): ParsedEvent | null {
     event: {
       ...(time ? { time: time.iso } : clockText ? { provider_time_text: clockText } : {}),
       ...(eventLocation ? { location: eventLocation } : {}),
-      description: eventDescription(key, classified),
+      description: eventDescription(key, classified, raw.subReasonCode),
       stage: classified.stage,
       ...(code ? { provider_code: code } : {}),
     },
@@ -336,10 +356,14 @@ export function parseAmazonShippingTrackingResponse(payload: unknown, zone: stri
   const delivery = delivered
     ? parsedEvents.find((item) => item.classified.stage === 'delivered' && item.event.time)?.event.time
     : undefined;
+  // The delivery scan's text names where the parcel was left.
+  const deliveryText = delivered
+    ? parsedEvents.find((item) => item.classified.stage === 'delivered')?.event.description
+    : undefined;
   return {
     status: active.status,
     current_stage: active.stage,
-    last_status_text: active.description,
+    last_status_text: deliveryText ?? active.description,
     last_update: events[0]?.time ?? fallbackUpdate?.iso ?? null,
     // The promise's day is the recipient's, which a US number does not place.
     expected_delivery: delivered || !expected || !zone ? null : DateTime.fromMillis(expected.timestamp, { zone }).toISODate(),

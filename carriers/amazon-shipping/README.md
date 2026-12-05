@@ -58,6 +58,10 @@ Checks, before any history is read:
   "Arrived at delivery center". The app identity policy requires the same instant and event
   code before updating a reworded or restaged stored scan. A scan an earlier release read on a
   local clock shows its stored row's wall clock under +00:00 and takes that row over.
+- A delivery's `subReasonCode` names where the parcel was left, as Amazon's page does
+  ("Delivered to the letterbox" for `DELIVERED_TO_MAIL_SLOT`): Amazon Shipping's documented
+  [detail codes](https://developer-docs.shipping.amazon.com/apis/changelog/launch-announcement-amazon-shipping-tracking-enhancement-ww),
+  written in upper snake case. The delivery scan's text is the status text.
 - A departure scanned right after the out-for-delivery scan, within the hour and at the same
   station, is the van leaving with the parcel. It keeps the "Departed facility" wording but
   stays out for delivery, so the newest scan does not step back to in transit.

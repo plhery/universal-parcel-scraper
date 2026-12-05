@@ -293,6 +293,25 @@ describe('Amazon Shipping France response normalization', () => {
     expect(parseAmazonShippingTrackingResponse(scanless)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
+  it('names where a delivery was left from its detail code', () => {
+    const summary = {
+      status: 'Delivered', metadata: { trackingStatus: { stringValue: 'DELIVERED' } }, containerStatusTags: ['DELIVERED'],
+    };
+    const delivered = (subReasonCode: string) => parseAmazonShippingTrackingResponse(outForDeliveryWith(summary, {
+      ...scan('Delivered', 'swa_rex_detail_delivered', 'Aug 11, 2026, 11:20:00 AM'), subReasonCode,
+    }));
+    const letterbox = delivered('DELIVERED_TO_MAIL_SLOT');
+    expect(letterbox).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered to the letterbox' });
+    expect(letterbox.events?.[0]).toEqual(expect.objectContaining({
+      description: 'Delivered to the letterbox', stage: 'delivered', provider_code: 'Delivered',
+    }));
+    expect(delivered('DELIVERED_TO_NEIGHBOR').last_status_text).toBe('Delivered to a neighbour');
+    expect(delivered('DELIVERED_TO_BEHIND_WHEELIE_BIN').last_status_text).toBe('Delivered behind the wheelie bin');
+    // Another code says nothing about the place.
+    const plain = delivered('NONE');
+    expect([plain.last_status_text, plain.events?.[0]?.description]).toEqual(['Delivered', 'Delivered']);
+  });
+
   it('keeps a delayed parcel whose scans show only its label registered', () => {
     const delayed = (eventCodes: string[]) => {
       const value = deliveredFixture();
