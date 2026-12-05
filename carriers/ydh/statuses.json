@@ -198,6 +198,22 @@
       "note": "Handed to the logistics provider at the destination."
     },
     {
+      "wording": "国外提货",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "Collected abroad, at the destination's airport after the flight."
+    },
+    {
+      "wording": "Local courier has received the parcel",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "The courier at the destination taking the parcel over, as 货交物流供应商 says in Chinese."
+    },
+    {
       "wording": "快件到达目的地作业中心",
       "stage": "in_transit",
       "language": "zh",
@@ -245,6 +261,86 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "USPS's scan at the delivery office, relayed without a code."
+    },
+    {
+      "wording": "Arrived at USPS Regional Origin Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "USPS's scan, relayed without a code."
+    },
+    {
+      "wording": "In Transit, Arriving On Time",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "USPS's scan, relayed without a code."
+    },
+    {
+      "wording": "In Transit to Next Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "USPS's scan, relayed without a code."
+    },
+    {
+      "wording": "In Transit to Next Facility, Arriving On Time",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "USPS's scan, relayed without a code."
+    },
+    {
+      "wording": "Departed USPS Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "USPS's scan, relayed without a code."
+    },
+    {
+      "wording": "Departed USPS Regional Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "USPS's scan, relayed without a code."
+    },
+    {
+      "wording": "Arrived at USPS Regional Destination Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "USPS's scan, relayed without a code."
+    },
+    {
+      "wording": "Arrived at USPS Regional Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "USPS's scan, relayed without a code."
+    },
+    {
+      "wording": "Arrived at USPS Facility",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "USPS's scan, relayed without a code."
+    },
+    {
+      "wording": "Arrived at Post Office",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "USPS's delivering post office receiving the parcel before its round, relayed without a code."
     },
     {
       "wording": "In transit along Poste Italiane’s logistic network",

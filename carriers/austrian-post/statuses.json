@@ -18,6 +18,24 @@
       "note": "Austrian Post's first scan of a parcel, filed under BEI while the summary reads AN: the parcel received for transport."
     },
     {
+      "code": "BAU",
+      "wording": "Annahme im Hermes Shop",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "The Hermes shop's acceptance, logged seconds from the courier's collection there (PUP), a day after the PaketShop's own scan (AN) accepted the parcel."
+    },
+    {
+      "code": "PUP",
+      "wording": "Sendung zum Transport abgeholt",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "The courier collecting the parcel from the Hermes shop it was handed in at, after the PaketShop's own scan (AN)."
+    },
+    {
       "wording": "Sendung im Logistikzentrum in Bearbeitung",
       "language": "de",
       "stage": "in_transit",

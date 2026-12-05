@@ -85,7 +85,7 @@ describe('Austrian Post public tracking', () => {
         delivered_at: '2026-07-03T16:00:00Z', weight_kg: 2.5 });
       expect(result.events?.map((event) => [event.provider_code, event.stage])).toEqual([
         ['IZ', 'delivered'], ['PUG', 'ready_for_pickup'], ['ONT', 'out_for_delivery'], ['BEI', 'in_transit'],
-        ['BAU', undefined], ['PUP', undefined], ['AN', 'accepted'], ['AV', 'registered'],
+        ['BAU', 'in_transit'], ['PUP', 'in_transit'], ['AN', 'accepted'], ['AV', 'registered'],
       ]);
       expect(JSON.stringify(result)).not.toContain('PLZ');
     });

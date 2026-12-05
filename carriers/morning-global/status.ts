@@ -15,6 +15,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['ready for departure', 'in_transit'],
   ['flight departure to destination', 'in_transit'],
   ['arrive destination', 'in_transit'],
+  // The delivery partner's sorting centre, after the hand-over and before its round.
+  ['arrived at sorting center', 'in_transit'],
+  ['departed from sorting center', 'in_transit'],
   ['customs clearance begins', 'customs'],
   ['customs cleared', 'in_transit'],
   ['handed over for delivery', 'in_transit'], // Handed to the delivery partner in the destination country.

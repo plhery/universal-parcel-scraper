@@ -134,6 +134,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['departed from airport of origin', 'in_transit'],
   ['departed from origin airport', 'in_transit'],
   ['dismantling the board', 'in_transit'],
+  // The same with its Chinese ahead, run together.
+  ['拆板中dismantling the board', 'in_transit'],
   // A European partner's linehaul after the flight.
   ['linehaul transit; parcel has entered the linehaul network.', 'in_transit'],
   // Pactic's record of the parcel's data: a registration before DHLink's scans, no step back after them.

@@ -53,6 +53,10 @@ const DELIVERED = /\b(?:wurde zugestellt|sendung in [a-zäöüß]*kasten zugeste
 // reads AN, is the parcel received for transport.
 const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   'zum transport erhalten': SUMMARY.AN,
+  // The courier collecting a parcel from the Hermes shop it was handed in at (PUP), and the shop's acceptance logged
+  // with it, seconds apart (BAU): the PaketShop's own scan (AN) accepted the parcel the day before.
+  'sendung zum transport abgeholt': SUMMARY.IV,
+  'annahme im hermes shop': SUMMARY.IV,
   'postaufgabe im ausland': SUMMARY.AN,
   'sendung wurde im ausland angenommen': SUMMARY.AN,
   'sendung in bearbeitung aufgabeland': SUMMARY.IV,
