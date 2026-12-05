@@ -37,6 +37,7 @@ import { withoutCarrierNote } from '../../carriers/aliexpress/status.js';
 import { isUspsRedeliveryReminder } from '../../carriers/usps/status.js';
 import { ESTIMATE as FLIGHT_ESTIMATE } from '../../carriers/tsjy/status.js';
 import { FLIGHT_BOOKED as DHLINK_FLIGHT } from '../../carriers/dhlink/status.js';
+import { BOOKED_OPTION as DHL_BOOKED_OPTION } from '../../carriers/dhl/status.js';
 import { flightBooked as intelValleyFlight } from '../../carriers/intel-valley/status.js';
 import { FLIGHT_BOOKED as MAYIYINFU_FLIGHT } from '../../carriers/mayiyinfu/status.js';
 
@@ -66,12 +67,14 @@ export function text(value: unknown): string {
 // them: "Manifested but not collected email sent to" and the person's name, "Collect SMS alert sent".
 // DPD Portugal's note that it set an expected delivery day (its code 714), dated then and naming no
 // day, which its own adapter leaves out, says nothing either. Nor does a receiving option the recipient
-// booked with DHL, which DHL leaves out of its history: "A preferred location was designated as a
-// reception option for this shipment.", "Für diese Sendung wurde ein Liefertag als Empfangsoption vorgemerkt.".
+// booked with DHL, which DHL leaves out of its history (`DHL_BOOKED_OPTION`): "A preferred location was
+// designated as a reception option for this shipment.", "Für diese Sendung wurde ein Liefertag als
+// Empfangsoption vorgemerkt.", "The preferred day delivery on 05.12.2026 was ordered by Recipient..".
 // Nor does Canada Post's "Photo available", which Ordertracker relays as a row at the delivery's second: the
 // delivery photo, not a step.
 export function isNotice(description: string): boolean {
-  return /enter .*?(?:postal|post|zip|phone)|select (?:a |the )?(?:carrier|destination country)|no information about your (?:package|parcel|shipment)|tracking (?:is |temporarily )?unavailable|tracking number (?:not found|is incorrect|must (?:only )?(?:contain|consist|be)\b)|check that (?:the |your )?tracking number is correct|no tracking (?:information|data)|delivery preference|captcha|verify (?:you|your)|enable javascript|try again later|by tapping the button|^(?:shipment parameters|recipient information) updated[.!]?$|^a preferred drop-off location was booked\b|^a desired (?:day for delivery|paketshop|parcel ?shop) (?:has been|was) booked\b|^keine weiteren details erforderlich[.!]?$|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:manifested but not collected email|clean email notification) sent to\b|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:delivery|collect) (?:email|sms) alert sent[.!]?$|^data prevista de entrega[.!]?$|\bwas designated as a reception option\b|\bals empfangsoption vorgemerkt\b|^photo available[.!]?$/i.test(description);
+  return /enter .*?(?:postal|post|zip|phone)|select (?:a |the )?(?:carrier|destination country)|no information about your (?:package|parcel|shipment)|tracking (?:is |temporarily )?unavailable|tracking number (?:not found|is incorrect|must (?:only )?(?:contain|consist|be)\b)|check that (?:the |your )?tracking number is correct|no tracking (?:information|data)|delivery preference|captcha|verify (?:you|your)|enable javascript|try again later|by tapping the button|^(?:shipment parameters|recipient information) updated[.!]?$|^a preferred drop-off location was booked\b|^a desired (?:day for delivery|paketshop|parcel ?shop) (?:has been|was) booked\b|^keine weiteren details erforderlich[.!]?$|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:manifested but not collected email|clean email notification) sent to\b|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:delivery|collect) (?:email|sms) alert sent[.!]?$|^data prevista de entrega[.!]?$|^photo available[.!]?$/i.test(description)
+    || DHL_BOOKED_OPTION.test(description);
 }
 
 // Labels providers put where a place belongs: a feed's system user ("US, SYSTEM, SYSTEM", "SYSTEM, [US]"),

@@ -422,6 +422,7 @@ describe('ParcelsApp result parsing', () => {
       { date: '2026-08-18T12:00:00Z', status: 'A preferred drop-off location was booked for the shipment' },
       { date: '2026-08-18T11:50:00Z', status: 'A preferred location was designated as a reception option for this shipment.' },
       { date: '2026-08-18T11:40:00Z', status: 'Für diese Sendung wurde ein Liefertag als Empfangsoption vorgemerkt.' },
+      { date: '2026-08-18T11:35:00Z', status: 'The preferred day delivery on 21.08.2026 was ordered by Recipient..' },
       { date: '2026-08-18T11:30:00Z', status: 'A desired PaketShop has been booked for the shipment' },
       { date: '2026-08-18T11:00:00Z', status: 'Recipient information updated' }, ...announced.states] }, number, identity());
     expect(prompted.events?.map(({ description }) => description)).toEqual(result.events?.map(({ description }) => description));
