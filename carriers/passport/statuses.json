@@ -21,6 +21,7 @@
     {"wording": "In transit in destination country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The line haul in Canada to FleetOptics' terminal."},
     {"wording": "Parcel scanned at FleetOptics terminal", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from FleetOptics, in UTC as Passport converts it."},
     {"wording": "Driver started route", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Relayed from FleetOptics: its driver's round with the parcel."},
+    {"wording": "Delivery delay", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Relayed from FleetOptics after its driver's round: the round ended without the delivery, and the parcel waits for a later one."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Relayed from FleetOptics: the delivery that ends its driver's round."}
   ]
 }

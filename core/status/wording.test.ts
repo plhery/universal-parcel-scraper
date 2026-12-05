@@ -120,6 +120,12 @@ describe('classifyWording', () => {
     }
   });
 
+  it("reads FAN Courier's round as ParcelsApp relays it as out for delivery", () => {
+    for (const wording of ['Shipment taken over for delivery', 'Delivery in process']) {
+      expect(classifyWording(wording).stage, wording).toBe('out_for_delivery');
+    }
+  });
+
   it("reads DHL's simplified delivery to a business customer, booked at the parcel center, as delivered", () => {
     for (const wording of ['Vereinfachte Zustellung', 'Vereinfachte Firmenzustellung']) {
       expect(classifyWording(wording), wording).toEqual({ stage: 'delivered', source: 'wording:language' });
@@ -1481,6 +1487,7 @@ describe('classifyWording', () => {
       ['已送達，請於7日內取件', 'ready_for_pickup'], ['包裹已送達，請及時取件', 'ready_for_pickup'], ['包裹已送達，請至門市取貨', 'ready_for_pickup'],
       ['未妥投', 'failed_attempt'], ['未妥投，原因：收件人不在', 'failed_attempt'], ['投递失败', 'failed_attempt'],
       ['已试投/投递失败（/已通知客户）', 'failed_attempt'],
+      ['快件派送未成功，待再次派送，或揽投部【电话:000-00000000】，服务热线11183。', 'failed_attempt'], ['包裹投递不成功', 'failed_attempt'],
       // As J&T China's, Deppon's and Jumppoint's own maps read them: a collection point holding the parcel, one
       // signing for it as the recipient's signer, and a pickup point sending back a parcel nobody collected.
       ['已代收', 'ready_for_pickup'], ['包裹已代收', 'ready_for_pickup'], ['代收点签收', 'delivered'], ['代收點簽收', 'delivered'],

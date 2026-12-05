@@ -418,8 +418,8 @@ const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   // Sent back by the pickup point nobody collected the parcel from, after the failed delivery Jumppoint's
   // map words as "派送失敗:由自提點退件".
   [new RegExp(String.raw`${ZH_LEAD}(?:(?:派送|投[递遞]|配送)失[败敗] ?[:：，,]? ?)?由自提[点點]退件${ZH_END}`), 'returned'],
-  // Not delivered after a try: "未妥投", "投递失败", China Post's "已试投/投递失败".
-  [new RegExp(String.raw`${ZH_LEAD}(?:未能?妥投|妥投失[败敗]|(?:投[递遞]|派送|配送|派件)失[败敗]|已[试試]投)`), 'failed_attempt'],
+  // Not delivered after a try: "未妥投", "投递失败", China Post's "已试投/投递失败" and "快件派送未成功，待再次派送".
+  [new RegExp(String.raw`${ZH_LEAD}(?:未能?妥投|妥投失[败敗]|(?:投[递遞]|派送|配送|派件)(?:失[败敗]|未成功|不成功)|已[试試]投)`), 'failed_attempt'],
   // A collection point signed for the parcel: the signer Deppon's map names on its delivery, "代收点签收".
   [new RegExp(String.raw`${ZH_LEAD}代收[点點][签簽]收 ?$`), 'delivered'],
   // A warehouse signed for the parcel on the recipient's behalf, as China Post words a delivery to a consolidation
@@ -770,6 +770,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
 
   // The parcel put on the delivery round, in French, as Boxtal relays a carrier's round ("Mise en tournée (Distribution)").
   if (/^mise en tournee(?: \(distribution\))?$/.test(text)) return 'out_for_delivery';
+  // FAN Courier's courier taking the parcel for the day's round, and the round under way, as ParcelsApp relays them:
+  // FAN Courier's own map reads both as out for delivery.
+  if (/^(?:shipment )?taken over for delivery$|^delivery in process$/.test(text)) return 'out_for_delivery';
   if (/out for (?:physical )?delivery|\bout with (?:the |a |our |your )?(?:delivery )?(?:courier|driver)s?\b(?! for (?:pick ?up|collection|return))|being delivered|\bin delivery\b(?! (?:terminal|depot|cent(?:er|re)|office|facility|hub|station|base|area|point)s?\b)|(?:loading|loaded).*delivery vehicle|on (?:\w+ )?vehicle for delivery|\bon ?board for delivery\b|(?:courier|driver|delivery champion) has (?:the|your) (?:shipment|parcel|package|item)|\bcourier will deliver (?:the|your) (?:parcel|package|shipment|item) (?:soon|today)\b|^release (?:of (?:the )?(?:shipment|package|parcel) )?for delivery(?: abroad)?$|en cours de livraison|en livraison|de la livraison de (?:son|votre) colis ce jour|charg(?:e|ement).*vehicule de livraison|in zustellung|zustellfahrzeug.*(?:geladen|verladen)|(?:beladen|verladung).*zustellfahrzeug|in consegna|caric(?:at|amento).*veicolo.*consegna/.test(text)) return 'out_for_delivery';
   // J&T Mexico's courier on the way to the recipient's home, as ParcelsApp relays its round. Its other
   // relayed rows are on the way only to a facility.

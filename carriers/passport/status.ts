@@ -29,6 +29,8 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['in transit in destination country', 'in_transit'],
   ['parcel scanned at fleetoptics terminal', 'in_transit'],
   ['driver started route', 'out_for_delivery'],
+  // The round ended without the delivery: the parcel waits for a later one.
+  ['delivery delay', 'in_transit'],
   ['delivered', 'delivered'],
   // On its way to Passport's processing centre, between the label and the centre's departure scan, with no place.
   ['on the way to processing center', 'in_transit'],
