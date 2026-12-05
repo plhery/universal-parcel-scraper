@@ -35,6 +35,7 @@ export const plainHttpFrontDoors = {
   'bainian-yuntong': 'its tracker is a GInfo server on www.bnyto.com, served over plain HTTP only',
   'baishida-tong': 'its tracker is a Kingtrans tenant on bsd.kingtrans.cn, served over plain HTTP only',
   baiyunda: 'its tracker is a Hualei tenant on www.bydexpress.com:8082, served over plain HTTP only',
+  'baizhou-international': 'its tracker is a Hualei tenant on baizhouguoji.com:8082, served over plain HTTP only',
   'bandrui-international': 'its tracker is a jiyunamei tenant on bandr.jiyunamei.com:5903, served over plain HTTP only',
   'basa-international': 'its tracker is a Hualei tenant on 82.157.53.157:8082, served over plain HTTP only',
   'beiran-supply-chain': 'its tracker is a GInfo server on www.tengfeikd.com, served over plain HTTP only',
