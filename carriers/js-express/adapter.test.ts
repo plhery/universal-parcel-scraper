@@ -459,6 +459,12 @@ describe('JS Express tracking adapter', () => {
     expect(jsExpressMappedStage('CN Send item to customs')).toBeUndefined();
   });
 
+  it('reads a delay notice under DIG, the code of the courier\'s round, as the parcel still on its way', () => {
+    expect(jsExpressStage('DELIVERY MAY BE DELAYED DUE', 'DIG')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DIG', description: 'DELIVERY MAY BE DELAYED DUE' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(jsExpressStage('OUT FOR DELIVERY', 'DIG')).toEqual({ stage: 'out_for_delivery', source: 'carrier_map' });
+  });
+
   it("reads SpeedX's day-end delay, relayed under DDE, as the parcel still on its way", () => {
     expect(jsExpressStage('Delay in transit', 'DDE')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DDE', description: 'Delay in transit' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
