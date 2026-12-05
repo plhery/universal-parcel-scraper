@@ -193,6 +193,9 @@ application identifiers and issued tokens stay outside the repository.
   [`OXDBXKXO/akamai-toolkit`](https://github.com/OXDBXKXO/akamai-toolkit),
   [`markswendsen-code/mcp-fedex`](https://github.com/markswendsen-code/mcp-fedex)) targets
   older sensor versions or the login flow, or never checks the tracking API reply itself.
+- TNT's shipment API (`www.tnt.com/api/v3/shipment`) answers plain HTTP, but for a FedEx
+  number only with a not-found that points to FedEx's tracker, so it cannot confirm a
+  FedEx parcel.
 
 ## Limitations
 

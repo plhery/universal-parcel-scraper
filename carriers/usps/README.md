@@ -241,6 +241,8 @@ anonymous default. Developer authentication is not integrated into this adapter.
 ## Rejected approaches
 
 - Plain HTTP to the tracking page, with or without cookies: 403 before any content.
+- Plain HTTP to the mobile `m.usps.com/m/TrackConfirmAction`: a 200 whose body is Akamai's
+  sensor script, setting its `_abck` and `bm_sz` cookies, with no tracking in it.
 
 ## Limitations
 

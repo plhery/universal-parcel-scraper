@@ -39,7 +39,8 @@ H5 tracking requires a signed-in ZTO account. The
 waybill-detail screen on saved login state. Its `getBill` history, order details
 and phone verification belong to that account flow; they are separate from the
 public PC tracker. The unauthenticated ZTO International route does not establish
-domestic shipment ownership.
+domestic shipment ownership, and Cainiao's global tracker answers a domestic ZTO waybill
+without its detail.
 
 Forwarders that hand parcels to ZTO, such as [ESOWAY](../esoway/README.md) and
 [Global Express](../globalexp/README.md), copy ZTO's
