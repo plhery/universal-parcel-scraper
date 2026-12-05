@@ -488,7 +488,8 @@ browser, sharing no browser profile or session with the primary service.
 `FEDEX_RETRY_POOL_SIZE` (one unless set, at most eight) is how many browsers it keeps warm;
 while every one is serving a lookup it answers 503 with `Retry-After`. The image patches
 TRAWL's pool as the primary service's install step does, so a lookup goes to a browser
-holding a verified FedEx session, else to the one used least recently.
+holding a verified FedEx session, else to any browser; either way, to the one used least
+recently. Verified browsers thus take turns, and none idles out.
 
 `FEDEX_RETRY_ROUTE` names the worker's route, `residential` (the default) or `datacenter`,
 in its proof, health, metrics and browser pool. `FEDEX_RETRY_PROXY_URL` names one
@@ -507,8 +508,8 @@ allowance and whether it was cut; DNS answers, URLs, cookies, gateways and the r
 never leave the worker. Each browser's tunnels open only under the lease of the lookup it
 is serving. `/metrics` counts the tunnel bytes, leases by how they ended, refused tunnels
 outside a lease, requests taken and those refused while every browser was busy, and gives
-the browsers kept and live, the lookups running, the wait for a browser and the container's
-memory. Failed contexts and their proxies are closed together. `/health` gives the route,
+the browsers kept, live and holding a verified FedEx session, the lookups running, the wait
+for a browser and the container's memory. Failed contexts and their proxies are closed together. `/health` gives the route,
 the number of gateways and the browsers kept. Run one worker per route and use
 `FEDEX_RESIDENTIAL_TRAWL_URL` and `FEDEX_DATACENTER_TRAWL_URL` in the consumer, as the
 [FedEx adapter](../carriers/fedex/README.md) describes.
@@ -530,6 +531,16 @@ same lookups between its callers' own. Each lookup spends proxy bytes under its 
 Give the health check room for the wait (start period plus retries times interval above
 three minutes). A `fedex.warmup` warning records whether the port was held, how the wait
 ended, the lookups made and the duration.
+
+With `FEDEX_WARMUP_NUMBER` set and more than one browser, the serving worker keeps a
+verified FedEx session on every browser. FedEx refuses a kept session now and then; the
+adapter's next read then reaches another accepted session rather than a new one, which FedEx
+usually refuses. Every 15 seconds the worker looks for a browser without one and, while
+another browser stays free for callers, looks the number up on it. After a lookup that FedEx
+refused or that failed it waits 30 seconds, twice as long after each one in a row up to ten
+minutes, and it makes at most 20 an hour. A `fedex.warmup` warning in the `spare` state
+records each lookup: the browser slot, whether FedEx accepted it, the failed ones in a row,
+the lookups that hour and the duration; `spare_capped` records the hourly limit.
 
 On SIGTERM the worker closes its port, so callers connect to the worker replacing it, and
 lets the lookups already running finish, up to 45 seconds, before it closes their tunnels and

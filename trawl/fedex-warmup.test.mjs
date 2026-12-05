@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { FEDEX_WARMUP_ATTEMPTS, fedexWarmupRequest, warmFedExSession } from './fedex-warmup.mjs';
+import { FEDEX_SPARE_PAUSE_MS, FEDEX_WARMUP_ATTEMPTS, fedexWarmupRequest, keepFedExSpares, warmFedExSession } from './fedex-warmup.mjs';
 
 // Synthetic: twelve digits in FedEx's shape, not a shipment.
 const NUMBER = '123456789012';
@@ -99,6 +99,62 @@ test('a number the worker would refuse skips the warm-up, and failing diagnostic
     lookup: async () => { throw new Error('browser'); }, peer: async () => { throw new Error('dns'); } });
   assert.equal(result.held, false);
   await result.done;
+});
+
+// Spare sessions on a two-browser worker: the second browser is warmed while the first serves callers.
+function spares({ acceptOn = Infinity, stopAfterPauses = Infinity } = {}) {
+  let clock = 0;
+  const kept = new Set(), events = [], pauses = [], tried = [];
+  return {
+    events, pauses, tried,
+    options: {
+      number: NUMBER, now: () => clock, report: fields => events.push(fields),
+      sleep: async ms => { pauses.push(ms); clock += ms; },
+      stopped: () => pauses.length >= stopAfterPauses,
+      spare: () => (kept.has(1) ? undefined : 1),
+      verified: slot => kept.has(slot),
+      lookup: async (req, slot) => {
+        tried.push({ at: clock, slot, req }); clock += 30_000;
+        if (tried.length >= acceptOn) kept.add(slot);
+        return { status: 200 };
+      },
+    },
+  };
+}
+
+test('a spare is looked up until FedEx accepts it, the pause doubling after each refusal, then only watched', async () => {
+  const h = spares({ acceptOn: 4, stopAfterPauses: 6 });
+  await keepFedExSpares(h.options);
+  assert.deepEqual(h.tried.map(({ slot }) => slot), [1, 1, 1, 1]);
+  assert.deepEqual(h.tried[0].req, fedexWarmupRequest(NUMBER));
+  assert.deepEqual(h.pauses, [FEDEX_SPARE_PAUSE_MS, 2 * FEDEX_SPARE_PAUSE_MS, 4 * FEDEX_SPARE_PAUSE_MS, 15_000, 15_000, 15_000]);
+  assert.deepEqual(h.events.map(({ accepted, failures }) => [accepted, failures]), [[false, 1], [false, 2], [false, 3], [true, 0]]);
+  assert.deepEqual(Object.keys(h.events[0]).sort(), ['accepted', 'browser', 'failures', 'hourAttempts', 'ms', 'state']);
+});
+
+test('the pause stops at its maximum and an hour holds at most its attempts', async () => {
+  const h = spares();
+  await keepFedExSpares({ ...h.options, pauseMs: 1_000, maxPauseMs: 4_000, hourly: 3, stopped: () => h.tried.length >= 4 });
+  assert.deepEqual(h.tried.map(({ at }) => at), [0, 31_000, 63_000, 3_600_000]);
+  // The fourth attempt waits until the first leaves the hour.
+  assert.deepEqual(h.pauses, [1_000, 2_000, 4_000, 3_503_000, 4_000]);
+  assert.deepEqual(h.events.map(({ state }) => state), ['spare', 'spare', 'spare', 'spare_capped', 'spare']);
+});
+
+test('no spare to warm, a busy browser, failing lookups or diagnostics never end the spare loop, and a shutdown does', async () => {
+  const h = spares({ stopAfterPauses: 5 });
+  const answers = [async () => ({ status: 503, busy: true }), async () => { throw new Error('browser'); }];
+  const picks = [() => undefined, () => { throw new Error('pool'); }];
+  let looked = 0;
+  await keepFedExSpares({ ...h.options, report: () => { throw new Error('log'); },
+    spare: () => (picks.shift() ?? (() => 1))(),
+    lookup: async (req, slot) => { looked++; return (answers.shift() ?? (() => h.options.lookup(req, slot)))(); } });
+  // Nothing to warm twice, a busy browser that did not count, a failed lookup, then a refusal.
+  assert.equal(looked, 3);
+  assert.deepEqual(h.pauses, [15_000, 15_000, 15_000, FEDEX_SPARE_PAUSE_MS, 2 * FEDEX_SPARE_PAUSE_MS]);
+  const invalid = spares({ stopAfterPauses: 1 });
+  await keepFedExSpares({ ...invalid.options, number: '42' });
+  assert.equal(invalid.tried.length, 0);
 });
 
 test('the retry worker\'s image carries every module its server imports', () => {

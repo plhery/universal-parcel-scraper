@@ -1,5 +1,6 @@
 // A new FedEx retry worker prepares a verified FedEx session before it opens its port, while the worker it replaces
-// still serves: FedEx usually refuses a new session, so a fresh worker's first lookups would otherwise fail.
+// still serves: FedEx usually refuses a new session, so a fresh worker's first lookups would otherwise fail. Once it
+// serves, a worker with several browsers keeps a spare verified session on each of the others.
 import { fedexSessionNumber } from './fedex-session.mjs';
 import { warmupPeerServing } from './warmup-peer.mjs';
 
@@ -65,4 +66,54 @@ export async function warmFedExSession({ number, lookup, verified, stopped = () 
   say({ state: 'started' });
   await run().catch(() => {});
   return { held: true, done: Promise.resolve() };
+}
+
+// FedEx refuses a kept session now and then, and most new ones, often many in a row. A worker with more than one
+// browser keeps a verified session on each, so the adapter's next read after a refusal reaches an accepted one.
+// Each attempt spends proxy bytes: the pause doubles after each one that FedEx refuses or that fails, up to its
+// maximum, and an hour holds at most FEDEX_SPARE_HOURLY_ATTEMPTS.
+export const FEDEX_SPARE_PAUSE_MS = 30_000;
+export const FEDEX_SPARE_MAX_PAUSE_MS = 10 * 60_000;
+export const FEDEX_SPARE_HOURLY_ATTEMPTS = 20;
+const SPARE_CHECK_MS = 15_000;
+const HOUR_MS = 60 * 60_000;
+
+/**
+ * Looks `number` up on the browser `spare()` names until it holds a verified FedEx session, while the worker runs.
+ * `spare()` gives the slot of a free browser without one, or undefined when every browser holds one or warming one
+ * would leave callers no free browser. `lookup(request, slot)` runs the lookup on that browser and answers
+ * `{ busy: true }` when it could not take it; `verified(slot)` reads the session it left. Ends once `stopped()`.
+ */
+export async function keepFedExSpares({ number, lookup, spare, verified, stopped = () => false,
+  pauseMs = FEDEX_SPARE_PAUSE_MS, maxPauseMs = FEDEX_SPARE_MAX_PAUSE_MS, hourly = FEDEX_SPARE_HOURLY_ATTEMPTS,
+  checkMs = SPARE_CHECK_MS, now = Date.now, report = reportWarmup,
+  sleep = ms => new Promise(resolve => { setTimeout(resolve, ms).unref?.(); }) }) {
+  const say = fields => { try { report(fields); } catch { /* Diagnostics never change the warm-up. */ } };
+  const req = fedexWarmupRequest(number);
+  if (!req) return;
+  const recent = [];
+  let failures = 0, capped = false;
+  while (!stopped()) {
+    let slot;
+    try { slot = spare(); } catch { slot = undefined; }
+    if (slot === undefined) { await sleep(checkMs); continue; }
+    while (recent.length && now() - recent[0] >= HOUR_MS) recent.shift();
+    if (recent.length >= hourly) {
+      if (!capped) say({ state: 'spare_capped', attempts: recent.length });
+      capped = true;
+      await sleep(Math.max(checkMs, recent[0] + HOUR_MS - now()));
+      continue;
+    }
+    capped = false;
+    const started = now();
+    let answer;
+    try { answer = await lookup(req, slot); } catch { answer = null; }
+    if (answer?.busy) { await sleep(checkMs); continue; }
+    recent.push(started);
+    let accepted;
+    try { accepted = Boolean(verified(slot)); } catch { accepted = false; }
+    failures = accepted ? 0 : failures + 1;
+    say({ state: 'spare', browser: slot, accepted, failures, hourAttempts: recent.length, ms: Math.max(0, now() - started) });
+    await sleep(accepted ? checkMs : Math.min(maxPauseMs, pauseMs * 2 ** (failures - 1)));
+  }
 }

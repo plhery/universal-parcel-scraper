@@ -486,6 +486,27 @@ test('pool affinity returns to a verified browser and releases rejected affinity
   await a.close(); await b.close();
 });
 
+test('verified browsers take turns, and a refusal on one leaves the other for the next read', async t => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const sessions = new FedExSessions({ settleMs: 0, incompleteSettleMs: 0, onRefusal: () => {}, onSessionEnd: () => {}, onSession: () => {} });
+  const a = fixture([{}, {}, { status: 403 }], { sessions });
+  const b = fixture([{}, {}], { sessions });
+  const entries = [{ browser: a.browser }, { browser: b.browser }, { browser: new EventEmitter() }];
+  const next = async f => { await f.run(); t.mock.timers.tick(10); };
+  await next(a); await next(b);
+  // The unused third browser holds no session, so the verified browser used least recently goes first.
+  assert.equal(sessions.preferred(entries, 'www.fedex.com'), entries[0]);
+  await next(a);
+  assert.equal(sessions.preferred(entries, 'www.fedex.com'), entries[1]);
+  await next(b);
+  assert.equal(sessions.preferred(entries, 'www.fedex.com'), entries[0]);
+  await next(a);
+  assert.equal(sessions.preferred(entries, 'www.fedex.com'), entries[1]);
+  // Without a verified browser, the one used least recently.
+  assert.equal(sessions.preferred([entries[0], entries[2]], 'www.fedex.com'), entries[2]);
+  await a.close(); await b.close();
+});
+
 
 test('session-end warnings identify an inconclusive read that discards verified clearance without exposing reply data', async t => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });

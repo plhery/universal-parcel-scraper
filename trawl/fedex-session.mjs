@@ -187,17 +187,16 @@ export class FedExSessions {
 
   preferred(entries, domain) {
     if (domain !== 'www.fedex.com' || !entries.length) return undefined;
-    const ready = entries.find(entry => {
+    const lastUsed = entry => this.#activity.get(entry.browser)?.at ?? 0;
+    const ready = entries.filter(entry => {
       const session = this.#sessions.get(entry.browser);
       return session?.verified && !session.disposed && !session.page.isClosed()
         && Date.now() - session.created < this.maxAgeMs;
     });
-    if (ready) return ready;
-    // The pool otherwise sticks to the first browser that visited a domain,
-    // including rejected attempts. A later lookup may try another available
-    // browser; there is no extra request or retry inside this lookup.
-    return entries.reduce((best, entry) => (this.#activity.get(entry.browser)?.at ?? 0)
-      < (this.#activity.get(best.browser)?.at ?? 0) ? entry : best);
+    // Verified browsers take turns, the one used least recently first, so none idles out and a refusal on one
+    // leaves another for the adapter's next read. The pool otherwise sticks to the first browser that visited a
+    // domain, including rejected attempts; a later lookup may try another available browser instead.
+    return (ready.length ? ready : entries).reduce((best, entry) => lastUsed(entry) < lastUsed(best) ? entry : best);
   }
 
   async #discard(browser, session, replace, reason) {

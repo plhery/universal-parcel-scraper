@@ -2,7 +2,7 @@
 // Run with Bun inside the same pinned image as the primary TRAWL service.
 import { BrowserPool } from '../../../browser/src/pool.ts';
 import { fedexSessionNumber, fedexSessions } from './fedex-session.mjs';
-import { warmFedExSession } from './fedex-warmup.mjs';
+import { keepFedExSpares, warmFedExSession } from './fedex-warmup.mjs';
 import { GatewayRotation, LeaseKeeper, WaitHistogram, containerMemory, createFedExResidentialProxy, retryGateways, retryPoolSize,
   retryRoute } from './fedex-residential-proxy.mjs';
 
@@ -41,8 +41,11 @@ const sessions = fedexSessions;
 const proxies = new Set();
 const bindings = new WeakMap();
 let stopping = false;
-// Whether the last lookup left its browser with a verified FedEx session.
-let sessionVerified = false;
+// Each browser by its pool slot, as last taken, and the slots serving a lookup. A browser the pool replaced holds no
+// FedEx session until it serves again, so the one it replaced reads as unverified meanwhile.
+const browsers = new Map();
+const serving = new Set();
+const verifiedBrowsers = () => [...browsers.values()].filter(browser => sessions.verified(browser)).length;
 let server;
 async function shutdown() {
   if (stopping) return;
@@ -109,6 +112,7 @@ function metrics() {
     '# TYPE fedex_retry_pool_browsers gauge', `fedex_retry_pool_browsers{${labels}} ${poolSize}`,
     '# TYPE fedex_retry_pool_live gauge', `fedex_retry_pool_live{${labels}} ${stats.live}`,
     '# TYPE fedex_retry_active_lookups gauge', `fedex_retry_active_lookups{${labels}} ${active}`,
+    '# TYPE fedex_retry_verified_browsers gauge', `fedex_retry_verified_browsers{${labels}} ${verifiedBrowsers()}`,
     ...browserWait.lines('fedex_retry_browser_wait_seconds', labels),
     ...(memory ? ['# TYPE fedex_retry_memory_working_set_bytes gauge',
       `fedex_retry_memory_working_set_bytes{${labels}} ${memory.workingSetBytes ?? memory.currentBytes}`,
@@ -116,8 +120,11 @@ function metrics() {
     ''].join('\n');
 }
 
-// One lookup on a warm browser, for /scrape and the warm-up; `counted` ones are callers' (fedex_retry_requests_total).
-async function lookup(body, signal, counted = true) {
+// A spare warm-up waits this long at most for its browser; one a caller took is warmed later.
+const SPARE_ACQUIRE_MS = 1_000;
+// One lookup on a warm browser, for /scrape and the warm-ups; `counted` ones are callers' (fedex_retry_requests_total).
+// A spare warm-up names its browser's `slot`.
+async function lookup(body, signal, counted = true, slot = undefined) {
   // Every browser is serving a lookup: the caller waits out Retry-After or takes another route.
   if (stopping || active >= poolSize) {
     if (!stopping && counted) requests.busy++;
@@ -130,8 +137,11 @@ async function lookup(body, signal, counted = true) {
   const budget = Math.min(40_000, body.maxTimeout);
   try {
     return await leases.run(issued.lease, budget, async lease => {
-      handle = await pool.acquire('www.fedex.com', budget);
-      browserWait.observe((Date.now() - started) / 1000);
+      handle = slot === undefined ? await pool.acquire('www.fedex.com', budget)
+        : await pool.acquire('www.fedex.com', SPARE_ACQUIRE_MS, undefined, slot).catch(() => undefined);
+      if (!handle) return { status: 503, busy: true };
+      browsers.set(handle.id, handle.browser); serving.add(handle.id);
+      if (counted) browserWait.observe((Date.now() - started) / 1000);
       const binding = await bind(handle.browser);
       const remaining = budget - (Date.now() - started);
       if (remaining <= 0 || signal.aborted) return { status: 504 };
@@ -149,7 +159,6 @@ async function lookup(body, signal, counted = true) {
         signal.removeEventListener('abort', cancel); reportRefusals(binding.refused); lease.close();
         binding.lease = null; binding.refused = null;
       }
-      sessionVerified = sessions.verified(handle.browser);
       // Bytes on this browser's tunnels outside this lease since it began: none, as no tunnel opens without one.
       const proof = { route, family: 'unknown', pageConnections: lease.page, apiConnections: lease.api,
         connectionFailures: lease.failures, bytes: lease.bytes, idleBytes: Math.max(0, binding.bytes - before - lease.bytes),
@@ -158,7 +167,16 @@ async function lookup(body, signal, counted = true) {
       return { status: 200, reply: { ...result, html: '', body: '', cookies: [], fedexEgress: proof } };
     });
   } catch { return { status: 502 }; }
-  finally { if (handle) pool.release(handle.id, handle.lease); active--; }
+  finally { if (handle) { serving.delete(handle.id); pool.release(handle.id, handle.lease); } active--; }
+}
+
+// A free browser without a verified FedEx session to warm a spare on, while another browser stays free for callers.
+function spareBrowser() {
+  if (stopping || poolSize - active < 2) return undefined;
+  for (let slot = 0; slot < poolSize; slot++) {
+    if (!serving.has(slot) && !sessions.verified(browsers.get(slot))) return slot;
+  }
+  return undefined;
 }
 
 async function respond(request) {
@@ -182,7 +200,12 @@ const port = Number(process.env.PORT ?? 8192);
 const warmupNumber = process.env.FEDEX_WARMUP_NUMBER?.trim();
 if (warmupNumber) {
   await warmFedExSession({ number: warmupNumber, lookup: body => lookup(body, new AbortController().signal, false),
-    verified: () => sessionVerified, stopped: () => stopping, peerHost: process.env.FEDEX_WARMUP_PEER?.trim(), port }).catch(() => {});
+    verified: () => verifiedBrowsers() > 0, stopped: () => stopping, peerHost: process.env.FEDEX_WARMUP_PEER?.trim(), port }).catch(() => {});
 }
 if (!stopping) server = Bun.serve({ hostname: process.env.HOST ?? '127.0.0.1', port, maxRequestBodySize: 16_384, idleTimeout: 60,
   fetch: respond });
+// With several browsers, the others keep spare verified sessions between callers' lookups (fedex-warmup.mjs).
+if (warmupNumber && poolSize > 1 && !stopping) {
+  void keepFedExSpares({ number: warmupNumber, lookup: (body, slot) => lookup(body, new AbortController().signal, false, slot),
+    spare: spareBrowser, verified: slot => sessions.verified(browsers.get(slot)), stopped: () => stopping }).catch(() => {});
+}
