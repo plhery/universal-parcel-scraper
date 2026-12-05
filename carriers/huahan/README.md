@@ -9,7 +9,9 @@ The [public form](https://www.hh-exp.cn/WebTrack/CargoTrack.html) opens verifica
 `init.php` and asks `tncode.php` for its challenge. That is a picture whose characters are
 clicked in order (`click_captcha`), or a plain arithmetic question. After `check.php` accepts
 the clicks or the answer, the form posts one complete waybill to `CargoTrackActionPlus.php` in
-the same cookie session. The lookup refuses an unverified session.
+the same cookie session. The lookup refuses an unverified session. A verification answers one
+post: the session's next post asks for verification again (`请先通过滑块验证`), so a verified
+session cannot be kept for later lookups.
 
 The direct step answers the arithmetic question itself. The picture needs OCR, so the
 browser service's [helper](../../trawl/huahan-verify.mjs) runs the same requests and reads it
