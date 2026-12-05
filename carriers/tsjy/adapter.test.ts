@@ -173,6 +173,16 @@ describe('TSJY HTTP adapter', () => {
     expect(result.delivery_carrier).toBeUndefined();
     expect(result.delivery_tracking_number).toBeUndefined();
     expect(parseTsjy(changed('at-line', (order) => { delete order.channelNo; }), AT_LINE, LATER).delivery_carrier).toBeUndefined();
+    // Twelve digits go to FedEx when FedEx's check digit holds and the order carries FedEx's announcement of its label.
+    const announced = ['US, 00000, Shipment information sent to FedEx'];
+    expect(tsjyHandoff('999900000005', AT_LINE, announced)).toEqual({ delivery_carrier: 'fedex', delivery_tracking_number: '999900000005' });
+    expect(tsjyHandoff('999900000004', AT_LINE, announced)).toBeNull();
+    expect(tsjyHandoff('999900000005', AT_LINE, ['Shipment information sent to FedEx was cancelled'])).toBeNull();
+    const fedex = parseTsjy(changed('at-line', (order) => {
+      order.channelNo = '999900000005';
+      order.trackList.push({ ...order.trackList.at(-1)!, event: announced[0], loc: 'US, 00000' });
+    }), AT_LINE, LATER);
+    expect(fedex).toMatchObject({ delivery_carrier: 'fedex', delivery_tracking_number: '999900000005' });
   });
 
   it('names TSJY from its order search link only for its own numbers', () => {

@@ -22,6 +22,10 @@ abroad on a line such as 17FEIA's. Tracked through the lookup the order search o
   and `order/get` gives the rows from the order's internal id. `track/query` needs neither, so
   the id, which opens the order, is never read.
 - Recognition makes the same request.
+- `channelNo` hands the order to the line that owns it: a 17FEIA number, or another carrier's
+  number its high-confidence rule claims. Twelve digits fit several carriers, so they go to
+  FedEx only when FedEx's check digit holds and the order's rows carry FedEx's announcement of
+  its label ("US, 00000, Shipment information sent to FedEx").
 
 ## Notes
 

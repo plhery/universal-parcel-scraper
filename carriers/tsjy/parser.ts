@@ -7,6 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { countryTimeZone, firstOccurrence } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { isValidFedExTrackingNumber } from '../../core/detection/numericChecksums.js';
 import { normalizeSeventeenFeiaNumber } from '../17feia/parser.js';
 import { ESTIMATE, isTsjyDelay, tsjyStage } from './status.js';
 
@@ -111,12 +112,26 @@ function projectRow(row: unknown, readAt: number, seventeenFeia: boolean): { key
   return { key: JSON.stringify([stamp, description, location]), at, event };
 }
 
-/** The line's number, when a line in the table or one carrier's high-confidence rule claims it. */
-export function tsjyHandoff(channelNumber: string, number: string): { delivery_carrier: string; delivery_tracking_number: string } | null {
+/**
+ * FedEx's announcement of the label it holds for the order, as TSJY relays it with the origin's place before it
+ * ("US, 00000, Shipment information sent to FedEx"), right after the order is entered.
+ */
+const FEDEX_LABEL = /(?:^|, )shipment information sent to fedex\.?$/;
+
+/**
+ * The line's number, when a line in the table or one carrier's high-confidence rule claims it. Twelve digits are
+ * no one carrier's, so they go to FedEx only when FedEx's check digit holds and the order's rows (`wordings`)
+ * carry FedEx's announcement of its label.
+ */
+export function tsjyHandoff(channelNumber: string, number: string, wordings: readonly string[] = []):
+  { delivery_carrier: string; delivery_tracking_number: string } | null {
   const reference = channelNumber.length <= 64 ? normalizeTrackingNumber(channelNumber) : '';
   if (!/^[A-Z0-9]{4,40}$/.test(reference) || reference === number) return null;
   const line = TSJY_LINES.find((candidate) => candidate.accepts(reference));
   if (line) return { delivery_carrier: line.carrier, delivery_tracking_number: reference };
+  if (isValidFedExTrackingNumber(reference) && wordings.some((wording) => FEDEX_LABEL.test(normalizeStatusWording(wording)))) {
+    return { delivery_carrier: 'fedex', delivery_tracking_number: reference };
+  }
   const detected = detectCarrierMatch(reference);
   return detected.confidence === 'high' && (detected.carrier as string) !== 'tsjy'
     ? { delivery_carrier: detected.carrier, delivery_tracking_number: reference } : null;
@@ -147,7 +162,8 @@ export function parseTsjy(payload: unknown, raw: string, readAt = Date.now()): C
   const rows = order.trackList;
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'TSJY returned an order without scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'TSJY returned an oversized history');
-  const line = tsjyHandoff(text(order, 'channelNo', 64), number);
+  const wordings = rows.flatMap((row) => isRecord(row) && typeof row.event === 'string' ? [row.event] : []);
+  const line = tsjyHandoff(text(order, 'channelNo', 64), number, wordings);
 
   const seen = new Set<string>();
   const scans: { at: number; event: CarrierEvent }[] = [];
