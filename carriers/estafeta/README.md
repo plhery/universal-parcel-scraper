@@ -39,7 +39,11 @@ as when the hub marks the parcel fragile minutes after such a delay; that mark
 is a notice, and the parcel keeps its stage. The history can leave out the
 step's scan of the day the summary dates, such as the parcel's arrival at the
 office that then holds it. The summary is then accepted when a notice holding the parcel
-follows its clock on that day.
+follows its clock on that day. The summary can also name a step the history does
+not list yet, after its newest scan, such as the parcel waiting at the office
+minutes after the scan that sent it there. A known step short of delivery then
+stands as the newest scan, on the summary's clock, without the link to the
+office's address.
 
 Recipient names, postcodes, signatures, proof images and report actions are
 excluded. Scheduled-date controls retain dates after delivery and are omitted.

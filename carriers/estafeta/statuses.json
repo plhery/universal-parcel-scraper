@@ -20,6 +20,20 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "En proceso de entrega a oficina",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "On its way to the office where the recipient collects it."
+    },
+    {
+      "wording": "Disponible en oficina",
+      "language": "es",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "note": "The summary's step, shown in red with a link to the office's address, while the parcel waits there."
+    },
+    {
       "wording": "Recibido por estafeta",
       "language": "es",
       "stage": "accepted",

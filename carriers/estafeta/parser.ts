@@ -76,7 +76,9 @@ export function parseEstafetaLookup(html: string, rawNumber: string): EstafetaLo
   }
   const parts = messages.contents().filter((_, node) => node.nodeType === 3).map((_, node) => clean($(node).text(), 100)).get().filter(Boolean);
   if (state.length !== 1 || messages.length !== 1 || parts.length < 2) throw new SchemaError('Estafeta', 'Estafeta returned incomplete latest activity');
-  return { number, guide, state: clean(state.text(), 200), latestClock: parts[0]!, latestDate: parts[1]!, ...(service ? { service } : {}),
+  // A step at an office links its address, as "Ver Dirección" under "Disponible en Oficina": the link is not the step.
+  const step = state.clone(); step.find('a').remove();
+  return { number, guide, state: clean(step.text(), 200), latestClock: parts[0]!, latestDate: parts[1]!, ...(service ? { service } : {}),
     ...(state.is('.fontColorError') ? { held: true as const } : {}) };
 }
 
@@ -158,7 +160,17 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
   // that then holds it: the notice holding the parcel still follows the summary's clock on that day.
   const stepScanMissing = holding && summaryClock !== undefined && !scans.some(scan => ofStep(scan) && scan.day === lookup.latestDate)
     && scans.some(({ day, clock: time, description }) => day === lookup.latestDate && estafetaRoundNotice(description) && (minutes(time) ?? -1) >= summaryClock);
-  if (!stepScanMissing && !dated(scans[0]) && !(holding && dated(scans.find(ofStep)))) throw new IndeterminateError('Estafeta', 'Estafeta latest summary does not match its first scan');
+  // The summary can name a step the history does not list yet, after the newest scan, such as the parcel waiting at the
+  // office minutes after the scan that sent it there. That step, when it is a known one short of delivery, is then the
+  // newest scan, on the summary's clock.
+  const summaryStep = estafetaStatus(lookup.state);
+  const summaryTime = clock(lookup.latestDate, lookup.latestClock).local_time;
+  const newestTime = scans[0] ? clock(scans[0].day, scans[0].clock).local_time : undefined;
+  const matched = stepScanMissing || dated(scans[0]) || (holding && dated(scans.find(ofStep)));
+  const ahead = !matched && summaryStep !== undefined && summaryStep.stage !== 'delivered' && !scans.some(ofStep)
+    && summaryTime !== undefined && newestTime !== undefined && summaryTime > newestTime;
+  if (!matched && !ahead) throw new IndeterminateError('Estafeta', 'Estafeta latest summary does not match its first scan');
+  if (ahead) events.unshift({ local_time: summaryTime, description: lookup.state, stage: summaryStep.stage });
   const latest = events[0]!;
   const current = estafetaStatus(String(latest.description));
   const summary = estafetaStatus(lookup.state);

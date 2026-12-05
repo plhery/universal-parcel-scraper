@@ -186,6 +186,27 @@ describe('Estafeta bound history', () => {
     expect(() => parseEstafetaHistory($.html(), { ...held, latestClock: '08:04' })).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseEstafetaHistory($.html(), { ...held, latestClock: '08:00' })).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
+  it('takes a step the summary shows after the newest scan, the parcel waiting at the office the history does not list yet', () => {
+    const $ = load(lookupHtml());
+    $('.stateDescription.fontColorCurrentProcess').removeClass('fontColorCurrentProcess').addClass('fontColorError')
+      .html(' Disponible en Oficina <br><a data-toggle="modal" data-target="#deliveryOfficeInfo0 ">Ver Dirección</a> ');
+    $('.fontColorCurrentProcessMessage').html('12:04<br>04/01/2026<br>Example City');
+    const office = parseEstafetaLookup($.html(), NUMBER);
+    expect(office).toMatchObject({ state: 'Disponible en Oficina', latestClock: '12:04', latestDate: '04/01/2026', held: true });
+    const history = load(historyHtml());
+    history('.eventInfo').first().children().last().text('En proceso de entrega a oficina');
+    const result = parseEstafetaHistory(history.html(), office);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup', last_status_text: 'Disponible en Oficina', last_update_local: '2026-01-04T12:04:00' });
+    expect(result.events?.slice(0, 2)).toMatchObject([
+      { description: 'Disponible en Oficina', stage: 'ready_for_pickup', local_time: '2026-01-04T12:04:00' },
+      { description: 'En proceso de entrega a oficina', stage: 'in_transit', local_time: '2026-01-04T12:00:00' },
+    ]);
+    // A summary before the newest scan, naming a step the history lists, a delivery no scan shows or an unknown step stays inconclusive.
+    for (const summary of [{ ...office, latestClock: '11:59' }, { ...office, latestDate: '03/01/2026' }, { ...office, state: 'En Tránsito' },
+      { ...office, state: 'Entregado' }, { ...office, state: 'Desconocido' }]) {
+      expect(() => parseEstafetaHistory(history.html(), summary)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    }
+  });
   it('keeps external transport delays nonterminal', () => {
     expect(estafetaStatus('CARGA DEMORADA POR BLOQUEO O ACCIDENTE EXTERNO EN VIA FEDERAL')).toEqual({ status: 'exception', stage: 'exception' });
     expect(estafetaStatus('No entregado')).toBeUndefined();
