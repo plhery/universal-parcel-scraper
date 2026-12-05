@@ -697,6 +697,7 @@ import { adapter as dooraLogistics } from '../carriers/doora-logistics/adapter.j
 import { adapter as doraGate } from '../carriers/dora-gate/adapter.js';
 import { adapter as doubleDExpress } from '../carriers/double-d-express/adapter.js';
 import { adapter as dpd } from '../carriers/dpd/adapter.js';
+import { adapter as dpdAr } from '../carriers/dpd-ar/adapter.js';
 import { adapter as dpdAt } from '../carriers/dpd-at/adapter.js';
 import { adapter as dpdBe } from '../carriers/dpd-be/adapter.js';
 import { adapter as dpdCn } from '../carriers/dpd-cn/adapter.js';
@@ -1066,6 +1067,7 @@ import { adapter as goWorldExpress } from '../carriers/go-world-express/adapter.
 import { adapter as goXpressit } from '../carriers/go-xpressit/adapter.js';
 import { adapter as go4 } from '../carriers/go4/adapter.js';
 import { adapter as gobolt } from '../carriers/gobolt/adapter.js';
+import { adapter as goex } from '../carriers/goex/adapter.js';
 import { adapter as gofast } from '../carriers/gofast/adapter.js';
 import { adapter as gofo } from '../carriers/gofo/adapter.js';
 import { adapter as gofoCa } from '../carriers/gofo-ca/adapter.js';
@@ -1389,6 +1391,7 @@ import { adapter as jdyLogistics } from '../carriers/jdy-logistics/adapter.js';
 import { adapter as jeTransportes } from '../carriers/je-transportes/adapter.js';
 import { adapter as jeebly } from '../carriers/jeebly/adapter.js';
 import { adapter as jerseyPost } from '../carriers/jersey-post/adapter.js';
+import { adapter as jetCargoService } from '../carriers/jet-cargo-service/adapter.js';
 import { adapter as jetExpressEe } from '../carriers/jet-express-ee/adapter.js';
 import { adapter as jetGlobal } from '../carriers/jet-global/adapter.js';
 import { adapter as jetLogistic } from '../carriers/jet-logistic/adapter.js';
@@ -1801,6 +1804,7 @@ import { adapter as midaFreight } from '../carriers/mida-freight/adapter.js';
 import { adapter as midlandTransport } from '../carriers/midland-transport/adapter.js';
 import { adapter as milaha } from '../carriers/milaha/adapter.js';
 import { adapter as milanLogistica } from '../carriers/milan-logistica/adapter.js';
+import { adapter as milesExpress } from '../carriers/miles-express/adapter.js';
 import { adapter as minfeihang } from '../carriers/minfeihang/adapter.js';
 import { adapter as mingchuanInternational } from '../carriers/mingchuan-international/adapter.js';
 import { adapter as minghangInternational } from '../carriers/minghang-international/adapter.js';
@@ -2965,6 +2969,7 @@ import { adapter as ycsLogistics } from '../carriers/ycs-logistics/adapter.js';
 import { adapter as ydh } from '../carriers/ydh/adapter.js';
 import { adapter as ydkj } from '../carriers/ydkj/adapter.js';
 import { adapter as yegati } from '../carriers/yegati/adapter.js';
+import { adapter as yesSpeed } from '../carriers/yes-speed/adapter.js';
 import { adapter as yha } from '../carriers/yha/adapter.js';
 import { adapter as yhtlogistics } from '../carriers/yhtlogistics/adapter.js';
 import { adapter as yichenFreight } from '../carriers/yichen-freight/adapter.js';
@@ -3869,6 +3874,7 @@ export const REGISTRY: RegistryDefinition = {
     "dora-gate": doraGate,
     "double-d-express": doubleDExpress,
     "dpd": dpd,
+    "dpd-ar": dpdAr,
     "dpd-at": dpdAt,
     "dpd-be": dpdBe,
     "dpd-cn": dpdCn,
@@ -4238,6 +4244,7 @@ export const REGISTRY: RegistryDefinition = {
     "go-xpressit": goXpressit,
     "go4": go4,
     "gobolt": gobolt,
+    "goex": goex,
     "gofast": gofast,
     "gofo": gofo,
     "gofo-ca": gofoCa,
@@ -4561,6 +4568,7 @@ export const REGISTRY: RegistryDefinition = {
     "je-transportes": jeTransportes,
     "jeebly": jeebly,
     "jersey-post": jerseyPost,
+    "jet-cargo-service": jetCargoService,
     "jet-express-ee": jetExpressEe,
     "jet-global": jetGlobal,
     "jet-logistic": jetLogistic,
@@ -4973,6 +4981,7 @@ export const REGISTRY: RegistryDefinition = {
     "midland-transport": midlandTransport,
     "milaha": milaha,
     "milan-logistica": milanLogistica,
+    "miles-express": milesExpress,
     "minfeihang": minfeihang,
     "mingchuan-international": mingchuanInternational,
     "minghang-international": minghangInternational,
@@ -6137,6 +6146,7 @@ export const REGISTRY: RegistryDefinition = {
     "ydh": ydh,
     "ydkj": ydkj,
     "yegati": yegati,
+    "yes-speed": yesSpeed,
     "yha": yha,
     "yhtlogistics": yhtlogistics,
     "yichen-freight": yichenFreight,
@@ -7216,6 +7226,7 @@ export const REGISTRY: RegistryDefinition = {
     "double-d-express": "double-d-express",
     "douglas-express": "universal",
     "dpd": "dpd",
+    "dpd-ar": "dpd-ar",
     "dpd-at": "dpd-at",
     "dpd-be": "dpd-be",
     "dpd-by": "dpd-ru",
@@ -7664,6 +7675,7 @@ export const REGISTRY: RegistryDefinition = {
     "go-xpressit": "go-xpressit",
     "go4": "go4",
     "gobolt": "gobolt",
+    "goex": "goex",
     "gofast": "gofast",
     "gofo": "gofo",
     "gofo-ca": "gofo-ca",
@@ -8048,6 +8060,7 @@ export const REGISTRY: RegistryDefinition = {
     "je-transportes": "je-transportes",
     "jeebly": "jeebly",
     "jersey-post": "jersey-post",
+    "jet-cargo-service": "jet-cargo-service",
     "jet-delivery": "universal",
     "jet-dp": "universal",
     "jet-express-ee": "jet-express-ee",
@@ -8543,7 +8556,7 @@ export const REGISTRY: RegistryDefinition = {
     "mikropakket": "universal",
     "milaha": "milaha",
     "milan-logistica": "milan-logistica",
-    "miles-express": "universal",
+    "miles-express": "miles-express",
     "miller-deliveries": "universal",
     "minfeihang": "minfeihang",
     "mingchuan-international": "mingchuan-international",
@@ -10010,6 +10023,7 @@ export const REGISTRY: RegistryDefinition = {
     "ydkj": "ydkj",
     "yegati": "yegati",
     "yemen-post": "universal",
+    "yes-speed": "yes-speed",
     "yfhex": "universal",
     "yha": "yha",
     "yhtlogistics": "yhtlogistics",

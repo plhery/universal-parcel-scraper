@@ -33463,6 +33463,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "dpd-ar": {
+    "displayName": "DPD Argentina",
+    "color": "#dc0032",
+    "countries": [
+      "AR"
+    ],
+    "selectable": true,
+    "timezone": "America/Argentina/Buenos_Aires",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "dpd-ar"
+    },
+    "canaryUrl": "https://www.dpd.com/ar/es/",
+    "trackingUrlTemplate": "https://www.dpdgroup.com/ar/mydpd/my-parcels/track?lang=ES&parcelNumber={trackingNumber}",
+    "trackingSearchUrl": "https://www.dpd.com/ar/es/",
+    "helpUrl": "https://www.dpd.com/ar/es/servicio-al-cliente/",
+    "linkRules": [
+      {
+        "domains": [
+          "dpdgroup.com",
+          "dpd.com"
+        ],
+        "pathPattern": "^/ar(?:/|$)",
+        "params": [
+          "parcelNumber",
+          "parcelnumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "dpd-at": {
     "displayName": "DPD Austria",
     "color": "#dc0032",
@@ -48352,6 +48383,43 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "goex": {
+    "displayName": "Shianda Express",
+    "color": "#d7261e",
+    "aliases": [
+      "时安达速递",
+      "时安达物流",
+      "Go Express New Zealand",
+      "GOEX NZ"
+    ],
+    "countries": [
+      "NZ",
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Pacific/Auckland",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "goex",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.goex.co.nz/track/",
+    "trackingUrlTemplate": "https://www.goex.co.nz/cgi-bin/GInfo.dll?MfcISAPICommand=EmmisTrack&cno={trackingNumber}",
+    "trackingSearchUrl": "https://www.goex.co.nz/track/",
+    "linkRules": [
+      {
+        "domains": [
+          "www.goex.co.nz",
+          "goex.co.nz"
+        ],
+        "pathPattern": "^/cgi-bin/GInfo\\.dll$",
+        "params": [
+          "cno"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "gofast": {
     "displayName": "GoFast",
     "color": "#f46a0e",
@@ -60432,6 +60500,37 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "preferred": true
       }
     ]
+  },
+  "jet-cargo-service": {
+    "displayName": "Jet Cargo Service",
+    "color": "#0b3c7d",
+    "aliases": [
+      "Jet Cargo Service S.A.C.",
+      "JCS Perú"
+    ],
+    "countries": [
+      "PE"
+    ],
+    "selectable": true,
+    "timezone": "America/Lima",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "jet-cargo-service",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.jetcargoservice.com/tracking",
+    "trackingUrlTemplate": "https://www.jetcargoservice.com/timeline/{trackingNumber}",
+    "trackingSearchUrl": "https://www.jetcargoservice.com/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "www.jetcargoservice.com",
+          "jetcargoservice.com"
+        ],
+        "path": "^/timeline/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": []
   },
   "jet-delivery": {
     "displayName": "Jet Delivery",
@@ -76145,7 +76244,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Europe/Malta",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "miles-express",
+      "localClocks": true
     },
     "canaryUrl": "https://booking.milesxp.com/tracking",
     "trackingUrlTemplate": "https://booking.milesxp.com/tracking?tracking_no={trackingNumber}",
@@ -122332,6 +122432,43 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "yes-speed": {
+    "displayName": "Yes-speed",
+    "color": "#1f4e9c",
+    "aliases": [
+      "元速航空",
+      "元速",
+      "Yes Speed",
+      "广东横琴元速跨境物流有限公司",
+      "Shenzhen Yes-speed Supply Chain"
+    ],
+    "countries": [
+      "CN",
+      "MX"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "yes-speed",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.yes-speed.com:84/track",
+    "trackingUrlTemplate": "https://www.yes-speed.com:84/track?trackNumber={trackingNumber}",
+    "trackingSearchUrl": "https://www.yes-speed.com:84/track",
+    "linkRules": [
+      {
+        "domains": [
+          "www.yes-speed.com"
+        ],
+        "pathPattern": "^/track/?$",
+        "params": [
+          "trackNumber"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "yfhex": {
     "displayName": "YFHEX",
     "color": "#00a2e9",
@@ -130011,6 +130148,7 @@ export const CARRIER_IDS = [
   "dora-gate",
   "double-d-express",
   "douglas-express",
+  "dpd-ar",
   "dpd-at",
   "dpd-be",
   "dpd-by",
@@ -130447,6 +130585,7 @@ export const CARRIER_IDS = [
   "go-xpressit",
   "go4",
   "gobolt",
+  "goex",
   "gofast",
   "gofo-ca",
   "gofo-es",
@@ -130820,6 +130959,7 @@ export const CARRIER_IDS = [
   "je-transportes",
   "jeebly",
   "jersey-post",
+  "jet-cargo-service",
   "jet-delivery",
   "jet-dp",
   "jet-express-ee",
@@ -132736,6 +132876,7 @@ export const CARRIER_IDS = [
   "ydkj",
   "yegati",
   "yemen-post",
+  "yes-speed",
   "yfhex",
   "yha",
   "yhtlogistics",
@@ -133901,6 +134042,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dora-gate": [],
   "double-d-express": [],
   "douglas-express": [],
+  "dpd-ar": [],
   "dpd-at": ["dpd-at-1","dpd-at-2","dpd-at-3"],
   "dpd-be": ["dpd-be-1"],
   "dpd-by": [],
@@ -134337,6 +134479,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "go-xpressit": [],
   "go4": [],
   "gobolt": [],
+  "goex": [],
   "gofast": [],
   "gofo-ca": ["gofo-ca-1"],
   "gofo-es": ["gofo-es-1","gofo-es-unchecked"],
@@ -134710,6 +134853,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "je-transportes": [],
   "jeebly": ["jeebly-1"],
   "jersey-post": ["jersey-post-s10"],
+  "jet-cargo-service": [],
   "jet-delivery": [],
   "jet-dp": [],
   "jet-express-ee": [],
@@ -136626,6 +136770,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "ydkj": [],
   "yegati": [],
   "yemen-post": [],
+  "yes-speed": [],
   "yfhex": [],
   "yha": [],
   "yhtlogistics": [],
