@@ -144,6 +144,11 @@
       "id": "meest-4",
       "pattern": "^MGR[A-Z]{2}\\d{10}YQ$",
       "confidence": "low"
+    },
+    {
+      "id": "meest-5",
+      "pattern": "^LPP\\d{13}UA$",
+      "confidence": "low"
     }
   ]
 }

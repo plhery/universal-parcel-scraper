@@ -31,7 +31,7 @@ with their registration and collection. A low-confidence rule offers Meest for t
 [HR Parcel](../hr-parcel/README.md), which delivers iHerb's parcels in Italy; recognition
 settles which one has the parcel.
 Meest's tracker also answers numbers of `ANS`, thirteen digits and `UA` for parcels posted in
-Poland, and a low-confidence rule offers Meest for them. A low-confidence rule also offers Meest
+Poland, and those of `LPP`, thirteen digits and `UA`; a low-confidence rule offers Meest for each. A low-confidence rule also offers Meest
 for numbers of `MGR`, two letters, ten digits and `YQ`, a consolidator's waybill whose parcels
 its tracker answers from their registration in China. AliExpress is offered beside it, since
 Cainiao follows the same waybill, and an AliExpress answer hands the parcel on to Meest.

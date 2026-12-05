@@ -264,9 +264,11 @@ describe('ELTA tracking adapter', () => {
     expect(fetcher.mock.calls.every(([url]) => String(url) === ELTA_ENDPOINT)).toBe(true);
   });
 
-  it('is asked about Greek S10 codes, which detection leaves with the postal fallback, and keeps its links', () => {
-    expect(detectCarrierMatch(COLLECTED)).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
-    expect(recognitionAskedCarriers(COLLECTED)[0]).toBe('elta');
+  it('is named for the Greek S10 codes it issues, is asked about its unregistered items, and keeps its links', () => {
+    expect(detectCarrierMatch(COLLECTED)).toMatchObject({ carrier: 'elta', confidence: 'high', candidates: ['elta'] });
+    expect(detectCarrierMatch('UA123456785GR')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
+    expect(recognitionAskedCarriers('UA123456785GR')[0]).toBe('elta');
+    expect(detectCarrierMatch('ZZ000000015GR').candidates ?? []).not.toContain('elta');
     expect(recognitionAskedCarriers('ZZ000000015GR')).not.toContain('elta');
     expect(recognitionAskedCarriers('RR000000014DE')).not.toContain('elta');
     expect(parseTrackingInput(`https://www.elta.gr/en/track?code=${COLLECTED}`))

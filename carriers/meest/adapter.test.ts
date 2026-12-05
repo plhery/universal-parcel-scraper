@@ -292,6 +292,12 @@ describe('Meest HTTP adapter', () => {
     for (const number of ['MGRAE800000046YQ', 'MGRAE80000000046YQ', 'MGRAE8000000046YX', 'MGSAE8000000046YQ']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('meest');
     }
+    // In the shape of a parcel the app tracked that Meest's tracker answered: LPP, thirteen digits and UA.
+    expect(detectCarrierMatch('LPP8000000000053UA')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['meest'] });
+    expect(recognitionAskedCarriers('LPP8000000000053UA')).toContain('meest');
+    for (const number of ['LPP800000000053UA', 'LPP80000000000053UA', 'LPP8000000000053PL', 'LPR8000000000053UA']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('meest');
+    }
     // Senders' S10 numbers and partners' references stay with their own routing.
     for (const number of [DOMESTIC, REFERENCE]) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('meest');

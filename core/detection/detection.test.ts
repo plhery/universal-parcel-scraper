@@ -304,6 +304,23 @@ describe('Italian S10 items', () => {
   });
 });
 
+describe('Greek S10 items', () => {
+  it.each(['CP123456785GR', 'EE123456785GR', 'LL123456785GR', 'PW123456785GR', 'RE123456785GR', 'YI123456785GR'])('names ELTA, which tracks %s', (number) => {
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'elta', confidence: 'high', candidates: ['elta'] });
+    expect(recognitionAskedCarriers(number)).toEqual([]);
+  });
+
+  it('leaves its unregistered items to international mail and asks it about them', () => {
+    expect(detectCarrierMatch('UC123456785GR')).toMatchObject({ carrier: 'intl-post', confidence: 'high', candidates: ['intl-post'] });
+    expect(recognitionAskedCarriers('UC123456785GR')[0]).toBe('elta');
+  });
+
+  it('names nobody for a failed check digit or another issuer', () => {
+    expect(detectCarrierMatch('CP123456780GR').candidates).not.toContain('elta');
+    expect(detectCarrierMatch('CP123456785CY').candidates).not.toContain('elta');
+  });
+});
+
 describe('Latvian S10 items', () => {
   it.each(['CC123456785LV', 'EE123456785LV', 'LY123456785LV', 'RR123456785LV'])('names Latvijas Pasts, which tracks %s', (number) => {
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'latvijas-pasts', confidence: 'high', candidates: ['latvijas-pasts'] });

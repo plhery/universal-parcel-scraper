@@ -100,6 +100,12 @@
   ],
   "detection": [
     {
+      "id": "elta-own",
+      "pattern": "^[A-TV-Z][A-Z]\\d{9}GR$",
+      "confidence": "high",
+      "checksum": "s10"
+    },
+    {
       "id": "elta-s10",
       "pattern": "^[A-Z]{2}\\d{9}GR$",
       "confidence": "low",

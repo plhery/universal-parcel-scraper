@@ -92548,14 +92548,10 @@
   },
   {
     "input": "CE024960957GR",
-    "carrier": "intl-post",
+    "carrier": "elta",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "elta",
-      "chronopost"
+      "elta"
     ]
   },
   {
@@ -94808,14 +94804,10 @@
   },
   {
     "input": "CP376171025GR",
-    "carrier": "intl-post",
+    "carrier": "elta",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "elta",
-      "chronopost"
+      "elta"
     ]
   },
   {
@@ -103996,14 +103988,10 @@
   },
   {
     "input": "HQ624096526GR",
-    "carrier": "intl-post",
+    "carrier": "elta",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "elta",
-      "chronopost"
+      "elta"
     ]
   },
   {
@@ -104171,14 +104159,10 @@
   },
   {
     "input": "HZ600275315GR",
-    "carrier": "intl-post",
+    "carrier": "elta",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "elta",
-      "chronopost"
+      "elta"
     ]
   },
   {
@@ -108748,14 +108732,10 @@
   },
   {
     "input": "LL161300956GR",
-    "carrier": "intl-post",
+    "carrier": "elta",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "elta",
-      "chronopost"
+      "elta"
     ]
   },
   {
@@ -109113,6 +109093,17 @@
     ],
     "asked": [
       "aliexpress"
+    ]
+  },
+  {
+    "input": "LPP8000000000053UA",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "meest"
+    ],
+    "asked": [
+      "meest"
     ]
   },
   {
@@ -111838,38 +111829,26 @@
   },
   {
     "input": "NB070607146GR",
-    "carrier": "intl-post",
+    "carrier": "elta",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "elta",
-      "chronopost"
+      "elta"
     ]
   },
   {
     "input": "NB070608455GR",
-    "carrier": "intl-post",
+    "carrier": "elta",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "elta",
-      "chronopost"
+      "elta"
     ]
   },
   {
     "input": "NB070648358GR",
-    "carrier": "intl-post",
+    "carrier": "elta",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "elta",
-      "chronopost"
+      "elta"
     ]
   },
   {
@@ -113997,14 +113976,10 @@
   },
   {
     "input": "PD417298479GR",
-    "carrier": "intl-post",
+    "carrier": "elta",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "elta",
-      "chronopost"
+      "elta"
     ]
   },
   {
@@ -117280,14 +117255,10 @@
   },
   {
     "input": "RE070665546GR",
-    "carrier": "intl-post",
+    "carrier": "elta",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "elta",
-      "chronopost"
+      "elta"
     ]
   },
   {
@@ -120377,14 +120348,10 @@
   },
   {
     "input": "SE104410587GR",
-    "carrier": "intl-post",
+    "carrier": "elta",
     "confidence": "high",
     "candidates": [
-      "intl-post"
-    ],
-    "asked": [
-      "elta",
-      "chronopost"
+      "elta"
     ]
   },
   {

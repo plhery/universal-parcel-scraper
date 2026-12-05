@@ -15,7 +15,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "elta",
         "confidence": "high"
       },
       "note": "Looked up on the tracker of ELTA Courier, ELTA's courier service, as an archived address shows; the capture was not opened."
@@ -34,7 +34,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "elta",
         "confidence": "high"
       },
       "note": "Looked up on the tracker of ELTA Courier, ELTA's courier service, as an archived address shows; the capture was not opened."
@@ -53,7 +53,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "elta",
         "confidence": "high"
       },
       "note": "Looked up on the tracker of ELTA Courier, ELTA's courier service, as an archived address shows; the capture was not opened."
@@ -72,7 +72,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "elta",
         "confidence": "high"
       },
       "note": "Looked up on the tracker of ELTA Courier, ELTA's courier service, as an archived address shows; the capture was not opened."
@@ -91,7 +91,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "elta",
         "confidence": "high"
       },
       "note": "Looked up on the tracker of ELTA's former site, as an archived address shows; the capture was not opened."
@@ -110,7 +110,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "elta",
         "confidence": "high"
       },
       "note": "Looked up on the tracker of ELTA's former site, as an archived address shows; the capture was not opened."
@@ -129,7 +129,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "elta",
         "confidence": "high"
       },
       "note": "Looked up on the tracker of ELTA's former site, as an archived address shows; the capture was not opened."
@@ -167,7 +167,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "elta",
         "confidence": "high"
       },
       "note": "Looked up on ELTA's own tracker, as an archived address shows; the capture was not opened."
@@ -186,7 +186,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "elta",
         "confidence": "high"
       },
       "note": "Looked up on ELTA's own tracker, as an archived address shows; the capture was not opened."
@@ -205,7 +205,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "elta",
         "confidence": "high"
       },
       "note": "Looked up on the English version of ELTA's own tracker, as an archived address shows; the capture was not opened."
@@ -224,10 +224,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "elta",
         "confidence": "high"
       },
-      "note": "Looked up on ELTA's own tracker, as an archived address shows. ELTA's tracker returns its history; detection selects the generic postal carrier."
+      "note": "Looked up on ELTA's own tracker, as an archived address shows. ELTA's tracker returns its history."
     },
     {
       "number": "CW545691123FR",

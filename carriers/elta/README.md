@@ -32,9 +32,11 @@ same layout, and ELTA's adds that some items from Germany carry a twelve-digit c
 adapter takes S10 codes with a valid check digit, from any country, and twelve-digit codes;
 anything else is invalid without a request.
 
-A code ending `GR` is ELTA's, but the issuer of an S10 code does not establish who delivers it, so
-detection keeps such codes with the generic postal carrier. A low-confidence rule makes preflight
-ask ELTA about them. Twelve digits fit several carriers, so no rule claims them.
+Detection names ELTA for the items it issues with a passing check digit, `GR` last and any first
+letter but `U`: its tracker answers its parcel, EMS, registered and tracked series alike. An
+unregistered `U` item can be missing from it, so those codes stay with the generic postal carrier,
+as the issuer of an S10 code does not establish who delivers it, and a low-confidence rule makes
+preflight ask ELTA about them. Twelve digits fit several carriers, so no rule claims them.
 
 Mail from abroad reaches ELTA when a caller names it, a provider names it, or a result gives Greece
 as the destination of an S10 item. Its tracker follows such items under the sending post's code to
