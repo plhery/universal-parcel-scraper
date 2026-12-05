@@ -281,8 +281,8 @@ export class InpostTracker {
       },
     }, {
       id: 'shipx',
-      // Recognition and UK layouts keep the hub's broader scope.
-      enabled: enrich && /^\d{24}$/.test(trackingNumber),
+      // Recognition asks it too: a hub failing on the parcel itself proves nothing, and InPost's own feed can confirm it.
+      enabled: /^\d{24}$/.test(trackingNumber),
       recovers: error => isHubTrackingFailure(error, trackingNumber),
       run: async ({ signal, remainingMs, previousError }) => {
         const { response, bytes } = await fetchBounded(`${PICKUP_ENDPOINT}/${trackingNumber}`, {

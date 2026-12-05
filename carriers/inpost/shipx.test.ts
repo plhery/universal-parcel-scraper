@@ -129,13 +129,35 @@ describe('InPost ShipX recovery', () => {
     expect(recorder.step.mock.calls[1]?.[0]).toMatchObject({ step: 'shipx', fallbackFrom: 'direct', fallbackErrorType: 'UpstreamHttpError' });
   });
 
-  it('keeps recognition on the hub alone', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(problem(), 500));
+  it('lets recognition confirm the number through ShipX after the same hub failure', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response(problem(), 500)).mockResolvedValueOnce(response(shipx()));
     const instance = adapter({ fetcher, recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null, env: {} });
-    await expect(instance.recognize!(NUMBER)).rejects.toMatchObject({ status: 500, kind: 'indeterminate' });
-    expect(fetcher).toHaveBeenCalledOnce();
+    await expect(instance.recognize!(NUMBER)).resolves.toMatchObject({ known: true, lastActivityAt: '2026-05-04T08:00:00.000Z', finished: true });
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([
+      `https://inposteasy.com/api/tracking/${NUMBER}?language=en`, `https://api-shipx-pl.easypack24.net/v1/tracking/${NUMBER}`,
+    ]);
     expect(instance.steps).toEqual(['direct', 'shipx', 'trawl']);
     expect(instance.recordsSteps).toBe(true);
+  });
+
+  it.each([404, 'unsupported', 'created'])('keeps recognition inconclusive when ShipX cannot confirm the parcel (%s)', async outcome => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response(problem(), 500)).mockResolvedValueOnce(
+      outcome === 404 ? response({}, 404)
+        : response(outcome === 'unsupported' ? shipx({ service: 'other_courier_standard' })
+          : shipx({ status: 'created', tracking_details: [{ status: 'created', datetime: CLOCK }] })));
+    const instance = adapter({ fetcher, recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null, env: {} });
+    const recognized = instance.recognize!(NUMBER);
+    if (outcome === 'created') await expect(recognized).resolves.toEqual({ known: false, lastActivityAt: null });
+    else await expect(recognized).rejects.toMatchObject({ status: 500, kind: 'indeterminate' });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('never starts ShipX in recognition after a definite hub negative', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(
+      { type: '/errors/external/not-found', title: 'NOT_FOUND', status: 404, instance: `/api/tracking/${NUMBER}` }, 404));
+    const instance = adapter({ fetcher, recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null, env: {} });
+    await expect(instance.recognize!(NUMBER)).resolves.toEqual({ known: false });
+    expect(fetcher).toHaveBeenCalledOnce();
   });
 
   it('does not call the narrower Polish endpoint for a UK identifier', async () => {

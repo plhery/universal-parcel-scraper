@@ -19,7 +19,9 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
    service, and a current status matching the newest explicitly dated scan are required.
    It returns a status-only answer, marked `summary_only`, so a fuller provider history
    remains eligible. Unknown statuses and ShipX absence leave the hub failure inconclusive;
-   generic outages, rate limits and definite hub negatives never start this step.
+   generic outages, rate limits and definite hub negatives never start this step. Recognition
+   takes it too: a hub failing on one parcel says nothing about the number, and InPost's own
+   feed can confirm it.
 3. `trawl`: a number in Yodel's layouts that the hub knows by its creation alone, or doesn't know,
    is asked of InPost UK's own tracker through the browser service. Its result page runs a
    Cloudflare Turnstile check and posts the number with the widget's token to
@@ -30,7 +32,7 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
    - The tracker's answer replaces the hub's when it holds more than the creation. A tracker that
      can't be read, or adds nothing, leaves the hub's answer as it was: the partial one, still
      open to a provider, or its not-found. Both must say not-found for the lookup to say so.
-   - Recognition and lookups without the browser service stay on the hub.
+   - Recognition and lookups without the browser service skip this step.
 
 ## Notes
 
@@ -103,7 +105,7 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   delivery attempt, not a parcel ready for collection. Its
   [status vocabulary](https://dokumentacja-inpost.atlassian.net/wiki/spaces/PL/pages/18153478/Statuses)
   defines these distinctions. ShipX failure leaves a healthy hub history usable.
-  Recognition uses the hub alone.
+  Recognition reads no pickup point; it asks ShipX only after the hub fails on the parcel.
 
 ## Limitations
 
