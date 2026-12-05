@@ -529,7 +529,9 @@ print too, so for such a run, when the country hint is none it serves or there i
 candidate outside the country (`outsideCountry`). A low-confidence rule can set
 `servedCountriesOnly` for a shape printed elsewhere too, such as a shop's own number: a carrier
 only such rules offer the number is outside the country when the hint names one it does not
-serve. A low-confidence rule can set `lastResort` for a shape too weak to ask its carrier
+serve. One that sets `servedCountryLookupsOnly` keeps its carrier to lookups from its countries:
+a carrier only such rules offer the number is left out when the hint names another country or
+there is none, and detection still suggests it. A low-confidence rule can set `lastResort` for a shape too weak to ask its carrier
 beside the others, wherever the lookup comes from, such as a range another carrier's numbers
 fill: TNT France's sixteen digits from 17 or 18 sit among Vinted Go's. A candidate outside the
 country, or one only `lastResort` rules offer the number, is a last resort (`lastResort`): last

@@ -115,14 +115,14 @@
       "id": "dpd-at-2",
       "pattern": "^\\d{14}$",
       "confidence": "low",
-      "servedCountriesOnly": true
+      "servedCountryLookupsOnly": true
     },
     {
       "id": "dpd-at-3",
       "pattern": "^\\d{14}[0-9A-Z]$",
       "confidence": "low",
       "checksum": "dpd",
-      "servedCountriesOnly": true
+      "servedCountryLookupsOnly": true
     }
   ]
 }

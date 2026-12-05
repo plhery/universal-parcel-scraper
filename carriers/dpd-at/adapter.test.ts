@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -274,6 +274,18 @@ describe('DPD Austria numbers', () => {
     expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['dpd-at'] });
     expect(recognitionAskedCarriers(DELIVERED)[0]).toBe('dpd-at');
     expect(recognitionAskedCarriers(IN_TRANSIT)).not.toContain('dpd-at');
+  });
+
+  it('asks DPD Austria about other depots’ fourteen digits only for a lookup in Austria', () => {
+    const asked = (number: string, countryHint?: string) => recognitionCandidates(number, { countryHint })
+      .find(({ carrier }) => carrier === 'dpd-at');
+    expect(detectCarrierMatch(IN_TRANSIT).candidates).toContain('dpd-at');
+    expect(asked(IN_TRANSIT, 'AT')).toEqual({ carrier: 'dpd-at', needsInput: null, preferred: false, countryMatch: 'home' });
+    expect(recognitionAskedCarriers(IN_TRANSIT, { countryHint: 'AT' })).toContain('dpd-at');
+    // myDPD challenges asks about other lookups' numbers: elsewhere, or without a country, it is not asked even last.
+    for (const country of ['ES', 'DE', 'XX', undefined]) expect(asked(IN_TRANSIT, country), country).toBeUndefined();
+    // Its depots' own numbers are asked first wherever the lookup comes from.
+    for (const country of ['AT', 'ES', undefined]) expect(recognitionAskedCarriers(DELIVERED, { countryHint: country })[0]).toBe('dpd-at');
   });
 });
 

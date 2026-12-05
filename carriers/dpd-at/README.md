@@ -68,8 +68,9 @@ the other DPD entries' low rules.
 The parcels other networks send DPD Austria keep their own depots' codes. myDPD answers them,
 while DPD's group guest API can miss them, so `dpd-at-2` and `dpd-at-3` (with the label's
 check character) offer DPD Austria any fourteen digits for a lookup in Austria, as DPD Poland
-and DPD UK do in their countries, and elsewhere only once the others have missed
-(`servedCountriesOnly`). Recognition keeps only a parcel whose newest scan is in Austria. The
+and DPD UK do in their countries. Unlike theirs, they offer it nothing elsewhere or without a
+country (`servedCountryLookupsOnly`): myDPD answers those asks with a browser check. Recognition
+keeps only a parcel whose newest scan is in Austria. The
 samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links

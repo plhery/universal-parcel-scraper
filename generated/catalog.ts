@@ -33492,13 +33492,13 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^\\d{14}$",
         "confidence": "low",
-        "servedCountriesOnly": true
+        "servedCountryLookupsOnly": true
       },
       {
         "pattern": "^\\d{14}[0-9A-Z]$",
         "confidence": "low",
         "checksum": "dpd",
-        "servedCountriesOnly": true
+        "servedCountryLookupsOnly": true
       }
     ]
   },
