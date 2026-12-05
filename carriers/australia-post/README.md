@@ -6,7 +6,7 @@ Plain HTTP answers when the request looks like the official Android app's; the T
 service takes over when it is refused. The gateway refuses plain HTTP from server networks, so
 recognition has no HTTP phase: the opt-in browser recognition reads the parcel as a lookup does,
 for the consignment shapes its rules suggest Australia Post for first (a location ID with a letter
-after two digits, StarTrack's), `R` and twenty-four digits, prepaid barcodes whose GS1 check digit
+after two digits, StarTrack's), prepaid barcodes whose GS1 check digit
 passes, and international numbers ending in `AU`. Only a dated record confirms the number.
 
 ## How it works
@@ -102,7 +102,10 @@ key alone does not clear a DataDome challenge; browser verification stays in its
   check digit, since its tracker reads them abroad too. A label's whole linear barcode, `01`, a
   GTIN under Australia Post's prefix `99312650`, `91` and the article ID, reads as that article ID
   when both check digits hold, as the [label metadata](https://developers.auspost.com.au/content/apis/shipping-and-tracking/info/api-resources/generate-label-metadata.html)
-  lays it out: the tracker knows the article ID. It only suggests Australia Post for:
+  lays it out: the tracker knows the article ID. So does `R` and twenty-four digits, an ID its tracker
+  lists as a domestic Parcel Post article: nothing published describes it and it carries no known
+  check digit, but no other carrier's numbers take that shape and every such parcel the app has
+  tracked was Australia Post's. It only suggests Australia Post for:
   - A consignment number: an optional two-digit prefix, a location ID with a letter, seven
     digits. Without the prefix, a location ID of two letters and a digit is left out, since other
     carriers' ten-character numbers start that way.
@@ -111,9 +114,6 @@ key alone does not clear a DataDome challenge; browser verification stays in its
     in a GS1 check digit. Other carriers' rules take any 22 digits; the passing check digit moves
     Australia Post ahead of them in recognition. TIPSA stays first for a barcode in its layout, and
     CTT Express's prefix selects CTT Express outright.
-  - `R` and twenty-four digits, an ID Australia Post's tracker lists as a domestic Parcel Post
-    article. Nothing published describes it and it carries no known check digit, so recognition
-    asks Australia Post to confirm it.
   - Any other Australian-issued postal number, which Australia Post is asked about first. No
     public registered or letter-post item has shown that its tracker reads them.
 - All-digit consignments have no rule: other carriers' rules take those lengths, and no check

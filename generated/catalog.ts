@@ -5182,7 +5182,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       },
       {
         "pattern": "^R\\d{24}$",
-        "confidence": "low"
+        "confidence": "high"
       },
       {
         "pattern": "^[CEL][A-Z]\\d{9}AU$",

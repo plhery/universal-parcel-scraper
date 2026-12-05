@@ -390,11 +390,9 @@ describe('Australia Post barcodes', () => {
     expect(detectCarrierMatch(number).candidates).not.toContain('australia-post');
   });
 
-  it('suggests Australia Post alone for R and twenty-four digits, and asks it', () => {
-    expect(detectCarrierMatch('R999999999999999999999980')).toEqual({
-      carrier: 'unknown', confidence: 'low', candidates: ['australia-post'], preferred: [],
-    });
-    expect(recognitionAskedCarriers('R999999999999999999999980', { phase: 'browser' })).toEqual(['australia-post']);
+  it('selects Australia Post for R and twenty-four digits, which no other carrier takes', () => {
+    expect(detectCarrierMatch('R999999999999999999999980')).toMatchObject({ carrier: 'australia-post', confidence: 'high' });
+    expect(recognitionAskedCarriers('R999999999999999999999980', { phase: 'browser' })).toEqual([]);
     for (const number of ['R00000000000000000000001', 'R0000000000000000000000001', 'RR00000000000000000000001', 'S000000000000000000000001']) {
       expect(detectCarrierMatch(number).candidates ?? []).not.toContain('australia-post');
     }

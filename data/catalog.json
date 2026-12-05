@@ -5177,7 +5177,7 @@
       },
       {
         "pattern": "^R\\d{24}$",
-        "confidence": "low"
+        "confidence": "high"
       },
       {
         "pattern": "^[CEL][A-Z]\\d{9}AU$",

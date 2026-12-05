@@ -116469,8 +116469,8 @@
   },
   {
     "input": "R999999999999999999999980",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "australia-post",
+    "confidence": "high",
     "candidates": [
       "australia-post"
     ]
