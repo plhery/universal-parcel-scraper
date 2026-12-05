@@ -15,7 +15,8 @@ Guangzhou. Its site's waybill page (运单查询, `pg-kd.html`) looks a number u
 - The reply must name the number asked. 运单号不存在 alone is the answer for a number the firm holds no
   waybill under, which is not found. An empty reply is what the page reports as 查询失败 (query
   failed), which is inconclusive.
-- The site serves plain HTTP only and resets HTTPS connections, so it has no canary page.
+- The firm has rebuilt its site without the waybill page. The query's address now redirects to the home page,
+  which the adapter reports as tracking unavailable.
 
 ## Notes
 
