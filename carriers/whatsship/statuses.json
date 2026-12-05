@@ -294,6 +294,15 @@
       "note": "The same feed: the parcel unloaded from the truck at the next site, after its loading (30), at the place the row names in brackets."
     },
     {
+      "code": "31",
+      "wording": "[…] Express Arrived at the Site and Is on Truck Unloading.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "The same arrival without \"Delivery\", at a customs declaration group at the port of export: the parcel reaching it, not a clearance."
+    },
+    {
       "wording": "scanned in Warehouse",
       "language": "en",
       "stage": "accepted",

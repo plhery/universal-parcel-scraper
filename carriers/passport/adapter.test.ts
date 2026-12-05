@@ -278,7 +278,8 @@ describe('Passport status vocabulary', () => {
     }
     expect(passportScanStage('Your parcel\'s on its way to you, almost there!')).toBe('out_for_delivery');
     expect(statusMapAnswer({ carrier: 'passport', description: 'Shipped from origin processing center' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
-    expect(statusMapAnswer({ carrier: 'passport', description: 'Delivered' })).toEqual({ kind: 'unknown' });
+    expect(statusMapAnswer({ carrier: 'passport', description: 'Delivered' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    expect(statusMapAnswer({ carrier: 'passport', description: 'Out for delivery' })).toEqual({ kind: 'unknown' });
     expect(statusMap.stage('7', 'delivered')).toBeUndefined();
   });
 });

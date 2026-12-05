@@ -36,8 +36,10 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   // Then its loading for the next station, numbered 30, at the place it names in brackets, read as an ellipsis:
   // "[ EXAMPLE BUSINESS POINT, , ] Express Has Been Loaded and Ready to Be Sent to the next Station."
   ['[…] express has been loaded and ready to be sent to the next station.', 'in_transit'],
-  // Its arrival at the next site, numbered 31, unloaded from the truck.
+  // Its arrival at the next site, numbered 31, unloaded from the truck, worded with or without "Delivery". The site
+  // in brackets can be a customs declaration group at the port of export: the parcel reaching it, not a clearance.
   ['[…] express delivery arrived at the site and is on truck unloading.', 'in_transit'],
+  ['[…] express arrived at the site and is on truck unloading.', 'in_transit'],
   // A feed dated with a space and no offset: the warehouse's first scan of the parcel after the order data, then its
   // dispatch and the wait for a flight, before the airport's own rows.
   ['scanned in warehouse', 'accepted'],

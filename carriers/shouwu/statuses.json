@@ -1500,6 +1500,10 @@
     {"wording": "Out for delivery with the courier", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The courier's round."},
     {"wording": "Delivered at the neighbours", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Delivered to a neighbour."},
     {"wording": "The package has arrived at the airport and is waiting to be loaded for takeoff", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "At the airport of origin before the flight."},
-    {"wording": "快件已从发件人处提取", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "Collected from the sender, a row without a code."}
+    {"wording": "快件已从发件人处提取", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "Collected from the sender, a row without a code."},
+    {"wording": "The electronic cargo information has been received", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "货物电子信息已经收到 in English: the goods' electronic data, beside the order's own data row."},
+    {"wording": "Arrival at the collection center", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "到达收货点 in English: the forwarder's receiving point has the parcel, its first scan after the data rows."},
+    {"wording": "Package has left the operations center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Leaving the forwarder's operation centre in China, an hour after the collection centre's scan."},
+    {"wording": "Shipment in transit within the country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "On the road in China after leaving the operation centre."}
   ]
 }

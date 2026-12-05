@@ -388,6 +388,14 @@
       "note": "USPS's sorting at a regional centre, here its international one before an item leaves for an overseas military post office."
     },
     {
+      "wording": "Processed Through USPS Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "USPS's sorting at one of its facilities, here beside its arrival there on the way to an overseas military post office."
+    },
+    {
       "wording": "Arrived",
       "language": "en",
       "stage": "in_transit",
