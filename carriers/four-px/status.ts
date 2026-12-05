@@ -55,11 +55,12 @@ const CODES = new Map<string, ClassifiedStatus>([
   // The airline refused the parcel for its category, such as a liquid: it goes back to the origin facility to be sent again.
   ['FPX_C_CRLD', { status: 'exception', stage: 'exception' }],
 ]);
-// A partner's step filed under a code that says otherwise, by code and
-// `normalizeStatusWording` wording: a partner can word a move between its
-// sorting centre and the office that delivers as "In transit" under 4PX's
-// delivery code, days before the round.
-const RESTAGED: ReadonlyMap<string, Stage> = new Map([['FPX_D_SD\u0000in transit', 'in_transit']]);
+// A partner's step filed under a code that says otherwise, or under a code no source documents, by code and
+// `normalizeStatusWording` wording: a partner can word a move between its sorting centre and the office that
+// delivers as "In transit" under 4PX's delivery code, days before the round. Sagawa's round in Japan, "配達中"
+// from the branch that delivers, comes under FPX_D_FAD.
+const RESTAGED: ReadonlyMap<string, Stage> = new Map([['FPX_D_SD\u0000in transit', 'in_transit'],
+  ['FPX_D_FAD\u0000配達中', 'out_for_delivery']]);
 // These codes relay whatever step a partner reported, from a label to an
 // arrival in the destination country, so the wording decides the stage.
 const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI']);

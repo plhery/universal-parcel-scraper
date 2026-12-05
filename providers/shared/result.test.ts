@@ -582,6 +582,7 @@ describe('shared provider result', () => {
   it("reads DoorDash's \"Heading to you\" as its courier's round, as Ship24 relays it without the carrier", () => {
     expect(event('2026-11-11T10:20:00-05:00', 'Heading to you')).toMatchObject({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
     expect(statusMapAnswer({ carrier: 'unknown', description: 'Heading to you' })).toMatchObject({ stage: 'out_for_delivery' });
+    expect(event('2026-11-11T16:05:00-05:00', 'Your driver is nearby')).toMatchObject({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
     // A parcel in the air heading the recipient's way is still on its journey.
     expect(event('2026-11-11T10:20:00-05:00', 'Your parcel is in the air and is heading your way.')).not.toMatchObject({ stage: 'out_for_delivery' });
   });

@@ -758,7 +758,9 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^(?:shipment being prepared by the postman|item in distribution phase)[.!]?$/i.test(value)) return 'out_for_delivery';
   // DoorDash's courier on the way to the door after the parcel reached its local facility, "Heading to you" as Ship24
   // relays DoorDash's feed: DoorDash's own status for a Dasher who has the order and heads to the drop-off.
-  if (/^heading to you[.!]?$/i.test(value)) return 'out_for_delivery';
+  // Its courier entering the recipient's area on that round, "Your driver is nearby": DoorDash sends its arrival notice
+  // when the Dasher enters the customer's geofence.
+  if (/^heading to you[.!]?$|^your driver is nearby[.!]?$/i.test(value)) return 'out_for_delivery';
   // ECMS's pre-alert, in English then Chinese: the parcel has yet to reach its origin warehouse.
   if (/^virtual manifest has been received[.!]?(?:\s*发货预报已收到[，,]?\s*正在等待货物到达我们的始发站仓库[。.]?)?$/iu.test(value)) return 'registered';
   // DHL's arrival in the destination country, relayed in German, as DHL's own map reads it.
