@@ -6865,6 +6865,12 @@
     "reason": "Fourteen-digit DPD Greece numbers share their shape with other carriers' numeric numbers, so the shape cannot name DPD Greece."
   },
   {
+    "carrier": "dpd-gr",
+    "pattern": "^6\\d{10}$",
+    "kind": "collision",
+    "reason": "DPD Greece's eleven-digit waybills share the Speedy group's format, which Speedy and other carriers' numeric numbers take too, so the shape cannot name DPD Greece."
+  },
+  {
     "carrier": "first-flight-me",
     "pattern": "^[A-Z]{3}\\d{6,7}$",
     "kind": "open",

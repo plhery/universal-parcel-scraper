@@ -538,6 +538,37 @@ test('DPD Romania captures only MyDPD\'s tracker page for one whole waybill and 
   }
 });
 
+const dpdGrApi = 'https://mydpd.dpd.gr/rest/public/track';
+// A made-up waybill, the same one the adapter's tests use.
+const dpdGrNumber = '64071529386';
+const dpdGrUrl = `https://mydpd.dpd.gr/pub/tracking/${dpdGrNumber}?language=en`;
+const dpdGrRequest = `${dpdGrApi}?id=${dpdGrNumber}&language=en&mobile=N`;
+
+test('DPD Greece captures only its MyDPD tracker page for one whole waybill and the page\'s exact request', async () => {
+  for (const url of [dpdGrUrl.replace('mydpd.dpd.gr', 'mydpd.dpd.ro'), dpdGrUrl.replace('?language=en', ''),
+    dpdGrUrl + '#x', dpdGrUrl.replace(dpdGrNumber, '6407152938'), dpdGrUrl.replace(dpdGrNumber, '640715293860')]) {
+    assert.equal(await attachTrackingCapture({}, url, { captureResponses: [dpdGrApi] }), undefined);
+  }
+  assert.equal(await attachTrackingCapture({}, dpdGrUrl, { captureResponses: [dpdRoApi] }), undefined);
+  const { capture, respond } = await fixture(dpdGrUrl, dpdGrApi);
+  const budget = new AbortController();
+  const solver = capture.solverSignal(budget.signal);
+  await respond(JSON.stringify({ barcode: '64071529394', events: [] }), { url: dpdGrRequest.replace(dpdGrNumber, '64071529394') });
+  assert.equal(capture.hasResponse(), false);
+  await respond(JSON.stringify({ barcode: dpdGrNumber, events: [{ operationCode: 148 }] }), { url: dpdGrRequest });
+  assert.equal(solver.aborted, true);
+  await capture.settle(100);
+  const rows = (await capture.drain()).capturedResponses;
+  assert.deepEqual(rows.map(row => [row.url, row.status, JSON.parse(row.body).barcode]), [[dpdGrRequest, 200, dpdGrNumber]]);
+  for (const [status, body] of [[404, '<!DOCTYPE html><html lang="bg">Заявеният ресурс не съществува.</html>'], [406, '[{"context":"turnstile-failure"}]']]) {
+    const missing = await fixture(dpdGrUrl, dpdGrApi);
+    await missing.respond(body, { url: dpdGrRequest, status, headers: { 'content-type': 'text/html;charset=UTF-8', 'content-length': undefined } });
+    await missing.capture.settle(100);
+    const [row] = (await missing.capture.drain()).capturedResponses;
+    assert.deepEqual([row.status, row.body], [status, body]);
+  }
+});
+
 const australiaNumber = '7T0000000000000000001';
 const australiaUrl = `https://auspost.com.au/mypost/track/details/${australiaNumber}`;
 const australiaApi = `https://digitalapi.auspost.com.au/shipments-gateway/v1/watchlist/shipments?trackingIds=${australiaNumber}`;

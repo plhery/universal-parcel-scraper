@@ -74,6 +74,108 @@
         ]
       },
       "note": "Ecomflow publishes this as a YunExpress shipment's local tracking number for Cyprus and links to DPD Greece's tracker. The local carrier or issuer in Cyprus is unclear."
+    },
+    {
+      "number": "62479917583",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20240205140649/https://services.dpd.gr/tracking/?shipmentNumber=62479917583&language=en",
+        "date": "2024-02-05",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "reportedRole": "shipment number",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-ch",
+          "gls-fr",
+          "gls-de",
+          "coordinadora",
+          "dhl-ecommerce-pl",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "ppl",
+          "speedy"
+        ]
+      },
+      "note": "An archived DPD Greece tracking result shows this shipment number with scans in Greece and ACS's number for the last leg. DPD Greece's MyDPD no longer holds it and answers its not-found page."
+    },
+    {
+      "number": "63593940724",
+      "role": "quarantined",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/cdx/search/cdx?url=services.dpd.gr/tracking/*",
+        "date": "2026-06-09",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "reportedRole": "shipment number",
+        "assessment": "scope_review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "speedy",
+          "postlogistics",
+          "gls-ch",
+          "gls-fr",
+          "gls-de",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "ppl"
+        ]
+      },
+      "note": "The Wayback Machine archived a tracking link on DPD Greece's tracker with this number, behind Cloudflare's challenge. DPD Greece's MyDPD answers it with a shipment delivered in Romania, the same reply Speedy's MySpeedy and DPD Romania's MyDPD give, so it is a Speedy group waybill that is not shown to be DPD Greece's own."
+    },
+    {
+      "number": "63531017675",
+      "role": "quarantined",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/cdx/search/cdx?url=services.dpd.gr/tracking/*",
+        "date": "2026-03-30",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "quarantine": true,
+      "context": {
+        "reportedRole": "shipment number",
+        "assessment": "scope_review"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "speedy",
+          "postlogistics",
+          "gls-ch",
+          "gls-fr",
+          "gls-de",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "ppl"
+        ]
+      },
+      "note": "The Wayback Machine archived a tracking link on DPD Greece's Greek tracker with this number, behind Cloudflare's challenge. DPD Greece's MyDPD answers it with its not-found page, so which network carried it is not known."
     }
   ]
 }

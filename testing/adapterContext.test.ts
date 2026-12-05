@@ -97,6 +97,7 @@ const BROWSER_ONLY: Readonly<Record<string, readonly (keyof Browsers)[]>> = {
   'hapag-lloyd': ['service'],
   'biman-bangladesh': ['service'],
   'tarom-cargo': ['service'],
+  'dpd-gr': ['service'],
   'kuwait-post': ['service'],
   'onlog-express': ['service'],
   'jumppoint-international': ['service'],

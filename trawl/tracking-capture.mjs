@@ -545,6 +545,25 @@ const SITES = [
     settled() { return true; },
   },
   {
+    // DPD Greece's MyDPD is the same software on its own host, with the same
+    // request and replies; its 404 page is the Bulgarian one.
+    api: 'https://mydpd.dpd.gr/rest/public/track',
+    provider: 'DPD Greece',
+    requestMethod: 'GET',
+    allowTextResponse: true,
+    readStatuses: [404, 406],
+    readyOnRequest: true,
+    endsSolver: true,
+    apiForNumber(number) {
+      return `${this.api}?id=${number}&language=en&mobile=N`;
+    },
+    number(page) {
+      if (page.origin !== 'https://mydpd.dpd.gr' || page.search !== '?language=en' || page.hash) return null;
+      return /^\/pub\/tracking\/(\d{11})$/.exec(page.pathname)?.[1] ?? null;
+    },
+    settled() { return true; },
+  },
+  {
     // FedEx answers once. The edge accepts this call only from the session
     // the page established, which is why the reply is read here and never
     // replayed. The page redirects its canonical /fedextrack/ URL to the

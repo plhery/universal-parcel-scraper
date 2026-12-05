@@ -99,20 +99,27 @@ function signatoryOf(ordered: readonly Scan[]): string {
 }
 
 export function parseDpdRo(payload: unknown, rawNumber: string): CarrierResult {
-  const number = normalizeDpdRoNumber(rawNumber);
+  return parseMyDpdShipment(payload, normalizeDpdRoNumber(rawNumber), PROVIDER);
+}
+
+/**
+ * The shipment in a reply of MyDPD's public track endpoint, for the carrier whose MyDPD answered: DPD Romania's,
+ * or DPD Greece's copy of the same software. `number` is the whole waybill asked, which the reply must name.
+ */
+export function parseMyDpdShipment(payload: unknown, number: string, provider: string): CarrierResult {
   if (!isRecord(payload) || !Array.isArray(payload.events) || payload.events.length > 300) {
-    throw new SchemaError(PROVIDER, `DPD Romania returned a reply without its scans (${speedyReplyShape(payload)})`);
+    throw new SchemaError(provider, `${provider} returned a reply without its scans (${speedyReplyShape(payload)})`);
   }
-  if (cleanScalar(payload.barcode, 32) !== number) throw new SchemaError(PROVIDER, 'DPD Romania did not identify the requested waybill');
+  if (cleanScalar(payload.barcode, 32) !== number) throw new SchemaError(provider, `${provider} did not identify the requested waybill`);
   const info = isRecord(payload.info) ? payload.info : {};
 
   const scans: Scan[] = [];
   const seen = new Set<string>();
   for (const row of payload.events) {
-    if (!isRecord(row)) throw new SchemaError(PROVIDER, 'DPD Romania returned an incomplete scan');
+    if (!isRecord(row)) throw new SchemaError(provider, `${provider} returned an incomplete scan`);
     const code = /^-?\d{1,6}$/.test(cleanScalar(row.operationCode, 8)) ? cleanScalar(row.operationCode, 8) : '';
     const at = explicitOffsetTime(row.dateTime);
-    if (!code || !at) throw new SchemaError(PROVIDER, 'DPD Romania returned a scan without a code or clock');
+    if (!code || !at) throw new SchemaError(provider, `${provider} returned a scan without a code or clock`);
     const { wording, stage } = dpdRoOperation(code);
     const location = speedyPlace(row.place);
     const event: CarrierEvent = { time: at.iso, description: clean(row.description, 200) || wording, provider_code: code,
@@ -127,7 +134,7 @@ export function parseDpdRo(payload: unknown, rawNumber: string): CarrierResult {
 
   const phaseCode = clean(info.phase, 64);
   const phase = dpdRoPhase(phaseCode);
-  if (!events.length && !phase) throw new SchemaError(PROVIDER, 'DPD Romania returned a shipment without scans or a known phase');
+  if (!events.length && !phase) throw new SchemaError(provider, `${provider} returned a shipment without scans or a known phase`);
   const staged = events.find(event => event.stage);
   const stage = (staged ? staged.stage : phase?.stage) as Stage | undefined;
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered') : undefined;
