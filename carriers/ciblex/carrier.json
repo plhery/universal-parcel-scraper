@@ -63,13 +63,15 @@
       "id": "ciblex-1",
       "pattern": "^\\d{14}$",
       "confidence": "low",
-      "lastResort": true
+      "lastResort": true,
+      "servedCountryLookupsOnly": true
     },
     {
       "id": "ciblex-full-barcode",
       "pattern": "^\\d{24}$",
       "confidence": "low",
-      "lastResort": true
+      "lastResort": true,
+      "servedCountryLookupsOnly": true
     }
   ]
 }

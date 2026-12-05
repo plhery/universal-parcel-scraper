@@ -92,7 +92,8 @@
     {
       "id": "ppl-1",
       "pattern": "^[2-9]\\d{10}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     }
   ]
 }

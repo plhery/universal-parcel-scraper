@@ -123,7 +123,7 @@ export interface DetectionRule {
   /**
    * Low confidence only: a shape the carrier is asked about only for a lookup from one of its countries. Recognition
    * leaves the carrier out for a number only such rules offer when the country hint names another country, or there is
-   * none; detection still suggests it.
+   * none, unless a provider names the carrier; detection still suggests it.
    */
   servedCountryLookupsOnly?: boolean;
   /**

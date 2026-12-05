@@ -121,7 +121,8 @@
     {
       "id": "coordinadora-1",
       "pattern": "^\\d{11}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     }
   ]
 }

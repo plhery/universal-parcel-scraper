@@ -171,8 +171,9 @@ export function recognitionCandidates(
   // parcels Paack and Ecoscooting deliver in Spain and on parcels carriers elsewhere deliver.
   // A rule too weak to ask its carrier beside the others makes it a last resort wherever the
   // lookup comes from: TNT France's sixteen digits from 17 or 18 sit among Vinted Go's.
-  // A rule can keep its carrier to lookups from its countries altogether: myDPD knows the
-  // parcels other DPD depots send to Austria, but challenges asks about other lookups' numbers.
+  // A rule can keep its carrier to lookups from its countries, or to a provider naming it, altogether:
+  // myDPD knows the parcels other DPD depots send to Austria, but challenges asks about other lookups'
+  // numbers, and a national carrier's bare run of digits from elsewhere is another carrier's.
   const bareRun = /^\d+$/.test(normalized);
   const offeredOnlyBy = (carrier: string, flag: 'servedCountriesOnly' | 'servedCountryLookupsOnly' | 'lastResort') => {
     const fitting = (CARRIER_DEFINITIONS[carrier as CarrierId]?.detectionRules ?? [])
@@ -188,7 +189,7 @@ export function recognitionCandidates(
   const answers = (carrier: string) => patterns.get(carrier)?.test(normalized) ?? true;
   const asked = candidates.filter((carrier) => ranks[carrier] !== undefined && AUTOMATIC_CARRIER_IDS.has(carrier)
     && carrierAdapter(carrier) !== 'universal' && answers(carrier) && (leading.has(carrier) || !shadowed.has(carrierBrand(carrier)))
-    && (countryScore(carrier) > 0 || !offeredOnlyBy(carrier, 'servedCountryLookupsOnly')) && !options.skip?.(carrier));
+    && (countryScore(carrier) > 0 || carrier === options.hint || !offeredOnlyBy(carrier, 'servedCountryLookupsOnly')) && !options.skip?.(carrier));
   const outsiders = new Set(asked.filter(outside));
   const lastResort = new Set(asked.filter((carrier) => outsiders.has(carrier) || offeredOnlyBy(carrier, 'lastResort')));
   const checks = new Map(asked.map((carrier) => [carrier, checkDigit(carrier, normalized, printed)]));

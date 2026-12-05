@@ -30,7 +30,7 @@ describe('phone numbers', () => {
 
   it('asks no carrier about a phone number of the caller country', () => {
     expect(recognitionCandidates('0981000001', { countryHint: 'PY' })).toEqual([]);
-    expect(recognitionCandidates('0981000001')).not.toEqual([]);
+    expect(recognitionCandidates('0981000001', { countryHint: 'IE' })).not.toEqual([]);
   });
 
   it('matches no shipment number a carrier was seen to issue, in any country', () => {

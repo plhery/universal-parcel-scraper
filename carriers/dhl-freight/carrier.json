@@ -119,7 +119,8 @@
     {
       "id": "dhl-freight-se-domestic",
       "pattern": "^\\d{10}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     },
     {
       "id": "dhl-freight-2",

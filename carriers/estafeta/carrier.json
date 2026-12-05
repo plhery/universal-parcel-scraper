@@ -72,7 +72,8 @@
     {
       "id": "estafeta-1",
       "pattern": "^\\d{10}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     },
     {
       "id": "estafeta-full-guide",

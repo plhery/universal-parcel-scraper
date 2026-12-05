@@ -538,7 +538,7 @@
           "const": true
         },
         "servedCountryLookupsOnly": {
-          "description": "Low-confidence rules only: the carrier is asked about the shape only for a lookup from one of its countries, so when the caller's country hint names another country, or there is none, recognition leaves it out for a number only such rules offer. Detection still suggests it.",
+          "description": "Low-confidence rules only: the carrier is asked about the shape only for a lookup from one of its countries, so when the caller's country hint names another country, or there is none, recognition leaves it out for a number only such rules offer, unless a provider names it. Detection still suggests it.",
           "const": true
         },
         "lastResort": {

@@ -174,18 +174,18 @@ describe('recognition candidates', () => {
   });
 
   it('keeps the carriers that can answer, hint first, then number evidence, then popularity', () => {
-    // Hermes's check digit passes, which puts Hermes ahead of popularity alone. Jadlog's and Delhivery's runs of
-    // digits are other carriers' outside Brazil and India: they come last, flagged. Ciblex's fourteen digits are DPD's
-    // too, so Ciblex is a last resort everywhere.
+    // Hermes's check digit passes, which puts Hermes ahead of popularity alone. Jadlog's run of digits is other
+    // carriers' outside Brazil: it comes last, flagged. Delhivery and Ciblex are asked about such runs only for a
+    // lookup from India or France: Ciblex's fourteen digits are DPD's too, so it comes last there.
     const candidates = recognitionCandidates('12345678901231');
-    expect(candidates.map((candidate) => candidate.carrier)).toEqual(['hermes-de', 'dpd-be', 'dpd', 'dpd-nl', 'dpd-de', 'chronopost', 'seur', 'brt', 'dpd-uk', 'dpd-pt', 'dpd-hu', 'dpd-fr', 'dpd-pl', 'jadlog', 'ciblex', 'delhivery']);
-    expect(candidates.filter((candidate) => candidate.outsideCountry).map((candidate) => candidate.carrier)).toEqual(['jadlog', 'delhivery']);
-    // In Brazil, Jadlog is asked with the others; Delhivery stays among the last resorts, even named by the hint, and
-    // DPD UK and DPD Poland join it and Ciblex for fourteen digits outside their ranges.
+    expect(candidates.map((candidate) => candidate.carrier)).toEqual(['hermes-de', 'dpd-be', 'dpd', 'dpd-nl', 'dpd-de', 'chronopost', 'seur', 'brt', 'dpd-uk', 'dpd-pt', 'dpd-hu', 'dpd-fr', 'dpd-pl', 'jadlog']);
+    expect(candidates.filter((candidate) => candidate.outsideCountry).map((candidate) => candidate.carrier)).toEqual(['jadlog']);
+    // In Brazil, Jadlog is asked with the others; Delhivery, named by the hint, is asked among the last resorts, and
+    // DPD UK and DPD Poland join it for fourteen digits outside their ranges.
     const brazil = recognitionCandidates('12345678901231', { countryHint: 'BR', hint: 'delhivery' });
     expect(brazil.find((candidate) => candidate.carrier === 'jadlog')).toMatchObject({ countryMatch: 'home' });
     expect(brazil.find((candidate) => candidate.carrier === 'jadlog')?.outsideCountry).toBeUndefined();
-    expect(brazil.filter(({ lastResort }) => lastResort).map(({ carrier }) => carrier)).toEqual(['delhivery', 'dpd-uk', 'ciblex', 'dpd-pl']);
+    expect(brazil.filter(({ lastResort }) => lastResort).map(({ carrier }) => carrier)).toEqual(['delhivery', 'dpd-uk', 'dpd-pl']);
     expect(brazil.find(({ carrier }) => carrier === 'delhivery'))
       .toEqual({ carrier: 'delhivery', needsInput: null, preferred: false, outsideCountry: true, lastResort: true });
     expect(recognitionCandidates('06080000000002')).toEqual([
@@ -202,8 +202,9 @@ describe('recognition candidates', () => {
       { carrier: 'dpd-fr', needsInput: null, preferred: false },
       { carrier: 'dpd-pl', needsInput: null, preferred: false },
       { carrier: 'jadlog', needsInput: null, preferred: false, outsideCountry: true, lastResort: true },
-      { carrier: 'ciblex', needsInput: null, preferred: false, lastResort: true },
     ]);
+    expect(recognitionCandidates('06080000000002', { countryHint: 'FR' }).filter(({ lastResort }) => lastResort).map(({ carrier }) => carrier))
+      .toEqual(['ciblex', 'dpd-uk', 'jadlog', 'dpd-pl']);
     const inside = (number: string, options = {}) => recognitionCandidates(number, options).filter(({ lastResort }) => !lastResort);
     expect(inside('12345678901', { hint: 'gls-de' })).toEqual([
       { carrier: 'gls-de', needsInput: 'postcode', preferred: false },
@@ -351,7 +352,7 @@ describe('asking carriers', () => {
     expect(outcomes[2]!.lastActivityAt).toBe('2026-09-09T08:00:00Z');
   });
   it('says why a check failed when it threw a carrier error, and nothing for a late answer', async () => {
-    const outcomes = await recognizeAll(recognitionCandidates('12345678901231'), async (carrier) => {
+    const outcomes = await recognizeAll(recognitionCandidates('12345678901231', { countryHint: 'FR' }), async (carrier) => {
       if (carrier === 'ciblex') throw new NoHistoryError('Ciblex', undefined, { reason: 'portal_not_found' });
       if (carrier === 'brt') throw new Error('direct failed', { cause: new IndeterminateError('BRT', undefined, { reason: 'portal_not_found' }) });
       if (carrier === 'seur') throw new UpstreamHttpError('SEUR', 503);

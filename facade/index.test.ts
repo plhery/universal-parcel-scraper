@@ -334,15 +334,15 @@ describe('standalone tracker', () => {
   });
 
   it('asks the next five carriers only when none of the first five knows the number', async () => {
-    // A 14-digit number six carriers can be asked about, best first; Delhivery, outside India, only after them.
+    // A 14-digit number six carriers can be asked about, best first.
     const number = '12340678901250';
-    const carriers = ['hermes-de', 'dpd', 'dpd-de', 'seur', 'brt', 'ciblex'];
+    const carriers = ['hermes-de', 'dpd', 'dpd-de', 'seur', 'brt', 'dpd-uk'];
     const unknown = async () => ({ known: false });
     const knows = async () => ({ known: true });
     let tracker = createTracker({ providers: [], registry: recognizers({
-      ...Object.fromEntries(carriers.map(id => [id, unknown])), ciblex: knows,
+      ...Object.fromEntries(carriers.map(id => [id, unknown])), 'dpd-uk': knows,
     }) });
-    await expect(tracker.recognize(number)).resolves.toEqual({ carrier: 'ciblex', choices: [], asked: carriers, unanswered: [] });
+    await expect(tracker.recognize(number)).resolves.toEqual({ carrier: 'dpd-uk', choices: [], asked: carriers, unanswered: [] });
     const rest = vi.fn<NonNullable<CarrierAdapter['recognize']>>().mockImplementation(knows);
     tracker = createTracker({ providers: [], registry: recognizers({
       ...Object.fromEntries(carriers.map((id, index) => [id, index < 5 ? unknown : rest])), dpd: knows,
@@ -368,22 +368,22 @@ describe('standalone tracker', () => {
   });
 
   it('asks a carrier outside its countries in a round of its own, once every other carrier has missed the number', async () => {
-    // Delhivery's and Ciblex's fourteen digits are DPD's and Hermes's elsewhere: asked after the five, never beside them.
+    // Jadlog's fourteen digits are DPD's and Hermes's outside Brazil: asked after the others, never beside them.
     const number = '12340678901250';
-    const carriers = ['hermes-de', 'dpd', 'dpd-de', 'seur', 'brt', 'ciblex'];
+    const carriers = ['hermes-de', 'dpd', 'dpd-de', 'seur', 'brt', 'dpd-uk'];
     const unknown = async () => ({ known: false });
     const knows = async () => ({ known: true });
-    const delhivery = vi.fn<NonNullable<CarrierAdapter['recognize']>>().mockImplementation(knows);
+    const jadlog = vi.fn<NonNullable<CarrierAdapter['recognize']>>().mockImplementation(knows);
     let tracker = createTracker({ providers: [], registry: recognizers({
-      ...Object.fromEntries(carriers.map(id => [id, unknown])), delhivery,
+      ...Object.fromEntries(carriers.map(id => [id, unknown])), jadlog,
     }) });
-    await expect(tracker.recognize(number)).resolves.toEqual({ carrier: 'delhivery', choices: [], asked: [...carriers, 'delhivery'], unanswered: [] });
-    delhivery.mockClear();
+    await expect(tracker.recognize(number)).resolves.toEqual({ carrier: 'jadlog', choices: [], asked: [...carriers, 'jadlog'], unanswered: [] });
+    jadlog.mockClear();
     tracker = createTracker({ providers: [], registry: recognizers({
-      ...Object.fromEntries(carriers.map(id => [id, unknown])), brt: knows, delhivery,
+      ...Object.fromEntries(carriers.map(id => [id, unknown])), brt: knows, jadlog,
     }) });
     await expect(tracker.recognize(number)).resolves.toEqual({ carrier: 'brt', choices: [], asked: carriers.slice(0, 5), unanswered: [] });
-    expect(delhivery).not.toHaveBeenCalled();
+    expect(jadlog).not.toHaveBeenCalled();
   });
 
   it('tracks with the carrier that answered once recognition has waited long enough for the others', async () => {

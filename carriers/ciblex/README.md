@@ -46,7 +46,8 @@ page is an answer without history, never proof of absence: it carries
 `portal_not_found`, and recognition reads it as unknown. Form errors, blank
 responses, redirects and generic HTTP errors remain inconclusive. Fourteen digits are DPD's
 parcel numbers and twenty-four digits other carriers' full barcodes too, so recognition asks
-Ciblex only once every other candidate has missed the number.
+Ciblex about a French lookup only once every other candidate has missed the number, and about
+any other only when a provider names it (`servedCountryLookupsOnly`).
 
 ## Testing
 

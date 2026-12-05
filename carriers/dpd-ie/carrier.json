@@ -77,7 +77,8 @@
     {
       "id": "dpd-ie-1",
       "pattern": "^\\d{9,10}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     }
   ]
 }

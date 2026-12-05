@@ -17,7 +17,7 @@ those, so a DPD parcel number starting with 0 or a number ending in 7, 8 or 9 is
 about. Delhivery does not document the check, and some series compute it differently, so
 detection bounds only the last digit. DPD's fourteen digits and FAN Courier's thirteen still
 fit, so recognition asks Delhivery beside the other carriers only for a lookup in India
-(`servedCountriesOnly`), and for any other once they have all missed the number.
+(`servedCountryLookupsOnly`), and for any other only when a provider names Delhivery.
 
 ## Notes
 

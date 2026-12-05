@@ -1951,11 +1951,13 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^\\d{14}$",
         "confidence": "low",
+        "servedCountryLookupsOnly": true,
         "lastResort": true
       },
       {
         "pattern": "^\\d{24}$",
         "confidence": "low",
+        "servedCountryLookupsOnly": true,
         "lastResort": true
       }
     ]
@@ -4251,7 +4253,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^\\d{10}$",
-        "confidence": "low"
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       },
       {
         "pattern": "^(?:\\d{22}|\\d{15}[A-Z0-9]{7})$",
@@ -4513,7 +4516,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^[1-9]\\d{11,12}[0-6]$",
-        "confidence": "low"
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       }
     ]
   },
@@ -19259,7 +19263,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^\\d{10}$",
-        "confidence": "low"
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       }
     ]
   },
@@ -26393,7 +26398,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^\\d{11}$",
-        "confidence": "low"
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       }
     ]
   },
@@ -31200,7 +31206,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^\\d{10}$",
-        "confidence": "low"
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       },
       {
         "pattern": "^[A-Z]{2}\\d{7}0$",
@@ -31512,7 +31519,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^\\d{10}$",
-        "confidence": "low"
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       },
       {
         "pattern": "^JND\\d{17}$",
@@ -33935,7 +33943,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^\\d{9,10}$",
-        "confidence": "low"
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       }
     ]
   },
@@ -73329,7 +73338,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^\\d{11}$",
-        "confidence": "low"
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       }
     ]
   },
@@ -88163,7 +88173,8 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "detectionRules": [
       {
         "pattern": "^[2-9]\\d{10}$",
-        "confidence": "low"
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       }
     ]
   },

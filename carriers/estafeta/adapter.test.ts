@@ -9,7 +9,8 @@ import { adapter, EstafetaTracker } from './adapter.js';
 import { normalizeEstafetaNumber, parseEstafetaHistory, parseEstafetaLookup } from './parser.js';
 import { estafetaStatus } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
-import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { askedOnlyWhenNamed } from '../../core/testing/recognition.js';
 
 const NUMBER = '9000000001';
 const GUIDE = '100000000000000A00TEST';
@@ -280,7 +281,7 @@ describe('Estafeta direct retrieval', () => {
     await expect(recognize(negative)).resolves.toEqual({ known: false });
     expect(recognitionAskedCarriers(NUMBER, { countryHint: 'MX' })[0]).toBe('estafeta');
     expect(recognitionAskedCarriers(NUMBER, { countryHint: 'ES' })).not.toContain('estafeta');
-    expect(recognitionCandidates(NUMBER, {}).find(({ carrier }) => carrier === 'estafeta')).toMatchObject({ outsideCountry: true });
+    expect(askedOnlyWhenNamed(NUMBER, 'estafeta')).toBe(true);
   });
   it('stops after one request for collision, piece and generic unknown responses', async () => {
     const pieces = `${lookupHtml()}<ul class="multiplesWaybillList"></ul>`;

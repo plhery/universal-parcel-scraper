@@ -81,7 +81,8 @@
     {
       "id": "dhl-ecommerce-es-1",
       "pattern": "^\\d{10}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     },
     {
       "id": "dhl-ecommerce-es-2",

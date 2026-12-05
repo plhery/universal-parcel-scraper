@@ -19,3 +19,9 @@ export function askedLast(number: string, carrier: string, options: RecognitionO
 export function outsideCountryLast(number: string, carrier: string, options: RecognitionOptions = {}): boolean {
   return askedLast(number, carrier, options, 'outsideCountry');
 }
+
+/** Whether recognition leaves the carrier out for the number unless a provider names it (`hint`). */
+export function askedOnlyWhenNamed(number: string, carrier: string, options: RecognitionOptions = {}): boolean {
+  const offered = (hint?: string) => recognitionCandidates(number, { ...options, hint }).some((candidate) => candidate.carrier === carrier);
+  return !offered(options.hint) && offered(carrier);
+}
