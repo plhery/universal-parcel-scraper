@@ -119,7 +119,7 @@ export function parseYltReply(body: string, raw: string): CarrierResult {
   const latest = events[0];
   if (!latest) throw new NoHistoryError(CARRIER, `${PROVIDER} holds the order without a history`, { reason: 'listed' });
   const lead = leadingScan(events, STATUS_MAP);
-  const stage = lead?.stage;
+  const stage = lead?.stage as Stage | undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),

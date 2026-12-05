@@ -12,7 +12,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
-import { classifyWording, languageStageStatus } from '../../core/status/index.js';
+import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { countryCode } from '../../core/time/index.js';
@@ -118,7 +118,7 @@ export function parseTianshengReply(body: string, raw: string): CarrierResult {
   if (!latest && !label) throw new NoHistoryError(CARRIER, `${PROVIDER} holds the waybill without a history`, { reason: 'listed' });
   const worded = label ? classifyWording(label, 'in_transit') : undefined;
   const lead = leadingScan(events, STATUS_MAP);
-  const stage = worded && worded.source !== 'none' ? worded.stage : lead?.stage;
+  const stage = worded && worded.source !== 'none' ? worded.stage : lead?.stage as Stage | undefined;
   const source = worded && worded.source !== 'none' ? worded.source : lead?.stage_source;
   const country = countryCode(text(entry.countryName, 60));
   return {

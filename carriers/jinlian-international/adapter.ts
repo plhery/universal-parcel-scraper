@@ -131,7 +131,7 @@ export function parseJinlianReply(body: string, raw: string): CarrierResult {
   const code = statusCode(text(row.latestTrajectoryStatus, 64) || text(row.orderStatus, 64));
   const mapped = code ? STAGES.get(code) : undefined;
   const lead = leadingScan(events, statusMap);
-  const stage = mapped ?? lead?.stage;
+  const stage = mapped ?? lead?.stage as Stage | undefined;
   const latest = events[0];
   if (!latest && !stage) throw new NoHistoryError(CARRIER, `${PROVIDER} lists the waybill without a history`, { reason: 'listed' });
   const country = text((isRecord(row.destinationCountryInfo) ? row.destinationCountryInfo.countryCode : undefined), 8).toUpperCase();

@@ -11,7 +11,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
-import { classifyWording, languageStageStatus } from '../../core/status/index.js';
+import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -99,7 +99,7 @@ export function parseQuanjingReply(body: string): CarrierResult {
   const latest = events[0];
   if (!latest) throw new NoHistoryError(CARRIER, `${PROVIDER} holds the waybill without a history`, { reason: 'listed' });
   const lead = leadingScan(events, STATUS_MAP);
-  const stage = lead?.stage;
+  const stage = lead?.stage as Stage | undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead?.stage_source ?? 'carrier_map' } : {}),
