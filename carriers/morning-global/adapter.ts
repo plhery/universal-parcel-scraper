@@ -14,6 +14,8 @@ export { MORNING_GLOBAL_ACTION, MORNING_GLOBAL_API } from './parser.js';
 /** The tracker page, whose script looks up the number in its address with a nonce. */
 export const MORNING_GLOBAL_PAGE = 'https://www.morninglobal.com/trace-track/';
 const REDIRECTS = [301, 302, 303, 307, 308];
+/** The time the page and the lookup usually take together: more than half of recognition's short budget. */
+const READ_MS = 3_000;
 // Bot checks a CDN or firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|challenge-platform|<title>\s*(?:Just a moment|Attention Required|Access denied)/i;
 
@@ -60,11 +62,11 @@ export class MorningGlobalTracker {
       // The plugin's own refusals (HTTP 400 or 422) carry `success: false`.
       return parseMorningGlobal(json(body), number);
     };
-    // A read that fails to reach the site, or hangs, gets one more try: the
-    // first gets half of the budget, so the retry fits in the rest.
+    // A read that fails to reach the site, or hangs, gets one more try: the first gets half of the
+    // budget, so the retry fits in the rest, but at least the time its two requests usually take.
     return runSteps({ carrier: 'morning-global', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
+      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs, READ_MS)) },
       networkRetryStep(({ signal, remainingMs }) => read(signal, remainingMs)),
     ]);
   }

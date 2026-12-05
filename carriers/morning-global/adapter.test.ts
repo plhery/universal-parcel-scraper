@@ -254,12 +254,25 @@ describe('Morning Global HTTP adapter', () => {
   it('tries a read that hangs once more inside the budget', async () => {
     fakeBudgetClock();
     const { fetcher, ended } = delayedFetcher([{ afterMs: Infinity }, { afterMs: Infinity }]);
-    const spent = expect(carrier(fetcher).track({ number: IN_TRANSIT }, { budgetMs: 120 })).rejects.toThrow();
-    await vi.advanceTimersByTimeAsync(120);
+    const spent = expect(carrier(fetcher).track({ number: IN_TRANSIT }, { budgetMs: 8000 })).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(8000);
     await spent;
     expect(fetcher).toHaveBeenCalledTimes(2);
     // Half of the budget, then the retry until it ends.
-    expect(ended).toEqual([60, 120]);
+    expect(ended).toEqual([4000, 8000]);
+  });
+
+  it('gives a short budget\'s first read the time its two requests take, rather than half', async () => {
+    const clock = fakeBudgetClock();
+    // The page and the lookup take 1.2 s each, as Morning Global's often do: 2.4 s, more than half of 3 s.
+    const { fetcher, ended } = delayedFetcher([{ afterMs: 1200, reply: () => html(PAGE) }, { afterMs: 1200, reply: () => json(fixture('delivered')) }]);
+    await expect(clock.settle(carrier(fetcher).recognize!(DELIVERED, { budgetMs: 3000 }))).resolves.toMatchObject({ known: true });
+    expect(ended).toEqual([1200, 2400]);
+    // A page that hangs takes all of a short budget.
+    const hung = delayedFetcher([{ afterMs: Infinity }, { afterMs: Infinity }]);
+    const start = performance.now();
+    await expect(clock.settle(carrier(hung.fetcher).track({ number: IN_TRANSIT }, { budgetMs: 3000 }))).rejects.toThrow();
+    expect(hung.ended[0]! - start).toBe(3000);
   });
 
   it('recognizes a known number and the unknown-number answer, and asks nothing for a number Morning Global does not issue', async () => {

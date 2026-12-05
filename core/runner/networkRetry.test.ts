@@ -19,6 +19,11 @@ describe('one network retry inside the budget', () => {
     }
     expect(firstAttemptMs(15_000)).toBe(7_500);
     expect(firstAttemptMs(1)).toBe(1);
+    // A read that needs 3 s gets them, or all of a budget shorter than that, and half of a long one.
+    expect(firstAttemptMs(3_000, 3_000)).toBe(3_000);
+    expect(firstAttemptMs(2_000, 3_000)).toBe(2_000);
+    expect(firstAttemptMs(4_000, 3_000)).toBe(3_000);
+    expect(firstAttemptMs(15_000, 3_000)).toBe(7_500);
   });
 
   it('gives a request that hangs half the budget, and the retry the rest', async () => {

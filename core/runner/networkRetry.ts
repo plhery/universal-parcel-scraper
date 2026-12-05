@@ -27,9 +27,14 @@ export function isNetworkFailure(error: unknown): boolean {
   return false;
 }
 
-/** The time a first attempt's request gets out of what is left: half, so a retry still fits. */
-export function firstAttemptMs(remainingMs: number): number {
-  return Math.max(1, Math.floor(remainingMs / 2));
+/**
+ * The time a first attempt's request gets out of what is left: half, so a retry still fits. A read
+ * that usually takes longer than half of a short budget, as one of several requests does, passes the
+ * time it needs as `minimumMs` and gets that much, or all that is left: a halved attempt would
+ * time out on most lookups, and its retry with it.
+ */
+export function firstAttemptMs(remainingMs: number, minimumMs = 0): number {
+  return Math.max(1, Math.floor(Math.max(remainingMs / 2, Math.min(minimumMs, remainingMs))));
 }
 
 /** A step that runs the read again after the step before it failed to reach the carrier. */

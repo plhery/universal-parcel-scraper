@@ -14,7 +14,9 @@ through the lookup its tracker page makes.
    `mg_tr_website` field, as the page's script sends them. No cookie, key or browser is needed.
    The JSON reply has one result per number asked, with a summary and the scans oldest first.
 2. `retry`: both requests once more when one fails to reach the site or hangs. The first try gets
-   half of the budget, so the retry fits in the rest.
+   half of the budget, so the retry fits in the rest, but at least 3 seconds: the page and the lookup
+   together usually take longer than half of recognition's short budget, and a halved try would
+   time out.
 
 - An unknown number is HTTP 200 with a result marked `found: false`, which the page reports as
   not found. A known parcel without scans has no history.
