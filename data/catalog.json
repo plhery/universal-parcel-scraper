@@ -54451,7 +54451,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^HUA\\d{9}YQ$",
+        "confidence": "high"
+      }
+    ]
   },
   "huaan-logistics": {
     "displayName": "Huaan Logistics",

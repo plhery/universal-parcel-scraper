@@ -104092,9 +104092,11 @@
   },
   {
     "input": "HUA005816254YQ",
-    "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "carrier": "hua-express",
+    "confidence": "high",
+    "candidates": [
+      "hua-express"
+    ]
   },
   {
     "input": "HV520454959JF",

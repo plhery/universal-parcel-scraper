@@ -54456,7 +54456,12 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^HUA\\d{9}YQ$",
+        "confidence": "high"
+      }
+    ]
   },
   "huaan-logistics": {
     "displayName": "Huaan Logistics",
@@ -134283,7 +134288,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "hss-transport": [],
   "hst-express": [],
   "htt-logistics": [],
-  "hua-express": [],
+  "hua-express": ["hua-express-1"],
   "huaan-logistics": [],
   "huafeng-xintai": [],
   "huaguo-cross-border": [],

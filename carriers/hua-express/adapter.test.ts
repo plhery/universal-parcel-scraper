@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, HuaExpressTracker } from './adapter.js';
 import { HUA_EXPRESS_ORIGIN, parseHuaExpressPage, parseHuaExpressTrack } from './parser.js';
@@ -20,6 +21,16 @@ const page = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, i
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
 const html = (body: string) => new Response(body, { headers: { 'Content-Type': 'text/html;charset=utf-8' } });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
+
+describe('HUA Express numbers', () => {
+  it('claims HUA, nine digits and YQ, and no neighbouring shape', () => {
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'hua-express', confidence: 'high' });
+    expect(detectCarrierMatch('hua 123456789 yq')).toMatchObject({ carrier: 'hua-express', confidence: 'high' });
+    for (const number of ['HUA12345678YQ', 'HUA1234567890YQ', 'HUA123456789YR', 'HUA123456789', 'HUB123456789YQ', 'XHUA123456789YQ', 'HUAA23456789YQ']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('hua-express');
+    }
+  });
+});
 
 describe('HUA Express tracking adapter', () => {
   it('asks its own Hualei tracker for the whole number over plain HTTP', async () => {

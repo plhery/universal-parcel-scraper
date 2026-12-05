@@ -96,5 +96,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "hua-express-1",
+      "pattern": "^HUA\\d{9}YQ$",
+      "confidence": "high"
+    }
+  ]
 }

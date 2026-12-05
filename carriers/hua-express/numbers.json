@@ -15,8 +15,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "hua-express",
+        "confidence": "high"
       },
       "note": "The sample a tracking directory's HUA Express page gives. HUA Express's tracker answers it with a parcel from Shenzhen out for delivery in Georgia."
     }

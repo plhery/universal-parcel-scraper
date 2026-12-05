@@ -36,9 +36,10 @@ The delivering carrier and its number are never shown. No delivery estimate or w
 
 ## Numbers
 
-The only public number is a directory's sample: HUA, nine digits and two letters. One sample is
-too few to tell the series from other carriers' numbers, so no rule claims it and the adapter
-answers explicit selection. The sample and its source are in [`numbers.json`](numbers.json).
+Numbers are HUA, nine digits and YQ, the suffix the Hualei platform's tenants add. HUA Express's
+tracker answers that shape for parcels in use as well as for a directory's sample, and no other
+carrier's numbers take it, so a high rule claims it. The sample and its source are in
+[`numbers.json`](numbers.json).
 
 ## Links
 
