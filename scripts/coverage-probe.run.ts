@@ -10,11 +10,11 @@
 import { appendFileSync, readFileSync } from 'node:fs';
 import { it } from 'vitest';
 import { AdapterRegistry, type AdapterEnvironment } from '../core/adapter/index.js';
+import { directTrackingNumber } from '../core/adapter/track.js';
 import { carrierErrorKind, NoHistoryError } from '../core/errors/index.js';
 import { NOOP_RECORDER } from '../core/telemetry/index.js';
 import { TrawlClient } from '../core/transport/index.js';
 import { isValidS10TrackingNumber } from '../core/detection/s10.js';
-import { normalizeTrackingNumber } from '../core/detection/normalize.js';
 import type { CarrierResult } from '../core/result/index.js';
 import { CARRIER_CATALOG } from '../generated/catalog.js';
 import { REGISTRY } from '../generated/registry.js';
@@ -96,7 +96,8 @@ async function probe(item: ProbeCase, source: Source, registry: AdapterRegistry,
     if (source === 'direct') {
       const adapter = registry.for(item.adapter ?? item.carrier);
       if (!adapter) return { ...base, outcome: 'no_adapter', ms: 0 };
-      result = await adapter.track({ number: normalizeTrackingNumber(item.number), postcode: item.postcode ?? null, timezone: null });
+      // The number as production asks it: a NextSLS client's reference keeps its hyphen.
+      result = await adapter.track({ number: directTrackingNumber(item.adapter ?? item.carrier, item.number), postcode: item.postcode ?? null, timezone: null });
     } else if ((source === 'UPU' && !isValidS10TrackingNumber(item.number))
       || (source === 'Ordertracker' && !ordertrackerFeeds(item.carrier))) {
       return { ...base, outcome: 'n/a', ms: 0 };
