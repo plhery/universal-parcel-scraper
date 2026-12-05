@@ -247,7 +247,7 @@ export function parseTrackingInput(raw: string): TrackingInputMatch {
         }
       }
 
-      const trackingNumber = recognizedNumberInScan(decodeURIComponent(url.href), scan);
+      const trackingNumber = recognizedNumberInScan(decodeURIComponent(url.href), scan, { link: true });
       if (trackingNumber) return trackingMatch(trackingNumber, 'link');
     } catch {
       // Keep looking: pasted prose can contain a truncated or malformed URL.

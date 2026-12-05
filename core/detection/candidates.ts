@@ -36,13 +36,21 @@ export function candidateScan(): CandidateScan {
 }
 
 /**
+ * Whether a candidate mixes lower- and upper-case letters. A carrier prints a number's
+ * letters in one case, and a link keeps the case it was given: such a run in a link is
+ * a piece of a longer token, as a shop's click-tracking links hold, not a number.
+ */
+const mixesCase = (candidate: string) => /[a-z]/.test(candidate) && /[A-Z]/.test(candidate);
+
+/**
  * The first candidate in the text that one carrier claims confidently, among
  * those `scan` has not asked about yet. A candidate holds a digit: some
  * carriers' shapes also fit a word, "additional" for one, and a word of a
  * message or a link is no number. A number typed alone is read whole, digits
- * or not.
+ * or not. Read out of a link, a candidate mixing letter cases is skipped and
+ * counted as asked, so a later reading of the same text skips it too.
  */
-export function recognizedNumberInScan(raw: string, scan: CandidateScan): string | undefined {
+export function recognizedNumberInScan(raw: string, scan: CandidateScan, options: { link?: boolean } = {}): string | undefined {
   for (const pattern of TRACKING_CANDIDATE_PATTERNS) {
     pattern.lastIndex = 0;
     for (const match of raw.matchAll(pattern)) {
@@ -56,6 +64,7 @@ export function recognizedNumberInScan(raw: string, scan: CandidateScan): string
       if (scan.asked.has(key)) continue;
       if (scan.asked.size >= MOST_TEXT_CANDIDATES) return undefined;
       scan.asked.add(key);
+      if (options.link && mixesCase(candidate)) continue;
       if (detectCarrierMatch(candidate).confidence === 'high') return candidate;
     }
   }

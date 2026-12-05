@@ -1057,6 +1057,25 @@ describe('the detection engine', () => {
     expect(parseTrackingInput('For additional information track 1Z999AA10123456784').trackingNumber).toBe('1Z999AA10123456784');
   });
 
+  it('takes no run mixing letter cases out of a link for a number, as a shop\'s click-tracking token holds', () => {
+    // Synthetic: SpeedPAK's shape, E, then E, S or X, then 26 letters and digits, its letters' case mixed.
+    const run = 'Esq8Tn2Wb5Rk9Lm3Xv7Hc4Jd6Fg1';
+    const number = run.toUpperCase();
+    expect(detectCarrierMatch(run)).toMatchObject({ carrier: 'speedpak', confidence: 'high' });
+    for (const link of [
+      `https://click.example.test/x/ab1-cd2-ef3/Kq3_zRt8Lm2Vx9Wb4Np7Ys1~~/AbCdEfG~/Hx7Qa9Rt-${run}-a12Bc`,
+      `https://click.example.test/x/ab1-cd2-ef3/Kq3_zRt8Lm2Vx9Wb4Np7Ys1~~/AbCdEfG~/${run}/x`,
+    ]) {
+      expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: '', source: 'none' });
+      expect(parseTrackingInput(`Your order is ready for pickup. ${link} Thank you.`), link).toMatchObject({ trackingNumber: '', source: 'none' });
+    }
+    // Typed alone it is still the visitor's number, and a link printing a number in one case still gives it.
+    expect(parseTrackingInput(run)).toMatchObject({ carrier: 'speedpak', source: 'number' });
+    expect(parseTrackingInput(`https://shop.example/track/${number}`)).toMatchObject({ trackingNumber: number, carrier: 'speedpak', source: 'link' });
+    expect(parseTrackingInput(`https://www.orangeconnex.com/tracking?trackingNumber=${number}`)).toMatchObject({ trackingNumber: number, carrier: 'speedpak', source: 'link' });
+    expect(parseTrackingInput('https://shop.example/orders/1z999aa10123456784')).toMatchObject({ carrier: 'ups', source: 'link' });
+  });
+
   it('reads the number "package" introduces as it reads one after "parcel"', () => {
     // Synthetic number in the shape of a marketplace's "arrived in your country" notice: three letters, 16 digits.
     const number = 'ABC1234567890123456';

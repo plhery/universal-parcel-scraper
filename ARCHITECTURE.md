@@ -464,7 +464,9 @@ links on the host, and has one for the page, the link names it. A country-specif
 can still identify its own operation. A link marked `ownNumbersOnly` names its carrier
 only for a number that carrier's detection rules offer; any other number it holds
 is detected on its own. A link printed without its scheme, as text messages give
-them, is read as a link only on a host a link rule names.
+them, is read as a link only on a host a link rule names. In a link no rule reads, a run
+mixing lower- and upper-case letters is a piece of a longer token, as a shop's
+click-tracking links hold, and never a number: a carrier prints a number's letters in one case.
 In prose, a number its label introduces ("Tracking number:", "Sendungsnummer") keeps the
 carrier or brand the label names, by the words before it, between it and the number or as the
 label itself ("DPD tracking number:", "N° de suivi DPD :", "FedEx:"), and so does a number that
