@@ -68,8 +68,10 @@ export function text(value: unknown): string {
 // day, which its own adapter leaves out, says nothing either. Nor does a receiving option the recipient
 // booked with DHL, which DHL leaves out of its history: "A preferred location was designated as a
 // reception option for this shipment.", "Für diese Sendung wurde ein Liefertag als Empfangsoption vorgemerkt.".
+// Nor does Canada Post's "Photo available", which Ordertracker relays as a row at the delivery's second: the
+// delivery photo, not a step.
 export function isNotice(description: string): boolean {
-  return /enter .*?(?:postal|post|zip|phone)|select (?:a |the )?(?:carrier|destination country)|no information about your (?:package|parcel|shipment)|tracking (?:is |temporarily )?unavailable|tracking number (?:not found|is incorrect|must (?:only )?(?:contain|consist|be)\b)|check that (?:the |your )?tracking number is correct|no tracking (?:information|data)|delivery preference|captcha|verify (?:you|your)|enable javascript|try again later|by tapping the button|^(?:shipment parameters|recipient information) updated[.!]?$|^a preferred drop-off location was booked\b|^a desired (?:day for delivery|paketshop|parcel ?shop) (?:has been|was) booked\b|^keine weiteren details erforderlich[.!]?$|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:manifested but not collected email|clean email notification) sent to\b|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:delivery|collect) (?:email|sms) alert sent[.!]?$|^data prevista de entrega[.!]?$|\bwas designated as a reception option\b|\bals empfangsoption vorgemerkt\b/i.test(description);
+  return /enter .*?(?:postal|post|zip|phone)|select (?:a |the )?(?:carrier|destination country)|no information about your (?:package|parcel|shipment)|tracking (?:is |temporarily )?unavailable|tracking number (?:not found|is incorrect|must (?:only )?(?:contain|consist|be)\b)|check that (?:the |your )?tracking number is correct|no tracking (?:information|data)|delivery preference|captcha|verify (?:you|your)|enable javascript|try again later|by tapping the button|^(?:shipment parameters|recipient information) updated[.!]?$|^a preferred drop-off location was booked\b|^a desired (?:day for delivery|paketshop|parcel ?shop) (?:has been|was) booked\b|^keine weiteren details erforderlich[.!]?$|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:manifested but not collected email|clean email notification) sent to\b|^(?:[a-z]+(?: [a-z]+){0,3}, )?(?:delivery|collect) (?:email|sms) alert sent[.!]?$|^data prevista de entrega[.!]?$|\bwas designated as a reception option\b|\bals empfangsoption vorgemerkt\b|^photo available[.!]?$/i.test(description);
 }
 
 // Labels providers put where a place belongs: a feed's system user ("US, SYSTEM, SYSTEM", "SYSTEM, [US]"),
@@ -434,7 +436,7 @@ function providerWordingStage(description: string): Stage | undefined {
   // BRT's English status for a parcel on its delivery round reads "FOR DELIVERY" alone.
   if (/^for delivery[.!]?$|^delivery in progress, (?:first|second|third|\d+(?:st|nd|rd|th)) attempt\b|scanned for delivery[;,] ?the courier is\b|^delivery branch\. in the hands of the mailman[.!]?$|^przesyłka wydana do doreczenia kurierowi \w{2,20}[.!]?$|派送员派送途中/i.test(value)) return 'out_for_delivery';
   // A warehouse order's creation, "Created" alone, as Ship24 relays it before the order's packing and invoice.
-  if (/^created[.!]?$|^order confirmed[.!]?$|^order received(?: successfully)?[.!]?$|^creat(?:e|ed)\. (?:parcel|shipment(?: order)?) created\b|^pre-shipment info sent to\b|^the order has information pending customer confirmation[.!]?$|^waiting for (?:the )?carrier to collect the order[.!]?$|^registered in the system[.!]?$|^your order has been received[.!]?$|^tracking number assigned[.!]?$/i.test(value)) return 'registered';
+  if (/^created[.!]?$|^order confirmed[.!]?$|^order received(?: successfully)?[.!]?$|^creat(?:e|ed)\. (?:parcel|shipment(?: order)?) created\b|^pre-shipment info sent to\b|^the order has information pending customer confirmation[.!]?$|^waiting for (?:the )?carrier to collect the order[.!]?$|^registered in the system[.!]?$|^your order has been received[.!]?$|^tracking number assigned[.!]?$|^shipment order approved\/confirmed[.!]?$/i.test(value)) return 'registered';
   // Intelcom's first status and its pickup at the merchant, codes 0 and 105 as its own map reads them, with
   // the explanation providers relay after them.
   if (/^your package will be in good hands with (?:intelcom|dragonfly)!(?:\s|$)/i.test(value)) return 'registered';
@@ -470,10 +472,10 @@ function providerWordingStage(description: string): Stage | undefined {
   // it: the sender's drop-off at a pickup point, the courier's collection, and a depot's intake.
   if (/^depositado pelo cliente\/expedidor[.!]?$|^encomenda recolhida[.!]?$/i.test(value)) return 'accepted';
   if (/^entrada em armaz[ée]m[.!]?$/i.test(value)) return 'in_transit';
-  // Sameday's Bulgarian network before it has the parcel, as ParcelsApp relays it: a courier will collect the
-  // parcel from the sender soon, as Sameday's own map reads its English, and the sender did not hand it over,
-  // which stops the parcel.
-  if (/^скоро ще вземем пратката ви от подателя[.!]?$/iu.test(value)) return 'registered';
+  // Sameday's network before it has the parcel, as ParcelsApp relays it: a courier will collect the parcel from the
+  // sender soon, in Bulgarian or English, as Sameday's own map reads its English, and the sender did not hand it
+  // over, which stops the parcel.
+  if (/^скоро ще вземем пратката ви от подателя[.!]?$|^we will pick up the package soon from the sender[.!]?$/iu.test(value)) return 'registered';
   if (/^подателят не предаде пратката[.!]?$/iu.test(value)) return 'exception';
   // Russian Post's hand-over, as ParcelsApp relays it and Postal Ninja translates it: to the addressee, by any
   // means, delivers the parcel, and to the sender ends its return.
@@ -925,6 +927,9 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^passport does not have the package yet\. your estimated delivery date will be updated once we receive it[.!]?$/i.test(value)) return 'registered';
   if (/^parcel scanned at [a-z][a-z -]{1,30} terminal[.!]?$/i.test(value)) return 'in_transit';
   if (/^driver started route[.!]?$/i.test(value)) return 'out_for_delivery';
+  // A British last-mile courier's round, as ParcelsApp relays it between its depot arrival and the delivery, and as
+  // YunExpress's own map reads it.
+  if (/^driver enroute[.!]?$/i.test(value)) return 'out_for_delivery';
   // A line's operations center in China at work on the parcel and sending it on, and a gateway's receipt naming the
   // gateway's code ("LAX01"): the parcel is on its way.
   if (/^processing at operations? center[.!]?$|^shipping from operations? center[.!]?$|^cargo leav(?:e|es|ing) (?:the )?operations? center[.!]?$|^shipment received by [a-z]{3}\d{1,3}[.!]?$/i.test(value)) return 'in_transit';

@@ -32,6 +32,8 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   [/\bkabul edildi\b/, 'accepted'],
   // Sent on, within a city, between cities or abroad, loaded onto a vehicle, or arrived at an office.
   [/\b(?:transfer surecinde|il ici aktarmada|araca yuklendi|ptt isyerine geldi)\b/, 'in_transit'],
+  // Its delivery list at the exchange service, after it entered a centre; entering alone stays unread.
+  [/\bmubadele servisine geldi\b/, 'in_transit'],
   // Put in a bag, the bag closed, its arrival recorded and opened at the receiving centre, or sent on from one office to another.
   [/\b(?:torbaya eklendi|torba kapandi|torba gelis kaydi yapildi|torbayi acti|isyerine sevk edildi)\b/, 'in_transit'],
 ];

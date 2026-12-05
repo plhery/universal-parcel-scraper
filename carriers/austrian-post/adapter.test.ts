@@ -399,6 +399,10 @@ describe('Austrian Post public tracking', () => {
     // The parcel sent on to the recipient's new address.
     expect(austrianPostEventStatus('RU', '', 'Sendung wird an Ihre neue Adresse nachgesendet')?.stage).toBe('in_transit');
     expect(statusMap.stage('RU', 'sendung wird an ihre neue adresse nachgesendet')).toBe('in_transit');
+    // The parcel undeliverable, its recipient unknown or moved, and going back to its sender: the return under way.
+    const back = 'Sendung konnte nicht zugestellt werden, weil Empfänger∗in unbekannt/verzogen ist. Sendung geht zurück an Versender∗in.';
+    expect(austrianPostEventStatus('RU', '', back)?.stage).toBe('returned');
+    expect(statusMap.stage('RU', back.toLowerCase())).toBe('returned');
     // The arrival's code yields to a return or a delivery round its wording names, as the scan does.
     expect(statusMap.stage('IMP', 'sendung im zielland angekommen')).toBe('in_transit');
     expect(statusMap.stage('IMP', '')).toBe('in_transit');

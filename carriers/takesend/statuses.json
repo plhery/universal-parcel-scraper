@@ -248,6 +248,38 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
       "note": "The delivering partner's facility processing the parcel after the hand-over, in that partner's words, as SpeedX's own map reads them."
+    },
+    {
+      "wording": "Shipment created",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The order's data, a minute after the shipper's warehouse row, before the distribution centre has the parcel."
+    },
+    {
+      "wording": "Shipment received",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The origin hub's receipt of the parcel after it left Take Send's distribution centre."
+    },
+    {
+      "wording": "Shipment under processing at origin hub",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The origin hub processing the parcel, in the same minute as its receipt."
+    },
+    {
+      "wording": "Shipment despatched to transshipment hub",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The origin hub sending the parcel on to the hub that gathers it for its flight."
     }
   ]
 }

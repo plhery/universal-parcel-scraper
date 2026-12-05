@@ -235,6 +235,30 @@
       "note": "The code-less partner feed's landing."
     },
     {
+      "wording": "Start import Customs clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The code-less partner feed's import clearance starting after the landing."
+    },
+    {
+      "wording": "Customs clearance in progress",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The same feed's clearance under way."
+    },
+    {
+      "wording": "Customs clearance completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The same feed's clearance done: the parcel goes on to the courier that delivers."
+    },
+    {
       "wording": "Sent to next destination",
       "language": "en",
       "stage": "in_transit",

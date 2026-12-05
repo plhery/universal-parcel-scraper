@@ -304,6 +304,15 @@
     },
     {
       "code": "RU",
+      "wording": "Sendung konnte nicht zugestellt werden, weil Empfänger∗in unbekannt/verzogen ist. Sendung geht zurück an Versender∗in.",
+      "language": "de",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-04",
+      "note": "The parcel could not be delivered because the recipient is unknown or moved, and goes back to its sender: the return under way, as the parcel's own status reads it."
+    },
+    {
+      "code": "RU",
       "wording": "Sendung wird an Ihre neue Adresse nachgesendet",
       "language": "de",
       "stage": "in_transit",

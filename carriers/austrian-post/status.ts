@@ -68,6 +68,8 @@ const WORDINGS: Readonly<Record<string, ClassifiedStatus | undefined>> = {
   'sendung zur selbstabholung hinterlegt': SUMMARY.EB,
   // A notice (RU) that the parcel is sent on to the recipient's new address, logged with the round that takes it there.
   'sendung wird an ihre neue adresse nachgesendet': SUMMARY.IV,
+  // A notice (RU) that the parcel could not be delivered, its recipient unknown or moved, and goes back to its sender.
+  'sendung konnte nicht zugestellt werden, weil empfänger∗in unbekannt/verzogen ist. sendung geht zurück an versender∗in': SUMMARY.RE,
 };
 // A sentence's closing full stop does not change it.
 const byWording = (text: string) => WORDINGS[text.trim().replace(/\.$/, '').split(/\s+/).join(' ').toLowerCase()];
@@ -79,7 +81,9 @@ const byWording = (text: string) => WORDINGS[text.trim().replace(/\.$/, '').spli
 const CUSTOMS = /^(?:sendung im zollanmeldungsprozess\. weitere info folgt\.|lagereingang - zollanmeldungshindernis|sendung ist im zollprozess verzögert\. grund: .+|zollanmeldungshindernis - rückmeldung vom empfänger eingelangt)$/iu;
 const customsScan = (text: string) => CUSTOMS.test(text.trim().split(/\s+/).join(' '));
 const HELD_IN_CUSTOMS: ClassifiedStatus = { status: 'in_transit', stage: 'customs' };
-const RETURNING = /\b(?:rücksendung|zurückgesandt|return to sender)\b/i;
+// A return under way, also the notice that the parcel could not be delivered and goes back to its sender ("Sendung geht
+// zurück an Versender∗in"), which the parcel's own status files under return.
+const RETURNING = /\b(?:rücksendung|zurückgesandt|return to sender|geht zurück an)\b/i;
 const OUT_FOR_DELIVERY = /\b(?:in zustellung|out for delivery)\b/i;
 
 export function austrianPostEventStatus(code: string, reason: string, text: string): ClassifiedStatus | undefined {

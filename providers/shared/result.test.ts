@@ -411,6 +411,18 @@ describe('shared provider result', () => {
     expect(classifyEvent('Driver started route')).toEqual({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
   });
 
+  it("reads Sameday's English promise to collect from the sender and an order's approval as registrations, and leaves out a delivery photo", () => {
+    expect(classifyEvent('We will pick up the package soon from the sender')).toEqual({ stage: 'registered', stage_source: 'wording:provider' });
+    expect(classifyEvent('Shipment order approved/confirmed')).toEqual({ stage: 'registered', stage_source: 'wording:provider' });
+    expect(event('2026-01-07T12:45:00-08:00', 'Photo available')).toBeNull();
+    expect(event('2026-01-07T12:45:00-08:00', 'Photo available, delivered')).not.toBeNull();
+  });
+
+  it("reads a last-mile courier's driver en route, relayed without its carrier, as the round", () => {
+    expect(classifyEvent('Driver enroute')).toEqual({ stage: 'out_for_delivery', stage_source: 'wording:provider' });
+    expect(classifyEvent('Driver en-route to pickup location').stage).not.toBe('out_for_delivery');
+  });
+
   it("reads a line's operations center at work on the parcel and a gateway's receipt by its code in transit", () => {
     for (const wording of ['Processing at operations center', 'Shipping from operations center', 'Cargo leaves operation center',
       'Shipment received by LAX01']) {
