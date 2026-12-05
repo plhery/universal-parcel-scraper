@@ -104,6 +104,19 @@ describe('rows a carrier wrote ahead', () => {
       history_truncated: true }, { ...relayed, events: [customs, { ...arrived, time: '2026-01-02T18:31:00Z' }, departed] })).toBeNull();
   });
 
+  it('are set aside from 17TRACK\'s copies by the clock it showed, when the carrier names them by their wall clocks', () => {
+    // HUA Express keeps wall clocks: it names the rows it holds back without an offset, and 17TRACK gives their instant
+    // in UTC with the Beijing clock it showed beside it.
+    const scan = { time: '2026-11-26T04:04:23Z', description: 'Parcel Data Received', stage: 'registered', provider_time_iso: '2026-11-26T12:04:23+08:00' };
+    const copy = { time: '2026-12-01T04:04:34Z', description: 'YOUR PACKAGE IS MOVING WITHIN THE NETWORK', stage: 'in_transit',
+      provider_time_iso: '2026-12-01T12:04:34+08:00' };
+    const provider = { status: 'in_transit', current_stage: 'in_transit', last_status_text: copy.description, last_update: copy.time,
+      events: [copy, scan] } satisfies CarrierResult;
+    expect(withoutWrittenAhead(provider, ['2026-12-01T12:04:34'])?.events).toEqual([scan]);
+    // Another second on that minute is another row.
+    expect(withoutWrittenAhead(provider, ['2026-12-01T12:04:35'])).toBe(provider);
+  });
+
   it('leave nothing of an answer made only of them, and an answer without them as it came', () => {
     expect(withoutWrittenAhead({ ...relayed, events: [departed], last_update: departed.time }, ahead)).toBeNull();
     expect(withoutWrittenAhead({ ...summary, last_update: '2026-01-03T01:00:40Z' }, ahead)).toBeNull();

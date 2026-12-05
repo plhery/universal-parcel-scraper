@@ -240,7 +240,10 @@ route lookups themselves apply the same rule with `isPartialAnswer` and `fillPar
 A carrier whose only rows are ones it holds back as written ahead of their clocks answers
 without history, with the reason `written_ahead` and their clocks in `writtenAhead`. A
 fallback's rows at those clocks, the same instant within a minute or the same wall time, are
-copies of them and are set aside; a fallback left with nothing has no history either. Hosts
+copies of them and are set aside; a fallback left with nothing has no history either. A row's
+wall time is its `time`, its `local_time` or the clock 17TRACK showed for it (`provider_time_iso`),
+since 17TRACK gives a row's instant in UTC and a carrier keeping wall clocks names its clocks
+without an offset. Hosts
 apply `writtenAheadClocks` to the carrier's error and `withoutWrittenAhead` to each fallback.
 A carrier that keeps other rows names those clocks in the result's `written_ahead`, and
 `fillPartialAnswer` sets a fallback's copies of them aside before comparing histories. The

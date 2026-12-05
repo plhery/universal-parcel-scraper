@@ -213,14 +213,16 @@ function wallTime(value: unknown): { minute: string; seconds?: string } | null {
 /**
  * Whether an event is at `clock`: the same instant within a minute, or the same wall time, its
  * seconds too when both state them, as when a provider puts the carrier's wall clock in another
- * zone or labels it UTC.
+ * zone or labels it UTC. A carrier that keeps wall clocks names a row it holds back by its wall
+ * clock alone, while 17TRACK gives the row's instant and keeps the clock it showed, the carrier's
+ * wall clock under an offset it inferred, as `provider_time_iso`: that clock is compared too.
  */
 function atClock(event: CarrierEvent, clock: string): boolean {
   const ahead = explicitOffsetTime(clock);
   const instant = explicitOffsetTime(event.time);
   if (ahead && instant && Math.abs(ahead.timestamp - instant.timestamp) < SAME_SCAN_MS) return true;
   const wall = wallTime(clock);
-  return wall !== null && [event.time, event.local_time].map(wallTime).some(other => other?.minute === wall.minute
+  return wall !== null && [event.time, event.local_time, event.provider_time_iso].map(wallTime).some(other => other?.minute === wall.minute
     && (!other.seconds || !wall.seconds || other.seconds === wall.seconds));
 }
 
