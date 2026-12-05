@@ -9,8 +9,14 @@
     "source": "https://www.ship24.com/couriers",
     "list": "https://www.ship24.com/assets/sitemaps/en.sitemap.xml"
   },
+  "Track123": {
+    "carriers": 1700,
+    "source": "https://www.track123.com/couriers",
+    "list": "https://api.track123.com/gateway/tk/api/v2/anonymous/track/list-all-courier"
+  },
   "beyond17TRACK": {
-    "catalog": 661,
-    "Ship24": 315
+    "catalog": 1557,
+    "Ship24": 268,
+    "Track123": 143
   }
 }
