@@ -435,6 +435,10 @@ It contains no parcel identifier, response body or cookie. The
 `fedex.session-end` warning records why a context closes, its age and lookup count,
 and whether a lookup in it was ever verified. It distinguishes expiry and browser
 loss from an unreadable or inconclusive reply, without identifiers or response content.
+A `fedex.session` warning records each context opened for a lookup, with the browser's
+lookup count and the time since its previous lookup and accepted one, and the first lookup
+the edge accepts in it, with that lookup's phase timings: what passing the edge's check costs.
+Both count the new contexts that ended unaccepted since one was last accepted, across browsers.
 
 TRAWL drops a reply that reaches its request deadline. The image ends its own waits and
 TRAWL's CAPTCHA solvers 2.5 seconds before it, so a page behind an unsolved widget and

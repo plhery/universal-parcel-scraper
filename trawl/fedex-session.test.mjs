@@ -74,7 +74,7 @@ function fixture(replies = [], settings = {}) {
     };
     return context;
   };
-  const sessions = settings.sessions ?? new FedExSessions({ settleMs: 0, incompleteSettleMs: 0, onRefusal: () => {}, onSessionEnd: () => {}, ...settings });
+  const sessions = settings.sessions ?? new FedExSessions({ settleMs: 0, incompleteSettleMs: 0, onRefusal: () => {}, onSessionEnd: () => {}, onSession: () => {}, ...settings });
   const handle = { browser, requestBrowserReplacement: reason => replacements.push(reason) };
   const run = (number = NUMBER, options = {}) => sessions.run({ url: url(number), handle, tier: 3,
     maxTimeout: 1000, capture, installPolicy: async () => { policies++; }, ...options });
@@ -114,7 +114,7 @@ test('keeps a verified context across tiers and makes a new request for each num
 });
 
 test('tells whether a browser holds a verified session, for the retry worker\'s warm-up', async () => {
-  const sessions = new FedExSessions({ settleMs: 0, incompleteSettleMs: 0, onRefusal: () => {}, onSessionEnd: () => {} });
+  const sessions = new FedExSessions({ settleMs: 0, incompleteSettleMs: 0, onRefusal: () => {}, onSessionEnd: () => {}, onSession: () => {} });
   const refused = fixture([{ status: 403 }], { sessions });
   assert.equal(sessions.verified(refused.browser), false);
   await refused.run();
@@ -292,6 +292,41 @@ test('refusal diagnostics name an absent consent banner and a menu opened by its
   await f.run();
   assert.equal(reports[0].consent, 'absent');
   assert.equal(reports[0].menu, 'handler');
+  await f.close();
+});
+
+test('session diagnostics report each new context and its first accepted lookup, with refused contexts counted between', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const reports = [];
+  const f = fixture([{ status: 403 }, {}, {}, { status: 401 }, {}], { onSession: fields => reports.push(fields) });
+  await f.run();
+  t.mock.timers.tick(10);
+  await f.run();
+  t.mock.timers.tick(20);
+  await f.run(OTHER);
+  t.mock.timers.tick(30);
+  await f.run();
+  t.mock.timers.tick(40);
+  await f.run();
+  const phases = { pageMs: 0, formMs: 0, submitMs: 0, replyMs: 0, durationMs: 0 };
+  assert.deepEqual(reports, [
+    { host: 'api.fedex.com', state: 'created', browser: undefined, browserLookups: 1, idleMs: null, sinceSuccessMs: null, unaccepted: 0 },
+    { host: 'api.fedex.com', state: 'created', browser: undefined, browserLookups: 2, idleMs: 10, sinceSuccessMs: null, unaccepted: 1 },
+    { host: 'api.fedex.com', state: 'accepted', browser: undefined, unaccepted: 1, sinceAcceptedMs: null, ...phases },
+    // The kept context's refusal ends it, but it was accepted, so it is not counted.
+    { host: 'api.fedex.com', state: 'created', browser: undefined, browserLookups: 5, idleMs: 40, sinceSuccessMs: 70, unaccepted: 0 },
+    { host: 'api.fedex.com', state: 'accepted', browser: undefined, unaccepted: 0, sinceAcceptedMs: 90, ...phases },
+  ]);
+  assert.ok(!JSON.stringify(reports).includes(NUMBER));
+  assert.ok(!JSON.stringify(reports).includes(OTHER));
+  await f.close();
+});
+
+test('session reporting cannot change an accepted lookup or its kept context', async () => {
+  const f = fixture([{}], { onSession: () => { throw new Error('logging unavailable'); } });
+  assert.equal((await f.run()).reason, 'fedex-session-new');
+  assert.equal((await f.run()).reason, 'fedex-session-reused');
+  assert.equal(f.contexts.length, 1);
   await f.close();
 });
 
@@ -496,7 +531,7 @@ for (const [reason, body] of [
   ['empty_result', JSON.stringify({ output: { packages: [] } })],
 ]) test(`keeps a session after an accepted reply without tracking: ${reason}`, async () => {
   const reports = [];
-  const sessions = new FedExSessions({ settleMs: 0, incompleteSettleMs: 0, onRefusal: () => {}, onSessionEnd: fields => reports.push(fields) });
+  const sessions = new FedExSessions({ settleMs: 0, incompleteSettleMs: 0, onRefusal: () => {}, onSessionEnd: fields => reports.push(fields), onSession: () => {} });
   const f = fixture([{ body }, { body }, {}], { sessions });
   const entries = [{ browser: f.browser }, { browser: new EventEmitter() }];
   const cold = await f.run();
@@ -609,7 +644,7 @@ const GIB = 1024 ** 3;
 const memory = (workingSetBytes, limitBytes = 4 * GIB) => () => ({ currentBytes: 4 * GIB, workingSetBytes, limitBytes });
 const holding = (settings = {}) => {
   const holds = [];
-  const sessions = new FedExSessions({ settleMs: 0, incompleteSettleMs: 0, onRefusal: () => {}, onSessionEnd: () => {},
+  const sessions = new FedExSessions({ settleMs: 0, incompleteSettleMs: 0, onRefusal: () => {}, onSessionEnd: () => {}, onSession: () => {},
     onHold: fields => holds.push(fields), ...settings });
   return { holds, sessions };
 };
@@ -837,7 +872,7 @@ test('the patched pool keeps a held browser through recycles but not through rec
   assert.equal(b.replaced, '8 temporary contexts created');
   await pool.runNextRollingReplacement();
   assert.equal(a.replaced, undefined);
-  assert.deepEqual(reports.map(row => [row.event, row.state, row.browser]), [['fedex.browser-hold', 'held', 0]]);
+  assert.deepEqual(reports.filter(row => row.event === 'fedex.browser-hold').map(row => [row.state, row.browser]), [['held', 0]]);
   a.replacementRecovery = true;
   await pool.runNextRollingReplacement();
   assert.equal(a.replaced, '8 temporary contexts created');

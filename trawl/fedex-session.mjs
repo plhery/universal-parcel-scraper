@@ -12,6 +12,9 @@ const MAX_REPLIES = 20;
 const reportRefusal = fields => console.warn(JSON.stringify({ level: 'warn', event: 'fedex.api-refusal', ...fields }));
 const reportSessionEnd = fields => console.warn(JSON.stringify({ level: 'warn', event: 'fedex.session-end', ...fields }));
 const reportHold = fields => console.warn(JSON.stringify({ level: 'warn', event: 'fedex.browser-hold', ...fields }));
+// A context opened for a lookup, and the first lookup the edge accepts in it, with that
+// lookup's phase offsets: what passing the edge's check costs on a new context.
+const reportSession = fields => console.warn(JSON.stringify({ level: 'warn', event: 'fedex.session', ...fields }));
 
 // TRAWL replaces a browser after BROWSER_RECYCLE_AFTER_CONTEXTS new contexts, which
 // ends the verified FedEx session it holds; a new session is usually refused. While
@@ -90,10 +93,13 @@ export class FedExSessions {
   #sessions = new WeakMap();
   #activity = new WeakMap();
   #holds = new WeakMap();
+  // Across browsers: new contexts that ended without an accepted lookup since one was last accepted.
+  #unaccepted = 0;
+  #acceptedAt;
   constructor({ idleMs = FEDEX_SESSION_IDLE_MS, maxAgeMs = FEDEX_SESSION_MAX_AGE_MS, closeMs = 3_000,
     settleMs = 250, incompleteSettleMs = 1_000, onRefusal = reportRefusal, onSessionEnd = reportSessionEnd,
     holdMaxLookups = FEDEX_HOLD_MAX_LOOKUPS, holdMaxAgeMs = FEDEX_HOLD_MAX_AGE_MS,
-    holdMaxMemoryShare = FEDEX_HOLD_MAX_MEMORY_SHARE, onHold = reportHold } = {}) {
+    holdMaxMemoryShare = FEDEX_HOLD_MAX_MEMORY_SHARE, onHold = reportHold, onSession = reportSession } = {}) {
     this.idleMs = idleMs;
     this.maxAgeMs = maxAgeMs;
     this.closeMs = closeMs;
@@ -105,6 +111,12 @@ export class FedExSessions {
     this.holdMaxAgeMs = holdMaxAgeMs;
     this.holdMaxMemoryShare = holdMaxMemoryShare;
     this.onHold = onHold;
+    this.onSession = onSession;
+  }
+
+  #reportSession(fields) {
+    try { this.onSession({ host: 'api.fedex.com', ...fields }); }
+    catch { /* Diagnostics must not change tracking or cleanup. */ }
   }
 
   #working(session) {
@@ -191,6 +203,7 @@ export class FedExSessions {
   async #discard(browser, session, replace, reason) {
     if (session.disposed) return;
     session.disposed = true;
+    if (session.lastVerifiedAt === undefined) this.#unaccepted++;
     try {
       this.onSessionEnd({ host: 'api.fedex.com', browser: session.browserId, reason,
         sessionAgeMs: Math.max(0, Date.now() - session.created), lookups: session.lookups,
@@ -252,6 +265,10 @@ export class FedExSessions {
       session.disconnected = () => { void this.#discard(browser, session, handle.requestBrowserReplacement, 'browser_disconnected'); };
       this.#sessions.set(browser, session);
       browser.once('disconnected', session.disconnected);
+      this.#reportSession({ state: 'created', browser: session.browserId, browserLookups: activity.lookups,
+        idleMs: previous ? Math.max(0, started - previous.at) : null,
+        sinceSuccessMs: activity.successAt === undefined ? null : Math.max(0, started - activity.successAt),
+        unaccepted: this.#unaccepted });
     }
     clearTimeout(session.timer);
     session.busy = true;
@@ -270,6 +287,16 @@ export class FedExSessions {
       // and failures still end the session.
       const ending = session.verified ? null : discardedReply(result.capturedResponses, number);
       if (ACCEPTED_WITHOUT_TRACKING.has(ending)) session.verified = true;
+      if (session.verified && session.lastVerifiedAt === undefined) {
+        // A context's first lookup decides it: one the edge refuses is discarded.
+        this.#reportSession({ state: 'accepted', browser: session.browserId, unaccepted: this.#unaccepted,
+          sinceAcceptedMs: this.#acceptedAt === undefined ? null : Math.max(0, Date.now() - this.#acceptedAt),
+          pageMs: marks.pageMs ?? null, formMs: marks.formMs ?? null, submitMs: marks.submitMs ?? null,
+          replyMs: marks.replyMs ?? null, durationMs: Math.max(0, Date.now() - started),
+          ...(result.capturedResponses.length > 1 ? { responses: result.capturedResponses.length } : {}) });
+        this.#unaccepted = 0;
+        this.#acceptedAt = Date.now();
+      }
       if (session.verified) session.lastVerifiedAt = activity.successAt = Date.now();
       const rejected = result.capturedResponses.find(entry => [401, 403].includes(entry.status));
       if (rejected) {
