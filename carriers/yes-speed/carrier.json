@@ -1,0 +1,86 @@
+{
+  "id": "yes-speed",
+  "displayName": "Yes-speed",
+  "aliases": [
+    "元速航空",
+    "元速",
+    "Yes Speed",
+    "广东横琴元速跨境物流有限公司",
+    "Shenzhen Yes-speed Supply Chain"
+  ],
+  "region": {
+    "countries": [
+      "CN",
+      "MX"
+    ]
+  },
+  "brand": {
+    "color": "#1f4e9c"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "yes-speed",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "destination_country"
+  ],
+  "portal": {
+    "url": "https://www.yes-speed.com:84/track?trackNumber={trackingNumber}",
+    "searchUrl": "https://www.yes-speed.com:84/track",
+    "canaryUrl": "https://www.yes-speed.com:84/track",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country",
+      "origin_country",
+      "proof_of_delivery",
+      "remarks"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "destination_country"
+    ],
+    "discarded": [
+      "origin_country",
+      "proof_of_delivery",
+      "remarks"
+    ],
+    "unavailable": [
+      "offset_timestamps",
+      "eta",
+      "weight",
+      "service_name",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "delivery_partner"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "www.yes-speed.com"
+      ],
+      "pathPattern": "^/track/?$",
+      "params": [
+        "trackNumber"
+      ]
+    }
+  ],
+  "detection": []
+}

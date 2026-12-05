@@ -384,6 +384,7 @@ const UNSAMPLED: Readonly<Record<string, readonly string[]>> = {
   aaiex: ['AAEX99000025'],
   aknien: ['AKN2612000025'],
   'baichuan-tianxia': ['TEST0000000001'],
+  'yes-speed': ['YS0000000001'],
   'chiao-international': ['TEST0000000001'],
   'dingfeng-shiji': ['TEST0000000001'],
   'jidi-11000miles': ['TEST0000000001'],

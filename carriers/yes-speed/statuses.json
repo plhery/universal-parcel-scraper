@@ -1,0 +1,12 @@
+{
+  "carrier": "yes-speed",
+  "entries": [
+    {"code": "PRECESSING", "wording": "处理中", "language": "zh", "english": "Processing", "stage": "registered", "confirmedBy": "bundle", "note": "A record's groupCode, as the tracking page's script labels it (Processing in English). The page's group before transit; read as the order being entered rather than the goods being received."},
+    {"code": "IN_TRANSIT", "wording": "运输中", "language": "zh", "english": "In transit", "stage": "in_transit", "confirmedBy": "bundle", "note": "A record's groupCode, as the tracking page's script labels it."},
+    {"code": "RETURNED_BACK", "wording": "已返回", "language": "zh", "english": "Returned", "stage": "returned", "confirmedBy": "bundle", "note": "A record's groupCode, as the tracking page's script labels it."},
+    {"code": "DELIVERED", "wording": "成功签收", "language": "zh", "english": "Delivered", "stage": "delivered", "confirmedBy": "bundle", "note": "A record's groupCode, as the tracking page's script labels it, and the last node of its rail; the page marks a row with this icon as delivered."},
+    {"code": "TRANSPORT", "wording": "TRANSPORT", "language": "en", "english": "Transport", "stage": "in_transit", "confirmedBy": "bundle", "note": "A node of the rail the tracker's lookup sends in trackSub.subRage for air shipments, drawn as an icon after HUB."},
+    {"code": "AIRPORT", "wording": "AIRPORT", "language": "en", "english": "Airport", "stage": "in_transit", "confirmedBy": "bundle", "note": "A node of the rail the tracker's lookup sends in trackSub.subRage for air shipments, between transport and customs."},
+    {"code": "CUSTOMS", "wording": "CUSTOMS", "language": "en", "english": "Customs", "stage": "customs", "confirmedBy": "bundle", "note": "A node of the rail the tracker's lookup sends in trackSub.subRage for air shipments, after the airport."}
+  ]
+}

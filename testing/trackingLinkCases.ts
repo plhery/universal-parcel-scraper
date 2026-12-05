@@ -6708,6 +6708,10 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'tax-belalcazar', number: '999999999999990',
     route: /^https:\/\/belalcazar\.fivesoft\.com\.co\/tag_detail_v1\.html\?d=999999999999990$/,
     marker: /No existe en la plataforma FivePostal|N[uú]mero de Gu[ií]a/i },
+  // Yes-speed's tracker reads the number from trackNumber and heads its card with it, an unknown one too.
+  { carrier: 'yes-speed', number: 'YS0000000001',
+    route: /^https:\/\/www\.yes-speed\.com:84\/track\?trackNumber=YS0000000001$/,
+    marker: /Origin[\s\S]*Destination/, renderTimeoutMs: 20_000 },
 ];
 
 /**

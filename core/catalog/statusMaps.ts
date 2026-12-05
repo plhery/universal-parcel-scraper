@@ -1671,6 +1671,7 @@ import { statusMap as jidi11000miles } from '../../carriers/jidi-11000miles/stat
 import { statusMap as rsdExpress } from '../../carriers/rsd-express/status.js';
 import { statusMap as binchengInternational } from '../../carriers/bincheng-international/status.js';
 import { statusMap as mygoInternational } from '../../carriers/mygo-international/status.js';
+import { statusMap as yesSpeed } from '../../carriers/yes-speed/status.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
@@ -2524,6 +2525,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'rsd-express': rsdExpress,
   'bincheng-international': binchengInternational,
   'mygo-international': mygoInternational,
+  'yes-speed': yesSpeed,
 };
 
 /** The carrier the app files the universal providers' scans under. */
