@@ -694,6 +694,7 @@ import { adapter as dongxinYuntong } from '../carriers/dongxin-yuntong/adapter.j
 import { adapter as dongyiInternational } from '../carriers/dongyi-international/adapter.js';
 import { adapter as dongzhilin } from '../carriers/dongzhilin/adapter.js';
 import { adapter as dooraLogistics } from '../carriers/doora-logistics/adapter.js';
+import { adapter as doordash } from '../carriers/doordash/adapter.js';
 import { adapter as doraGate } from '../carriers/dora-gate/adapter.js';
 import { adapter as doubleDExpress } from '../carriers/double-d-express/adapter.js';
 import { adapter as dpd } from '../carriers/dpd/adapter.js';
@@ -3872,6 +3873,7 @@ export const REGISTRY: RegistryDefinition = {
     "dongyi-international": dongyiInternational,
     "dongzhilin": dongzhilin,
     "doora-logistics": dooraLogistics,
+    "doordash": doordash,
     "dora-gate": doraGate,
     "double-d-express": doubleDExpress,
     "dpd": dpd,
@@ -7224,6 +7226,7 @@ export const REGISTRY: RegistryDefinition = {
     "dongzhilin": "dongzhilin",
     "doobalhero": "universal",
     "doora-logistics": "doora-logistics",
+    "doordash": "doordash",
     "dora-gate": "dora-gate",
     "double-d-express": "double-d-express",
     "douglas-express": "universal",

@@ -247,6 +247,11 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'intime-hr', number: 'HR990000000017',
     route: /^https:\/\/www\.in-time\.hr\/pracenje\?id=HR990000000017$/,
     marker: /Nije pronađena pošiljka za uneseni broj/ },
+  // The order page asks DoorDash's status service for the number in its address; the service answers an unknown one
+  // with 404, and the page with its error.
+  { carrier: 'doordash', number: 'DDZZZZ99999999999',
+    route: /^https:\/\/www\.doordash\.com\/orders\/drive\?trackingNumber=DDZZZZ99999999999$/,
+    marker: /Something went wrong, please try again/, forwarding: { notFound: /Something went wrong, please try again/ } },
   // The page renders the waybill at its address on the server and answers an unknown one in Chinese.
   { carrier: 'omg-express', number: 'OMG0000000000',
     route: /^https:\/\/omg-exp\.com\/tracking\/OMG0000000000$/,

@@ -1,0 +1,68 @@
+{
+  "carrier": "doordash",
+  "records": [
+    {
+      "number": "DDVMBNMLCRX03B6I9",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://developer.doordash.com/en-US/docs/drive/how_to/Parcel/tracking_links",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "DashLink",
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "doordash"
+        ]
+      },
+      "note": "DoorDash's developer guide to parcel tracking links gives it as an example from its labels. The order page no longer holds it."
+    },
+    {
+      "number": "DDVXXGRZTQGYSJCUD",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://developer.doordash.com/en-US/docs/drive/how_to/Parcel/tracking_links",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "DashLink",
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "doordash"
+        ]
+      },
+      "note": "The second example of the same guide. The order page no longer holds it."
+    },
+    {
+      "number": "DDNAP5V14ZOD5L6JA",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://developer.doordash.com/docs/drive/reference/webhooks_parcel",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "DashLink",
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "doordash"
+        ]
+      },
+      "note": "The external delivery id of the parcel webhook examples in DoorDash's developer reference. The order page no longer holds it."
+    }
+  ]
+}

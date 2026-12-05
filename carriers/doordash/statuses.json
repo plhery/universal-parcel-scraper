@@ -1,0 +1,119 @@
+{
+  "carrier": "doordash",
+  "entries": [
+    {
+      "code": "label_created_order",
+      "stage": "registered",
+      "confirmedBy": "bundle",
+      "note": "The merchant created the DashLink label; DoorDash does not have the parcel yet."
+    },
+    {
+      "code": "shipped_by_mx_order",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "The merchant sent the parcel on toward DoorDash's network; no DoorDash scan of its own."
+    },
+    {
+      "code": "arrived_at_mid_mile_provider_order",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "At one of the regional facilities that carry the parcel toward its local DashLink facility."
+    },
+    {
+      "code": "departed_from_mid_mile_provider_order",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "Left a regional facility for the next one."
+    },
+    {
+      "code": "arrived_at_doordash_facility_order",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "At the local DashLink facility the courier collects it from. A parcel brought back after a failed attempt waits here too, with a wording that says another attempt is scheduled."
+    },
+    {
+      "code": "enroute_to_store_order",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "A courier is on the way to collect the parcel; for a parcel, the store is the facility it waits at."
+    },
+    {
+      "code": "arrived_at_store_order",
+      "stage": "in_transit",
+      "confirmedBy": "bundle",
+      "note": "The courier is at the facility to collect the parcel."
+    },
+    {
+      "code": "enroute_to_consumer_order",
+      "stage": "out_for_delivery",
+      "confirmedBy": "bundle",
+      "note": "The courier has the parcel and is heading to the recipient."
+    },
+    {
+      "code": "arrived_at_consumer_order",
+      "stage": "out_for_delivery",
+      "confirmedBy": "bundle",
+      "note": "The courier is at the drop-off and has not yet left the parcel."
+    },
+    {
+      "code": "delivered_order",
+      "stage": "delivered",
+      "confirmedBy": "bundle",
+      "note": "Left at the drop-off."
+    },
+    {
+      "code": "consumer_picked_up_order",
+      "stage": "delivered",
+      "confirmedBy": "bundle",
+      "note": "Collected by the recipient."
+    },
+    {
+      "code": "cancelled_order",
+      "stage": "exception",
+      "confirmedBy": "bundle",
+      "note": "The delivery was cancelled."
+    },
+    {
+      "code": "abandoned_order",
+      "stage": "exception",
+      "confirmedBy": "bundle",
+      "note": "The courier gave the delivery up; the page groups it with the returns."
+    },
+    {
+      "code": "return_initiated_order",
+      "stage": "returned",
+      "confirmedBy": "bundle",
+      "note": "Being returned to the merchant."
+    },
+    {
+      "code": "returning_to_store_order",
+      "stage": "returned",
+      "confirmedBy": "bundle",
+      "note": "On the way back to the merchant."
+    },
+    {
+      "code": "returned_order",
+      "stage": "returned",
+      "confirmedBy": "bundle",
+      "note": "Back with the merchant."
+    },
+    {
+      "code": "returned_to_merchant",
+      "stage": "returned",
+      "confirmedBy": "bundle",
+      "note": "Returned to the merchant, a final state DoorDash's parcel documentation names among those that end undelivered."
+    },
+    {
+      "code": "marked_damaged",
+      "stage": "exception",
+      "confirmedBy": "bundle",
+      "note": "Damaged and unfit for delivery."
+    },
+    {
+      "code": "marked_disposed",
+      "stage": "exception",
+      "confirmedBy": "bundle",
+      "note": "Destroyed or disposed of, as agreed with the merchant."
+    }
+  ]
+}

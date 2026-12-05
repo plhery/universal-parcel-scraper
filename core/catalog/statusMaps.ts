@@ -1676,6 +1676,7 @@ import { statusMap as yesSpeed } from '../../carriers/yes-speed/status.js';
 import { statusMap as jetCargoService } from '../../carriers/jet-cargo-service/status.js';
 import { statusMap as milesExpress } from '../../carriers/miles-express/status.js';
 import { statusMap as dpdAr } from '../../carriers/dpd-ar/status.js';
+import { statusMap as doordash } from '../../carriers/doordash/status.js';
 import { statusMap as universal } from '../../providers/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
@@ -2534,6 +2535,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'jet-cargo-service': jetCargoService,
   'miles-express': milesExpress,
   'dpd-ar': dpdAr,
+  doordash,
 };
 
 /** The carrier the app files the universal providers' scans under. */

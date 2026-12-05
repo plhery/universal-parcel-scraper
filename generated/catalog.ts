@@ -33399,6 +33399,43 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "doordash": {
+    "displayName": "DoorDash",
+    "color": "#ff3008",
+    "aliases": [
+      "DashLink",
+      "DoorDash Drive"
+    ],
+    "countries": [
+      "US"
+    ],
+    "selectable": true,
+    "timezone": "America/New_York",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "doordash"
+    },
+    "canaryUrl": "https://www.doordash.com/orders/drive/help",
+    "trackingUrlTemplate": "https://www.doordash.com/orders/drive?trackingNumber={trackingNumber}",
+    "helpUrl": "https://help.doordash.com/consumers/s",
+    "linkRules": [
+      {
+        "domains": [
+          "doordash.com"
+        ],
+        "pathPattern": "^/orders/drive/?$",
+        "params": [
+          "trackingNumber"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^DD(?=[0-9]*[A-Z])[A-Z0-9]{15}$",
+        "confidence": "low"
+      }
+    ]
+  },
   "dora-gate": {
     "displayName": "Dora Gate",
     "color": "#167ed4",
@@ -130231,6 +130268,7 @@ export const CARRIER_IDS = [
   "dongzhilin",
   "doobalhero",
   "doora-logistics",
+  "doordash",
   "dora-gate",
   "double-d-express",
   "douglas-express",
@@ -134126,6 +134164,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "dongzhilin": [],
   "doobalhero": [],
   "doora-logistics": [],
+  "doordash": ["doordash-1"],
   "dora-gate": [],
   "double-d-express": [],
   "douglas-express": [],

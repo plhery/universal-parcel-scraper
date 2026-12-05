@@ -1,0 +1,86 @@
+{
+  "id": "doordash",
+  "displayName": "DoorDash",
+  "aliases": [
+    "DashLink",
+    "DoorDash Drive"
+  ],
+  "region": {
+    "countries": [
+      "US"
+    ]
+  },
+  "brand": {
+    "color": "#ff3008"
+  },
+  "selectable": true,
+  "timezone": "America/New_York",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "doordash",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "provider_code",
+    "eta",
+    "delivered_at",
+    "offset_timestamps",
+    "sender_name"
+  ],
+  "portal": {
+    "url": "https://www.doordash.com/orders/drive?trackingNumber={trackingNumber}",
+    "helpUrl": "https://help.doordash.com/consumers/s",
+    "canaryUrl": "https://www.doordash.com/orders/drive/help",
+    "shows": [
+      "status",
+      "eta",
+      "eta_window",
+      "sender_name",
+      "recipient_address",
+      "driver_name",
+      "coordinates",
+      "proof_of_delivery"
+    ],
+    "scraped": [
+      "status",
+      "provider_code",
+      "eta",
+      "delivered_at",
+      "sender_name"
+    ],
+    "discarded": [
+      "eta_window",
+      "recipient_address",
+      "driver_name",
+      "coordinates",
+      "proof_of_delivery"
+    ],
+    "unavailable": [
+      "history",
+      "location",
+      "weight",
+      "service_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "doordash.com"
+      ],
+      "pathPattern": "^/orders/drive/?$",
+      "params": [
+        "trackingNumber"
+      ]
+    }
+  ],
+  "detection": [
+    {
+      "id": "doordash-1",
+      "pattern": "^DD(?=[0-9]*[A-Z])[A-Z0-9]{15}$",
+      "confidence": "low"
+    }
+  ]
+}
