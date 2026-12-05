@@ -192,6 +192,19 @@ describe('DPD Germany abroad', () => {
     expect(await trackAbroad(outage, { AT: async () => scans })(NUMBER, 'AT', {})).toBe(scans);
   });
 
+  it('keeps the delivery unit the group names beside its milestones alone, and drops it once the unit reads the parcel', async () => {
+    const handed = { ...group, delivery_carrier: 'dpd-fr' };
+    const shared = async () => handed;
+    expect(await trackAbroad(shared, { FR: outage })(NUMBER, 'FR', {})).toMatchObject({ delivery_carrier: 'dpd-fr', history_truncated: true });
+    expect(await trackAbroad(shared, { FR: async () => group })(NUMBER, 'FR', {})).toBe(handed);
+    const read = await trackAbroad(shared, { FR: async () => scans })(NUMBER, 'FR', {});
+    expect(read.events).toEqual(scans.events);
+    expect(read).not.toHaveProperty('delivery_carrier');
+    // A partner the unit names itself stays.
+    const partner = { ...scans, delivery_carrier: 'chronopost' };
+    expect(await trackAbroad(shared, { FR: async () => partner })(NUMBER, 'FR', {})).toMatchObject({ delivery_carrier: 'chronopost' });
+  });
+
   it('stays inconclusive when neither finds the parcel the German tiers place abroad', async () => {
     await expect(trackAbroad(missing, { AT: missing })(NUMBER, 'AT', {})).rejects.toMatchObject({ kind: 'indeterminate' });
     await expect(trackAbroad(missing, {})(NUMBER, 'CZ', {})).rejects.toMatchObject({ kind: 'indeterminate' });

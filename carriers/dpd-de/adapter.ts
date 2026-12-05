@@ -77,6 +77,15 @@ const UNITS: Readonly<Record<string, Unit>> = {
 };
 
 /**
+ * The units asked above without the browser service their own adapters use. When DPD's milestones
+ * alone place a parcel on the delivery side in one of these countries, the answer names that unit as
+ * its delivery carrier, so a consumer can follow the parcel with the unit's adapter: DPD France's
+ * page holds the depot scans, places and reasons the milestones leave out, which the universal
+ * providers did not hold either.
+ */
+const BROWSER_UNITS: Readonly<Record<string, string>> = { FR: 'dpd-fr', PT: 'dpd-pt', GB: 'dpd-uk' };
+
+/**
  * A parcel the German tiers place in another country, from DPD's group-wide
  * guest service and, when the country's unit has a source of its own, that
  * unit, asked together: the unit's history when it holds more scans and is not behind the
@@ -89,7 +98,14 @@ export function trackAbroad(group: DpdGroupLookup, units: Readonly<Record<string
     const unit = Object.hasOwn(units, country) ? units[country] : undefined;
     const [shared, own] = await Promise.allSettled([group(number, context), ...(unit ? [unit(number, context)] : [])]);
     if (shared.status === 'fulfilled') {
-      return own?.status === 'fulfilled' ? fillPartialAnswer('dpd-de', number, shared.value, own.value) ?? shared.value : shared.value;
+      const read = own?.status === 'fulfilled' ? own.value : undefined;
+      const filled = read && fillPartialAnswer('dpd-de', number, shared.value, read);
+      if (!filled) return shared.value;
+      // The unit read the parcel itself: the delivery carrier the group's milestones name is no one left to follow.
+      if (filled.delivery_carrier === undefined || read.delivery_carrier !== undefined) return filled;
+      const answer = { ...filled };
+      delete answer.delivery_carrier;
+      return answer;
     }
     if (own?.status === 'fulfilled') return own.value;
     if (reply && [shared.reason, own?.reason].every((error: unknown) => error === undefined || error instanceof NotFoundError)) return reply;
@@ -104,7 +120,7 @@ export const adapter: AdapterFactory = (environment) => {
   const service = sharedDpdAppService(environment);
   const app = new DpdDeAppClient({ service });
   // DPD's guest service answers for the whole group; Belgium's unit asks it alone, as for DPD Ireland.
-  const group = new DPDTracker({ country: 'BE', fetcher: environment.fetcher, userAgent: environment.userAgent });
+  const group = new DPDTracker({ country: 'BE', fetcher: environment.fetcher, userAgent: environment.userAgent, handsTo: BROWSER_UNITS });
   const units = Object.fromEntries(Object.entries(UNITS).map(([country, unit]) => [country, unit(environment)]));
   const tracker = new DPDTracker({
     country: 'DE',

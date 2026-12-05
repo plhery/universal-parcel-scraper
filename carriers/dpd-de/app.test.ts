@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { IndeterminateError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
@@ -1029,6 +1030,22 @@ describe('DPD Germany tiers', () => {
     expect(await tracking.track({ number: NUMBER, postcode: '10115' })).toMatchObject({ status: 'delivered' });
     expect(app.calls).toHaveLength(0);
     expect(steps).toEqual([['direct', 'indeterminate'], ['abroad', 'ok']]);
+  });
+
+  it.each([
+    ['names DPD France, whose page needs the browser service, beside', 'UNSUCCESSFUL_DELIVERY_ATTEMPT', 'dpd-fr'],
+    ['names no unit beside', 'IN_TRANSIT', undefined],
+  ])("%s the group's milestones for a parcel DPD places in France at that stage", async (_, description, unit) => {
+    const placed = { parcelNumber: NUMBER, status: { description, countryCode: 'FR' }, parcelHistory: [
+      { description, eventDateAndTime: '2026-01-04T08:21:00+01:00' }, { description: 'PARCEL_HANDED', eventDateAndTime: '2026-01-02T10:40:00+01:00' }] };
+    const { steps, tracking } = tiers([...guest(Response.json(placed)), ...guest(Response.json(placed))],
+      { 'trace.dpd.fr': '<html><title>Just a moment...</title></html>', 'ws.chronopost.fr': '<html></html>' });
+    const result = await tracking.track({ number: NUMBER, postcode: '10115' });
+    expect(steps).toEqual([['direct', 'indeterminate'], ['abroad', 'ok']]);
+    expect(result).toMatchObject({ history_truncated: true });
+    expect(result.delivery_carrier).toBe(unit);
+    // The partner a consumer follows the parcel to, under the same number.
+    expect(deliveryHandoff('dpd-de', NUMBER, result)).toEqual(unit ? { carrier: unit, number: NUMBER, basis: 'partner' } : null);
   });
 
   it("keeps the app service's reply when DPD's group does not hold a parcel it places in a country without a unit", async () => {

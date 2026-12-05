@@ -35,7 +35,12 @@ DPD parcels tracked through the German business unit. DPD Switzerland remains
    part of the group's parcels there and answers their DPD number, is asked
    beside DPD France's page, which a direct request rarely passes; the fuller
    of the two answers is the unit's. No unit opens a browser: DPD France's and
-   Portugal's pages use direct HTTP. A unit's clocks without a zone are dated as its own lookup
+   Portugal's pages and DPD UK's API use direct HTTP. When the group's milestones alone
+   answer for a parcel DPD places on the delivery side in France, Portugal or the United
+   Kingdom, they name that unit as the delivery carrier, so its own adapter, which can use
+   the browser service, can follow the parcel there: DPD France's page holds the depot scans,
+   places and reasons the milestones leave out, and the universal providers did not hold them
+   either. A unit that answers here names no one. A unit's clocks without a zone are dated as its own lookup
    dates them, so DPD Portugal's scans, which name no place, are on Lisbon's
    clock and SEUR's on Madrid's rather than Germany's. Scans an earlier release dated on Germany's clock keep their rows
    (`matchWallClock`). The status map reads DPD Portugal's scans by their code and wording, and DPD Austria's by
