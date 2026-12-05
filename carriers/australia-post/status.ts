@@ -21,6 +21,15 @@ const CODES: Record<string, ClassifiedStatus> = {
   ...filed(['DD-ER4', 'NT-ER4', 'INT-0075'], 'ready_for_pickup', 'in_transit'),
   ...filed(['DD-ER13', 'DD-ER14', 'DD-ER15', 'DD-ER37', 'DD-ER38', 'INT-0037'], 'delivered', 'delivered'),
 };
+// Records about the parcel that move nothing: each keeps the stage of the scan before it, whatever milestone it is filed under.
+const NOTICES: ReadonlySet<string> = new Set(['ADMIN-ER44']);
+const NOTICE_NOTE = "A customer's enquiry lodged about the parcel, not a movement: it keeps the stage of the scan before it.";
+
+/** Whether an event code is a record that moves nothing (`ADMIN-ER44`, "Customer enquiry lodged"). */
+export function isAustraliaPostNotice(code: string): boolean {
+  return NOTICES.has(code);
+}
+
 const LABELS: Record<string, ClassifiedStatus> = {
   'delivered': { stage: 'delivered', status: 'delivered' },
   "it's coming today": { stage: 'out_for_delivery', status: 'out_for_delivery' },
@@ -41,6 +50,7 @@ const LABELS: Record<string, ClassifiedStatus> = {
 };
 
 export function australiaPostStatus(label: string, code?: string): ClassifiedStatus | undefined {
+  if (code && NOTICES.has(code)) return undefined;
   if (code && Object.hasOwn(CODES, code)) return CODES[code];
   const key = label.trim().toLowerCase().replace(/’/g, "'");
   return Object.hasOwn(LABELS, key) ? LABELS[key] : undefined;
@@ -70,10 +80,11 @@ const RELAYED: Readonly<Record<string, string>> = { 'cleared and awaiting intern
  * stages it, and a delivery its wording, since the adapter words it "Delivered".
  */
 export const statusMap: CarrierStatusMap = {
+  codeKey: (providerCode) => australiaPostCodeParts(providerCode).code,
   stage: (providerCode, wording) => {
     const { code, milestone } = australiaPostCodeParts(providerCode ?? '');
     if (milestone !== undefined) return australiaPostStatus(milestone, code)?.stage;
     return australiaPostStatus('', code || (Object.hasOwn(RELAYED, wording) ? RELAYED[wording] : undefined))?.stage ?? (wording === 'delivered' ? 'delivered' : undefined);
   },
-  gaps: [],
+  gaps: [...NOTICES].map((code) => ({ code, note: NOTICE_NOTE })),
 };

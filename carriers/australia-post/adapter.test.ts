@@ -9,6 +9,7 @@ import { parseTrackingInput } from '../../core/detection/index.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
 import { australiaPostStatus } from './status.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = '7T0000000001000000001';
@@ -303,6 +304,22 @@ describe('Australia Post status codes and places', () => {
     const result = journey('GB', [again, departing, lodged], "It's on its way");
     expect(result.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'accepted']);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
+  it("reads a customer's enquiry as a notice on the stage of the scan before it, which leaves the parcel's status to the scans", () => {
+    const sorted = scan('NSS-ER42', 'Item processed at sorting facility', 'MELBOURNE VIC', '2026-06-07T09:41:07+10:00');
+    const enquiry = scan('ADMIN-ER44', 'Customer enquiry lodged', '', '2026-06-12T10:17:35+10:00');
+    const result = journey('AU', [enquiry, sorted], "It's on its way");
+    expect(result.events?.map((event) => [event.description, event.stage, event.stage_source])).toEqual([
+      ['Customer enquiry lodged', 'in_transit', 'none'], ['Item processed at sorting facility', 'in_transit', undefined]]);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-06-12T10:17:35+10:00' });
+    expect(statusMapAnswer({ carrier: 'australia-post', providerCode: "ADMIN-ER44/It's on its way", description: 'Customer enquiry lodged' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+    // Dated first, it is registered; after a scan that names a collection point, the point stays named.
+    expect(journey('AU', [enquiry], "It's on its way").events?.[0]).toMatchObject({ stage: 'registered', stage_source: 'none' });
+    const waiting = scan('DD-ER4', 'Awaiting collection at Example Post Office', 'EXAMPLE VIC', '2026-06-11T12:02:24+10:00', 'Awaiting collection');
+    expect(journey('AU', [enquiry, waiting], 'Awaiting collection'))
+      .toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example Post Office', events: [{ stage: 'ready_for_pickup' }, {}] });
   });
 
   it('expects the parcel on the days the reply gives, else by the day it names, until it is delivered', () => {

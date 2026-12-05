@@ -19,7 +19,7 @@ import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';
 import { browserContextProxy } from '../../core/transport/browserRouteTrial.js';
 import { envChoice, envPositive } from '../../core/adapter/envChoice.js';
 import { budgetWhenOutOfTime, trawlOutOfTime } from '../../core/transport/trawl.js';
-import { australiaPostCode, australiaPostCodeParts, australiaPostStatus } from './status.js';
+import { australiaPostCode, australiaPostCodeParts, australiaPostStatus, isAustraliaPostNotice } from './status.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 import { DailyShare } from '../../core/transport/dailyShare.js';
 
@@ -318,15 +318,23 @@ function articleResult(selected: Record<string, unknown>, consignmentId: string)
       entry.event.stage = 'in_transit';
     } else if (entry.classified && MOVED.has(entry.classified.stage)) moved = true;
   }
+  // A record that moves nothing, such as a customer's enquiry, keeps the stage of the scan before it.
+  const notice = ({ event }: typeof events[number]) => isAustraliaPostNotice(australiaPostCodeParts(String(event.provider_code ?? '')).code);
+  let previous: string | undefined;
+  for (const entry of [...events].reverse()) {
+    if (notice(entry)) Object.assign(entry.event, { stage: previous ?? 'registered', stage_source: 'none' });
+    else previous = entry.event.stage ?? previous;
+  }
   const summary = clean(selected.trackStatusOfArticle)
     || (isRecord(selected.status) ? clean(selected.status.statusAttributeValue) : '');
   if (!summary) throw new SchemaError(PROVIDER, 'Australia Post returned no article status');
-  // A summary the map does not know ("Despatched" abroad) takes the newest scan's stage. A summary
+  // A summary the map does not know ("Despatched" abroad) takes the newest scan's stage, a notice aside. A summary
   // label groups several scans ("In transit" covers customs on the way in): the newest scan's event
   // code places the parcel further along when the map lists it. A summary that stages the parcel as
   // that scan's own milestone does ("In transit" over an acceptance abroad filed under "It's on its
   // way") says no more than the scan, so its code stands either way.
-  const latest = events[0]!;
+  const scans = events.filter((entry) => !notice(entry));
+  const latest = scans[0] ?? events[0]!;
   const labelled = australiaPostStatus(summary);
   const { code: latestCode, milestone: latestMilestone } = australiaPostCodeParts(String(latest.event.provider_code ?? ''));
   const coded = australiaPostStatus('', latestCode) && latest.classified;
@@ -334,15 +342,15 @@ function articleResult(selected: Record<string, unknown>, consignmentId: string)
   const status = labelled && coded && (echoed || furtherAlong(labelled.stage, coded.stage)) ? coded : labelled ?? latest.classified;
   const deliveredAt = status?.status === 'delivered' ? events.find(({ event }) => event.stage === 'delivered')?.event.time : null;
   // The reply names the point but gives no address for it.
-  const pickup = collectionPoint(status?.stage, events.map(({ event }) => event));
+  const pickup = collectionPoint(status?.stage, scans.map(({ event }) => event));
   const { estimate, unread } = deliveryEstimate(details);
   // Summary modification/milestone timestamps are not scan times. In the
   // observed reply they differed from the delivery event by about ten hours.
   return {
     status: status?.status ?? 'unknown', ...(status ? { current_stage: status.stage } : {}),
     last_status_text: status?.status === 'delivered' ? 'Delivered' : summary,
-    last_update: latest.event.time ?? null,
-    ...(typeof latest.event.local_time === 'string' ? { last_update_local: latest.event.local_time } : {}),
+    last_update: events[0]!.event.time ?? null,
+    ...(typeof events[0]!.event.local_time === 'string' ? { last_update_local: events[0]!.event.local_time } : {}),
     // The estimate stands until the parcel is delivered, returned or waits for collection.
     ...(status && ENDED.has(status.stage) ? { expected_delivery: null } : estimate), ...unread,
     ...(service ? { service_name: service } : {}), ...(pickup ? { pickup_point: pickup } : {}),

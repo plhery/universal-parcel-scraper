@@ -153,7 +153,9 @@ key alone does not clear a DataDome challenge; browser verification stays in its
   dates. The receipt for transport to a processing facility (`DOM-0046`) is the acceptance when
   no scan moved the parcel before it; after scans abroad it is the parcel going on. An
   acceptance told after a scan that moved the parcel, such as a lodging told again the day after
-  the parcel left Australia, is the parcel going on too.
+  the parcel left Australia, is the parcel going on too. A customer's enquiry (`ADMIN-ER44`), filed
+  under the milestone the parcel had reached, moves nothing: it keeps the stage of the scan before
+  it, with the source `none`, and the newest scan other than it reads the parcel's status.
 - A scan keeps both as its `provider_code`: the event code, a slash and the milestone label
   (`TTP-ER81/It's on its way`), or the code alone without a label. The parcel app's review asks
   the same map (`statusMap`) by that code, so it stages a scan as the adapter does. A scan stored

@@ -53,6 +53,14 @@
       "note": "Observed public shipment-gateway event code."
     },
     {
+      "code": "ADMIN-ER44",
+      "wording": "Customer enquiry lodged",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "A customer's enquiry about the parcel, filed under the milestone the parcel had reached. Not a movement: it has no stage of its own and keeps the stage of the scan before it."
+    },
+    {
       "code": "ADMIN-ER39",
       "wording": "Shipping information received by Australia Post",
       "language": "en",
