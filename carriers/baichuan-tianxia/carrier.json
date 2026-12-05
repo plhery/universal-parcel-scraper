@@ -1,0 +1,57 @@
+{
+  "id": "baichuan-tianxia",
+  "displayName": "BCTX",
+  "aliases": [
+    "Baichuan Tianxia",
+    "百川天下",
+    "广州百川天下国际货运代理有限公司"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#1d4f91"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "baichuan-tianxia",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history"
+  ],
+  "portal": {
+    "url": "https://www.bctxtr.com/index/tracking.html",
+    "searchUrl": "https://www.bctxtr.com/index/tracking.html",
+    "canaryUrl": "https://www.bctxtr.com/index/tracking.html",
+    "shows": [
+      "status",
+      "history"
+    ],
+    "scraped": [
+      "status",
+      "history"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "service_name",
+      "location",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "delivery_partner"
+    ]
+  },
+  "links": [],
+  "detection": []
+}
