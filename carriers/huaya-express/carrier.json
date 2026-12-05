@@ -39,6 +39,7 @@
   "portal": {
     "url": "http://193.112.176.17:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://193.112.176.17:8082/trackIndex.htm",
+    "helpUrl": "http://hyytgz.com/contact.php",
     "shows": [
       "status",
       "history",

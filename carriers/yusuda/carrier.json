@@ -38,6 +38,7 @@
   "portal": {
     "url": "http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://134.175.243.207:8082/trackIndex.htm",
+    "helpUrl": "http://ysdhy.cn/contact.html",
     "shows": [
       "status",
       "history",

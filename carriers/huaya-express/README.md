@@ -79,6 +79,9 @@ A link to the tracker's page with the number in its `documentCode` parameter nam
 The tracker is plain HTTP on a bare address, so portal links use plain HTTP, and the weekly canary
 lists the carrier instead of probing it.
 
+The help link is the contact page on hyytgz.com, the company's own site, over plain HTTP as that
+site serves no HTTPS.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/huaya-express`, with `HUAYA_EXPRESS_TRACKING_NUMBER` and

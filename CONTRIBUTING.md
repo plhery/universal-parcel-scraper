@@ -66,7 +66,9 @@ apps paint the carrier's parcels with it, and the grey is kept for the unknown c
    `searchFieldReveals` ([trackingSearchPages.ts](testing/trackingSearchPages.ts)) for the
    weekly check. `portal.helpUrl` is the carrier's own help or contact page for someone
    receiving a parcel, which the parcel's page links once it stops moving: leave it out
-   rather than link a shipper's contact form, a tracking page or another site.
+   rather than link a shipper's contact form, a tracking page or another site. Like the
+   tracking links, it may use plain HTTP only for a carrier that
+   [plain-http-front-doors.mjs](scripts/plain-http-front-doors.mjs) lists.
 2. Add public or synthetic sample numbers to `numbers.json`.
 3. Implement retrieval and a pure parser. The existing carrier folders show the adapter
    contract.

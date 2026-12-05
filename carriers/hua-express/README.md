@@ -46,6 +46,9 @@ carrier's numbers take it, so a high rule claims it. The sample and its source a
 The tracking page is plain HTTP on a bare address, so its links use plain HTTP, and the weekly
 canary lists the carrier instead of probing it.
 
+The help link is the contact page on huaexpress.com, the company's own site, over plain HTTP as that
+site serves no HTTPS.
+
 ## Testing
 
 `HUA_EXPRESS_TRACKING_NUMBER=… HUA_EXPRESS_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/hua-express`

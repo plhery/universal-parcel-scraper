@@ -70,6 +70,9 @@ confidence. No public number has been found, so the corpus holds a synthetic one
 `tms.lingdong56.com:8082/trackIndex.htm?documentCode={number}` opens one parcel on the forwarder's
 tracker, which its site links to. Since it is plain HTTP, portal links use plain HTTP.
 
+The help link is the contact page on lingdong56.com, the company's own site, over plain HTTP as that
+site serves no HTTPS.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/lingdong`, with `LINGDONG_TRACKING_NUMBER` and

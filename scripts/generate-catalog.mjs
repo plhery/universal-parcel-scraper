@@ -129,7 +129,7 @@ function validateCarrierSemantics(carrier, adapterFolders) {
   }
   // The apps open portal links over HTTPS; plain HTTP stays with the carriers whose site has none.
   const linkProtocols = Object.hasOwn(plainHttpFrontDoors, carrier.id) ? ['https:', 'http:'] : ['https:'];
-  for (const field of ['url', 'searchUrl']) {
+  for (const field of ['url', 'searchUrl', 'helpUrl']) {
     if (portal[field] === undefined) continue;
     let link;
     try {

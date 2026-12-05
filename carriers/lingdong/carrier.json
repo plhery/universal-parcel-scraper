@@ -40,6 +40,7 @@
   "portal": {
     "url": "http://tms.lingdong56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://tms.lingdong56.com:8082/trackIndex.htm",
+    "helpUrl": "http://lingdong56.com/lxwm.html",
     "shows": [
       "status",
       "history",

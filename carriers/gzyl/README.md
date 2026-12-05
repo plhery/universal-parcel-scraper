@@ -175,6 +175,11 @@ order, recognition knows an order before any of its rows is due, on every tenant
 that recognition asks. No public GZYL number has been found, so the corpus holds a synthetic
 one. The tracker accepts both the waybill's tracking number and its reference number.
 
+## Links
+
+The help link is the contact page on yunlianhouyun.com, the company's own site, over plain HTTP as
+that site serves no HTTPS.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/gzyl`, with `GZYL_TRACKING_NUMBER` and optionally

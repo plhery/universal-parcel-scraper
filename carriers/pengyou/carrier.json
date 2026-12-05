@@ -36,6 +36,7 @@
   "portal": {
     "url": "http://120.77.149.241:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://120.77.149.241:8082/trackIndex.htm",
+    "helpUrl": "http://szpy56.com/lxwm/",
     "shows": [
       "status",
       "history",

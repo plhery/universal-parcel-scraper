@@ -50093,6 +50093,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "trackingUrlTemplate": "http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://134.175.243.207:8082/trackIndex.htm",
+    "helpUrl": "http://yunlianhouyun.com/contact.html",
     "linkRules": [],
     "detectionRules": [
       {
@@ -54584,6 +54585,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "trackingUrlTemplate": "http://159.75.210.47:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://159.75.210.47:8082/trackIndex.htm",
+    "helpUrl": "http://huaexpress.com/index.php?c=category&id=138",
     "linkRules": [
       {
         "domains": [
@@ -55530,6 +55532,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "trackingUrlTemplate": "http://193.112.176.17:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://193.112.176.17:8082/trackIndex.htm",
+    "helpUrl": "http://hyytgz.com/contact.php",
     "linkRules": [
       {
         "domains": [
@@ -69974,6 +69977,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "trackingUrlTemplate": "http://tms.lingdong56.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://tms.lingdong56.com:8082/trackIndex.htm",
+    "helpUrl": "http://lingdong56.com/lxwm.html",
     "linkRules": [
       {
         "domains": [
@@ -74551,6 +74555,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "trackingUrlTemplate": "http://www.mayiyinfu.com.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://www.mayiyinfu.com.cn:8082/trackIndex.htm",
+    "helpUrl": "http://mayiyinfu.com.cn/contact.html",
     "linkRules": [
       {
         "domains": [
@@ -85171,6 +85176,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "trackingUrlTemplate": "http://120.77.149.241:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://120.77.149.241:8082/trackIndex.htm",
+    "helpUrl": "http://szpy56.com/lxwm/",
     "linkRules": [
       {
         "domains": [
@@ -90085,6 +90091,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "trackingUrlTemplate": "http://www.qlgj168.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://www.qlgj168.com:8082/trackIndex.htm",
+    "helpUrl": "http://qlgj168.com/kfzx.aspx",
     "linkRules": [
       {
         "domains": [
@@ -119867,6 +119874,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "trackingUrlTemplate": "http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://134.175.243.207:8082/trackIndex.htm",
+    "helpUrl": "http://xinghe-express.cn/contact.html",
     "linkRules": [],
     "detectionRules": [
       {
@@ -126091,6 +126099,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     },
     "trackingUrlTemplate": "http://134.175.243.207:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://134.175.243.207:8082/trackIndex.htm",
+    "helpUrl": "http://ysdhy.cn/contact.html",
     "linkRules": [],
     "detectionRules": [
       {

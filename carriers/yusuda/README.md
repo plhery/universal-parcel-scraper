@@ -42,6 +42,9 @@ a made-up number in that shape.
 Tracking links open the shared tracker's `trackIndex.htm` with the number as `documentCode`, over
 plain HTTP. The weekly canary takes HTTPS only, so it lists the carrier instead of probing it.
 
+The help link is the contact page on ysdhy.cn, the company's own site, over plain HTTP as that site
+serves no HTTPS.
+
 ## Testing
 
 Set `YUSUDA_TRACKING_NUMBER` (and `YUSUDA_UNKNOWN_NUMBER` for the not-found answer) outside the

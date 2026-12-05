@@ -76,6 +76,9 @@ claims. No public number has been found, so the corpus holds synthetic ones.
 `www.mayiyinfu.com.cn:8082/trackIndex.htm?documentCode={number}` opens one parcel on the carrier's
 tracker. Since it is plain HTTP, portal links use plain HTTP.
 
+The help link is the contact page on mayiyinfu.com.cn, the company's own site, over plain HTTP as
+that site serves no HTTPS.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/mayiyinfu`, with `MAYIYINFU_TRACKING_NUMBER` and

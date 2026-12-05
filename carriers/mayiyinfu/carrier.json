@@ -41,6 +41,7 @@
   "portal": {
     "url": "http://www.mayiyinfu.com.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://www.mayiyinfu.com.cn:8082/trackIndex.htm",
+    "helpUrl": "http://mayiyinfu.com.cn/contact.html",
     "shows": [
       "status",
       "history",

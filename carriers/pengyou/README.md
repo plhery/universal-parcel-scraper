@@ -64,6 +64,9 @@ serial checked, and recognition asks the tracker.
 Tracking links open the tracker's `trackIndex.htm` with the number as `documentCode`, over plain
 HTTP.
 
+The help link is the contact page on szpy56.com, the company's own site, over plain HTTP as that
+site serves no HTTPS.
+
 ## Testing
 
 `npm run test:carriers:live -- carriers/pengyou`, with `PENGYOU_TRACKING_NUMBER` and optionally

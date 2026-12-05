@@ -43,7 +43,7 @@ describe('the derived CARRIERS record', () => {
   it('links every carrier over HTTPS, unless its site serves none', () => {
     for (const carrier of Object.values(CARRIERS)) {
       const scheme = Object.hasOwn(plainHttpFrontDoors, carrier.id) ? 'https?' : 'https';
-      for (const url of [carrier.trackingUrl?.('AB 12/3'), carrier.trackingSearchUrl]) {
+      for (const url of [carrier.trackingUrl?.('AB 12/3'), carrier.trackingSearchUrl, carrier.helpUrl]) {
         if (url) expect(url, carrier.id).toMatch(new RegExp(`^${scheme}://[^/]+/`));
       }
     }

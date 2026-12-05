@@ -42,6 +42,9 @@ up in the shape of parcels the app tracked.
 Tracking links open the tracker's `trackIndex.htm` with the number as `documentCode`, over plain
 HTTP. The weekly canary takes HTTPS only, so it lists the carrier instead of probing it.
 
+The help link is the customer service page (客服中心) on qlgj168.com, the company's own site, over plain
+HTTP as that site serves no HTTPS.
+
 ## Testing
 
 Set `QLGJ_TRACKING_NUMBER` (and `QLGJ_UNKNOWN_NUMBER` for the not-found answer) outside the
