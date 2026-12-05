@@ -57,8 +57,10 @@ first. The tracker also answers items from abroad under their origin post's
 numbers, so mail a provider reports as bound for Saudi Arabia is looked up here by its S10 number.
 Archived lookups on SPL's tracker also show `CRDSAL` and ten digits, which `saudi-post-1` claims;
 no other carrier uses the prefix. Other six-letter prefixes appear with the same ten digits, one
-sample each, and stay unclaimed. The samples and their sources are in
-[`numbers.json`](numbers.json).
+sample each, and parcels tracked here carry more. Shops and other carriers print the same shape,
+so `saudi-post-2` offers it with low confidence and only in Saudi Arabia: elsewhere SPL is asked
+after every other candidate has missed the number, and the shipment must echo it whole. The
+samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

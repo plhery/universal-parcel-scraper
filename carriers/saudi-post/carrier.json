@@ -87,6 +87,12 @@
       "confidence": "high"
     },
     {
+      "id": "saudi-post-2",
+      "pattern": "^[A-Z]{6}\\d{10}$",
+      "confidence": "low",
+      "servedCountriesOnly": true
+    },
+    {
       "id": "saudi-post-s10",
       "pattern": "^[A-Z]{2}\\d{9}SA$",
       "confidence": "low",

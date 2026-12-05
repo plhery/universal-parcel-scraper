@@ -115,7 +115,7 @@
     },
     {
       "id": "jrt-2",
-      "pattern": "^UP\\d{16}$",
+      "pattern": "^UP\\d{16}(?:P\\d)?$",
       "confidence": "low"
     }
   ]

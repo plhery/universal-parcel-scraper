@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { outsideCountryLast } from '../../core/testing/recognition.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SAUDI_POST_API, SaudiPostTracker } from './adapter.js';
 import { normalizeSaudiPostNumber, parseSaudiPost } from './parser.js';
@@ -237,6 +239,19 @@ describe('Saudi Post numbers', () => {
     expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'saudi-post', confidence: 'high' });
     expect(detectCarrierMatch('RR000000005SA').carrier).not.toBe('saudi-post');
     expect(detectCarrierMatch('360000000').carrier).not.toBe('saudi-post');
+  });
+
+  it('offers six letters and ten digits with low confidence, at home only, as shops and other carriers print the shape', () => {
+    // Synthetic: a six-letter prefix and ten digits, as SPL's tracker shows under several prefixes.
+    const number = 'QXQXQX0000000001';
+    expect(detectCarrierMatch(number)).toMatchObject({ confidence: 'low', candidates: ['saudi-post'] });
+    expect(recognitionCandidates(number, { countryHint: 'SA' }).find(({ carrier }) => carrier === 'saudi-post')).toMatchObject({ countryMatch: 'home' });
+    expect(outsideCountryLast(number, 'saudi-post', { countryHint: 'SA' })).toBe(false);
+    for (const countryHint of ['GB', 'FR', 'AE']) expect(outsideCountryLast(number, 'saudi-post', { countryHint }), countryHint).toBe(true);
+    expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'saudi-post', confidence: 'high' });
+    for (const other of ['QXQXQ0000000001', 'QXQXQX000000001', 'QXQXQX00000000012', 'QXQXQXQ000000001']) {
+      expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('saudi-post');
+    }
   });
 });
 

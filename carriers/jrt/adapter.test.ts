@@ -613,6 +613,9 @@ describe('JRT tracking adapter', () => {
     expect(detectCarrierMatch(UP_REFERENCE)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['jrt'] });
     expect(recognitionCandidates(UP_REFERENCE).map(({ carrier }) => carrier)).toEqual(['jrt']);
     expect(detectCarrierMatch('UP000000000000002').candidates).not.toContain('jrt');
+    // A shipper's reference can end in P and one digit; the tracker holds it whole.
+    expect(detectCarrierMatch(`${UP_REFERENCE}P1`)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['jrt'] });
+    for (const other of [`${UP_REFERENCE}P`, `${UP_REFERENCE}P12`, `${UP_REFERENCE}Q1`]) expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('jrt');
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('track-dhl')))
       .mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
     await expect(adapter(environment(fetcher)).recognize!(UP_REFERENCE)).resolves.toMatchObject({ known: true });

@@ -9230,5 +9230,45 @@
       "uniuni"
     ],
     "reason": "A Canadian shipper's references in this layout reach both carriers before either holds the parcel: Neighbour Express's shipment route lists one with its first row, the shipment data its system generates, and UniUni's tracker with a cross-border shipper's notice. Both rules are low confidence and recognition asks both."
+  },
+  {
+    "shape": "Six letters and ten digits opening with CP and a letter",
+    "carriers": [
+      "couriersplease",
+      "saudi-post"
+    ],
+    "reason": "CouriersPlease's prefix claims the number with high confidence. Saudi Post's low rule takes any six letters and ten digits, as SPL prints under several prefixes, and is asked before others only in Saudi Arabia."
+  },
+  {
+    "shape": "Six letters and ten digits opening with DBRPST",
+    "carriers": [
+      "dobropost",
+      "saudi-post"
+    ],
+    "reason": "DobroPost's prefix claims the number with high confidence. Saudi Post's low rule takes any six letters and ten digits, as SPL prints under several prefixes, and is asked before others only in Saudi Arabia."
+  },
+  {
+    "shape": "Six letters and ten digits opening with EC, ES, AP or AX",
+    "carriers": [
+      "ecms-express",
+      "saudi-post"
+    ],
+    "reason": "ECMS Express's prefix claims the number with high confidence. Saudi Post's low rule takes any six letters and ten digits, as SPL prints under several prefixes, and is asked before others only in Saudi Arabia."
+  },
+  {
+    "shape": "Six letters and ten digits opening with INTLCM",
+    "carriers": [
+      "intelcom",
+      "saudi-post"
+    ],
+    "reason": "Intelcom's prefix claims the number with high confidence. Saudi Post's low rule takes any six letters and ten digits, as SPL prints under several prefixes, and is asked before others only in Saudi Arabia."
+  },
+  {
+    "shape": "Six letters and ten digits opening with NL and a country code",
+    "carriers": [
+      "ninja-van",
+      "saudi-post"
+    ],
+    "reason": "Ninja Van's prefix claims the number with high confidence. Saudi Post's low rule takes any six letters and ten digits, as SPL prints under several prefixes, and is asked before others only in Saudi Arabia."
   }
 ]

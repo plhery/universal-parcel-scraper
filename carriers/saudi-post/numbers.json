@@ -204,7 +204,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "saudi-post"
+        ]
       },
       "note": "Looked up on SPL's own tracker, as an archived address shows; the capture was not opened."
     },
@@ -223,7 +226,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "saudi-post"
+        ]
       },
       "note": "Looked up on SPL's own tracker, as an archived address shows; the tracker knows it."
     },
@@ -280,7 +286,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "saudi-post"
+        ]
       },
       "note": "Looked up on SPL's own tracker, as an archived address shows; the tracker knows it as a domestic parcel. Another six-letter prefix before ten digits."
     },

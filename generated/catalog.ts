@@ -63354,7 +63354,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "confidence": "high"
       },
       {
-        "pattern": "^UP\\d{16}$",
+        "pattern": "^UP\\d{16}(?:P\\d)?$",
         "confidence": "low"
       }
     ]
@@ -95355,6 +95355,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^CRDSAL\\d{10}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^[A-Z]{6}\\d{10}$",
+        "confidence": "low",
+        "servedCountriesOnly": true
       },
       {
         "pattern": "^[A-Z]{2}\\d{9}SA$",
@@ -135543,7 +135548,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "sarjak-container-lines": [],
   "sat-ukraine": [],
   "satco-express": [],
-  "saudi-post": ["saudi-post-1","saudi-post-s10"],
+  "saudi-post": ["saudi-post-1","saudi-post-2","saudi-post-s10"],
   "savar-express": [],
   "savino-del-bene": [],
   "sbs-sokuhai": [],

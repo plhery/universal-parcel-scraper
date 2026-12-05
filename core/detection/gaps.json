@@ -4248,12 +4248,6 @@
     "reason": "Nine digits are shared by many carriers, and nothing in a SAT waybill points to SAT."
   },
   {
-    "carrier": "saudi-post",
-    "pattern": "^(?:EMSPRI|EBUMSP|ABSINE)\\d{10}$",
-    "kind": "by_design",
-    "reason": "SPL uses several six-letter prefixes before ten digits, and only one sample each of these three is known, too few to claim them."
-  },
-  {
     "carrier": "sbs-sokuhai",
     "pattern": "^\\d{13}$",
     "kind": "by_design",
