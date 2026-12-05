@@ -6988,6 +6988,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'baichuan-tianxia': "BCTX's tracking page takes numbers only from its box and keeps none in its address, so a link opens the empty page.",
   'chiao-international': 'The Intelink tracking page reads the company and the numbers from its hash route and fills its rows in the browser from the record the adapter reads, and no public order is known to check the page against.',
   'dingfeng-shiji': 'The Intelink tracking page reads the company and the numbers from its hash route and fills its rows in the browser from the record the adapter reads, and no public order is known to check the page against.',
+  citiparcel: "Citiparcel's tracking page takes numbers only from its box and keeps none in its address, so a link opens the empty page.",
   chessyoung: "ChessYoung's tracking page takes the number only from its search box and keeps none in its address, so a link opens the empty search.",
   'zengyuan-logistics': "Zengyuan's site takes numbers only from its tracking box and keeps none in its address, so a link opens the empty search.",
   'qianxiang-box': "Qianxiang Box's portal takes waybills only from its search form and keeps none in its address, so a link opens the empty search.",

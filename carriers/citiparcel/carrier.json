@@ -1,0 +1,62 @@
+{
+  "id": "citiparcel",
+  "displayName": "Citiparcel",
+  "aliases": [
+    "诚邮达",
+    "誠郵達",
+    "i-eparcel",
+    "爱派仓配",
+    "愛派倉配",
+    "爱派仓配科技"
+  ],
+  "region": {
+    "countries": [
+      "CN"
+    ]
+  },
+  "brand": {
+    "color": "#235591"
+  },
+  "selectable": true,
+  "timezone": "Asia/Shanghai",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "citiparcel",
+    "steps": [
+      "direct",
+      "retry"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "destination_country",
+    "offset_timestamps"
+  ],
+  "portal": {
+    "url": "http://i-eparcel.com/",
+    "searchUrl": "http://i-eparcel.com/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "offset_timestamps"
+    ],
+    "discarded": [],
+    "unavailable": [
+      "eta",
+      "weight",
+      "sender_name",
+      "recipient_name",
+      "recipient_address"
+    ]
+  },
+  "links": [],
+  "detection": []
+}

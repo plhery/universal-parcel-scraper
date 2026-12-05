@@ -71,6 +71,7 @@ export const plainHttpFrontDoors = {
   'chuanhang-logistics': 'its tracker is a Hualei tenant on 114.132.245.64:8082, served over plain HTTP only',
   'chuanhe-international': 'its tracker is a GInfo server on www.hzchgj.com, served over plain HTTP only',
   chunhong: 'its tracker is a Hualei tenant on www.chunhonggyl.com:8082, served over plain HTTP only',
+  citiparcel: 'its site and tracking lookup are on i-eparcel.com, whose certificate has lapsed, so it is asked over plain HTTP',
   'dadi-logistics': 'its tracker is a jiyunamei tenant on dadi.jiyunamei.com:5903, served over plain HTTP only',
   'dafang-international': 'its tracker is a Hualei tenant on df.hlsz56.com:8082, served over plain HTTP only',
   'dage-zhihui': 'its tracker is a Hualei tenant on 159.75.219.78:8082, served over plain HTTP only',
