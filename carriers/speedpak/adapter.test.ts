@@ -214,7 +214,7 @@ describe('SpeedPAK retrieval', () => {
     expect(normalizeSpeedpakNumber('es-0000000000000un0000000000n')).toBe(NUMBER);
   });
 
-  it.each(['123', `${NUMBER},OTHER`, `${NUMBER}&query=OTHER`])('rejects invalid input %s without I/O', async number => {
+  it.each(['123', `${NUMBER},OTHER`, `${NUMBER}&query=OTHER`, 'ESABCDEFGHIJKLMNOPQRSTUVWXYZ', 'ESQ8TN2WB5RK9LM3XV7HC4JD6FG1'])('rejects invalid input %s without I/O', async number => {
     const fetcher = vi.fn<typeof fetch>();
     await expect(new SpeedpakTracker({ fetcher }).fetch(number)).rejects.toMatchObject({ kind: 'invalid_input' });
     expect(fetcher).not.toHaveBeenCalled();

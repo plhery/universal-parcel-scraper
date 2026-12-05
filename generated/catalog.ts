@@ -102161,7 +102161,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": [
       {
-        "pattern": "^E[ESX][A-Z0-9]{26}$",
+        "pattern": "^E[ESX]\\d{13}[A-Z0-9]{13}$",
         "confidence": "high"
       }
     ]

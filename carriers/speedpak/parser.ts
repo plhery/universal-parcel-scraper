@@ -33,7 +33,9 @@ function scanTime(row: Record<string, unknown>, location: string): Pick<CarrierE
 
 export function normalizeSpeedpakNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
-  if (!/^E[ESX][A-Z0-9]{26}$/.test(number)) throw new InvalidInputError(PROVIDER, 'SpeedPAK requires a 28-character EE, ES or EX tracking number');
+  if (!/^E[ESX]\d{13}[A-Z0-9]{13}$/.test(number)) {
+    throw new InvalidInputError(PROVIDER, 'SpeedPAK requires an EE, ES or EX tracking number with thirteen digits and thirteen letters or digits');
+  }
   return number;
 }
 

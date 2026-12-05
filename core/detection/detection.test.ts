@@ -1058,8 +1058,8 @@ describe('the detection engine', () => {
   });
 
   it('takes no run mixing letter cases out of a link for a number, as a shop\'s click-tracking token holds', () => {
-    // Synthetic: SpeedPAK's shape, E, then E, S or X, then 26 letters and digits, its letters' case mixed.
-    const run = 'Esq8Tn2Wb5Rk9Lm3Xv7Hc4Jd6Fg1';
+    // Synthetic: SpeedPAK's shape, E, then E, S or X, 13 digits and 13 letters or digits, its letters' case mixed.
+    const run = 'Es1012345678901Ab1234567890c';
     const number = run.toUpperCase();
     expect(detectCarrierMatch(run)).toMatchObject({ carrier: 'speedpak', confidence: 'high' });
     for (const link of [
@@ -1074,6 +1074,17 @@ describe('the detection engine', () => {
     expect(parseTrackingInput(`https://shop.example/track/${number}`)).toMatchObject({ trackingNumber: number, carrier: 'speedpak', source: 'link' });
     expect(parseTrackingInput(`https://www.orangeconnex.com/tracking?trackingNumber=${number}`)).toMatchObject({ trackingNumber: number, carrier: 'speedpak', source: 'link' });
     expect(parseTrackingInput('https://shop.example/orders/1z999aa10123456784')).toMatchObject({ carrier: 'ups', source: 'link' });
+  });
+
+  it('takes no SpeedPAK number without its thirteen digits, as a link\'s click-tracking token holds', () => {
+    // Synthetic tokens in SpeedPAK's length and prefix: 26 capitals, one digit among them, digits scattered through letters.
+    for (const token of ['ESABCDEFGHIJKLMNOPQRSTUVWXYZ', 'ESABCDEFGHIJKLM1NOPQRSTUVWXY', 'ESQ8TN2WB5RK9LM3XV7HC4JD6FG1']) {
+      expect(detectCarrierMatch(token).carrier, token).not.toBe('speedpak');
+      for (const link of [`https://click.example.test/x/ab1-cd2-ef3/AbCdEfG~/Hx7Qa9Rt-${token}-a12Bc`, `https://click.example.test/ls/click?upn=${token}`]) {
+        expect(parseTrackingInput(link).carrier, link).not.toBe('speedpak');
+      }
+    }
+    expect(detectCarrierMatch('ES1012345678901AB1234567890C')).toMatchObject({ carrier: 'speedpak', confidence: 'high' });
   });
 
   it('reads the number "package" introduces as it reads one after "parcel"', () => {
