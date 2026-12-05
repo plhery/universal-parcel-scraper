@@ -115938,7 +115938,7 @@
       "WhatsShip Logistics Inc."
     ],
     "selectable": true,
-    "timezone": "UTC",
+    "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
       "adapter": "whatsship",

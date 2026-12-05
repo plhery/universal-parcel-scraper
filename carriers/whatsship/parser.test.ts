@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { normalizeWhatsShipNumber, parseWhatsShip } from './parser.js';
 import { statusMap, whatsShipStage, whatsShipStatus } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -127,6 +128,20 @@ describe('WhatsShip public order-reference parser', () => {
     expect(result.events![0]).toHaveProperty('local_time', '2026-01-12T09:45:00');
     expect(result.events![0]).not.toHaveProperty('time');
     expect(result.delivered_at).toBeUndefined();
+  });
+
+  it('dates the rows of a feed without offsets on its home clock in China until the parcel lands, then on the destination\'s', () => {
+    const raw = (ProcessDate: string, ProcessContent: string) => ({ ProcessDate, ProcessContent, TrackingStatus: 20, ProcessLocation: null });
+    const data = reply([
+      raw('2026-01-15 14:12:00', 'Customs clearance completed'), raw('2026-01-14 11:35:38', 'Start import Customs clearance'),
+      raw('2026-01-14 11:46:00', 'Arrived at airport'), raw('2026-01-14 04:24:00', 'Leaving the originating airport'),
+      raw('2026-01-12 20:19:14', 'scanned in Warehouse'),
+    ]);
+    data.Item.CountryCode = 'MX';
+    expect(dateLocalClocks('whatsship', parseWhatsShip(data, NUMBER)).events!.map(event => [event.time, event.time_zone_basis])).toEqual([
+      ['2026-01-15T14:12:00-06:00', 'destination'], ['2026-01-14T11:46:00-06:00', 'destination'], ['2026-01-14T11:35:38-06:00', 'destination'],
+      ['2026-01-14T04:24:00+08:00', 'carrier'], ['2026-01-12T20:19:14+08:00', 'carrier'],
+    ]);
   });
 
   it('reads the step from the wording of a partner feed that names no scan code', () => {
