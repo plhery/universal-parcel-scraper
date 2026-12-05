@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { countryCode, countryTimeZone } from '../../core/time/index.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
 
@@ -55,4 +56,20 @@ export function huahanAbroadZone(location: string, destination: string | null): 
   const found = locatePlace(location, { countries: bound ? [bound] : [] });
   if (!found || HOME.has(found.country)) return undefined;
   return found.precision === 'country' && !found.region ? countryTimeZone(found.country) : placeTimeZone(found);
+}
+
+// USPS's sentence for a scan, "Your item arrived at our USPS facility in … on December 4, 2026 at 11:48 am.", with the facility's clock.
+const STATED = /\bon (January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}),? (\d{4}),? at (\d{1,2}):(\d{2}) ?([ap])\.?m\.?/i;
+
+/**
+ * The facility's wall clock a relayed scan's wording states, as USPS's sentences do. HuaHan relays
+ * such a row on Beijing's clock, not the facility's, under 17TRACK's +08:00: so read on the
+ * facility's clock, USPS's arrival in Ohio at 11:48 came thirteen hours late. Null without one.
+ */
+export function huahanStatedWall(description: string): string | null {
+  const stated = STATED.exec(description);
+  if (!stated) return null;
+  const [, month, day, year, hour, minute, half] = stated;
+  const local = DateTime.fromFormat(`${month} ${day} ${year} ${hour}:${minute} ${half!.toUpperCase()}M`, 'MMMM d yyyy h:mm a', { locale: 'en-US', zone: 'utc' });
+  return local.isValid ? local.toFormat("yyyy-MM-dd'T'HH:mm:ss") : null;
 }

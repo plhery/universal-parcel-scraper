@@ -37,7 +37,7 @@ import { firstLineInChina } from '../../carriers/first-line/clock.js';
 import { quickFortRow } from '../../carriers/quick-fort/row.js';
 import { juxiExpressAbroadZone } from '../../carriers/juxi-express/clock.js';
 import { jsExpressRowZones } from '../../carriers/js-express/parser.js';
-import { huahanAbroadZone } from '../../carriers/huahan/clock.js';
+import { huahanAbroadZone, huahanStatedWall } from '../../carriers/huahan/clock.js';
 import { placedInIndia } from '../../carriers/shiprocket/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
 import { uspsRowZone, uspsScanZone } from '../../carriers/usps/clock.js';
@@ -269,7 +269,8 @@ const JS_EXPRESS = 190199;
  * parcel abroad at each facility's wall clock, and 17TRACK labels them +08:00, as it does Juxi
  * Express's: so read, an American courier's scans came half a day before the line's own rows of
  * them. A row placed abroad is read on its place's clock (`huahanAbroadZone`), or keeps its wall
- * clock in a country of several; HuaHan's own rows keep 17TRACK's reading.
+ * clock in a country of several; HuaHan's own rows keep 17TRACK's reading. A USPS sentence row
+ * comes on Beijing's clock instead, and takes the clock its wording states (`huahanStatedWall`).
  */
 const HUAHAN = 190003;
 
@@ -964,6 +965,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       // A local carrier's scan abroad that Juxi Express or HuaHan relays: its place's clock, or null for its wall clock alone.
       const juxiAbroad = juxi ? juxiExpressAbroadZone(text(raw.location), text(raw.description), juxiBound)
         : huahan ? huahanAbroadZone(text(raw.location), huahanBound) : undefined;
+      // The facility's clock a HuaHan row abroad states in its wording, as USPS's sentences do, which HuaHan relays on Beijing's clock.
+      const stated = huahan && juxiAbroad !== undefined ? huahanStatedWall(text(raw.description)) : null;
       // JS Express's row on the clock its own adapter reads it on, whatever offset it states.
       const jsZone = jsZones[index] ?? null;
       // A FIRST LINE row at the destination, on its facility's wall clock.
@@ -985,7 +988,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       // Any other row 17TRACK labelled with its zone's offset on the day it looks, not on the scan's.
       const season = jsZone || relayed || hywl || firstLineAbroad || read || poland || posted ? null : seasonZone(raw, labelled, now);
       // A destination post's copy of the origin post's scan keeps that post's digits under whatever offset labels them, its own included.
-      const wall = posted ?? mexican?.wall ?? (jsZone || relayed || hywl || firstLineAbroad || sending !== undefined || (relay && exchange) ? rawClock(raw)
+      const wall = stated ?? posted ?? mexican?.wall ?? (jsZone || relayed || hywl || firstLineAbroad || sending !== undefined || (relay && exchange) ? rawClock(raw)
         : read || season ? facilityWall(raw) : null);
       // A label its mailer wrote on UTC, which the facility's zone dates after the read, as USPS's adapter reads it.
       const scanned = facility && wall ? uspsRowZone(wall, facility, text(raw.description), now.toMillis()) : facility;

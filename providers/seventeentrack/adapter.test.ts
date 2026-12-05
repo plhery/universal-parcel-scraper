@@ -856,6 +856,11 @@ describe('17TRACK result parsing', () => {
     // Another feed keeps 17TRACK's reading.
     expect(parse17TrackResponse(reply(100999, [row('2026-11-23', '22:42:00', 'Arrived', 'Chicago,IL,60601,US')]), number).events?.[0]?.time)
       .toBe('2026-11-23T14:42:00.000Z');
+    // USPS's sentence states the facility's clock; HuaHan relays the row on Beijing's, which the facility's clock put thirteen hours late.
+    const sentence = row('2026-12-05', '00:48:00', 'Arrived at USPS Facility -> Your item arrived at our USPS facility in COLUMBUS OH DISTRIBUTION CENTER '
+      + '43000 on December 4, 2026 at 11:48 am. The item is currently in transit to the next facility.', 'COLUMBUS OH DISTRIBUTION CENTER, US');
+    expect(parse17TrackResponse(reply(190003, [sentence]), number).events?.map((event) => [event.time, event.time_zone, event.time_zone_basis]))
+      .toEqual([['2026-12-04T16:48:00.000Z', 'America/New_York', 'place']]);
   });
 
   it("reads JS Express's copy of USPS's feed to the second on UTC, whatever offset it states, and USPS's legs in transit", () => {
