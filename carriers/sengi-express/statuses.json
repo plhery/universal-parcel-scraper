@@ -61,6 +61,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-04",
       "note": "Code 80: handed to the destination's delivering carrier, Poste Italiane, hours after it was on its way there. Not a delivery to the recipient."
+    },
+    {
+      "wording": "First parcel scan along Poste Italiane’s logistic network",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "Code 100: Poste Italiane's first scan after the hand-over to it (80), on the way to the office that delivers. The parcel left China and cleared customs before it."
     }
   ]
 }

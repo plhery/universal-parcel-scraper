@@ -1,6 +1,7 @@
 {
   "carrier": "posta-srbije",
   "entries": [
+    { "code": "EP", "wording": "Electronically arrived", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The item's data received electronically from a business sender, hours before the counter's receipt (PR)." },
     { "code": "PR", "wording": "Receipt", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "Accepted and weighed at the counter." },
     { "code": "OT", "wording": "Dispatch", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Sent on to the next office, also by a foreign post." },
     { "code": "OT", "wording": "Transport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Handed to transport abroad at the office of exchange." },

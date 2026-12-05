@@ -242,6 +242,13 @@
       "note": "Relayed between Yanwen's export release and its departure from China, with \"In Transit\" where a place goes, days before the delivering post's counter posting: the item's data reaching that post, a notice that keeps the stage before it."
     },
     {
+      "wording": "EXPECTED DELIVERY DATE UPDATED",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "A delivering post's new delivery estimate, relayed with its hub where a place goes while Yanwen's terminal in China still has the parcel: a notice that keeps the stage before it."
+    },
+    {
       "wording": "Scheduled to <2026-11-27> .",
       "language": "en",
       "confirmedBy": "live",

@@ -296,8 +296,8 @@ const STAGE_BY_WORDING = new Map([...STATUS_BY_WORDING].map(([wording, { stage }
 
 // USPS's record of the label Yanwen made, relayed while Yanwen still has the parcel in China, at the
 // label's US origin, DHL's record of the recipient's choice of a Packstation, InPost's records of
-// the sender's data and of the recipient's delivery choice, and a delivering post's record of the
-// item's data: notices that move nothing and name no place the parcel has been.
+// the sender's data and of the recipient's delivery choice, and a delivering post's records of the
+// item's data and of its new delivery estimate: notices that move nothing and name no place the parcel has been.
 const NOTICES = new Map([
   ['Shipping Label Created, USPS Awaiting Item', "USPS's record of the label Yanwen made for it, relayed while Yanwen still has the parcel: not a scan, so it keeps the stage the parcel already had."],
   ['The recipient has selected a Packstation as the new delivery address.', "DHL's record of the recipient's choice of a Packstation, relayed while the parcel can still be in China: not a scan, so it keeps the stage the parcel already had."],
@@ -307,6 +307,7 @@ const NOTICES = new Map([
   ['Shipment created', "A destination partner's order, written after Yanwen's facility scans and before the parcel leaves China: not a scan, so it keeps the stage the parcel already had."],
   ['Forsendelse er oprettet, afventer registrering', "DAO's order in Danish, written before the parcel leaves China, like Shipment created: not a scan, so it keeps the stage the parcel already had."],
   ['Initial item information received', "A delivering post's record of the item's data reaching it, relayed between Yanwen's export scans with \"In Transit\" as its place: not a scan, so it keeps the stage the parcel already had."],
+  ['EXPECTED DELIVERY DATE UPDATED', "A delivering post's new delivery estimate, relayed with its hub as the place while Yanwen still has the parcel in China: not a scan, so it keeps the stage the parcel already had."],
 ].map(([wording, note]) => [normalizeStatusWording(wording!), note!]));
 
 /** Whether a scan is its country's code alone ("UA."), without words: it names no stage. */

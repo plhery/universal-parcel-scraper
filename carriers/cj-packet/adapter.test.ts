@@ -344,6 +344,9 @@ describe('CJ Packet status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: '6', description: 'Unsuccessful Delivery' }))
       .toEqual({ kind: 'mapped', stage: 'exception' });
+    // The network's flight scans, whatever airport or team the brackets name.
+    expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: null, description: '【Example airfreight team,Example City,ZZ】Flight arrival scan' }))
+      .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(cjPacketStage('Synthetic note')).toBeNull();
   });
 });

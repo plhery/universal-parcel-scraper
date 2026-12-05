@@ -33,8 +33,12 @@ function partnerStage(wording: string): Stage | undefined {
   return PARTNER.find(([pattern]) => pattern.test(wording.trim()))?.[1] ?? imileRelayedStage(wording);
 }
 
-/** The codes that name no one milestone: the partner's wording does. */
-const GAPS = ENTRIES.filter((entry) => entry.unmapped && entry.code).map((entry) => ({ code: entry.code!, note: entry.note ?? '' }));
+/**
+ * The codes that name no one milestone, which the partner's wording names, and the notices relayed without a code
+ * that move nothing, such as the courier's new delivery window: the parcel keeps the stage it had.
+ */
+const GAPS = ENTRIES.filter((entry) => entry.unmapped).map((entry) => (entry.code
+  ? { code: entry.code, note: entry.note ?? '' } : { wording: normalizeStatusWording(entry.wording!), note: entry.note ?? '' }));
 
 /** A scan's stage: its code, else its wording in the map, else the shared wording rules, else nothing. */
 export function ydhStage(wording: string, code = ''): ClassifiedWording | null {

@@ -9,6 +9,8 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
  * as a delivery, so the codes decide.
  */
 const CODES: Readonly<Record<string, Stage>> = {
+  // The item's data received electronically from a business sender, before the counter has the item.
+  EP: 'registered',
   // Accepted at the counter, weighed.
   PR: 'accepted',
   // Dispatched to the next office, or handed to transport abroad at the office of exchange.

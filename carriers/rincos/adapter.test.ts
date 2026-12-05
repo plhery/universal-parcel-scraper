@@ -145,6 +145,8 @@ describe('Rincos rendered history', () => {
       expect(statusMap.stage('UNKNOWN', entry.wording)).toBeUndefined();
     }
     expect(rincosStage('On Its Way to Rincos Sorting Center')?.stage).toBe('registered');
+    // The partner's origin facility after the hand-over: Rincos's pickup was the acceptance.
+    expect(rincosStage('Arrived at origin facility')?.stage).toBe('in_transit');
     expect(rincosStage('Uncatalogued milestone')).toBeNull();
   });
 });

@@ -123,6 +123,9 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   // The destination's customs release, relayed without a code beside the delivering post's own copy ("Item was
   // released by Customs"): the parcel goes on.
   ['cleared customs', 'in_transit'],
+  // The parcel readied for the delivering post, between the clearance warehouse's arrival (FPX_D_AOPC) and the way
+  // to that post (FPX_D_STPP).
+  ['ready for transit to last mile operator', 'in_transit'],
 ]);
 
 // A partner's systems holding the shipment's data before the parcel reaches it, relayed without a code:

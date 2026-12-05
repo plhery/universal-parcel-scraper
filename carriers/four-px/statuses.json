@@ -561,6 +561,7 @@
     {"wording": "Packages have been picked up （包裹已陆续提取）", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "Relayed without a code after the landing: the parcels collected from the airline's terminal, before the hand-over to the delivering partner's warehouse."},
     {"wording": "Redel Item has been sent for redelivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "Relayed without a code: NZ Post's depot sending a parcel it held out again, its event code leading the sentence."},
     {"wording": "Cleared customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Relayed without a code, beside the delivering post's own release from customs: the parcel goes on."},
+    {"wording": "Ready for transit to last mile operator", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "Relayed without a code, a minute after the clearance warehouse's arrival (FPX_D_AOPC) and before the way to the delivering post (FPX_D_STPP): the parcel goes on."},
     {"wording": "Common pracel status", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-01", "note": "A partner's placeholder relayed without a code, in its spelling, which names no step: the parcel keeps the stage of the scan before it."}
   ]
 }

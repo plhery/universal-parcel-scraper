@@ -50,6 +50,8 @@
     {"wording": "The shipment leaves the International processing center […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Leaving the international processing centre for the airline."},
     {"wording": "Handed over to the carrier for transportation […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "Handed to the airline or its agent for the flight, not the parcel's acceptance."},
     {"wording": "Departure International Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The flight's departure from the origin airport."},
-    {"wording": "In air transportation", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "In the air after the departure; a planned row like the rest of the timeline."}
+    {"wording": "In air transportation", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "In the air after the departure; a planned row like the rest of the timeline."},
+    {"wording": "Arrive at Airport […]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The flight's arrival, the destination country named in brackets."},
+    {"wording": "During the panel removal process", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "The pallet broken down at the destination airport after the landing (拆板)."}
   ]
 }

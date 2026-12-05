@@ -36,8 +36,9 @@ const WITHIN = [
 // A town and a three-letter country leading a row, which the parser leaves: "<town>,usa,Order information received …".
 const LEADING = /^\p{L}[\p{L}\p{M}' -]{0,39},[a-z]{3},(?=\S)/u;
 
-// The place in brackets before or after the sentence, a town with or without its country: "[<town> CHN] The order
-// information has been sent", "Package leaves processing center [<town>]", "Origin processing completed [<town>].".
+// The place in brackets before or after the sentence, a town with or without its country, or a country: "[<town> CHN]
+// The order information has been sent", "Package leaves processing center [<town>]", "Origin processing completed
+// [<town>].", "Arrive at Airport [<country>]".
 const BRACKETED_BEFORE = /^\[[^\]]{1,40}\] (?=\S)/;
 const BRACKETED_AFTER = / \[[^\]]{1,40}\](\.?)$/;
 

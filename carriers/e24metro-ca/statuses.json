@@ -128,6 +128,30 @@
       "note": "The bilingual wording of the driver's next stop."
     },
     {
+      "wording": "Undelivered",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "The driver could not deliver the parcel on the round, after the driver's next stop."
+    },
+    {
+      "wording": "Non remis",
+      "stage": "failed_attempt",
+      "language": "fr",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "The French wording of the failed delivery."
+    },
+    {
+      "wording": "Undelivered/non remis",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "The bilingual wording of the failed delivery."
+    },
+    {
       "wording": "Delivered",
       "stage": "delivered",
       "language": "en",

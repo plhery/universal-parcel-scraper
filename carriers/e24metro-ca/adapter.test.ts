@@ -124,6 +124,8 @@ describe('E24 replies', () => {
     const reply = statusesOf('delivered.json');
     const log = { ...logsOf(reply)[3]!, status: 'Driver Out For Delivery/Sorti en route pour la livraison' };
     expect(parseE24(withLogs(reply, [log]), DELIVERED)).toMatchObject({ current_stage: 'out_for_delivery' });
+    // The round's failed delivery.
+    expect(parseE24(withLogs(reply, [{ ...log, status: 'Undelivered/non remis' }]), DELIVERED)).toMatchObject({ current_stage: 'failed_attempt' });
     const mixed = { ...log, status: 'Delivered/Chauffeur pour la livraison' };
     expect(parseE24(withLogs(reply, [mixed]), DELIVERED)).toMatchObject({ status: 'unknown', events: [{ description: mixed.status }] });
   });

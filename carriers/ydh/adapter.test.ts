@@ -217,12 +217,20 @@ describe('YDH status vocabulary', () => {
     expect(ydhStage('【Sample Town】Die Sendung ist bei【Sample Hub】 angekommen.')).toBeNull();
   });
 
-  it("reads a partner's depot leg by its codes: the departure, the missed delivery and the return to the depot", () => {
+  it("reads a partner's depot leg by its codes, the departure, the missed delivery and the return to the depot, and keeps the courier's new delivery window on the stage before it", () => {
     for (const [wording, code, stage] of [['Departed from depot', 'ST', 'in_transit'],
       ['Delivery attempted: 1st delivery attempt', 'DDRH', 'failed_attempt'], ['Received at local depot', 'NN', 'in_transit']] as const) {
       expect(ydhStage(wording, code), wording).toEqual({ stage, source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'ydh', providerCode: code, description: wording }), wording).toEqual({ kind: 'mapped', stage });
     }
+    const notice = 'Additional information: delivery date and time window updated by courier.';
+    expect(ydhStage(notice)).toBeNull();
+    expect(statusMapAnswer({ carrier: 'ydh', providerCode: null, description: notice })).toMatchObject({ kind: 'intentional_gap' });
+    const rescheduled = parseYdh(changed((item) => {
+      item.details = [scan('2026-03-17 09:24:00', notice), scan('2026-03-16 15:52:00', 'Received at local depot', 'NN')];
+    }), DELIVERED);
+    expect(rescheduled).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: notice });
+    expect(rescheduled.events![0]).not.toHaveProperty('stage');
   });
 
   it('maps every code and wording it recorded to the stage recorded for it, and leaves the code without a milestone to the wording', () => {
@@ -236,11 +244,11 @@ describe('YDH status vocabulary', () => {
       }
       expect(statusMap.stage(null, normalizeStatusWording(entry.wording!)), entry.wording).toBe(entry.stage);
       expect(statusMapAnswer({ carrier: 'ydh', providerCode: null, description: entry.wording! }), entry.wording)
-        .toEqual({ kind: 'mapped', stage: entry.stage });
-      expect(ydhStage(entry.wording!), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
+        .toMatchObject(entry.unmapped ? { kind: 'intentional_gap' } : { kind: 'mapped', stage: entry.stage });
+      expect(ydhStage(entry.wording!), entry.wording).toEqual(entry.unmapped ? null : { stage: entry.stage, source: 'carrier_map' });
     }
     expect(statusMapAnswer({ carrier: 'ydh', providerCode: null, description: 'Sample Status Note' })).toEqual({ kind: 'unknown' });
-    expect(statusMap.gaps.every((gap) => gap.code && gap.note)).toBe(true);
+    expect(statusMap.gaps.every((gap) => (gap.code || gap.wording) && gap.note)).toBe(true);
     for (const wording of ['constructor', 'toString', 'Sample Status Note']) expect(ydhStage(wording), wording).toBeNull();
     // The final carrier's late first scan keeps the parcel on its way, and Poste Italiane's transit comes without a code.
     expect(statusMapAnswer({ carrier: 'ydh', providerCode: 'DSD', description: 'D-SCAN DELAY' })).toEqual({ kind: 'mapped', stage: 'in_transit' });

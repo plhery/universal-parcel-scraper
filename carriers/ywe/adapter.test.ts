@@ -92,7 +92,8 @@ describe('YWE HTTP adapter', () => {
       expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe('failed_attempt');
     }
     expect(yweStage('Parcel has been delivered.(Sample Place)')).toEqual({ stage: 'delivered', source: 'carrier_map' });
-    for (const wording of ['Parcel received by transit facility.', 'In processing at transit facility.', 'In transit to next facility.']) {
+    for (const wording of ['Parcel received by transit facility.', 'In processing at transit facility.', 'In transit to next facility.',
+      'Parcel departed from Local Facility.']) {
       expect(yweStage(wording)).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     }
     // The place a delivery was left stays in its wording.

@@ -70,6 +70,15 @@ describe('XYL-Ships tracker', () => {
     expect(xylShipsStage(null, 'Arriving at the local sorting warehouse')).toBe('in_transit');
   });
 
+  it('reads the leg through Hong Kong, the hub in whatever country the parcel flew to and customs holding it there', () => {
+    for (const wording of ['Departed Shenzhen, transporting to Hong Kong sorting hub', 'Arrived at Hong Kong sorting center',
+      'Departed Hong Kong by air', 'Arrived at hub in Exampleland', 'Arrived at hub in Sample Republic']) {
+      expect(xylShipsStage(null, wording), wording).toBe('in_transit');
+    }
+    expect(xylShipsStage(null, 'Arrived at hub')).toBeUndefined();
+    expect(xylShipsStage(null, 'Package detained by Customs')).toBe('customs');
+  });
+
   it('reads the explicit absence, and keeps other refusals and malformed replies apart', () => {
     expect(() => parseXylShips({ code: -1, message: { error: '未找到对应的物流订单' } }, NUMBER)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     for (const payload of [{ code: -1, message: { error: '系统繁忙' } }, { code: 1, data: null }]) {

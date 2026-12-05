@@ -356,6 +356,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-02",
       "note": "iMile's centre, named in 【】, receiving the parcel on the way, relayed without a code: read with iMile's other sentences as iMile's own map reads them."
+    },
+    {
+      "wording": "Additional information: delivery date and time window updated by courier.",
+      "unmapped": true,
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "The delivering courier's new day and window, relayed without a code the morning after its missed delivery and the parcel's return to its depot (NN): a notice that moves nothing, so the parcel keeps the stage it had."
     }
   ]
 }

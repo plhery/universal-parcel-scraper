@@ -57,13 +57,15 @@ describe('Quick Fort parser', () => {
     expect(quickFortStage('Le colis a été livré.')?.source).not.toBe('carrier_map');
   });
 
-  it('maps a sentence whatever place it names in brackets before or after it', () => {
+  it('maps a sentence whatever place it names in brackets before or after it, and the pallet broken down after the landing', () => {
     expect(quickFortStage('[Sampleburg CHN] The order information has been sent')).toEqual({ stage: 'registered', source: 'carrier_map' });
     for (const wording of ['[Exampleton] Consignment Received At Transit Point', 'Sampleburg Processing Center has received it [Sampleburg]',
-      'Export customs/release [Exampleton]', 'Handed over to the carrier for transportation [Sampleburg]', 'Origin processing completed [Exampleton].']) {
+      'Export customs/release [Exampleton]', 'Handed over to the carrier for transportation [Sampleburg]', 'Origin processing completed [Exampleton].',
+      'Arrive at Airport [EXAMPLELAND]', 'Arrive at Airport [SAMPLE REPUBLIC]', 'During the panel removal process']) {
       expect(quickFortStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     }
     expect(statusMap.stage('', 'package leaves processing center [sampleburg]')).toBe('in_transit');
+    expect(statusMap.stage('', 'arrive at airport [exampleland]')).toBe('in_transit');
   });
 
   it('takes the place out of a sentence, before or after it, without its postcode', () => {

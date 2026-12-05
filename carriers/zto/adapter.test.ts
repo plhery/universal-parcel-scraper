@@ -5,6 +5,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { adapter } from './adapter.js';
 import { API, normalizeZtoNumber, parseZto } from './parser.js';
+import { statusMap } from './status.js';
 
 const number = '79990000000001', other = '79990000000002';
 const found = () => ({ status: true, statusCode: 'E0000', result: { items: [{ billCode: number, recipientName: 'PRIVATE', traces: [
@@ -53,6 +54,12 @@ describe('ZTO', () => {
       moving.result.items[0]!.traces[0]!.traceTypeCode = code;
       expect(parseZto(moving, number)).toMatchObject({ current_stage: stage, current_stage_source: 'carrier_map' });
     }
+    // A hub sending the parcel back starts the return; the sender has not had it back.
+    moving.result.items[0]!.traces[0]!.traceTypeCode = 'RETURNED';
+    moving.result.items[0]!.traces[0]!.traceTypeDesc = '已退回';
+    expect(parseZto(moving, number)).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map',
+      events: [{ description: 'Being returned to the sender', stage: 'exception' }] });
+    expect(statusMap.stage('RETURNED', '已退回')).toBe('exception');
     // A trace type's label in Chinese shows in English; a type the map does not know keeps its label.
     expect(result).toMatchObject({ last_status_text: 'Signed for', events: [{ description: 'Signed for' }, { description: 'Out for delivery' }] });
     moving.result.items[0]!.traces[0]!.traceTypeCode = 'RETURNING';

@@ -456,16 +456,20 @@ describe('Yanwen result projection', () => {
     expect(sameInstantIdentityPolicy.matches?.(incoming, { ...incoming, location: '03', description: 'Preference applied' })).toBe(false);
   });
 
-  it("keeps a delivering post's record of the item's data on the stage before it, without its placeholder place", () => {
+  it("keeps a delivering post's records of the item's data and of its new delivery estimate on the stage before them, without their places", () => {
     const result = history([
       ['2026-03-05', '04:28:00 [GMT+08]', '', 'Port of departure - Departure'],
+      ['2026-03-04', '21:21:00 [GMT+08]', 'EXAMPLE TOWN', 'EXPECTED DELIVERY DATE UPDATED'],
       ['2026-03-04', '12:33:04 [GMT+08]', 'In Transit', 'Initial item information received'],
       ['2026-03-04', '08:18:45 [GMT+08]', '', 'Arrived at domestic terminal station'],
       ['2026-03-03', '15:09:00 [GMT+08]', '', 'Yanwen Pickup Scan'],
     ], '运输途中', 'CR');
-    expect(result.events?.[1]).toMatchObject({ description: 'Initial item information received', stage: 'in_transit', stage_source: 'none', location: '' });
-    expect(statusMap.stage(null, normalizeStatusWording('Initial item information received'))).toBeUndefined();
-    expect(statusMap.gaps?.map((gap) => gap.wording)).toContain(normalizeStatusWording('Initial item information received'));
+    expect(result.events?.[1]).toMatchObject({ description: 'EXPECTED DELIVERY DATE UPDATED', stage: 'in_transit', stage_source: 'none', location: '' });
+    expect(result.events?.[2]).toMatchObject({ description: 'Initial item information received', stage: 'in_transit', stage_source: 'none', location: '' });
+    for (const wording of ['Initial item information received', 'EXPECTED DELIVERY DATE UPDATED']) {
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBeUndefined();
+      expect(statusMap.gaps?.map((gap) => gap.wording), wording).toContain(normalizeStatusWording(wording));
+    }
   });
 
   it("keeps a partner's order, written after Yanwen's pickup, on the pickup's stage without the order's place", () => {
