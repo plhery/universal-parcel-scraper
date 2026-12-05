@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -75,6 +76,12 @@ describe('GFS Express tracking', () => {
     expect(statusMap.wholeWording).toBe(true);
     expect(statusMap.stage(null, 'customs clearance delivery')).toBe('in_transit');
     expect(statusMap.stage(null, 'under customs clearance')).toBe('customs');
+  });
+
+  it("reads the local centre's rows as transit and a round nobody answered as a failed attempt", () => {
+    expect(statusMapAnswer({ carrier: 'gfs-express', description: 'Arrived at local operation center' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'gfs-express', description: 'Departed from local operation center' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'gfs-express', description: 'Delivery Failed-No answer from customer' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
 
   it("reads the flight's rows before GFS's first scan abroad as transit, the airline's acceptance too", () => {
