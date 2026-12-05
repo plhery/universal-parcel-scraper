@@ -214,6 +214,16 @@
       "note": "State label (stateDesc); consulted only for scan codes without a mapping. The English is a plain rendering."
     },
     {
+      "wording": "邮件在该国内转运中",
+      "language": "zh",
+      "english": "In transit",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-05",
+      "note": "The item moving within the destination country, as relays such as Track123 copy China Post's row in Chinese; China Post's own row for the step reads \"In transit\".",
+      "template": "on_the_way"
+    },
+    {
       "wording": "清关中",
       "language": "zh",
       "english": "In customs clearance",

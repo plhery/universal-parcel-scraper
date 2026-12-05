@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { AdapterRegistry } from '../../core/adapter/index.js';
 import { carrierDefinition } from '../../core/catalog/index.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { REGISTRY } from '../../generated/registry.js';
@@ -276,11 +278,12 @@ describe('China Post adapter', () => {
     expect(browserFetcher).not.toHaveBeenCalled();
   });
 
-  it('records the same stage for every mapped code and label', () => {
+  it('records the same stage for every mapped code, label and relayed row', () => {
     expect(statuses.carrier).toBe('china-post');
     for (const entry of statuses.entries as { code?: string; wording?: string; stage: string }[]) {
-      const mapped = entry.code ? chinaPostCodeStatus(entry.code) : chinaPostStateStatus(entry.wording!);
-      expect(mapped?.stage, entry.code ?? entry.wording).toBe(entry.stage);
+      const mapped = entry.code ? chinaPostCodeStatus(entry.code)?.stage
+        : chinaPostStateStatus(entry.wording!)?.stage ?? chinaPostRelayedStage(entry.wording!);
+      expect(mapped, entry.code ?? entry.wording).toBe(entry.stage);
     }
   });
 
@@ -317,6 +320,12 @@ describe('China Post adapter', () => {
     expect(chinaPostEnglish('目的地转运【示例】')).toBe('In transit');
     expect(chinaPostEnglish('中转站转运中')).toBe('In transit');
     expect(chinaPostRelayedStage('目的地转运失败')).toBeUndefined();
+  });
+
+  it('shows its relayed transfer within the destination country to readers of other languages as on the way', () => {
+    expect(scanTemplate('china-post', { description: '邮件在该国内转运中' })).toEqual({ id: 'on_the_way', language: 'zh' });
+    expect(statusMapAnswer({ carrier: 'china-post', description: '邮件在该国内转运中' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(scanTemplate('china-post', { description: 'In transit' })).toEqual({ id: 'on_the_way', language: 'en' });
   });
 
   it("reads the round relayed in Chinese, alone or as Track123 gives it with its code, the English and the place", () => {

@@ -38,6 +38,12 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "shipping info sent to brt": ["shipment_info_received","en"],
     },
   },
+  "china-post": {
+    wordings: {
+      "in transit": ["on_the_way","en"],
+      "邮件在该国内转运中": ["on_the_way","zh"],
+    },
+  },
   "chronopost": {
     wordings: {
       "colis en cours d'acheminement": ["on_the_way","fr"],
