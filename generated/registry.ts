@@ -279,6 +279,7 @@ import { adapter as bigTexDeliveryService } from '../carriers/big-tex-delivery-s
 import { adapter as bigexpressAu } from '../carriers/bigexpress-au/adapter.js';
 import { adapter as bigfootExpress } from '../carriers/bigfoot-express/adapter.js';
 import { adapter as bimanBangladesh } from '../carriers/biman-bangladesh/adapter.js';
+import { adapter as binchengInternational } from '../carriers/bincheng-international/adapter.js';
 import { adapter as biotrans } from '../carriers/biotrans/adapter.js';
 import { adapter as birGundeKargo } from '../carriers/bir-gunde-kargo/adapter.js';
 import { adapter as bisonLogistics } from '../carriers/bison-logistics/adapter.js';
@@ -1419,6 +1420,7 @@ import { adapter as jiayang } from '../carriers/jiayang/adapter.js';
 import { adapter as jiayingExpress } from '../carriers/jiaying-express/adapter.js';
 import { adapter as jiayunHongtong } from '../carriers/jiayun-hongtong/adapter.js';
 import { adapter as jiazhi } from '../carriers/jiazhi/adapter.js';
+import { adapter as jidi11000miles } from '../carriers/jidi-11000miles/adapter.js';
 import { adapter as jiedanLogistics } from '../carriers/jiedan-logistics/adapter.js';
 import { adapter as jiedeScm } from '../carriers/jiede-scm/adapter.js';
 import { adapter as jiegaoYuntong } from '../carriers/jiegao-yuntong/adapter.js';
@@ -1837,6 +1839,7 @@ import { adapter as multiTransportLogistics } from '../carriers/multi-transport-
 import { adapter as mundiExpress } from '../carriers/mundi-express/adapter.js';
 import { adapter as muser } from '../carriers/muser/adapter.js';
 import { adapter as mvpCourier } from '../carriers/mvp-courier/adapter.js';
+import { adapter as mygoInternational } from '../carriers/mygo-international/adapter.js';
 import { adapter as mylerz } from '../carriers/mylerz/adapter.js';
 import { adapter as mylesTransportation } from '../carriers/myles-transportation/adapter.js';
 import { adapter as myline } from '../carriers/myline/adapter.js';
@@ -2219,6 +2222,7 @@ import { adapter as rpxIndonesia } from '../carriers/rpx-indonesia/adapter.js';
 import { adapter as rrExpressSg } from '../carriers/rr-express-sg/adapter.js';
 import { adapter as rrsLogistics } from '../carriers/rrs-logistics/adapter.js';
 import { adapter as rsExpress } from '../carriers/rs-express/adapter.js';
+import { adapter as rsdExpress } from '../carriers/rsd-express/adapter.js';
 import { adapter as rstDirect } from '../carriers/rst-direct/adapter.js';
 import { adapter as ruichiSupplyChain } from '../carriers/ruichi-supply-chain/adapter.js';
 import { adapter as ruidaZhengzhou } from '../carriers/ruida-zhengzhou/adapter.js';
@@ -3439,6 +3443,7 @@ export const REGISTRY: RegistryDefinition = {
     "bigexpress-au": bigexpressAu,
     "bigfoot-express": bigfootExpress,
     "biman-bangladesh": bimanBangladesh,
+    "bincheng-international": binchengInternational,
     "biotrans": biotrans,
     "bir-gunde-kargo": birGundeKargo,
     "bison-logistics": bisonLogistics,
@@ -4579,6 +4584,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiaying-express": jiayingExpress,
     "jiayun-hongtong": jiayunHongtong,
     "jiazhi": jiazhi,
+    "jidi-11000miles": jidi11000miles,
     "jiedan-logistics": jiedanLogistics,
     "jiede-scm": jiedeScm,
     "jiegao-yuntong": jiegaoYuntong,
@@ -4997,6 +5003,7 @@ export const REGISTRY: RegistryDefinition = {
     "mundi-express": mundiExpress,
     "muser": muser,
     "mvp-courier": mvpCourier,
+    "mygo-international": mygoInternational,
     "mylerz": mylerz,
     "myles-transportation": mylesTransportation,
     "myline": myline,
@@ -5379,6 +5386,7 @@ export const REGISTRY: RegistryDefinition = {
     "rr-express-sg": rrExpressSg,
     "rrs-logistics": rrsLogistics,
     "rs-express": rsExpress,
+    "rsd-express": rsdExpress,
     "rst-direct": rstDirect,
     "ruichi-supply-chain": ruichiSupplyChain,
     "ruida-zhengzhou": ruidaZhengzhou,
@@ -6684,6 +6692,7 @@ export const REGISTRY: RegistryDefinition = {
     "bigfoot-express": "bigfoot-express",
     "bigpost": "universal",
     "biman-bangladesh": "biman-bangladesh",
+    "bincheng-international": "bincheng-international",
     "biotrans": "biotrans",
     "bir-gunde-kargo": "bir-gunde-kargo",
     "bison-logistics": "bison-logistics",
@@ -8057,7 +8066,7 @@ export const REGISTRY: RegistryDefinition = {
     "jiaying-express": "jiaying-express",
     "jiayun-hongtong": "jiayun-hongtong",
     "jiazhi": "jiazhi",
-    "jidi-11000miles": "universal",
+    "jidi-11000miles": "jidi-11000miles",
     "jiedan-logistics": "jiedan-logistics",
     "jiede-scm": "jiede-scm",
     "jiegao-yuntong": "jiegao-yuntong",
@@ -8577,6 +8586,7 @@ export const REGISTRY: RegistryDefinition = {
     "muser": "muser",
     "mvp-courier": "mvp-courier",
     "myanmar-post": "universal",
+    "mygo-international": "mygo-international",
     "mylerz": "mylerz",
     "myles-transportation": "myles-transportation",
     "myline": "myline",
@@ -9068,6 +9078,7 @@ export const REGISTRY: RegistryDefinition = {
     "rr-express-sg": "rr-express-sg",
     "rrs-logistics": "rrs-logistics",
     "rs-express": "rs-express",
+    "rsd-express": "rsd-express",
     "rst-direct": "rst-direct",
     "rtt": "universal",
     "ruichi-supply-chain": "ruichi-supply-chain",

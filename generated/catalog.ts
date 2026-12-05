@@ -17534,6 +17534,31 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": []
   },
+  "bincheng-international": {
+    "displayName": "BCGJ",
+    "color": "#1d7cff",
+    "aliases": [
+      "彬诚国际",
+      "彬诚供应链",
+      "东莞市彬诚供应链管理有限公司",
+      "Bincheng International",
+      "DongGuan Bincheng Supply Chain Management"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "bincheng-international"
+    },
+    "canaryUrl": "https://mms.intelink.net.cn/oms/",
+    "trackingUrlTemplate": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10537&nos={trackingNumber}",
+    "trackingSearchUrl": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10537",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "biotrans": {
     "displayName": "Biotrans",
     "color": "#f7a539",
@@ -61470,7 +61495,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "jidi-11000miles"
     },
     "canaryUrl": "https://mms.intelink.net.cn/oms/",
     "trackingUrlTemplate": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10355&nos={trackingNumber}",
@@ -77824,6 +77849,30 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": []
   },
+  "mygo-international": {
+    "displayName": "MYGO",
+    "color": "#fb9108",
+    "aliases": [
+      "迈购国际",
+      "深圳迈购国际供应链管理有限责任公司",
+      "Mygo International",
+      "Shenzhen Mygo International Logistics"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "mygo-international"
+    },
+    "canaryUrl": "https://mms.intelink.net.cn/oms/",
+    "trackingUrlTemplate": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10652&nos={trackingNumber}",
+    "trackingSearchUrl": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10652",
+    "linkRules": [],
+    "detectionRules": []
+  },
   "mylerz": {
     "displayName": "Mylerz",
     "color": "#fb4f14",
@@ -93476,6 +93525,33 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
         "path": "^/customer/([^/?#]+)/?$"
       }
     ],
+    "detectionRules": []
+  },
+  "rsd-express": {
+    "displayName": "RSD",
+    "color": "#004da1",
+    "aliases": [
+      "锐速达",
+      "锐速达国际物流",
+      "上海锐速达国际物流有限公司",
+      "RSD Express",
+      "VMN EXPRESS",
+      "维马纳国际物流",
+      "上海维马纳供应链管理有限公司"
+    ],
+    "countries": [
+      "CN"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Shanghai",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "rsd-express"
+    },
+    "canaryUrl": "https://rsdexp.intelink.net.cn/oms/",
+    "trackingUrlTemplate": "https://rsdexp.intelink.net.cn/oms/#/logisticsTracking?companyId=10226&nos={trackingNumber}",
+    "trackingSearchUrl": "https://rsdexp.com/index/wuliu.html",
+    "linkRules": [],
     "detectionRules": []
   },
   "rst-direct": {
@@ -129187,6 +129263,7 @@ export const CARRIER_IDS = [
   "bigfoot-express",
   "bigpost",
   "biman-bangladesh",
+  "bincheng-international",
   "biotrans",
   "bir-gunde-kargo",
   "bison-logistics",
@@ -131028,6 +131105,7 @@ export const CARRIER_IDS = [
   "muser",
   "mvp-courier",
   "myanmar-post",
+  "mygo-international",
   "mylerz",
   "myles-transportation",
   "myline",
@@ -131500,6 +131578,7 @@ export const CARRIER_IDS = [
   "rr-express-sg",
   "rrs-logistics",
   "rs-express",
+  "rsd-express",
   "rst-direct",
   "rtt",
   "ruichi-supply-chain",
@@ -133066,6 +133145,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "bigfoot-express": [],
   "bigpost": [],
   "biman-bangladesh": [],
+  "bincheng-international": [],
   "biotrans": [],
   "bir-gunde-kargo": [],
   "bison-logistics": [],
@@ -134907,6 +134987,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "muser": ["muser-1"],
   "mvp-courier": [],
   "myanmar-post": [],
+  "mygo-international": [],
   "mylerz": ["mylerz-1"],
   "myles-transportation": [],
   "myline": [],
@@ -135379,6 +135460,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "rr-express-sg": [],
   "rrs-logistics": [],
   "rs-express": [],
+  "rsd-express": [],
   "rst-direct": [],
   "rtt": [],
   "ruichi-supply-chain": [],
