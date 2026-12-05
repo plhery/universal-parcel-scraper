@@ -80,7 +80,9 @@ the ZIP code before it.
 The contact card names the last-mile provider and its website; the adapter
 reports the catalog carrier both agree on, never the card's phone numbers, and
 provider discovery confirms the operator separately. The feed also answers
-partners' numbers, 4PX's `OLS` references and its twelve-digit waybills. Twelve
+partners' numbers, 4PX's `OLS` references and its twelve-digit waybills. Detection
+suggests 4PX for `OLS` and thirteen digits, a prefix no other carrier uses, which an
+archived lookup and parcels in the app showed 4PX's tracker answering. Twelve
 digits are shared by many carriers, so detection suggests 4PX only for the waybills
 starting 311 that parcels in the app showed 4PX's own tracker answering, first even when
 FedEx's or SF Express's check digit also passes, and recognition asks 4PX first for them.

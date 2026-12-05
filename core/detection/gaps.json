@@ -1889,12 +1889,6 @@
   },
   {
     "carrier": "four-px",
-    "pattern": "^OLS\\d{13}$",
-    "kind": "open",
-    "reason": "One archived lookup shows 4PX's feed answering an OLS reference; one sample does not establish the family."
-  },
-  {
-    "carrier": "four-px",
     "pattern": "^EM\\d{12}CA$",
     "kind": "by_design",
     "reason": "An Emile number on a parcel 4PX handed over to Emile. The shape is Emile's; 4PX's feed also knows the parcels it hands over."

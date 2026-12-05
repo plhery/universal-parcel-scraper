@@ -99,6 +99,11 @@
       "pattern": "^311\\d{9}$",
       "confidence": "low",
       "preferred": true
+    },
+    {
+      "id": "four-px-ols",
+      "pattern": "^OLS\\d{13}$",
+      "confidence": "low"
     }
   ]
 }

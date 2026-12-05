@@ -4448,6 +4448,10 @@
         "pattern": "^311\\d{9}$",
         "confidence": "low",
         "preferred": true
+      },
+      {
+        "pattern": "^OLS\\d{13}$",
+        "confidence": "low"
       }
     ]
   },
