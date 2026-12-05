@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "trackings": [
+    {
+      "exists": true,
+      "booking_id": 1,
+      "miles_ref": "000000000001",
+      "hawb": "TESTHAWB01",
+      "mawb": null,
+      "booking_reference": null,
+      "old_miles_ref": null,
+      "old_hawb": null,
+      "order_date": "2026-03-02 09:00:00",
+      "created_at": "2026-03-02 09:15:00",
+      "shipper_address": {
+        "contact_name": null,
+        "company_name": null,
+        "address_1": null,
+        "contact_no": null,
+        "country": { "country_id": 1, "code": "IT", "name": "Italy" }
+      },
+      "consignee_address": {
+        "contact_name": null,
+        "company_name": null,
+        "address_1": null,
+        "contact_no": null,
+        "country": { "country_id": 2, "code": "MT", "name": "Malta" }
+      },
+      "last_booking_status": {
+        "booking_id": 1,
+        "status_id": 9,
+        "name": null,
+        "client_name": null,
+        "id_card": null,
+        "signature_svg": null,
+        "delivered_date": "2026-03-04",
+        "delivered_time": "11:52:47",
+        "created_at": "2026-03-04 11:52:47",
+        "updated_at": "2026-03-04 11:52:47",
+        "status": { "status_id": 9, "name": "Delivered", "icon": "fa", "created_at": "2020-01-01 00:00:00", "updated_at": "2020-01-01 00:00:00" }
+      },
+      "milestones": [
+        { "timestamp": "2026-03-02 09:15:00", "status": "Booking created", "country": "Italy" },
+        { "timestamp": "2026-03-02 16:40:12", "status": "Collected", "country": "Italy" },
+        { "timestamp": "2026-03-03 08:30:00", "status": "In transit", "country": "Italy" },
+        { "timestamp": "2026-03-04 07:10:00", "status": "Out for delivery", "country": "Malta" },
+        { "timestamp": "2026-03-04 11:52:47", "status": "Delivered", "country": "Malta" },
+        { "timestamp": "2026-03-04 11:52:47", "status": "Delivered", "country": "Malta" }
+      ]
+    }
+  ],
+  "tracking_no": "000000000001"
+}

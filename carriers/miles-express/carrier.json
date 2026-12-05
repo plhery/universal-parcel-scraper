@@ -17,19 +17,42 @@
   "timezone": "Europe/Malta",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "miles-express",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history"
+  ],
   "portal": {
     "url": "https://booking.milesxp.com/tracking?tracking_no={trackingNumber}",
     "searchUrl": "https://booking.milesxp.com/tracking",
     "helpUrl": "https://www.milesxp.com/contact/",
     "canaryUrl": "https://booking.milesxp.com/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "reference",
+      "origin_country",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "reference",
+      "destination_country"
+    ],
+    "discarded": [
+      "origin_country"
+    ],
+    "unavailable": [
+      "eta"
+    ]
   },
   "links": [
     {
