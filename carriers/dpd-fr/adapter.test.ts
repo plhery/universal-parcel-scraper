@@ -411,6 +411,15 @@ describe('DPD France rendered tracking', () => {
     ]);
   });
 
+  it('leaves the link to a Pickup point\'s details out of its place', () => {
+    const result = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [
+      ['05/03/2026', '14:34', 'Votre colis est disponible en relais Pickup, nous en avons informé le destinataire par SMS/e-mail',
+        'Relais Pickup <a href="#" class="detailsRelais">Voir les détails &gt;</a>'],
+      ['05/03/2026', '06:58', 'Votre colis est en cours de livraison', 'Agence DPD de Exemple (998)'],
+    ] }), TEST_TRACKING_NUMBER);
+    expect(result.events?.map((event) => event.location)).toEqual(['Relais Pickup', 'Agence DPD de Exemple (998)']);
+  });
+
   it('reads a parcel left at a Pickup point after the recipient was absent as waiting there', () => {
     const result = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [
       ['05/03/2026', '15:36', 'Le destinataire est avisé par SMS de la disponibilté de son colis dans le relais Pickup', ''],

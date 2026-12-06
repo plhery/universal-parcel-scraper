@@ -101,7 +101,8 @@ non-2xx statuses are indeterminate.
   from the newest recognized row. `statusMap` in [status.ts](status.ts) answers the app's
   review queue by the same wording.
 - The fourth cell is the depot or sorting centre. The delivered row puts "Livré au
-  destinataire" there, which is no place, so that row has no location. The app's
+  destinataire" there, which is no place, so that row has no location. A Pickup point's
+  row ends its "Relais Pickup" with a "Voir les détails >" link, which is left out. The app's
   scan-identity policy lets the row stored with it keep its identity, provided its
   instant, wording and known stage agree.
 - The depot tab names the delivering depot ("Etablissement 067") and carries its map marker.

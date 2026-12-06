@@ -44,6 +44,8 @@ const SOLVER_ALLOWANCE_MS = 15_000;
 const MAX_RESPONSE_BYTES = 2_000_000;
 const MAX_EVENTS_TO_INSPECT = 500;
 const MAX_EVENTS_TO_RETURN = 100;
+// A Pickup point's row ends its place with a link to the relay's details, which is no place.
+const DETAILS_LINK = /\s*voir les d[ée]tails\s*[>›]?$/i;
 
 /** Cloudflare interrupted the trace page with an interactive challenge. */
 export class DPDFranceChallengeError extends ChallengeError {
@@ -213,7 +215,7 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
     const date = clean(cells.eq(0).text(), 32);
     const clock = clean(cells.eq(1).text(), 32);
     const description = clean(cells.eq(2).text());
-    const cell = clean(cells.eq(3).text());
+    const cell = clean(cells.eq(3).text()).replace(DETAILS_LINK, '');
     // The delivered row's cell repeats the delivery, which is no place.
     const location = isDeliveryStatusCell(cell) ? '' : cell;
     const time = parsedEventTime(date, clock);
