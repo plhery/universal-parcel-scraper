@@ -17,6 +17,10 @@ sent within Brazil. Tracked through the lookups its two tracking pages make.
    the tracking page on `anjunexpress.com` sends it, with the same `token`. Anjun Express's
    service knows parcels sent within Brazil that the tracker never sees. It answers a number it
    has no scans for with an empty record, so the tracker's answer stands then.
+4. Within `direct` or `retry`, once the tracker's history of a parcel from abroad has reached
+   Brazil, the same request to Anjun Express, within at most 5 s and half of what is left of the budget. Its page lists the
+   flight's arrival in Brazil and the customs clearance, which the tracker leaves out: scans whose
+   code the tracker lacks are added. Its failure or silence leaves the tracker's answer as it is.
 
 - The request needs a `token` header: the time in Beijing as `yyyy-MM-dd HH:mm:ss`, encrypted
   with the RSA public key in the page's script, the same for every visitor. The adapter builds
@@ -31,7 +35,7 @@ sent within Brazil. Tracked through the lookups its two tracking pages make.
   ("trace service error"), is inconclusive.
 - A SafeLine firewall sits in front of the service. Its block page is reported as a challenge.
 - The history must echo the number asked.
-- Recognition makes the same requests.
+- Recognition makes the same requests, without the one for the scans the tracker lacks.
 
 ## Notes
 
@@ -46,7 +50,9 @@ sent within Brazil. Tracked through the lookups its two tracking pages make.
   local. Anjun Express writes the
   day first (`dd-MM-yyyy HH:mm:ss`), also on the site's clock, and Brazil has several zones.
 - Anjun Express spells its codes apart (`statusCode`, as `transfer_in_storage`); the same map
-  reads them. Its `collected` is the collection from the sender, the first scan of a parcel sent
+  reads them. It tags every row of a parcel from abroad `CROSS_BORDER`, which its page does not
+  show. An added clearance scan is dated on Brasília's clock, as the tracker's are; the arrival,
+  which it places nowhere, keeps its wall clock. Its `collected` is the collection from the sender, the first scan of a parcel sent
   within Brazil. Its place is kept only as the town and state it gives (`Town / UF`); the note it
   shows under a collection, its sites, couriers, coordinates and photos are not read. A
   collection names the sender's street before the town and state: that place is not kept, but

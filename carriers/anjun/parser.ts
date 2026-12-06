@@ -22,6 +22,8 @@ const DAY_FIRST = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}:\d{2}:\d{2})$/;
 const TOWN_STATE = /^[^\d,;]{1,80} \/ [A-Z]{2}$/;
 // The same after a street, as a collection names the sender's place: "Street 100, Town / UF".
 const STREET_TOWN_STATE = /,\s*[^\d,;]{1,80} \/ ([A-Z]{2})$/;
+// A service's tag in upper case joined by underscores, as Anjun Express's `CROSS_BORDER`.
+const LINE_TAG = /^[A-Z]+(?:_[A-Z]+)+$/;
 // The tracker's message for a number it does not know: "tracking number not found".
 const NOT_FOUND = '未找到单号';
 // Its message for a number it knows with no scans yet: "no tracking information for this number".
@@ -115,7 +117,7 @@ interface Scan { code: string; status: string; details: string[]; remark: string
  */
 const BRAZIL_CLEARANCE: ReadonlySet<string> = new Set(['custody_receipt', 'tfk_has_been_scanned', 'customs_detention',
   'in_customs_clearance', 'customs_clearance_completed_and_released', 'clearance_successful', 'released_for_collection']);
-const PORTUGUESE = /\b(?:recebimento|armaz[ée]m|alf[âa]ndeg|pacote|liberad|coleta|entrada|desembara[çc])/i;
+const PORTUGUESE = /\b(?:recebimento|armaz[ée]m|alf[âa]ndeg|pacote|liberad|coleta|entrada|desembara[çc]|despacho)/i;
 const STATE = / \/ ([A-Z]{2})$/;
 const BRAZIL_CLOCK = 'America/Sao_Paulo';
 
@@ -150,8 +152,9 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
 function projectNode(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
   const place = text(row, 'address', 120);
   const local = nodeClock(row);
-  const scan = projectScan({ code: cleanScalar(row.statusCode, 80), status: text(row, 'status', 500),
-    details: [text(row, 'problemType', 120), text(row, 'statusDetail', 200)],
+  // A parcel from abroad has every row tagged with its line, `CROSS_BORDER`, which the page does not show.
+  const details = [text(row, 'problemType', 120), text(row, 'statusDetail', 200)].filter((detail) => !LINE_TAG.test(detail));
+  const scan = projectScan({ code: cleanScalar(row.statusCode, 80), status: text(row, 'status', 500), details,
     remark: '', local, location: TOWN_STATE.test(place) ? place : '' });
   const zone = TOWN_STATE.test(place) ? null : regionZone('BR', STREET_TOWN_STATE.exec(place)?.[1] ?? '');
   const time = zone ? isoTime(local, zone)?.iso : undefined;
@@ -229,6 +232,34 @@ export function parseAnjunExpress(payload: unknown, raw: string): CarrierResult 
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Anjun Express returned an invalid scan');
     return projectNode(row);
   }), 'BR');
+}
+
+/** Whether the tracker's history has reached Brazil: a scan it places in a Brazilian town and state, or the Brazilian line's clearance. */
+export function anjunReachedBrazil(result: CarrierResult): boolean {
+  return (!result.destination_country || result.destination_country === 'BR') && (result.events ?? []).some((event) => inBrazil({ event }));
+}
+
+/**
+ * The tracker's history with the scans Anjun Express's lists and the tracker leaves out, for a parcel from
+ * abroad: the flight's arrival in Brazil and the customs clearance. A scan whose code the tracker has stays the
+ * tracker's. An added scan of the Brazilian line's clearance is dated on Brasília's clock, as the tracker's are;
+ * the arrival, which Anjun Express places nowhere, keeps its wall clock. Each goes after the tracker's scans
+ * at or after its clock.
+ */
+export function withAnjunExpressScans(tracker: CarrierResult, express: CarrierResult): CarrierResult {
+  const events = tracker.events ?? [];
+  const codes = new Set(events.map((event) => anjunCodeKey(event.provider_code ?? '')));
+  const added = brazilOnBrasiliaClock((express.events ?? [])
+    .filter((event) => event.provider_code && !codes.has(anjunCodeKey(event.provider_code)))
+    .map((event) => ({ key: '', event })));
+  if (!added.length) return tracker;
+  const merged = [...events];
+  for (const { event } of added) {
+    const older = merged.findIndex((scan) => (scan.local_time as string) < (event.local_time as string));
+    merged.splice(older < 0 ? merged.length : older, 0, event);
+  }
+  return history(merged.map((event) => ({ key: JSON.stringify([event.local_time, event.provider_code, event.description, event.location]), event })),
+    tracker.destination_country ?? '');
 }
 
 /** The result of either lookup's scans, without repeats, newest first. */

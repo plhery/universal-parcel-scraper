@@ -277,9 +277,11 @@ describe('Anjun HTTP adapter', () => {
       return reply(fixture('delivered'));
     });
     await clock.settle(expect(carrier(flaky).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' }));
-    expect(flaky).toHaveBeenCalledTimes(2);
+    // The tracker is asked twice; Anjun Express once more, for the scans the delivered parcel's history lacks.
+    const asked = flaky.mock.calls.filter(([url]) => String(url).startsWith(ANJUN_API));
+    expect(asked).toHaveLength(2);
     // Each try builds its own token.
-    const tokens = flaky.mock.calls.map(([, init]) => (init!.headers as Record<string, string>).token);
+    const tokens = asked.map(([, init]) => (init!.headers as Record<string, string>).token);
     expect(new Set(tokens).size).toBe(2);
     const slow = vi.fn<typeof fetch>((_input, init) => new Promise<Response>((_, reject) => {
       init?.signal?.addEventListener('abort', () => reject(init.signal!.reason), { once: true });
@@ -320,12 +322,59 @@ describe('Anjun HTTP adapter', () => {
     await expect(track('not-found', () => reply({ code: 500, msg: 'error', data: null }))).rejects.toMatchObject({ kind: 'indeterminate' });
     await expect(track('not-found', () => reply('', { status: 403 }))).rejects.toMatchObject({ kind: 'challenge' });
     await expect(track('not-found', () => reply(SAFELINE, { headers: { 'Content-Type': 'text/html' } }))).rejects.toMatchObject({ kind: 'challenge' });
-    // A history, a refusal or a firewall block from the tracker is not asked again elsewhere.
-    for (const answer of [() => reply(fixture('delivered')), () => reply('', { status: 403 }), () => reply(fixture('service-error'))]) {
+    // A refusal or a failure from the tracker is not asked again elsewhere.
+    for (const answer of [() => reply('', { status: 403 }), () => reply(fixture('service-error'))]) {
       const fetcher = routed(answer);
       await carrier(fetcher).track({ number: DELIVERED }).catch(() => undefined);
       expect(fetcher.mock.calls.every(([url]) => String(url).startsWith(ANJUN_API))).toBe(true);
     }
+  });
+
+  it('adds the scans Anjun Express lists and the tracker leaves out, once a parcel from abroad has reached Brazil', async () => {
+    // The tracker without the flight's arrival in Brazil, as it answers for parcels on the line through São Paulo.
+    const tracker = () => reply(changed('delivered', (rows, body) => {
+      body.data = rows.filter((row) => row.stateCode !== 'arrival_at_destination_airport');
+    }));
+    const node = (dateTime: string, statusCode: string, status: string) => ({ address: '', dateTime, status, statusCode,
+      problemType: '', statusDetail: 'CROSS_BORDER', content: null, timezone: null });
+    const express = () => reply(changed('express-in-transit', (rows) => {
+      rows[0]!.trackNo = DELIVERED;
+      rows[0]!.nodeDataList = [node('11-03-2026 10:21:40', 'TFK _has_ been_ scanned', 'Entrada no armazém alfândegado de TFK'),
+        node('11-03-2026 10:21:40', 'clearance_successful', 'despacho aduaneiro'),
+        node('09-03-2026 21:10:00', 'arrival_at_destination_airport', 'Chegada ao aeroporto do país de destino')];
+    }));
+    const fetcher = routed(tracker, express);
+    const result = await carrier(fetcher).track({ number: DELIVERED });
+    expect(fetcher.mock.calls.map(([url]) => String(url).split('?')[0])).toEqual([ANJUN_API, ANJUN_EXPRESS_API]);
+    expect(result).toMatchObject({ status: 'delivered', last_status_text: 'O pacote foi assinado' });
+    // The clearance is on Brasília's clock, as the tracker's own clearance scans are; the arrival, placed nowhere,
+    // keeps its wall clock. A scan the tracker has is not repeated, and the line's tag is not shown.
+    const released = result.events!.findIndex((event) => event.provider_code === 'Customs_clearance_completed_and_released');
+    expect(result.events!.slice(released, released + 5).map((event) => [event.provider_code, event.local_time, event.time ?? null, event.description]))
+      .toEqual([
+        ['Customs_clearance_completed_and_released', '2026-03-11T13:05:12', '2026-03-11T13:05:12-03:00', 'Pacote Liberado Aguadando a Coleta de Last Mile'],
+        ['TFK _has_ been_ scanned', '2026-03-11T10:21:40', '2026-03-11T10:21:40-03:00', 'Entrada no armazém alfândegado de TFK'],
+        ['clearance_successful', '2026-03-11T10:21:40', '2026-03-11T10:21:40-03:00', 'despacho aduaneiro'],
+        ['custody_receipt', '2026-03-10T18:30:00', '2026-03-10T18:30:00-03:00', 'Recebimento de cargas no armazém courier'],
+        ['arrival_at_destination_airport', '2026-03-09T21:10:00', null, 'Chegada ao aeroporto do país de destino'],
+      ]);
+    expect(result.events!.filter((event) => event.provider_code === 'TFK _has_ been_ scanned')).toHaveLength(1);
+    expect(result.events!.map((event) => event.stage)).toContain('in_transit');
+    expect(JSON.stringify(result)).not.toContain('CROSS_BORDER');
+
+    // Anjun Express's failure, or its silence, leaves the tracker's answer as it is.
+    const alone = await carrier(routed(tracker, () => reply('', { status: 403 }))).track({ number: DELIVERED });
+    expect(alone.events!.map((event) => event.provider_code)).not.toContain('clearance_successful');
+    for (const answer of [() => reply(fixture('express-unknown')), () => reply({ code: 500, msg: 'error', data: null }),
+      () => { throw new TypeError('fetch failed'); }]) {
+      await expect(carrier(routed(tracker, answer)).track({ number: DELIVERED })).resolves.toEqual(alone);
+    }
+    // A parcel still in China, or the lookup recognition makes, asks the tracker only.
+    const inChina = routed(() => reply(changed('delivered', (rows, body) => { body.data = rows.slice(-5); })), express);
+    await carrier(inChina).track({ number: DELIVERED });
+    const recognized = routed(tracker, express);
+    await carrier(recognized).recognize!(DELIVERED);
+    for (const asked of [inChina, recognized]) expect(asked.mock.calls.every(([url]) => String(url).startsWith(ANJUN_API))).toBe(true);
   });
 
   it('reads Anjun Express’s scans day first on their wall clocks, with their places as town and state only', () => {
