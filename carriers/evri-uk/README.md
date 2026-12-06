@@ -89,7 +89,8 @@ caller's deadline and cancellation signal.
 - Evri files some notices on a `6_INFO` rail, among them delay notices it also
   gives on the parcel's own rail. A day without a delivery, the parcel going
   out again the next working day, is in transit, but a courier's visit that did
-  not deliver (`NOT_DELIVERED_`) is a failed attempt, as on the courier rail.
+  not deliver (`NOT_DELIVERED_`, or `REDELIVER_WORKDAY_COURIER` after a delivery
+  window) is a failed attempt, as on the courier rail.
   A collection the courier missed (`RECOLLECT_WORKDAY`) leaves the parcel with
   the sender, as on the collection rails. A fraud flag on the record is
   `pending`: it moves nothing, so the scan before it sets the parcel's stage.

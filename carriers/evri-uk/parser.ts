@@ -32,12 +32,14 @@ const POINTS = new Map<string, Stage>([
 // is transit, and so is a delay ("we're working to get it on its way on the next working day",
 // "we'll update your tracking when it's on the way on the next working day"); a fraud flag on the
 // record moves nothing. A courier's visit that did not deliver (`NOT_DELIVERED_`, such as a business
-// found closed) is a failed attempt, as on the courier rail. A collection the courier missed, to be
+// found closed) is a failed attempt, as on the courier rail, and so is the courier's "unable to deliver your parcel
+// today" filed there after a delivery window (`REDELIVER_WORKDAY_COURIER`). A collection the courier missed, to be
 // tried again the next working day, leaves the parcel with the sender, as on rails 0 and 1. Other
 // points there stay unstaged.
 const INFO_POINTS = new Map<string, Stage>([
   ['DELAY_ASAP', 'in_transit'], ['DELAY_ONEDAY', 'in_transit'], ['DELAY_ONEDAY_B', 'in_transit'], ['DELAY_WORKING_ON_IT', 'in_transit'],
   ['RE_ATTEMPT_NOT_WITHIN_GEOFENCE', 'in_transit'],
+  ['REDELIVER_WORKDAY_COURIER', 'failed_attempt'],
   ['RECOLLECT_WORKDAY', 'registered'],
   ['POTENTIAL_FRAUD', 'pending'],
 ]);
