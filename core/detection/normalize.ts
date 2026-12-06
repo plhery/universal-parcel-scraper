@@ -87,7 +87,11 @@ function hasCheckedShape(number: string): boolean {
  * digits and YQ, so a 1 or a 0 in the line's second place is the letter I or O
  * typed as a digit: no carrier issues JXC, a letter and eleven digits. HuaHan's HHW
  * waybills name their line in two letters too, so a zero in the line's second place
- * is the letter O: no carrier issues HHW, a letter and eleven digits. Nor does
+ * is the letter O: no carrier issues HHW, a letter and eleven digits. Nor does any
+ * carrier issue JTDE and thirteen digits whose third to fifth are 0: it is a J&T Express
+ * Germany waybill, JTDE, two digits, 00 and eight digits, with a zero of that run typed
+ * twice, when one zero fewer holds its check digit, and J&T's tracker knows it with one
+ * zero fewer. Nor does
  * any carrier issue five letters, ten digits and QY: it is a waybill of the
  * layout JS Express, WanbExpress and 17FEIA share, five letters, ten digits and
  * YQ, with its last two letters swapped, and JS Express's tracker knows such a
@@ -143,6 +147,8 @@ export function normalizeTrackingNumber(raw: string): string {
   if (juxi) return `JXC${juxi[1]}${juxi[2] === '1' ? 'I' : 'O'}${juxi[3]}YQ`;
   const huahan = /^(HHW[A-Z])0(\d{10})YQ$/.exec(value);
   if (huahan) return `${huahan[1]}O${huahan[2]}YQ`;
+  const jAndTDe = /^JTDE(\d{2})0(00\d{8})$/.exec(value);
+  if (jAndTDe && CHECKSUMS['j-and-t-de'](`JTDE${jAndTDe[1]}${jAndTDe[2]}`)) return `JTDE${jAndTDe[1]}${jAndTDe[2]}`;
   const letterTypedAsZero = /^([A-OQ-Z])0(\d{9})([A-Z]{2})$/.exec(value);
   if (letterTypedAsZero && hasS10CheckDigit(letterTypedAsZero[2]!)) return `${letterTypedAsZero[1]}O${letterTypedAsZero[2]}${letterTypedAsZero[3]}`;
   const serial = /^([A-Z]{2})([\dO]{9})([A-Z]{2})$/.exec(value);

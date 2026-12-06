@@ -46,6 +46,10 @@ as 5. J&T does not publish it and the weights fit the numbers its tracker answer
 `j-and-t-de` checksum reads only that series; `j-and-t-de-other-series` keeps any other number
 unchecked.
 
+No carrier issues `JTDE` and thirteen digits. One whose third to fifth digits are 0 is such a
+waybill with a zero of that run typed twice: when one zero fewer holds the check digit, the
+number is read so (`normalizeTrackingNumber`), and J&T's tracker knows it that way.
+
 ## Links
 
 The [tracker](https://www.jtexpress.de/tracking) looks a parcel up when the number is in its `q`

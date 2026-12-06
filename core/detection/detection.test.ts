@@ -454,6 +454,17 @@ describe('normalization', () => {
     }
   });
 
+  it('reads a J&T Express Germany waybill with a zero of its run typed twice with one zero fewer', () => {
+    expect(normalizeTrackingNumber('jtde 1000 0073 1298 5')).toBe('JTDE100007312985');
+    expect(normalizeTrackingNumber('JTDE9000000979616')).toBe('JTDE900000979616');
+    expect(detectCarrierMatch('JTDE1000007312985')).toEqual(detectCarrierMatch('JTDE100007312985'));
+    expect(detectCarrierMatch('JTDE1000007312985')).toMatchObject({ carrier: 'j-and-t-de', confidence: 'high' });
+    // One zero fewer failing the check digit, or no third zero after the first two digits, stays as typed.
+    for (const typed of ['JTDE1000007312984', 'JTDE1200107312985', 'JTDE0123456789012', 'JTDE1000073129855']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a zero typed for an S10 number’s second letter as the letter O its check digit asks for', () => {
     expect(normalizeTrackingNumber('r0 000 000 005 at')).toBe('RO000000005AT');
     expect(detectCarrierMatch('R0000000005AT')).toEqual(detectCarrierMatch('RO000000005AT'));
