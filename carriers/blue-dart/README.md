@@ -14,10 +14,11 @@ match the requested number. The main tracking form uses a CAPTCHA; this read-onl
 page needs no session or challenge token.
 
 The site's load balancer can send most requests to members that answer every page with an
-empty 200 and then close the connection, for any number, while another member answers in
-full. A lookup asks again while its budget allows, and an empty page to the end stays
-inconclusive. The tracker sends the balancer's member cookie from the last full answer with
-the next lookups, which keeps them on the member that answers, until it empties too.
+empty 200 and then close the connection, or with a 404, for any number, while another member
+answers in full. A lookup asks again while its budget allows, and empty or missing pages to the
+end stay inconclusive; only 404s alone, four in a row, mean the endpoint is gone. The tracker
+sends the balancer's member cookie from the last full answer with the next lookups, which keeps
+them on the member that answers, until it fails too.
 
 ## Notes
 

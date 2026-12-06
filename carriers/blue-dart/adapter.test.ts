@@ -82,6 +82,22 @@ describe('Blue Dart direct tracking', () => {
     expect(fetcher.mock.calls.length).toBeLessThanOrEqual(12);
   });
 
+  it("asks again past a member's 404, and takes 404s alone, a few in a row, as the endpoint gone", async () => {
+    const missing = () => new Response('<html><title></title></html>', { status: 404 });
+    const flapping = vi.fn<typeof fetch>().mockResolvedValueOnce(missing()).mockResolvedValueOnce(new Response(''))
+      .mockResolvedValueOnce(missing()).mockResolvedValueOnce(new Response(html));
+    await expect(new BlueDartTracker({ fetcher: flapping }).fetch(NUMBER, { budgetMs: 5_000 })).resolves.toMatchObject({ status: 'delivered' });
+    expect(flapping).toHaveBeenCalledTimes(4);
+    const gone = vi.fn<typeof fetch>().mockImplementation(async () => missing());
+    await expect(new BlueDartTracker({ fetcher: gone }).fetch(NUMBER, { budgetMs: 5_000 })).rejects.toMatchObject({ kind: 'transport' });
+    expect(gone).toHaveBeenCalledTimes(4);
+    // Empty and missing pages to the end of the budget stay inconclusive.
+    let call = 0;
+    const neither = vi.fn<typeof fetch>().mockImplementation(async () => (call++ % 2 ? new Response('') : missing()));
+    await expect(new BlueDartTracker({ fetcher: neither }).fetch(NUMBER, { budgetMs: 1_500 }))
+      .rejects.toMatchObject({ kind: 'indeterminate', message: 'Blue Dart returned empty and missing pages' });
+  });
+
   it('requires the server activation of the no-information panel for a clean negative', () => {
     const reasons = '<div id="reasons" style="display:none"><h4>There is no information on the Waybill/Reference Number/Order Number currently.</h4></div>';
     expect(() => parseBlueDart(reasons, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
