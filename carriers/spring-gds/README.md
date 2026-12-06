@@ -44,6 +44,14 @@ it; everything user-facing says PostNL.
      already says.
    - The reply names the recipient, the sender and their addresses; none of that is read.
      Errors leave out the request address, which holds the postcode.
+   - An S10 number PostNL issued (ending `NL`) is on both trackers: the international one
+     has the item's way to PostNL and abroad, the domestic one its handling in PostNL's
+     network with the estimate. Once the domestic tracker answers, the international one is
+     asked too, for 8 s at most, and its scans are added, so its history and later scans
+     are not lost; if it does not answer, the domestic answer stands alone. A domestic
+     receipt after an international scan that moved the item reads in transit, and the
+     summary follows the tracker with the newer scan. Another post's S10 number is asked
+     of the domestic tracker alone.
 2. `direct`: two POSTs on the same host.
    - `postnl.post/api/v1/auth/token` returns a visitor token that lasts a day
      (`expires_in`). An empty or implausibly long token is refused.

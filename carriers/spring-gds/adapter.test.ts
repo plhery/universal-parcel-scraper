@@ -1044,6 +1044,53 @@ describe('PostNL domestic tracker', () => {
     expect(JSON.stringify(error, Object.getOwnPropertyNames(error))).not.toContain('1234AB');
   });
 
+  it("adds the international tracker's scans to the domestic answer for an S10 number PostNL issued", async () => {
+    const item = 'LX000000005NL';
+    const received = { observationDate: '2026-12-06T16:44:16+01:00', observationCode: 'B01', description: 'Shipment received by PostNL' };
+    const home = reply(collo({ barcode: item, statusPhase: { index: 1, message: 'Synthetic phase' }, observations: [received],
+      eta: { type: 'WholeDay', start: '2026-12-09T00:00:00+01:00' } }));
+    const flown = [
+      { category: 'Transit', country_code: 'NL', status: 173, datetime_local: '2026-12-06T16:37:00Z', status_description: 'Consignment received at the PostNL Acceptance Centre' },
+      { category: 'Transit', country_code: 'NL', status: 2122, datetime_local: '2026-12-03T16:40:00Z', status_description: 'The freight handler collected the shipment at the airport' },
+      { category: 'Pre-advised', country_code: null, status: 1233, datetime_local: '2026-11-26T17:45:00Z', status_description: 'The item is pre-advised to PostNL' },
+    ];
+    const now = () => new Date('2026-12-07T12:00:00Z');
+    const abroad = (events: unknown[]) => ({ data: { items: [{ item, destination_code: 'SG', events }] } });
+    const both = (international: () => Response) => vi.fn<typeof fetch>().mockImplementation(async (url) => (domesticUrl(url) ? jsonResponse(home)
+      : String(url).endsWith('/token') ? jsonResponse({ access_token: 'visitor-token' }) : international()));
+
+    // The receipt follows scans that moved the item: PostNL taking it in from the flight, not a step back.
+    const earlier = both(() => jsonResponse(abroad(flown)));
+    const merged = await new PostNLTracker({ fetcher: earlier, now }).fetch(item, {}, '123456', 'SG');
+    expect(merged.events?.map((event) => [event.provider_code, event.stage])).toEqual([
+      ['B01', 'in_transit'], ['173/transit', 'in_transit'], ['2122/transit', 'in_transit'], ['1233/pre-advised', 'registered'],
+    ]);
+    expect(merged).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shipment received by PostNL',
+      expected_delivery: '2026-12-09', destination_country: 'SG' });
+    expect(earlier).toHaveBeenCalledTimes(3);
+
+    // A newer international scan leads the summary, and the estimate stays the domestic tracker's.
+    const later = both(() => jsonResponse(abroad([
+      { category: 'Transit', country_code: 'NL', status: 3033, datetime_local: '2026-12-06T17:45:00Z', status_description: 'The item is being processed' }, ...flown,
+    ])));
+    const led = await new PostNLTracker({ fetcher: later, now }).fetch(item, {}, '123456', 'SG');
+    expect(led.events?.map((event) => event.provider_code)).toEqual(['3033/transit', 'B01', '173/transit', '2122/transit', '1233/pre-advised']);
+    expect(led).toMatchObject({ status: 'in_transit', last_status_text: 'The item is being processed', expected_delivery: '2026-12-09' });
+
+    // Without an international answer the domestic one stands alone.
+    const refused = both(() => new Response('', { status: 500 }));
+    const alone = await new PostNLTracker({ fetcher: refused, now }).fetch(item, {}, '123456', 'SG');
+    expect(alone.events?.map((event) => [event.provider_code, event.stage])).toEqual([['B01', 'accepted']]);
+    const unknown = both(() => jsonResponse({ data: { items: [{ item, message: 'The shipment barcode was not found.', events: [] }] } }));
+    await expect(new PostNLTracker({ fetcher: unknown, now }).fetch(item, {}, '123456', 'SG')).resolves.toMatchObject({ events: [{ provider_code: 'B01' }] });
+
+    // Another post's S10 number, which the international tracker calls incorrect, is asked of the domestic tracker alone.
+    const foreign = 'CB999999987GB';
+    const one = vi.fn<typeof fetch>().mockImplementation(async () => jsonResponse(reply(collo({ barcode: foreign }))));
+    await new PostNLTracker({ fetcher: one }).fetch(foreign, {}, '1234AB');
+    expect(one).toHaveBeenCalledOnce();
+  });
+
   it('skips the domestic tracker without a Dutch postcode, and says which postcode it needs', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url).endsWith('/token')
       ? jsonResponse({ access_token: 'visitor-token' }) : jsonResponse(notFound)));

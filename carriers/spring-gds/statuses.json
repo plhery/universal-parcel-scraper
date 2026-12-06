@@ -292,7 +292,7 @@
       "stage": "accepted",
       "confirmedBy": "source",
       "firstSeen": "2026-10-24",
-      "note": "A label of PostNL's domestic tracker; the shared wording rules read it as in transit. A receipt after an earlier acceptance reads in transit in the adapter: PostNL received the parcel again."
+      "note": "A label of PostNL's domestic tracker; the shared wording rules read it as in transit. A receipt after an earlier acceptance, or after an international scan that moved the item, reads in transit in the adapter: PostNL received the parcel again or took it in from a flight."
     },
     {
       "wording": "Shipment checked. Additional payment completed",

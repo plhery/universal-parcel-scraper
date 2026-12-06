@@ -60,6 +60,9 @@ const TRACK_URL = 'https://postnl.post/api/v1/tracking-items';
 const DOMESTIC_URL = 'https://jouw.postnl.nl/track-and-trace/api/trackAndTrace';
 const TOKEN_TIMEOUT_MS = 10_000;
 const DOMESTIC_TIMEOUT_MS = 10_000;
+// How long the international tracker may take to add its scans to a domestic answer: it answers in a second or two
+// unless its quota is full, and the domestic answer does not wait out its replays.
+const HISTORY_TIMEOUT_MS = 8_000;
 const TRACK_TIMEOUT_MS = 15_000;
 const LOOKUP_TIMEOUT_MS = 25_000;
 /**
@@ -416,6 +419,56 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
   };
 }
 
+/** A scan's instant, for ordering: unknown without a stated or settled offset. */
+function scannedAt(event: CarrierEvent): number | undefined {
+  const at = event.time ? Date.parse(event.time) : Number.NaN;
+  return Number.isFinite(at) ? at : undefined;
+}
+
+/**
+ * The domestic tracker's answer with the international tracker's scans beside it, newest first. An item PostNL issued
+ * the S10 number of is on both: the international tracker has its way to PostNL and abroad, the domestic one its
+ * handling in PostNL's network with the delivery and its estimate. Each scan is kept as its tracker gives it, except a
+ * domestic receipt after an international scan that moved the item: PostNL taking in an item flown in, not a step back.
+ * The summary is the domestic one's unless the international tracker has the newer scan; the estimate stays the
+ * domestic tracker's, which alone has one, while the item is not delivered.
+ */
+export function mergePostNLTrackers(domestic: CarrierResult, international: CarrierResult): CarrierResult {
+  const abroad = international.events ?? [];
+  const movedAt = Math.min(...abroad.flatMap((event) => (event.stage && (MOVED as ReadonlySet<string>).has(event.stage) ? [scannedAt(event) ?? Number.POSITIVE_INFINITY] : [])));
+  const handedOn = (event: CarrierEvent) => event.stage === 'accepted' && movedAt < (scannedAt(event) ?? Number.NEGATIVE_INFINITY);
+  const home = (domestic.events ?? []).map((event): CarrierEvent => (
+    handedOn(event) ? { ...event, stage: 'in_transit', stage_source: 'carrier_map' } : event));
+  const newest = (events: readonly CarrierEvent[]) => Math.max(Number.NEGATIVE_INFINITY, ...events.flatMap((event) => scannedAt(event) ?? []));
+  const events = [...home, ...abroad]
+    .map((event, index) => ({ event, index, at: scannedAt(event) ?? Number.NEGATIVE_INFINITY }))
+    .sort((a, b) => b.at - a.at || a.index - b.index)
+    .map(({ event }) => event);
+  const { destination_country } = international;
+  if (domestic.status !== 'delivered' && newest(abroad) > newest(home)) {
+    const delivered = international.status === 'delivered';
+    const { expected_delivery, expected_delivery_from, unread_estimates } = domestic;
+    return {
+      ...international,
+      ...(delivered ? {} : {
+        expected_delivery: expected_delivery ?? null,
+        ...(expected_delivery_from ? { expected_delivery_from } : {}),
+        ...(unread_estimates ? { unread_estimates } : {}),
+      }),
+      events,
+    };
+  }
+  // The domestic summary reads its newest scan: a receipt read as a handover here is in transit there too.
+  const latest = home.find((event) => scannedAt(event) === newest(home));
+  const handed = domestic.current_stage === 'accepted' && latest?.stage === 'in_transit';
+  return {
+    ...domestic,
+    ...(handed ? { status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' } : {}),
+    ...(destination_country ? { destination_country } : {}),
+    events,
+  };
+}
+
 /**
  * PostNL's refusal of a request for being too many, with the number of tries the call made, how long they took and the
  * wait it asked for in its wording, so a host's log shows how often replays meet it and whether waiting longer would
@@ -718,14 +771,28 @@ export class PostNLTracker {
     if (!Number.isFinite(budget) || budget <= 0) throw new TypeError('PostNL timeout must be positive');
     const supplied = postcode?.trim().toUpperCase() ?? '';
     const address = supplied ? domesticAddress(supplied, country?.trim().toUpperCase() ?? '') : null;
-    const domestic = domesticNumber(comparableIdentifier(trackingNumber)) && address !== null;
+    const comparable = comparableIdentifier(trackingNumber);
+    const domestic = domesticNumber(comparable) && address !== null;
+    // An S10 number PostNL issued is on both trackers; another post's is on the domestic one alone.
+    const both = isValidS10TrackingNumber(comparable) && comparable.endsWith('NL');
     return runSteps({ carrier: 'spring-gds', budgetMs: budget, signal: context.signal, recorder: this.recorder }, [
       {
         id: 'domestic',
         enabled: domestic,
         // Half of the budget at most, so the international tracker can still be asked.
-        run: ({ signal, remainingMs }) => this.domestic(trackingNumber, address!, signal,
-          Math.max(1, Math.floor(Math.min(DOMESTIC_TIMEOUT_MS, remainingMs / 2))), performance.now() + remainingMs),
+        run: async ({ signal, remainingMs }) => {
+          const deadline = performance.now() + remainingMs;
+          const answer = await this.domestic(trackingNumber, address!, signal,
+            Math.max(1, Math.floor(Math.min(DOMESTIC_TIMEOUT_MS, remainingMs / 2))), deadline);
+          if (!both) return answer;
+          // The international tracker's scans are added when it answers in time; the domestic answer stands alone otherwise.
+          try {
+            return mergePostNLTrackers(answer, await this.international(trackingNumber, signal, Math.min(deadline, performance.now() + HISTORY_TIMEOUT_MS)));
+          } catch (error) {
+            if (cancelled(signal)) throw error;
+            return answer;
+          }
+        },
       },
       {
         id: 'direct',
