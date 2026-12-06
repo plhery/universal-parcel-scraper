@@ -47,8 +47,15 @@ export function swiftxScanStage(code: string, wording: string): Stage | undefine
 const WORDINGS: ReadonlyMap<string, Stage> = new Map((statuses.entries as readonly { wording?: string; stage?: string }[])
   .filter((entry) => entry.wording && entry.stage).map((entry) => [normalizeStatusWording(entry.wording!), entry.stage as Stage]));
 
+// A forwarder relays a failed delivery with the driver's note and SwiftX's help line after it, as one line:
+// "Delivery failed Note: Business was closed during delivery attempt. … For assistance, contact SwiftX at …".
+const DRIVER_NOTE = /^(delivery failed) note: /;
+
 /** The stage SwiftX's wording gives a scan a forwarder relays without SwiftX's event code, if the tracker has shown it. */
-export const swiftxRelayedStage = (wording: string): Stage | undefined => WORDINGS.get(normalizeStatusWording(wording));
+export const swiftxRelayedStage = (wording: string): Stage | undefined => {
+  const normalized = normalizeStatusWording(wording);
+  return WORDINGS.get(normalized) ?? WORDINGS.get(DRIVER_NOTE.exec(normalized)?.[1] ?? '');
+};
 
 /**
  * A scan's stage: `quiet` when it moves nothing, else the map's, else the

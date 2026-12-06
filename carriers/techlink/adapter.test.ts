@@ -283,5 +283,9 @@ describe('Techlink status vocabulary', () => {
     // Another reason in the same sentence is still a missed round, by the shared wording rules.
     expect(techlinkStage('DlvFail_NoContact', 'Attempted Delivery:Synthetic Reason. The package is undeliverable and schedule to redelivery'))
       .toMatchObject({ stage: 'failed_attempt' });
+    // SwiftX's failed delivery, relayed with the driver's note and SwiftX's help line on the same line, reads by SwiftX's map.
+    expect(statusMapAnswer({ carrier: 'techlink', providerCode: 'DlvFail_OtherReason', description: 'Delivery failed\nNote: Business was closed '
+      + 'during delivery attempt. Please provide alternative delivery instructions or schedule. For assistance, contact SwiftX at +1 000-000-0000' }))
+      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
   });
 });

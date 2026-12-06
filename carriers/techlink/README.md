@@ -23,7 +23,8 @@ ships some of its parcels on Techlink's line. Tracked through the lookup its tra
   scans in the partner's words: iMile's in Italy, J&T Express Australia's, and YWE's, SpeedX's,
   SwiftX's and USPS's in the United States. USPS's come with its own sentence after an arrow
   ("Arrived at USPS Facility -> Your item arrived at …"), and USPS's map reads the scan before
-  it. Their own maps read such a row whatever centre or reason it names, and the sentence
+  it. SwiftX's failed delivery comes with the driver's note and SwiftX's help line after it, and
+  SwiftX's map reads the failure before the note. Their own maps read such a row whatever centre or reason it names, and the sentence
   decides over the family: a failure's code on an out-for-delivery line is a new delivery round.
   A failed delivery's code (`DlvFail_…`) is read by its sentence the same way, since the round
   after the failure comes under it too.
