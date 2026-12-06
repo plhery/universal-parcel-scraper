@@ -1,8 +1,8 @@
 # PostNL
 
 Dutch S10 numbers ending in `NL` and PostNL's `3S…` barcodes, tracked through the keyless
-API behind `postnl.post`, and for a `3S` parcel sent within the Netherlands through PostNL's
-domestic tracker with its delivery postcode. The folder id stays `spring-gds` (PostNL's
+API behind `postnl.post`, and for a `3S` parcel sent within the Netherlands, or an item posted
+there for abroad, through PostNL's domestic tracker with its delivery postcode. The folder id stays `spring-gds` (PostNL's
 international subsidiary, formerly Spring Global Mail, a name providers still give it) because
 stored parcels, the detection corpus, the published contract and the native catalog all carry
 it; everything user-facing says PostNL.
@@ -73,9 +73,10 @@ it; everything user-facing says PostNL.
    - An empty history without that message is a `NoHistoryError`, inconclusive: PostNL lists
      mail from abroad it does not hold yet the same way. Duplicate matching identities are
      refused. HTTP 404/410 means the endpoint is unavailable, not the parcel missing.
-   - "Barcode was not found" for a `3S` barcode the domestic tracker takes asks for the delivery
-     postcode: PostNL's international tracker does not hold parcels sent within the
-     Netherlands. With a postcode it takes, the domestic tracker has already been asked, so
+   - "Barcode was not found" for a `3S` barcode the domestic tracker takes, or for PostNL's own
+     S10 number (ending `NL`, its check digit valid), asks for the delivery postcode: PostNL's
+     international tracker holds neither parcels sent within the Netherlands nor items posted at
+     PostNL's counters for abroad. With a postcode it takes, the domestic tracker has already been asked, so
      the lookup stays inconclusive; a postcode that is not Dutch and comes without its country
      is reported as not matching.
 
@@ -182,8 +183,10 @@ it; everything user-facing says PostNL.
   lookups after it rest (see `direct`). A lookup holds its turn while it replays, so another
   one through the same transport waits that long.
 - A `3S` parcel sent within the Netherlands is only on PostNL's domestic tracker, which shows
-  it only with its delivery postcode. Without one, the lookup asks for it and other sources
-  are asked. The domestic tracker also shows parcels PostNL delivers abroad, under the
+  it only with its delivery postcode. So is an item posted at PostNL's counters for abroad,
+  under PostNL's own S10 number: universal providers relay its receipt, its departure and its
+  crossing of the border while the international tracker does not know the number. Without a
+  postcode, the lookup asks for it and other sources are asked. The domestic tracker also shows parcels PostNL delivers abroad, under the
   destination country and postcode. A postcode is read as Dutch unless its country comes with
   it, so a parcel bound abroad is looked up there only when the consumer knows the
   postcode's country.

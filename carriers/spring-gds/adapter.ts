@@ -21,10 +21,10 @@
  * the requested number is the only one read. PostNL answers an unknown barcode
  * with an ordinary item that has no events and says so in `message`.
  *
- * A 3S barcode sent within the Netherlands is not there: PostNL's domestic
- * tracker on jouw.postnl.nl shows it, given the barcode, the country and the
- * delivery postcode, as it shows a postal item from abroad PostNL delivers under
- * its S10 number. With a Dutch postcode, or another country's postcode given
+ * A 3S barcode sent within the Netherlands is not there, nor an item posted at
+ * PostNL's counters for abroad: PostNL's domestic tracker on jouw.postnl.nl shows
+ * them, given the barcode, the country and the delivery postcode, as it shows a
+ * postal item from abroad PostNL delivers under its S10 number. With a Dutch postcode, or another country's postcode given
  * with that country, that tracker is asked first.
  */
 import { recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
@@ -100,10 +100,14 @@ const THREE_S = /^(?:(?=.{13}$|.{15}$)3S[A-Z]{1,4}\d+|3S[A-Z]{4}\d{8})$/;
 function domesticNumber(number: string): boolean {
   return THREE_S.test(number) || isValidS10TrackingNumber(number);
 }
+/** The numbers only the domestic tracker can hold: a 3S barcode, or PostNL's own S10 number for an item posted at its counters. */
+function postedInTheNetherlands(number: string): boolean {
+  return THREE_S.test(number) || (number.endsWith('NL') && isValidS10TrackingNumber(number));
+}
 const DUTCH_POSTCODE = /^([1-9]\d{3}) ?([A-Z]{2})$/;
 // A postcode abroad, as the tracking page sends it: the page splits its key on hyphens.
 const FOREIGN_POSTCODE = /^[A-Z0-9]{2,10}$/;
-const DOMESTIC_MESSAGE = 'PostNL shows a parcel sent within the Netherlands only with its delivery postcode';
+const DOMESTIC_MESSAGE = 'PostNL shows a parcel posted in the Netherlands only with its delivery postcode';
 // PostNL's own records (the pre-advice, the shipper's data) name no country and
 // keep Amsterdam time. See this folder's README for the evidence.
 const HOME_ZONE = 'Europe/Amsterdam';
@@ -212,8 +216,9 @@ export function parsePostNLTrackingResponse(value: unknown, trackingNumber: stri
   }
   if (rawEvents.length > 500) throw new SchemaError(PROVIDER, 'PostNL returned excessive tracking history');
   const message = text(item.message);
-  if (rawEvents.length === 0 && NOT_FOUND_MESSAGE.test(message) && THREE_S.test(requested)) {
-    // A 3S barcode sent within the Netherlands is only on the domestic tracker.
+  if (rawEvents.length === 0 && NOT_FOUND_MESSAGE.test(message) && postedInTheNetherlands(requested)) {
+    // A 3S barcode sent within the Netherlands is only on the domestic tracker. So is an item posted at PostNL's counters
+    // for abroad, under PostNL's own S10 number.
     throw new InputRequiredError(PROVIDER, 'postcode', DOMESTIC_MESSAGE);
   }
   if (rawEvents.length === 0 && (NOT_FOUND_MESSAGE.test(message) || (INCORRECT_MESSAGE.test(message) && READABLE_3S.test(requested)))) {

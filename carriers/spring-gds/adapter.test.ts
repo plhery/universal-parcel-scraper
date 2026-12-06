@@ -559,7 +559,7 @@ describe('PostNL ambiguity and clock safety', () => {
     expect(result.events?.[0]).toMatchObject({ provider_code: '37', description: 'Synthetic scan' });
   });
 
-  it('reads incorrect as not found only for a 3S layout the endpoint reads, and asks the postcode a 3S barcode it lacks', () => {
+  it('reads incorrect as not found only for a 3S layout the endpoint reads, and asks the postcode a 3S barcode or a PostNL item it lacks', () => {
     const response = (item: string, message: string) => ({ status: 'success', data: { items: [{ item, message, events: [] as unknown[] }] } });
     const fifteen = '3SABCD123456789';
     expect(() => parsePostNLTrackingResponse(response(fifteen, 'The shipment barcode was incorrect.'), fifteen)).toThrow(expect.objectContaining({ kind: 'not_found' }));
@@ -575,6 +575,14 @@ describe('PostNL ambiguity and clock safety', () => {
     }
     expect(() => parsePostNLTrackingResponse(response('3SABC123456789', 'The shipment barcode was not found.'), '3SABC123456789'))
       .toThrow(expect.objectContaining({ kind: 'not_found' }));
+    // So is an item posted at PostNL's counters for abroad, under PostNL's own S10 number; another post's stays not found,
+    // as does a number whose check digit fails.
+    expect(() => parsePostNLTrackingResponse(response('CW999999995NL', 'The shipment barcode was not found.'), 'CW999999995NL'))
+      .toThrow(expect.objectContaining({ kind: 'input_required', field: 'postcode' }));
+    for (const other of ['RR999999995GB', 'CW999999990NL']) {
+      expect(() => parsePostNLTrackingResponse(response(other, 'The shipment barcode was not found.'), other), other)
+        .toThrow(expect.objectContaining({ kind: 'not_found' }));
+    }
   });
 
   it('refuses duplicate matching identities and an echo with empty history', () => {
