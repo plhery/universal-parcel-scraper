@@ -241,6 +241,24 @@ describe('ParcelsApp YTO scans', () => {
       number, identity()).events?.[0]?.stage).not.toBe('accepted');
   });
 
+  it("reads GFS Express's relayed scans by its own map, beside Cainiao's", () => {
+    // Shape of ParcelsApp's copy of an AliExpress parcel GFS carries: Cainiao's scans, then GFS's own.
+    const parsed = parseParcelsAppResponse({ carriers: ['Cainiao', 'GFS Express'], states: [
+      { date: '2026-12-05T08:59:00Z', status: 'Departed from parcel origin port', carrier: 1 },
+      { date: '2026-12-02T17:31:20Z', status: 'Parcel sent', carrier: 1 },
+      { date: '2026-12-02T15:31:20Z', status: 'Arrived at departure transport hub', carrier: 0 },
+      { date: '2026-12-02T04:33:05Z', status: 'Parcel received and inbound', carrier: 1 },
+      { date: '2026-11-30T07:21:03Z', status: 'Accepted by carrier', carrier: 0 },
+    ] }, number, identity());
+    expect(parsed.events?.map((event) => [event.description, event.stage])).toEqual([
+      ['Departed from parcel origin port', 'in_transit'], ['Parcel sent', 'in_transit'], ['Arrived at departure transport hub', 'in_transit'],
+      ['Parcel received and inbound', 'in_transit'], ['Accepted by carrier', 'accepted'],
+    ]);
+    // Another carrier's "Parcel sent" is not GFS's.
+    expect(parseParcelsAppResponse({ carriers: ['Example Parcel Co'], states: [{ date: '2026-12-02T17:31:20Z', status: 'Parcel sent', carrier: 0 }] },
+      number, identity()).events?.[0]?.stage).not.toBe('in_transit');
+  });
+
   it("reads Croatia Post's relayed labels by its own map and a post abroad on that office's clock", () => {
     // Shape of ParcelsApp's copy of Hrvatska pošta's tracker: its wall clocks under a UTC label.
     const parcel = (rows: string[][]) => parseParcelsAppResponse({ carriers: ['Croatia Post'],

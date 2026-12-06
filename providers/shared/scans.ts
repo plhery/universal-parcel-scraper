@@ -17,6 +17,7 @@ import { dpexScan } from '../../carriers/dpex/status.js';
 import { chunghwaPostScan } from '../../carriers/chunghwa-post/status.js';
 import { emileScan } from '../../carriers/emile/status.js';
 import { firstLineScan } from '../../carriers/first-line/status.js';
+import { gfsRelayedScan } from '../../carriers/gfs-express/status.js';
 import { hrvatskaPostaScan } from '../../carriers/hrvatska-posta/status.js';
 import { jsExpressRelayedScan } from '../../carriers/js-express/status.js';
 import { paackScan } from '../../carriers/paack/status.js';
@@ -46,6 +47,7 @@ const VOCABULARIES: Readonly<Record<string, (label: string) => CarrierScan | und
   'chunghwa-post': chunghwaPostScan,
   emile: emileScan,
   'first-line': firstLineScan,
+  'gfs-express': gfsRelayedScan,
   'hrvatska-posta': hrvatskaPostaScan,
   'js-express': jsExpressRelayedScan,
   paack: paackScan,

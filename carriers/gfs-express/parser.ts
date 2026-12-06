@@ -12,6 +12,11 @@ export const PROVIDER = 'GFS Express';
 const NUMBER = /^[0-9A-Z]{6,40}$/;
 /** The gateway's code for an answered call. */
 const ANSWERED = 1001;
+/**
+ * A refusal the gateway gives now and then to a signed call, and not when the call is made again
+ * later: it says nothing of the parcel. A call it does not take as signed comes back with 3012.
+ */
+const BUSY = 3008;
 const MAX_ITEMS = 10;
 const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
@@ -55,6 +60,7 @@ function eventsOf(tracks: unknown): CarrierEvent[] {
 export function parseGfs(payload: unknown, raw: string): CarrierResult {
   const number = normalizeGfsNumber(raw);
   if (!isRecord(payload) || !Number.isSafeInteger(payload.code)) throw invalid('GFS Express returned an invalid tracking reply');
+  if (payload.code === BUSY) throw new IndeterminateError(PROVIDER, `GFS Express did not answer the tracking page's request (code ${BUSY})`);
   if (payload.code !== ANSWERED) throw invalid(`GFS Express refused the tracking page's request (code ${payload.code as number})`);
   const { data } = payload;
   if (!Array.isArray(data) || data.length > MAX_ITEMS || !data.every(isRecord)) throw invalid('GFS Express returned an invalid tracking reply');

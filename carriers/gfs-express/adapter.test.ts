@@ -62,9 +62,11 @@ describe('GFS Express tracking', () => {
     expect(() => parseGfs(reply(), 'CGD58302719465')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
-  it('rejects a refused call and a changed reply', () => {
+  it('rejects a refused call and a changed reply, and keeps a passing refusal inconclusive', () => {
     expect(() => parseGfs(reply('refused'), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema', message: expect.stringContaining('code 3012') }));
     expect(() => parseGfs('<html></html>', NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseGfs({ api: 'dwp.silk.outerPackageTracking', code: 3008, v: '2' }, NUMBER))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', message: expect.stringContaining('code 3008') }));
     for (const change of [{ timestamp: '1763560930' }, { timestamp: 1.5 }, { description: '' }, { description: 7 }]) {
       const payload = reply();
       Object.assign(payload.data[0].tracks[0], change);

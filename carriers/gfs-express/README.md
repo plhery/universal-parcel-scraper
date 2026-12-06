@@ -17,6 +17,8 @@ call [GFS's tracking page](https://track.gfsxpress.com/) makes.
   the epoch. Rows of one second keep the reply's order.
 - A number GFS does not hold comes back as its echo alone, like one it has not been given yet,
   so it stays inconclusive (`portal_not_found`) and the enabled universal providers answer.
+- Code 3008 comes now and then for a signed call and not when the call is made again, so it
+  is inconclusive too. Any other code but the answered 1001 is read as a changed reply.
 - `toCountry` is the destination's English name. `fromCountry` is not kept.
 
 ## Notes
@@ -25,6 +27,10 @@ GFS writes the import clearance in steps. "Customs Clearance Completed" and "Fin
 "Customs Clearance Delivery" and "Parcel picked up from customs" follow as the parcel leaves
 customs for GFS's warehouse. The map reads all four as transit, where the shared rules read the
 last two as customs steps. "Data Registed" is GFS's spelling.
+
+ParcelsApp relays GFS's rows under GFS's name beside Cainiao's, and this map reads them, as it
+does "Parcel received and inbound" and "Parcel sent" at GFS's warehouse at origin, which the
+shared rules leave unread.
 
 A parcel GFS sends by air itself has the flight's rows after its warehouse's: the airline's
 acceptance, the flight's estimates, its departure and its arrival. The map reads them all as
