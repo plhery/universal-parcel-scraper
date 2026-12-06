@@ -211,14 +211,18 @@ export function parseColisPriveTrackingHtml(
       index,
     });
   });
+  const listedFirst = parsedEvents[0];
   parsedEvents.sort((left, right) => right.timestamp - left.timestamp || left.index - right.index);
   const events = parsedEvents.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
 
   // The banner can lag the timeline: one that repeats an older row's wording
-  // while the newest row says something else gives way to that row.
+  // while the newest row says something else gives way to that row. A banner
+  // the page's first row repeats stands: Colis Privé lists a scan it records
+  // late, such as the delivery, above the rows already there, with its day.
   const [newest, ...older] = parsedEvents;
   const shown = comparableText(statusText);
   const lagging = newest?.event.stage && comparableText(newest.event.description ?? '') !== shown
+    && comparableText(listedFirst?.event.description ?? '') !== shown
     && older.some(({ event }) => comparableText(event.description ?? '') === shown);
   const summary = lagging ? newest.event.description! : statusText;
   const current = classifyStatus(summary);

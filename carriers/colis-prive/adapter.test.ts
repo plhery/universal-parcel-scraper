@@ -316,6 +316,16 @@ describe('Colis Privé HTML normalization', () => {
     for (const status of ['Votre colis est en cours de livraison', 'Votre colis est en cours de distribution par le livreur']) {
       expect(parseColisPriveTrackingHtml(trackingPage({ status, rows }), PUBLIC_SYNTHETIC_CREDENTIAL).last_status_text).toBe(status);
     }
+    // So does the banner of a delivery recorded late, which the page lists first, above a failed attempt of a later day.
+    const late = parseColisPriveTrackingHtml(trackingPage({ status: 'Votre colis a été livré en boîte aux lettres', rows: [
+      ['21/11/2026', 'Votre colis a été livré en boîte aux lettres'],
+      ['22/11/2026', "Nous n'avons pas pu livrer votre colis, il sera présenté dans les meilleurs délais"],
+      ['21/11/2026', 'Votre colis est en cours de distribution par le livreur'],
+    ] }), PUBLIC_SYNTHETIC_CREDENTIAL);
+    expect(late).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Votre colis a été livré en boîte aux lettres',
+      last_update_local: '2026-11-22' });
+    expect(late.events!.map((event) => [event.local_time, event.stage])).toEqual([
+      ['2026-11-22', 'failed_attempt'], ['2026-11-21', 'delivered'], ['2026-11-21', 'out_for_delivery']]);
   });
 
   it('rejects mismatched, incomplete, and malformed success pages', () => {
