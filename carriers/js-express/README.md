@@ -153,6 +153,9 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   round, and after a missed delivery the miss, as the parcel waits for the next round or the
   recipient's request, so it does not step back to in transit. The recipient's redirect after the
   third miss moves the parcel on. USPS's reminder to book a redelivery is such a notice too.
+  Before JS Express collects the parcel, a row the map records as moving nothing keeps the order's
+  stage the same way: read by its words alone, a partner's "Processed", its record of the parcel's
+  data a second after "Shipment Data Uploaded", came as a move before the collection.
   A call to the recipient ("Consignee Contacted") moves nothing:
   the miss at its second still leads. Nor does DHL's record that the recipient chose a Packstation as
   the new delivery address, or a preferred place or neighbour.

@@ -79,12 +79,15 @@ describe('JS Express tracking adapter', () => {
       ['2026-03-04T15:01:22+08:00', 'Dongguan General Warehouse-Operation Center', 'Item outbound in sorting center.', 'in_transit'],
       ['2026-03-04T03:22:05+08:00', 'Dongguan General Warehouse-Operation Center', 'Item inbound in sorting center.', 'in_transit'],
       ['2026-03-04T03:10:47+08:00', 'Dongguan General Warehouse-Operation Center', 'Item has been collected', 'accepted'],
-      // Straightship's record of the data moves nothing; an empty 【】 names no place, and the row is on Straightship's UTC.
-      ['2026-03-03T19:40:02Z', undefined, 'Package information is created in the system', undefined],
+      // Straightship's record of the data moves nothing: before the collection it keeps the order's stage. An empty 【】
+      // names no place, and the row is on Straightship's UTC.
+      ['2026-03-03T19:40:02Z', undefined, 'Package information is created in the system', 'registered'],
       ['2026-03-03T08:15:33+08:00', 'Dongguan General Warehouse-Operation Center', 'Electronic notification of order creation received.', 'registered'],
     ]);
     expect(result.events!.every(event => Boolean(event.time) !== Boolean(event.local_time))).toBe(true);
-    expect(result.events!.filter(event => event.stage).every(event => event.stage_source === 'carrier_map')).toBe(true);
+    // The record of the data keeps the order's stage with no source of its own.
+    expect(result.events!.filter(event => event.stage && event.stage_source !== 'carrier_map').map(event => [event.description, event.stage_source]))
+      .toEqual([['Package information is created in the system', 'none']]);
   });
 
   it('reads the waybill\'s estimate as a day, and Straightship\'s round as its own day, until the end', () => {
@@ -658,6 +661,13 @@ describe('JS Express tracking adapter', () => {
     const recorded = parseJsExpress(withList([row('2026-05-01 16:38:20', 'Sample Hub', 'Processed'),
       row('2026-05-01 16:38:19', 'Sample Hub', 'Shipment Data Uploaded'), row('2026-05-01 09:00:00', 'Sample Center', 'Item has been collected')]), DELIVERED);
     expect(recorded).toMatchObject({ current_stage: 'accepted', last_status_text: 'Processed' });
+    // Filed between the order's notice and the collection, the record keeps the order's stage: no move before the
+    // collection.
+    const filed = parseJsExpress(withList([row('2026-05-02 01:58:29', 'Sample Center', 'Item has been collected'),
+      row('2026-05-01 19:09:22', 'Sample Hub', 'Processed'), row('2026-05-01 19:09:21', 'Sample Hub', 'Shipment Data Uploaded'),
+      { ...row('2026-05-01 02:30:18', 'Sample Center', 'Electronic notification of order creation received.'), code: 'OIR' } as Row]), DELIVERED);
+    expect(filed.events?.map((event) => [event.stage, event.stage_source])).toEqual([
+      ['accepted', 'carrier_map'], ['registered', 'none'], ['registered', 'none'], ['registered', 'carrier_map']]);
   });
 
   it("keeps the stage of the scan before it on the depot's receipt, a missed delivery's included, without a source of its own", () => {

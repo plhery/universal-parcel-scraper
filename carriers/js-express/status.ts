@@ -111,6 +111,9 @@ export function jsExpressMappedStage(wording: string): Stage | undefined {
 /** The delivering depot's receipt, before each round and again after a missed delivery: a notice (see the parser). */
 export const isJsExpressDepotReceipt = (wording: string): boolean => normalizeStatusWording(wording) === 'received at local depot';
 
+/** A wording the map records as moving nothing, a partner's record of the parcel's data or a notice: no stage of its own. */
+export const isJsExpressGap = (wording: string): boolean => isGap(normalizeStatusWording(wording));
+
 /** The English shown for a row's wording in Chinese, or undefined. */
 export const jsExpressEnglish = (wording: string): string | undefined => WORDINGS.english(normalizeStatusWording(wording));
 

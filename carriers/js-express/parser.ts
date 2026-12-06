@@ -19,7 +19,7 @@ import { jsExpressChinaClock, jsExpressJapanClock } from './clock.js';
 import { imileReceiver } from '../imile/parser.js';
 import { readImileStationReturns } from '../imile/status.js';
 import { IMILE_RECEIVER, LIST_PLACE, RECEIVER } from './identity.js';
-import { isJsExpressDepotReceipt, jsExpressEnglish, jsExpressStage } from './status.js';
+import { isJsExpressDepotReceipt, isJsExpressGap, jsExpressEnglish, jsExpressStage } from './status.js';
 import { uspsScanZone } from '../usps/clock.js';
 import { isUspsRedeliveryReminder } from '../usps/status.js';
 
@@ -400,11 +400,15 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
 
   // Oldest first: the depot's receipt keeps the stage of the scan before it with no source of its own. Before a round
   // the parcel is in transit; after a missed delivery it is back from that round, waiting for the next one or for the
-  // recipient's request. USPS's reminder to book a redelivery is a notice that keeps it too.
+  // recipient's request. USPS's reminder to book a redelivery is a notice that keeps it too. So is, while the order
+  // alone registers the parcel, a row the map records as moving nothing: read by its words alone, a partner's
+  // "Processed", its record of the parcel's data filed before JS Express's collection, came as a move before it.
   let previous: Stage | undefined;
   for (const event of [...events].reverse()) {
     const wording = event.description ?? '';
-    if (previous && (isJsExpressDepotReceipt(wording) || isUspsRedeliveryReminder(wording))) Object.assign(event, { stage: previous, stage_source: 'none' });
+    const notice = isJsExpressDepotReceipt(wording) || isUspsRedeliveryReminder(wording)
+      || (previous === 'registered' && !event.stage && isJsExpressGap(wording));
+    if (previous && notice) Object.assign(event, { stage: previous, stage_source: 'none' });
     // A note mapped as pending, such as the call to the recipient, keeps the stage before it too.
     if (event.stage !== 'pending') previous = (event.stage as Stage | undefined) ?? previous;
   }
