@@ -138,6 +138,24 @@ describe('SpeedPAK response projection', () => {
     expect(sameInstantIdentityPolicy('speedpak', { supportsScanMatching: true })).toMatchObject({ relabelledFrom: 'UTC' });
   });
 
+  it("keeps the instant SpeedPAK gives a scan of bpost's, or of La Poste's after it, relayed under a zero offset", () => {
+    const payload = fixture();
+    const trace = (oprTime: string, oprTimeZone: string, oprTimestamp: number, eventDesc: string, oprCity: string, oprCountry: string) =>
+      ({ eventDesc, oprCity, oprCountry, oprTime, oprTimeZone, oprTimestamp });
+    payload.result.waybills[0].traces = [
+      trace('2026-12-05 11:24:21', '0', Date.UTC(2026, 11, 5, 11, 24, 21), 'DELIVERED', 'FR', 'FR'),
+      trace('2026-12-01 06:12:03', '0', Date.UTC(2026, 11, 1, 6, 12, 3), 'PARCEL IS HANDLED', 'BE', 'FR'),
+      trace('2026-11-23 14:30:19', '8', Date.UTC(2026, 10, 23, 6, 30, 19), 'LM Carrier: [Bpost] , LM tracking No.: [CE000000000BE]', '', ''),
+    ];
+    payload.result.waybills[0].lastStatus = 'DELIVERED';
+    // La Poste's own tracker has the delivery at 12:24:29+01:00.
+    expect(parseSpeedpak(payload, NUMBER).events?.map(({ time, time_zone, time_zone_basis }) => [time, time_zone, time_zone_basis])).toEqual([
+      ['2026-12-05T11:24:21Z', undefined, undefined],
+      ['2026-12-01T06:12:03Z', undefined, undefined],
+      ['2026-11-23T06:30:19Z', undefined, undefined],
+    ]);
+  });
+
   it('keeps a destination hand-off\'s departures and arrivals moving by their labels', () => {
     const payload = fixture();
     const traces = payload.result.waybills[0].traces;

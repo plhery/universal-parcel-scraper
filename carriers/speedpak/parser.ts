@@ -13,18 +13,22 @@ import { speedpakPlace, withoutRoutingPrefix } from './wording.js';
 const PROVIDER = 'SpeedPAK';
 // A partner's departure for the destination country, which a scan with no city of its own places in that country.
 const DEPARTURE_TO_DESTINATION = /^departure to (?:the )?country of destination\b/i;
+// Last-mile carriers whose scans SpeedPAK relays under "0" at their UTC instant. Read on the place's clock,
+// bpost's scans, and La Poste's after them, came an hour before La Poste's own times and bpost's own copy.
+const UTC_RELAYS = new Set(['bpost']);
 
 /**
  * When a scan happened: the instant SpeedPAK gives (`oprTimestamp`), which is the clock it shows (`oprTime`)
  * under the offset it states (`oprTimeZone`, in hours). A partner's scan it relays under "0" keeps the
  * partner's wall clock: PostNL's collection at the airport came at 10:39 "0" where PostNL's own feed, through
  * Spring GDS, has 10:39 +01:00, and the Czech post's scans agreed with Spring GDS's at their digits on Prague's
- * clock. Such a scan at a place in a country that keeps one clock is read on that clock.
+ * clock. Such a scan at a place in a country that keeps one clock is read on that clock. A last-mile
+ * carrier of `UTC_RELAYS` has its scans relayed at their instant (`utc`).
  */
-function scanTime(row: Record<string, unknown>, location: string): Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zone_basis'> | null {
+function scanTime(row: Record<string, unknown>, location: string, utc: boolean): Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zone_basis'> | null {
   const stated = epochMillisTime(row.oprTimestamp);
   const shown = clean(row.oprTime);
-  const relayed = (row.oprTimeZone === 0 || clean(row.oprTimeZone) === '0') && !!shown && !!stated?.iso.startsWith(shown.replace(' ', 'T'));
+  const relayed = !utc && (row.oprTimeZone === 0 || clean(row.oprTimeZone) === '0') && !!shown && !!stated?.iso.startsWith(shown.replace(' ', 'T'));
   const zone = relayed ? countryTimeZone(countryCode(location.split(',').at(-1)?.trim())) : null;
   const local = zone ? zonedTime(shown, 'yyyy-MM-dd HH:mm:ss', zone) : null;
   if (zone && local) return { time: local.iso, time_zone: zone, time_zone_basis: 'place' };
@@ -60,17 +64,21 @@ export function parseSpeedpak(payload: unknown, rawNumber: string): CarrierResul
   const handoffs = new Map<string, string>();
   for (const row of shipment.traces) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'SpeedPAK returned an invalid history row');
+    for (const text of [clean(row.eventDesc), clean(row.eventDescCn)].map(withoutRoutingPrefix)) {
+      const handoff = HANDOFF.exec(text);
+      if (handoff) handoffs.set(handoff[2]!, handoff[1]!.trim());
+    }
+  }
+  const partners = new Set(handoffs.values());
+  const utc = partners.size > 0 && [...partners].every(name => UTC_RELAYS.has(carrierIdFromPartner(name) ?? ''));
+  for (const row of shipment.traces as Record<string, unknown>[]) {
     const description = withoutRoutingPrefix(clean(row.eventDesc));
     if (!description) throw new SchemaError(PROVIDER, 'SpeedPAK returned an empty scan description');
     const mapped = speedpakScanStatus(description, clean(row.eventDescCn));
     const place = speedpakPlace(clean(row.oprCity), clean(row.oprCountry));
     // That country is where the parcel goes, not where it was.
     const location = DEPARTURE_TO_DESTINATION.test(description) && place === clean(row.oprCountry) ? '' : place;
-    const time = scanTime(row, location);
-    for (const text of [description, withoutRoutingPrefix(clean(row.eventDescCn))]) {
-      const handoff = HANDOFF.exec(text);
-      if (handoff) handoffs.set(handoff[2]!, handoff[1]!.trim());
-    }
+    const time = scanTime(row, location, utc);
     const event: CarrierEvent = { description: speedpakEnglish(description) ?? withoutHandoffReference(description), ...(time ?? { provider_time_text: clean(row.oprTime) || undefined }),
       ...(location ? { location } : {}), ...(mapped ? { stage: mapped.stage, stage_source: 'carrier_map' } : {}) };
     if (!events.some(previous => JSON.stringify(previous) === JSON.stringify(event))) events.push(event);
