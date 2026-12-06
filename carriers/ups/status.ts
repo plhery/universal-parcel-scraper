@@ -99,12 +99,13 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // a delay for events outside UPS's control, one UPS's operating conditions may cause (3C, and UK with the same
   // wording; 2Y adds a business day's delay), a business day's delay given without a reason (08, C6), a late UPS trailer's arrival delaying the delivery (17),
   // delays in transit (DU), a package that did not reach the next UPS facility as expected (6E), a delivery
-  // rescheduled for holiday closures (AZ), which can end a round without an attempt, and a trailer UPS could not
-  // dispatch on time (4K), its departure scan next.
+  // rescheduled for holiday closures (AZ), which can end a round without an attempt, a trailer UPS could not
+  // dispatch on time (4K, its departure scan next, and 2Z with a business day's delay), and a railroad's mechanical
+  // failure delaying the delivery (23).
   ['18', 'in_transit'], ['Q5', 'in_transit'], ['E3', 'in_transit'], ['2U', 'in_transit'], ['RF', 'in_transit'],
   ['DJ', 'in_transit'], ['RY', 'in_transit'], ['8Y', 'in_transit'], ['C5', 'in_transit'], ['3C', 'in_transit'], ['UK', 'in_transit'], ['2Y', 'in_transit'],
   ['08', 'in_transit'], ['C6', 'in_transit'], ['17', 'in_transit'], ['DU', 'in_transit'], ['6E', 'in_transit'], ['AZ', 'in_transit'],
-  ['4K', 'in_transit'],
+  ['4K', 'in_transit'], ['2Z', 'in_transit'], ['23', 'in_transit'],
   // Address corrections, redirects and receiver requests, including a
   // delivery to an access point that is still pending or only confirmed, and
   // one to the receiver's address instead of the access point, the receiver's request for another day, and the parcel

@@ -2578,6 +2578,8 @@ describe('declared status maps', () => {
   it("answers the national carriers' scans Peek recorded unmapped by their own maps, and their notices as gaps", () => {
     for (const [carrier, code, wording, stage] of [
       ['ups', '4K', 'We were unable to dispatch the trailer on time. This may cause a delay.', 'in_transit'],
+      ['ups', '2Z', 'We were unable to dispatch the trailer on time. This may cause a delay. / Delivery will be delayed by one business day.', 'in_transit'],
+      ['ups', '23', "A railroad mechanical failure has delayed delivery. We're working to deliver your package as soon as possible.", 'in_transit'],
       ['ups', 'XV', "Your shipment's international documents are needing commodity classification. If you are the sender, please submit valid documents to resume the transit journey.", 'customs'],
       ['ups', 'KR', 'The receiver does not want the product and refused the delivery.', 'exception'],
       ['ups', '51', 'We tried to deliver the package, but were unable to receive payment. A second attempt will be made the next business day', 'failed_attempt'],
