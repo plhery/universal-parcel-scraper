@@ -116,7 +116,9 @@ carrier.
   as J&T China's "快件已由…快递员…送达菜鸟驿站暂存", which reads as waiting for pickup under
   `Delivered_Other` too. `Delivered_Other` also yields to such a leg and to the delivering office's
   arrival, as HuaHan files its copies of USPS's "Arrived at USPS Facility" and "Arrived at Post
-  Office" before the round.
+  Office" before the round, and to a drop at a pickup point, as GLS's "delivered at the
+  ParcelShop", which waits for pickup. USPS's "delivered to a parcel locker" stays the delivery:
+  that locker belongs to the recipient's address.
   Shipment-level `Expired` is never a scan and never means lost.
 - Times: `time_utc`, else `time_iso`, and both must carry an offset. When both parse but name
   different instants, `time_iso`, the clock and offset 17TRACK shows, wins: on India Post's legs

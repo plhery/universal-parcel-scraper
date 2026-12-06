@@ -900,6 +900,28 @@ describe('17TRACK result parsing', () => {
       .toBe('2026-12-05T12:52:00.000Z');
   });
 
+  it("reads GLS's drop at a ParcelShop, which 17TRACK files under the delivery's code, as waiting for pickup", () => {
+    const row = (time: string, description: string, sub_status: string) => ({
+      time_iso: `${time}+01:00`, time_utc: null, time_raw: { date: time.slice(0, 10), time: time.slice(11), timezone: '+01:00' },
+      description, location: '', stage: sub_status.split('_')[0], sub_status });
+    const reply = (events: unknown[], key = 100005, name = 'GLS'): Payload => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'Delivered' }, tracking: { providers: [{ provider: { key, name, country: 'DE' }, events }] } } }] });
+    const parsed = parse17TrackResponse(reply([
+      row('2026-12-04T08:31:00', 'The parcel has been delivered at the ParcelShop. Please check "Shipment Information" section to find the address.',
+        'Delivered_Other'),
+      row('2026-12-04T04:59:00', 'The parcel is expected to be delivered during the day.', 'OutForDelivery_Other'),
+    ]), number);
+    expect(parsed.events?.map((event) => [event.stage, event.stage_source])).toEqual([
+      ['ready_for_pickup', 'wording:language'], ['out_for_delivery', 'carrier_map']]);
+    expect(parsed).toMatchObject({ current_stage: 'ready_for_pickup' });
+    // A delivery to the recipient, or USPS's to the parcel locker of the recipient's address, stays the delivery.
+    for (const description of ['The parcel has been delivered.', 'Delivered, Parcel Locker -> Your item was delivered to a parcel locker at 8:14 am '
+      + 'on November 24, 2026 in SAMPLETOWN, OR.']) {
+      expect(parse17TrackResponse(reply([row('2026-12-04T08:31:00', description, 'Delivered_Other')], 21051, 'USPS'), number).events?.[0]?.stage, description)
+        .toBe('delivered');
+    }
+  });
+
   it("reads JS Express's copy of USPS's feed to the second on UTC, whatever offset it states, and USPS's legs in transit", () => {
     // 17TRACK keeps the destination's offset JS Express states: so read, USPS's arrival came after 17TRACK relayed it.
     const row = (time: string, description: string, location: string, sub_status = 'OutForDelivery_Other') => ({

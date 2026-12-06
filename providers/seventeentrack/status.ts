@@ -54,6 +54,18 @@ export function deliveryCodeOnLeg(code: string, description = ''): boolean {
   return SUB_STAGES[code] === 'delivered' && (LINE_HAUL.test(wording) || OFFICE_ARRIVAL.test(wording));
 }
 
+// A drop at a pickup point, as GLS words it: "The parcel has been delivered at the ParcelShop". A parcel locker is
+// left out: USPS's "Delivered, Parcel Locker" is the delivery, to the locker of the recipient's address.
+const PICKUP_POINT_DROP = /\bdelivered (?:at|to) (?:the |a )?(?:[\w-]+ )?(?:parcel ?shop|pick ?up point|pudo|service ?point|packstation|relay point|collection point|access point)\b/i;
+
+/**
+ * Whether a scan filed under the delivery's code is worded as a drop at a pickup point, where the parcel waits for its
+ * recipient, as 17TRACK files GLS's "delivered at the ParcelShop".
+ */
+export function deliveryCodeAtPickupPoint(code: string, description = ''): boolean {
+  return SUB_STAGES[code] === 'delivered' && PICKUP_POINT_DROP.test(description);
+}
+
 /**
  * Whether a scan 17TRACK files under the return's code is worded as a leg in transit: a leg of the return, such
  * as DHL's arrival at a parcel centre on the parcel's way back, which 17TRACK files under the code of the return.

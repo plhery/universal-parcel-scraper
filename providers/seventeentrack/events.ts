@@ -4,7 +4,7 @@ import { EXPLICIT_OFFSET_PATTERN } from '../../core/time/index.js';
 import type { Stage } from '../../generated/catalog.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { classifyEvent, event, eventStage, isMessageRow, place, text } from '../shared/result.js';
-import { deliveryCodeOnLeg, returnLeg, roundCodeOnLineHaul, SUB_STAGES, subStatusStage } from './status.js';
+import { deliveryCodeAtPickupPoint, deliveryCodeOnLeg, returnLeg, roundCodeOnLineHaul, SUB_STAGES, subStatusStage } from './status.js';
 import { chineseFinalStage, nonterminalEnglishReturn } from '../../core/status/language.js';
 import { chinaPostRelayedStage } from '../../carriers/china-post/status.js';
 import { shouwuStage } from '../../carriers/shouwu/status.js';
@@ -72,6 +72,8 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
   if (roundCodeOnLineHaul(code, parsed.description) || deliveryCodeOnLeg(code, parsed.description)) {
     Object.assign(parsed, { stage: 'in_transit', stage_source: 'wording:language' });
   }
+  // Nor does the delivery's code stage a drop at a pickup point: the parcel waits there for its recipient.
+  if (deliveryCodeAtPickupPoint(code, parsed.description)) Object.assign(parsed, { stage: 'ready_for_pickup', stage_source: 'wording:language' });
   // 17TRACK's generic transit bucket loses Swiss Post's delivery-round scan, and
   // its "Registered", the sender's data before Swiss Post has the item, as its
   // own REGISTERED status reads. Refine only that operator's precise native
