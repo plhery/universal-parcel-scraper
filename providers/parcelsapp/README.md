@@ -336,7 +336,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   never its instant (checked 2026-10-10 scan for scan: USPS's page and the "at 8:25 am" in
   the status text ParcelsApp relays; Canada Post's own digits; GOFO's US feed, which gives
   the offsets; Orange Connex's times and offsets for SpeedPAK; the EMS office clocks
-  Parcelforce and NZ Post relay; Cainiao's leg by leg, on GMT+8, +2 or +1, also under
+  Parcelforce and NZ Post relay; Cainiao's leg by leg, on GMT+8, +2 or +1, or for its linehaul
+  out of China the clock of a partner line whose own rows give the same scans as instants, also under
   EcoScooting, whose Spanish and Portuguese scans differ by an hour; MailAmericas' older
   tracker, which gave each scan its site's offset; Australia Post's own instants). Such a scan
   skips the steps above and

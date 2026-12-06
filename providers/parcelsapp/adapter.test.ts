@@ -246,7 +246,7 @@ describe('ParcelsApp YTO scans', () => {
     const parsed = parseParcelsAppResponse({ carriers: ['Cainiao', 'GFS Express'], states: [
       { date: '2026-12-05T08:59:00Z', status: 'Departed from parcel origin port', carrier: 1 },
       { date: '2026-12-02T17:31:20Z', status: 'Parcel sent', carrier: 1 },
-      { date: '2026-12-02T15:31:20Z', status: 'Arrived at departure transport hub', carrier: 0 },
+      { date: '2026-12-02T20:31:20Z', status: 'Arrived at departure transport hub', carrier: 0 },
       { date: '2026-12-02T04:33:05Z', status: 'Parcel received and inbound', carrier: 1 },
       { date: '2026-11-30T07:21:03Z', status: 'Accepted by carrier', carrier: 0 },
     ] }, number, identity());
@@ -257,6 +257,40 @@ describe('ParcelsApp YTO scans', () => {
     // Another carrier's "Parcel sent" is not GFS's.
     expect(parseParcelsAppResponse({ carriers: ['Example Parcel Co'], states: [{ date: '2026-12-02T17:31:20Z', status: 'Parcel sent', carrier: 0 }] },
       number, identity()).events?.[0]?.stage).not.toBe('in_transit');
+  });
+
+  it("dates Cainiao's linehaul steps on the partner line's clock when the line gives the same scan at its instant", () => {
+    // Shape of ParcelsApp's copy of a parcel GFS Express flies to Saudi Arabia: Cainiao's tracker states its arrival at the
+    // departure hub and its flight out on GMT+3, and GFS's own scans of them come at those digits on Riyadh's clock.
+    const states = [
+      { date: '2026-12-06T00:18:00Z', status: 'Arrived at linehaul office', carrier: 0 },
+      { date: '2026-12-05T21:18:00Z', status: 'Arrive at the port of destination', carrier: 1 },
+      { date: '2026-12-05T14:59:00Z', status: 'Leaving from departure country/region', carrier: 0 },
+      { date: '2026-12-05T11:59:00Z', status: 'Departed from parcel origin port', carrier: 1 },
+      { date: '2026-12-02T23:31:20Z', status: 'Arrived at departure transport hub', carrier: 0 },
+      { date: '2026-12-02T20:31:20Z', status: 'Parcel sent', carrier: 1 },
+      { date: '2026-11-30T15:21:03Z', status: 'Accepted by carrier', carrier: 0 },
+    ];
+    const times = (rows: typeof states) => Object.fromEntries(parseParcelsAppResponse({ carriers: ['Cainiao', 'GFS Express'],
+      destination: 'Saudi Arabia', states: rows }, number, identity()).events?.map((event) => [event.description, event.time]) ?? []);
+    const instant = (time: unknown) => (typeof time === 'string' ? new Date(time).toISOString() : time);
+    const read = times(states);
+    expect(Object.fromEntries(Object.entries(read).map(([description, time]) => [description, instant(time)]))).toEqual({
+      'Arrived at linehaul office': '2026-12-05T21:18:00.000Z', 'Arrive at the port of destination': '2026-12-05T21:18:00.000Z',
+      'Leaving from departure country/region': '2026-12-05T11:59:00.000Z', 'Departed from parcel origin port': '2026-12-05T11:59:00.000Z',
+      'Arrived at departure transport hub': '2026-12-02T20:31:20.000Z', 'Parcel sent': '2026-12-02T20:31:20.000Z',
+      // Cainiao's sorting centres stay on China's clock.
+      'Accepted by carrier': '2026-11-30T07:21:03.000Z',
+    });
+    // Without the line's scan at the digits, Cainiao's own linehaul stays on China's clock.
+    const alone = times(states.filter((state) => state.carrier === 0));
+    expect(instant(alone['Arrived at departure transport hub'])).toBe('2026-12-02T15:31:20.000Z');
+    expect(instant(alone['Leaving from departure country/region'])).toBe('2026-12-05T06:59:00.000Z');
+    // Nor do digits at a minute's first second, nor China's own eight hours, move it.
+    const minute = times(states.map((state) => ({ ...state, date: state.date.replace(':31:20Z', ':31:00Z') })));
+    expect(instant(minute['Arrived at departure transport hub'])).toBe('2026-12-02T15:31:00.000Z');
+    const china = times(states.map((state) => (state.status === 'Parcel sent' ? { ...state, date: '2026-12-02T15:31:20Z' } : state)));
+    expect(instant(china['Arrived at departure transport hub'])).toBe('2026-12-02T15:31:20.000Z');
   });
 
   it("reads BRT's relayed Italian labels by its own map, and DPD's Italian arrival at the delivery depot", () => {

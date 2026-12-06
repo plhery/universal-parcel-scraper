@@ -28,9 +28,9 @@ GFS writes the import clearance in steps. "Customs Clearance Completed" and "Fin
 customs for GFS's warehouse. The map reads all four as transit, where the shared rules read the
 last two as customs steps. "Data Registed" is GFS's spelling.
 
-ParcelsApp relays GFS's rows under GFS's name beside Cainiao's, and this map reads them, as it
-does "Parcel received and inbound" and "Parcel sent" at GFS's warehouse at origin, which the
-shared rules leave unread.
+ParcelsApp relays GFS's rows under GFS's name beside Cainiao's, at their instants under its UTC
+label, and this map reads them, as it does "Parcel received and inbound" and "Parcel sent" at
+GFS's warehouse at origin, which the shared rules leave unread.
 
 A parcel GFS sends by air itself has the flight's rows after its warehouse's: the airline's
 acceptance, the flight's estimates, its departure and its arrival. The map reads them all as

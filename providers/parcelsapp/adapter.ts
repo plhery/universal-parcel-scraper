@@ -1738,6 +1738,9 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // USPS delivered, its receipt and departure at a facility came at the minutes USPS states for the same
   // scans with the facility's offset. Read on its Utah base's clock, the catalog's, they came 7 hours late.
   if (carrier === 'international-bridge') return 'UTC';
+  // So are GFS Express's: its departure from Hong Kong and arrival at the Saudi port came at the epoch seconds of GFS
+  // Express's own feed. Read on Riyadh's clock, the catalog's, they came three hours early.
+  if (carrier === 'gfs-express') return 'UTC';
   if (carrier === 'correios-br') return CORREIOS_BRAZIL_CLOCK;
   if (carrier === 'spx-br') return SHOPEE_BRAZIL_CLOCK;
   // FedEx International Connect's catalog clock, London's, is only its British hub's: its tracker writes each scan on
@@ -2311,6 +2314,43 @@ function yunExpressOriginZones(items: readonly { name: unknown; date: unknown; l
     if (leg[at] && !item.offset && (!zone.zone || zone.step === 'routing' || (item.guessed && zone.step === 'carrier'))) found[index] = leg[at]!;
   });
   return found;
+}
+
+// Cainiao's linehaul steps out of China, which it dates on China's clock on its own lines (`CAINIAO_CHINA_LEG`).
+const CAINIAO_LINEHAUL = wordings(['arrived at departure transport hub', '(?:leaving|left) from departure country/region']);
+
+/**
+ * The clock of Cainiao's linehaul steps out of China when a partner line flies the parcel: the line's. Cainiao's
+ * own tracker states GFS Express's arrival at the departure hub and its flight out on GMT+3, the clock of the
+ * line's Saudi destination, and GFS Express's feed gives the same scans at those digits on Riyadh's clock; read on
+ * China's, they came five hours early. A linehaul step whose digits another network's scan with an instant (an offset
+ * of its own, or a network whose rows are instants under ParcelsApp's UTC label) shows to the second, not a minute's
+ * first, a whole number of quarter hours away, other than none and China's eight hours, gives that offset to every
+ * linehaul step of Cainiao's in the reply, when the scans show one offset.
+ */
+function cainiaoLineZones(items: readonly { name: unknown; date: unknown; wording: string; wallClock: boolean; offset: string | null | undefined }[],
+  zones: readonly { zone: string | null; step: ZoneStep }[]): (string | null)[] {
+  const linehaul = (item: typeof items[number]) => nameKey(item.name) === 'cainiao' && CAINIAO_LINEHAUL.test(item.wording.trim());
+  const instants = items.flatMap((item, index) => {
+    const { zone } = zones[index]!;
+    const parsed = nameKey(item.name) !== 'cainiao' && (item.offset || (!item.wallClock && zone === 'UTC'))
+      ? DateTime.fromISO(String(item.date).trim(), { setZone: true }) : null;
+    return parsed?.isValid ? [parsed.toMillis()] : [];
+  });
+  const offsets = new Set<number>();
+  for (const item of items) {
+    const wall = linehaul(item) ? mislabeledWallTime(item.date) : null;
+    if (!wall || /:00(?:\.0+)?$/.test(wall)) continue;
+    const digits = DateTime.fromISO(wall, { zone: 'UTC' }).toMillis();
+    for (const instant of instants) {
+      const minutes = (digits - instant) / 60_000;
+      if (Number.isInteger(minutes / 15) && Math.abs(minutes) <= 14 * 60 && minutes !== 0 && minutes !== 8 * 60) offsets.add(minutes);
+    }
+  }
+  const [offset] = offsets.size === 1 ? [...offsets] : [];
+  const zone = offset === undefined ? null
+    : `UTC${offset < 0 ? '-' : '+'}${String(Math.floor(Math.abs(offset) / 60)).padStart(2, '0')}:${String(Math.abs(offset) % 60).padStart(2, '0')}`;
+  return items.map((item) => (zone && linehaul(item) && !item.offset ? zone : null));
 }
 
 function relayTwinZones(items: readonly { name: unknown; date: unknown; location: string; offset: string | null | undefined }[],
@@ -2891,6 +2931,7 @@ function parseHistory(payload: unknown, trackingNumber: string, timezone: string
   chinaPostTwinZones(entries, zones.map(({ zone }) => zone), destination)
     .forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'copy' }; });
   relayTwinZones(entries, zones).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'copy' }; });
+  cainiaoLineZones(entries, zones).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'copy' }; });
   postalTwinZones(entries, zones, origin).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'copy' }; });
   yunExpressDestinationZones(entries, zones, destination).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'borrowed' }; });
   yunExpressOriginZones(entries, zones).forEach((zone, index) => { if (zone) zones[index] = { zone, step: 'borrowed' }; });
