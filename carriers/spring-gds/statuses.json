@@ -419,6 +419,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
       "note": "The same line's departure (its code 222), recorded without a category."
+    },
+    {
+      "code": "2024/preparing",
+      "wording": "The item is ready for transport to the last mile carrier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-30",
+      "note": "Status 2024 in the Preparing category: Spring's hub readies the item to leave after processing it (3179), so it reads as in transit by its number, as a universal provider's copy of it does."
     }
   ]
 }

@@ -852,8 +852,10 @@ describe('PostNL domestic tracker', () => {
     expect(postNLStatus('Transit', 'Synthetic relayed wording', '3116')).toEqual({ status: 'in_transit', stage: 'accepted' });
   });
 
-  it('reads the sorting centre\'s processing under Preparing as in transit, and the category\'s other statuses as registered', () => {
+  it('reads the sorting centre\'s processing under Preparing, and the item readied after it, as in transit, and the category\'s other statuses as registered', () => {
     expect(statusMap.stage('3179/preparing', 'Item is being processed')).toBe('in_transit');
+    // Status 2024 follows the hub's processing: a universal provider's copy of it, without the history, reads the same.
+    expect(statusMap.stage('2024/preparing', 'The item is ready for transport to the last mile carrier')).toBe('in_transit');
     expect(postNLStatus('Preparing', 'Item is being processed', '3179')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(statusMap.stage('1239/preparing', 'The item is ready for shipment')).toBe('registered');
     expect(statusMap.stage('2004/preparing', 'The Item is at the shippers warehouse')).toBe('registered');

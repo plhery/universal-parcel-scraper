@@ -67,11 +67,12 @@ const LABEL_STATUS = new Map<string, ReadonlyMap<string, ClassifiedStatus>>([
  * acceptance centre's receipt and 3116 the bulk handover, and a universal provider relays 3116 as
  * "Arrive at transit country or district". Under Preparing, whose other statuses come before PostNL
  * has the item, 3179 ("Item is being processed") is the sorting centre's step after the acceptance,
- * seconds before 3178 bags the item.
+ * seconds before 3178 bags the item, and 2024 ("The item is ready for transport to the last mile
+ * carrier") follows it there, the item readied to leave: in transit whether or not the history shows 3179.
  */
 const CODE_STATUS = new Map<string, ReadonlyMap<string, ClassifiedStatus>>([
   ['transit', new Map(['173', '3116'].map((code): [string, ClassifiedStatus] => [code, { status: 'in_transit', stage: 'accepted' }]))],
-  ['preparing', new Map([['3179', IN_TRANSIT]])],
+  ['preparing', new Map(['3179', '2024'].map((code): [string, ClassifiedStatus] => [code, IN_TRANSIT]))],
 ]);
 
 /** A category as the maps key it: trimmed, in lower case. */
