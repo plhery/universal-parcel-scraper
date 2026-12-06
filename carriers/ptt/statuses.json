@@ -29,6 +29,7 @@
     {"wording": "Gonderi gumruk bilgileri kayit edildi (Gelen) TRANSFER SÜRECİNDE", "stage": "customs", "language": "tr", "confirmedBy": "live", "note": "Abroad: the item's customs details were recorded."},
     {"wording": "Gonderi gumruge sevk edildi (Gelen) TRANSFER SÜRECİNDE", "stage": "customs", "language": "tr", "confirmedBy": "live", "note": "Abroad: sent to customs."},
     {"wording": "Gonderi gumrukten çıktı (Gelen) TRANSFER SÜRECİNDE", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Abroad: released from customs."},
-    {"wording": "Gönderi Yurt Içi Merkezine Sevk Edildi TRANSFER SÜRECİNDE", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Abroad: sent on to a domestic centre of the destination country."}
+    {"wording": "Gönderi Yurt Içi Merkezine Sevk Edildi TRANSFER SÜRECİNDE", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Abroad: sent on to a domestic centre of the destination country."},
+    {"wording": "Gonderi yurt disina sevk edildi (Giden) The item was forwarded to the destination country (Otb)", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "Outgoing: PTT's exchange office sent the item on to the destination country, with the English wording beside it."}
   ]
 }
