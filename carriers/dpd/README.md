@@ -111,8 +111,10 @@ signal.
   reading leaves it out; one without a readable day stays, since nothing else
   keeps its words.
 - Some scans are notices, not movements. `MSDLX`, DPD failing to send the
-  delivery details, reads like a failed round to the shared wording rules.
-  `ENA`, `ENV` and `ENZ` (DPD's internal data exchange), `SPE` (a delivery estimate), `MSDLO`
+  delivery details, reads like a failed round to the shared wording rules, and
+  `DOMSDLX`, DPD failing to send the notice that the parcel waits at a pickup
+  point, reads as waiting there though it also comes between the sender's
+  hand-in at the point and the driver's collection. `ENA`, `ENV` and `ENZ` (DPD's internal data exchange), `SPE` (a delivery estimate), `MSDLO`
   (the emailed notice for the delivery round), `MIDLI`, `MII` and `MIA` (the
   recipient's delivery instruction and its receipt) and `OTHER` (the guest
   API's catch-all) read as in transit, even while DPD has only the label. Each

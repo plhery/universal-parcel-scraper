@@ -410,6 +410,26 @@ describe('DPD verified guest payload', () => {
     ]);
   });
 
+  it("keeps the stage of the hand-in at a pickup point before DPD's failed notice that the parcel is available there", () => {
+    const scan = (time: string, eventType: string, translation: string) => ({
+      date: '2026-11-30', time, city: 'Example', country: 'NL', translation, eventType,
+    });
+    const result = parseDPDTrackingApi({
+      parcelNumber: TRACKING_NUMBER,
+      status: { description: 'IN_TRANSIT' },
+      parcelHistory: [],
+      parcelEvents: [
+        scan('13:54:00', 'DOPKY', 'Your parcel has been dropped off in the retrieval point'),
+        scan('14:00:00', 'DOMSDLX', "We couldn't send you a notification informing you that your parcel is available at the retrieval point"),
+        scan('14:01:00', 'DODEH', 'Your parcel has been collected by the driver from the retrieval point'),
+      ],
+    }, TRACKING_NUMBER, true);
+
+    expect(result.events?.map((event) => [event.provider_code, event.stage, event.stage_source])).toEqual([
+      ['DODEH', 'in_transit', undefined], ['DOMSDLX', 'accepted', 'none'], ['DOPKY', 'accepted', undefined],
+    ]);
+  });
+
   it('keeps the stage of the scan before DPD’s internal data exchange, which no rule reads', () => {
     const scan = (time: string, eventType: string, translation: string) => ({
       date: '2026-10-19', time, city: 'Example', country: 'DE', translation, eventType,
@@ -947,7 +967,7 @@ describe('DPD status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'dpd-de', providerCode: 'CNA', description: 'We received your parcel data' })).toEqual({ kind: 'mapped', stage: 'registered' });
     // ORI and SPL are left to their wording, like their PARCEL_HANDED and
     // IN_TRANSIT twins; notices and estimates are no scan, nor the proofs of delivery.
-    for (const code of ['ORI', 'SPL', 'SPE', 'MSDLO', 'MSDLX', 'MSO', 'MIDLI', 'MIA', 'MII', 'ENA', 'DEYY', 'DODEYY', 'XYZ', '', 'CONSTRUCTOR', '__proto__']) {
+    for (const code of ['ORI', 'SPL', 'SPE', 'MSDLO', 'MSDLX', 'DOMSDLX', 'MSO', 'MIDLI', 'MIA', 'MII', 'ENA', 'DEYY', 'DODEYY', 'XYZ', '', 'CONSTRUCTOR', '__proto__']) {
       expect(scanStage(code)).toBeNull();
     }
   });
