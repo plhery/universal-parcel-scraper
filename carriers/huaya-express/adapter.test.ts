@@ -9,7 +9,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, HuayaTracker } from './adapter.js';
 import { HUAYA_ORIGIN, parseHuayaPage, parseHuayaTrack } from './parser.js';
-import { ENTRIES, statusMap } from './status.js';
+import { ENTRIES, isHuayaUkRow, statusMap } from './status.js';
 
 const NUMBER = 'HYYT999999999980GZ';
 const UNKNOWN = 'HYYT990000000009GZ';
@@ -271,6 +271,41 @@ describe('Huaya Express tracking adapter', () => {
     const elsewhere = parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T00:00:00Z'))!;
     expect(elsewhere.events![0]).toMatchObject({ local_time: '2026-12-10T16:05:12' });
     expect(elsewhere.events![0]!.time).toBeUndefined();
+  });
+
+  it('dates the British last mile’s rows at a Royal Mail office on the UK’s clock, on a parcel to the United Kingdom', () => {
+    const reply = structuredClone(fixture('track')) as [{ data: [{ consigneeCountry: string; trackDetails: Record<string, string>[] }] }];
+    const record = reply[0].data[0];
+    const template = record.trackDetails.at(-1)!;
+    const row = (date: string, created: string, content: string, location: string) =>
+      ({ ...template, track_date: date, track_createdate: created, track_content: content, track_location: location, track_kind: '' });
+    record.consigneeCountry = 'GB';
+    // Newest first. Each British row was written at the platform's first or second 4-hourly poll after its British
+    // time; on Beijing time the delivery office would say "Due for delivery today" at 23:05 the night before.
+    record.trackDetails = [
+      row('2026-12-10 14:20:05', '2026-12-10 23:00:10', 'Delivered', 'Sampleford DO'),
+      row('2026-12-10 08:30:00', '2026-12-10 19:00:03', 'Shipment Data Processed', 'GB'),
+      row('2026-12-10 07:05:44', '2026-12-10 19:00:03', 'Due for delivery today', 'Sampleford DO'),
+      row('2026-12-10 03:40:12', '2026-12-10 15:00:02', 'Accepted at', 'Exampleton MC'),
+      row('2026-12-08 18:30:20', '2026-12-09 07:00:04', 'Accepted at', 'PSC Sampleton'),
+      row('2026-12-04 23:44:41', '2026-12-04 23:44:41', '到达收货点', '广州'),
+    ];
+    const result = parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T00:00:00Z'))!;
+    expect(result).toMatchObject({ current_stage: 'delivered', last_update: '2026-12-10T14:20:05+00:00' });
+    expect(result.events!.map(({ time, local_time, time_zone, location, stage, stage_source }) =>
+      [time, local_time, time_zone, location, stage, stage_source])).toEqual([
+      ['2026-12-10T14:20:05+00:00', '2026-12-10T14:20:05', 'Europe/London', 'Sampleford DO', 'delivered', 'carrier_map'],
+      [undefined, '2026-12-10T08:30:00', undefined, 'GB', 'in_transit', 'carrier_map'],
+      ['2026-12-10T07:05:44+00:00', '2026-12-10T07:05:44', 'Europe/London', 'Sampleford DO', 'out_for_delivery', 'carrier_map'],
+      ['2026-12-10T03:40:12+00:00', '2026-12-10T03:40:12', 'Europe/London', 'Exampleton MC', 'in_transit', 'carrier_map'],
+      ['2026-12-08T18:30:20+00:00', '2026-12-08T18:30:20', 'Europe/London', 'PSC Sampleton', 'in_transit', 'carrier_map'],
+      ['2026-12-04T23:44:41+08:00', undefined, undefined, '广州', 'accepted', 'carrier_map'],
+    ]);
+    // The same rows on a parcel to another country keep their wall clocks, for the place to date.
+    record.consigneeCountry = 'IE';
+    expect(parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T00:00:00Z'))!.events![0]).toMatchObject({ local_time: '2026-12-10T14:20:05' });
+    expect(isHuayaUkRow('到达收货点', 'PSC Sampleton')).toBe(false);
+    expect(isHuayaUkRow('Delivered', 'Sampleford')).toBe(false);
   });
 
   it('dates the rows it copies from J&T Express Mexico on J&T’s clock, whatever their towns, sites, courier and phone', () => {

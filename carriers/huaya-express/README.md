@@ -56,6 +56,11 @@ browser is needed.
   in Italian, and come on Italy's clock: each is written at the platform's next 4-hourly poll after
   its Italian time, where Beijing time would put it seven hours early. On a parcel to Italy they are
   dated on Rome's zone; elsewhere they keep their wall clocks for the place to date.
+- On the line into the United Kingdom the last mile's rows name a Royal Mail office ("<town> MC",
+  "<town> DO", "PSC <town>") and come on the UK's clock: each is written at the platform's first
+  or second 4-hourly poll after its British time, where Beijing time would put "Due for delivery
+  today" at eleven the night before. On a parcel to the United Kingdom they are dated on London's
+  zone; elsewhere they keep their wall clocks for the place to date.
 - Other scan times are wall clocks without an offset on the platform's Beijing clock and are read
   on it; a row dated after the lookup is held back.
 - 17TRACK names the forwarder GZHY, which is kept as an alias.
