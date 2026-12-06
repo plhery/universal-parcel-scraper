@@ -103,6 +103,13 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   second, whatever Madrid's offset, as CNE relays them: they are read so, whatever offset the row
   states. The newest row's instant, when it has one, is the last update, and a dated delivery's
   is the delivery time.
+- JS Express adds rows of its own between real scans, marked `is_add`: "Domestic allocation has
+  begun" 48 hours after the outbound sorting in China, the customs agent's queue 48 hours after a
+  notice of arrival, and the destination courier's steps ("Local courier has received the parcel",
+  "Being processed at local sorting center" and the rest) every 72 hours after the hand-over to that
+  courier. Without a place, such a row is dated at the offset it states, China's: it then comes a
+  whole number of hours after its real scan. On the destination's clock it would come seven hours late
+  in Poland or Hungary in winter, and fourteen on Chicago's, after a notice at O'Hare.
 - JS Express's own rows and its partners' share the history in their partners' words. A
   destination courier's wording repeats the place with its province, as "Delivered (Sample Town,
   ON)": the adapter moves it into the location, so the wording stays the same from town to town.

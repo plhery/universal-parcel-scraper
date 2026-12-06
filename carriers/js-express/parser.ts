@@ -229,10 +229,14 @@ function destinationInstant(local: string, offset: string, country: string | nul
 /**
  * The time of J&T Express Germany's rows: their wall clock at the offset they state gives the instant J&T Express
  * Germany's own tracker gives the same scan, to the second, shown on Berlin's clock. Neither that wall clock nor
- * that offset is Germany's; read as Berlin's wall clock, its scans would come two hours early.
+ * that offset is Germany's; read as Berlin's wall clock, its scans would come two hours early. A row JS Express adds
+ * itself (`is_add`) without a place is at the offset it states too: China's, a whole number of hours after a real
+ * scan, as its steps for the destination courier every 72 hours after the hand-over.
  */
-function statedInstant(local: string, offset: string, description: string): string | undefined {
-  return OFFSET.test(offset) && isJAndTGermanyCopy(description) ? jAndTGermanyCopyTime(local, offset) : undefined;
+function statedInstant(local: string, offset: string, description: string, added: boolean): string | undefined {
+  if (!OFFSET.test(offset)) return undefined;
+  if (isJAndTGermanyCopy(description)) return jAndTGermanyCopyTime(local, offset);
+  return added ? DateTime.fromISO(local + offset, { setZone: true }).toISO({ suppressMilliseconds: true }) ?? undefined : undefined;
 }
 
 /** An optional string a row can carry; anything else counts as none. */
@@ -341,7 +345,7 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
   const destination = text(waybill, 'country', 60);
   const country = countryCode(destination);
   const seen = new Set<string>();
-  const scans: { local: string; label: string; description: string; whole: string; location: string; offset: string; code: string | null }[] = [];
+  const scans: { local: string; label: string; description: string; whole: string; location: string; offset: string; code: string | null; added: boolean }[] = [];
   for (const row of rows) {
     if (!isRecord(row) || typeof row.date !== 'string' || typeof row.status !== 'string') throw new SchemaError(PROVIDER, 'JS Express history changed');
     const label = text(row, 'address', 200);
@@ -354,20 +358,22 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     if (seen.has(key)) continue;
     seen.add(key);
     const code = optional(row, 'code');
-    scans.push({ local, label: clean(label, 120), description, whole, location, offset: optional(row, 'timeZone'), code: CODE.test(code) ? code : null });
+    // JS Express's own rows, written on its clock rather than scanned: `is_add` 1.
+    const added = row.is_add === 1 || row.is_add === '1';
+    scans.push({ local, label: clean(label, 120), description, whole, location, offset: optional(row, 'timeZone'), code: CODE.test(code) ? code : null, added });
   }
 
   const straightship = scans.some((scan) => STRAIGHTSHIP.test(scan.description));
   // USPS's feed to the second: on its towns' clocks when it writes them "Town,ST", else on UTC.
   const uspsFeed = uspsFeedOf(scans);
   const receivers = new Map<CarrierEvent, string>();
-  const events = scans.map(({ local, label, description, whole, location, offset, code }): CarrierEvent => {
-    // CTT Express's statuses come at the clock Chinese lines relay them on, whatever offset the row states.
-    const ctt = cttExpressRelayZone(description, country === 'PT');
-    const stated = ctt ? null : statedInstant(local, offset, description);
-    const zone = stated ? null : ctt ?? scanZone(local, description, location, label, straightship, uspsFeed) ?? gofoSiteZone(description, location, country);
+  const events = scans.map(({ local, label, description, whole, location, offset, code, added }): CarrierEvent => {
     // A place that is the destination's country code alone names no place within it.
     const placeless = !location || location.toUpperCase() === country;
+    // CTT Express's statuses come at the clock Chinese lines relay them on, whatever offset the row states.
+    const ctt = cttExpressRelayZone(description, country === 'PT');
+    const stated = ctt ? null : statedInstant(local, offset, description, added && placeless);
+    const zone = stated ? null : ctt ?? scanZone(local, description, location, label, straightship, uspsFeed) ?? gofoSiteZone(description, location, country);
     const time = stated ?? (zone ? isoTime(local, zone)?.iso : placeless ? destinationInstant(local, offset, country) : undefined);
     const staged = jsExpressStage(description, code);
     // Nor does it place the row: the destination courier's waybill, made in China, gives it as its address.

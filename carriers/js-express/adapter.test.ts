@@ -832,6 +832,40 @@ describe('JS Express tracking adapter', () => {
     expect(unknown.events?.[0]).toMatchObject({ provider_code: 'DSD', stage: 'delivered', stage_source: 'carrier_map' });
   });
 
+  it("dates the rows JS Express adds itself without a place at the offset they state, hours after a real scan", () => {
+    // Synthetic history shaped like JS Express's: the hand-over at the airport on Budapest's clock, then the steps JS
+    // Express adds for the destination courier (`is_add`), placeless at China's offset, each 72 hours after the last.
+    const at = (date: string, address: string, status: string, timeZone: string) => ({ ...row(date, address, status), timeZone, code: 'OIT' });
+    const added = (date: string, status: string) => ({ ...at(date, '', status, '+08:00'), is_add: 1, standardEventId: 436 });
+    const rows = [
+      added('2026-12-05 23:45:00', 'Local courier in transshipment'),
+      added('2026-12-02 23:45:00', 'Sorting completed, awaiting transshipment'),
+      added('2026-11-29 23:45:00', 'Being processed at local sorting center'),
+      added('2026-11-26 23:45:00', 'Local courier has received the parcel'),
+      at('2026-11-23 16:45:00', 'BUD', 'Delivery to local courier', '+01:00'),
+    ];
+    const result = parseJsExpress(waybill(rows, { country: 'Poland' }), DELIVERED);
+    expect(result.events?.slice(0, 4).map((event) => event.time)).toEqual([
+      '2026-12-05T23:45:00+08:00', '2026-12-02T23:45:00+08:00', '2026-11-29T23:45:00+08:00', '2026-11-26T23:45:00+08:00']);
+    // The airport's hand-over takes Budapest's clock later, from the code's place.
+    const instants = [...result.events!.slice(0, 4).map((event) => Date.parse(event.time!)), Date.parse('2026-11-23T16:45:00+01:00')];
+    expect(instants.slice(0, 4).map((instant, index) => (instant - instants[index + 1]!) / 3_600_000)).toEqual([72, 72, 72, 72]);
+    expect(result).toMatchObject({ last_update: '2026-12-05T23:45:00+08:00', current_stage: 'in_transit' });
+    // The customs agent's queue it adds 48 hours after a notice of arrival at Chicago's airport, on a parcel to a country
+    // of several clocks, is not on Chicago's clock.
+    const chicago = parseJsExpress(waybill([
+      added('2026-11-20 06:10:00', 'The customs clearance agent is queuing up to pick up the goods'),
+      at('2026-11-17 16:10:00', 'ORD', 'NOA-Notification of arrival from GHA', '-06:00'),
+    ], { country: 'United States' }), DELIVERED);
+    expect(chicago.events?.map((event) => event.time ?? event.local_time)).toEqual(['2026-11-20T06:10:00+08:00', '2026-11-17T16:10:00']);
+    // The same wording not added by JS Express keeps its wall clock at China's offset, and is on the destination's
+    // clock at its offset.
+    const scanned = parseJsExpress(waybill([at('2026-12-05 23:45:00', '', 'Local courier in transshipment', '+08:00')], { country: 'Poland' }), DELIVERED);
+    expect(scanned.events?.[0]).toMatchObject({ local_time: '2026-12-05T23:45:00' });
+    const local = parseJsExpress(waybill([at('2026-12-05 16:45:00', '', 'Local courier in transshipment', '+01:00')], { country: 'Poland' }), DELIVERED);
+    expect(local.events?.[0]?.time).toBe('2026-12-05T16:45:00+01:00');
+  });
+
   it("keeps a Colissimo leg's announced return open until the parcel is back with its sender", () => {
     const announced = parseJsExpress(withList([
       row('2026-05-03 14:00:00', 'Sample Center', "Votre Colissimo n'a pas pu vous être livré en raison d'un problème d'adresse. Il va être retourné à l'expéditeur.")]), DELIVERED);
