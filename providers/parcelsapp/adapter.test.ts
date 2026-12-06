@@ -259,6 +259,26 @@ describe('ParcelsApp YTO scans', () => {
       number, identity()).events?.[0]?.stage).not.toBe('in_transit');
   });
 
+  it("reads BRT's relayed Italian labels by its own map, and DPD's Italian arrival at the delivery depot", () => {
+    // Shape of ParcelsApp's copy of a DPD parcel BRT delivers in Italy: BRT's own Italian labels beside DPD Group's.
+    const parsed = parseParcelsAppResponse({ carriers: ['BRT Bartolini', 'DPD Group'], states: [
+      { date: '2026-10-22T12:26:00Z', status: 'CONSEGNATA', carrier: 0, location: 'EXAMPLE DEPOT (990)' },
+      { date: '2026-10-22T08:37:51+00:00', status: 'Presso il centro di consegna', carrier: 1 },
+      { date: '2026-10-22T08:37:00Z', status: 'ARRIVATA IN FILIALE', carrier: 0, location: 'EXAMPLE DEPOT (990)' },
+      { date: '2026-10-22T00:00:00Z', status: 'IN CONSEGNA', carrier: 0, location: 'EXAMPLE DEPOT (990)' },
+      { date: '2026-10-21T21:00:00Z', status: 'PARTITA', carrier: 0, location: 'EXAMPLE ORIGIN (991)' },
+      { date: '2026-10-21T18:00:00Z', status: 'RITIRATA', carrier: 0, location: 'EXAMPLE ORIGIN (991)' },
+      { date: '2026-10-19T13:07:00Z', status: 'DATI SPEDIZ. TRASMESSI A BRT', carrier: 0, location: 'EXAMPLE ORIGIN (991)' },
+    ] }, number, identity());
+    expect(Object.fromEntries(parsed.events?.map((event) => [event.description, event.stage]) ?? [])).toEqual({
+      CONSEGNATA: 'delivered', 'Presso il centro di consegna': 'in_transit', 'ARRIVATA IN FILIALE': 'in_transit', 'IN CONSEGNA': 'out_for_delivery',
+      PARTITA: 'in_transit', RITIRATA: 'accepted', 'DATI SPEDIZ. TRASMESSI A BRT': 'registered',
+    });
+    // BRT dates its round by the day alone, in Italian as in English.
+    const round = parsed.events?.find((event) => event.description === 'IN CONSEGNA');
+    expect([round?.time, round?.local_time]).toEqual([undefined, '2026-10-22']);
+  });
+
   it("reads Croatia Post's relayed labels by its own map and a post abroad on that office's clock", () => {
     // Shape of ParcelsApp's copy of Hrvatska pošta's tracker: its wall clocks under a UTC label.
     const parcel = (rows: string[][]) => parseParcelsAppResponse({ carriers: ['Croatia Post'],

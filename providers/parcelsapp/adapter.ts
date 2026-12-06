@@ -187,7 +187,7 @@ function datedOnly(name: unknown, status: string, date: unknown): string | null 
   if (!wall || !/T00:00:00(?:\.0+)?$/.test(wall)) return null;
   const key = nameKey(name);
   const step = key === 'fedex' ? /^picked\s+up$/i : key === 'usps' ? USPS_UNTIMED
-    : typeof name === 'string' && carrierIdFromName(name) === 'brt' ? /^for\s+delivery$/i : null;
+    : typeof name === 'string' && carrierIdFromName(name) === 'brt' ? /^(?:for\s+delivery|in\s+consegna)$/i : null;
   const partner = (key === 'ups' || key === 'usps') && SHIPPING_PARTNER_STEP.test(status);
   return step?.test(status.trim()) || partner || DPD_DRIVER_PICKUP.test(status.trim()) ? wall.slice(0, 10) : null;
 }

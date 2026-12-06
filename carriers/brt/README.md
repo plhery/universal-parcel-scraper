@@ -176,6 +176,10 @@ BRT; its other pages, such as pickup orders and help, name none. Any link to
 mybrt.it, the consumer portal, names BRT: La Poste names its partner DPD with
 that link for parcels BRT delivers, under a BRTcode.
 
+ParcelsApp relays BRT's labels, in English or Italian, under BRT's name: BRT's map reads them,
+and its delivery round, which BRT dates by the day alone ("FOR DELIVERY", "IN CONSEGNA"), keeps
+its day.
+
 ## Testing
 
 Set `BRT_TRACKING_NUMBER` to an authorized shipment number, BRTcode or parcel ID and optionally

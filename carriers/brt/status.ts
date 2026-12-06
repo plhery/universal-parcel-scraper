@@ -1,4 +1,4 @@
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { statusMap as chronopost } from '../chronopost/status.js';
 import { statusMap as dpd } from '../dpd/status.js';
@@ -74,6 +74,12 @@ export function brtEnglishLabel(label: string): string | undefined {
 export function classifyBrtStatus(label: string): ClassifiedStatus | undefined {
   const english = brtEnglishLabel(label) ?? key(label);
   return Object.hasOwn(labels, english) ? labels[english] : undefined;
+}
+
+/** A scan of BRT's as a universal provider relays it under BRT's name, in English or Italian: its own label, read by this map. */
+export function brtRelayedScan(label: string): { stage: Stage; wording: string } | undefined {
+  const stage = classifyBrtStatus(label)?.stage;
+  return stage && { stage, wording: label.trim() };
 }
 
 /** In the DPD leg that brought a parcel to BRT, the scans whose stage the scans before them decide (`stagedDpdLeg`). */
