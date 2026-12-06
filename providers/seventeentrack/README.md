@@ -114,7 +114,9 @@ carrier.
   offices, such as Poczta Polska's "In transport" and "Arrival at inward office of exchange" on
   a parcel's way back, and to a Chinese parcel kept at a station or locker for collection, such
   as J&T China's "快件已由…快递员…送达菜鸟驿站暂存", which reads as waiting for pickup under
-  `Delivered_Other` too.
+  `Delivered_Other` too. `Delivered_Other` also yields to such a leg and to the delivering office's
+  arrival, as HuaHan files its copies of USPS's "Arrived at USPS Facility" and "Arrived at Post
+  Office" before the round.
   Shipment-level `Expired` is never a scan and never means lost.
 - Times: `time_utc`, else `time_iso`, and both must carry an offset. When both parse but name
   different instants, `time_iso`, the clock and offset 17TRACK shows, wins: on India Post's legs
@@ -231,8 +233,10 @@ carrier.
   same way, under the same `+08:00`: so read, an American courier's scans came half a day
   before the line's own rows of them. A row placed abroad is read on its place's clock, or keeps
   its wall clock in a country of several; HuaHan's own rows keep 17TRACK's reading. USPS's
-  sentence rows ("… on December 4, 2026 at 11:48 am") come on Beijing's clock instead: such a
-  row takes the clock its wording states, which its digits put thirteen hours late.
+  own rows come on Beijing's clock instead, which their digits put thirteen hours late: a sentence
+  row ("… on December 4, 2026 at 11:48 am", "at 3:08 pm on December 5, 2026") takes the clock its
+  wording states, and in a history relaying USPS's feed its other labels ("Departed USPS Facility",
+  "Arrived at Post Office", "Out for Delivery") keep 17TRACK's instant, as their sentence twins show.
 - FIRST LINE's group's leg (carrier key 191047, `1ST`) dates the line's rows in China and Hong
   Kong on Beijing's clock, to the second, and relays the destination's rows at their wall
   clocks under the same `+08:00`: so read, an arrival at a Paris airport came seven hours

@@ -58,8 +58,11 @@ export function huahanAbroadZone(location: string, destination: string | null): 
   return found.precision === 'country' && !found.region ? countryTimeZone(found.country) : placeTimeZone(found);
 }
 
-// USPS's sentence for a scan, "Your item arrived at our USPS facility in … on December 4, 2026 at 11:48 am.", with the facility's clock.
-const STATED = /\bon (January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}),? (\d{4}),? at (\d{1,2}):(\d{2}) ?([ap])\.?m\.?/i;
+const MONTH = '(January|February|March|April|May|June|July|August|September|October|November|December)';
+// USPS's sentence for a scan, with the facility's clock after the day ("… on December 4, 2026 at 11:48 am.") or before it
+// ("Your item was delivered in or at the mailbox at 3:08 pm on December 5, 2026 in …").
+const STATED = new RegExp(String.raw`\bon ${MONTH} (\d{1,2}),? (\d{4}),? at (\d{1,2}):(\d{2}) ?([ap])\.?m\.?`, 'i');
+const STATED_FIRST = new RegExp(String.raw`\bat (\d{1,2}):(\d{2}) ?([ap])\.?m\.? on ${MONTH} (\d{1,2}),? (\d{4})`, 'i');
 
 /**
  * The facility's wall clock a relayed scan's wording states, as USPS's sentences do. HuaHan relays
@@ -67,9 +70,25 @@ const STATED = /\bon (January|February|March|April|May|June|July|August|Septembe
  * facility's clock, USPS's arrival in Ohio at 11:48 came thirteen hours late. Null without one.
  */
 export function huahanStatedWall(description: string): string | null {
-  const stated = STATED.exec(description);
-  if (!stated) return null;
-  const [, month, day, year, hour, minute, half] = stated;
+  const after = STATED.exec(description);
+  const before = after ? null : STATED_FIRST.exec(description);
+  if (!after && !before) return null;
+  const [month, day, year, hour, minute, half] = after ? after.slice(1) : [before![4], before![5], before![6], before![1], before![2], before![3]];
   const local = DateTime.fromFormat(`${month} ${day} ${year} ${hour}:${minute} ${half!.toUpperCase()}M`, 'MMMM d yyyy h:mm a', { locale: 'en-US', zone: 'utc' });
   return local.isValid ? local.toFormat("yyyy-MM-dd'T'HH:mm:ss") : null;
 }
+
+// USPS's own labels, before the sentence some carry after an arrow: its facilities, its delivering office, its round and
+// its delivery with the place ("Delivered, In/At Mailbox").
+const USPS_LABEL = /^(?:(?:arrived at|departed|accepted at) usps (?:regional |origin |destination )?facility|arrived at post office|out for delivery|delivered, )/i;
+
+/** Whether a HuaHan history relays USPS's own feed: one of its labels names USPS. */
+export const huahanUspsFeed = (descriptions: readonly string[]): boolean =>
+  descriptions.some((description) => /\busps\b/i.test(description) && USPS_LABEL.test(description.trim()));
+
+/**
+ * Whether a row of a history relaying USPS's feed is USPS's own, bare or with its sentence. HuaHan relays
+ * those rows on Beijing's clock, at USPS's instant under 17TRACK's +08:00, as their sentences show: a bare
+ * departure came at its sentence's instant, which the facility's clock put thirteen hours late.
+ */
+export const huahanUspsRow = (description: string): boolean => USPS_LABEL.test(description.trim());

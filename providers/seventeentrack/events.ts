@@ -4,7 +4,7 @@ import { EXPLICIT_OFFSET_PATTERN } from '../../core/time/index.js';
 import type { Stage } from '../../generated/catalog.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { classifyEvent, event, eventStage, isMessageRow, place, text } from '../shared/result.js';
-import { returnLeg, roundCodeOnLineHaul, SUB_STAGES, subStatusStage } from './status.js';
+import { deliveryCodeOnLeg, returnLeg, roundCodeOnLineHaul, SUB_STAGES, subStatusStage } from './status.js';
 import { chineseFinalStage, nonterminalEnglishReturn } from '../../core/status/language.js';
 import { chinaPostRelayedStage } from '../../carriers/china-post/status.js';
 import { shouwuStage } from '../../carriers/shouwu/status.js';
@@ -68,8 +68,10 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
   // of Shouwu's own answer.
   const shouwu = operator.reporting_carrier_key === SHOUWU && parsed.stage === 'in_transit' ? shouwuStage(parsed.description ?? '') : null;
   if (shouwu?.source === 'carrier_map' && shouwu.stage === 'accepted') Object.assign(parsed, { stage: 'accepted', stage_source: 'carrier_map' });
-  // Its wording, not the delivery round's code, stages a leg between offices.
-  if (roundCodeOnLineHaul(code, parsed.description)) Object.assign(parsed, { stage: 'in_transit', stage_source: 'wording:language' });
+  // Its wording, not the code of the delivery round or of the delivery, stages a leg between offices.
+  if (roundCodeOnLineHaul(code, parsed.description) || deliveryCodeOnLeg(code, parsed.description)) {
+    Object.assign(parsed, { stage: 'in_transit', stage_source: 'wording:language' });
+  }
   // 17TRACK's generic transit bucket loses Swiss Post's delivery-round scan, and
   // its "Registered", the sender's data before Swiss Post has the item, as its
   // own REGISTERED status reads. Refine only that operator's precise native

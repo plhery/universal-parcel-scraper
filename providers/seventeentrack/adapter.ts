@@ -19,7 +19,7 @@ import { ChallengeError, IndeterminateError, InputRequiredError, InvalidInputErr
 import { runSteps } from '../../core/runner/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
-import { canadaProvinceTimeZone, countryCode, countryTimeZone, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
+import { canadaProvinceTimeZone, countryCode, countryTimeZone, EXPLICIT_OFFSET_PATTERN, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import type { TrawlClient } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { dateLocalClocks, locatePlace, placeTimeZone, type ZoneBasis } from '../../places/index.js';
@@ -37,7 +37,7 @@ import { firstLineInChina } from '../../carriers/first-line/clock.js';
 import { quickFortRow } from '../../carriers/quick-fort/row.js';
 import { juxiExpressAbroadZone } from '../../carriers/juxi-express/clock.js';
 import { jsExpressRowZones } from '../../carriers/js-express/parser.js';
-import { huahanAbroadZone, huahanStatedWall } from '../../carriers/huahan/clock.js';
+import { huahanAbroadZone, huahanStatedWall, huahanUspsFeed, huahanUspsRow } from '../../carriers/huahan/clock.js';
 import { placedInIndia } from '../../carriers/shiprocket/clock.js';
 import { swissPostDestinationZone } from '../../carriers/swiss-post/clock.js';
 import { uspsRowZone, uspsScanZone } from '../../carriers/usps/clock.js';
@@ -135,6 +135,12 @@ function wallMillis(raw: Record<string, unknown>): number {
 /** The offset-less clock of a scan whose offset 17TRACK added itself. */
 function facilityWall(raw: Record<string, unknown>): string | null {
   return isRecord(raw.time_raw) && raw.time_raw.timezone === null ? rawClock(raw) : null;
+}
+
+/** The instant 17TRACK's offset gives a scan, as the wall clock of `zone`. */
+function zonedWall(raw: Record<string, unknown>, zone: string): string | null {
+  const shown = typeof raw.time_iso === 'string' && EXPLICIT_OFFSET_PATTERN.test(raw.time_iso) ? DateTime.fromISO(raw.time_iso, { setZone: true }) : null;
+  return shown?.isValid ? shown.setZone(zone).toFormat("yyyy-MM-dd'T'HH:mm:ss") : null;
 }
 
 /**
@@ -270,7 +276,8 @@ const JS_EXPRESS = 190199;
  * Express's: so read, an American courier's scans came half a day before the line's own rows of
  * them. A row placed abroad is read on its place's clock (`huahanAbroadZone`), or keeps its wall
  * clock in a country of several; HuaHan's own rows keep 17TRACK's reading. A USPS sentence row
- * comes on Beijing's clock instead, and takes the clock its wording states (`huahanStatedWall`).
+ * comes on Beijing's clock instead, and takes the clock its wording states (`huahanStatedWall`);
+ * USPS's other rows in a history relaying its feed keep 17TRACK's instant (`huahanUspsRow`).
  */
 const HUAHAN = 190003;
 
@@ -905,6 +912,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const juxiBound = juxi ? recipientCountry(shipment) : null;
     const huahan = reported.key === HUAHAN;
     const huahanBound = huahan ? recipientCountry(shipment) : null;
+    const huahanUsps = huahan && huahanUspsFeed(provider.events.map((raw: unknown) => (isRecord(raw) ? text(raw.description) : '')));
     const firstLine = reported.key === FIRST_LINE;
     const jsZones = reported.key === JS_EXPRESS && provider.events.length <= MAX_EVENTS ? jsExpressRowZones(provider.events.map((raw: unknown) => (
       isRecord(raw) ? { local: rawClock(raw) ?? '', status: text(raw.description), address: text(raw.location) } : { local: '', status: '', address: '' }))) : [];
@@ -963,10 +971,14 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       // Correios Brazil's copy of the sending post's scan abroad: that country's clock, or null for its wall clock.
       const sending = correiosBr ? correiosAbroadZone(text(raw.location)) : undefined;
       // A local carrier's scan abroad that Juxi Express or HuaHan relays: its place's clock, or null for its wall clock alone.
+      const huahanZone = huahan ? huahanAbroadZone(text(raw.location), huahanBound) : undefined;
+      // USPS's own row in HuaHan's copy of its feed, on Beijing's clock: 17TRACK's +08:00 gives its instant, kept where no zone places it.
+      const beijing = huahanUsps && huahanZone !== undefined && huahanUspsRow(text(raw.description));
       const juxiAbroad = juxi ? juxiExpressAbroadZone(text(raw.location), text(raw.description), juxiBound)
-        : huahan ? huahanAbroadZone(text(raw.location), huahanBound) : undefined;
-      // The facility's clock a HuaHan row abroad states in its wording, as USPS's sentences do, which HuaHan relays on Beijing's clock.
-      const stated = huahan && juxiAbroad !== undefined ? huahanStatedWall(text(raw.description)) : null;
+        : beijing && huahanZone === null ? undefined : huahanZone;
+      // The facility's clock a HuaHan row abroad states in its wording, as USPS's sentences do, or USPS's instant on that facility's clock.
+      const stated = huahan && juxiAbroad !== undefined
+        ? huahanStatedWall(text(raw.description)) ?? (beijing && juxiAbroad ? zonedWall(raw, juxiAbroad) : null) : null;
       // JS Express's row on the clock its own adapter reads it on, whatever offset it states.
       const jsZone = jsZones[index] ?? null;
       // A FIRST LINE row at the destination, on its facility's wall clock.

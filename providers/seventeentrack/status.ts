@@ -42,6 +42,18 @@ export function roundCodeOnLineHaul(code: string, description = ''): boolean {
   return SUB_STAGES[code] === 'out_for_delivery' && LINE_HAUL.test(description.trim());
 }
 
+// The delivering office's arrival, before the round, as USPS words it.
+const OFFICE_ARRIVAL = /^arrived at post office\.?$/i;
+
+/**
+ * Whether a scan filed under the delivery's code is worded as a leg between offices or the delivering office's
+ * arrival, as HuaHan files its copies of USPS's "Arrived at USPS Facility" and "Arrived at Post Office" before the round.
+ */
+export function deliveryCodeOnLeg(code: string, description = ''): boolean {
+  const wording = description.trim();
+  return SUB_STAGES[code] === 'delivered' && (LINE_HAUL.test(wording) || OFFICE_ARRIVAL.test(wording));
+}
+
 /**
  * Whether a scan 17TRACK files under the return's code is worded as a leg in transit: a leg of the return, such
  * as DHL's arrival at a parcel centre on the parcel's way back, which 17TRACK files under the code of the return.

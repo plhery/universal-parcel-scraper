@@ -863,6 +863,43 @@ describe('17TRACK result parsing', () => {
       .toEqual([['2026-12-04T16:48:00.000Z', 'America/New_York', 'place']]);
   });
 
+  it("keeps 17TRACK's instant for USPS's rows HuaHan relays, and their wording over the delivery's code", () => {
+    // HuaHan relays USPS's feed on Beijing's clock under +08:00, and 17TRACK files its last rows under the delivery.
+    const row = (clock: string, description: string, location: string, sub_status = 'InTransit_Other') => ({
+      time_iso: `${clock}+08:00`, time_utc: null, time_raw: { date: clock.slice(0, 10), time: clock.slice(11), timezone: null },
+      description, location, stage: null, sub_status });
+    const reply = (events: unknown[]): Payload => ({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'Delivered' }, shipping_info: { recipient_address: { country: 'US' } },
+        tracking: { providers: [{ provider: { key: 190003, name: 'HuaHan Logistics', country: 'CN' }, events }] } } }] });
+    const town = 'FRANKFORT, KY, US';
+    const hub = 'LOUISVILLE KY DISTRIBUTION CENTER, US';
+    const parsed = parse17TrackResponse(reply([
+      row('2026-12-06T04:08:00', 'Delivered, In/At Mailbox -> Your item was delivered in or at the mailbox at 3:08 pm on December 5, 2026 in FRANKFORT, KY.',
+        town, 'Delivered_Other'),
+      row('2026-12-05T20:52:00', 'Out for Delivery', town, 'Delivered_Other'),
+      row('2026-12-05T20:41:00', 'Arrived at Post Office', town, 'Delivered_Other'),
+      row('2026-12-05T19:25:00', 'Arrived at USPS Facility', town, 'Delivered_Other'),
+      row('2026-12-05T18:17:00', 'Departed USPS Facility', hub, 'InTransit_TransportDeparted'),
+      row('2026-12-05T18:17:00', 'Departed USPS Facility -> Your item departed our USPS facility in LOUISVILLE KY DISTRIBUTION CENTER on December 5, 2026 '
+        + 'at 5:17 am. The item is currently in transit to the next facility.', hub),
+      row('2026-12-05T06:39:00', 'Accepted at USPS Facility -> Your item has been accepted at the origin facility at 5:39 pm on December 4, 2026 in '
+        + 'LOUISVILLE KY DISTRIBUTION CENTER', hub),
+    ]), number);
+    // Each bare row came at its sentence's instant, which the facility's clock put thirteen hours late.
+    expect(parsed.events?.map((event) => [event.time, event.time_zone, event.stage])).toEqual([
+      ['2026-12-05T20:08:00.000Z', 'America/New_York', 'delivered'],
+      ['2026-12-05T12:52:00.000Z', 'America/New_York', 'out_for_delivery'],
+      ['2026-12-05T12:41:00.000Z', 'America/New_York', 'in_transit'],
+      ['2026-12-05T11:25:00.000Z', 'America/New_York', 'in_transit'],
+      ['2026-12-05T10:17:00.000Z', 'America/New_York', 'in_transit'],
+      ['2026-12-05T10:17:00.000Z', 'America/New_York', 'in_transit'],
+      ['2026-12-04T22:39:00.000Z', 'America/New_York', 'accepted'],
+    ]);
+    // Without a USPS label in the history, a partner's round stays on its place's clock.
+    expect(parse17TrackResponse(reply([row('2026-12-05T07:52:00', 'Out for Delivery', town)]), number).events?.[0]?.time)
+      .toBe('2026-12-05T12:52:00.000Z');
+  });
+
   it("reads JS Express's copy of USPS's feed to the second on UTC, whatever offset it states, and USPS's legs in transit", () => {
     // 17TRACK keeps the destination's offset JS Express states: so read, USPS's arrival came after 17TRACK relayed it.
     const row = (time: string, description: string, location: string, sub_status = 'OutForDelivery_Other') => ({
