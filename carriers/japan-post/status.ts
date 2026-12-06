@@ -9,6 +9,11 @@ const STATUS = new Map<string, ClassifiedStatus>([
   ['Arrival at outward office of exchange', { status: 'in_transit', stage: 'in_transit' }],
   ['Dispatch from outward office of exchange', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrival at inward office of exchange', { status: 'in_transit', stage: 'in_transit' }],
+  // The origin post's export clearance, which the table relays for an item sent to Japan: customs, as the
+  // UPU's own events read it, until the item comes back from it.
+  ['Item presented to export Customs', { status: 'in_transit', stage: 'customs' }],
+  ['Item held by export Customs', { status: 'in_transit', stage: 'customs' }],
+  ['Item returned from export Customs', { status: 'in_transit', stage: 'in_transit' }],
   ['Item presented to import Customs', { status: 'in_transit', stage: 'customs' }],
   ['In Customs', { status: 'in_transit', stage: 'customs' }],
   ['Item held at inward Office of Exchange', { status: 'in_transit', stage: 'in_transit' }],

@@ -37,6 +37,30 @@
       "firstSeen": "2026-09-26"
     },
     {
+      "wording": "Item presented to export Customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-30",
+      "note": "The origin post's export clearance, relayed for an item sent to Japan."
+    },
+    {
+      "wording": "Item held by export Customs",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-30",
+      "note": "The origin post's export clearance, relayed for an item sent to Japan."
+    },
+    {
+      "wording": "Item returned from export Customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-11-30",
+      "note": "The origin post's export clearance, relayed for an item sent to Japan."
+    },
+    {
       "wording": "Item presented to import Customs",
       "language": "en",
       "stage": "customs",
