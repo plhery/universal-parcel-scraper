@@ -92,7 +92,9 @@ export function parseAlgeriePoste(html: string, rawNumber: string): CarrierResul
     }
     const local = localTime(clean(date.text(), 32));
     const description = clean(wording.text(), 200);
-    const location = clean(office.text(), 120);
+    // An office named by digits alone, as the sending post's posting office can be ("200"), is no place a reader knows.
+    const named = clean(office.text(), 120);
+    const location = /^\d+$/.test(named) ? '' : named;
     // A row without a wording still dates the item at an office; one without either says nothing.
     if (!description && !location) continue;
     const key = [local, location, description].join('\n');

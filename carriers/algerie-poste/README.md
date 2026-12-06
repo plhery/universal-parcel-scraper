@@ -25,7 +25,9 @@ abroad, through the tracker of its express subsidiary, EMS Champion Post Algéri
   Algérie Poste's own `EY` items give days only. The page gives no zone, and the history of mail
   from abroad mixes the sending post's clocks with Algeria's, so every scan keeps its date as
   `local_time`.
-- Mail from abroad carries the sending post's scans, under its offices' UPU codes.
+- Mail from abroad carries the sending post's scans, under its offices' UPU codes. An office
+  named by digits alone, as a sending post's posting office can be, is no place, so that row has
+  no location.
 - The page lists some scans twice, which the adapter keeps once. A row can have an office and a
   date but no wording; it is kept without a stage.
 - Above a delivered EMS item's timeline, the page repeats the delivery and its date. The adapter

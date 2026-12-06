@@ -106,6 +106,11 @@ describe('Algérie Poste tracking adapter', () => {
     expect(() => parseAlgeriePoste(withRows(row('2026-06-02 ', '', '')), UNKNOWN)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
   });
 
+  it("keeps the sending post's posting without an office named by digits alone", () => {
+    const posted = parseAlgeriePoste(withRows(row('2026-06-02 19:09', 'Envoi déposé', '200')), UNKNOWN);
+    expect(posted.events).toEqual([{ local_time: '2026-06-02T19:09:00', description: 'Envoi déposé', stage: 'accepted', stage_source: 'carrier_map' }]);
+  });
+
   it('reads the tracker\'s empty timeline as inconclusive, never as a missing item', async () => {
     expect(() => parseAlgeriePoste(page('unknown'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
     const lookup = (body: string) => carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body))).track({ number: UNKNOWN });
