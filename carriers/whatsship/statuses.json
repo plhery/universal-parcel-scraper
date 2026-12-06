@@ -303,6 +303,15 @@
       "note": "The same arrival without \"Delivery\", at a customs declaration group at the port of export: the parcel reaching it, not a clearance."
     },
     {
+      "code": "105",
+      "wording": "[…] Flight Departure",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-06",
+      "note": "The same feed: the flight's departure, after the arrival at the customs declaration group at the port of export (31) that the row names in brackets: the parcel on its way, not a clearance."
+    },
+    {
       "wording": "scanned in Warehouse",
       "language": "en",
       "stage": "accepted",

@@ -301,6 +301,9 @@ describe('WhatsShip public order-reference parser', () => {
     expect(statusMap.stage(null, 'Delivered')).toBeUndefined();
     // The loading for the next station reads whatever place it names in brackets.
     expect(statusMap.stage('30', '[ example business point, , ] express has been loaded and ready to be sent to the next station.')).toBe('in_transit');
+    // The flight's departure stays in transit when the place in brackets is a customs declaration group.
+    expect(statusMap.stage('105', '[example port customs declaration express group, example city, ] flight departure')).toBe('in_transit');
+    expect(statusMap.stage('105', 'flight departure')).toBeUndefined();
   });
 
   it('reads the export clearance done at origin as transit, not customs', () => {

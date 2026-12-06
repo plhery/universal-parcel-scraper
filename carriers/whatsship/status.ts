@@ -40,6 +40,9 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   // in brackets can be a customs declaration group at the port of export: the parcel reaching it, not a clearance.
   ['[…] express delivery arrived at the site and is on truck unloading.', 'in_transit'],
   ['[…] express arrived at the site and is on truck unloading.', 'in_transit'],
+  // Its flight's departure, numbered 105, named after the same customs declaration group at the port of export
+  // ("[ EXAMPLE PORT CUSTOMS DECLARATION EXPRESS GROUP, , ] Flight Departure"): the parcel on its way, not a clearance.
+  ['[…] flight departure', 'in_transit'],
   // A feed dated with a space and no offset: the warehouse's first scan of the parcel after the order data, then its
   // dispatch and the wait for a flight, before the airport's own rows.
   ['scanned in warehouse', 'accepted'],
