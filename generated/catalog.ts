@@ -33427,7 +33427,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
   },
   "doordash": {
     "displayName": "DoorDash",
-    "color": "#ff3008",
+    "color": "#eb1700",
     "aliases": [
       "DashLink",
       "DoorDash Drive"
@@ -62394,7 +62394,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
   },
   "jingshengxin": {
     "displayName": "Jingshengxin International Supply Chain",
-    "color": "#333333",
+    "color": "#0b55a5",
     "aliases": [
       "景盛鑫国际供应链",
       "景盛鑫"
