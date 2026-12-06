@@ -1709,6 +1709,14 @@
       "stage": "registered",
       "confirmedBy": "live",
       "note": "The sender still has the parcel, before the shipment's data and JRT's receiving point; a partner writes it again later as a record of the data, not a step back."
+    },
+    {
+      "wording": "Order Creation, Order submitted, pending to receive.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-06",
+      "note": "iMile's order record, its Order Creation step with its wording, relayed a second after another receipt of the parcel's data while JRT still has the parcel at origin: data, not a step back."
     }
   ]
 }

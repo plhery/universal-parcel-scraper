@@ -217,6 +217,8 @@ describe('status map answers', () => {
   it("answers 4PX's US label, JRT's order data and UniUni hand-over, JS Express's redelivery reminder, Meso Global's warehouse hand-over, SXW Express's export clearance and flight, and YunExpress's partner hub", () => {
     expect(answer('four-px', 'FPX_O_IRI', 'Label created')).toEqual(mapped('registered'));
     expect(answer('jrt', null, 'Parcel data received')).toEqual(mapped('registered'));
+    // iMile's order record, relayed while JRT still has the parcel at origin.
+    expect(answer('jrt', null, 'Order Creation, Order submitted, pending to receive.')).toEqual(mapped('registered'));
     expect(answer('jrt', null, 'Shipping information received. Your parcel is on its way to UniUni for delivery to you')).toEqual(mapped('in_transit'));
     // USPS's redelivery reminder is a notice that keeps the stage of the scan before it.
     expect(answer('js-express', 'OIT', 'Reminder to Schedule Redelivery of your item')).toEqual(gap);
