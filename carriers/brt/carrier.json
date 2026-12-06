@@ -96,7 +96,8 @@
     {
       "id": "brt-shipment-number",
       "pattern": "^\\d{12}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountriesOnly": true
     },
     {
       "id": "brt-parcel-id",

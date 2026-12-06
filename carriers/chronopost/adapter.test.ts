@@ -709,6 +709,14 @@ describe('Chronopost direct tracking', () => {
     expect(recognitionAskedCarriers('GL999999998FR')[0]).toBe('chronopost');
     for (const other of ['GL99999998FR', 'GL9999999998FR', 'GL999999998FX']) expect(detectCarrierMatch(other).candidates ?? []).not.toContain('chronopost');
     expect(recognitionCandidates('RA123456785IR').map(candidate => candidate.carrier)).toContain('chronopost');
+    // From abroad, another post's item and DPD's fourteen digits are asked of Chronopost once the others miss them.
+    const chronopost = (number: string, countryHint: string) =>
+      recognitionCandidates(number, { countryHint }).find(candidate => candidate.carrier === 'chronopost');
+    for (const other of ['RA123456785IR', '13999999999999']) {
+      expect(chronopost(other, 'FR'), other).not.toHaveProperty('lastResort');
+      expect(chronopost(other, 'DE'), other).toMatchObject({ outsideCountry: true, lastResort: true });
+    }
+    expect(chronopost('RR123456785RV', 'DE')).not.toHaveProperty('lastResort');
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(fixture));
     const instance = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
     await expect(instance.recognize!(number)).resolves.toMatchObject({ known: true, lastActivityAt: '2026-01-04T17:38:28.000Z' });

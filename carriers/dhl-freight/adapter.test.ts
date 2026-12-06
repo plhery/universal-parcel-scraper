@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -184,12 +184,13 @@ describe('DHL Freight HTTP adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'retry', outcome: 'ok' }));
   });
 
-  it('offers DHL Freight for ten digits at low confidence, asked only for a country hint it serves', () => {
+  it('offers DHL Freight for ten digits at low confidence, asked last and only for a country hint it serves', () => {
     expect(detectCarrierMatch('9900000017')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['dhl-freight']) });
     for (const number of ['990000001', '99000000171', '990000001A']) expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhl-freight');
-    expect(recognitionAskedCarriers('9900000017', { countryHint: 'SE' })[0]).toBe('dhl-freight');
-    expect(recognitionAskedCarriers('9900000017', { countryHint: 'US' })).not.toContain('dhl-freight');
-    expect(recognitionAskedCarriers('9900000017')).not.toContain('dhl-freight');
+    expect(recognitionCandidates('9900000017', { countryHint: 'SE' }).find(({ carrier }) => carrier === 'dhl-freight')).toMatchObject({ lastResort: true });
+    expect(recognitionAskedCarriers('9900000017', { countryHint: 'SE' })).not.toContain('dhl-freight');
+    expect(recognitionCandidates('9900000017', { countryHint: 'US' }).map(({ carrier }) => carrier)).not.toContain('dhl-freight');
+    expect(recognitionCandidates('9900000017').map(({ carrier }) => carrier)).not.toContain('dhl-freight');
   });
 
   it('recognizes a known number and the unknown-number answer, and asks nothing for a number DHL Freight does not issue', async () => {

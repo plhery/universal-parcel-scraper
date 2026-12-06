@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../app.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
-import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch, isValidDhlExpressWaybill } from '../../core/detection/index.js';
 import { IndeterminateError, NotFoundError, SchemaError, InvalidInputError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -480,9 +480,9 @@ describe('Packeta bare packet IDs', () => {
     const waybill = '1234567891';
     expect(isValidDhlExpressWaybill(waybill)).toBe(true);
     expect(recognitionAskedCarriers(waybill)).toEqual(['dhl-express', 'acs-courier', 'geniki-taxydromiki', 'packeta']);
-    // DHL eCommerce Spain and BOX NOW, kept to their countries for ten digits, come once these have missed the number.
+    // DHL eCommerce Spain, asked last about ten digits, and BOX NOW, kept to its countries, come once these have missed it.
     expect(recognitionAskedCarriers(BARE)).toEqual(['packeta']);
-    expect(recognitionAskedCarriers(BARE, { countryHint: 'ES' })).toContain('dhl-ecommerce-es');
+    expect(recognitionCandidates(BARE, { countryHint: 'ES' })).toContainEqual(expect.objectContaining({ carrier: 'dhl-ecommerce-es', lastResort: true }));
   });
 
   it('recognizes a known packet from its bare ID and a missing one as unknown', async () => {

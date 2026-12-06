@@ -349,12 +349,12 @@ describe('DHL eCommerce Iberia adapter', () => {
     await expect(limited.track({ number: NUMBER })).rejects.toMatchObject({ kind: 'rate_limited' });
   });
 
-  it('is asked about ten digits beside the others from Spain and Portugal, and elsewhere only when a provider names it', () => {
+  it('is asked about ten digits from Spain and Portugal once the others miss them, and elsewhere only when a provider names it', () => {
     const number = '2899999980';
     expect(detectCarrierMatch(number).candidates).toContain('dhl-ecommerce-es');
     for (const countryHint of ['ES', 'PT']) {
       expect(recognitionCandidates(number, { countryHint }).find(({ carrier }) => carrier === 'dhl-ecommerce-es'), countryHint)
-        .toMatchObject({ countryMatch: expect.any(String) });
+        .toMatchObject({ countryMatch: expect.any(String), lastResort: true });
       expect(outsideCountryLast(number, 'dhl-ecommerce-es', { countryHint }), countryHint).toBe(false);
     }
     for (const countryHint of [undefined, 'DE', 'GB', 'AR']) {

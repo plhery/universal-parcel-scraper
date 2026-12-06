@@ -36,7 +36,10 @@ without their check character, as DPD's notices print them, suggest Chronopost
 too, beside the DPD network's other carriers: Chronopost answers either form
 for a DPD parcel it delivers in France, and only the parcel's destination tells
 the carriers apart. Numbers from DPD France's own depots, starting 10, stay DPD
-France's. These shapes suggest a lookup, not carrier ownership.
+France's. These shapes suggest a lookup, not carrier ownership. For a lookup from abroad,
+recognition asks Chronopost about another post's code or DPD's fourteen digits only once the other
+carriers miss it (`servedCountriesOnly`): such a number is most often the destination's or another
+DPD unit's.
 XN and twelve digits, with or without a check character, and XR, XU or XW,
 twelve digits and a check character, suggest Chronopost alone: its tracker answers those
 shapes, which no public source documents. The check character can be a letter: it

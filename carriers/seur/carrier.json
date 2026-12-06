@@ -76,7 +76,8 @@
     {
       "id": "seur-1",
       "pattern": "^\\d{14}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountriesOnly": true
     },
     {
       "id": "seur-2",

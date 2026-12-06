@@ -219,6 +219,15 @@ describe('SEUR simplified anonymous tracking', () => {
       .rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
+  it('is asked about fourteen digits from Spain and Portugal beside the others, and from elsewhere once they miss them', () => {
+    // Synthetic: fourteen digits are the DPD network's parcel numbers too.
+    const seur = (number: string, countryHint: string | null) =>
+      recognitionCandidates(number, { countryHint }).find(({ carrier }) => carrier === 'seur');
+    for (const countryHint of ['ES', 'PT']) expect(seur('07999999999999', countryHint), countryHint).not.toHaveProperty('lastResort');
+    expect(seur('07999999999999', 'FR')).toMatchObject({ outsideCountry: true, lastResort: true });
+    expect(seur('REC999999999999', 'FR')).not.toHaveProperty('lastResort');
+  });
+
   it('confirms twelve digits a provider names SEUR for, which recognition never asks it about', async () => {
     // Synthetic: twelve digits fit many carriers' rules, none of them SEUR's.
     const number = '990000000002';

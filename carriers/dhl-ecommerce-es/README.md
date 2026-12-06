@@ -60,9 +60,9 @@ the gateway behind its customer tracking page. German DHL Paket is
   to CTT Express's tracker, read as in transit.
 - Ten-digit numbers overlap with DHL Express and other carriers, so detection
   only suggests this carrier and the portal's answer attributes the parcel.
-  Recognition asks it about them beside the other carriers for a lookup from
-  Spain or Portugal (`servedCountryLookupsOnly`), and for any other only when a
-  provider names DHL eCommerce Spain.
+  Recognition asks it about them for a lookup from Spain or Portugal once the
+  other carriers miss them (`servedCountryLookupsOnly`, `lastResort`), and for
+  any other only when a provider names DHL eCommerce Spain.
 - `JJD` licence plates whose digits after `JJD` start with `000061`, `000064`,
   `000268`, `000269` or `000368`, with fourteen more, are issued by this network. DHL
   Paket's tracker holds no record of them, so detection selects this carrier.

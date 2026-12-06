@@ -92,13 +92,15 @@
     {
       "id": "chronopost-5",
       "pattern": "^(?!10)\\d{14}$",
-      "confidence": "low"
+      "confidence": "low",
+      "servedCountriesOnly": true
     },
     {
       "id": "chronopost-3",
       "pattern": "^[A-Z]{2}\\d{9}[A-Z]{2}$",
       "confidence": "low",
-      "checksum": "s10"
+      "checksum": "s10",
+      "servedCountriesOnly": true
     },
     {
       "id": "chronopost-4",

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
+import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import { BrtTracker, adapter, type BrtOriginLookup, type BrtRelabelLookup } from './adapter.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
@@ -479,6 +480,24 @@ describe('BRT direct tracking', () => {
     const late = vi.fn<typeof fetch>(async () => { await new Promise(resolve => setTimeout(resolve, 35)); return response(); });
     await expect(new BrtTracker({ fetcher: late }).fetch(NUMBER, { budgetMs: 20.5 })).rejects.toMatchObject({ kind: 'budget' });
     expect(late).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('BRT recognition', () => {
+  const asked = (number: string, countryHint: string | null) =>
+    recognitionCandidates(number, { countryHint }).find(({ carrier }) => carrier === 'brt');
+
+  it('asks BRT about twelve digits from Italy beside the others, and from elsewhere once they miss them', () => {
+    // Synthetic: twelve digits are FedEx's numbers too, which readers abroad hold far more often.
+    expect(asked('099999999990', 'IT')).toMatchObject({ countryMatch: 'home' });
+    expect(asked('099999999990', 'IT')).not.toHaveProperty('lastResort');
+    expect(asked('099999999990', 'DE')).toMatchObject({ outsideCountry: true, lastResort: true });
+    expect(asked('099999999990', null)).not.toHaveProperty('lastResort');
+  });
+
+  it('still asks BRT about fourteen and fifteen digits from abroad beside the others, which it often delivers for DPD', () => {
+    expect(asked('08999999999999', 'DE')).not.toHaveProperty('lastResort');
+    expect(asked('089999999999999', 'DE')).not.toHaveProperty('lastResort');
   });
 });
 

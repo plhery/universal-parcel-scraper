@@ -29,9 +29,10 @@ describe('recognition candidates', () => {
     expect(recognitionAskedCarriers(number, { countryHint: 'GB' })).toContain('dhl-ecommerce-uk');
     expect(recognitionCandidates(number, { countryHint: 'United Kingdom' })).toEqual(baseline);
     // A code that names no served country orders nothing, but DPD UK's numbers outside its ranges stay in its country,
-    // as DPD Poland's do: they are asked after the others. DPD Austria is asked about them only in Austria.
+    // as DPD Poland's, SEUR's and Chronopost's fourteen digits do: they are asked after the others. DPD Austria is asked
+    // about them only in Austria.
     const elsewhere = recognitionCandidates(number, { countryHint: 'XX' });
-    const gated = ['dpd-uk', 'dpd-pl'];
+    const gated = ['dpd-uk', 'dpd-pl', 'seur', 'chronopost'];
     const others = (candidates: typeof baseline) => candidates.filter(({ carrier }) => !gated.includes(carrier));
     expect(others(elsewhere)).toEqual(others(baseline));
     for (const carrier of gated) {
@@ -150,7 +151,8 @@ describe('recognition candidates', () => {
 
   it('keeps direct hints and number evidence ahead of weak ordering hints', () => {
     expect(recognitionCandidates('06080000000002', { countryHint: 'GB', priorities: { 'dpd-uk': 1e6 } })[0]?.carrier).toBe('dpd');
-    expect(recognitionCandidates('06080000000002', { hint: 'seur', countryHint: 'GB' })[0]?.carrier).toBe('seur');
+    expect(recognitionCandidates('06080000000002', { hint: 'brt', countryHint: 'GB' })[0]?.carrier).toBe('brt');
+    expect(recognitionCandidates('06080000000002', { hint: 'seur', countryHint: 'ES' })[0]?.carrier).toBe('seur');
     const shadowed = recognitionCandidates('10009999999980', { countryHint: 'CH', priorities: { dpd: 1e6 } });
     expect(shadowed.map(({ carrier }) => carrier)).not.toContain('dpd');
   });
@@ -181,11 +183,11 @@ describe('recognition candidates', () => {
     expect(candidates.map((candidate) => candidate.carrier)).toEqual(['hermes-de', 'dpd-be', 'dpd', 'dpd-nl', 'dpd-de', 'chronopost', 'seur', 'brt', 'dpd-uk', 'dpd-pt', 'dpd-hu', 'dpd-fr', 'dpd-pl', 'jadlog']);
     expect(candidates.filter((candidate) => candidate.outsideCountry).map((candidate) => candidate.carrier)).toEqual(['jadlog']);
     // In Brazil, Jadlog is asked with the others; Delhivery, named by the hint, is asked among the last resorts, and
-    // DPD UK and DPD Poland join it for fourteen digits outside their ranges.
+    // Chronopost, SEUR, DPD UK and DPD Poland join it for fourteen digits outside their countries or ranges.
     const brazil = recognitionCandidates('12345678901231', { countryHint: 'BR', hint: 'delhivery' });
     expect(brazil.find((candidate) => candidate.carrier === 'jadlog')).toMatchObject({ countryMatch: 'home' });
     expect(brazil.find((candidate) => candidate.carrier === 'jadlog')?.outsideCountry).toBeUndefined();
-    expect(brazil.filter(({ lastResort }) => lastResort).map(({ carrier }) => carrier)).toEqual(['delhivery', 'dpd-uk', 'dpd-pl']);
+    expect(brazil.filter(({ lastResort }) => lastResort).map(({ carrier }) => carrier)).toEqual(['delhivery', 'chronopost', 'seur', 'dpd-uk', 'dpd-pl']);
     expect(brazil.find(({ carrier }) => carrier === 'delhivery'))
       .toEqual({ carrier: 'delhivery', needsInput: null, preferred: false, outsideCountry: true, lastResort: true });
     expect(recognitionCandidates('06080000000002')).toEqual([
@@ -204,7 +206,7 @@ describe('recognition candidates', () => {
       { carrier: 'jadlog', needsInput: null, preferred: false, outsideCountry: true, lastResort: true },
     ]);
     expect(recognitionCandidates('06080000000002', { countryHint: 'FR' }).filter(({ lastResort }) => lastResort).map(({ carrier }) => carrier))
-      .toEqual(['ciblex', 'dpd-uk', 'jadlog', 'dpd-pl']);
+      .toEqual(['ciblex', 'seur', 'dpd-uk', 'jadlog', 'dpd-pl']);
     const inside = (number: string, options = {}) => recognitionCandidates(number, options).filter(({ lastResort }) => !lastResort);
     expect(inside('12345678901', { hint: 'gls-de' })).toEqual([
       { carrier: 'gls-de', needsInput: 'postcode', preferred: false },

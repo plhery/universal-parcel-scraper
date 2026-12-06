@@ -51,7 +51,9 @@ A seven-digit number is the short expedition number inside SEUR's twenty-one-dig
 shipment key. SEUR reuses it: about a third of random seven-digit numbers find a recent
 shipment. Tracking accepts it, but recognition only asks SEUR for its fourteen, twenty-one
 and twenty-two-digit numbers, so a seven-digit hit never files someone else's number under
-SEUR.
+SEUR. Fourteen digits are the DPD network's parcel numbers too: recognition asks SEUR about them
+beside the other carriers for a lookup from Spain or Portugal, and from elsewhere once the others
+miss them (`servedCountriesOnly`).
 
 Universal providers name SEUR for some twelve-digit numbers, which its lookup also finds.
 Tracking accepts them so the lookup can confirm the provider's naming. Twelve digits fit many

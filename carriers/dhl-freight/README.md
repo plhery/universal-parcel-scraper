@@ -55,9 +55,10 @@ compares numbers with hyphens stripped, and the code is then five letters and se
 another carrier's numbers also fit. Consignment IDs are nine digits or, for domestic consignments,
 ten digits in Sweden, such as a parcel for a DHL Service Point, or eleven digits with leading
 zeros. `dhl-freight-se-domestic` suggests DHL Freight for ten digits with low confidence, and
-recognition asks ActiveTracing about them beside the other carriers only for a country hint DHL
-Freight serves, and otherwise only when a provider names DHL Freight (`servedCountryLookupsOnly`):
-many carriers print ten-digit numbers. No rule claims nine or eleven digits.
+recognition asks ActiveTracing about them for a country hint DHL Freight serves once the other
+carriers miss them (`lastResort`), and otherwise only when a provider names DHL Freight
+(`servedCountryLookupsOnly`): many carriers print ten-digit numbers, DHL Express's waybills first.
+No rule claims nine or eleven digits.
 
 Package IDs are DHL licence plates, `JND` and seventeen digits, or pallets' SSCCs.
 `dhl-freight-2` suggests DHL Freight for licence plates with low confidence, because licence
