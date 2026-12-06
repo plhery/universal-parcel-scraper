@@ -251,6 +251,17 @@ describe('Australia Post status codes and places', () => {
       scan('INT-0030', 'International arrival - awaiting clearance', 'NETHERLANDS', '2026-06-10T11:22:00Z'),
     ]);
     expect(twice.events?.map((event) => event.location)).toEqual(['EXAMPLE CITY, NETHERLANDS']);
+    // The export clearance listed twice in one minute, to the second by its town and on the minute by its town and
+    // country, is one scan; another scan of the minute stays.
+    const cleared = journey('GB', [
+      scan('INT-0008', 'Cleared and awaiting international departure', 'EXAMPLE NSW', '2026-06-01T16:28:07+11:00'),
+      scan('INT-0008', 'Cleared and awaiting international departure', 'EXAMPLE NSW, AUSTRALIA', '2026-06-01T16:28:00+11:00'),
+      scan('NSS-ER42', 'Item processed at sorting facility', 'EXAMPLE NSW', '2026-06-01T16:28:30+11:00'),
+    ]);
+    expect(cleared.events?.map((event) => [event.time, event.location])).toEqual([
+      ['2026-06-01T16:28:30+11:00', 'EXAMPLE NSW'],
+      ['2026-06-01T16:28:00+11:00', 'EXAMPLE NSW, AUSTRALIA'],
+    ]);
     // The air carrier's arrival in the destination carries that country's wall clock under Australia's offset.
     const landed = journey('DE', [
       scan('INT-0030', 'International arrival - awaiting clearance', 'GERMANY', '2026-11-03T09:52:00Z'),

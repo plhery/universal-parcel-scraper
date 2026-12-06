@@ -171,7 +171,9 @@ key alone does not clear a DataDome challenge; browser verification stays in its
   `local_time` and sorts on the zone the reply's other scans abroad keep. The scan identity policy
   in `app.ts` (`relabelledFrom: 'UTC'`) lets such a scan take over the row stored under the label.
   The reply can list a scan abroad twice at one instant, by its town and country and by the country
-  alone; the copy with the country alone is left out.
+  alone; the copy with the country alone is left out. The export clearance can come twice in one
+  minute, to the second by its town and on the whole minute by its town and country; the copy to the
+  second is left out, so the clearance keeps the whole minute that the destination post's copy gives.
 - The air carrier's arrival in the destination (`INT-2164` "Landed in …", `INT-2165` "Arrived at
   postal carrier's facility in …") carries that country's wall clock under Australia's offset: on
   parcels to Europe its digits came within the hour of the destination post's own arrival scan, which

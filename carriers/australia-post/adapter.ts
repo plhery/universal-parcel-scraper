@@ -293,8 +293,13 @@ function articleResult(selected: Record<string, unknown>, consignmentId: string)
   const coarser = ({ event, timestamp }: typeof events[number], other: typeof events[number]) => other.timestamp === timestamp
     && other.event.description === event.description && other.event.provider_code === event.provider_code
     && !!event.location && !!other.event.location?.endsWith(`, ${event.location}`);
+  // The export clearance can come twice in one minute, once to the second placed by its town and once on the whole
+  // minute placed by its town and country: the copy to the second is left out, as the coarser place is above.
+  const secondCopy = ({ event, timestamp }: typeof events[number], other: typeof events[number]) => timestamp % 60_000 !== 0
+    && other.timestamp === timestamp - (timestamp % 60_000) && other.event.description === event.description
+    && other.event.provider_code === event.provider_code && !!event.location && !!other.event.location?.startsWith(`${event.location}, `);
   for (let index = events.length - 1; index >= 0; index -= 1) {
-    if (events.some((other) => coarser(events[index]!, other))) events.splice(index, 1);
+    if (events.some((other) => coarser(events[index]!, other) || secondCopy(events[index]!, other))) events.splice(index, 1);
   }
   // A wall clock without a zone sorts on the clock the reply's other scans abroad keep, when they keep one.
   const keeping = zones.size === 1 ? [...zones][0]! : null;
