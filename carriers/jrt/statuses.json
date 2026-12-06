@@ -1526,6 +1526,15 @@
       "note": "Landed on the line into Europe: the pallets are broken down while import clearance is under way."
     },
     {
+      "wording": "国外拆板延误，正在提回清关中",
+      "language": "zh",
+      "english": "Unpacking abroad delayed, the goods being collected for customs clearance",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-06",
+      "note": "Landed abroad, the pallets' breakdown delayed while the goods are collected for import clearance."
+    },
+    {
       "wording": "目的港已提货 Delivery has been made at the destination port",
       "language": "zh",
       "stage": "in_transit",
