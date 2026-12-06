@@ -138,13 +138,13 @@ describe('S10-shaped numbers', () => {
     }
   });
 
-  it('asks Correo Argentino first about an Argentine-issued number without selecting it', () => {
-    expect(detectCarrierMatch('hc 123 456 785 ar')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
-    expect(recognitionCandidates('hc 123 456 785 ar')).toEqual([
+  it('asks Correo Argentino first about an Argentine-issued number outside its own series without selecting it', () => {
+    expect(detectCarrierMatch('ua 123 456 785 ar')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
+    expect(recognitionCandidates('ua 123 456 785 ar')).toEqual([
       { carrier: 'correo-argentino', needsInput: null, preferred: true },
       { carrier: 'chronopost', needsInput: null, preferred: false },
     ]);
-    expect(recognitionAskedCarriers('HC123456789AR')).not.toContain('correo-argentino');
+    expect(recognitionAskedCarriers('UA123456789AR')).not.toContain('correo-argentino');
   });
 
   it('asks the national posts first about the S10 numbers they issue without selecting them', () => {
@@ -421,7 +421,7 @@ describe('Australia Post barcodes', () => {
 describe('a mistyped postal number', () => {
   // A synthetic Cyprus Post item, valid and with its check digit changed.
   it('suggests no carrier when its S10 check digit fails, while Chronopost\'s own codes stay suggestions', () => {
-    expect(detectCarrierMatch('RR123456785CY')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
+    expect(detectCarrierMatch('RR123456785CY')).toMatchObject({ carrier: 'cyprus-post', confidence: 'high' });
     expect(detectCarrierMatch('RR123456784CY').candidates ?? []).toEqual([]);
     expect(recognitionCandidates('RR123456784CY')).toEqual([]);
     for (const number of ['XW123456784FR', 'RR123456784RV', 'RR123456784VF']) {

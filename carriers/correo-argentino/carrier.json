@@ -79,6 +79,12 @@
   ],
   "detection": [
     {
+      "id": "correo-argentino-own",
+      "pattern": "^[CEHLMRS][A-Z]\\d{9}AR$",
+      "confidence": "high",
+      "checksum": "s10"
+    },
+    {
       "id": "correo-argentino-s10",
       "pattern": "^[A-Z]{2}\\d{9}AR$",
       "confidence": "low",

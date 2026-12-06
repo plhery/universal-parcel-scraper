@@ -26,10 +26,11 @@ errors and malformed replies keep their own failure kinds. Recognition uses the 
 
 The tracker follows S10 item codes. The adapter takes them with a valid check digit from any
 country and refuses anything else without a request. A code ending `AR` is asked on the national
-form; the international form does not find it, nor does the national form a foreign code. Generic
-postal detection keeps S10 codes, and a code ending `AR` only suggests Correo Argentino, which
-recognition asks first. Mail a provider reports as bound for Argentina is looked up here by its S10
-code.
+form; the international form does not find it, nor does the national form a foreign code. Detection
+names Correo Argentino for the series it issues and its tracker answers (`correo-argentino-own`: C,
+E, H, L, M, R or S first, `AR` last, a passing check digit). Generic postal detection keeps other
+S10 codes, and one ending `AR` only suggests Correo Argentino, which recognition asks first. Mail a
+provider reports as bound for Argentina is looked up here by its S10 code.
 
 The site also has forms for e-commerce parcels and Mercado Libre shipments, which take other
 layouts. No live number of those was found, so the adapter does not take them.

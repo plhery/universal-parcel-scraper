@@ -14,7 +14,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "posta-romana",
         "confidence": "high"
       },
       "note": "ParcelPanel's Poșta Română page offered it as a sample to try; it is not described as a live shipment."
@@ -34,7 +34,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "posta-romana",
         "confidence": "high"
       },
       "note": "A Softpedia forum member in the Poșta Română thread posted it as a real AWB that Poșta Română's tracker shows as returned to the sender."
@@ -97,7 +97,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "posta-romana",
         "confidence": "high"
       },
       "note": "Looked up on Poșta Română's own tracker, as an archived address shows; the capture was not opened."

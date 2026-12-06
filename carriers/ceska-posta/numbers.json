@@ -151,7 +151,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "ceska-posta",
         "confidence": "high"
       },
       "note": "Česká pošta's own Track & Trace result, archived by the Wayback Machine, shows the parcel bound abroad accepted, then returned to the sender."
@@ -171,7 +171,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "ceska-posta",
         "confidence": "high"
       },
       "note": "Česká pošta's own Track & Trace result, archived by the Wayback Machine, shows the registered letter collected from a post office after a failed delivery."

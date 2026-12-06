@@ -61,9 +61,11 @@ and domestic items carry thirteen letters and digits starting `PS`, which `bulga
 claims. The adapter takes S10 codes from any post with a valid check digit and `PS` numbers;
 anything else is invalid without a request.
 
-A code ending `BG` is Bulgarian Posts', but the issuer of an S10 code does not establish who
-delivers it, so detection keeps such codes with the generic postal carrier. `bulgarian-posts-s10`,
-at low confidence, makes preflight ask Bulgarian Posts about them. Mail from abroad keeps the
+Detection names Bulgarian Posts for the parcel, EMS, tracked and registered items it issues
+(`bulgarian-posts-own`: C, E, L or R first, `BG` last, a passing check digit), which its lookup
+answers. The issuer of other S10 codes does not establish who delivers them, so detection keeps
+those with the generic postal carrier. `bulgarian-posts-s10`, at low confidence, makes preflight
+ask Bulgarian Posts about them. Mail from abroad keeps the
 suffix of the post that issued it, and reaches Bulgarian Posts when a caller names it, a provider
 names it, or a result gives Bulgaria as the destination of an S10 item. The samples and their
 sources are in [`numbers.json`](numbers.json).

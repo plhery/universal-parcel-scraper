@@ -15,7 +15,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "bulgarian-posts",
         "confidence": "high"
       },
       "note": "An archived lookup on Bulgarian Posts' former IPS Web tracker; the capture shows the parcel posted in Burgas and sent abroad."
@@ -34,7 +34,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "bulgarian-posts",
         "confidence": "high"
       },
       "note": "An archived lookup on Bulgarian Posts' former IPS Web tracker; the capture shows the item leaving through the Sofia office of exchange."
@@ -53,7 +53,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "bulgarian-posts",
         "confidence": "high"
       },
       "note": "Looked up on Bulgarian Posts' former IPS Web tracker, as an archived address shows; the capture was not opened."
@@ -72,7 +72,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "bulgarian-posts",
         "confidence": "high"
       },
       "note": "Looked up on Bulgarian Posts' former IPS Web tracker, as an archived address shows; the capture was not opened."
@@ -91,7 +91,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "bulgarian-posts",
         "confidence": "high"
       },
       "note": "Looked up on Bulgarian Posts' former IPS Web tracker, as an archived address shows; the capture was not opened."
@@ -110,7 +110,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "bulgarian-posts",
         "confidence": "high"
       },
       "note": "Looked up on Bulgarian Posts' former IPS Web tracker, as an archived address shows; the capture was not opened."
@@ -129,7 +129,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "bulgarian-posts",
         "confidence": "high"
       },
       "note": "Looked up on Bulgarian Posts' former IPS Web tracker, as an archived address shows; the capture was not opened."
@@ -167,7 +167,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "bulgarian-posts",
         "confidence": "high"
       },
       "note": "Looked up on Bulgarian Posts' current tracking page, as an archived address shows; the capture holds only the page shell. The tracker returns the item's acceptance and its arrival at the office of exchange."

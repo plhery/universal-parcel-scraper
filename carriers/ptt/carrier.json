@@ -73,6 +73,12 @@
   "links": [],
   "detection": [
     {
+      "id": "ptt-own",
+      "pattern": "^[CELR][A-Z]\\d{9}TR$",
+      "confidence": "high",
+      "checksum": "s10"
+    },
+    {
       "id": "ptt-1",
       "pattern": "^KP\\d{11}$",
       "confidence": "high"

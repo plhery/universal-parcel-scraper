@@ -85,6 +85,12 @@
   ],
   "detection": [
     {
+      "id": "ceska-posta-own",
+      "pattern": "^[CELR][A-Z]\\d{9}CZ$",
+      "confidence": "high",
+      "checksum": "s10"
+    },
+    {
       "id": "ceska-posta-1",
       "pattern": "^(?:[BD][A-Z]|N[BPR])\\d{10}[A-Z]$",
       "confidence": "high"

@@ -2410,7 +2410,7 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^(?![A-TV-Z][A-Z]\\d{9}GR$)(?![CLR][A-Z]\\d{9}DE$)(?!U[A-TV-Z]\\d{9}DE$)(?!(?:[CELR][A-Z]|F[TZ])\\d{9}TW$)(?![CEL][A-Z]\\d{9}AU$)(?![CELR][A-Z]\\d{9}SK$)(?![CELR][A-Z]\\d{9}AL$)(?![CELR][A-Z]\\d{9}RS$)(?![CELR][A-Z]\\d{9}UA$)(?![CELR][A-Z]\\d{9}RU$)(?![ACEGLPRU][A-Z]\\d{9}KZ$)(?![CELR][A-Z]\\d{9}SI$)(?![CELR][A-Z]\\d{9}HR$)(?![CELR][A-Z]\\d{9}LV$)(?!(?:[CE][A-Z]|HC)\\d{9}LT$)(?![CELR][A-Z]\\d{9}AE$)(?!(?:C[A-UW-Z]|[ELR][A-Z])\\d{9}PL$)(?!(?:C[A-QS-UW-Z]|R[A-NP-Z]|[EL][A-Z])\\d{9}EE$)(?!AS\\d{9}US$)(?!(?:C[A-DF-UW-Z]|[ELR][A-Z])\\d{9}US$)(?![CELR][A-Z]\\d{9}IT$)(?!Z[AC]\\d{9}IT$)(?!(?:PZ|XR|XT|XU|XW|XY))[A-Z]{2}\\d{9}(?!CA$|CH$|FR$|IN$|NL$|GB$|IE$|BE$|PT$|NZ$|SG$|JP$|KR$|TH$|HK$|MY$|CN$|NO$|BR$|ES$|SE$|DK$|AT$|MH$|CL$)(?:A[D-GILMOQ-UWXZ]|B[ABD-JL-OQ-TVWYZ]|C[ACDF-IK-ORU-Z]|D[EJKMOZ]|E[CEGHR-T]|F[I-KMOR]|G[ABD-IL-NP-UWY]|H[KMNRTU]|I[DEL-OQ-T]|J[EMOP]|K[EG-IMNPRWYZ]|L[A-CIKR-VY]|M[AC-HK-Z]|N[ACE-GILOPRUZ]|OM|P[AE-HK-NR-TWY]|QA|R[EOSUW]|S[A-EG-OR-TVX-Z]|T[CDF-HJ-ORTVWZ]|U[AGMSYZ]|V[ACEGINU]|W[FS]|Y[ET]|Z[AMW])$",
+        "pattern": "^(?![A-TV-Z][A-Z]\\d{9}GR$)(?![CLR][A-Z]\\d{9}DE$)(?!U[A-TV-Z]\\d{9}DE$)(?!(?:[CELR][A-Z]|F[TZ])\\d{9}TW$)(?![CEL][A-Z]\\d{9}AU$)(?![CELR][A-Z]\\d{9}SK$)(?![CELR][A-Z]\\d{9}AL$)(?![CELR][A-Z]\\d{9}RS$)(?![CELR][A-Z]\\d{9}UA$)(?![CELR][A-Z]\\d{9}RU$)(?![ACEGLPRU][A-Z]\\d{9}KZ$)(?![CELR][A-Z]\\d{9}SI$)(?![CELR][A-Z]\\d{9}HR$)(?![CELR][A-Z]\\d{9}LV$)(?!(?:[CE][A-Z]|HC)\\d{9}LT$)(?![CELR][A-Z]\\d{9}AE$)(?!(?:C[A-UW-Z]|[ELR][A-Z])\\d{9}PL$)(?!(?:C[A-QS-UW-Z]|R[A-NP-Z]|[EL][A-Z])\\d{9}EE$)(?!AS\\d{9}US$)(?!(?:C[A-DF-UW-Z]|[ELR][A-Z])\\d{9}US$)(?![CELR][A-Z]\\d{9}IT$)(?!Z[AC]\\d{9}IT$)(?![CELR][A-Z]\\d{9}TR$)(?![CELR][A-Z]\\d{9}CZ$)(?![CELR][A-Z]\\d{9}BG$)(?![CELR][A-Z]\\d{9}CY$)(?![CEHLMRS][A-Z]\\d{9}AR$)(?![CELR][A-Z]\\d{9}RO$)(?![CELR][A-Z]\\d{9}AM$)(?!(?:PZ|XR|XT|XU|XW|XY))[A-Z]{2}\\d{9}(?!CA$|CH$|FR$|IN$|NL$|GB$|IE$|BE$|PT$|NZ$|SG$|JP$|KR$|TH$|HK$|MY$|CN$|NO$|BR$|ES$|SE$|DK$|AT$|MH$|CL$)(?:A[D-GILMOQ-UWXZ]|B[ABD-JL-OQ-TVWYZ]|C[ACDF-IK-ORU-Z]|D[EJKMOZ]|E[CEGHR-T]|F[I-KMOR]|G[ABD-IL-NP-UWY]|H[KMNRTU]|I[DEL-OQ-T]|J[EMOP]|K[EG-IMNPRWYZ]|L[A-CIKR-VY]|M[AC-HK-Z]|N[ACE-GILOPRUZ]|OM|P[AE-HK-NR-TWY]|QA|R[EOSUW]|S[A-EG-OR-TVX-Z]|T[CDF-HJ-ORTVWZ]|U[AGMSYZ]|V[ACEGINU]|W[FS]|Y[ET]|Z[AMW])$",
         "confidence": "high",
         "checksum": "s10"
       }
@@ -20252,6 +20252,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": [
       {
+        "pattern": "^[CELR][A-Z]\\d{9}BG$",
+        "confidence": "high",
+        "checksum": "s10"
+      },
+      {
         "pattern": "^PS[0-9A-Z]{11}$",
         "confidence": "high"
       },
@@ -22614,6 +22619,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       }
     ],
     "detectionRules": [
+      {
+        "pattern": "^[CELR][A-Z]\\d{9}CZ$",
+        "confidence": "high",
+        "checksum": "s10"
+      },
       {
         "pattern": "^(?:[BD][A-Z]|N[BPR])\\d{10}[A-Z]$",
         "confidence": "high"
@@ -26798,6 +26808,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": [
       {
+        "pattern": "^[CEHLMRS][A-Z]\\d{9}AR$",
+        "confidence": "high",
+        "checksum": "s10"
+      },
+      {
         "pattern": "^[A-Z]{2}\\d{9}AR$",
         "confidence": "low",
         "checksum": "s10",
@@ -28878,6 +28893,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "helpUrl": "https://www.cypruspost.post/en/faq-track-trace",
     "linkRules": [],
     "detectionRules": [
+      {
+        "pattern": "^[CELR][A-Z]\\d{9}CY$",
+        "confidence": "high",
+        "checksum": "s10"
+      },
       {
         "pattern": "^[A-Z]{2}\\d{9}CY$",
         "confidence": "low",
@@ -51377,6 +51397,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "helpUrl": "https://www.haypost.am/am/contact-us",
     "linkRules": [],
     "detectionRules": [
+      {
+        "pattern": "^[CELR][A-Z]\\d{9}AM$",
+        "confidence": "high",
+        "checksum": "s10"
+      },
       {
         "pattern": "^[A-Z]{2}\\d{9}AM$",
         "confidence": "low",
@@ -87631,6 +87656,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     ],
     "detectionRules": [
       {
+        "pattern": "^[CELR][A-Z]\\d{9}RO$",
+        "confidence": "high",
+        "checksum": "s10"
+      },
+      {
         "pattern": "^[A-Z]{2}\\d{9}RO$",
         "confidence": "low",
         "checksum": "s10",
@@ -89103,6 +89133,11 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
     "helpUrl": "https://www.ptt.gov.tr/iletisim-bilgileri",
     "linkRules": [],
     "detectionRules": [
+      {
+        "pattern": "^[CELR][A-Z]\\d{9}TR$",
+        "confidence": "high",
+        "checksum": "s10"
+      },
       {
         "pattern": "^KP\\d{11}$",
         "confidence": "high"
@@ -133804,7 +133839,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "budbee": [],
   "buffalo-ex": ["buffalo-ex-1"],
   "buho-logistics": [],
-  "bulgarian-posts": ["bulgarian-posts-1","bulgarian-posts-s10"],
+  "bulgarian-posts": ["bulgarian-posts-own","bulgarian-posts-1","bulgarian-posts-s10"],
   "bullet-courier": [],
   "bulongguoji": [],
   "burd-delivery": [],
@@ -133879,7 +133914,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "centurion-transport": [],
   "certipostal": [],
   "cesco-logistics": [],
-  "ceska-posta": ["ceska-posta-1","ceska-posta-s10"],
+  "ceska-posta": ["ceska-posta-own","ceska-posta-1","ceska-posta-s10"],
   "ceva-logistics": [],
   "changanda-international": [],
   "changda-cross-border": [],
@@ -134007,7 +134042,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "corre": ["corre-s10"],
   "correios-angola": [],
   "correios-cabo-verde": [],
-  "correo-argentino": ["correo-argentino-s10"],
+  "correo-argentino": ["correo-argentino-own","correo-argentino-s10"],
   "correo-paraguayo": [],
   "correo-uruguayo": ["correo-uruguayo-s10"],
   "correos-bolivia": [],
@@ -134073,7 +134108,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "cxc-express": [],
   "cxi-trucking": [],
   "cycloon": ["cycloon-1"],
-  "cyprus-post": ["cyprus-post-s10"],
+  "cyprus-post": ["cyprus-post-own","cyprus-post-s10"],
   "cyxfx": [],
   "czl-express": [],
   "d-express": [],
@@ -134738,7 +134773,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "happy-post": [],
   "hart2hart-express": [],
   "hartmann-international": [],
-  "haypost": ["haypost-s10"],
+  "haypost": ["haypost-own","haypost-s10"],
   "hcrd": ["hcrd-1"],
   "hct-logistics": [],
   "hd-express": ["hd-express-1"],
@@ -135855,7 +135890,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "posta-network": [],
   "posta-north-macedonia": ["posta-north-macedonia-s10"],
   "posta-panduri": [],
-  "posta-romana": ["posta-romana-s10"],
+  "posta-romana": ["posta-romana-own","posta-romana-s10"],
   "posta-shqiptare": ["posta-shqiptare-own","posta-shqiptare-s10"],
   "posta-slovenije": ["posta-slovenije-own","posta-slovenije-s10"],
   "posta-srbije": ["posta-srbije-own","posta-srbije-s10"],
@@ -135899,7 +135934,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "proships": [],
   "prospera-fortis": [],
   "pts-worldwide-express": [],
-  "ptt": ["ptt-1","ptt-s10"],
+  "ptt": ["ptt-own","ptt-1","ptt-s10"],
   "pullman-cargo": [],
   "puntopost": [],
   "purolator-freight": [],

@@ -31,10 +31,11 @@ digits and S10 codes with a valid check digit, from any country; anything else i
 without a request. The service itself does not check S10 or EAN check digits and answers a
 mistyped code as having no movements.
 
-`ptt-1` claims the `KP` shape. A code ending `TR` is PTT's, but the issuer of an S10 code does
-not establish who delivers it, so detection keeps such codes with the generic postal carrier and
-the low-confidence `ptt-s10` rule makes preflight ask PTT about them. Thirteen digits are shared
-with several carriers, so no rule claims them.
+`ptt-1` claims the `KP` shape. Detection names PTT for the parcel, EMS, tracked and registered
+items it issues (`ptt-own`: C, E, L or R first, `TR` last, a passing check digit), which its
+service answers. The issuer of other S10 codes does not establish who delivers them, so detection
+keeps those with the generic postal carrier and the low-confidence `ptt-s10` rule makes preflight
+ask PTT about them. Thirteen digits are shared with several carriers, so no rule claims them.
 
 ## Notes
 

@@ -89,6 +89,12 @@
   ],
   "detection": [
     {
+      "id": "posta-romana-own",
+      "pattern": "^[CELR][A-Z]\\d{9}RO$",
+      "confidence": "high",
+      "checksum": "s10"
+    },
+    {
       "id": "posta-romana-s10",
       "pattern": "^[A-Z]{2}\\d{9}RO$",
       "confidence": "low",

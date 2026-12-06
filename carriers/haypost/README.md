@@ -54,9 +54,11 @@ through the lookup its tracking page at haypost.am makes.
 
 ## Numbers
 
-HayPost items carry UPU S10 numbers ending in `AM`. The issuer of an S10 code does not establish
-who delivers it, so detection keeps such codes with the generic postal carrier. `haypost-s10`, at
-low confidence, makes preflight ask HayPost about them. Mail from abroad keeps the suffix of the
+HayPost items carry UPU S10 numbers ending in `AM`. Detection names HayPost for the parcel, EMS,
+tracked and registered items it issues (`haypost-own`: C, E, L or R first, a passing check digit),
+which its tracker answers. The issuer of other S10 codes does not establish who delivers them, so
+detection keeps those with the generic postal carrier. `haypost-s10`, at low confidence, makes
+preflight ask HayPost about them. Mail from abroad keeps the suffix of the
 post that issued it, and reaches HayPost when a caller names it, a provider names it, or a result
 gives Armenia as the destination of an S10 item. Orders created through HayPost's business API
 carry ids of `PAS`, nine digits and `AM`; one public example is too little for a rule. The

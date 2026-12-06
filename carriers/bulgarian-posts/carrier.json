@@ -91,6 +91,12 @@
   ],
   "detection": [
     {
+      "id": "bulgarian-posts-own",
+      "pattern": "^[CELR][A-Z]\\d{9}BG$",
+      "confidence": "high",
+      "checksum": "s10"
+    },
+    {
       "id": "bulgarian-posts-1",
       "pattern": "^PS[0-9A-Z]{11}$",
       "confidence": "high"

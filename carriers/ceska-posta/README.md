@@ -26,9 +26,11 @@ those three in that layout; the adapter takes any prefix. Nothing published expl
 trailing letter, so no check is applied. The adapter also takes S10 codes with a valid check
 digit, from any country; anything else is invalid without a request.
 
-A code ending `CZ` is Česká pošta's, but the issuer of an S10 code does not establish who
-delivers it, so detection keeps such codes with the generic postal carrier. A low-confidence
-rule makes preflight ask Česká pošta about them.
+Detection names Česká pošta for the parcel, EMS, tracked and registered items it issues
+(`ceska-posta-own`: C, E, L or R first, `CZ` last, a passing check digit), which its service
+answers. The issuer of other S10 codes does not establish who delivers them, so detection keeps
+those with the generic postal carrier, and a low-confidence rule makes preflight ask Česká pošta
+about them.
 
 Mail from abroad reaches Česká pošta when a caller names it, a provider names it, or a result
 gives Czechia as the destination of an S10 item. Its service follows such items under the sending

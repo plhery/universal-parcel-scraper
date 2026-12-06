@@ -236,7 +236,7 @@ describe('Česká pošta tracking adapter', () => {
     expect(fetcher.mock.calls.every(([url]) => String(url) === ceskaPostaUrl(RETURNED))).toBe(true);
   });
 
-  it('claims its domestic numbers and is asked about Czech S10 codes, which detection leaves with the postal fallback', () => {
+  it('claims its domestic numbers and its own S10 series, and is asked about other Czech S10 codes, which detection leaves with the postal fallback', () => {
     expect(detectCarrierMatch(RETURNED)).toMatchObject({ carrier: 'ceska-posta', confidence: 'high' });
     for (const prefix of ['NB', 'NP', 'NR']) {
       expect(detectCarrierMatch(`${prefix}9000000002U`)).toMatchObject({ carrier: 'ceska-posta', confidence: 'high' });
@@ -244,9 +244,10 @@ describe('Česká pošta tracking adapter', () => {
     for (const prefix of ['NA', 'RR', 'LF']) {
       expect(detectCarrierMatch(`${prefix}9000000002U`).candidates).not.toContain('ceska-posta');
     }
-    expect(detectCarrierMatch(COLLECTED)).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
-    expect(recognitionAskedCarriers(COLLECTED)).toContain('ceska-posta');
-    expect(recognitionAskedCarriers('RR900000018CZ')).not.toContain('ceska-posta');
+    expect(detectCarrierMatch(COLLECTED)).toMatchObject({ carrier: 'ceska-posta', confidence: 'high', candidates: ['ceska-posta'] });
+    expect(detectCarrierMatch('UA900000019CZ')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
+    expect(recognitionAskedCarriers('UA900000019CZ')).toContain('ceska-posta');
+    expect(recognitionAskedCarriers('UA900000018CZ')).not.toContain('ceska-posta');
     expect(recognitionAskedCarriers('RR900000019DE')).not.toContain('ceska-posta');
     expect(parseTrackingInput(`https://www.postaonline.cz/trackandtrace/-/zasilka/${RETURNED}`))
       .toMatchObject({ trackingNumber: RETURNED, carrier: 'ceska-posta', source: 'link' });

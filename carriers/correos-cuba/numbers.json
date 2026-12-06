@@ -72,7 +72,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "ceska-posta",
         "confidence": "high"
       },
       "note": "A recipient commenting on a Correos de Cuba tracking guide says this inbound item sits at the office of exchange."

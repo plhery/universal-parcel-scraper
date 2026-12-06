@@ -651,7 +651,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "bulgarian-posts",
         "confidence": "high"
       },
       "note": "Archived ParcelsApp lookup. Bulgarian item. No universal provider was checked."

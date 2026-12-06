@@ -321,6 +321,37 @@ describe('Greek S10 items', () => {
   });
 });
 
+describe('S10 items of posts whose trackers answer their own series', () => {
+  // Synthetic numbers: each post's tracked series, then a series left with international mail.
+  const posts = [
+    ['ptt', 'TR', ['CP', 'EM', 'LX', 'RR']],
+    ['ceska-posta', 'CZ', ['CS', 'EE', 'LA', 'RR']],
+    ['bulgarian-posts', 'BG', ['CP', 'EE', 'LY', 'RI']],
+    ['cyprus-post', 'CY', ['CP', 'EC', 'LA', 'RQ']],
+    ['correo-argentino', 'AR', ['CP', 'EE', 'HC', 'LX', 'MC', 'RR', 'SP']],
+    ['posta-romana', 'RO', ['CO', 'EE', 'LY', 'RN']],
+    ['haypost', 'AM', ['CC', 'EE', 'LF', 'RR']],
+  ] as const;
+
+  it.each(posts)('names %s for its own series', (carrier, country, series) => {
+    for (const prefix of series) {
+      const number = `${prefix}123456785${country}`;
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier, confidence: 'high', candidates: [carrier] });
+      expect(recognitionAskedCarriers(number), number).toEqual([]);
+    }
+  });
+
+  it.each(posts)('leaves other %s items to international mail and asks it about them', (carrier, country) => {
+    const number = `UA123456785${country}`;
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'intl-post', confidence: 'high', candidates: ['intl-post'] });
+    expect(recognitionAskedCarriers(number)[0]).toBe(carrier);
+  });
+
+  it.each(posts)('does not name %s for a failed check digit', (carrier, country) => {
+    expect(detectCarrierMatch(`CP123456780${country}`).candidates ?? []).not.toContain(carrier);
+  });
+});
+
 describe('Latvian S10 items', () => {
   it.each(['CC123456785LV', 'EE123456785LV', 'LY123456785LV', 'RR123456785LV'])('names Latvijas Pasts, which tracks %s', (number) => {
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'latvijas-pasts', confidence: 'high', candidates: ['latvijas-pasts'] });

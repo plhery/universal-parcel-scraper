@@ -33,9 +33,11 @@ Recognition uses the same lookup.
 
 The tracker follows S10 item codes, and the adapter takes them with a valid check digit, from any
 country; anything else is invalid without a request. The tracker itself answers a mistyped code
-as having no data. A code ending `CY` is Cyprus Post's, but the issuer of an S10 code does not
-establish who delivers it, so detection keeps such codes with the generic postal carrier and the
-low-confidence `cyprus-post-s10` rule makes preflight ask Cyprus Post about them. ACS Courier's
+as having no data. Detection names Cyprus Post for the parcel, EMS, tracked
+and registered items it issues (`cyprus-post-own`: C, E, L or R first, `CY` last, a passing check
+digit), which its tracker answers. The issuer of other S10 codes does not establish who delivers
+them, so detection keeps those with the generic postal carrier and the low-confidence
+`cyprus-post-s10` rule makes preflight ask Cyprus Post about them. ACS Courier's
 numbers are its own and are not tracked here.
 
 ## Notes

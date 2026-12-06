@@ -25,9 +25,11 @@ parcels numbered with two letters and eleven digits as well. The adapter takes S
 valid check digit, from any country, and that domestic shape; anything else is invalid without a
 request.
 
-A code ending `RO` is Poșta Română's, but the issuer of an S10 code does not establish who
-delivers it, so detection keeps such codes with the generic postal carrier. A low-confidence rule
-makes preflight ask Poșta Română about them. The domestic shape is shared with other carriers, so
+Detection names Poșta Română for the parcel, EMS, tracked and registered items it issues
+(`posta-romana-own`: C, E, L or R first, `RO` last, a passing check digit), which its tracker
+answers. The issuer of other S10 codes does not establish who delivers them, so detection keeps
+those with the generic postal carrier, and a low-confidence rule makes preflight ask Poșta Română
+about them. The domestic shape is shared with other carriers, so
 no rule claims it. Mail from abroad reaches Poșta Română when a caller names it, a provider
 names it, or a result gives Romania as the destination of an S10 item.
 

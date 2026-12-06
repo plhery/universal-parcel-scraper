@@ -497,13 +497,12 @@
     "reason": "On Polish items not starting C, E, L or R, and on CV items Meest tracks, the issuer suffix suggests Poczta Polska but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
   },
   {
-    "shape": "AA9{9}CZ with a valid S10 check digit",
+    "shape": "C, E, L or R then A9{9}CZ with a valid S10 check digit",
     "carriers": [
       "ceska-posta",
-      "chronopost",
-      "intl-post"
+      "chronopost"
     ],
-    "reason": "The Czech issuer suffix suggests Česká pošta but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Česká pošta's own items; its high-confidence rule, for the series its tracker answers, decides."
   },
   {
     "shape": "AA9{9}LV with a valid S10 check digit",
@@ -524,13 +523,12 @@
     "reason": "The Maltese issuer suffix suggests MaltaPost but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
   },
   {
-    "shape": "AA9{9}TR with a valid S10 check digit",
+    "shape": "C, E, L or R then A9{9}TR with a valid S10 check digit",
     "carriers": [
       "chronopost",
-      "intl-post",
       "ptt"
     ],
-    "reason": "The Turkish issuer suffix suggests PTT but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps PTT's own items; its high-confidence rule, for the series its tracker answers, decides."
   },
   {
     "shape": "AA9{9}AA",
@@ -627,13 +625,12 @@
     "reason": "The Mexican issuer suffix suggests Correos de México but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
   },
   {
-    "shape": "AA9{9}CY with a valid S10 check digit",
+    "shape": "C, E, L or R then A9{9}CY with a valid S10 check digit",
     "carriers": [
       "chronopost",
-      "cyprus-post",
-      "intl-post"
+      "cyprus-post"
     ],
-    "reason": "The Cypriot issuer suffix suggests Cyprus Post but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Cyprus Post's own items; its high-confidence rule, for the series its tracker answers, decides."
   },
   {
     "shape": "C, E, L or R then A9{9}AL with a valid S10 check digit",
@@ -697,13 +694,12 @@
     "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Ukrposhta's own items; its high-confidence rule, for the items whose foreign legs its tracker relays, decides."
   },
   {
-    "shape": "AA9{9}RO with a valid S10 check digit",
+    "shape": "C, E, L or R then A9{9}RO with a valid S10 check digit",
     "carriers": [
       "chronopost",
-      "intl-post",
       "posta-romana"
     ],
-    "reason": "The Romanian issuer suffix suggests Poșta Română but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Poșta Română's own items; its high-confidence rule, for the series its tracker answers, decides."
   },
   {
     "shape": "AA9{9}EG with a valid S10 check digit",
@@ -724,13 +720,12 @@
     "reason": "The South African issuer suffix suggests the South African Post Office but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
   },
   {
-    "shape": "AA9{9}AR with a valid S10 check digit",
+    "shape": "C, E, H, L, M, R or S then A9{9}AR with a valid S10 check digit",
     "carriers": [
       "chronopost",
-      "correo-argentino",
-      "intl-post"
+      "correo-argentino"
     ],
-    "reason": "The Argentine issuer suffix suggests Correo Argentino but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Correo Argentino's own items; its high-confidence rule, for the series its tracker answers, decides."
   },
   {
     "shape": "AA9{9}PK with a valid S10 check digit",
@@ -886,13 +881,12 @@
     "reason": "The Macanese issuer suffix suggests Macao Post but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
   },
   {
-    "shape": "AA9{9}BG with a valid S10 check digit",
+    "shape": "C, E, L or R then A9{9}BG with a valid S10 check digit",
     "carriers": [
       "bulgarian-posts",
-      "chronopost",
-      "intl-post"
+      "chronopost"
     ],
-    "reason": "The Bulgarian issuer suffix suggests Bulgarian Posts but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps Bulgarian Posts' own items; its high-confidence rule, for the series its tracker answers, decides."
   },
   {
     "shape": "AA9{9}NG with a valid S10 check digit",
@@ -972,7 +966,15 @@
       "haypost",
       "intl-post"
     ],
-    "reason": "The Armenian issuer suffix suggests HayPost but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
+    "reason": "On Armenian items not starting C, E, L or R, the issuer suffix suggests HayPost but does not establish the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
+  },
+  {
+    "shape": "C, E, L or R then A9{9}AM with a valid S10 check digit",
+    "carriers": [
+      "chronopost",
+      "haypost"
+    ],
+    "reason": "Chronopost's low-confidence rule accepts any S10 code with a passing check digit, so it overlaps HayPost's own items; its high-confidence rule, for the series its tracker answers, decides."
   },
   {
     "shape": "AA9{9}PE with a valid S10 check digit",

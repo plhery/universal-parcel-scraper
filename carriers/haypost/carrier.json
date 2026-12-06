@@ -70,6 +70,12 @@
   "links": [],
   "detection": [
     {
+      "id": "haypost-own",
+      "pattern": "^[CELR][A-Z]\\d{9}AM$",
+      "confidence": "high",
+      "checksum": "s10"
+    },
+    {
       "id": "haypost-s10",
       "pattern": "^[A-Z]{2}\\d{9}AM$",
       "confidence": "low",

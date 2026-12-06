@@ -15,7 +15,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "Looked up on Correo Argentino's former tracker (domestic); the opened capture shows its history. The address splits the number into prefix, digits and country."
@@ -34,7 +34,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "Looked up on Correo Argentino's former tracker (domestic); the opened capture shows its history. The address splits the number into prefix, digits and country."
@@ -53,7 +53,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "Looked up on Correo Argentino's former tracker (outbound international); the opened capture shows its history. The address splits the number into prefix, digits and country."
@@ -72,7 +72,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "Looked up on Correo Argentino's former tracker (outbound international); the opened capture shows its history. The address splits the number into prefix, digits and country."
@@ -91,7 +91,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "Looked up on Correo Argentino's former tracker (domestic), as an archived address shows; the capture was not opened. The address splits the number into prefix, digits and country."
@@ -110,7 +110,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "Looked up on Correo Argentino's former tracker (outbound international), as an archived address shows; the capture was not opened. The address splits the number into prefix, digits and country."
@@ -129,7 +129,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "Looked up on Correo Argentino's former tracker (outbound international), as an archived address shows; the capture was not opened. The address splits the number into prefix, digits and country."
@@ -148,7 +148,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "Looked up on Correo Argentino's former tracker (outbound international), as an archived address shows; the capture was not opened. The address splits the number into prefix, digits and country."
@@ -167,7 +167,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "Looked up on Correo Argentino's former tracker (outbound international), as an archived address shows; the capture was not opened. The address splits the number into prefix, digits and country."
@@ -186,7 +186,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "Looked up whole on Correo Argentino's former tracker, as an archived address shows; the capture was not opened."
@@ -203,7 +203,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "A complaint about Correo Argentino gives it in its title. The tracker returns the domestic history of an item from abroad."
@@ -220,7 +220,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "A complaint about an item held at a logistics centre gives it in its title. The tracker returns a delivered history."
@@ -237,7 +237,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "A complaint about an import held in sorting gives it in its title. The tracker returns its domestic history."
@@ -254,7 +254,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "A complaint about paying an import's fees gives it in its title. The tracker returns the item as unclaimed in time."
@@ -271,7 +271,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "correo-argentino",
         "confidence": "high"
       },
       "note": "A complaint about a delayed shipment gives it in its title. The tracker no longer finds it."

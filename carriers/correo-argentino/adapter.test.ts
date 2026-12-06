@@ -222,12 +222,13 @@ describe('Correo Argentino tracking adapter', () => {
     await expect(carrier(large).track({ number: DELIVERED })).rejects.toThrow('unexpectedly large');
   });
 
-  it('routes an item filed under Correo Argentino to the adapter, while detection leaves S10 codes with the postal fallback', async () => {
+  it('routes an item filed under Correo Argentino to the adapter, and detection names it only for its own series', async () => {
     const fetcher = site();
     const answer = await createTracker({ fetcher, providers: [], env: {} })
       .track({ number: INBOUND, carrier: 'correo-argentino' }, { budgetMs: 3000 });
     expect(answer).toMatchObject({ carrier: 'correo-argentino', source: 'correo-argentino', result: { current_stage: 'delivered' } });
-    expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
+    expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'correo-argentino', confidence: 'high' });
+    expect(detectCarrierMatch('UA000000014AR')).toMatchObject({ carrier: 'intl-post', confidence: 'high' });
   });
 });
 

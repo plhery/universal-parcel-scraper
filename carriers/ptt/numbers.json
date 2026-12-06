@@ -198,10 +198,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "ptt",
         "confidence": "high"
       },
-      "note": "A complaint on Şikayetvar's PTT Kargo page gives it as a registered letter's tracking number to Spain. PTT's shipment query returns its history; detection selects the generic postal carrier."
+      "note": "A complaint on Şikayetvar's PTT Kargo page gives it as a registered letter's tracking number to Spain. PTT's shipment query returns its history."
     },
     {
       "number": "CP078296555TR",
@@ -215,10 +215,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "ptt",
         "confidence": "high"
       },
-      "note": "A complaint on Şikayetvar's PTT Kargo page gives it as an international parcel's tracking number. PTT's shipment query returns its history; detection selects the generic postal carrier."
+      "note": "A complaint on Şikayetvar's PTT Kargo page gives it as an international parcel's tracking number. PTT's shipment query returns its history."
     },
     {
       "number": "EM020412924TR",
@@ -232,7 +232,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "ptt",
         "confidence": "high"
       },
       "note": "A complaint on Şikayetvar's PTT Kargo page gives it as an EMS item's tracking number to Montenegro."

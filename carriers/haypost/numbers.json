@@ -15,7 +15,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "haypost",
         "confidence": "high"
       },
       "note": "A customer on the Armenia Post review page asks HayPost where this parcel is. HayPost's tracker no longer finds it."

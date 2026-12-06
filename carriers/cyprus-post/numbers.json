@@ -13,10 +13,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "cyprus-post",
         "confidence": "high"
       },
-      "note": "TrackingMore lists it as an example on its Cyprus Post page; Cyprus Post's own tracker returns its history. Detection selects the generic postal carrier."
+      "note": "TrackingMore lists it as an example on its Cyprus Post page; Cyprus Post's own tracker returns its history."
     },
     {
       "number": "LV000550144CY",
@@ -32,10 +32,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "cyprus-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Cyprus Post page offered it as a sample to try; Cyprus Post's own tracker returns its history. Detection selects the generic postal carrier."
+      "note": "ParcelPanel's Cyprus Post page offered it as a sample to try; Cyprus Post's own tracker returns its history."
     },
     {
       "number": "LA004004612CY",
@@ -51,10 +51,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "cyprus-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Cyprus Post page offered it as a sample to try; Cyprus Post's own tracker returns its history. Detection selects the generic postal carrier."
+      "note": "ParcelPanel's Cyprus Post page offered it as a sample to try; Cyprus Post's own tracker returns its history."
     },
     {
       "number": "LA004047856CY",
@@ -70,10 +70,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "cyprus-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Cyprus Post page offered it as a sample to try; Cyprus Post's own tracker returns its history. Detection selects the generic postal carrier."
+      "note": "ParcelPanel's Cyprus Post page offered it as a sample to try; Cyprus Post's own tracker returns its history."
     },
     {
       "number": "LA004047502CY",
@@ -89,10 +89,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "cyprus-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Cyprus Post page offered it as a sample to try; Cyprus Post's own tracker returns its history. Detection selects the generic postal carrier."
+      "note": "ParcelPanel's Cyprus Post page offered it as a sample to try; Cyprus Post's own tracker returns its history."
     },
     {
       "number": "EC004004665CY",
@@ -108,7 +108,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "cyprus-post",
         "confidence": "high"
       },
       "note": "Looked up on Cyprus Post's own tracker, as an archived result page shows; the page shows no history, so only its shape, a valid S10 number ending CY, ties it to Cyprus Post."
@@ -127,7 +127,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "cyprus-post",
         "confidence": "high"
       },
       "note": "Looked up on Cyprus Post's own tracker, as an archived result page shows; the page shows no history, so only its shape, a valid S10 number ending CY, ties it to Cyprus Post."
@@ -146,7 +146,7 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "cyprus-post",
         "confidence": "high"
       },
       "note": "Typed with spaces into Cyprus Post's own tracker, as an archived result page shows; the page shows no history, so only its shape, a valid S10 number ending CY, ties it to Cyprus Post."
@@ -165,10 +165,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "intl-post",
+        "carrier": "cyprus-post",
         "confidence": "high"
       },
-      "note": "Looked up on Cyprus Post's own tracker, as an archived result page shows; the tracker returns its history. Detection selects the generic postal carrier."
+      "note": "Looked up on Cyprus Post's own tracker, as an archived result page shows; the tracker returns its history."
     }
   ]
 }

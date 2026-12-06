@@ -75,6 +75,12 @@
   "links": [],
   "detection": [
     {
+      "id": "cyprus-post-own",
+      "pattern": "^[CELR][A-Z]\\d{9}CY$",
+      "confidence": "high",
+      "checksum": "s10"
+    },
+    {
       "id": "cyprus-post-s10",
       "pattern": "^[A-Z]{2}\\d{9}CY$",
       "confidence": "low",
