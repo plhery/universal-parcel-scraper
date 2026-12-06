@@ -138,8 +138,11 @@ export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
   }
   const newest = events[0];
   // The shipment's state is what the app heads its page with; the newest scan
-  // of the same state reads the same, with its sentence.
-  const current: ClassifiedWording | null = newest?.stage && newest.provider_code === stateCode
+  // of the same state reads the same, with its sentence. A state only older
+  // scans carry is behind the newest scan, which heads the result: an incidence
+  // stays the state after the parcel that missed its delivery agency reaches it.
+  const behind = newest?.provider_code !== stateCode && events.slice(1).some((event) => event.provider_code === stateCode);
+  const current: ClassifiedWording | null = newest?.stage && (newest.provider_code === stateCode || behind)
     ? { stage: newest.stage as ClassifiedWording['stage'], source: newest.stage_source! }
     : glsSpainStage(stateCode, stateText);
   const stage = current?.stage;

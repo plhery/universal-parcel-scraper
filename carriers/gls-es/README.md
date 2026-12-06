@@ -39,6 +39,9 @@ carrier of its own on Lisbon's clock would also split the clock the GLS networks
   mapped in [status.ts](status.ts); `incidence` scans are read by their sentence, which says
   whether nobody was in, the parcel was refused or it was sent on to a GLS point. `stored` is
   left to the shared wording rules.
+- The state heads the result, as it heads the page, unless it is behind: a state only older
+  scans carry gives way to the newest scan. An incidence stays the state after the scan that
+  resolves it, such as the delivery agency's arrival after the parcel missed it.
 - Clocks carry `Z`, and the page shows them in the reader's zone, so they are kept as
   instants.
 - The reply lists the scans newest first, but scans of one minute oldest first: the depot's

@@ -106,6 +106,16 @@ describe('GLS Spain direct tracking', () => {
     expect(glsSpainStage('incidence', 'Refused by the consignee')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(glsSpainStage('incidence', 'Something new')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(glsSpainStage('pickupIncidence', 'Absent')).toEqual({ stage: 'exception', source: 'carrier_map' });
+    // An incidence older scans carry gives way to the newest scan: the parcel reached the agency it had missed.
+    const resolved = parseGLSSpain(shipment((found) => {
+      found.tracking.splice(0, 4, { code: 'onTransit', description: 'At delivery agency', at: '2026-03-04T06:22:00Z' },
+        { code: 'incidence', description: 'The shipment has not arrived the agency in charge of the distribution and has claimed it in order to '
+          + 'deliver it to you as soon as possible', at: '2026-03-03T08:16:00Z' });
+      found.state = { code: 'incidence', description: 'Incidence' };
+    }), NUMBER);
+    expect(resolved).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      last_status_text: 'At delivery agency', last_update: '2026-03-04T06:22:00Z' });
+    expect(resolved.events!.slice(0, 2).map((event) => event.stage)).toEqual(['in_transit', 'exception']);
     // A state the scans do not reach yet heads the page.
     const returning = parseGLSSpain(shipment((found) => { found.state = { code: 'onReturn', description: 'Return delivery process' }; }), NUMBER);
     expect(returning).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Delivered' });
