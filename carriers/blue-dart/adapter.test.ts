@@ -47,6 +47,41 @@ describe('Blue Dart direct tracking', () => {
       expect(() => parseBlueDart(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     }
   });
+  it("asks again past the balancer's empty pages and keeps the member that answered for the next lookup", async () => {
+    const empty = () => new Response('');
+    const full = () => new Response(html, { headers: { 'Set-Cookie': 'BIGipServerpl_web=member-a; path=/; Httponly; Secure' } });
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(empty()).mockResolvedValueOnce(full())
+      .mockResolvedValueOnce(new Response(html)).mockResolvedValueOnce(empty()).mockResolvedValueOnce(full());
+    const tracker = new BlueDartTracker({ fetcher });
+    const cookie = (call: number) => new Headers(fetcher.mock.calls[call]?.[1]?.headers).get('Cookie');
+    await expect(tracker.fetch(NUMBER, { budgetMs: 5_000 })).resolves.toMatchObject({ status: 'delivered' });
+    expect([cookie(0), cookie(1)]).toEqual([null, null]);
+    await expect(tracker.fetch(NUMBER, { budgetMs: 5_000 })).resolves.toMatchObject({ status: 'delivered' });
+    expect(cookie(2)).toBe('BIGipServerpl_web=member-a');
+    // That member empties too: the cookie goes, and the next request is the balancer's choice.
+    await expect(tracker.fetch(NUMBER, { budgetMs: 5_000 })).resolves.toMatchObject({ status: 'delivered' });
+    expect([cookie(3), cookie(4)]).toEqual(['BIGipServerpl_web=member-a', null]);
+  });
+
+  it('asks again when the connection an empty page came on fails, and not otherwise', async () => {
+    const reset = () => Promise.reject(Object.assign(new TypeError('fetch failed'), { cause: { code: 'UND_ERR_SOCKET' } }));
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response('')).mockImplementationOnce(reset)
+      .mockResolvedValueOnce(new Response(html)).mockImplementationOnce(reset);
+    const tracker = new BlueDartTracker({ fetcher });
+    await expect(tracker.fetch(NUMBER, { budgetMs: 5_000 })).resolves.toMatchObject({ status: 'delivered' });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    await expect(tracker.fetch(NUMBER, { budgetMs: 5_000 })).rejects.toMatchObject({ kind: 'transport' });
+    expect(fetcher).toHaveBeenCalledTimes(4);
+  });
+
+  it('keeps empty pages to the end of the budget inconclusive', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(''));
+    await expect(new BlueDartTracker({ fetcher }).fetch(NUMBER, { budgetMs: 1_500 }))
+      .rejects.toMatchObject({ kind: 'indeterminate', message: 'Blue Dart returned an empty page' });
+    expect(fetcher.mock.calls.length).toBeGreaterThan(1);
+    expect(fetcher.mock.calls.length).toBeLessThanOrEqual(12);
+  });
+
   it('requires the server activation of the no-information panel for a clean negative', () => {
     const reasons = '<div id="reasons" style="display:none"><h4>There is no information on the Waybill/Reference Number/Order Number currently.</h4></div>';
     expect(() => parseBlueDart(reasons, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
