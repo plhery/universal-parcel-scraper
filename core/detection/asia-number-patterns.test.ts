@@ -423,6 +423,15 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
+  it('asks 4PX about FPX, two letters and ten digits, and no other length or prefix', () => {
+    expect(detectCarrierMatch('FPXTH9999999990')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['four-px'] });
+    expect(detectCarrierMatch('fpxth 9999 9999 90').candidates).toEqual(['four-px']);
+    expect(recognitionAskedCarriers('FPXTH9999999990')).toEqual(['four-px']);
+    for (const number of ['FPXTH999999999', 'FPXTH99999999900', 'FPXT99999999990', 'FPX9999999999990', 'FPATH9999999990', 'FPXTH9999999990YQ', 'FPXT19999999990']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('four-px');
+    }
+  });
+
   it('names Juxi Express for its waybills and asks DHLink on the lines it has carried parcels for', () => {
     for (const number of ['JXCYI0000000001YQ', 'JXCZO0000000001YQ', 'JXCUS0000000001YQ', 'JXCZI0000000001YQ', 'JXCYT0000000001YQ']) {
       expect(detectCarrierMatch(number), number).toMatchObject({

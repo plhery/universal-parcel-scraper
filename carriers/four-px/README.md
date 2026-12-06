@@ -85,7 +85,9 @@ reports the catalog carrier both agree on, never the card's phone numbers, and
 provider discovery confirms the operator separately. The feed also answers
 partners' numbers, 4PX's `OLS` references and its twelve-digit waybills. Detection
 suggests 4PX for `OLS` and thirteen digits, a prefix no other carrier uses, which an
-archived lookup and parcels in the app showed 4PX's tracker answering. Twelve
+archived lookup and parcels in the app showed 4PX's tracker answering. It suggests 4PX for `FPX`, two
+letters and ten digits too, 4PX's own code, which a parcel in the app showed its tracker
+answering and aggregators naming 4PX for. Twelve
 digits are shared by many carriers, so detection suggests 4PX only for the waybills
 starting 311 that parcels in the app showed 4PX's own tracker answering, first even when
 FedEx's or SF Express's check digit also passes, and recognition asks 4PX first for them.

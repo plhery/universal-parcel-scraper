@@ -4463,6 +4463,10 @@
       {
         "pattern": "^OLS\\d{13}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^FPX[A-Z]{2}\\d{10}$",
+        "confidence": "low"
       }
     ]
   },

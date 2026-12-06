@@ -246,6 +246,41 @@
       }
     },
     {
+      "number": "FPXTH9999999990",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-06",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "four-px"
+        ]
+      },
+      "note": "Made-up number in the shape of a parcel the app tracked: FPX, two letters and ten digits, which 4PX's tracker answered with its data notice and ParcelsApp named 4PX for. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "FPXTH999999999",
+      "role": "negative",
+      "evidence": "synthetic",
+      "derivedFrom": "invented",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      }
+    },
+    {
+      "number": "FPXT99999999990",
+      "role": "negative",
+      "evidence": "synthetic",
+      "derivedFrom": "invented",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      }
+    },
+    {
       "number": "EM200006549049CA",
       "role": "shipment",
       "evidence": "public_shipment_report",

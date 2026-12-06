@@ -4468,6 +4468,10 @@ export const CARRIER_CATALOG: Readonly<Record<CarrierId, CarrierDefinition>> = {
       {
         "pattern": "^OLS\\d{13}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^FPX[A-Z]{2}\\d{10}$",
+        "confidence": "low"
       }
     ]
   },
@@ -133376,7 +133380,7 @@ export const DETECTION_RULE_IDS: Readonly<Record<CarrierId, readonly string[]>> 
   "correios-br": ["correios-br-1"],
   "correos-chile": ["correos-chile-1","correos-chile-2"],
   "yunexpress": ["yunexpress-1","yunexpress-2","yunexpress-etdropship"],
-  "four-px": ["four-px-1","four-px-swapped","four-px-cainiao-reference","four-px-emile-reference","four-px-dated","four-px-waybill","four-px-ols"],
+  "four-px": ["four-px-1","four-px-swapped","four-px-cainiao-reference","four-px-emile-reference","four-px-dated","four-px-waybill","four-px-ols","four-px-fpx"],
   "blue-dart": ["blue-dart-1"],
   "delhivery": ["delhivery-1"],
   "nz-post": ["nz-post-1","nz-post-2","nz-post-3"],

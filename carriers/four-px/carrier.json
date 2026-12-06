@@ -104,6 +104,11 @@
       "id": "four-px-ols",
       "pattern": "^OLS\\d{13}$",
       "confidence": "low"
+    },
+    {
+      "id": "four-px-fpx",
+      "pattern": "^FPX[A-Z]{2}\\d{10}$",
+      "confidence": "low"
     }
   ]
 }
