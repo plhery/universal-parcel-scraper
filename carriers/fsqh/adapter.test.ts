@@ -122,6 +122,21 @@ describe('Foshan Qianhe tracking adapter', () => {
     expect(fsqhStage(null, '通关放行，预计到港时间：soon；customs clearance, estimated arrival time：soon')).toBeUndefined();
   });
 
+  it('reads the Chinese rows of the line through FedEx, whatever day its booked flight names', () => {
+    const read = (wording: string) => [fsqhStage(null, normalizeStatusWording(wording)), fsqhEnglish(null, normalizeStatusWording(wording))];
+    expect(read('货件信息已发送给 FedEx')).toEqual(['registered', 'Shipment information sent to FedEx']);
+    expect(read('Shipment information sent to FedEx')[0]).toBe('registered');
+    expect(read('货物电子信息已经收到')).toEqual(['registered', 'The electronic cargo information has been received']);
+    expect(read('到达收货点')[0]).toBe('in_transit');
+    expect(read('已出货,安排发往机场准备航班')[0]).toBe('in_transit');
+    expect(read('正在出口报关中')[0]).toBe('in_transit');
+    for (const day of ['4', '12']) {
+      expect(read(`完成报关,预订${day}号航班飞往迪拜`)).toEqual(['in_transit', 'Export declaration completed, booked on a flight to Dubai']);
+    }
+    // Another destination is not read as Dubai.
+    expect(read('完成报关,预订4号航班飞往伦敦')[0]).toBeUndefined();
+  });
+
   it('leaves the hand-off open for a number no partner claims', () => {
     const payload = JSON.parse(own('track.json'));
     payload[0].data[0].business_channeltransfercode = 'EM000000000CA';

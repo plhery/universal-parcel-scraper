@@ -13,6 +13,8 @@ const FLIGHT = /^(航班起飞，预计航班落地时间)\((\d{1,2}\.\d{1,2})\)
 const FLIGHT_DAY = /^(flight et[ad]|the flight has departed) [a-z]{3,9}\.? \d{1,2}\.?$/;
 // The same agent's customs row opens with the destination airport's code, as ZXSY's does.
 const AIR_AGENT_CUSTOMS = /^[a-z]{3}(, customs clearance agent received the shipment in destnation country\.)$/;
+// The line through FedEx books the flight by its day of the month: "完成报关,预订4号航班飞往迪拜".
+const BOOKED = /^(完成报关[,，]预订)\d{1,2}(号航班飞往)/;
 
 // The bilingual rows of the line through Hong Kong name the days of its plan, "2026-11-29" or "12-2":
 // "已到港，安排航司提货中，预计配载航班：12-2；Arrived HK，flight schedule:12-2".
@@ -23,7 +25,7 @@ const listed = (key: string): boolean => WORDINGS.stage(key) !== undefined || WO
 /** The wording a row is listed under: the place or the day a row names stands as "…". */
 export const fsqhKey = (wording: string): string => {
   const key = wording.replace(AIRPORT, '$1…$2').replace(WAREHOUSE, '$1…$2').replace(FLIGHT, '$1(…)').replace(FLIGHT_DAY, '$1 …')
-    .replace(AIR_AGENT_CUSTOMS, '…$1');
+    .replace(AIR_AGENT_CUSTOMS, '…$1').replace(BOOKED, '完成报关,预订…$2');
   if (listed(key)) return key;
   const planned = key.replace(PLAN_DAY, '…');
   return planned !== key && listed(planned) ? planned : key;
