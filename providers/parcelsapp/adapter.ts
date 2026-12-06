@@ -62,7 +62,7 @@ import { facilityZone, LatestScan, relaysFacilityClock } from '../shared/facilit
 import { CHINESE_CITIES, CHINESE_PROVINCES } from '../shared/china.js';
 import { brandCarrierForNumber, universalCarrierHints } from '../shared/hints.js';
 import { copyWording, event, eventStage, foreignEvent, isNotice, localEvent, numberOf, place as reportedPlace, result, type UniversalSource } from '../shared/result.js';
-import { carrierScan, dropStepNotices, markLaterReceipts, markReturnLeg, type CarrierScan } from '../shared/scans.js';
+import { carrierEstimate, carrierScan, dropStepNotices, markLaterReceipts, markReturnLeg, type CarrierScan } from '../shared/scans.js';
 import { PARCELSAPP_API, ParcelsAppHttpClient, type ParcelsAppRoutes } from './http.js';
 
 const SOURCE: UniversalSource = 'ParcelsApp';
@@ -2883,6 +2883,7 @@ function parseHistory(payload: unknown, trackingNumber: string, timezone: string
     if (FORECAST.test(status) || summaryRow(stateCarrierName(payload, raw), status)) continue;
     const state = readState(payload, raw, status, timezone, number, inNorthAmerica, destination, origin, distrustedAt(raw.date), filed);
     const carrier = typeof state.name === 'string' ? carrierIdFromName(state.name) : undefined;
+    if (carrierEstimate(carrier, status)) continue;
     const scan = carrierScan(carrier, status) ?? airportHandOver(carrier, status, state.location, destination);
     entries.push({ ...state, raw, scan, wording: scan?.wording ?? status });
   }
@@ -3114,7 +3115,9 @@ function parseHtml(html: string, trackingNumber: string, timezone: string | null
     if (!labeled.isValid) throw new SchemaError(SOURCE, 'ParcelsApp returned an invalid event date');
     const state = readState({ carriers }, { date: labeled.toISO(), ...(name ? { carrier: carriers.indexOf(name) } : {}) },
       description, timezone, numberOf(trackingNumber), false, replyDestination({}, numberOf(trackingNumber)), null, NO_CODES, filed);
-    const scan = carrierScan(name ? carrierIdFromName(name) : undefined, description);
+    const carrier = name ? carrierIdFromName(name) : undefined;
+    if (carrierEstimate(carrier, description)) return;
+    const scan = carrierScan(carrier, description);
     rows.push({ name, description, state, scan });
   });
   // A placeholder date is counted, as in the JSON reply.

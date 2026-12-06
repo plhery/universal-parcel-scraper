@@ -11,6 +11,7 @@
  */
 import type { CarrierEvent } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { baridAlMaghribScan } from '../../carriers/barid-al-maghrib/status.js';
 import { brtRelayedScan } from '../../carriers/brt/status.js';
 import { cdekScan } from '../../carriers/cdek/status.js';
@@ -18,7 +19,7 @@ import { dpexScan } from '../../carriers/dpex/status.js';
 import { chunghwaPostScan } from '../../carriers/chunghwa-post/status.js';
 import { emileScan } from '../../carriers/emile/status.js';
 import { firstLineScan } from '../../carriers/first-line/status.js';
-import { gfsRelayedScan } from '../../carriers/gfs-express/status.js';
+import { gfsEstimate, gfsRelayedScan } from '../../carriers/gfs-express/status.js';
 import { hrvatskaPostaScan } from '../../carriers/hrvatska-posta/status.js';
 import { jsExpressRelayedScan } from '../../carriers/js-express/status.js';
 import { paackScan } from '../../carriers/paack/status.js';
@@ -60,6 +61,16 @@ const VOCABULARIES: Readonly<Record<string, (label: string) => CarrierScan | und
 /** The vocabulary entry for one relayed label, when its carrier has a vocabulary. */
 export function carrierScan(carrier: string | undefined, label: string): CarrierScan | undefined {
   return carrier && Object.hasOwn(VOCABULARIES, carrier) ? VOCABULARIES[carrier]!(label) : undefined;
+}
+
+// Rows a carrier lists among its scans that are its estimates, which its own answer leaves out of the history.
+const ESTIMATES: Readonly<Record<string, (label: string) => boolean>> = {
+  'gfs-express': (label) => gfsEstimate(normalizeStatusWording(label)),
+};
+
+/** Whether a relayed label is one of its carrier's estimates rather than a scan: a copy leaves it out too. */
+export function carrierEstimate(carrier: string | undefined, label: string): boolean {
+  return Boolean(carrier && Object.hasOwn(ESTIMATES, carrier) && ESTIMATES[carrier]!(label));
 }
 
 // After a scan that starts the carrier's return, its delivery-side scans are

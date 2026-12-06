@@ -6,7 +6,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { countryCode, epochSecondsTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { gfsStage } from './status.js';
+import { gfsEstimate, gfsStage } from './status.js';
 
 export const PROVIDER = 'GFS Express';
 const NUMBER = /^[0-9A-Z]{6,40}$/;
@@ -35,19 +35,25 @@ function text(value: unknown, field: string, maxLength: number): string {
   return clean(value, maxLength);
 }
 
-/** The scans, newest first: the reply lists them so, and rows of the same second keep its order. */
+/**
+ * The scans, newest first: the reply lists them so, and rows of the same second keep its order. GFS's estimates
+ * of the flight are left out.
+ */
 function eventsOf(tracks: unknown): CarrierEvent[] {
   if (tracks == null) return [];
   if (!Array.isArray(tracks) || tracks.length > MAX_ROWS) throw invalid('GFS Express changed its scan list');
-  const rows = tracks.map((track, index) => {
+  const rows = tracks.flatMap((track, index) => {
     if (!isRecord(track)) throw invalid('GFS Express returned an invalid scan');
     const description = text(track.description, 'scan wording', 300);
     if (!description) throw invalid('GFS Express returned a scan without wording');
+    const wording = normalizeStatusWording(description);
+    if (gfsEstimate(wording)) return [];
     // The page shows each scan's seconds since the epoch on the reader's own clock.
     const time = Number.isSafeInteger(track.timestamp) ? epochSecondsTime(track.timestamp) : null;
     if (!time) throw invalid('GFS Express returned an invalid scan time');
-    const stage = gfsStage(normalizeStatusWording(description));
-    return { index, at: time.timestamp, event: { time: time.iso, description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) } };
+    const stage = gfsStage(wording);
+    const event: CarrierEvent = { time: time.iso, description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+    return [{ index, at: time.timestamp, event }];
   });
   rows.sort((left, right) => right.at - left.at || left.index - right.index);
   return rows.map(({ event }) => event);

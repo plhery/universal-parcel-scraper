@@ -245,6 +245,9 @@ describe('ParcelsApp YTO scans', () => {
     // Shape of ParcelsApp's copy of an AliExpress parcel GFS carries: Cainiao's scans, then GFS's own.
     const parsed = parseParcelsAppResponse({ carriers: ['Cainiao', 'GFS Express'], states: [
       { date: '2026-12-05T08:59:00Z', status: 'Departed from parcel origin port', carrier: 1 },
+      // GFS's estimates of the flight, which its own answer leaves out.
+      { date: '2026-12-05T01:13:18Z', status: 'Estimated time of arrival at destination port', carrier: 1 },
+      { date: '2026-12-05T01:13:18Z', status: 'Estimated time of depart from original port', carrier: 1 },
       { date: '2026-12-02T17:31:20Z', status: 'Parcel sent', carrier: 1 },
       { date: '2026-12-02T20:31:20Z', status: 'Arrived at departure transport hub', carrier: 0 },
       { date: '2026-12-02T04:33:05Z', status: 'Parcel received and inbound', carrier: 1 },

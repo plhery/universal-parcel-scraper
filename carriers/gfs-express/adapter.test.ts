@@ -87,9 +87,26 @@ describe('GFS Express tracking', () => {
   });
 
   it("reads the flight's rows before GFS's first scan abroad as transit, the airline's acceptance too", () => {
-    for (const wording of ["Shipment Accepted at Airline's Center", 'Estimated time of depart from original port',
-      'Estimated time of arrival at destination port', 'Departed from parcel origin port', 'Arrive at the port of destination']) {
+    for (const wording of ["Shipment Accepted at Airline's Center", 'Departed from parcel origin port', 'Arrive at the port of destination']) {
       expect(statusMap.stage(null, wording.toLowerCase()), wording).toBe('in_transit');
+    }
+  });
+
+  it("leaves out GFS's estimates of the flight, which it dates when it writes them", () => {
+    const payload = reply();
+    const tracks = payload.data[0].tracks as { description: string; timestamp: number }[];
+    const at = tracks.find(track => track.description === 'Parcel picked up from destination airport')!.timestamp - 86_400;
+    // The shape GFS lists once the flight is booked: both estimates at the second it wrote them, then the flight.
+    tracks.splice(-1, 0, { description: 'Arrive at the port of destination', timestamp: at + 3_600 },
+      { description: 'Estimated time of arrival at destination port', timestamp: at },
+      { description: 'Estimated time of depart from original port', timestamp: at },
+      { description: "Shipment Accepted at Airline's Center", timestamp: at - 3_600 });
+    const descriptions = parseGfs(payload, NUMBER).events?.map(event => event.description);
+    expect(descriptions?.slice(-4)).toEqual(['Parcel picked up from destination airport', 'Arrive at the port of destination',
+      "Shipment Accepted at Airline's Center", 'Data Registed']);
+    for (const wording of ['Estimated time of depart from original port', 'Estimated time of arrival at destination port']) {
+      expect(descriptions).not.toContain(wording);
+      expect(statusMapAnswer({ carrier: 'gfs-express', description: wording })).toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/not a scan/) });
     }
   });
 

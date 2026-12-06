@@ -33,9 +33,11 @@ label, and this map reads them, as it does "Parcel received and inbound" and "Pa
 GFS's warehouse at origin, which the shared rules leave unread.
 
 A parcel GFS sends by air itself has the flight's rows after its warehouse's: the airline's
-acceptance, the flight's estimates, its departure and its arrival. The map reads them all as
-transit, where the shared rules would read the airline's acceptance as a first acceptance. An
-estimate's clock is when GFS wrote it, not the time it estimates.
+acceptance, the flight's departure and its arrival. The map reads them all as transit, where the
+shared rules would read the airline's acceptance as a first acceptance. GFS lists its estimates of
+the departure and arrival among them too, dated when it wrote them and without the times they
+estimate: they are not scans, and the history leaves them out, in ParcelsApp's relay of GFS's rows
+as well.
 
 ## Numbers
 
