@@ -97966,6 +97966,14 @@
     ]
   },
   {
+    "input": "EE305798007CZ",
+    "carrier": "ceska-posta",
+    "confidence": "high",
+    "candidates": [
+      "ceska-posta"
+    ]
+  },
+  {
     "input": "EE426921890IT",
     "carrier": "poste-italiane",
     "confidence": "high",
@@ -114059,6 +114067,14 @@
     ]
   },
   {
+    "input": "PE757653560RS",
+    "carrier": "posta-srbije",
+    "confidence": "high",
+    "candidates": [
+      "posta-srbije"
+    ]
+  },
+  {
     "input": "PE813271247ZA",
     "carrier": "intl-post",
     "confidence": "high",
@@ -115014,6 +115030,14 @@
     ]
   },
   {
+    "input": "PM009193440RS",
+    "carrier": "posta-srbije",
+    "confidence": "high",
+    "candidates": [
+      "posta-srbije"
+    ]
+  },
+  {
     "input": "PN00019954019",
     "carrier": "unknown",
     "confidence": "low",
@@ -115547,6 +115571,22 @@
     "confidence": "high",
     "candidates": [
       "poczta-polska"
+    ]
+  },
+  {
+    "input": "PX260345052RS",
+    "carrier": "posta-srbije",
+    "confidence": "high",
+    "candidates": [
+      "posta-srbije"
+    ]
+  },
+  {
+    "input": "PX520450890RS",
+    "carrier": "posta-srbije",
+    "confidence": "high",
+    "candidates": [
+      "posta-srbije"
     ]
   },
   {
@@ -116889,6 +116929,14 @@
     "candidates": []
   },
   {
+    "input": "RC000753059AM",
+    "carrier": "haypost",
+    "confidence": "high",
+    "candidates": [
+      "haypost"
+    ]
+  },
+  {
     "input": "RC032051689ZA",
     "carrier": "intl-post",
     "confidence": "high",
@@ -117974,6 +118022,14 @@
     ]
   },
   {
+    "input": "RN290267835RO",
+    "carrier": "posta-romana",
+    "confidence": "high",
+    "candidates": [
+      "posta-romana"
+    ]
+  },
+  {
     "input": "RN700062106IT",
     "carrier": "poste-italiane",
     "confidence": "high",
@@ -118486,6 +118542,18 @@
     ],
     "asked": [
       "nipost",
+      "chronopost"
+    ]
+  },
+  {
+    "input": "RR053304012BA",
+    "carrier": "intl-post",
+    "confidence": "high",
+    "candidates": [
+      "intl-post"
+    ],
+    "asked": [
+      "bh-posta",
       "chronopost"
     ]
   },

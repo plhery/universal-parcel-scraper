@@ -16,6 +16,25 @@
         "confidence": "high"
       },
       "note": "Public dated history, confirmed by the official guest form."
+    },
+    {
+      "number": "RR053304012BA",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20220224090730/https://www.postaonline.cz/trackandtrace/-/zasilka/cislo?parcelNumbers=RR053304012BA",
+        "date": "2022-02-24",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "intl-post",
+        "confidence": "high"
+      },
+      "note": "Česká pošta's tracker was asked about this registered item from Bosnia and Herzegovina, as an archived address shows; the capture was not read. The BA code is shared with HP Mostar and Pošta Srpske, so detection keeps it postal."
     }
   ]
 }

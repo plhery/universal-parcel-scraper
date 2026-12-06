@@ -38,6 +38,25 @@
         "confidence": "none"
       },
       "note": "The tracking id in a HayPost API reply used as a fixture by the open-source karrio HayPost connector's tracking tests; the reply belongs to a test order, and HayPost's API issued the id."
+    },
+    {
+      "number": "RC000753059AM",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20170905212710/http://post.lt:80/lt/shipment-tracking/customs/RC000753059AM",
+        "date": "2017-09-05",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "haypost",
+        "confidence": "high"
+      },
+      "note": "An archived address of Lietuvos paštas's customs tracking page names this Armenian registered item; the capture was not read."
     }
   ]
 }

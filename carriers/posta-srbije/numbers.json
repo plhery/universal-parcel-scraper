@@ -56,6 +56,82 @@
         "confidence": "high"
       },
       "note": "Looked up on Pošta Srbije's own tracker, as an archived address shows; the capture holds only the search form. The app's tracking service lists it as a registered letter sent abroad from Serbia in 2025."
+    },
+    {
+      "number": "PE757653560RS",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20210204094721/https://www.posta.rs/cir/alati/pracenje-posiljke.aspx?broj=PE757653560RS",
+        "date": "2021-02-04",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "posta-srbije",
+        "confidence": "high"
+      },
+      "note": "An archived page of Pošta Srbije's own tracker shows this domestic parcel accepted in Ruma and delivered in Vrbas in September 2019."
+    },
+    {
+      "number": "PX260345052RS",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20220809094845/https://www.posta.rs/cir/alati/pracenje-posiljke.aspx?broj=PX260345052RS",
+        "date": "2022-08-09",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "posta-srbije",
+        "confidence": "high"
+      },
+      "note": "An archived page of Pošta Srbije's own tracker shows this domestic parcel accepted in Smederevo and out for delivery in Belgrade in August 2022."
+    },
+    {
+      "number": "PX520450890RS",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20240715121502/https://redirect.posta.rs/TN/PX520450890RS",
+        "date": "2024-07-15",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "posta-srbije",
+        "confidence": "high"
+      },
+      "note": "Pošta Srbije's parcel redirect service names it in an archived address; the capture shows no scans."
+    },
+    {
+      "number": "PM009193440RS",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250611115509/https://redirect.posta.rs/sr-latn-rs/redirect/CID/874/TN/PM009193440RS?v=877444",
+        "date": "2025-06-11",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "posta-srbije",
+        "confidence": "high"
+      },
+      "note": "Pošta Srbije's parcel redirect service names it in an archived address; the capture shows no scans."
     }
   ]
 }

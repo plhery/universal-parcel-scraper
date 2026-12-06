@@ -216,15 +216,21 @@ describe('Serbian S10 items', () => {
     expect(recognitionAskedCarriers(number)).toEqual([]);
   });
 
-  // M-ONE gives its parcels P series numbers with the same code.
-  it('leaves its other items to international mail and asks it first, then M-ONE', () => {
-    expect(detectCarrierMatch('PL123456785RS')).toMatchObject({ carrier: 'intl-post', confidence: 'high', candidates: ['intl-post'] });
-    expect(recognitionAskedCarriers('PL123456785RS')[0]).toBe('posta-srbije');
-    expect(recognitionAskedCarriers('PL123456785RS')).toContain('m-one');
+  it.each(['PE123456785RS', 'PM123456785RS', 'PX123456785RS'])('names Pošta Srbije for its parcel %s', (number) => {
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'posta-srbije', confidence: 'high', candidates: ['posta-srbije'] });
+    expect(recognitionAskedCarriers(number)).toEqual([]);
+  });
+
+  // M-ONE gives its parcels PL numbers with the same code.
+  it.each(['PL123456785RS', 'PA123456785RS', 'UA123456785RS'])('leaves %s to international mail and asks Pošta Srbije first, then M-ONE', (number) => {
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'intl-post', confidence: 'high', candidates: ['intl-post'] });
+    expect(recognitionAskedCarriers(number)[0]).toBe('posta-srbije');
+    expect(recognitionAskedCarriers(number)).toContain('m-one');
   });
 
   it('names nobody for a failed check digit or another issuer', () => {
     expect(detectCarrierMatch('RR123456784RS').candidates).not.toContain('posta-srbije');
+    expect(detectCarrierMatch('PX123456784RS').candidates).not.toContain('posta-srbije');
     expect(detectCarrierMatch('RR123456785RU').candidates).not.toContain('posta-srbije');
   });
 });

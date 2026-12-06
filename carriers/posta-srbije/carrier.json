@@ -83,7 +83,7 @@
   "detection": [
     {
       "id": "posta-srbije-own",
-      "pattern": "^[CELR][A-Z]\\d{9}RS$",
+      "pattern": "^(?:[CELR][A-Z]|P[EMX])\\d{9}RS$",
       "confidence": "high",
       "checksum": "s10"
     },

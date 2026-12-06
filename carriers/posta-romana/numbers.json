@@ -158,6 +158,25 @@
         "confidence": "high"
       },
       "note": "Inbound item from the Philippines looked up on Poșta Română's former tracker, as an archived address shows; the capture was not opened."
+    },
+    {
+      "number": "RN290267835RO",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20100125003456/http://www.posta-romana.ro:80/tt/index.jsp?limba=1&numar_trimitere=RN290267835RO",
+        "date": "2010-01-25",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "posta-romana",
+        "confidence": "high"
+      },
+      "note": "An archived address of Poșta Română's own tracker names it; the archive got an error page for it."
     }
   ]
 }

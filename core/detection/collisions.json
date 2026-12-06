@@ -657,10 +657,10 @@
       "m-one",
       "posta-srbije"
     ],
-    "reason": "On Serbian items not starting C, E, L or R, the issuer suffix suggests Pošta Srbije, whose preferred rule keeps it first. M-ONE tracks its parcels under P series numbers with the same code, so recognition asks it too. Neither establishes the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
+    "reason": "On Serbian items not starting C, E, L, R, PE, PM or PX, the issuer suffix suggests Pošta Srbije, whose preferred rule keeps it first. M-ONE tracks its parcels under P series numbers with the same code, so recognition asks it too. Neither establishes the delivering carrier; the postal fallback remains selected until recognition confirms a direct carrier."
   },
   {
-    "shape": "C, E, L or R then A9{9}RS with a valid S10 check digit",
+    "shape": "C, E, L or R then A9{9}RS, or PE, PM or PX then 9{9}RS, with a valid S10 check digit",
     "carriers": [
       "chronopost",
       "m-one",

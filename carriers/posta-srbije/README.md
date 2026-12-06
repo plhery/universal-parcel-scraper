@@ -27,9 +27,10 @@ Pošta Srbije tracks UPU S10 items. Its own end `RS`, as do those of Post Expres
 arm. The adapter takes S10 codes with a valid check digit, from any country, and treats anything
 else as invalid without a request. Its tracker relays the foreign post's events for its parcels,
 EMS, letter and registered items sent abroad, so detection names it for codes ending `RS` that
-start C, E, L or R (`posta-srbije-own`). Other codes ending `RS` stay with the generic postal
-carrier, since M-ONE uses its P series, and the low-confidence `posta-srbije-s10` rule makes
-preflight ask Pošta Srbije about them first.
+start C, E, L or R, and for the PE, PM and PX parcels its tracker and redirect service show
+(`posta-srbije-own`). Other codes ending `RS` stay with the generic postal carrier, since M-ONE
+uses PL, and the low-confidence `posta-srbije-s10` rule makes preflight ask Pošta Srbije about
+them first.
 
 ## Notes
 

@@ -289,6 +289,26 @@
         "confidence": "high"
       },
       "note": "A domestic item looked up on Česká pošta's Track & Trace, as an archived address shows. Česká pošta's service no longer keeps it."
+    },
+    {
+      "number": "EE305798007CZ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250517124300/https://www.postaonline.cz/cs/trackandtrace/-/zasilka/cislo?parcelNumbers=EE305798007CZ",
+        "date": "2025-05-17",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "EMS",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ceska-posta",
+        "confidence": "high"
+      },
+      "note": "An archived page of Česká pošta's own tracker shows this domestic EMS item delivered by Depo Praha 701 in May 2025."
     }
   ]
 }
