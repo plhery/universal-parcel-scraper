@@ -285,6 +285,32 @@ describe('dateLocalClocks', () => {
     expect(origin[0]).toEqual(['2026-11-13T18:54:32+01:00', 'Europe/Amsterdam', 'neighbour']);
   });
 
+  it('dates the arrival at the port of destination, and the pickup there, on the destination\'s clock', () => {
+    // Yanwen's line to the US in its words, as Shouwu relays it, a synthetic history: the departure is China's, the
+    // arrival named after the port and the local carrier's pickup there the destination's.
+    const result = dateLocalClocks('shouwu', { status: 'in_transit', destination_country: 'US', events: [
+      { local_time: '2026-11-24T15:09:00', description: '货物已收到', location: 'Yi Wu' },
+      { local_time: '2026-12-03T18:52:00', description: 'Port of departure - Departure' },
+      { local_time: '2026-12-03T21:27:00', description: 'Port of destination - Arrival' },
+      { local_time: '2026-12-04T11:37:00', description: 'Pick up by local carrier at destination port' },
+      { local_time: '2026-12-04T11:47:00', description: 'International shipment release - Import' },
+    ] });
+    expect(result.events!.map(dated).slice(1)).toEqual([
+      ['2026-12-03T18:52:00+08:00', 'Asia/Shanghai', 'neighbour'],
+      ['2026-12-03T21:27:00-05:00', 'America/New_York', 'destination'],
+      ['2026-12-04T11:37:00-05:00', 'America/New_York', 'destination'],
+      ['2026-12-04T11:47:00-05:00', 'America/New_York', 'destination'],
+    ]);
+    // A leg to the port of destination, or its expected arrival there, is no landing.
+    for (const description of ['Departed to destination port', 'Estimated time of arrival at destination port']) {
+      const leg = dateLocalClocks('shouwu', { status: 'in_transit', destination_country: 'US', events: [
+        { local_time: '2026-11-24T15:09:00', description: '货物已收到', location: 'Yi Wu' },
+        { local_time: '2026-12-03T18:52:00', description },
+      ] });
+      expect(dated(leg.events![1]), description).toEqual(['2026-12-03T18:52:00+08:00', 'Asia/Shanghai', 'neighbour']);
+    }
+  });
+
   it('keeps a flight that took off and awaits its arrival on the clock of the leg it left', () => {
     // HuaHan's US line in its words, a synthetic history: the takeoff is no landing; the arrival is.
     const result = dateLocalClocks('huahan', { status: 'in_transit', destination_country: 'US', events: [
