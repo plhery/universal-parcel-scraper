@@ -43,7 +43,7 @@ import {
 } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { withoutPartnerLink } from './identity.js';
-import { announcesRound, BOOKED_OPTION, bookedDay, keepsStage, movedParcel, preAdvice, returnTrip, stageForText, statusForStage } from './status.js';
+import { announcesRound, BOOKED_OPTION, bookedDay, keepsStage, movedParcel, preAdvice, RECIPIENT_ORDER, returnTrip, stageForText, statusForStage } from './status.js';
 
 const PROVIDER = 'DHL';
 const TIMEZONE = 'Europe/Berlin';
@@ -299,14 +299,16 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const firstMove = Math.min(...scans.filter((scan) => scan.time && movedParcel(scan.description)).map((scan) => millis(scan.time)));
   const kept = scans.filter((scan) => !(scan.time && preAdvice(scan.description) && millis(scan.time) > firstMove))
     .sort((left, right) => millis(right.time) - millis(left.time)).slice(0, 100);
-  const countries = clockCountries(kept.map((scan) => scan.location), destination(details).destination_country);
+  // The recipient's order for the delivery names the address's country, but DHL logs it in Germany (`RECIPIENT_ORDER`).
+  const ordered = kept.map((scan) => RECIPIENT_ORDER.test(scan.description));
+  const countries = clockCountries(kept.map((scan, index) => (ordered[index] ? '' : scan.location)), destination(details).destination_country);
   // In a history DHL dates by the day, a row at midnight keeps its day alone, not a midnight scan.
   const byDay = datedByDay(kept);
   const events: CarrierEvent[] = kept.map(({ time, ...event }, index) => {
     const day = byDay ? midnightDay(time) : null;
-    return { ...event, ...(day ? { local_time: day } : clock(time, countries[index])) };
+    return { ...event, ...(day ? { local_time: day } : clock(time, ordered[index] ? null : countries[index])) };
   });
-  // A refused redirect or a Packstation as the address is a notice: it keeps the stage of the scan before it.
+  // A refused redirect, a Packstation as the address or the recipient's order is a notice: it keeps the stage of the scan before it.
   events.forEach((event, index) => {
     if (keepsStage(event.description ?? '')) {
       Object.assign(event, { stage: events.slice(index + 1).find((older) => !keepsStage(older.description ?? ''))?.stage ?? 'registered', stage_source: 'none' });

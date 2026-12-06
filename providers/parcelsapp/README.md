@@ -720,7 +720,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   its own tracker leaves them: they run hours ahead of the foreign post's own scans.
   DHL Paket names the country of its arrival abroad ("Portugal") on that country's wall
   clock, as DHL's own tracker shows it ([DHL](../../carriers/dhl/README.md)): read on
-  Berlin's clock, it came an hour before the delivering partner's own scan of it.
+  Berlin's clock, it came an hour before the delivering partner's own scan of it. Its record of
+  the recipient's order for the delivery names the address's country but stays on Berlin's clock.
   HayPost (Armenia Post) names an office abroad by its postcode and IPS's name of its country
   ("Russian Federation"): read on Yerevan's clock, its copy of Russian Post's acceptance came an
   hour before Russian Post's own row of it. Such a copy from a country of several clocks takes

@@ -772,7 +772,7 @@ describe('shared provider result', () => {
     ], 'ParcelsApp')).toMatchObject({ current_stage: 'in_transit' });
   });
 
-  it("reads DHL parcels' planned delivery as transit and leaves out the notice of its details, as ParcelsApp relays them", () => {
+  it("reads DHL parcels' planned delivery as transit and leaves out the notices of its details and the recipient's order, as ParcelsApp relays them", () => {
     for (const wording of ['Delivery Planned In Route', 'Delivery planned in the route of the courier', 'Delivery planned at the CityHub']) {
       expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
     }
@@ -782,6 +782,10 @@ describe('shared provider result', () => {
     const notified = 'The recipient has been notified (e.g. via email) about delivery details and available services';
     expect(classifyEvent(notified).stage_source).toBe('none');
     expect(statusMap.gaps.some(({ wording }) => wording === normalizeStatusWording(notified))).toBe(true);
+    // Nor is DHL's record of the recipient's order for the delivery.
+    const ordered = 'Der Empfänger hat Änderungen in der Zustellung beauftragt';
+    expect(classifyEvent(ordered).stage_source).toBe('none');
+    expect(statusMap.gaps.some(({ wording }) => wording === normalizeStatusWording(ordered))).toBe(true);
     // A planned delivery that names its day is no step the rule reads.
     expect(classifyEvent('Delivery planned for Example day').stage_source).toBe('none');
   });

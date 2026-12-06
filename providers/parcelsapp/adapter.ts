@@ -43,6 +43,7 @@ import { chinaPostEnglish, chinaPostLabelPlace } from '../../carriers/china-post
 import { correosDeMexicoForeignClock } from '../../carriers/correos-de-mexico/clock.js';
 import { correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { cttSiteZone, portugalZone } from '../../carriers/ctt/clock.js';
+import { RECIPIENT_ORDER } from '../../carriers/dhl/status.js';
 import { DHLINK_RECORD_ZONE, usClockCopy } from '../../carriers/dhlink/clock.js';
 import { EMIRATES_POST_ZONE, UAE_PLACE } from '../../carriers/emirates-post/clock.js';
 import { epostGlobalCopyZone } from '../../carriers/epost-global/status.js';
@@ -1698,6 +1699,8 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   if (sent !== undefined) return sent;
   // HayPost dates the despatch it has from the sending post's data on its own clock, as its tracker does.
   if (carrier === 'haypost' && haypostEdiReceived(status)) return HAYPOST_ZONE;
+  // DHL logs the recipient's order for the delivery in Germany, whatever country it names (`RECIPIENT_ORDER`).
+  if (carrier === 'dhl' && RECIPIENT_ORDER.test(status)) return carrierTimezone('dhl');
   const relayed = relayedPostZone(carrier, scanLocation(name, state.location));
   if (relayed !== undefined) return relayed;
   if (carrier && PLACE_CLOCK_LINES.has(carrier)) return placeClockLine(carrier, status, scanLocation(name, state.location), state.date);

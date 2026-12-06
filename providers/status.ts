@@ -178,6 +178,9 @@ export const statusMap: CarrierStatusMap = {
   }, {
     wording: 'the recipient has been notified (e.g. via email) about delivery details and available services',
     note: "DHL's note that it told the recipient of the delivery's details and services, as ParcelsApp relays it for DHL parcels after the arrival at the destination gateway: not a scan, so it keeps the stage the parcel already had.",
+  }, {
+    wording: 'der empfänger hat änderungen in der zustellung beauftragt',
+    note: "DHL's record of the recipient's order for the delivery, as ParcelsApp relays it beside DHL's announcement of the shipment: a wish, not a scan, so it keeps the stage the parcel already had.",
   }, ...NO_STEP.map(([wording, note]) => ({ wording, note }))],
   // USPS's closing of a customer's missing-mail search, which ParcelsApp follows with the place of the scan.
   gapNote: (code, wording) => {

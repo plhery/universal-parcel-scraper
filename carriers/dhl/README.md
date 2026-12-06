@@ -153,6 +153,10 @@ how a consumer learns that DHL holds one behind a postcode.
   as the address ("auf dem Weg zur Packstation"): DHL writes it beside the loading onto the
   delivery vehicle, and also on a redirect to a Packstation, which
   [can take another day](https://www.paketda.de/status-dhl-sendung-unterwegs-packstation.html).
+  The recipient's order for the delivery ("Der Empfänger hat Änderungen in der Zustellung
+  beauftragt") is a notice too. DHL logs it in Germany beside its announcement, under the
+  address's country, so it keeps Germany's clock: read on that country's, it came an hour
+  after the announcement logged in the same second.
 - A second acceptance after the parcel moved on is that move: the courier's pickup ("Die
   Sendung wurde abgeholt.") follows DHL taking the parcel out of the Packstation the sender
   posted it in.

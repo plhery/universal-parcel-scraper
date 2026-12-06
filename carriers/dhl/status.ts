@@ -49,9 +49,17 @@ export const REFUSED_REDIRECT = /\bpaketumleitung wurde\b[^.]*\bstorniert\b/i;
  */
 export const PACKSTATION_ADDRESS = /\bauf dem weg zur packstation\b/i;
 
+/**
+ * The recipient's order for the delivery ("Der Empfänger hat Änderungen in der Zustellung beauftragt", in 17TRACK's
+ * English "The receipient required some changes to delivery"): a wish, not a movement. DHL logs it in Germany, beside
+ * its announcement of the shipment, under the country of the address: its wall clock is Germany's whatever country it
+ * names. Read on Dublin's clock, it came an hour after the announcement DHL logged in the same second.
+ */
+export const RECIPIENT_ORDER = /\bder empfänger hat änderungen in der zustellung beauftragt\b|\bthe rece?ipient required some changes to delivery\b/i;
+
 /** A notice that keeps the stage of the scan before it. */
 export function keepsStage(text: string): boolean {
-  return REFUSED_REDIRECT.test(text) || PACKSTATION_ADDRESS.test(text);
+  return REFUSED_REDIRECT.test(text) || PACKSTATION_ADDRESS.test(text) || RECIPIENT_ORDER.test(text);
 }
 
 /**
@@ -173,5 +181,6 @@ export const statusMap: CarrierStatusMap = {
   gapNote: (_code, wording) => BOOKED_OPTION.test(wording)
     ? 'The recipient\'s booked receiving option, left out of the history: a wish, not a movement.'
     : REFUSED_REDIRECT.test(wording) ? 'A redirect DHL refused, a notice and not a delivery attempt: the parcel keeps the stage it had.'
-      : PACKSTATION_ADDRESS.test(wording) ? 'A Packstation as the delivery address, a notice and not a movement: the parcel keeps the stage it had.' : undefined,
+      : PACKSTATION_ADDRESS.test(wording) ? 'A Packstation as the delivery address, a notice and not a movement: the parcel keeps the stage it had.'
+        : RECIPIENT_ORDER.test(wording) ? "The recipient's order for the delivery, a wish and not a movement: the parcel keeps the stage it had." : undefined,
 };

@@ -1062,6 +1062,21 @@ describe('ParcelsApp result parsing', () => {
     expect(time('Canada')).toEqual([['local 2026-11-14T03:29:00.000', undefined]]);
   });
 
+  it("reads DHL Paket's record of the recipient's order on Germany's clock, whatever country it names", () => {
+    const rows = parseParcelsAppResponse({
+      carriers: ['Deutsche Post - DHL Paket'], destinationCode: 'IE',
+      states: [
+        { date: '2026-12-03T19:33:41Z', status: 'Die Sendung wurde elektronisch angekündigt.', carrier: 0 },
+        { date: '2026-12-03T19:33:40Z', status: 'Der Empfänger hat Änderungen in der Zustellung beauftragt', carrier: 0, location: 'Irland' },
+      ],
+    }, number, identity()).events?.map((scan) => [scan.time, scan.time_zone, scan.time_zone_basis]);
+    // DHL logs it beside its announcement, a second apart: read on Dublin's clock, it came an hour after it.
+    expect(rows).toEqual([
+      ['2026-12-03T18:33:41.000Z', 'Europe/Berlin', 'carrier'],
+      ['2026-12-03T18:33:40.000Z', 'Europe/Berlin', 'carrier'],
+    ]);
+  });
+
   it("reads Shouwu's dates as the epoch Shouwu stores", () => {
     const times = parseParcelsAppResponse({
       carriers: ['Shouwu Express'], originCode: 'CN', destinationCode: 'US',

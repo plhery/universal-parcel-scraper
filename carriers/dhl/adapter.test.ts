@@ -7,6 +7,7 @@ import { TrawlClient } from '../../core/transport/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, DHLSessionError, DHLTracker, dhlTrackingUrl, normalizeDHLTrackingNumber, parseDHLTrackingResponse } from './adapter.js';
+import { statusMap } from './status.js';
 
 const NUMBER = 'LF999999987DE';
 const CONFIG = 'https://www.dhl.de/int-verfolgen/data/config?domain=de&language=en';
@@ -289,6 +290,27 @@ describe('DHL public tracking normalization', () => {
     expect(answer([{ ...arrived, datum: '2026-10-30T09:00:00+01:00' }, origin, exported, arrived])?.[2]).toEqual(['2026-10-31T12:39:00+01:00', null]);
     expect(answer([origin, exported], 'Latvia')?.[1]).toEqual(['2026-10-31T12:39:00+01:00', null]);
     expect(answer([origin, arrived])?.[1]).toEqual(['2026-10-31T12:39:00+01:00', null]);
+  });
+
+  it("keeps the recipient's order for the delivery on Germany's clock, whatever country it names, as a notice", () => {
+    const ordered = 'Der Empfänger hat Änderungen in der Zustellung beauftragt';
+    const announced = 'Die Sendung wurde elektronisch angekündigt. Sobald die Sendung von uns bearbeitet wurde, erhalten Sie weitere Informationen.';
+    const payload = shipment();
+    const timeline = payload.sendungen[0]!.sendungsdetails.sendungsverlauf;
+    Object.assign(payload.sendungen[0]!.sendungsdetails, { zielland: 'Irland' });
+    timeline.status = announced;
+    timeline.datumAktuellerStatus = '2026-12-03T19:33:41+01:00';
+    timeline.events = [
+      { datum: '2026-12-03T19:33:40+01:00', ort: 'Irland', status: ordered },
+      { datum: '2026-12-03T19:33:41+01:00', status: announced },
+    ];
+    const parsed = parseDHLTrackingResponse(payload, NUMBER);
+    // DHL logs it beside its announcement, a second apart: read on Dublin's clock, it came an hour after it.
+    expect(parsed.events?.map(({ time, local_time, stage, stage_source }) => [time ?? `local ${local_time}`, stage, stage_source ?? null])).toEqual([
+      ['2026-12-03T19:33:41+01:00', 'registered', null],
+      ['2026-12-03T19:33:40+01:00', 'registered', 'none'],
+    ]);
+    expect(statusMap.gapNote?.(null, ordered.toLowerCase())).toMatch(/^The recipient's order/);
   });
 
   it('reads a scan abroad on its country’s clock, where DHL puts Germany’s offset on it', () => {
