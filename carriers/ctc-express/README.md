@@ -7,8 +7,10 @@ its own stations. Its site is ctc-express.com.tw.
 
 ## Numbers
 
-Its tracker takes a consignment note, query or hand-written note number (托運單號, 查件單號, 手開單號). No public
-one finds a consignment, so there is no rule.
+Its tracker takes a consignment note, query or hand-written note number (托運單號, 查件單號, 手開單號). The public
+consignments in `numbers.json` come from one customer's open-source integration and are R, the date as YYMMDD and
+five digits. CTC Express does not say whether every customer's numbers follow that layout, and Colis Privé numbers
+share it, so there is no rule.
 
 ## How it works
 
@@ -28,10 +30,9 @@ shared text model.
 - The page labels the status codes in Chinese, and the map stages them by code. Driver assignments and an abnormal
   closing are left out of the history, as the page leaves them out; a consignment with only those has no history.
   An empty run and the order's closing say nothing about the parcel and keep no stage.
-- A time that states its offset keeps it. One without an offset is kept as a wall clock.
+- A time that states its offset keeps it. One without an offset, as in a public consignment's reply, is kept as a
+  wall clock, read in Taipei time.
 - The model reads about two pictures in three.
-- No public number finds a consignment, so the found reply is synthetic, in the layout the tracking page's script
-  reads.
 
 ## Links
 

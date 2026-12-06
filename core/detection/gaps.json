@@ -1072,6 +1072,12 @@
     "reason": "CSE numbers written in three hyphenated groups become fifteen or sixteen digits after normalization, a shape many carriers share."
   },
   {
+    "carrier": "ctc-express",
+    "pattern": "^R\\d{11}$",
+    "kind": "open",
+    "reason": "The public consignments, all from one customer's integration tests, are R, the date as YYMMDD and five digits. Whether CTC Express numbers every customer's consignments so is unknown, and Colis Privé numbers share the shape, so no rule offers CTC Express yet."
+  },
+  {
     "carrier": "cupost",
     "pattern": "^\\d{12}$",
     "kind": "collision",

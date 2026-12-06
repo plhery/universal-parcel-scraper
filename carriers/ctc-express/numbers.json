@@ -2,6 +2,72 @@
   "carrier": "ctc-express",
   "records": [
     {
+      "number": "R25061100009",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/Rytass/Utils/blob/aa40e0a3b41dc7909cef363644327c5b59c7d242/packages/logistics-adapter-ctc/__tests__/delivery-adapter-ctc.spec.ts",
+        "date": "2026-12-06",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive"
+        ]
+      },
+      "note": "An open-source CTC Express integration's tests trace it. CTC Express's tracker shows it picked up and delivered."
+    },
+    {
+      "number": "R25071700027",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/Rytass/Utils/blob/aa40e0a3b41dc7909cef363644327c5b59c7d242/packages/logistics-adapter-ctc/__tests__/delivery-adapter-ctc.spec.ts",
+        "date": "2026-12-06",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive"
+        ]
+      },
+      "note": "An open-source CTC Express integration's tests give it as the shipping number a created order returned. CTC Express's tracker shows it delivered."
+    },
+    {
+      "number": "R25071700028",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/Rytass/Utils/blob/aa40e0a3b41dc7909cef363644327c5b59c7d242/packages/logistics-adapter-ctc/__tests__/delivery-adapter-ctc.spec.ts",
+        "date": "2026-12-06",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive"
+        ]
+      },
+      "note": "An open-source CTC Express integration's tests give it as the shipping number a created order returned. CTC Express's tracker shows it picked up and the order closed."
+    },
+    {
       "number": "070106409011",
       "role": "shipment",
       "evidence": "public_shipment_report",

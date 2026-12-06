@@ -53,6 +53,19 @@ describe('CTC Express replies', () => {
     expect(wall.events![1]).toEqual({ local_time: '2026-03-08T21:00:00', description: 'some_new_code', provider_code: 'some_new_code' });
   });
 
+  it("reads a public consignment's reply: wall clocks without an offset, and the dispatch left out", () => {
+    const result = parseCtcReply(fixture('public-sample.json'), 'R25061100009');
+    expect(result.events!.map(({ time, local_time, description, location, stage }) => [time, local_time, description, location, stage])).toEqual([
+      [undefined, '2025-06-12T20:15:20', '正常結案', '總公司', undefined],
+      [undefined, '2025-06-12T12:24:02', '配送完成', '內湖站', 'delivered'],
+      [undefined, '2025-06-12T08:52:27', '配送中', '內湖站', 'out_for_delivery'],
+      [undefined, '2025-06-11T16:34:16', '取件到站', '嘉義站', 'in_transit'],
+      [undefined, '2025-06-11T16:10:27', '已取件', '嘉義站', 'accepted'],
+      [undefined, '2025-06-11T02:20:50', '新單', '總公司', 'registered'],
+    ]);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null, last_update_local: '2025-06-12T20:15:20' });
+  });
+
   it('reads an empty list as not found, hidden rows alone as no history, and a message as inconclusive', () => {
     expect(() => parseCtcReply(missing, NUMBER)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseCtcReply(JSON.stringify([{ status: 'dispatched', created_at: '2026-03-08T10:15:00+08:00', station: '台北站' }]), NUMBER))
