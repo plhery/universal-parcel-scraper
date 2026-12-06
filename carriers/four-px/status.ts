@@ -58,9 +58,9 @@ const CODES = new Map<string, ClassifiedStatus>([
 // A partner's step filed under a code that says otherwise, or under a code no source documents, by code and
 // `normalizeStatusWording` wording: a partner can word a move between its sorting centre and the office that
 // delivers as "In transit" under 4PX's delivery code, days before the round. Sagawa's round in Japan, "配達中"
-// from the branch that delivers, comes under FPX_D_FAD.
+// from the branch that delivers, comes under FPX_D_FAD, and so does a Swedish partner's round in English.
 const RESTAGED: ReadonlyMap<string, Stage> = new Map([['FPX_D_SD\u0000in transit', 'in_transit'],
-  ['FPX_D_FAD\u0000配達中', 'out_for_delivery']]);
+  ['FPX_D_FAD\u0000配達中', 'out_for_delivery'], ['FPX_D_FAD\u0000your parcel is out for delivery', 'out_for_delivery']]);
 // These codes relay whatever step a partner reported, from a label to an
 // arrival in the destination country, so the wording decides the stage.
 const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI']);
@@ -88,7 +88,8 @@ const NOTICES: readonly IntentionalStatusGap[] = [
   { code: 'FPX_I_DRR', wording: 'customs data processed– shipment on route to destination country',
     note: "NZ Post's customs data processed for the import, before the release: administrative, so the parcel keeps the stage of the scan before it." },
   { wording: 'common pracel status',
-    note: "A partner's placeholder relayed without a code, which names no step: the parcel keeps the stage of the scan before it." },
+    note: "A partner's placeholder relayed without a code, which names no step: the parcel keeps the stage of the scan before it." },  { wording: 'we are exchanging data internally',
+    note: "A Swedish partner's notice relayed without a code that it is passing the parcel's data between its systems: the parcel keeps the stage of the scan before it." },
 ];
 const LABEL_FOR = /^waybill generated for [a-z0-9]+$|^order information has been transmitted to [a-z][a-z .-]{0,30}$/;
 // Scans a partner relays without a code, by `normalizeStatusWording` wording.
@@ -130,6 +131,9 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   // The parcel readied for the delivering post, between the clearance warehouse's arrival (FPX_D_AOPC) and the way
   // to that post (FPX_D_STPP).
   ['ready for transit to last mile operator', 'in_transit'],
+  // A Swedish partner's parcel at its facility, then at the depot its round leaves from (FPX_D_FAD).
+  ['your parcel is on our premises', 'in_transit'],
+  ['your parcel arrived at our delivery depot', 'in_transit'],
 ]);
 
 // A partner's systems holding the shipment's data before the parcel reaches it, relayed without a code:
