@@ -11,7 +11,7 @@ import { paddedDate } from '../../core/time/fields.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { ADDRESS_HOLD, classifyDescription, GLS_STATUSES, PARCELSHOP_SCAN, STORED, statusCode } from './status.js';
+import { ADDRESS_HOLD, classifyDescription, GLS_STATUSES, PARCELSHOP_SCAN, STORED, statusCode, VEHICLE_NOTE } from './status.js';
 
 // Protocol provenance (inspected 2026-08-30):
 // https://gls-group.eu/EU/en/parcel-tracking
@@ -379,6 +379,16 @@ function parseEvents(parcel: JsonObject): ParsedEvent[] {
     if (ADDRESS_HOLD.test(description)) held = true;
     else if (held && STORED.test(description)) Object.assign(entry, { status: 'exception', event: { ...entry.event, stage: 'exception' } });
     else if (entry.status !== 'unknown') held = false;
+  }
+  // The note on the vehicle that made a drop keeps the stage of the scan before it: the drop has its own row, the
+  // ParcelShop's included, which a delivery the shared rules read in the note would put a step ahead.
+  let before: ParsedEvent | undefined;
+  for (const entry of [...parsed].reverse()) {
+    if (VEHICLE_NOTE.test((entry.event.description ?? '').trim())) {
+      Object.assign(entry, { status: before?.status ?? 'unknown',
+        event: { ...entry.event, stage: before?.event.stage ?? 'registered', stage_source: 'none' } });
+    }
+    before = entry;
   }
   return parsed.slice(0, MAX_EVENTS_TO_RETURN);
 }

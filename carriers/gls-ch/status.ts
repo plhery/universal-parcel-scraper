@@ -59,6 +59,13 @@ export const ADDRESS_HOLD = /^(?:the )?parcel is stored in the parcel cent(?:er|
 /** The parcel centre's daily row for a parcel it keeps. */
 export const STORED = /^(?:the )?parcel is stored in the parcel cent(?:er|re)\.?$/i;
 
+/**
+ * GLS's note on the vehicle that made a drop, beside the row of that drop, a ParcelShop's among them ("The parcel has
+ * been delivered at the Parcelshop"): no movement of its own, so the parcel keeps the stage of the scan before it.
+ */
+export const VEHICLE_NOTE = /^(?:your|the) parcel was delivered with an electric vehicle[.!]?$/i;
+const VEHICLE_NOTE_GAP = "GLS's note on the vehicle that made a drop, beside the row of that drop: not a movement, so the parcel keeps the stage it had.";
+
 const PICKUP_ORDER = /^(?:the )?(?:parcel label for the pickup has been produced|driver has received the order to pick up the parcel\b.*)[.!]?$/i;
 
 /** Classify a history row that carries no status code, from its wording alone. */
@@ -121,13 +128,14 @@ export function classifyDescription(description: string): ClassifiedStatus {
  * What the map says about one scan. A history row keeps its event number as its code, not the
  * status code that staged it, so the wording stages it as a row without a status. Wording the
  * rules do not know stays open, and so do a delivery notice and the ParcelShop arrival, which
- * the scans before it read.
+ * the scans before it read. The vehicle note keeps the stage of the scan before it.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => {
-    if (PARCELSHOP_SCAN.test(wording.trim())) return undefined;
+    if (PARCELSHOP_SCAN.test(wording.trim()) || VEHICLE_NOTE.test(wording.trim())) return undefined;
     const classified = classifyDescription(wording);
     return classified.status === 'unknown' ? undefined : classified.stage;
   },
   gaps: [],
+  gapNote: (_code, wording) => (VEHICLE_NOTE.test(wording.trim()) ? VEHICLE_NOTE_GAP : undefined),
 };

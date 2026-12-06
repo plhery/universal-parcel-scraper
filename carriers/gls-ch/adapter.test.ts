@@ -14,6 +14,7 @@ import {
   normalizeGLSSwitzerlandTrackingNumber,
   parseGLSSwitzerlandTrackingResponse,
 } from './adapter.js';
+import { statusGapNote } from '../../core/status/statusMap.js';
 import { glsSwitzerlandStatus, statusMap } from './status.js';
 
 // Intentional test identifiers from official documentation. Swiss Post's GLS
@@ -371,6 +372,29 @@ describe('GLS Switzerland response normalization', () => {
     // The app's review leaves the arrival to the scans before it.
     expect(statusMap.stage(null, 'The parcel has reached the Parcelshop.')).toBeUndefined();
     expect(statusMap.stage(null, 'The parcel was provided by the sender for collection by GLS.')).toBe('registered');
+  });
+
+  it("keeps the stage of the scan before GLS's note on the vehicle that made a ParcelShop drop", () => {
+    const shop = { date: '2026-06-19', time: '15:58:34', evtDscr: 'The parcel has reached the Parcelshop.' };
+    const note = { date: '2026-06-19', time: '15:58:41', evtDscr: 'Your parcel was delivered with an electric vehicle.' };
+    const dropped = { date: '2026-06-19', time: '15:58:42', evtDscr: 'The parcel has been delivered at the Parcelshop (see Parcelshop information).' };
+    const round = { date: '2026-06-19', time: '06:40:54', evtDscr: 'The parcel is expected to be delivered during the day.' };
+    const read = (history: JsonObject[], statusInfo?: string) => parseGLSSwitzerlandTrackingResponse({ tuNo: OFFICIAL_TEST_PARCEL_NUMBER,
+      progressBar: statusInfo ? { statusInfo } : {}, history }, OFFICIAL_TEST_PARCEL_NUMBER);
+    const waiting = read([dropped, note, shop, round]);
+    expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
+    expect(waiting.events?.map((event) => [event.stage, event.stage_source])).toEqual([
+      ['ready_for_pickup', undefined], ['ready_for_pickup', 'none'], ['ready_for_pickup', undefined], ['out_for_delivery', undefined]]);
+    // The recipient's collection, half an hour later, is the delivery.
+    const collected = read([{ date: '2026-06-19', time: '16:27:51', evtDscr: 'The parcel has been delivered.' }, dropped, note, shop, round], 'DELIVERED');
+    expect(collected.events?.map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'ready_for_pickup', 'ready_for_pickup', 'out_for_delivery']);
+    expect(collected.delivered_at).toBe(collected.events?.[0]!.time);
+    // At the door, the note keeps the round's stage beside the delivery's own row.
+    const door = read([{ ...dropped, evtDscr: 'The parcel has been delivered.' }, note, round], 'DELIVERED');
+    expect(door.events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'out_for_delivery']);
+    // The app's review keeps the stage the note had.
+    expect(statusMap.stage(null, 'your parcel was delivered with an electric vehicle.')).toBeUndefined();
+    expect(statusGapNote(statusMap, null, 'your parcel was delivered with an electric vehicle.')).toMatch(/keeps the stage/);
   });
 
   it('reads a collection order GLS called off for want of goods as cancelled, in its heading and its newest row alike', () => {
