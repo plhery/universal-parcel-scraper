@@ -32,7 +32,9 @@ the JY shipper's Canadian references, `JY`, two digits, `CAA0`, a letter and nin
 tracker followed one from Yiwu while UniUni did not know it yet, so Cainiao's answer for a parcel
 bound for Canada proposes UniUni, and the ones UniUni's own rule names list AliExpress in `origins`. GFS Express's `CGD` waybills list AliExpress in
 `origins` too: Cainiao's tracker follows the AliExpress orders GFS delivers in Saudi Arabia from
-China, with more scans than GFS's own leg. Detection also
+China, with more scans than GFS's own leg. J&T Express Mexico's `JMX` waybills list AliExpress in
+`origins` as well: Cainiao's tracker follows the AliExpress parcels J&T delivers in Mexico from
+China, before J&T lists them. Detection also
 suggests AliExpress for `HRBC` and ten digits, numbers universal providers file under YFH and Cainiao: Cainiao's tracker answered
 one, YFH's did not know it and Ekart's knew neither. It suggests AliExpress for `SK0SCZD`, ten
 digits and N as well: Cainiao's tracker followed such a number from its warehouse in China. So does `RN` or `RS`, ten digits and `Y`: Cainiao's

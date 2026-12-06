@@ -53,6 +53,8 @@ digits of the recipient's or sender's phone the tracker asks for.
 
 J&T Express Mexico's tracker help says a waybill is `JMX` followed by twelve digits, the tracker
 checks that shape, and archived lookups show it. `j-and-t-mx-1` claims it.
+360Lion's and Cainiao's trackers follow such waybills on the parcels they bring from China, so
+detection lists 360Lion and AliExpress as origins beside J&T.
 
 ## Links
 

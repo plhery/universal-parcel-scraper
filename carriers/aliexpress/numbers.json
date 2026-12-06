@@ -1366,6 +1366,26 @@
         ]
       },
       "note": "Made-up Ecoscooting label for a Las Palmas postcode: 35, three digits, four zeros and a counter. Ecoscooting lists such labels without scans while AliExpress's tracker holds the parcel's history. Its counter sits far beyond the range in use."
+    },
+    {
+      "number": "JMX450691460754",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260424141427/https://www.jtexpress.mx/trajectoryQuery?waybillNo=JMX450691460754&flag=1",
+        "date": "2026-04-24",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Cainiao tracking leg"
+      },
+      "expect": {
+        "carrier": "j-and-t-mx",
+        "confidence": "high"
+      },
+      "note": "A J&T Express Mexico waybill made public on its tracker's address. Cainiao's tracker returns its history too, from the logistics company's receipt in China to J&T's delivery: an AliExpress parcel J&T delivers in Mexico."
     }
   ]
 }

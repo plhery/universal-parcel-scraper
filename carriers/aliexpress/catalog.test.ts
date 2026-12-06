@@ -168,6 +168,14 @@ describe('partner numbers Cainiao follows', () => {
         carrier: 'uniuni', confidence: 'high', candidates: ['uniuni'], preferred: [], origins: ['aliexpress'],
       });
       expect(recognitionAskedCarriers('UUSC999999999901')).toEqual([]);
+      // J&T Express Mexico's JMX waybills, which Cainiao follows from China on AliExpress parcels, likewise, beside 360Lion.
+      expect(detectCarrierMatch('JMX999999999901')).toEqual({
+        carrier: 'j-and-t-mx', confidence: 'high', candidates: ['j-and-t-mx'], preferred: [], origins: ['aliexpress', '360lion'],
+      });
+      expect(recognitionAskedCarriers('JMX999999999901')).toEqual([]);
+      // J&T's other countries' waybills and JMX with another length list no AliExpress origin.
+      expect(detectCarrierMatch('JMX99999999990').origins ?? []).not.toContain('aliexpress');
+      expect(detectCarrierMatch('JTC999999999901').origins ?? []).not.toContain('aliexpress');
     });
 
     it("files one Cainiao follows under AliExpress while GOFO shows only the label, proposing GOFO", async () => {

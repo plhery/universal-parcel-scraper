@@ -9421,9 +9421,10 @@
     "shape": "JMX and twelve digits",
     "carriers": [
       "j-and-t-mx",
-      "360lion"
+      "360lion",
+      "aliexpress"
     ],
-    "reason": "J&T Express Mexico's waybills, which its high rule claims. 360Lion's parcels to Mexico carry them for the last mile and its tracker follows them from the earlier legs, so 360Lion is listed among the origins."
+    "reason": "J&T Express Mexico's waybills, which its high rule claims. 360Lion's parcels to Mexico carry them for the last mile and its tracker follows them from the earlier legs, and Cainiao's tracker follows the AliExpress parcels J&T delivers in Mexico from China, so 360Lion and AliExpress are listed among the origins."
   },
   {
     "shape": "FDA, nine digits and CA",
